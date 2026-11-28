@@ -6,13 +6,17 @@
 //   npx appium &   then   IOS_DEVICE="iPhone 16" node e2e/mobile/ios-pull.mjs
 //
 // Needs webdriverio (installed by the workflow, not a project dependency).
-// Exits non-zero on the first failed check; screenshots go to test-results/mobile/.
-import { mkdirSync, writeFileSync } from 'node:fs'
+// Ends with `OUTCOME pass | app | environment` (#424): a failed check is the app;
+// a session that never opened, or a swipe that never reached the page, is the
+// environment, which the workflow retries once on an erased simulator.
+// Screenshots go to test-results/mobile/.
+import { writeFileSync } from 'node:fs'
 import { remote } from 'webdriverio'
+import { EnvironmentError, MIN_TOUCH_MOVES, PULL_TRAVEL_CSS, classifyMobileRun, countFeedReads, isEnvironmentMessage, swipePoints } from './outcome.mjs'
+import { OUT, createReport } from './report.mjs'
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:8081'
-const OUT = 'test-results/mobile'
-mkdirSync(OUT, { recursive: true })
+const report = createReport('ios')
 
 const options = {
   hostname: '127.0.0.1',
@@ -32,12 +36,17 @@ const options = {
     'appium:simulatorStartupTimeout': 600_000,
     'appium:wdaLaunchTimeout': 300_000,
     'appium:newCommandTimeout': 300,
+    // #424: Safari's web inspector can take longer than the ~5 s default to list a page on a
+    // cold simulator ("did not return any connected web applications after 6844ms", Nov 27, 28).
+    'appium:webviewConnectTimeout': 60_000,
+    // Open Safari on the app, so the inspector has a real page to find.
+    'appium:safariInitialUrl': `${BASE}/`,
   },
 }
 
 // The first session on a cold runner builds and launches WebDriverAgent, which
 // can outlast the HTTP client's socket (~5 min). By then WDA is built, so one
-// retry is fast; a second failure is real.
+// retry is fast; a second failure is the environment.
 async function openSession() {
   try {
     return await remote(options)
@@ -46,65 +55,114 @@ async function openSession() {
     return remote(options)
   }
 }
-const browser = await openSession()
 
-const restCalls = () => browser.execute(() =>
-  performance.getEntriesByType('resource').filter(e => e.name.includes('/rest/v1/')).length)
 async function waitFor(fn, ms) {
   const end = Date.now() + ms
   while (Date.now() < end) { if (await fn()) return true; await new Promise(r => setTimeout(r, 300)) }
   return false
 }
 
-/** A real finger swipe on the simulator, from/to as fractions of the screen height. */
-async function swipeDown(from, to) {
-  const web = await browser.getContext()
-  await browser.switchContext('NATIVE_APP')
-  const { width, height } = await browser.getWindowSize()
-  await browser.action('pointer', { parameters: { pointerType: 'touch' } })
-    .move({ x: Math.round(width / 2), y: Math.round(height * from) })
-    .down()
-    .pause(80)
-    .move({ x: Math.round(width / 2), y: Math.round(height * to), duration: 700 })
-    .up()
-    .perform()
-  await browser.switchContext(web)
-}
-
-let failed = false
-const check = (ok, what) => { console.log(`${ok ? 'PASS' : 'FAIL'} ${what}`); if (!ok) failed = true }
+let browser
 const shot = async name => writeFileSync(`${OUT}/${name}.png`, Buffer.from(await browser.takeScreenshot(), 'base64'))
 try {
-  await browser.url(`${BASE}/`)
-  await browser.$('[data-testid="filter-all"]').waitForExist({ timeout: 120_000 })
-  await new Promise(r => setTimeout(r, 4000)) // first load settles
-  await browser.execute(() => { window.__noReload = true })
+  try {
+    browser = await openSession()
+    await browser.url(`${BASE}/`)
+    await browser.$('[data-testid="filter-all"]').waitForExist({ timeout: 120_000 })
+  } catch (e) {
+    throw new EnvironmentError(`Safari never showed the feed: ${e.message.split('\n')[0]}`)
+  }
 
-  let before = await restCalls()
-  await swipeDown(0.35, 0.8)
-  check(await waitFor(async () => (await restCalls()) > before, 15_000), 'pull at top refetches the feed')
-  check(await browser.execute(() => window.__noReload === true), 'the page was not reloaded')
+  const feedReads = () => browser.execute(() => performance.getEntriesByType('resource').map(e => e.name)).then(countFeedReads)
+  /** Until no new request has started for 2 s: a baseline taken mid-load counts a late read as a refetch. */
+  const quiet = async () => {
+    let last = -1
+    for (let i = 0; i < 40; i++) {
+      const n = await browser.execute(() => performance.getEntriesByType('resource').length)
+      if (n === last) return
+      last = n
+      await new Promise(r => setTimeout(r, 2000))
+    }
+  }
+  /** A real finger swipe on the simulator: from `startFrac` of the screen, down by `cssPx` (points = CSS px in Safari). */
+  const rawSwipe = async (startFrac, cssPx) => {
+    const web = await browser.getContext()
+    await browser.switchContext('NATIVE_APP')
+    const { width, height } = await browser.getWindowSize()
+    const { from, to } = swipePoints(height, startFrac, cssPx, 1)
+    await browser.action('pointer', { parameters: { pointerType: 'touch' } })
+      .move({ x: Math.round(width / 2), y: from })
+      .down()
+      .pause(80)
+      .move({ x: Math.round(width / 2), y: to, duration: 700 })
+      .up()
+      .perform()
+    await browser.switchContext(web)
+  }
+  /** One swipe, checked to have reached the page (#424); once more if it didn't, then it's the environment. */
+  const swipeDown = async (startFrac, cssPx, label) => {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      await browser.execute(() => { window.__tm = { moves: 0, cancelable: 0 } })
+      await rawSwipe(startFrac, cssPx)
+      await new Promise(r => setTimeout(r, 400))
+      const tm = await browser.execute(() => window.__tm)
+      report.note(`${label} (${cssPx} CSS px, try ${attempt}): touchmove ${JSON.stringify(tm)}`)
+      if (tm.moves >= MIN_TOUCH_MOVES) return
+    }
+    throw new EnvironmentError(`swipe never reached the page (${label})`)
+  }
+
+  await new Promise(r => setTimeout(r, 4000)) // first load settles
+  await browser.execute(() => {
+    window.__noReload = true
+    window.__tm = { moves: 0, cancelable: 0 }
+    window.addEventListener('touchmove', e => {
+      window.__tm.moves++
+      if (e.cancelable) window.__tm.cancelable++
+    }, { passive: true, capture: true })
+  })
+
+  // 1. Pull at the top: refetches the feed, and Safari doesn't reload the page.
+  await quiet()
+  let before = await feedReads()
+  await swipeDown(0.3, PULL_TRAVEL_CSS.long, 'pull at top')
+  report.check(await waitFor(async () => (await feedReads()) > before, 15_000), 'pull at top refetches the feed')
+  report.check(await browser.execute(() => window.__noReload === true), 'the page was not reloaded')
   await shot('ios-after-pull')
 
-  await new Promise(r => setTimeout(r, 3000))
-  before = await restCalls()
-  await swipeDown(0.35, 0.4)
+  // 2. Short pull: no refetch.
+  await quiet()
+  before = await feedReads()
+  await swipeDown(0.3, PULL_TRAVEL_CSS.short, 'short pull')
   await new Promise(r => setTimeout(r, 2500))
-  check((await restCalls()) === before, 'short pull below the threshold does not refetch')
+  report.check((await feedReads()) === before, 'short pull below the threshold does not refetch')
 
+  // 3. Mid-scroll: scrolls, never refreshes.
   await browser.execute(() => { document.body.style.minHeight = '6000px'; window.scrollTo(0, 800) })
   await new Promise(r => setTimeout(r, 500))
+  await quiet()
   const yBefore = await browser.execute(() => window.scrollY)
-  before = await restCalls()
-  await swipeDown(0.35, 0.8)
+  before = await feedReads()
+  await swipeDown(0.3, PULL_TRAVEL_CSS.long, 'pull mid-scroll')
   await new Promise(r => setTimeout(r, 2500))
   const yAfter = await browser.execute(() => window.scrollY)
-  console.log(`mid-scroll: scrollY ${yBefore} -> ${yAfter}`)
-  check(yBefore > 0, 'the page was scrolled before the mid-scroll pull')
-  check((await restCalls()) === before, 'pull mid-scroll does not refetch')
-  check(yAfter < yBefore, 'pull mid-scroll scrolled the page up instead')
+  report.note(`mid-scroll: scrollY ${yBefore} -> ${yAfter}`)
+  report.check(yBefore > 0, 'the page was scrolled before the mid-scroll pull')
+  report.check((await feedReads()) === before, 'pull mid-scroll does not refetch')
+  report.check(yAfter < yBefore, 'pull mid-scroll scrolled the page up instead')
+} catch (e) {
+  const msg = e.message.split('\n')[0]
+  // A session or swipe that never worked is the environment; anything else broke the run itself,
+  // which counts as a failed check and is never retried.
+  if (e instanceof EnvironmentError || isEnvironmentMessage(msg)) report.note(`environment: ${msg}`)
+  else report.check(false, `the run finished (${msg})`)
 } finally {
-  await shot('ios-final').catch(() => {})
-  await browser.deleteSession()
+  if (browser) {
+    await shot('ios-final').catch(() => {})
+    await browser.deleteSession().catch(() => {})
+  }
 }
-if (failed) process.exit(1)
+report.finish(classifyMobileRun([
+  ...report.checks.map(c => `${c.ok ? 'PASS' : 'FAIL'} ${c.what}`),
+  ...report.notes,
+]))
