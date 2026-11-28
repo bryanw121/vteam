@@ -60,7 +60,7 @@ jobs:
           name: coverage
           path: coverage/
           retention-days: 14
-      - run: node --test scripts/*.test.mjs scripts/shots/*.test.mjs
+      - run: node --test scripts/*.test.mjs scripts/shots/*.test.mjs e2e/mobile/outcome.check.mjs
       # The suite again in three other zones (#195): date code that only works
       # in Chicago, or tests that assume it, fail here. ~20 s per zone, no coverage.
       - name: Unit tests in other time zones
