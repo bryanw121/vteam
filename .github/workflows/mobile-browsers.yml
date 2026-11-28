@@ -74,7 +74,11 @@ jobs:
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules
           sudo udevadm trigger --name-match=kvm
+      # The script ends with OUTCOME pass | app | environment (#424). An emulator or browser that
+      # never got going gets one more try on a fresh emulator; a failed check never does.
       - name: Pull-to-refresh on real Chrome
+        id: android1
+        continue-on-error: true
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 34
@@ -84,6 +88,26 @@ jobs:
           disable-animations: true
           # One line: the action runs each script line in its own shell.
           script: adb shell pm list packages | grep -i chrome && adb reverse tcp:8081 tcp:8081 && node e2e/mobile/android-pull.mjs
+      - name: Outcome of the first try
+        id: a1
+        if: always()
+        run: echo "outcome=$(cat test-results/mobile/outcome-android.txt 2>/dev/null || echo environment)" >> "$GITHUB_OUTPUT"
+      - name: Pull-to-refresh on real Chrome (fresh emulator, environment retry)
+        id: android2
+        if: steps.a1.outputs.outcome == 'environment'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_6
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -wipe-data
+          script: rm -f test-results/mobile/outcome-android.txt && adb reverse tcp:8081 tcp:8081 && node e2e/mobile/android-pull.mjs
+      - name: Result
+        if: always()
+        run: node e2e/mobile/verdict.mjs android "${{ steps.a1.outputs.outcome }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -144,10 +168,36 @@ jobs:
           IOS_DEVICE: ${{ steps.sim.outputs.device }}
           IOS_VERSION: ${{ steps.sim.outputs.version }}
           IOS_UDID: ${{ steps.sim.outputs.udid }}
+        id: ios1
+        continue-on-error: true
         run: |
           appium --log appium.log &
           for i in $(seq 1 60); do curl -sf http://127.0.0.1:4723/status > /dev/null && break; sleep 1; done
           node e2e/mobile/ios-pull.mjs
+      - name: Outcome of the first try
+        id: i1
+        if: always()
+        run: echo "outcome=$(cat test-results/mobile/outcome-ios.txt 2>/dev/null || echo environment)" >> "$GITHUB_OUTPUT"
+      # #424: Safari's inspector never listing the page (Nov 27, 28) or a session that never opened
+      # gets one more try on an erased simulator. A failed check never does.
+      - name: Pull-to-refresh on real Mobile Safari (erased simulator, environment retry)
+        if: steps.i1.outputs.outcome == 'environment'
+        continue-on-error: true
+        env:
+          IOS_DEVICE: ${{ steps.sim.outputs.device }}
+          IOS_VERSION: ${{ steps.sim.outputs.version }}
+          IOS_UDID: ${{ steps.sim.outputs.udid }}
+        run: |
+          rm -f test-results/mobile/outcome-ios.txt
+          xcrun simctl shutdown "$IOS_UDID" || true
+          xcrun simctl erase "$IOS_UDID"
+          xcrun simctl boot "$IOS_UDID"
+          xcrun simctl bootstatus "$IOS_UDID" -b
+          curl -sf http://127.0.0.1:4723/status > /dev/null || { appium --log appium-retry.log & for i in $(seq 1 60); do curl -sf http://127.0.0.1:4723/status > /dev/null && break; sleep 1; done; }
+          node e2e/mobile/ios-pull.mjs
+      - name: Result
+        if: always()
+        run: node e2e/mobile/verdict.mjs ios "${{ steps.i1.outputs.outcome }}"
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -155,4 +205,5 @@ jobs:
           path: |
             test-results/mobile/
             appium.log
+            appium-retry.log
           retention-days: 7
