@@ -105,8 +105,8 @@ export function ReactionPicker({
                 }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 }}
               >
-                <Ionicons name="trash-outline" size={18} color={theme.colors.error ?? '#EF4444'} />
-                <Text style={{ fontSize: theme.font.size.md, color: theme.colors.error ?? '#EF4444' }}>Delete</Text>
+                <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
+                <Text style={{ fontSize: theme.font.size.md, color: theme.colors.error }}>Delete</Text>
               </TouchableOpacity>
             )}
 
@@ -118,8 +118,8 @@ export function ReactionPicker({
                 }}
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 }}
               >
-                <Ionicons name="eye-off-outline" size={18} color={theme.colors.error ?? '#EF4444'} />
-                <Text style={{ fontSize: theme.font.size.md, color: theme.colors.error ?? '#EF4444' }}>Silence user</Text>
+                <Ionicons name="eye-off-outline" size={18} color={theme.colors.error} />
+                <Text style={{ fontSize: theme.font.size.md, color: theme.colors.error }}>Silence user</Text>
               </TouchableOpacity>
             )}
           </View>

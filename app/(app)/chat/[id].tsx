@@ -18,9 +18,9 @@ import { ReactionPicker } from '../../../components/ReactionPicker'
 import { ChatRoomHeader } from '../../../components/chat/ChatRoomHeader'
 import { ChatComposer } from '../../../components/chat/ChatComposer'
 import { ImageViewer } from '../../../components/chat/ImageViewer'
-import { ConfirmDialog, ScreenState } from '../../../components/ui'
+import { ConfirmDialog, ScreenState, useConfirmDialog } from '../../../components/ui'
 import type { AnchorRect, MessageWithDetails } from '../../../types'
-import { profileAvatarSmallUri, confirmDestructive } from '../../../utils'
+import { profileAvatarSmallUri } from '../../../utils'
 import { chatPeerName } from '../../../utils/chatComposer'
 import { routes } from '../../../utils/routes'
 
@@ -90,14 +90,26 @@ export default function ChatRoomScreen() {
   const headerTitle = convRow ? (isClub ? (convRow.club_name ?? 'Club Chat') : otherName) : '…'
   const headerAvatar = profileAvatarSmallUri(isDm ? convRow?.other_user_avatar_url : convRow?.club_avatar_url)
 
+  // Leave, silence and delete all ask with the app's own dialog (#425). The picker is a Modal too, so
+  // the dialog opens on the next tick, after it has closed.
+  const confirmDialog = useConfirmDialog()
+  const { ask } = confirmDialog
   const confirmSilenceUser = useCallback((senderId: string) => {
-    confirmDestructive(
-      'Silence this user?',
-      'Their chat messages will be hidden. Events and club activity stay the same. Undo anytime under Profile → Silenced people.',
-      'Silence',
-      () => { void silenceUser(senderId) },
-    )
-  }, [silenceUser])
+    setTimeout(() => ask({
+      title: 'Silence this user?',
+      body: 'Their chat messages will be hidden. Events and club activity stay the same. Undo anytime under Profile → Silenced people.',
+      confirmLabel: 'Silence',
+      onConfirm: () => { void silenceUser(senderId) },
+    }), 0)
+  }, [ask, silenceUser])
+  const confirmDeleteMessage = useCallback((messageId: string) => {
+    setTimeout(() => ask({
+      title: 'Delete message?',
+      body: `It's removed for ${isDm && otherName ? `you and ${otherName}` : 'everyone in this chat'}. This can't be undone.`,
+      confirmLabel: 'Delete',
+      onConfirm: () => { void deleteMessage(messageId) },
+    }), 0)
+  }, [ask, deleteMessage, isDm, otherName])
 
   const reportTarget = isDm && convRow?.other_user_id
     ? { id: convRow.other_user_id, name: chatPeerName({ first_name: convRow.other_user_first_name, last_name: convRow.other_user_last_name, username: convRow.other_user_username ?? 'player' }) }
@@ -200,12 +212,14 @@ export default function ChatRoomScreen() {
           focusInputAfterPickerRef.current = true
         }}
         onEdit={startEdit}
-        onDelete={msgId => void deleteMessage(msgId)}
+        onDelete={confirmDeleteMessage}
         onSilence={confirmSilenceUser}
         onDismiss={() => setPicker(null)}
       />
 
       <ImageViewer uri={viewingImage} onClose={() => setViewingImage(null)} />
+
+      {confirmDialog.dialog}
 
       {/* Incoming DM with a bad word (useBadWordPrompt). */}
       <ConfirmDialog

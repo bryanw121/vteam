@@ -5,7 +5,7 @@ import { useRouter } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme, shared } from '../constants'
 import { routes } from '../utils/routes'
-import { confirmDestructive } from '../utils/confirm'
+import { useConfirmDialog } from './ui/useConfirmDialog'
 import type { EventCommentWithAuthor } from '../types'
 import { profileAvatarSmallUri, profileDisplayName, formatCommentTime } from '../utils'
 import { ProfileAvatar } from './ProfileAvatar'
@@ -100,14 +100,15 @@ export function EventCommentRow({
   const isOwn = myId && comment.user_id === myId
   const canDelete = isOwn || isHost
   const isDeleted = !!comment.deleted_at
+  const deleteConfirm = useConfirmDialog('comment-delete-dialog')
 
   function goProfile() {
     router.push(routes.profileOf(comment.user_id))
   }
 
   function confirmDelete() {
-    // The native button dialog does nothing on web, so deleting a comment there never asked and never deleted (#228).
-    confirmDestructive('Delete comment?', 'This cannot be undone.', 'Delete', () => onDelete?.(comment.id))
+    // The app's own dialog on native and web (#425; the native button dialog did nothing on web, #228).
+    deleteConfirm.ask({ title: 'Delete comment?', body: "This can't be undone.", confirmLabel: 'Delete', onConfirm: () => onDelete?.(comment.id) })
   }
 
   if (isDeleted) {
@@ -202,6 +203,7 @@ export function EventCommentRow({
           ))}
         </View>
       )}
+      {deleteConfirm.dialog}
     </View>
   )
 }

@@ -196,6 +196,7 @@ export default function TournamentDetailScreen() {
     if (c.kind === 'withdraw' && myTeam) await actions.withdraw.mutate(myTeam.id)
     else if (c.kind === 'removeTeam') await actions.removeTeam.mutate(c.teamId)
     else if (c.kind === 'deleteComment') await actions.deleteComment.mutate(c.commentId)
+    else if (c.kind === 'deletePrize') await actions.deletePrize.mutate(c.prizeId)
     else if (c.kind === 'seedBracket') await seedBracket()
     setConfirm(null)
   }
@@ -283,9 +284,10 @@ export default function TournamentDetailScreen() {
         label: results?.bracketExists ? 'Reseed' : 'Create',
       }
     }
-    return { title: 'Delete?', body: 'Remove this comment?', label: 'Delete' }
+    if (confirm.kind === 'deletePrize') return { title: 'Delete prize?', body: `Take "${confirm.label}" off the prize list?`, label: 'Delete' }
+    return { title: 'Delete comment?', body: "This can't be undone.", label: 'Delete' }
   })()
-  const confirmBusy = actions.withdraw.isPending || actions.removeTeam.isPending || actions.deleteComment.isPending || actions.seedBracket.isPending
+  const confirmBusy = actions.withdraw.isPending || actions.removeTeam.isPending || actions.deleteComment.isPending || actions.deletePrize.isPending || actions.seedBracket.isPending
 
   const notFound = !!core.data && !core.data.tournament
   const showBackHeader = notFound || (!!core.error && !core.data)
@@ -390,7 +392,7 @@ export default function TournamentDetailScreen() {
                 onDeclineInvite={inviteId => { void actions.declineInvite.mutate(inviteId) }}
                 onAddAnnouncement={() => setShowAnnouncement(true)}
                 onAddPrize={() => setShowPrize(true)}
-                onDeletePrize={prizeId => { void actions.deletePrize.mutate(prizeId) }}
+                onDeletePrize={(prizeId, label) => setConfirm({ kind: 'deletePrize', prizeId, label })}
                 onPublish={() => { void actions.publishTournament.mutate() }}
               />
             )}
