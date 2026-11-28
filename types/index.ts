@@ -1738,6 +1738,52 @@ export type ConfirmRequest = {
   onConfirm: () => void
 }
 
+/** The "+" create menu's state (hooks/nav/useCreateMenu, #426), as the bars use it. */
+export type CreateMenuState = {
+  open: boolean
+  anim: import('react-native').Animated.Value
+  rotate: import('react-native').Animated.AnimatedInterpolation<string>
+  rise: import('react-native').Animated.AnimatedInterpolation<number>
+  toggle: () => void
+  hide: () => void
+  choose: (option: import('../constants/navigation').CreateMenuOption) => void
+}
+
+/** The phone tab bar (components/nav/TabBar, #426). */
+export type TabBarProps = {
+  activeTabIndex: number
+  chatUnread: number
+  createMenu: CreateMenuState
+  onTabPress: (pageIndex: number) => void
+  translateY: import('react-native').Animated.Value
+  onLayout: (e: LayoutChangeEvent) => void
+  bottomInset: number
+  /** The bar's measured height: the create menu opens just above it. */
+  height: number
+}
+
+/** The desktop "+" and its menu (components/nav/Sidebar, #426). */
+export type DesktopCreateMenuProps = {
+  createMenu: CreateMenuState
+  /** Wide web shows the "+" on Events only (the phone bar shows it on every tab). */
+  showButton: boolean
+}
+
+/** components/nav/TabsProviders (#426): one value for the three tab contexts. */
+export type TabsProvidersProps = {
+  value: import('../contexts/tabs').TabsContextType
+  children: ReactNode
+}
+
+/** The desktop sidebar (components/nav/Sidebar, #426). */
+export type SidebarProps = {
+  activeIndex: number
+  chatUnread: number
+  collapsed: boolean
+  onToggleCollapsed: () => void
+  onSelect: (index: number) => void
+}
+
 export type BottomSheetProps = {
   visible: boolean
   onDismiss: () => void

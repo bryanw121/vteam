@@ -1,0 +1,47 @@
+import { useEffect } from 'react'
+import { Platform } from 'react-native'
+import { useRouter } from 'expo-router'
+import { TABS } from '../../constants'
+import { noteScreen } from '../../lib/analytics'
+import { toRoute } from '../../utils/routes'
+import { queryString } from '../../utils/urlState'
+import { tabParams } from '../../utils/tabViews'
+
+type Options = {
+  pathname: string
+  /** The tab layout's route segments include "(main)": the pager is on screen. */
+  onPager: boolean
+  isNarrowWeb: boolean
+  activeTabIndex: number
+  setActiveTabIndex: (index: number) => void
+  /** The tab on show (wide web: the one the address names; elsewhere the pager's). */
+  shownTab: number
+}
+
+/**
+ * The pager's tabs and the address (#426):
+ * - usage metrics: the pager's tabs share one route, so the screen type is the tab on show
+ *   (the root layout records every other route by its pattern);
+ * - narrow web keeps the address on the tab that's showing, with that tab's filters, so a copied
+ *   link opens the same tab, and back/forward or a link to another tab's path moves the pager.
+ *   Replace, not push: switching tabs isn't a step for Back (the wide-web sidebar does the same).
+ */
+export function useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab }: Options) {
+  const router = useRouter()
+
+  useEffect(() => {
+    if (onPager) noteScreen(TABS[shownTab].path)
+  }, [onPager, shownTab])
+
+  const narrowWebPager = Platform.OS === 'web' && isNarrowWeb && onPager
+  useEffect(() => {
+    if (!narrowWebPager) return
+    const tab = TABS[activeTabIndex]
+    if (pathname !== tab.path) router.replace(toRoute(tab.path + queryString(tabParams(tab.key))))
+  }, [narrowWebPager, activeTabIndex]) // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!narrowWebPager) return
+    const fromPath = TABS.findIndex(t => t.path === pathname)
+    if (fromPath >= 0) setActiveTabIndex(fromPath)
+  }, [narrowWebPager, pathname, setActiveTabIndex])
+}

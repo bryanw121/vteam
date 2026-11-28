@@ -1,5 +1,6 @@
 import { Platform, StyleSheet } from 'react-native'
 import { theme } from './theme'
+import { TAB_BAR } from './layout'
 
 const { colors, spacing, font, radius, shadow, fonts } = theme
 
@@ -1803,4 +1804,53 @@ export const shared = StyleSheet.create({
   unreadPipText: { fontFamily: fonts.bodyBold, fontSize: font.size.xs, color: colors.white, lineHeight: 13 },
   /** Where the pip sits on a nav icon (tab bar and sidebar alike). */
   navIconBadge: { position: 'absolute', top: -5, right: -8 },
+
+  // Phone tab bar (#426, components/nav/TabBar): a lavender pill floating over the feed, which
+  // fades out behind it. 'fixed' on web: stays pinned to the viewport while the document scrolls.
+  navBar: { position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as 'absolute', bottom: 0, left: 0, right: 0 },
+  navBarInner: { paddingTop: TAB_BAR.fade },
+  navPill: {
+    flexDirection: 'row', alignItems: 'center', marginHorizontal: 14,
+    backgroundColor: colors.navPill, borderRadius: radius.full, borderWidth: 1, borderColor: colors.primary + '33',
+    paddingVertical: 8, paddingHorizontal: 10,
+    // Outline + lift so cards don't blend into it.
+    shadowColor: colors.text, shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.16, shadowRadius: 18, elevation: 8,
+  },
+  navTabTarget: { flex: 1 },
+  navTab: { alignItems: 'center', gap: 3, paddingVertical: 6, borderRadius: 14 },
+  navTabIcon: { position: 'relative' },
+  navTabLabel: { fontSize: font.size.xs, fontFamily: fonts.body, color: colors.navInk, letterSpacing: 0.3 },
+  navTabLabelActive: { fontFamily: fonts.bodySemiBold, color: colors.primaryText },
+  navCreateButton: { width: 48, height: 48, borderRadius: 24, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center' },
+  navCreateButtonOpen: { backgroundColor: colors.primaryDark },
+  navMenuBackdrop: { position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as 'absolute', top: 0, left: 0, right: 0, bottom: 0 },
+  navMenuDim: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.fabMenuBackdropDim },
+  navMenu: { position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as 'absolute', right: spacing.lg, alignItems: 'flex-end' },
+
+  // Desktop sidebar (#426, components/nav/Sidebar).
+  sidebar: { backgroundColor: colors.card, borderRightWidth: 1, borderRightColor: colors.border, paddingTop: 36 },
+  sidebarOpen: { width: 224, paddingHorizontal: spacing.md },
+  sidebarCollapsed: { width: 60, paddingHorizontal: 0, alignItems: 'center' },
+  sidebarHead: { flexDirection: 'row', alignItems: 'center', marginBottom: spacing.xl },
+  sidebarHeadOpen: { justifyContent: 'space-between', paddingLeft: spacing.sm },
+  sidebarHeadCollapsed: { justifyContent: 'center' },
+  sidebarBrand: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  sidebarWordmark: { fontFamily: fonts.display, fontSize: font.size.xl, color: colors.primaryText },
+  sidebarBeta: { backgroundColor: colors.primary + '22', borderWidth: 1, borderColor: colors.primary + '66', borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2 },
+  sidebarBetaText: { fontFamily: fonts.bodyBold, fontSize: font.size.xs, color: colors.primaryText, letterSpacing: 1 },
+  sidebarToggle: { padding: 4 },
+  sidebarToggleIcon: { width: 18, height: 14, borderWidth: 1.5, borderColor: colors.subtext, borderRadius: 3, flexDirection: 'row', overflow: 'hidden' },
+  sidebarToggleIconRail: { width: 5, borderRightWidth: 1.5, borderRightColor: colors.subtext },
+  sidebarItem: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderRadius: radius.md, marginBottom: spacing.xs, backgroundColor: 'transparent' },
+  sidebarItemOpen: { gap: spacing.sm, paddingHorizontal: spacing.sm },
+  sidebarItemCollapsed: { justifyContent: 'center', width: 40, height: 40, paddingHorizontal: 0, gap: 0 },
+  sidebarItemActive: { backgroundColor: colors.primary + '18' },
+  sidebarLabel: { fontFamily: fonts.body, fontSize: font.size.md, color: colors.subtext },
+  sidebarLabelActive: { fontFamily: fonts.bodySemiBold, color: colors.primaryText },
+  desktopCreate: { position: 'absolute', bottom: 32, right: 32 },
+  desktopCreateButton: {
+    width: 52, height: 52, borderRadius: 26, backgroundColor: colors.primary, alignItems: 'center', justifyContent: 'center',
+    shadowColor: colors.black, shadowOffset: { width: 0, height: 2 }, shadowOpacity: 0.2, shadowRadius: 6,
+  },
+  desktopCreateMenu: { position: 'absolute', bottom: 32 + 52 + spacing.sm, right: 32, alignItems: 'flex-end' },
 })
