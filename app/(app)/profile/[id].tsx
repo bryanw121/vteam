@@ -10,7 +10,7 @@ import { ProfileAvatar } from '../../../components/ProfileAvatar'
 import { toast } from '../../../lib/toast'
 import { userProfileKey, useUserProfile } from '../../../hooks/useUserProfile'
 import { useFocusRefetch } from '../../../lib/query'
-import { ScreenState } from '../../../components/ui'
+import { ScreenState, useConfirmDialog } from '../../../components/ui'
 import { BackButton } from '../../../components/ui'
 import { PROFILE_LOAD_ERROR } from '../../../constants/copy'
 import { routes } from '../../../utils/routes'
@@ -23,10 +23,7 @@ import { PROFILE_HERO_AVATAR, ProfileHero } from '../../../components/profile/Pr
 import { usePointsBalance } from '../../../hooks/usePoints'
 import { ReportSheet } from '../../../components/ReportSheet'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
-import {
-  profileFullName,
-  confirmDestructive,
-} from '../../../utils'
+import { profileFullName } from '../../../utils'
 
 export default function UserProfileDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -71,6 +68,7 @@ export default function UserProfileDetail() {
 
   const isSilenced = silencedUserIds.has(id)
 
+  const silenceConfirm = useConfirmDialog('silence-dialog')
   function handleSilenceToggle() {
     if (isSilenced) {
       void unsilenceUser(id)
@@ -78,15 +76,15 @@ export default function UserProfileDetail() {
       return
     }
 
-    confirmDestructive(
-      'Silence this player?',
-      'Their chat messages will be hidden. Events and club activity stay the same.',
-      'Silence',
-      () => {
+    silenceConfirm.ask({
+      title: `Silence ${displayName || 'this player'}?`,
+      body: 'Their chat messages will be hidden. Events and club activity stay the same.',
+      confirmLabel: 'Silence',
+      onConfirm: () => {
         void silenceUser(id)
         showToast(`${displayName || 'Player'} has been silenced.`, 'success')
       },
-    )
+    })
   }
 
   function handleReportPlayer() {
@@ -229,6 +227,7 @@ export default function UserProfileDetail() {
           onSilence={() => silenceUser(id)}
         />
       ) : null}
+      {silenceConfirm.dialog}
     </View>
   )
 }

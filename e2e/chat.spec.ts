@@ -594,6 +594,9 @@ test.describe('Chat', () => {
 
     await openContextMenu(page, unique)
     await page.getByText('Delete', { exact: true }).click({ force: true })
+    // It asks first (#425): the app's dialog, not a browser box.
+    await expect(page.getByText('Delete message?')).toBeVisible()
+    await page.getByTestId('confirm-dialog-confirm').click()
     await page.waitForTimeout(1000)
 
     // Reload to confirm the server persisted the soft-delete

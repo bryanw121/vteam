@@ -47,7 +47,8 @@ type Props = {
   onDeclineInvite: (inviteId: string) => void
   onAddAnnouncement: () => void
   onAddPrize: () => void
-  onDeletePrize: (prizeId: string) => void
+  /** Asks first (#425): the page shows the confirm dialog. */
+  onDeletePrize: (prizeId: string, label: string) => void
   onPublish: () => void
 }
 
@@ -215,7 +216,7 @@ export function OverviewTab(p: Props) {
                       <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: theme.colors.text }}>{prize.place_label}</Text>
                     </View>
                     {isCreator && (
-                      <TouchableOpacity hitSlop={8} accessibilityLabel="Delete prize" onPress={() => p.onDeletePrize(prize.id)} style={{ marginTop: 4 }}>
+                      <TouchableOpacity hitSlop={8} accessibilityLabel="Delete prize" onPress={() => p.onDeletePrize(prize.id, prize.place_label)} style={{ marginTop: 4 }}>
                         <Ionicons name="trash-outline" size={13} color={theme.colors.subtext} />
                       </TouchableOpacity>
                     )}
@@ -232,7 +233,7 @@ export function OverviewTab(p: Props) {
                 <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>{prize.description}{prize.amount ? ` · ${prize.amount}` : ''}</Text>
               </View>
               {isCreator && (
-                <TouchableOpacity hitSlop={8} accessibilityLabel="Delete prize" onPress={() => p.onDeletePrize(prize.id)}>
+                <TouchableOpacity hitSlop={8} accessibilityLabel="Delete prize" onPress={() => p.onDeletePrize(prize.id, prize.place_label)}>
                   <Ionicons name="trash-outline" size={15} color={theme.colors.subtext} />
                 </TouchableOpacity>
               )}
