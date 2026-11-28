@@ -1,39 +1,24 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useRef, useState } from "react";
 import { useFocusEffect, Stack, usePathname, useRouter, useSegments } from "expo-router";
-import { Animated, Platform, Pressable, StyleSheet, TouchableOpacity, View } from "react-native";
-import { Text } from "../../../components/ui/Text";
-import { BlurView } from "expo-blur";
-import { LinearGradient } from "expo-linear-gradient";
-import Ionicons from "@expo/vector-icons/Ionicons";
+import { Platform, View } from "react-native";
 import { Slot } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { TabsActiveContext, TabsContext, TabsShellContext } from "../../../contexts/tabs";
+import { TabsProviders } from "../../../components/nav/TabsProviders";
 import { useWebNav } from "../../../contexts/webNav";
-import { shared, theme, BREAKPOINTS, TABS, TIGHT_TEXT_SCALE, tabIndexFromPath, SWIPE_NAVIGATION } from "../../../constants";
-import { colorScheme } from "../../../constants/theme";
-import { CreateMenuList } from "../../../components/CreateMenuList";
+import { theme, BREAKPOINTS, TABS, tabIndexFromPath, SWIPE_NAVIGATION } from "../../../constants";
+import { TabBar } from "../../../components/nav/TabBar";
 import { useChatUnread } from "../../../hooks/useChatUnread";
 import { useDocScrollMode } from "../../../hooks/useDocScrollMode";
 import { useIsNarrowWeb } from "../../../hooks/useIsNarrowWeb";
-import { shouldRefreshEventsOnFocus } from "../../../utils/monthKeys";
-import { toRoute } from "../../../utils/routes";
-import { queryString } from "../../../utils/urlState";
-import { tabParams } from "../../../utils/tabViews";
 import { useCreateMenu } from "../../../hooks/nav/useCreateMenu";
-import { UnreadPip } from "../../../components/ui/UnreadPip";
-import { nextTabBarHidden, tabPressResetsStack } from "../../../utils/navShell";
+import { useHidingTabBar } from "../../../hooks/nav/useHidingTabBar";
+import { useTabAddress } from "../../../hooks/nav/useTabAddress";
+import { shouldRefreshEventsOnFocus } from "../../../utils/monthKeys";
+import { tabPressResetsStack } from "../../../utils/navShell";
 import { useTourShell } from "../../../contexts/tour";
-import { TourTarget } from "../../../components/tour/TourTarget";
-import { noteScreen } from "../../../lib/analytics";
-import { TOUR_TARGETS } from "../../../constants";
 
-// The bottom bar renders TABS (constants/navigation.ts) in pager order, with the
-// create button inserted before the Chat tab.
-/** How far above the pill the feed fades out (part of tabBarHeight, so content still clears the bar). */
-const NAV_FADE = 20;
-/** The pill's own height on web (68 + its 1 px outline top and bottom); with the fade and bottom padding it gives the first-paint estimate of the bar. */
-const NAV_PILL_HEIGHT = 70;
-
+// The pager's shell (#426): tab state, the contexts tab screens read, and the stack. The bar
+// itself is components/nav/TabBar; wide web draws the sidebar in (app)/_layout instead.
 const noopSetTabBarHidden = (_hidden: boolean) => {};
 
 export default function TabsLayout() {
@@ -64,21 +49,6 @@ export default function TabsLayout() {
   const topInset = isWebBrowser ? 0 : insets.top
   const bottomInset = isWebBrowser ? 0 : (insets.bottom || theme.spacing.md)
 
-  const tabBarTranslateY = useRef(new Animated.Value(0)).current;
-  // Start from the bar's real size, not a guess: content padded by a wrong first height moves once the bar is measured.
-  const tabBarEstimate = NAV_FADE + NAV_PILL_HEIGHT + Math.max(bottomInset, 10) + 10;
-  const tabBarNaturalHeight = useRef(tabBarEstimate);
-  const [tabBarHeight, setTabBarHeight] = useState(tabBarEstimate);
-  const tabBarHiddenRef = useRef(false);
-  const setTabBarHidden = useCallback((hidden: boolean) => {
-    if (tabBarHiddenRef.current === hidden) return;
-    tabBarHiddenRef.current = hidden;
-    Animated.timing(tabBarTranslateY, {
-      toValue: hidden ? tabBarNaturalHeight.current : 0,
-      duration: 220,
-      useNativeDriver: Platform.OS !== 'web',
-    }).start();
-  }, [tabBarTranslateY]);
   const webNav = useWebNav();
   const router = useRouter();
   const isNarrowWeb = useIsNarrowWeb(BREAKPOINTS.sidebar);
@@ -88,20 +58,11 @@ export default function TabsLayout() {
   // page). Toggles body.doc-scroll so the page itself scrolls (browser bars collapse).
   const docScrollActive = useDocScrollMode(isNarrowWeb, activeTabIndex, pathname);
 
-  // In doc-scroll mode the tab bar hide/show is driven by window scroll here
-  // (one listener for all tabs) instead of per-screen ScrollView onScroll.
-  const lastWindowScrollY = useRef(0);
-  useEffect(() => {
-    if (!docScrollActive || typeof window === 'undefined') return;
-    const onScroll = () => {
-      const y = window.scrollY;
-      const hidden = nextTabBarHidden(y, lastWindowScrollY.current);
-      lastWindowScrollY.current = y;
-      if (hidden !== null) setTabBarHidden(hidden);
-    };
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
-  }, [docScrollActive, setTabBarHidden]);
+  // The bar slides away scrolling down and back scrolling up (in doc-scroll mode, one
+  // window listener for every tab instead of per-screen ScrollView onScroll).
+  const tabBar = useHidingTabBar(bottomInset, docScrollActive);
+  const setTabBarHidden = tabBar.setHidden;
+  const tabBarHeight = tabBar.height;
 
   // Stable callback so the TabsContext value (memoized below) doesn't change
   // identity on every render — keeps tab screens from re-rendering on a create-menu toggle.
@@ -133,87 +94,31 @@ export default function TabsLayout() {
     revealChrome: () => setTabBarHidden(false),
   });
 
-  const tabsShellValue = useMemo(() => ({
-    goToTab,
-    eventsRefreshTick,
-    pagerBlocked,
-    setTabBarHidden,
-    tabBarHeight,
-    docScrollActive,
-  }), [goToTab, eventsRefreshTick, pagerBlocked, setTabBarHidden, tabBarHeight, docScrollActive]);
-
-  const tabsActiveValue = useMemo(() => ({ activeTabIndex }), [activeTabIndex]);
-
-  const tabsContextValue = useMemo(() => ({
-    ...tabsShellValue,
-    activeTabIndex,
-  }), [tabsShellValue, activeTabIndex]);
-
-  const wideWebShellValue = useMemo(() => ({
-    goToTab: webNav.goToTab,
-    eventsRefreshTick,
-    pagerBlocked,
-    setTabBarHidden: noopSetTabBarHidden,
-    tabBarHeight: 0,
-    docScrollActive: false,
-  }), [webNav.goToTab, eventsRefreshTick, pagerBlocked]);
-
   // Wide web routes each tab as its own page, so the "active" tab is whichever the
   // URL names. Clubs and Chat only fetch while active — a hardcoded 0 here meant
   // they never fetched on desktop and spun forever.
   const wideWebTabIndex = tabIndexFromPath(pathname);
-  const wideWebActiveValue = useMemo(() => ({ activeTabIndex: wideWebTabIndex }), [wideWebTabIndex]);
 
-  const wideWebTabsValue = useMemo(() => ({
-    ...wideWebShellValue,
-    activeTabIndex: wideWebTabIndex,
-  }), [wideWebShellValue, wideWebTabIndex]);
-
-  // Usage metrics: the pager's tabs share one route, so the screen type there is the tab on
-  // show (the root layout records every other route by its pattern).
   const segments = useSegments() as string[];
   const onPager = segments.includes("(main)");
   const shownTab = Platform.OS === "web" && !isNarrowWeb ? wideWebTabIndex : activeTabIndex;
-  useEffect(() => {
-    if (onPager) noteScreen(TABS[shownTab].path);
-  }, [onPager, shownTab]);
-
-  // Narrow web keeps the address on the tab that's showing (with that tab's
-  // filters), so a copied link opens the same tab; and back/forward or a link to
-  // another tab's path moves the pager there. Replace, not push: switching tabs
-  // isn't a step for Back (the wide-web sidebar does the same).
-  const narrowWebPager = Platform.OS === "web" && isNarrowWeb && onPager;
-  useEffect(() => {
-    if (!narrowWebPager) return;
-    const tab = TABS[activeTabIndex];
-    if (pathname !== tab.path) router.replace(toRoute(tab.path + queryString(tabParams(tab.key))));
-  }, [narrowWebPager, activeTabIndex]); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => {
-    if (!narrowWebPager) return;
-    const fromPath = TABS.findIndex(t => t.path === pathname);
-    if (fromPath >= 0) setActiveTabIndex(fromPath);
-  }, [narrowWebPager, pathname]);
+  useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab });
 
   // ── Web (wide): sidebar in (app)/_layout — let Expo Router render the route ─
   // Placed after all hooks so hook order is stable across the breakpoint.
   if (Platform.OS === "web" && !isNarrowWeb) {
+    const wideValue = { goToTab: webNav.goToTab, eventsRefreshTick, pagerBlocked, setTabBarHidden: noopSetTabBarHidden, tabBarHeight: 0, docScrollActive: false, activeTabIndex: wideWebTabIndex };
     return (
-      <TabsShellContext.Provider value={wideWebShellValue}>
-        <TabsActiveContext.Provider value={wideWebActiveValue}>
-          <TabsContext.Provider value={wideWebTabsValue}>
-            <View style={{ flex: 1 }}>
-              <Slot />
-            </View>
-          </TabsContext.Provider>
-        </TabsActiveContext.Provider>
-      </TabsShellContext.Provider>
+      <TabsProviders value={wideValue}>
+        <View style={{ flex: 1 }}>
+          <Slot />
+        </View>
+      </TabsProviders>
     );
   }
 
   return (
-    <TabsShellContext.Provider value={tabsShellValue}>
-    <TabsActiveContext.Provider value={tabsActiveValue}>
-    <TabsContext.Provider value={tabsContextValue}>
+    <TabsProviders value={{ goToTab, eventsRefreshTick, pagerBlocked, setTabBarHidden, tabBarHeight, docScrollActive, activeTabIndex }}>
       <View style={[
         { backgroundColor: theme.colors.background, paddingTop: topInset },
         // Doc-scroll mode: auto height so content extends the document (body scrolls)
@@ -241,148 +146,17 @@ export default function TabsLayout() {
           }}
         />
 
-        {createMenu.open && (
-          <Pressable
-            style={Platform.OS === 'web'
-              ? ({ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 } as any)
-              : StyleSheet.absoluteFill}
-            onPress={createMenu.hide}
-          >
-            <BlurView
-              pointerEvents="none"
-              intensity={36}
-              tint={colorScheme}
-              style={StyleSheet.absoluteFill}
-            />
-            <View
-              pointerEvents="none"
-              style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.fabMenuBackdropDim }]}
-            />
-          </Pressable>
-        )}
-
-        {createMenu.open && (
-          <Animated.View
-            style={{
-              position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as any,
-              bottom: tabBarHeight + theme.spacing.sm,
-              right: theme.spacing.lg,
-              alignItems: "flex-end",
-              opacity: createMenu.anim,
-              transform: [{ translateY: createMenu.rise }],
-            }}
-          >
-            <CreateMenuList variant="overlay" onSelect={createMenu.choose} />
-          </Animated.View>
-        )}
-
-        {/* FAB button is now embedded in the nav bar — no separate FAB */}
-
-        <Animated.View
-          style={{
-            // 'fixed' on web: stays pinned to the viewport while the document scrolls
-            position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as any,
-            bottom: 0, left: 0, right: 0,
-            transform: [{ translateY: tabBarTranslateY }],
-          }}
-          onLayout={e => {
-            const h = e.nativeEvent.layout.height;
-            tabBarNaturalHeight.current = h;
-            setTabBarHeight(h);
-          }}
-        >
-          {/* Bottom padding spacer — counted in tabBarHeight for content offset.
-              No solid band: the feed fades out behind the pill instead of stopping in a hard line. */}
-          <View style={{ paddingTop: NAV_FADE, paddingBottom: Math.max(bottomInset, 10) + 10 }}>
-            <LinearGradient
-              pointerEvents="none"
-              colors={[theme.colors.background + '00', theme.colors.background + 'E6', theme.colors.background]}
-              locations={[0, 0.5, 1]}
-              style={StyleSheet.absoluteFill}
-            />
-            <View style={{
-              flexDirection: "row",
-              marginHorizontal: 14,
-              // Party invite: a lavender pill that floats above the feed (outline + lift so cards don't blend into it)
-              backgroundColor: theme.colors.navPill,
-              borderRadius: theme.radius.full,
-              borderWidth: 1,
-              borderColor: theme.colors.primary + '33',
-              paddingVertical: 8,
-              paddingHorizontal: 10,
-              alignItems: 'center',
-              shadowColor: theme.colors.text,
-              shadowOffset: { width: 0, height: 6 },
-              shadowOpacity: 0.16,
-              shadowRadius: 18,
-              elevation: 8,
-            }}>
-              {TABS.map(tab => {
-                const active = activeTabIndex === tab.pageIndex;
-
-                // Insert Create button between Clubs and Chat
-                const createBtn = tab.key === 'chat' ? (
-                  <TourTarget key="create" id={TOUR_TARGETS.create}>
-                  <TouchableOpacity
-                    onPress={createMenu.toggle}
-                    accessibilityRole="button"
-                    accessibilityLabel={createMenu.open ? 'Close create menu' : 'Create'}
-                    accessibilityState={{ expanded: createMenu.open }}
-                    testID="create-menu-button"
-                    style={{
-                      width: 48, height: 48, borderRadius: 24,
-                      backgroundColor: createMenu.open ? theme.colors.primaryDark : theme.colors.primary,
-                      alignItems: 'center', justifyContent: 'center',
-                    }}
-                  >
-                    <Animated.View style={{ transform: [{ rotate: createMenu.rotate }] }}>
-                      <Ionicons name="add" size={26} color={theme.colors.onPrimary} />
-                    </Animated.View>
-                  </TouchableOpacity>
-                  </TourTarget>
-                ) : null;
-
-                return (
-                  <React.Fragment key={tab.key}>
-                    {createBtn}
-                    <TourTarget id={TOUR_TARGETS.tab(tab.key)} style={{ flex: 1 }}>
-                    <TouchableOpacity
-                      onPress={() => handleTabPress(tab.pageIndex)}
-                      accessibilityRole="button"
-                      accessibilityLabel={active ? `${tab.name}, current tab` : tab.name}
-                      style={{
-                        alignItems: "center", gap: 3,
-                        paddingVertical: 6, borderRadius: 14,
-                        backgroundColor: 'transparent',
-                      }}
-                    >
-                      <View style={{ position: "relative" }}>
-                        <Ionicons
-                          name={tab.icon}
-                          size={20}
-                          color={active ? theme.colors.primaryText : theme.colors.navInk}
-                        />
-                        {tab.key === 'chat' && <UnreadPip count={chatUnread} size="sm" style={shared.navIconBadge} testID="chat-unread-badge" />}
-                      </View>
-                      <Text numberOfLines={1} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{
-                        fontSize: theme.font.size.xs,
-                        fontFamily: active ? theme.fonts.bodySemiBold : theme.fonts.body,
-                        color: active ? theme.colors.primaryText : theme.colors.navInk,
-                        letterSpacing: 0.3,
-                      }}>
-                        {tab.mobileLabel}
-                      </Text>
-                    </TouchableOpacity>
-                    </TourTarget>
-                  </React.Fragment>
-                );
-              })}
-            </View>
-          </View>
-        </Animated.View>
+        <TabBar
+          activeTabIndex={activeTabIndex}
+          chatUnread={chatUnread}
+          createMenu={createMenu}
+          onTabPress={handleTabPress}
+          translateY={tabBar.translateY}
+          onLayout={tabBar.onLayout}
+          bottomInset={bottomInset}
+          height={tabBarHeight}
+        />
       </View>
-    </TabsContext.Provider>
-    </TabsActiveContext.Provider>
-    </TabsShellContext.Provider>
+    </TabsProviders>
   );
 }
