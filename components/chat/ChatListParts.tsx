@@ -1,6 +1,7 @@
 import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import { Text } from '../ui/Text'
-import { TIGHT_TEXT_SCALE, theme } from '../../constants'
+import { theme } from '../../constants'
+import { UnreadPip } from '../ui/UnreadPip'
 import { ClubAvatarTile, InitialsTile } from '../club/ClubListParts'
 import type { ConversationRow } from '../../types'
 
@@ -16,13 +17,9 @@ type RowProps = {
   onSilence?: () => void
 }
 
-/** The pink count of unread messages; `conversation-unread` sums to the tab badge (e2e). */
-function UnreadPip({ count }: { count: number }) {
-  return (
-    <View testID="conversation-unread" style={styles.pip}>
-      <Text style={styles.pipText} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{count > 99 ? '99+' : count}</Text>
-    </View>
-  )
+/** The pink count of unread messages (`UnreadPip`, #426); `conversation-unread` sums to the tab badge (e2e). */
+function RowUnread({ count }: { count: number }) {
+  return <UnreadPip count={count} testID="conversation-unread" />
 }
 
 /** A club's chat as a tile in the sideways row at the top of Chat (Party invite layout). */
@@ -38,7 +35,7 @@ export function ClubChatTile({ row, title, preview, onPress }: Omit<RowProps, 'a
     >
       <View>
         <ClubAvatarTile club={{ name: title, avatar_url: row.club_avatar_url }} size={TILE} radius={24} />
-        {unread > 0 && <View style={styles.tilePip}><UnreadPip count={unread} /></View>}
+        {unread > 0 && <View style={styles.tilePip}><RowUnread count={unread} /></View>}
       </View>
       <Text style={styles.tileName} numberOfLines={2}>{title}</Text>
       <Text style={[styles.tileMeta, unread > 0 && styles.tileMetaUnread]} numberOfLines={1}>{preview}</Text>
@@ -79,7 +76,7 @@ export function ConversationListRow({ row, title, preview, time, avatarUri, onPr
         </View>
         <View style={[styles.line, { marginTop: 2 }]}>
           <Text style={[styles.preview, unread > 0 && styles.previewUnread]} numberOfLines={1}>{preview}</Text>
-          {unread > 0 && <UnreadPip count={unread} />}
+          {unread > 0 && <RowUnread count={unread} />}
         </View>
       </View>
     </Pressable>
@@ -112,15 +109,4 @@ const styles = StyleSheet.create({
   timeUnread: { fontFamily: theme.fonts.bodySemiBold, color: theme.colors.primaryText },
   preview: { flex: 1, fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext },
   previewUnread: { fontFamily: theme.fonts.bodyMedium, color: theme.colors.text },
-  pip: {
-    minWidth: 22,
-    height: 22,
-    paddingHorizontal: 6,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.hot,
-    alignItems: 'center',
-    justifyContent: 'center',
-    flexShrink: 0,
-  },
-  pipText: { fontFamily: theme.fonts.bodyBold, fontSize: theme.font.size.xs, color: theme.colors.white },
 })

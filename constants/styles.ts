@@ -1792,4 +1792,15 @@ export const shared = StyleSheet.create({
   ecRsvpOff: { backgroundColor: colors.card, borderColor: colors.border },
   ecRsvpTextHero: { fontFamily: fonts.displaySemiBold, fontSize: font.size.sm, letterSpacing: 0.2 },
   ecRsvpTextRow: { fontFamily: fonts.displaySemiBold, fontSize: font.size.xs },
+
+  // Unread count pip (#426, components/ui/UnreadPip): one look on the phone tab bar, the
+  // desktop sidebar (sm, over the Chat icon) and the chat list (md).
+  unreadPip: {
+    minWidth: 22, height: 22, paddingHorizontal: 6, borderRadius: radius.full,
+    backgroundColor: colors.hot, alignItems: 'center', justifyContent: 'center', flexShrink: 0,
+  },
+  unreadPipSm: { minWidth: 18, height: 18, paddingHorizontal: 3 },
+  unreadPipText: { fontFamily: fonts.bodyBold, fontSize: font.size.xs, color: colors.white, lineHeight: 13 },
+  /** Where the pip sits on a nav icon (tab bar and sidebar alike). */
+  navIconBadge: { position: 'absolute', top: -5, right: -8 },
 })
