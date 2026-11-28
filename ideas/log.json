@@ -760,23 +760,26 @@
     "n": 1,
     "title": "A mobile-browsers nightly you can trust: tell a stuck phone from a broken pull",
     "bucket": "testing",
-    "status": "proposed",
-    "summary": "Pull-to-refresh nightly red 5 of last 10 runs, none from the app: count only the feed read, check the swipe reached the page, CSS-pixel pulls, longer iOS webview connect, one retry for environment failures, outcome table in the job summary."
+    "status": "approved",
+    "summary": "Pull-to-refresh nightly red 5 of last 10 runs, none from the app: count only the feed read, check the swipe reached the page, CSS-pixel pulls, longer iOS webview connect, one retry for environment failures, outcome table in the job summary.",
+    "issue": 424
   },
   {
     "date": "2026-11-28",
     "n": 2,
     "title": "One kind of \"Are you sure?\": the last browser pop-ups onto the app's dialog, and a confirm before deleting a message",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "5 confirms (Leave club, Silence x3, Delete event comment) use window.confirm via utils/confirm.ts; move to ConfirmDialog via a small useConfirmDialog hook, ask before chat message and prize deletes (one tap today), delete utils/confirm.ts with a source test."
+    "status": "approved",
+    "summary": "5 confirms (Leave club, Silence x3, Delete event comment) use window.confirm via utils/confirm.ts; move to ConfirmDialog via a small useConfirmDialog hook, ask before chat message and prize deletes (one tap today), delete utils/confirm.ts with a source test.",
+    "issue": 425
   },
   {
     "date": "2026-11-28",
     "n": 3,
     "title": "One navigation shell: the create menu, the unread badge and the tab bar in shared pieces",
     "bucket": "refactor",
-    "status": "proposed",
-    "summary": "(tabs)/_layout 425 + (app)/_layout 320 lines duplicate create-menu state and the unread badge (already drifted: Outfit 700 vs 800, offsets); useCreateMenu, ui/UnreadPip, TabBar/Sidebar, useHidingTabBar, useTabAddress, pure utils/navShell with tests."
+    "status": "approved",
+    "summary": "(tabs)/_layout 425 + (app)/_layout 320 lines duplicate create-menu state and the unread badge (already drifted: Outfit 700 vs 800, offsets); useCreateMenu, ui/UnreadPip, TabBar/Sidebar, useHidingTabBar, useTabAddress, pure utils/navShell with tests.",
+    "issue": 426
   }
 ]
