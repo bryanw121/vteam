@@ -1,16 +1,16 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Animated, Image, Platform, Pressable, View, TouchableOpacity } from 'react-native'
 import { Text } from '../../components/ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Stack, useRouter, usePathname } from 'expo-router'
-import { theme, BADGE_DEFINITIONS, BREAKPOINTS, TABS, TIGHT_TEXT_SCALE, tabIndexFromPath, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
-import type { CreateMenuOption } from '../../constants'
+import { shared, theme, BADGE_DEFINITIONS, BREAKPOINTS, TABS, tabIndexFromPath, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
 import { CreateMenuList } from '../../components/CreateMenuList'
 import { WebNavContext } from '../../contexts/webNav'
 import { SentryErrorBoundary } from '../../components/SentryErrorBoundary'
 import { ChatUnreadProvider, useChatUnread } from '../../hooks/useChatUnread'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
-import { useRequireSignIn } from '../../hooks/useRequireSignIn'
+import { useCreateMenu } from '../../hooks/nav/useCreateMenu'
+import { UnreadPip } from '../../components/ui/UnreadPip'
 import { usePlayerSetupGate } from '../../hooks/usePlayerSetupGate'
 import { routes, toRoute } from '../../utils/routes'
 import { queryString } from '../../utils/urlState'
@@ -85,30 +85,12 @@ function AppLayoutInner() {
     if (Platform.OS === 'web') return
     BADGE_IMAGE_URLS.forEach(url => { void Image.prefetch(url) })
   }, [])
-  const [fabOpen, setFabOpen] = useState(false)
-  const fabAnim = useRef(new Animated.Value(0)).current
+  const createMenu = useCreateMenu()
   const isNarrowWeb = useIsNarrowWeb(BREAKPOINTS.sidebar)
-  const requireSignIn = useRequireSignIn()
 
   function goToTab(index: number) {
     // Back to the tab with the filters it last had (utils/tabViews).
     router.replace(toRoute(TABS[index].path + queryString(tabParams(TABS[index].key))))
-  }
-
-  // Anyone may open the menu ("Book a court" is public); creating on vteam asks guests to sign in (goCreate).
-  function openFab() {
-    setFabOpen(true)
-    Animated.spring(fabAnim, { toValue: 1, useNativeDriver: true, tension: 120, friction: 8 }).start()
-  }
-
-  function closeFab() {
-    Animated.timing(fabAnim, { toValue: 0, duration: 150, useNativeDriver: true }).start(() => setFabOpen(false))
-  }
-
-  function goCreate(option: CreateMenuOption) {
-    closeFab()
-    if (option.requiresAuth && !requireSignIn()) return
-    setTimeout(() => router.push(option.path), 160)
   }
 
   const sidebarActive = tabIndexFromPath(pathname)
@@ -164,7 +146,6 @@ function AppLayoutInner() {
 
             {TABS.map((tab, i) => {
               const active = sidebarActive === i
-              const badge = tab.key === 'chat' && chatUnread > 0 ? chatUnread : 0
               return (
                 <TourTarget key={tab.key} id={TOUR_TARGETS.tab(tab.key)}>
                 <TouchableOpacity
@@ -189,19 +170,7 @@ function AppLayoutInner() {
                       size={20}
                       color={active ? theme.colors.primaryText : theme.colors.subtext}
                     />
-                    {badge > 0 && (
-                      <View testID="chat-unread-badge" style={{
-                        position: 'absolute', top: -5, right: -8,
-                        minWidth: 18, height: 18, borderRadius: 9,
-                        backgroundColor: theme.colors.hot,
-                        alignItems: 'center', justifyContent: 'center',
-                        paddingHorizontal: 3,
-                      }}>
-                        <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.xs, color: theme.colors.white, lineHeight: 13 }}>
-                          {badge > 99 ? '99+' : badge}
-                        </Text>
-                      </View>
-                    )}
+                    {tab.key === 'chat' && <UnreadPip count={chatUnread} size="sm" style={shared.navIconBadge} testID="chat-unread-badge" />}
                   </View>
                   {!collapsed && (
                     <Text style={{
@@ -237,26 +206,26 @@ function AppLayoutInner() {
             </Stack>
 
             {/* FAB backdrop */}
-            {fabOpen && (
+            {createMenu.open && (
               <Pressable
                 style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
-                onPress={closeFab}
+                onPress={createMenu.hide}
               />
             )}
 
             {/* FAB popup options */}
-            {fabOpen && (
+            {createMenu.open && (
               <Animated.View
                 style={{
                   position: 'absolute',
                   bottom: 32 + 52 + theme.spacing.sm,
                   right: 32,
                   alignItems: 'flex-end',
-                  opacity: fabAnim,
-                  transform: [{ translateY: fabAnim.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
+                  opacity: createMenu.anim,
+                  transform: [{ translateY: createMenu.rise }],
                 }}
               >
-                <CreateMenuList variant="panel" onSelect={goCreate} />
+                <CreateMenuList variant="panel" onSelect={createMenu.choose} />
               </Animated.View>
             )}
 
@@ -265,10 +234,10 @@ function AppLayoutInner() {
             {pathname === routes.events() && (
               <TourTarget id={TOUR_TARGETS.create} style={{ position: 'absolute', bottom: 32, right: 32 }}>
               <TouchableOpacity
-                onPress={fabOpen ? closeFab : openFab}
+                onPress={createMenu.toggle}
                 accessibilityRole="button"
-                accessibilityLabel={fabOpen ? 'Close create menu' : 'Create'}
-                accessibilityState={{ expanded: fabOpen }}
+                accessibilityLabel={createMenu.open ? 'Close create menu' : 'Create'}
+                accessibilityState={{ expanded: createMenu.open }}
                 testID="create-menu-button"
                 style={{
                   width: 52,
@@ -283,7 +252,7 @@ function AppLayoutInner() {
                   shadowRadius: 6,
                 }}
               >
-                <Animated.View style={{ transform: [{ rotate: fabAnim.interpolate({ inputRange: [0, 1], outputRange: ['0deg', '45deg'] }) }] }}>
+                <Animated.View style={{ transform: [{ rotate: createMenu.rotate }] }}>
                   <Ionicons name="add" size={28} color={theme.colors.white} />
                 </Animated.View>
               </TouchableOpacity>

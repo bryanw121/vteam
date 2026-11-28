@@ -9,9 +9,8 @@ import { Slot } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabsActiveContext, TabsContext, TabsShellContext } from "../../../contexts/tabs";
 import { useWebNav } from "../../../contexts/webNav";
-import { theme, BREAKPOINTS, TABS, TIGHT_TEXT_SCALE, tabIndexFromPath, SWIPE_NAVIGATION } from "../../../constants";
+import { shared, theme, BREAKPOINTS, TABS, TIGHT_TEXT_SCALE, tabIndexFromPath, SWIPE_NAVIGATION } from "../../../constants";
 import { colorScheme } from "../../../constants/theme";
-import type { CreateMenuOption } from "../../../constants";
 import { CreateMenuList } from "../../../components/CreateMenuList";
 import { useChatUnread } from "../../../hooks/useChatUnread";
 import { useDocScrollMode } from "../../../hooks/useDocScrollMode";
@@ -20,7 +19,9 @@ import { shouldRefreshEventsOnFocus } from "../../../utils/monthKeys";
 import { toRoute } from "../../../utils/routes";
 import { queryString } from "../../../utils/urlState";
 import { tabParams } from "../../../utils/tabViews";
-import { useRequireSignIn } from "../../../hooks/useRequireSignIn";
+import { useCreateMenu } from "../../../hooks/nav/useCreateMenu";
+import { UnreadPip } from "../../../components/ui/UnreadPip";
+import { nextTabBarHidden, tabPressResetsStack } from "../../../utils/navShell";
 import { useTourShell } from "../../../contexts/tour";
 import { TourTarget } from "../../../components/tour/TourTarget";
 import { noteScreen } from "../../../lib/analytics";
@@ -51,8 +52,8 @@ export default function TabsLayout() {
     return () => { blurredAtMs.current = Date.now(); };
   }, []));
 
-  const [fabOpen, setFabOpen] = useState(false);
-  const fabAnim = useRef(new Animated.Value(0)).current;
+  const createMenu = useCreateMenu();
+  const { hide: closeCreateMenu, openRef: createMenuOpenRef } = createMenu;
   const insets = useSafeAreaInsets();
 
   // In a mobile browser the home indicator area is already covered by the browser
@@ -87,9 +88,6 @@ export default function TabsLayout() {
   // page). Toggles body.doc-scroll so the page itself scrolls (browser bars collapse).
   const docScrollActive = useDocScrollMode(isNarrowWeb, activeTabIndex, pathname);
 
-  // Track fab open in a ref so goToTab can stay a stable callback (below).
-  const fabOpenRef = useRef(false);
-
   // In doc-scroll mode the tab bar hide/show is driven by window scroll here
   // (one listener for all tabs) instead of per-screen ScrollView onScroll.
   const lastWindowScrollY = useRef(0);
@@ -97,40 +95,25 @@ export default function TabsLayout() {
     if (!docScrollActive || typeof window === 'undefined') return;
     const onScroll = () => {
       const y = window.scrollY;
-      const diff = y - lastWindowScrollY.current;
+      const hidden = nextTabBarHidden(y, lastWindowScrollY.current);
       lastWindowScrollY.current = y;
-      if (y <= 60) { setTabBarHidden(false); return; }
-      if (Math.abs(diff) > 5) setTabBarHidden(diff > 0);
+      if (hidden !== null) setTabBarHidden(hidden);
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, [docScrollActive, setTabBarHidden]);
 
-  // Stable callbacks so the TabsContext value (memoized below) doesn't change
-  // identity on every render — keeps tab screens from re-rendering on fab toggle.
-  const closeFab = useCallback(() => {
-    fabOpenRef.current = false;
-    Animated.timing(fabAnim, { toValue: 0, duration: 150, useNativeDriver: true }).start(() => setFabOpen(false));
-  }, [fabAnim]);
-
-  const requireSignIn = useRequireSignIn();
-  // Anyone may open the menu: "Book a court" is public. Creating on vteam asks
-  // guests to sign in when they pick it (goCreate).
-  const openFab = useCallback(() => {
-    fabOpenRef.current = true;
-    setFabOpen(true);
-    Animated.spring(fabAnim, { toValue: 1, useNativeDriver: true, tension: 120, friction: 8 }).start();
-  }, [fabAnim]);
-
+  // Stable callback so the TabsContext value (memoized below) doesn't change
+  // identity on every render — keeps tab screens from re-rendering on a create-menu toggle.
   const goToTab = useCallback((index: number) => {
     setActiveTabIndex(index);
-    if (fabOpenRef.current) closeFab();
+    if (createMenuOpenRef.current) closeCreateMenu();
     setTabBarHidden(false);
-  }, [closeFab, setTabBarHidden]);
+  }, [closeCreateMenu, createMenuOpenRef, setTabBarHidden]);
 
   /** When a stack screen (settings or another user's profile) is open, switch tabs by resetting the stack to the right home route. */
   function handleTabPress(tabIndex: number) {
-    if (pathname.startsWith("/settings") || /^\/profile\/[^/]+$/.test(pathname) || pathname.startsWith("/chat")) {
+    if (tabPressResetsStack(pathname)) {
       router.replace(TABS[tabIndex].path);
     }
     goToTab(tabIndex);
@@ -149,13 +132,6 @@ export default function TabsLayout() {
     },
     revealChrome: () => setTabBarHidden(false),
   });
-
-  function goCreate(option: CreateMenuOption) {
-    closeFab();
-    // Creating on vteam needs an account; guests go to sign-in and come back here.
-    if (option.requiresAuth && !requireSignIn()) return;
-    setTimeout(() => router.push(option.path), 160);
-  }
 
   const tabsShellValue = useMemo(() => ({
     goToTab,
@@ -265,12 +241,12 @@ export default function TabsLayout() {
           }}
         />
 
-        {fabOpen && (
+        {createMenu.open && (
           <Pressable
             style={Platform.OS === 'web'
               ? ({ position: 'fixed', top: 0, left: 0, right: 0, bottom: 0 } as any)
               : StyleSheet.absoluteFill}
-            onPress={closeFab}
+            onPress={createMenu.hide}
           >
             <BlurView
               pointerEvents="none"
@@ -285,18 +261,18 @@ export default function TabsLayout() {
           </Pressable>
         )}
 
-        {fabOpen && (
+        {createMenu.open && (
           <Animated.View
             style={{
               position: (Platform.OS === 'web' ? 'fixed' : 'absolute') as any,
               bottom: tabBarHeight + theme.spacing.sm,
               right: theme.spacing.lg,
               alignItems: "flex-end",
-              opacity: fabAnim,
-              transform: [{ translateY: fabAnim.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }],
+              opacity: createMenu.anim,
+              transform: [{ translateY: createMenu.rise }],
             }}
           >
-            <CreateMenuList variant="overlay" onSelect={goCreate} />
+            <CreateMenuList variant="overlay" onSelect={createMenu.choose} />
           </Animated.View>
         )}
 
@@ -343,24 +319,23 @@ export default function TabsLayout() {
             }}>
               {TABS.map(tab => {
                 const active = activeTabIndex === tab.pageIndex;
-                const badge = tab.key === 'chat' && chatUnread > 0 ? chatUnread : 0;
 
                 // Insert Create button between Clubs and Chat
                 const createBtn = tab.key === 'chat' ? (
                   <TourTarget key="create" id={TOUR_TARGETS.create}>
                   <TouchableOpacity
-                    onPress={fabOpen ? closeFab : openFab}
+                    onPress={createMenu.toggle}
                     accessibilityRole="button"
-                    accessibilityLabel={fabOpen ? 'Close create menu' : 'Create'}
-                    accessibilityState={{ expanded: fabOpen }}
+                    accessibilityLabel={createMenu.open ? 'Close create menu' : 'Create'}
+                    accessibilityState={{ expanded: createMenu.open }}
                     testID="create-menu-button"
                     style={{
                       width: 48, height: 48, borderRadius: 24,
-                      backgroundColor: fabOpen ? theme.colors.primaryDark : theme.colors.primary,
+                      backgroundColor: createMenu.open ? theme.colors.primaryDark : theme.colors.primary,
                       alignItems: 'center', justifyContent: 'center',
                     }}
                   >
-                    <Animated.View style={{ transform: [{ rotate: fabAnim.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "45deg"] }) }] }}>
+                    <Animated.View style={{ transform: [{ rotate: createMenu.rotate }] }}>
                       <Ionicons name="add" size={26} color={theme.colors.onPrimary} />
                     </Animated.View>
                   </TouchableOpacity>
@@ -387,19 +362,7 @@ export default function TabsLayout() {
                           size={20}
                           color={active ? theme.colors.primaryText : theme.colors.navInk}
                         />
-                        {badge > 0 && (
-                          <View testID="chat-unread-badge" style={{
-                            position: "absolute", top: -4, right: -7,
-                            minWidth: 18, height: 18, borderRadius: 9,
-                            backgroundColor: theme.colors.hot,
-                            alignItems: "center", justifyContent: "center",
-                            paddingHorizontal: 2,
-                          }}>
-                            <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{ fontFamily: theme.fonts.bodyBold, fontSize: theme.font.size.xs, color: theme.colors.white, lineHeight: 13 }}>
-                              {badge > 99 ? "99+" : badge}
-                            </Text>
-                          </View>
-                        )}
+                        {tab.key === 'chat' && <UnreadPip count={chatUnread} size="sm" style={shared.navIconBadge} testID="chat-unread-badge" />}
                       </View>
                       <Text numberOfLines={1} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{
                         fontSize: theme.font.size.xs,
