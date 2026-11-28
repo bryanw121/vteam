@@ -81,5 +81,10 @@
     "mobile": {
       "tap-target-44": 13
     }
+  },
+  "club-leave-dialog": {
+    "mobile": {
+      "tap-target-44": 2
+    }
   }
 }

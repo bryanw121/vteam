@@ -1728,6 +1728,16 @@ export type ConfirmDialogProps = {
   testIDPrefix?: string
 }
 
+/** One yes/no for `useConfirmDialog` (#425): the words, and what Confirm does. */
+export type ConfirmRequest = {
+  title: string
+  body?: string
+  confirmLabel: string
+  /** Red confirm button (default true: these are leaves, deletes and silences). */
+  destructive?: boolean
+  onConfirm: () => void
+}
+
 export type BottomSheetProps = {
   visible: boolean
   onDismiss: () => void
@@ -1907,6 +1917,7 @@ export type TournamentConfirm =
   | { kind: 'withdraw' }
   | { kind: 'removeTeam'; teamId: string; teamName: string }
   | { kind: 'deleteComment'; commentId: string }
+  | { kind: 'deletePrize'; prizeId: string; label: string }
   | { kind: 'seedBracket' }
 
 /** A profile offered by the tournament invite search. */
