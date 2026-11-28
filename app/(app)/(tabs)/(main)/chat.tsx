@@ -13,13 +13,13 @@ import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { useOpenDm } from '../../../../hooks/useOpenDm'
 import { useTabsActive, useTabsShell } from '../../../../contexts/tabs'
 import { timeAgo, lastMessagePreview } from '../../../../utils/chatUtils'
-import { profileAvatarSmallUri, profileDisplayName, confirmDestructive } from '../../../../utils'
+import { profileAvatarSmallUri, profileDisplayName } from '../../../../utils'
 import { searchMembers } from '../../../../lib/memberSearch'
 import { routes } from '../../../../utils/routes'
 import type { ConversationRow, Profile } from '../../../../types'
 import { useSession } from '../../../../contexts/session'
 import { SignInPrompt } from '../../../../components/SignInPrompt'
-import { ScreenHeader, ScreenState } from '../../../../components/ui'
+import { ScreenHeader, ScreenState, useConfirmDialog } from '../../../../components/ui'
 import { DELETED_USER_LABEL } from '../../../../constants/copy'
 import { Spinner } from '../../../../components/ui/Spinner'
 import { ClubChatTile, ConversationListRow } from '../../../../components/chat/ChatListParts'
@@ -196,13 +196,14 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
     router.push(routes.conversation(row.conversation_id))
   }
 
+  const silenceConfirm = useConfirmDialog('silence-dialog')
   function confirmSilenceFromList(otherUserId: string, label: string) {
-    confirmDestructive(
-      'Silence this user?',
-      `${label} — their chat messages will be hidden. Undo under Profile → Silenced people.`,
-      'Silence',
-      () => { void silenceUser(otherUserId) },
-    )
+    silenceConfirm.ask({
+      title: `Silence ${label}?`,
+      body: 'Their chat messages will be hidden. Events and club activity stay the same. Undo anytime under Profile → Silenced people.',
+      confirmLabel: 'Silence',
+      onConfirm: () => { void silenceUser(otherUserId) },
+    })
   }
 
   function rowProps(item: ConversationRow) {
@@ -303,6 +304,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
         silencedUserIds={silencedUserIds}
         myId={myId}
       />
+      {silenceConfirm.dialog}
     </View>
   )
 }

@@ -101,6 +101,8 @@ async function runAction(page, action) {
     } else await byId.click({ timeout: 10000 })
   }
   else if (action.click) await page.getByText(action.click, { exact: false }).first().click({ timeout: 10000 })
+  // Right click (desktop) / long press stand-in: opens a chat message's menu.
+  else if (action.contextClick) await page.getByText(action.contextClick, { exact: false }).first().click({ button: 'right', timeout: 10000 })
   else if (action.scroll) {
     const vp = page.viewportSize()
     await page.mouse.move(vp.width / 2, vp.height / 2)

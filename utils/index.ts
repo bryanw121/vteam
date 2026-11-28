@@ -2,7 +2,6 @@ import type { Profile, VolleyballPosition, VolleyballSkillLevel, EventAttendee, 
 import { AVATARS_BUCKET, CLUB_AVATARS_BUCKET } from '../constants/storage'
 import { SKILL_LEVEL_LABELS } from '../constants/copy'
 
-export { confirmDestructive } from './confirm'
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL!
 

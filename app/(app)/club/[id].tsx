@@ -12,7 +12,7 @@ import { ClubMembershipBar } from '../../../components/club/ClubMembershipBar'
 import { ClubEditForm } from '../../../components/club/ClubEditForm'
 import { ClubUpdates } from '../../../components/club/ClubUpdates'
 import { ClubEvents, ClubMembersList } from '../../../components/club/ClubMembersList'
-import { ConfirmDialog, ScreenState } from '../../../components/ui'
+import { ConfirmDialog, ScreenState, useConfirmDialog } from '../../../components/ui'
 import { Text } from '../../../components/ui/Text'
 import { invalidate, queryKey, useFocusRefetch } from '../../../lib/query'
 import { useSession } from '../../../contexts/session'
@@ -23,7 +23,7 @@ import { useClubEdit } from '../../../hooks/club/useClubEdit'
 import { useClubMedia } from '../../../hooks/club/useClubMedia'
 import { useDeleteClub } from '../../../hooks/club/useDeleteClub'
 import { memberNameLookup } from '../../../utils/clubForm'
-import { confirmDestructive, profileDisplayName } from '../../../utils'
+import { profileDisplayName } from '../../../utils'
 import { routes } from '../../../utils/routes'
 import { shared, theme } from '../../../constants'
 
@@ -87,9 +87,15 @@ export default function ClubDetailScreen() {
     void membership.mutate('join')
   }
 
+  const leaveConfirm = useConfirmDialog('club-leave-dialog')
   function leave() {
     if (!userId || !club) return
-    confirmDestructive('Leave club', `Leave ${club.name}?`, 'Leave', () => void membership.mutate('leave'))
+    leaveConfirm.ask({
+      title: 'Leave club?',
+      body: `You'll stop seeing ${club.name}'s updates and game alerts. You can join again any time.`,
+      confirmLabel: 'Leave',
+      onConfirm: () => void membership.mutate('leave'),
+    })
   }
 
   return (
@@ -190,7 +196,7 @@ export default function ClubDetailScreen() {
 
       <ConfirmDialog
         visible={deletion.visible}
-        title="Delete club"
+        title="Delete club?"
         body={`Delete ${club?.name ?? 'this club'}? This cannot be undone.`}
         confirmLabel="Delete"
         destructive
@@ -199,6 +205,7 @@ export default function ClubDetailScreen() {
         onCancel={deletion.close}
         testIDPrefix="club-delete-dialog"
       />
+      {leaveConfirm.dialog}
     </View>
   )
 }
