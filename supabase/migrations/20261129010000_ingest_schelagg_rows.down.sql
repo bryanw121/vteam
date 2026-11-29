@@ -29,12 +29,13 @@ begin
   end if;
 
   insert into public.external_sessions as es (
-    id, source_id, title, venue, city, surface, session_type, level, price,
+    id, source_id, region, title, venue, city, surface, session_type, level, price,
     starts_at, ends_at, signup_url, signup_label, note, canceled, verified_at, updated_at
   )
   select
     o->>'id',
     o->>'source_id',
+    o->>'region',
     o->>'title',
     o->>'venue',
     nullif(o->>'city', ''),
@@ -52,13 +53,14 @@ begin
     run_at
   from jsonb_array_elements(coalesce(feed->'occurrences', '[]'::jsonb)) as o
   where o->>'sport' = 'volleyball'
-    and o->>'region' = 'austin'
+    and coalesce(o->>'region', '') <> ''
     and coalesce(o->>'id', '') <> ''
     and coalesce(o->>'title', '') <> ''
     and coalesce(o->>'venue', '') <> ''
     and o->>'starts_at' is not null
   on conflict (id) do update set
     source_id = excluded.source_id,
+    region = excluded.region,
     title = excluded.title,
     venue = excluded.venue,
     city = excluded.city,
@@ -80,6 +82,8 @@ begin
     delete from public.external_sessions
     where updated_at < run_at and starts_at >= run_at;
   end if;
+  -- Prune sessions that started more than a week ago so the table doesn't grow forever.
+  delete from public.external_sessions where starts_at < run_at - interval '7 days';
   return n;
 end;
 $$;
