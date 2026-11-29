@@ -106,8 +106,8 @@ function CrashFallback({ resetError }: { resetError: () => void }) {
           </>
         ) : (
           <>
-            <Button label={CRASH_COPY.tryAgain} onPress={() => leave(null)} style={shared.crashButton} />
-            <Button label={CRASH_COPY.goToEvents} variant="ghost" onPress={() => leave(routes.app())} style={shared.crashButton} />
+            <Button label={CRASH_COPY.tryAgain} onPress={() => leave(null)} style={shared.crashButton} testID="crash-try-again" />
+            <Button label={CRASH_COPY.goToEvents} variant="ghost" onPress={() => leave(routes.app())} style={shared.crashButton} testID="crash-go-to-events" />
           </>
         )}
       </View>
