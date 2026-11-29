@@ -1,15 +1,22 @@
-import React, { useState } from 'react'
+import React, { Suspense, lazy, useState } from 'react'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
-import { BottomSheet, Chip } from '../ui'
+import { Chip } from '../ui/Chip'
 import { theme } from '../../constants'
 import { FEED_WHEN_COPY } from '../../constants/copy'
-import { GAME_ALERT_TIME_BUCKETS } from '../../constants/gameAlerts'
 import { hitV } from '../../utils/hitArea'
-import type { FeedWhen } from '../../types'
+import type { FeedWhen, GameAlertTime } from '../../types'
+
+const FeedWhenSheet = lazy(() => import('./FeedWhenSheet'))
 
 const PILL_HIT = hitV(36)
+
+const WHEN_BUCKETS: readonly { key: GameAlertTime; label: string }[] = [
+  { key: 'weekday_evening', label: 'Weekday evenings' },
+  { key: 'weekday_day', label: 'Weekday daytime' },
+  { key: 'weekend', label: 'Weekends' },
+]
 
 type WhenChipsProps = {
   active: FeedWhen
@@ -32,7 +39,7 @@ export function FeedWhenChips({ active, onSelect }: WhenChipsProps) {
           active={active === 'any'}
           onPress={() => onSelect('any')}
         />
-        {GAME_ALERT_TIME_BUCKETS.map(bucket => (
+        {WHEN_BUCKETS.map(bucket => (
           <Chip
             key={bucket.key}
             testID={`when-${bucket.key}`}
@@ -53,8 +60,8 @@ type WhenPillProps = {
 }
 
 /**
- * Standalone "When" pill + sheet matching `FeedCityPill` (#419): "Any time",
- * "Evenings", "Daytime", "Weekends".
+ * Standalone "When" pill + lazy-loaded sheet matching `FeedCityPill` (#419):
+ * "Any time", "Evenings", "Daytime", "Weekends".
  */
 export function FeedWhenPill({ value, onChange }: WhenPillProps) {
   const [open, setOpen] = useState(false)
@@ -85,58 +92,17 @@ export function FeedWhenPill({ value, onChange }: WhenPillProps) {
           />
         </View>
       </TouchableOpacity>
-      <FeedWhenSheet
-        visible={open}
-        value={value}
-        onSelect={next => { onChange(next); setOpen(false) }}
-        onDismiss={() => setOpen(false)}
-      />
+      {open ? (
+        <Suspense fallback={null}>
+          <FeedWhenSheet
+            visible={open}
+            value={value}
+            onSelect={next => { onChange(next); setOpen(false) }}
+            onDismiss={() => setOpen(false)}
+          />
+        </Suspense>
+      ) : null}
     </>
-  )
-}
-
-type WhenSheetProps = {
-  visible: boolean
-  value: FeedWhen
-  onSelect: (when: FeedWhen) => void
-  onDismiss: () => void
-}
-
-export function FeedWhenSheet({ visible, value, onSelect, onDismiss }: WhenSheetProps) {
-  const options: Array<{ id: FeedWhen; label: string; note?: string }> = [
-    { id: 'any', label: FEED_WHEN_COPY.any },
-    ...GAME_ALERT_TIME_BUCKETS.map(b => ({
-      id: b.key,
-      label: b.label,
-      note: FEED_WHEN_COPY.notes[b.key],
-    })),
-  ]
-
-  return (
-    <BottomSheet visible={visible} onDismiss={onDismiss} title={FEED_WHEN_COPY.sheetTitle}>
-      <View style={styles.options} role="radiogroup" aria-label={FEED_WHEN_COPY.sheetTitle}>
-        {options.map(opt => {
-          const on = opt.id === value
-          return (
-            <TouchableOpacity
-              key={opt.id}
-              onPress={() => onSelect(opt.id)}
-              style={[styles.option, on && styles.optionOn]}
-              role="radio"
-              aria-checked={on}
-              accessibilityState={{ selected: on }}
-              testID={`feed-when-${opt.id}`}
-            >
-              <View style={styles.optionCopy}>
-                <Text style={styles.optionText}>{opt.label}</Text>
-                {opt.note ? <Text style={styles.optionNote}>{opt.note}</Text> : null}
-              </View>
-              {on ? <Ionicons name="checkmark" size={20} color={theme.colors.primaryText} /> : null}
-            </TouchableOpacity>
-          )
-        })}
-      </View>
-    </BottomSheet>
   )
 }
 
@@ -166,20 +132,4 @@ const styles = StyleSheet.create({
     maxWidth: 140,
   },
   pillTextActive: { color: theme.colors.white },
-  options: { gap: theme.spacing.sm },
-  option: {
-    minHeight: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: theme.spacing.sm,
-    paddingHorizontal: theme.spacing.md,
-    paddingVertical: theme.spacing.xs,
-    borderRadius: theme.radius.md,
-    borderWidth: 1,
-    borderColor: theme.colors.border,
-  },
-  optionOn: { borderColor: theme.colors.primary, backgroundColor: theme.colors.background },
-  optionCopy: { flex: 1 },
-  optionText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.text },
-  optionNote: { fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext },
 })
