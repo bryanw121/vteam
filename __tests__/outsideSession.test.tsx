@@ -3,7 +3,7 @@
  */
 import React from 'react'
 import { fireEvent, render } from '@testing-library/react-native'
-import { alsoOn, directionsQuery, listedLine, signupButtonLabel } from '../utils/outsideSession'
+import { alsoOn, directionsQuery, listedLine, signupButtonLabel, unknownSignupName } from '../utils/outsideSession'
 import { rowId } from '../utils/urlState'
 import { VIEW } from '../utils/urlViews'
 import { routes } from '../utils/routes'
@@ -57,10 +57,22 @@ describe('sheet lines', () => {
     expect(directionsQuery({ venue: 'Lantern Hall', city: null })).toBe('Lantern Hall')
   })
 
-  it("the sign-up button uses the venue's wording, else the site", () => {
+  it("the sign-up button uses the venue's wording, minus booking systems players don't know", () => {
     expect(signupButtonLabel({ ...base, signup_label: 'Drop in · $8 at the door' })).toBe('Drop in · $8 at the door')
-    expect(signupButtonLabel(base)).toBe('Sign up on reclub.co')
+    expect(signupButtonLabel({ ...base, signup_label: 'Book on Volleyworld' })).toBe('Book on Volleyworld')
+    expect(signupButtonLabel({ ...base, signup_label: 'Sign up on Reclub' })).toBe('Sign up on Reclub')
+    expect(signupButtonLabel({ ...base, signup_label: 'Details on ACTIVE' })).toBe('Details and sign-up')
+    expect(signupButtonLabel({ ...base, signup_label: 'Register on LeagueApps' })).toBe('Register')
+    expect(signupButtonLabel(base)).toBe('Sign up')
     expect(signupButtonLabel({ ...base, signup_url: null })).toBeNull()
+  })
+
+  it('names a sign-up site vteam has no decision for yet', () => {
+    expect(unknownSignupName('Book on Volleyworld')).toBeNull()
+    expect(unknownSignupName('Details on ACTIVE')).toBeNull()
+    expect(unknownSignupName('Drop in · $5 at the door')).toBeNull()
+    expect(unknownSignupName('Register on Zzzbook')).toBe('Zzzbook')
+    expect(unknownSignupName(null)).toBeNull()
   })
 
   it('says where it is listed and when it was checked', () => {
@@ -105,6 +117,6 @@ describe('ExternalSessionCard with onOpen', () => {
   it('without onOpen it is the old link card (no note line)', () => {
     const screen = render(<ExternalSessionCard session={base} />)
     expect(screen.queryByTestId('external-session-note')).toBeNull()
-    expect(screen.getByText('Sign up on reclub.co')).toBeTruthy()
+    expect(screen.getByText('Sign up')).toBeTruthy()
   })
 })

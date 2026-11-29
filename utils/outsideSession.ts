@@ -5,6 +5,7 @@
 import { sessionConfirmation } from './externalFreshness'
 import { signupHost } from './feedItems'
 import type { ExternalSession } from '../types'
+import { BOOKING_PLATFORMS, KNOWN_SIGNUP_NAMES } from '../constants/schelagg'
 
 /** How many other dates "Also on" lists. */
 export const ALSO_ON_MAX = 4
@@ -60,10 +61,35 @@ export function directionsQuery(session: Pick<ExternalSession, 'venue' | 'city'>
   return [session.venue, session.city].map(s => s?.trim()).filter(Boolean).join(', ')
 }
 
-/** The sign-up button's label: the venue's own wording, else "Sign up on reclub.co". */
+/**
+ * The sign-up button's label: the venue's own wording ("Drop in · $5 at the door", "Book on
+ * Volleyworld"), minus the name of a booking system players don't know ("Details on ACTIVE" ->
+ * "Details and sign-up", "Register on LeagueApps" -> "Register"), else plain "Sign up".
+ */
+/** "Details on ACTIVE" -> { verb: 'Details', name: 'ACTIVE' }; null when the label names no site. */
+function labelParts(label: string): { verb: string; name: string } | null {
+  const m = label.trim().match(/^(.+?)\s+(?:on|with|via)\s+(.+)$/i)
+  return m ? { verb: m[1].trim(), name: m[2].trim() } : null
+}
+
+/**
+ * The site or group a sign-up label names that vteam has no decision for yet (neither a known
+ * name nor a booking system to hide), else null. "Book on Volleyworld" -> null; "Book on Zzz" -> "Zzz".
+ */
+export function unknownSignupName(label: string | null | undefined): string | null {
+  const parts = label ? labelParts(label) : null
+  if (!parts) return null
+  const name = parts.name.toLowerCase()
+  return BOOKING_PLATFORMS.includes(name) || KNOWN_SIGNUP_NAMES.includes(name) ? null : parts.name
+}
+
 export function signupButtonLabel(session: Pick<ExternalSession, 'signup_label' | 'signup_url'>): string | null {
-  if (session.signup_label?.trim()) return session.signup_label.trim()
-  return session.signup_url ? `Sign up on ${signupHost(session.signup_url)}` : null
+  if (!session.signup_url && !session.signup_label?.trim()) return null
+  const label = session.signup_label?.trim()
+  if (!label) return 'Sign up'
+  const parts = labelParts(label)
+  if (!parts || !BOOKING_PLATFORMS.includes(parts.name.toLowerCase())) return label
+  return /^details$/i.test(parts.verb) ? 'Details and sign-up' : parts.verb
 }
 
 /**

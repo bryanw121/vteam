@@ -1,4 +1,4 @@
-import { clearScrollMemory, isShown, recallScroll, rememberScroll, restoreWhenReady } from '../utils/scrollMemory'
+import { clearScrollMemory, createRestoreSession, isShown, recallScroll, rememberScroll, restoreWhenReady } from '../utils/scrollMemory'
 
 /** Runs queued "frames" one at a time, like requestAnimationFrame. */
 function frames() {
@@ -88,5 +88,61 @@ describe('restoreWhenReady', () => {
     // Five tries: one right away, four on later frames.
     expect(f.run()).toBe(4)
     expect(apply).not.toHaveBeenCalled()
+  })
+
+  it('stops retrying and skips onDone when cancelled', () => {
+    const f = frames()
+    const apply = jest.fn()
+    const done = jest.fn()
+    const cancel = restoreWhenReady({ y: 500, ready: () => false, apply, current: () => 0, frames: 5, nextFrame: f.nextFrame, onDone: done })
+    cancel()
+    f.run()
+    expect(apply).not.toHaveBeenCalled()
+    expect(done).not.toHaveBeenCalled()
+  })
+})
+
+describe('createRestoreSession (#413)', () => {
+  beforeEach(() => clearScrollMemory())
+
+  it('cancels an overlapping pass and keeps isRestoring true so clamped scroll events never overwrite the saved offset', () => {
+    const key = 'event:1:details'
+    rememberScroll(key, 128)
+    const f = frames()
+    const session = createRestoreSession(true)
+    let maxScroll = 67 // 61 px short before fact chips render
+    let scrollTop = 0
+    const onScroll = (y: number) => {
+      if (!session.isRestoring()) rememberScroll(key, y)
+    }
+    const apply = (to: number) => {
+      scrollTop = Math.min(to, maxScroll)
+      onScroll(scrollTop)
+    }
+    const done1 = jest.fn()
+    const done2 = jest.fn()
+
+    // Pass 1 starts while page is 61 px short and clamps to 67.
+    session.start({ y: recallScroll(key), ready: () => true, apply, current: () => scrollTop, frames: 10, nextFrame: f.nextFrame, onDone: done1 })
+    expect(scrollTop).toBe(67)
+    expect(session.isRestoring()).toBe(true)
+    expect(recallScroll(key)).toBe(128) // clamped 67 did not overwrite 128
+
+    // Second "came back" layout starts Pass 2 while Pass 1 is still retrying.
+    session.start({ y: recallScroll(key), ready: () => true, apply, current: () => scrollTop, frames: 10, nextFrame: f.nextFrame, onDone: done2 })
+    expect(session.isRestoring()).toBe(true)
+
+    // Page grows to full height; only Pass 2 finishes and restores 128.
+    maxScroll = 144
+    f.run()
+    expect(scrollTop).toBe(128)
+    expect(recallScroll(key)).toBe(128)
+    expect(done1).not.toHaveBeenCalled()
+    expect(done2).toHaveBeenCalledTimes(1)
+    expect(session.isRestoring()).toBe(false)
+
+    // User scrolling afterward is saved normally.
+    onScroll(90)
+    expect(recallScroll(key)).toBe(90)
   })
 })
