@@ -36,6 +36,7 @@ import type { Profile, ProfilePatch, UserBadge } from '../../../../../types'
 import { useUrlParam } from '../../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../../utils/urlViews'
 import { ShareLinkButton } from '../../../../../components/ShareLinkButton'
+import { APP_NAME } from '../../../../../constants/copy'
 
 type Props = {
   profile: Profile
@@ -133,7 +134,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
               // /profile opens the viewer's own profile, so share the public one.
               <ShareLinkButton
                 path={routes.profileOf(profile.id)}
-                title={`${[profile.first_name, profile.last_name].filter(Boolean).join(' ') || 'My profile'} on vteam`}
+                title={`${[profile.first_name, profile.last_name].filter(Boolean).join(' ') || 'My profile'} on ${APP_NAME}`}
                 screen="profile"
                 testID="profile-share-button"
               />

@@ -22,6 +22,7 @@ import type { SheetScoresView } from '../../../../types'
 import type { ScrollViewInstance } from 'react-native'
 import { formatTime } from '../../../../utils/dateFormat'
 import { navigateBack } from '../../../../lib/backNav'
+import { APP_NAME } from '../../../../constants/copy'
 
 const VIEWS: { key: SheetScoresView; label: string }[] = [
   { key: 'live', label: 'Live' },
@@ -92,7 +93,7 @@ export default function ProgramScoresScreen() {
           empty={!scores.url}
           emptyIcon="trophy-outline"
           emptyTitle="No live scores for this tournament"
-          emptyBody="Scores show here when the organizers run the day on the vteam tournament sheet."
+          emptyBody={`Scores show here when the organizers run the day on the ${APP_NAME} tournament sheet.`}
         >
           <ScrollView
             ref={scrollRef}

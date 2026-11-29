@@ -38,6 +38,7 @@ import {
 import type { TournamentTeamWithRoster } from '../../../types'
 import type { ScheduleConfig, SetScore, TournamentCommentWithAuthor, TournamentConfirm, TournamentMatchRow } from '../../../types'
 import { navigateBack } from '../../../lib/backNav'
+import { APP_NAME } from '../../../constants/copy'
 
 const EMPTY_COMMENTS: TournamentCommentWithAuthor[] = []
 
@@ -326,7 +327,7 @@ export default function TournamentDetailScreen() {
                   )}
                   <ShareLinkButton
                     path={routes.tournament(tournament.id, { tab: tabIndex })}
-                    title={`${tournament.title} on vteam`}
+                    title={`${tournament.title} on ${APP_NAME}`}
                     screen="tournament"
                     filtered={tabIndex > 0}
                     testID="tournament-share-button"

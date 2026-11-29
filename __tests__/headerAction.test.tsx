@@ -117,7 +117,7 @@ describe('Share sends an https link (#130)', () => {
       const sent = `${content.message} ${content.url ?? ''}`
       expect(sent).toContain('https://vteamvolleyball.com/event/abc-123')
       expect(sent).not.toContain('vteam://')
-      expect(content.message).toContain('"Sand Doubles" · Sat, Oct 31, 4:00 PM on vteam')
+      expect(content.message).toContain('"Sand Doubles" · Sat, Oct 31, 4:00 PM on VTeam')
       // The link is sent once: as `url` on iOS, in the text elsewhere.
       expect(sent.match(/https:\/\//g)).toHaveLength(1)
     } finally {

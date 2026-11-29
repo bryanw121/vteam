@@ -7,6 +7,7 @@
  * Times are written in `SHARE_TIME_ZONE` (the pilot region), not the device's
  * or the server's zone, so every recipient reads the same start time.
  */
+import { APP_NAME } from '../constants/copy'
 import { SHARE_TIME_ZONE } from '../constants/share'
 import { parseEventDate } from './eventDate'
 import { formatPrice } from './price'
@@ -43,8 +44,8 @@ function formatAsOf(now: Date): string {
  */
 export function eventShareMessage(title: string | null | undefined, eventDate: string | null | undefined): string {
   const name = `"${title?.trim() || 'Event'}"`
-  if (!eventDate) return `${name} on vteam`
-  return `${name} · ${formatShareDate(eventDate)}, ${formatShareTime(eventDate)} on vteam`
+  if (!eventDate) return `${name} on ${APP_NAME}`
+  return `${name} · ${formatShareDate(eventDate)}, ${formatShareTime(eventDate)} on ${APP_NAME}`
 }
 
 /** "4 of 16 spots left", "Full · waitlist open", or "6 going" when there is no cap. */
@@ -65,9 +66,9 @@ export function eventPreviewState(event: EventPreviewRow, now: Date): EventPrevi
 
 export const GENERIC_PREVIEW: EventPreviewMeta = {
   state: 'missing',
-  title: 'vteam',
+  title: APP_NAME,
   description: 'Find and join pickup volleyball: open play, leagues and tournaments.',
-  imageAlt: 'vteam: pickup volleyball',
+  imageAlt: `${APP_NAME}: pickup volleyball`,
 }
 
 /**

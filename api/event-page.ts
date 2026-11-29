@@ -1,6 +1,7 @@
 import { readFile } from 'fs/promises'
 import { join } from 'path'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { APP_NAME } from '../constants/copy'
 import { DEFAULT_WEB_ORIGIN } from '../constants/share'
 import { buildEventMeta, GENERIC_PREVIEW } from '../utils/eventShare'
 import type { EventPreviewMeta, EventSeed } from '../types'
@@ -95,7 +96,7 @@ export function previewHeadTags(meta: EventPreviewMeta, pageUrl: string, imageUr
   return [
     `<title>${e(meta.title)}</title>`,
     name('description', meta.description),
-    prop('og:site_name', 'vteam'),
+    prop('og:site_name', APP_NAME),
     prop('og:type', 'website'),
     prop('og:title', meta.title),
     prop('og:description', meta.description),
