@@ -1,4 +1,5 @@
 import { GENERIC_ERROR_MESSAGE } from './copy'
+import { APP_NAME } from './copy'
 
 /** Tournament screen copy and labels. Shared copy lives in constants/copy.ts. */
 
@@ -66,7 +67,7 @@ export function publicViewCopy(clubName: string | null, isGuest: boolean): { bod
 }
 
 /** Basics step, clubs (#401): what linking a club does. */
-export const TOURNAMENT_CLUBS_OPEN_HINT = 'No club needed. Leave these off and anyone on vteam can find it.'
+export const TOURNAMENT_CLUBS_OPEN_HINT = `No club needed. Leave these off and anyone on ${APP_NAME} can find it.`
 export const TOURNAMENT_CLUBS_LINKED_HINT = 'Only members of the clubs you pick can see it.'
 /** Edit (#402): what Save does. */
 export const tournamentSaveLabel = (players: number) =>

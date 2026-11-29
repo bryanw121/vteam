@@ -15,6 +15,14 @@ export async function expandFeedDays(page: Page): Promise<void> {
   }
 }
 
+/** Opens the Events feed Filter sheet (#423) if its chips aren't already visible. */
+export async function openFeedFilters(page: Page): Promise<void> {
+  const chip = page.getByTestId('filter-all').first()
+  if (await chip.isVisible().catch(() => false)) return
+  await page.getByTestId('feed-filter-button').first().click()
+  await expect(chip).toBeVisible()
+}
+
 /** Waits until `target` (inside the feed) is on screen, opening busy days as the feed fills in. */
 export async function expectInFeed(page: Page, target: Locator, timeout = 20_000): Promise<void> {
   await expect.poll(async () => {

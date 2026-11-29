@@ -1096,6 +1096,10 @@ export type FeedHiding = {
 export type FeedSectionOptions = {
   filter: FeedFilter
   surface: SurfaceFilter
+  /** Time-of-week filter (#419): `'any'` shows every time. */
+  when?: FeedWhen
+  /** Games the viewer is going to or hosting always show, even when `when` wouldn't match (#419). */
+  isOwn?: (event: EventWithDetails) => boolean
   /** The viewer's region: outside sessions from elsewhere never show. */
   region: string
   /** Hidden for this viewer (already false for games they're going to or hosting). */
@@ -1103,6 +1107,9 @@ export type FeedSectionOptions = {
   /** Days (`YYYY-MM-DD`) or months (`YYYY-MM`) whose hidden items are shown. */
   revealed: ReadonlySet<string>
 }
+
+/** Events-tab time-of-week filter (#419): reuses `GameAlertTime` buckets. */
+export type FeedWhen = 'any' | GameAlertTime
 
 /** Events-tab surface filter: combines (AND) with the chip filter above. */
 export type SurfaceFilter = 'any' | Surface
@@ -2313,6 +2320,7 @@ export type FeedSpanRows = {
 export type StoredFeedFilters = {
   filter: FeedFilter
   surface: SurfaceFilter
+  when: FeedWhen
 }
 
 export type TournamentTabName = (typeof import('../constants/tournamentCopy').TOURNAMENT_TABS)[number]

@@ -14,6 +14,7 @@ import {
   PLATFORM_LABELS, platformVersion, screenLabel, screenPath, shortDay,
 } from '../../../../../utils/metrics'
 import type { AdminSession, AdminUserActivity } from '../../../../../types'
+import { APP_NAME } from '../../../../../constants/copy'
 
 /** Shades for the active-days grid; index = activityLevel. */
 const DAY_BG = [theme.colors.borderSoft, theme.colors.primarySoft, theme.colors.timeBorder, theme.colors.primary] as const
@@ -31,7 +32,7 @@ export default function AdminPersonScreen() {
       <ScrollView contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: tabBarHeight + theme.spacing.xl }]}>
         <ScreenContainer>
           {checked && !isAdmin ? (
-            <EmptyState icon="lock-closed-outline" title="Admins only" body="Usage metrics are only available to vteam admins." />
+            <EmptyState icon="lock-closed-outline" title="Admins only" body={`Usage metrics are only available to ${APP_NAME} admins.`} />
           ) : (
             <ScreenState
               loading={!checked || isLoading}

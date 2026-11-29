@@ -37,16 +37,16 @@ describe('spotsLabel', () => {
 
 describe('eventShareMessage', () => {
   it('writes the title and the Central time, whatever the device zone', () => {
-    expect(eventShareMessage('Sand Doubles', EVENT.event_date)).toBe('"Sand Doubles" · Sat, Oct 31, 4:00 PM on vteam')
+    expect(eventShareMessage('Sand Doubles', EVENT.event_date)).toBe('"Sand Doubles" · Sat, Oct 31, 4:00 PM on VTeam')
   })
 
   it('falls back when the title or date is missing', () => {
-    expect(eventShareMessage(undefined, undefined)).toBe('"Event" on vteam')
+    expect(eventShareMessage(undefined, undefined)).toBe('"Event" on VTeam')
     expect(eventShareMessage('  ', EVENT.event_date)).toMatch(/^"Event" · /)
   })
 
   it('reads a zoned timestamp the same way', () => {
-    expect(eventShareMessage('X', '2026-10-31T21:00:00+00:00')).toBe('"X" · Sat, Oct 31, 4:00 PM on vteam')
+    expect(eventShareMessage('X', '2026-10-31T21:00:00+00:00')).toBe('"X" · Sat, Oct 31, 4:00 PM on VTeam')
   })
 })
 
@@ -133,12 +133,12 @@ describe('shareUrl', () => {
 
 describe('server-shared modules stay dependency-free', () => {
   // api/ functions import these; a react-native or supabase import would break the Edge bundle.
-  it.each(['constants/share.ts', 'constants/time.ts', 'constants/theme.ts', 'constants/selects.ts', 'utils/eventDate.ts', 'utils/price.ts', 'utils/eventShare.ts', 'utils/dateFormat.ts', 'api/_lib/eventPreview.ts', 'constants/weather.ts', 'api/_lib/forecast.ts', 'api/forecast.ts'])('%s', file => {
+  it.each(['constants/copy.ts', 'constants/share.ts', 'constants/time.ts', 'constants/theme.ts', 'constants/selects.ts', 'utils/eventDate.ts', 'utils/price.ts', 'utils/eventShare.ts', 'utils/dateFormat.ts', 'api/_lib/eventPreview.ts', 'constants/weather.ts', 'api/_lib/forecast.ts', 'api/forecast.ts'])('%s', file => {
     const src = readFileSync(resolve(__dirname, '..', file), 'utf8')
     const imports = [...src.matchAll(/^import\s+(type\s+)?[^'"]*['"]([^'"]+)['"]/gm)]
     for (const [, isType, spec] of imports) {
       if (isType) continue
-      expect([spec, file]).toEqual([expect.stringMatching(/^\.\.?\/(\.\.\/)?(constants\/(share|selects|weather)|utils\/(eventDate|price))$|^\.\/(eventDate|price|time|dateFormat|_lib\/forecast)$/), file])
+      expect([spec, file]).toEqual([expect.stringMatching(/^\.\.?\/(\.\.\/)?(constants\/(copy|share|selects|weather)|utils\/(eventDate|price))$|^\.\/(eventDate|price|time|dateFormat|_lib\/forecast)$/), file])
     }
   })
 })

@@ -10,6 +10,7 @@ import type { MatchDoc, MatchState, SheetOp } from '../../types/scoresheet'
 import { SHEET_HEIGHT, SHEET_WIDTH, officialLayout } from './officialLayout'
 import { USAV_TWO_SET_TEMPLATE } from './usavTemplate'
 import { fitText } from './fitText'
+import { APP_NAME } from '../../constants/copy'
 
 /** Pen ink on the printed form: dark blue, so filled-in entries stand out from the form itself. */
 const INK = rgb(0.05, 0.14, 0.5)
@@ -62,7 +63,7 @@ export async function officialScoresheetPdf(doc: MatchDoc, state: MatchState): P
   const template = await PDFDocument.load(USAV_TWO_SET_TEMPLATE)
   const pdf = await PDFDocument.create()
   pdf.setTitle(`${doc.setup.teams.A.name || 'Team A'} vs ${doc.setup.teams.B.name || 'Team B'} · USA Volleyball scoresheet`)
-  pdf.setCreator('vteam scorekeeper')
+  pdf.setCreator(`${APP_NAME} scorekeeper`)
   const fonts: Fonts = { regular: await pdf.embedFont(StandardFonts.Helvetica), bold: await pdf.embedFont(StandardFonts.HelveticaBold) }
   const layout = officialLayout(doc, state, { measure: (text, size, bold) => (bold ? fonts.bold : fonts.regular).widthOfTextAtSize(printable(fonts.regular, text), size) })
 

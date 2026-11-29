@@ -88,17 +88,31 @@ function findingLabel(finding: Exclude<SessionLinkDecision, { action: 'open' }>)
  * useOutsideSessionLink asks Schelagg whether the venue still lists it
  * (≤1.5s), and asks first if it was cancelled, moved or dropped.
  */
-function ExternalSessionCardInner({ session, menuInset = false, hideDate = false, onOpen }: Props) {
-  const start = new Date(session.starts_at)
+function sessionTimeTileParts(startsAt: string, endsAt: string | null | undefined): { start: string; end: string } {
+  const s = new Date(startsAt)
+  const sh = s.getHours()
+  const sm = s.getMinutes()
+  const startPeriod = sh < 12 ? 'am' : 'pm'
+  const start = `${sh % 12 || 12}:${String(sm).padStart(2, '0')}${startPeriod}`
+  if (endsAt) {
+    const e = new Date(endsAt)
+    const eh = e.getHours()
+    const em = e.getMinutes()
+    const endClock = em === 0 ? `${eh % 12 || 12}` : `${eh % 12 || 12}:${String(em).padStart(2, '0')}`
+    return { start, end: `to ${endClock}` }
+  }
+  return { start, end: '' }
+}
+
+function ExternalSessionCardInner({ session, menuInset = false, onOpen }: Props) {
   const surface = session.surface ? { label: SURFACE_LABELS[session.surface], color: SURFACE_ACCENTS[session.surface] } : null
-  const accent = surface?.color ?? theme.colors.subtext
   const timeRange = formatSessionTimeRange(session.starts_at, session.ends_at)
-  const meta = [session.level, session.price]
-    .filter(Boolean)
-    .join(' · ')
+  const tile = sessionTimeTileParts(session.starts_at, session.ends_at)
+  const kind = [surface?.label, session.session_type].filter(Boolean).join(' ').toLowerCase()
+  const kindLabel = kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : null
+  const metaLine = [session.venue, kindLabel, session.price].filter(Boolean).join(' · ')
   const directLabel = signupButtonLabel(session)
-  const signupLabel = onOpen ? OUTSIDE_SESSION_COPY.cardAction : directLabel
-  const note = session.note?.trim() || null
+  const signupLabel = onOpen ? null : directLabel
 
   const host = session.signup_url ? signupHost(session.signup_url) : 'the venue'
   const link = useOutsideSessionLink(session)
@@ -116,35 +130,24 @@ function ExternalSessionCardInner({ session, menuInset = false, hideDate = false
       style={shared.externalCard}
       accessibilityRole={onOpen ? 'button' : 'link'}
       accessibilityState={{ busy: link.checking }}
-      accessibilityLabel={`${session.title} at ${session.venue}. ${finding ? `${finding}. ` : confirmation.note ? `${confirmation.note}. ` : ''}${onOpen && note ? `${note} ` : ''}${signupLabel ?? ''}`}
+      accessibilityLabel={`${session.title} at ${session.venue}, ${timeRange}. ${finding ? `${finding}. ` : confirmation.note ? `${confirmation.note}. ` : ''}${signupLabel ?? ''}`}
       testID="external-session-card"
     >
-      {!hideDate && <View style={[shared.externalDateBlock, { backgroundColor: accent + '22' }]}>
-        <Text style={[shared.externalDay, { color: accent }]}>{DAYS[start.getDay()]}</Text>
-        <Text style={[shared.externalDate, { color: accent }]}>{start.getDate()}</Text>
-      </View>}
+      <View style={[shared.externalDateBlock, { width: 54, backgroundColor: theme.colors.time }]} testID="external-session-time">
+        <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.timeInk }]} numberOfLines={1}>{tile.start}</Text>
+        <Text style={[shared.externalDay, { letterSpacing: 0, color: theme.colors.timeText }]} numberOfLines={1}>{tile.end}</Text>
+      </View>
 
-      <View style={shared.externalBody}>
-        <Text style={[shared.externalKicker, menuInset && { paddingRight: 36 }]} numberOfLines={1}>
-          {[surface?.label, session.session_type].filter(Boolean).join(' · ')}
-        </Text>
-        <View style={{ marginBottom: 4 }}>
-          <TimePill label={timeRange} accessibilityLabel={timeRange} testID="external-session-time" />
-        </View>
-        <Text style={shared.externalTitle} numberOfLines={2}>{session.title}</Text>
-        <Text style={shared.externalMeta} numberOfLines={1}>
-          {session.city ? `${session.venue} · ${session.city}` : session.venue}
-        </Text>
-        {meta ? <Text style={shared.externalMeta} numberOfLines={1}>{meta}</Text> : null}
-        {/* The venue's own note ("courts not guaranteed", "call first"), #348. */}
-        {onOpen && note ? <Text style={shared.externalNote} numberOfLines={2} testID="external-session-note">{note}</Text> : null}
+      <View style={[shared.externalBody, { paddingRight: 36 }]}>
+        <Text style={[shared.externalTitle, menuInset && { paddingRight: 28 }]} numberOfLines={1}>{session.title}</Text>
+        <Text style={shared.externalMeta} numberOfLines={1}>{metaLine}</Text>
         {!finding && confirmation.note ? (
-          <Text style={shared.externalFinding} numberOfLines={2} testID="external-session-unconfirmed">{confirmation.note}</Text>
+          <Text style={shared.externalFinding} numberOfLines={1} testID="external-session-unconfirmed">{confirmation.note}</Text>
         ) : null}
         {finding ? (
           <Text
             style={[shared.externalFinding, link.finding?.kind !== 'changed' && shared.externalFindingCanceled]}
-            numberOfLines={2}
+            numberOfLines={1}
             testID="external-session-finding"
           >
             {finding}
@@ -155,7 +158,7 @@ function ExternalSessionCardInner({ session, menuInset = false, hideDate = false
             <Text style={shared.externalSignupLabel}>{link.checking ? 'Checking with the venue…' : signupLabel}</Text>
             {link.checking
               ? <Spinner size="small" color={theme.colors.text} testID="external-session-checking" />
-              : <Ionicons name={onOpen ? 'chevron-forward' : 'open-outline'} size={13} color={theme.colors.text} />}
+              : <Ionicons name="open-outline" size={13} color={theme.colors.text} />}
           </View>
         )}
       </View>

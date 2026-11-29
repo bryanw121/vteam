@@ -1731,7 +1731,7 @@ export const shared = StyleSheet.create({
     backgroundColor: colors.card, borderRadius: 26, marginBottom: spacing.sm, overflow: 'hidden', position: 'relative',
     ...Platform.select({ web: { boxShadow: '0 2px 10px rgba(30,16,51,0.07)' } as object, default: theme.shadow.sm }),
   },
-  ecCover: { paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16, position: 'relative', overflow: 'hidden', minHeight: 128, justifyContent: 'space-between' },
+  ecCover: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14, position: 'relative', overflow: 'hidden', minHeight: 112, justifyContent: 'space-between' },
   ecCoverRing: { position: 'absolute', right: -34, top: -34, width: 140, height: 140, borderRadius: 70, borderWidth: 18, borderColor: colors.onPrimaryFill },
   ecCoverDot: { position: 'absolute', right: 44, bottom: -44, width: 92, height: 92, borderRadius: 46, backgroundColor: colors.onPrimaryFill },
   ecBody: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 14 },

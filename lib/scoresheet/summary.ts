@@ -1,4 +1,5 @@
 import type { MatchDoc, MatchState, MatchSummary, TeamSide } from '../../types/scoresheet'
+import { APP_NAME } from '../../constants/copy'
 
 export const teamName = (doc: Pick<MatchDoc, 'setup'>, side: TeamSide) => doc.setup.teams[side].name.trim() || `Team ${side}`
 
@@ -26,6 +27,6 @@ export function shareText(doc: MatchDoc, state: MatchState): string {
   if (where) lines.push(where)
   state.sets.forEach((s, i) => lines.push(`Set ${i + 1}: ${teamName(doc, 'A')} ${s.teams.A.score} – ${s.teams.B.score} ${teamName(doc, 'B')}`))
   if (state.over) lines.push(state.winner ? `Winner: ${teamName(doc, state.winner)} (${state.setsWon.A}–${state.setsWon.B})` : `Split ${state.setsWon.A}–${state.setsWon.B}`)
-  lines.push('Scored with vteam')
+  lines.push(`Scored with ${APP_NAME}`)
   return lines.join('\n')
 }

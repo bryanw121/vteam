@@ -13,6 +13,7 @@ import { shared, theme } from '../../../../constants'
 import { routes } from '../../../../utils/routes'
 import { notifyInfo } from '../../../../utils/notify'
 import { useTabsShell } from '../../../../contexts/tabs'
+import { APP_NAME } from '../../../../constants/copy'
 
 /**
  * Settings → Account → Delete account. Shows exactly which clubs, tournaments
@@ -34,7 +35,7 @@ export default function DeleteAccountScreen() {
     const done = await deleteAccount({ confirmation: DELETE_CONFIRMATION, planHash: plan.hash })
     if (!done) return
     router.replace(routes.events())
-    notifyInfo('Account deleted', 'Your vteam account and its data have been deleted.')
+    notifyInfo('Account deleted', `Your ${APP_NAME} account and its data have been deleted.`)
   }
 
   return (

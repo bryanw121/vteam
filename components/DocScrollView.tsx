@@ -1,9 +1,9 @@
-import React, { useCallback, useLayoutEffect, useRef } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { Platform, ScrollView, ScrollViewProps, StyleProp, View, ViewStyle } from 'react-native'
 import type { LayoutChangeEvent, NativeScrollEvent, NativeSyntheticEvent, RefreshControlProps } from 'react-native'
 import { DocPullToRefresh } from './RefreshControl'
 import { useDocScrollMemory, useDocScrollRefocus } from '../hooks/useDocScrollMemory'
-import { isShown, recallScroll, rememberScroll, restoreWhenReady } from '../utils/scrollMemory'
+import { createRestoreSession, isShown, recallScroll, rememberScroll } from '../utils/scrollMemory'
 import type { WebScrollableRef } from '../types'
 import type { ScrollViewInstance, ViewInstance } from 'react-native'
 
@@ -38,16 +38,21 @@ export function DocScrollView({ docScroll, memoryKey, children, style, contentCo
   const scrollRef = useRef<ScrollViewInstance>(null)
   const docRef = useRef<ViewInstance>(null)
   const wasShown = useRef(false)
+  const restoreSession = useRef(createRestoreSession(remember && !!memoryKey && recallScroll(memoryKey) > 0))
   const docLayout = useDocScrollMemory(memoryKey, docScroll, docRef, onLayout)
   // A tab screen stays mounted under a pushed screen (Profile under Cheers): hide it as it
   // leaves and put the offset back before showing it on Back, so it never paints at the top
   // and then jumps (the flicker).
   useDocScrollRefocus(memoryKey ?? '', remember && docScroll, docRef, docRef)
 
+  useEffect(() => () => { restoreSession.current.cancel(true) }, [])
+
   const scrollNode = () => (scrollRef.current as unknown as WebScrollableRef)?.getScrollableNode?.() ?? null
 
   const handleScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (remember && memoryKey && isShown(scrollNode())) rememberScroll(memoryKey, e.nativeEvent.contentOffset.y)
+    if (remember && memoryKey && !restoreSession.current.isRestoring() && isShown(scrollNode())) {
+      rememberScroll(memoryKey, e.nativeEvent.contentOffset.y)
+    }
     onScroll?.(e)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refs are stable
   }, [remember, memoryKey, onScroll])
@@ -78,10 +83,19 @@ export function DocScrollView({ docScroll, memoryKey, children, style, contentCo
     const shown = e.nativeEvent.layout.height > 0
     const cameBack = shown && !wasShown.current
     wasShown.current = shown
-    const y = recallScroll(memoryKey)
+    if (!shown) {
+      restoreSession.current.cancel(false)
+      restoreSession.current.setPending(true)
+      return
+    }
     if (!cameBack) return
-    if (y <= 0) { reveal(); return }
-    restoreWhenReady({
+    const y = recallScroll(memoryKey)
+    if (y <= 0) {
+      restoreSession.current.cancel(true)
+      reveal()
+      return
+    }
+    restoreSession.current.start({
       y,
       ready: () => isShown(scrollNode()),
       apply: to => scrollRef.current?.scrollTo({ y: to, animated: false }),

@@ -61,7 +61,7 @@ test.describe('create menu (guest)', () => {
       const menu = await openCreateMenu(page)
 
       await expect(menu.getByText('Book at a venue', { exact: true })).toBeVisible()
-      await expect(menu.getByText('Create on vteam', { exact: true })).toBeVisible()
+      await expect(menu.getByText('Create on VTeam', { exact: true })).toBeVisible()
       for (const label of ['Open Play', 'Tournament', 'From Template']) {
         await expect(menuOption(page, 'vteam', label)).toBeVisible()
       }
@@ -176,7 +176,7 @@ test.describe('outside session last-mile check (guest)', () => {
     await stubOutsideHosts(page, BASE_URL, SUPABASE_URL)
     await mockFeedWithOneOutsideSession(page)
     await page.goto(`${BASE_URL}/`)
-    await expect(page.getByTestId('filter-all').first()).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByTestId('feed-filter-button').first()).toBeVisible({ timeout: 20_000 })
     const card = page.getByTestId('external-session-card').filter({ hasText: FAKE_SESSION_TITLE }).first()
     await expect(card).toBeVisible({ timeout: 20_000 })
     return card

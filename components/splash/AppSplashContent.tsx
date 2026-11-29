@@ -6,6 +6,7 @@ import { theme } from '../../constants'
 import { SPLASH_CAPTION, SPLASH_TIPS } from '../../constants/copy'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { BALL_SEAMS, LOGO_TILE, LOGO_V_POINTS, LOGO_V_TRANSFORM, WORDMARK } from './logo'
+import { APP_NAME } from '../../constants/copy'
 
 const DROP = 110
 const TIP_MS = 3000
@@ -53,7 +54,7 @@ export function AppSplashContent() {
   const shadowOpacity = fall.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] })
 
   return (
-    <View style={styles.root} accessibilityRole="progressbar" accessibilityLabel="vteam is loading">
+    <View style={styles.root} accessibilityRole="progressbar" accessibilityLabel={`${APP_NAME} is loading`}>
       <View style={styles.stage} importantForAccessibility="no-hide-descendants">
         <Animated.View style={{ transform: [{ translateY }, { translateY: 38 }, { scaleX }, { scaleY }, { translateY: -38 }] }}>
           <Animated.View style={{ transform: [{ rotate }] }}>

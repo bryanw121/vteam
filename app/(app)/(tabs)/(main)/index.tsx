@@ -13,14 +13,12 @@ import { MyEventsRail } from '../../../../components/MyEventsRail'
 import { EventsHeader } from '../../../../components/events/EventsHeader'
 import { EventsFeedDesktop } from '../../../../components/events/EventsFeedDesktop'
 import { EventsFeedMobile } from '../../../../components/events/EventsFeedMobile'
-import { FilterChips } from '../../../../components/events/FilterChips'
-import { SurfaceFilter } from '../../../../components/events/SurfaceFilter'
+import { FeedFilterButton, FeedFilterSheet } from '../../../../components/events/FeedFilterSheet'
+import { FeedWhenChips, FeedWhenPill } from '../../../../components/events/FeedWhen'
 import { FeedEmpty } from '../../../../components/events/FeedEmpty'
-import { AllTournamentsLink } from '../../../../components/events/AllTournamentsLink'
-import { LeaguesLink } from '../../../../components/events/LeaguesLink'
 import { useExternalPrograms } from '../../../../hooks/useExternalPrograms'
 import { normalizeProgramTournaments } from '../../../../utils/feedItems'
-import { useMyUpcomingEvents } from '../../../../hooks/useMyUpcomingEvents'
+import { myStatusFor, useMyUpcomingEvents } from '../../../../hooks/useMyUpcomingEvents'
 import { useEventsNotifications } from '../../../../hooks/useEventsNotifications'
 import { BANNERS, BREAKPOINTS, FEED_STALE_NOTICE, TOUR_TARGETS, shared, theme } from '../../../../constants'
 import { track } from '../../../../lib/analytics'
@@ -29,9 +27,11 @@ import { TourTarget } from '../../../../components/tour/TourTarget'
 import { useTourWants } from '../../../../contexts/tour'
 import { IconButton, OneTimeBanner } from '../../../../components/ui'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
-import { FeedCityLine, FeedCityPill } from '../../../../components/events/FeedCity'
-import type { EventCardRsvpHandler, FeedCardContext, FeedFilter, FeedFilterChip, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
+import { FeedCityPill } from '../../../../components/events/FeedCity'
+import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, FeedWhen, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
 import { buildFeedSections } from '../../../../utils/feedSections'
+import { feedFilterButtonLabel } from '../../../../utils/feedFilterLabel'
+import { eventMatchesWhen } from '../../../../utils/feedWhen'
 import { DEFAULT_FEED_FILTERS, feedFiltersNow, loadFeedFilters, saveFeedFilters } from '../../../../utils/feedFilters'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
 import { useFeedDay } from '../../../../hooks/useFeedDay'
@@ -46,7 +46,6 @@ import { eventLocalDateKey, localDateKey } from '../../../../utils'
 import { useToday } from '../../../../hooks/useToday'
 import { useAdsEnabled } from '../../../../hooks/useAdsEnabled'
 import { useFeedAds } from '../../../../hooks/useFeedAds'
-import { useFeedForecasts } from '../../../../hooks/useForecast'
 import { planFeedAds } from '../../../../utils/feedAds'
 import { HideFeedSheet } from '../../../../components/events/FeedHiding'
 import { useFeedHiding } from '../../../../hooks/useFeedHiding'
@@ -54,9 +53,12 @@ import { useOutsideSessionSheet } from '../../../../hooks/useOutsideSessionSheet
 import { useProgramSheet } from '../../../../hooks/useProgramSheet'
 import { ShareLinkButton } from '../../../../components/ShareLinkButton'
 import { buildMarkedDates, monthForIdx, weekForIdx } from '../../../../utils/calendarWeeks'
+import { APP_NAME } from '../../../../constants/copy'
+
+const EMPTY_FORECASTS = new Map()
 
 // No "Mine" chip: the games a player is going to or hosting are already in the
-// "You're going" rail above the feed.
+// "You're signed up" rail above the feed.
 const FILTER_CHIPS: FeedFilterChip[] = [
   { id: 'all',        label: 'All'        },
   { id: 'open_play',  label: 'Open Play'  },
@@ -84,6 +86,9 @@ export default function EventsScreen() {
   const [surfaceFilter, setSurfaceFilter, surfaceInLink] = useUrlParam('surface', VIEW.feed.surface, {
     tab: 'events', fallback: () => feedFiltersNow()?.surface ?? DEFAULT_FEED_FILTERS.surface,
   })
+  const [whenFilter, setWhenFilter, whenInLink] = useUrlParam('when', VIEW.feed.when, {
+    tab: 'events', fallback: () => feedFiltersNow()?.when ?? DEFAULT_FEED_FILTERS.when,
+  })
   const feedRegion = useFeedRegion()
   // What this player hid from the feed (Settings → Hidden in feed), the ⋯ menu and revealed days.
   const {
@@ -91,6 +96,7 @@ export default function EventsScreen() {
     hideTarget, hideOptionsFor, openHideMenu, closeHideMenu, pickHideOption, unhideItem,
   } = useFeedHiding()
   const [eventsPullRefreshing, setEventsPullRefreshing] = useState(false)
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false)
   const { userId: currentUserId, isGuest } = useSession()
   const requireSignIn = useRequireSignIn()
   // "You're going" rail. Derived from events already in memory — no extra query
@@ -99,7 +105,7 @@ export default function EventsScreen() {
   const myUpcoming = useMyUpcomingEvents(events, currentUserId)
   const activeFilter = chosenFilter
 
-  const filtersTouchedRef = useRef(typeInLink || surfaceInLink)
+  const filtersTouchedRef = useRef(typeInLink || surfaceInLink || whenInLink)
   useEffect(() => {
     if (filtersTouchedRef.current || feedFiltersNow()) return
     let live = true
@@ -107,19 +113,27 @@ export default function EventsScreen() {
       if (!live || filtersTouchedRef.current) return
       setChosenFilter(saved.filter)
       setSurfaceFilter(saved.surface)
+      setWhenFilter(saved.when)
     })
     return () => { live = false }
   }, [])
 
-  const selectFilters = useCallback((next: StoredFeedFilters) => {
+  const selectFilters = useCallback((next: StoredFeedFilters, changed?: 'when') => {
     filtersTouchedRef.current = true
-    track(ANALYTICS_EVENTS.feedFilterChanged, { filter: next.filter, surface: next.surface })
+    track(ANALYTICS_EVENTS.feedFilterChanged, {
+      filter: changed === 'when' ? 'when' : next.filter,
+      surface: next.surface,
+      when: next.when,
+      from: 'sheet',
+    })
     setChosenFilter(next.filter)
     setSurfaceFilter(next.surface)
+    setWhenFilter(next.when)
     saveFeedFilters(next)
   }, [])
-  const selectFilter = useCallback((filter: FeedFilter) => selectFilters({ filter, surface: surfaceFilter }), [selectFilters, surfaceFilter])
-  const selectSurface = useCallback((surface: SurfaceFilterValue) => selectFilters({ filter: chosenFilter, surface }), [selectFilters, chosenFilter])
+  const selectFilter = useCallback((filter: FeedFilter) => selectFilters({ filter, surface: surfaceFilter, when: whenFilter }), [selectFilters, surfaceFilter, whenFilter])
+  const selectSurface = useCallback((surface: SurfaceFilterValue) => selectFilters({ filter: chosenFilter, surface, when: whenFilter }), [selectFilters, chosenFilter, whenFilter])
+  const selectWhen = useCallback((when: FeedWhen) => selectFilters({ filter: chosenFilter, surface: surfaceFilter, when }, 'when'), [selectFilters, chosenFilter, surfaceFilter])
 
   const handleRsvp: EventCardRsvpHandler = useCallback(async (eventId, action) => {
     if (!currentUserId) {
@@ -194,11 +208,22 @@ export default function EventsScreen() {
     return items.length ? [...events, ...items] : events
   }, [events, programs.data, lastLoadedMonth, tournamentsOnly])
 
+  const isOwnEvent = useCallback(
+    (event: EventWithDetails) => !!currentUserId && myStatusFor(event, currentUserId) !== null,
+    [currentUserId],
+  )
+
   const { sections, hiddenItemIds } = useMemo(
     () => buildFeedSections(feedEvents, {
-      filter: activeFilter, surface: surfaceFilter, region: feedRegion, isHidden: isHiddenForMe, revealed: revealedKeys,
+      filter: activeFilter,
+      surface: surfaceFilter,
+      when: whenFilter,
+      isOwn: isOwnEvent,
+      region: feedRegion,
+      isHidden: isHiddenForMe,
+      revealed: revealedKeys,
     }),
-    [feedEvents, activeFilter, surfaceFilter, feedRegion, isHiddenForMe, revealedKeys],
+    [feedEvents, activeFilter, surfaceFilter, whenFilter, isOwnEvent, feedRegion, isHiddenForMe, revealedKeys],
   )
 
   // The picked day, the calendar pages, and scrolling the feed to a day.
@@ -253,11 +278,15 @@ export default function EventsScreen() {
     />
   )
 
-  // Calendar dots leave out what this player hid.
-  const markedDates = useMemo(
-    () => buildMarkedDates(anyHidden ? feedEvents.filter(e => !isHiddenForMe(e)) : feedEvents, selectedDate),
-    [feedEvents, selectedDate, anyHidden, isHiddenForMe],
-  )
+  // Calendar dots leave out what this player hid and follow the When filter (keeping own games).
+  const markedDates = useMemo(() => {
+    const visibleForDots = feedEvents.filter(e => {
+      if (anyHidden && isHiddenForMe(e)) return false
+      if (whenFilter !== 'any' && !isOwnEvent(e) && !eventMatchesWhen(e, whenFilter)) return false
+      return true
+    })
+    return buildMarkedDates(visibleForDots, selectedDate)
+  }, [feedEvents, selectedDate, anyHidden, isHiddenForMe, whenFilter, isOwnEvent])
 
   // Flatten all events from sections for desktop grid layout
   const allEvents = useMemo(() => sections.flatMap(s => s.data), [sections])
@@ -273,16 +302,16 @@ export default function EventsScreen() {
   const showAds = useAdsEnabled()
   const feedAds = useFeedAds(showAds)
   const adPlan = useMemo(() => planFeedAds(allEvents, feedAds, showAds), [allEvents, feedAds, showAds])
-  // Weather chips for sand / grass events in the next 7 days (#165): one request per court.
-  const forecasts = useFeedForecasts(allEvents)
+  // Weather chips stay on the event page (ForecastRow), not feed cards (#423): one less request per court.
+  const forecasts = EMPTY_FORECASTS
   const sponsoredIds = useMemo(() => new Set(showAds ? feedAds?.sponsoredEventIds ?? [] : []), [showAds, feedAds])
 
   // Share appears once the view is more than the plain feed: a filter or a day other than today.
-  const viewFiltered = activeFilter !== 'all' || surfaceFilter !== 'any' || selectedDate !== today
+  const viewFiltered = activeFilter !== 'all' || surfaceFilter !== 'any' || whenFilter !== 'any' || selectedDate !== today
   const shareButton = viewFiltered ? (
     <ShareLinkButton
-      path={routes.events({ type: activeFilter, surface: surfaceFilter, day: selectedDate === today ? '' : selectedDate })}
-      title="Volleyball games on vteam"
+      path={routes.events({ type: activeFilter, surface: surfaceFilter, when: whenFilter, day: selectedDate === today ? '' : selectedDate })}
+      title={`Volleyball games on ${APP_NAME}`}
       screen="events"
       filtered
       testID="events-share-button"
@@ -314,27 +343,27 @@ export default function EventsScreen() {
   const filterChips = (
     <>
       <OneTimeBanner banner={BANNERS.austinPilot} style={isMobile ? shared.feedStaleNoticeMobile : undefined} />
-      {/* Phones: the city is the pill next to the month (cityPill below) */}
-      {!isMobile && <FeedCityLine />}
-      <TourTarget id={TOUR_TARGETS.feedFilters}>
-        {isMobile ? (
-          // Phones: type and surface in one row that scrolls sideways
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={shared.feedFilterScroll} contentContainerStyle={shared.feedFilterScrollContent}>
-            <FilterChips chips={FILTER_CHIPS} active={activeFilter} onSelect={selectFilter} wide={false} bare />
-            <View style={shared.feedFilterDivider} />
-            <SurfaceFilter active={surfaceFilter} onSelect={selectSurface} wide={false} bare />
-          </ScrollView>
-        ) : (
-          <>
-            <FilterChips chips={FILTER_CHIPS} active={activeFilter} onSelect={selectFilter} wide />
-            <SurfaceFilter active={surfaceFilter} onSelect={selectSurface} wide />
-          </>
-        )}
-      </TourTarget>
-      {activeFilter === 'tournament' && <AllTournamentsLink onPress={() => router.push(routes.tournaments())} />}
-      {(activeFilter === 'all' || activeFilter === 'tournament') && !!programs.data?.leagues.length && (
-        <LeaguesLink count={programs.data.leagues.length} onPress={() => router.push(routes.leagues())} />
-      )}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.spacing.sm,
+          paddingHorizontal: isMobile ? theme.spacing.lg : 0,
+          marginBottom: theme.spacing.sm,
+          flexWrap: 'wrap',
+        }}
+      >
+        <FeedCityPill />
+        <FeedWhenPill value={whenFilter} onChange={selectWhen} />
+        <TourTarget id={TOUR_TARGETS.feedFilters}>
+          <FeedFilterButton
+            filter={activeFilter}
+            surface={surfaceFilter}
+            labelOverride={feedFilterButtonLabel(activeFilter, surfaceFilter, whenFilter)}
+            onPress={() => setFilterSheetOpen(true)}
+          />
+        </TourTarget>
+      </View>
       {staleNotice}
     </>
   )
@@ -349,7 +378,7 @@ export default function EventsScreen() {
       loading={loading || (tournamentsOnly && programs.isLoading && !programs.data)}
       error={events.length === 0 ? error : null}
       onRetry={() => void refresh()}
-      filterActive={activeFilter !== 'all' || surfaceFilter !== 'any'}
+      filterActive={activeFilter !== 'all' || surfaceFilter !== 'any' || whenFilter !== 'any'}
       isGuest={isGuest}
       onClearFilter={() => selectFilters(DEFAULT_FEED_FILTERS)}
     />
@@ -369,6 +398,22 @@ export default function EventsScreen() {
       {notifs.popup}
       {outside.sheet}
       {programSheet.sheet}
+      <FeedFilterSheet
+        visible={filterSheetOpen}
+        onDismiss={() => setFilterSheetOpen(false)}
+        chips={FILTER_CHIPS}
+        activeFilter={activeFilter}
+        onSelectFilter={selectFilter}
+        surfaceFilter={surfaceFilter}
+        onSelectSurface={selectSurface}
+        leaguesCount={programs.data?.leagues.length ?? 0}
+        onPressLeagues={() => router.push(routes.leagues())}
+        onPressTournaments={() => router.push(routes.tournaments())}
+        matchCount={allEvents.length}
+        hasActiveFilters={activeFilter !== 'all' || surfaceFilter !== 'any' || whenFilter !== 'any'}
+        onClear={() => selectFilters(DEFAULT_FEED_FILTERS)}
+        extraSection={<FeedWhenChips active={whenFilter} onSelect={selectWhen} />}
+      />
       <HideFeedSheet
         visible={!!hideTarget}
         itemTitle={hideTarget?.title}

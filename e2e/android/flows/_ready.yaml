@@ -5,5 +5,5 @@ appId: com.vteamvolleyball.app
 - runFlow: _dialogs.yaml
 - extendedWaitUntil:
     visible:
-      id: filter-all
+      id: feed-filter-button
     timeout: 90000

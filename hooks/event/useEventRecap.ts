@@ -11,6 +11,7 @@ import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { track } from '../../lib/analytics'
 import { toast } from '../../lib/toast'
 import type { EventAttendeeWithProfile, EventWithDetails } from '../../types'
+import { APP_NAME } from '../../constants/copy'
 
 /**
  * Game recap (#227, #354: out of the screen): a finished game shows "Your game"
@@ -48,7 +49,7 @@ export function useEventRecap(opts: {
     try {
       const target = await shareRecap({
         imageUrl: shareUrl(recapImagePath(event.id, userId, String(recap.data?.cheers ?? 0))),
-        text: `I played ${event.title || 'volleyball'} on vteam.`,
+        text: `I played ${event.title || 'volleyball'} on ${APP_NAME}.`,
         link: shareUrl(routes.event(event.id, { r: true })),
       })
       if (target) track(ANALYTICS_EVENTS.recapShared, { target })

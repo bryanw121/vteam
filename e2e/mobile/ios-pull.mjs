@@ -68,7 +68,7 @@ try {
   try {
     browser = await openSession()
     await browser.url(`${BASE}/`)
-    await browser.$('[data-testid="filter-all"]').waitForExist({ timeout: 120_000 })
+    await browser.$('[data-testid="feed-filter-button"]').waitForExist({ timeout: 120_000 })
   } catch (e) {
     throw new EnvironmentError(`Safari never showed the feed: ${e.message.split('\n')[0]}`)
   }

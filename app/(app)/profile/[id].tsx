@@ -25,6 +25,7 @@ import { ReportSheet } from '../../../components/ReportSheet'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { profileFullName } from '../../../utils'
 import { navigateBack } from '../../../lib/backNav'
+import { APP_NAME } from '../../../constants/copy'
 
 export default function UserProfileDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -207,7 +208,7 @@ export default function UserProfileDetail() {
                     Report player
                   </Text>
                   <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>
-                    Send a moderation report to vteam.
+                    Send a moderation report to {APP_NAME}.
                   </Text>
                 </View>
               </TouchableOpacity>

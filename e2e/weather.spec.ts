@@ -102,18 +102,14 @@ test.afterAll(async () => {
 const card = (page: Page, title: string) =>
   page.getByTestId('events-feed').getByTestId('event-card').filter({ hasText: title }).first()
 
-test('the sand card shows a rain chip; the indoor card shows none; one request per court', async ({ page }) => {
+test('feed cards omit weather chips (staying on the event page) and send no feed forecast requests (#423)', async ({ page }) => {
   const requests = await routeForecast(page, 'rain')
   await gotoReady(page, `${BASE_URL}/`, page.getByTestId('events-feed'))
   await expectInFeed(page, card(page, SAND_TITLE))
-  const chip = card(page, SAND_TITLE).getByTestId('forecast-chip')
-  await expect(chip).toBeVisible({ timeout: 20_000 })
-  await expect(chip).toHaveText(/70% rain/)
-  await expect(chip).toHaveAttribute('aria-label', 'Forecast: 70 percent chance of rain')
+  await expect(card(page, SAND_TITLE).getByTestId('forecast-chip')).toHaveCount(0)
   await expectInFeed(page, card(page, INDOOR_TITLE), 5000)
   await expect(card(page, INDOOR_TITLE).getByTestId('forecast-chip')).toHaveCount(0)
-  // Rounded to the court: every request is for 30.26,-97.75 (other e2e or beta events may add courts).
-  expect(requests.filter(u => /lat=30\.26&lng=-97\.75/.test(u))).toHaveLength(1)
+  expect(requests).toHaveLength(0)
 })
 
 test('the event page shows the game hours', async ({ page }) => {

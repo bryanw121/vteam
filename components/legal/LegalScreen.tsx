@@ -3,6 +3,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ScreenContainer, ScreenHeader } from '../ui'
 import { shared, theme } from '../../constants'
 import { LegalDocument } from './LegalDocument'
+import { APP_NAME } from '../../constants/copy'
 
 type Props = {
   title: string
@@ -17,7 +18,7 @@ export function LegalScreen({ title, markdown, onBack }: Props) {
     <View style={[shared.screen, { paddingTop: insets.top }]}>
       <ScreenContainer maxWidth={760}>
         <ScrollView contentContainerStyle={{ paddingBottom: insets.bottom + theme.spacing.xl }}>
-          <ScreenHeader kicker="vteam" title={title} onBack={onBack} />
+          <ScreenHeader kicker={APP_NAME} title={title} onBack={onBack} />
           <LegalDocument markdown={markdown} />
         </ScrollView>
       </ScreenContainer>

@@ -37,7 +37,7 @@ export const SCROLL_SCREENS = [
  * `day(n)` in a link is today + n days in the fixtures' time zone.
  */
 export const LINK_CASES = [
-  { view: 'feed', path: '/?type=tournament&surface=sand&day={day2}', keep: { type: 'tournament', surface: 'sand', day: '{day2}' }, change: { text: 'Open Play' }, after: { type: 'open_play' }, tabSwitch: 'clubs' },
+  { view: 'feed', path: '/?type=tournament&surface=sand&when=weekend&day={day2}', keep: { type: 'tournament', surface: 'sand', when: 'weekend', day: '{day2}' }, tabSwitch: 'clubs' },
   { view: 'event', path: `/event/${IDS.event.sundaySand}?tab=people`, keep: { tab: 'people' }, change: { testId: 'event-tab-discussion' }, after: { tab: 'discussion' } },
   { view: 'tournament', path: `/tournament/${IDS.tournament.upcoming}?tab=schedule`, keep: { tab: 'schedule' }, change: { role: 'tab', text: 'Teams' }, after: { tab: 'teams' } },
   { view: 'tournaments', path: '/tournaments?view=past', keep: { view: 'past' }, change: { testId: 'tournaments-upcoming' }, after: { view: null } },

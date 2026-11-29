@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "vteam",
+    "name": "VTeam",
     "slug": "vteam",
     "version": "1.0.0",
     "sdkVersion": "54.0.0",
@@ -32,8 +32,8 @@
       "bundler": "metro",
       "output": "static",
       "favicon": "./assets/vteam.png",
-      "name": "vteam",
-      "shortName": "vteam",
+      "name": "VTeam",
+      "shortName": "VTeam",
       "themeColor": "#7C4DFF",
       "backgroundColor": "#F7F3FF",
       "display": "standalone",
@@ -46,13 +46,13 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow vteam to access your photos to set your profile picture."
+          "photosPermission": "Allow VTeam to access your photos to set your profile picture."
         }
       ],
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow vteam to add events to your calendar."
+          "calendarPermission": "Allow VTeam to add events to your calendar."
         }
       ],
       "expo-web-browser",

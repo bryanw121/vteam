@@ -15,6 +15,7 @@ import { routes } from '../../../../../utils/routes'
 import type { MetricsTab } from '../../../../../types'
 import { useUrlParam } from '../../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../../utils/urlViews'
+import { APP_NAME } from '../../../../../constants/copy'
 
 
 /**
@@ -41,7 +42,7 @@ export default function AdminMetricsScreen() {
           {!checked ? (
             <View style={shared.screenStateCenter}><Spinner label="Checking access" /></View>
           ) : !isAdmin ? (
-            <EmptyState icon="lock-closed-outline" title="Admins only" body="Usage metrics are only available to vteam admins." />
+            <EmptyState icon="lock-closed-outline" title="Admins only" body={`Usage metrics are only available to ${APP_NAME} admins.`} />
           ) : (
             <View style={{ gap: theme.spacing.md }}>
               <Text style={[shared.caption, { marginTop: -theme.spacing.xs }]}>Admins only · America/Chicago days</Text>

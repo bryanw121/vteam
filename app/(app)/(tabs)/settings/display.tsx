@@ -12,6 +12,7 @@ import { applyAppearance } from '../../../../lib/appearance'
 import { readAppearancePref } from '../../../../lib/appearanceStore'
 import { track } from '../../../../lib/analytics'
 import type { AppearancePref } from '../../../../types'
+import { APP_NAME } from '../../../../constants/copy'
 
 const OS_NOTE = Platform.select({
   ios: 'This adds to the text size in your iPhone settings.',
@@ -84,7 +85,7 @@ export default function DisplaySettingsScreen() {
           })}
         </View>
         <Text style={[shared.caption, { marginTop: theme.spacing.sm }]} testID="appearance-note">
-          {waitsForLaunch ? 'Your choice starts the next time you open vteam.' : SYSTEM_NOTE}
+          {waitsForLaunch ? `Your choice starts the next time you open ${APP_NAME}.` : SYSTEM_NOTE}
         </Text>
 
         <Text style={[shared.label, { marginTop: theme.spacing.lg, marginBottom: theme.spacing.sm }]}>Text size</Text>

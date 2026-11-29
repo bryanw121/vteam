@@ -1,5 +1,6 @@
 import { SPLASH_CAPTION, SPLASH_TIPS } from '../../constants/copy'
 import { BALL_SEAMS, LOGO_TILE, LOGO_V_POINTS, LOGO_V_TRANSFORM, WORDMARK } from './logo'
+import { APP_NAME } from '../../constants/copy'
 
 /*
  * Web loading screen: plain markup animated by SPLASH_CSS (splashCss.ts, in
@@ -10,7 +11,7 @@ import { BALL_SEAMS, LOGO_TILE, LOGO_V_POINTS, LOGO_V_TRANSFORM, WORDMARK } from
  */
 export function AppSplashContent() {
   return (
-    <div className="vt-splash" role="status" aria-label="vteam is loading">
+    <div className="vt-splash" role="status" aria-label={`${APP_NAME} is loading`}>
       <div className="vt-stage" aria-hidden="true">
         <div className="vt-ball">
           <div className="vt-squash">

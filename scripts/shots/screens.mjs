@@ -48,7 +48,7 @@ export const SCREENS = {
       'hooks/useHiddenFeed.ts', 'utils/hiddenFeed.ts', 'hooks/useUserSettings.ts'],
   },
   'events-feed-tournaments': {
-    route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'filter-tournament', text: 'Tournament' }, { wait: 400 }], fullPage: true,
+    route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'feed-filter-button' }, { tap: 'filter-tournament', text: 'Tournament' }, { tap: 'feed-filter-apply' }, { wait: 400 }], fullPage: true,
     sources: ['app/(app)/(tabs)/(main)/index.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts', 'utils/externalPrograms.ts', 'utils/feedItems.ts', 'components/events/LeaguesLink.tsx', 'components/events/AllTournamentsLink.tsx'],
   },
   // Shareable links: each opens straight on the view it names.

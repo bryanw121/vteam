@@ -1,3 +1,5 @@
+import { APP_NAME } from './copy'
+
 /**
  * The cities whose outside games vteam shows (Schelagg / Skelly regions: `external_sessions.region`,
  * `external_programs.region`). Centers match Skelly's `config/regions/<id>/region.json`. Add a city
@@ -31,6 +33,6 @@ export const FEED_CITY_COPY = {
   useLocation: 'Use my location',
   locating: 'Finding you…',
   note: "Your location is used once to pick the nearest city. It isn't saved.",
-  tooFar: "You're not near a city vteam covers yet. Pick one from the list.",
+  tooFar: `You're not near a city ${APP_NAME} covers yet. Pick one from the list.`,
   denied: "Couldn't get your location. Pick a city from the list.",
 } as const

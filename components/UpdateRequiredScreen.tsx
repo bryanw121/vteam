@@ -3,6 +3,7 @@ import { Text } from './ui/Text'
 import { Button } from './Button'
 import { shared, theme } from '../constants'
 import type { UpdateRequirement } from '../types'
+import { APP_NAME } from '../constants/copy'
 
 type Props = { requirement: UpdateRequirement }
 
@@ -20,12 +21,12 @@ export function UpdateRequiredScreen({ requirement }: Props) {
 
   return (
     <View style={shared.updateRequiredContainer}>
-      <Text style={shared.updateRequiredTitle}>Update vteam</Text>
+      <Text style={shared.updateRequiredTitle}>Update {APP_NAME}</Text>
       <Text style={shared.updateRequiredBody}>
         {requirement.message ??
           (isWeb
-            ? 'A new version of vteam is available. Reload to get it.'
-            : 'This version of vteam is no longer supported. Update to keep joining games.')}
+            ? `A new version of ${APP_NAME} is available. Reload to get it.`
+            : `This version of ${APP_NAME} is no longer supported. Update to keep joining games.`)}
       </Text>
       <Text style={shared.updateRequiredVersion}>
         You have {requirement.current} · minimum {requirement.minimum}
