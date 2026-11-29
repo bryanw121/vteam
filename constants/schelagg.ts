@@ -39,3 +39,11 @@ export const COURT_MIN_FREE_MIN = 30
  * "Register on ACES", "Sign up on Reclub") stay as they are. Lower case.
  */
 export const BOOKING_PLATFORMS = ['active', 'active.com', 'activenet', 'leagueapps', 'arketa', 'acuity', 'acuity scheduling', 'teamup', 'mindbody', 'eventbrite']
+
+/**
+ * Names a sign-up label may show because players know them: venues, groups and the community
+ * apps they post on. A label naming anything not here or in BOOKING_PLATFORMS fails the daily
+ * integration run (outsideSessions.int.spec.ts), so new wording from Skelly gets a decision
+ * (show it: add it here; hide it: BOOKING_PLATFORMS) before players puzzle over it. Lower case.
+ */
+export const KNOWN_SIGNUP_NAMES = ['reclub', 'volleyworld', 'aces', 'sweatpals', 'meetup', 'atx beach', 'the sports garden', 'sports garden']
