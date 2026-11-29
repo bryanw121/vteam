@@ -21,4 +21,4 @@ tags: [guest]
     id: sign-in-prompt
 - tapOn: "Events"
 - assertVisible:
-    id: filter-all
+    id: feed-filter-button

@@ -309,4 +309,15 @@ export const SETTINGS_SCREENS: Record<string, { title: string; kicker?: string }
   notifications: { title: 'Notifications' },
   silenced: { title: 'Silenced people' },
 }
+/** Events feed filter button & sheet, and "You're signed up" rail (#423). */
+export const FEED_FILTER_COPY = {
+  filter: 'Filter',
+  sheetTitle: 'Filter games',
+  typeHeading: 'Type',
+  surfaceHeading: 'Surface',
+  clear: 'Clear',
+  showGames: (n: number) => `Show ${n} ${n === 1 ? 'game' : 'games'}`,
+  signedUpTitle: "You're signed up",
+} as const
+
 export const SETTINGS_KICKER = 'Settings'

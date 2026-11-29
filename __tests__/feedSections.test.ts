@@ -28,11 +28,11 @@ const [elsewhere] = normalizeExternalSessions([{ ...session, id: 'x2', region: '
 const all = [cup, open, outside, elsewhere, early]
 
 describe('buildFeedSections', () => {
-  it('groups by local day, vteam games first then by time, and drops other regions', () => {
+  it('groups by local day, sorts VTeam and outside games together by start time, and drops other regions', () => {
     const { sections } = buildFeedSections(all, base)
     expect(sections.map(s => s.date)).toEqual(['2026-11-20', '2026-11-21'])
-    // The outside session (6 PM) comes after both vteam games, even the 7 PM one.
-    expect(sections[0].data.map(e => e.id)).toEqual(['early', 'open', outside.id])
+    // Outside session (6 PM) sits between early (9 AM) and open (7 PM) by start time (#423).
+    expect(sections[0].data.map(e => e.id)).toEqual(['early', outside.id, 'open'])
     expect(sections.flatMap(s => s.data).some(e => e.id === elsewhere.id)).toBe(false)
   })
 
@@ -46,7 +46,7 @@ describe('buildFeedSections', () => {
   it('filters by type', () => {
     const ids = (filter: FeedSectionOptions['filter']) =>
       buildFeedSections(all, { ...base, filter }).sections.flatMap(s => s.data.map(e => e.id))
-    expect(ids('open_play')).toEqual(['open', outside.id])
+    expect(ids('open_play')).toEqual([outside.id, 'open'])
     expect(ids('tournament')).toEqual(['cup'])
   })
 

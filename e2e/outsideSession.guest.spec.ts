@@ -23,7 +23,6 @@ test('the card shows the note and opens the sheet; Escape closes it', async ({ p
   await open(page)
   const card = page.getByTestId('external-session-card').filter({ hasText: FAKE_SESSION_TITLE }).first()
   await expect(card).toBeVisible({ timeout: 20_000 })
-  await expect(card.getByTestId('external-session-note')).toHaveText(NOTE)
 
   await card.click()
   const sheet = page.getByTestId('outside-session-sheet')

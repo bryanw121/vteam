@@ -2,47 +2,39 @@ import React, { memo, useMemo, useState } from 'react'
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native'
 import { Text } from './ui/Text'
 import { theme } from '../constants'
+import { FEED_FILTER_COPY } from '../constants/copy'
 import { parseEventDate } from '../utils'
+import { isTournamentTag } from '../utils/eventCardModel'
 import { MY_EVENTS_RAIL_CAP } from '../hooks/useMyUpcomingEvents'
 import { MyEventStatus, MyUpcomingEvent } from '../types'
 import { formatDate, formatTime } from '../utils/dateFormat'
 
 /**
- * "You're going" — a pinned rail of the events the viewer is committed to,
- * above the date feed.
- *
- * The date feed is strictly chronological because the calendar drives it
- * (tapping Aug 16 scrolls to the Aug 16 section), so registered events can't be
- * hoisted out of date order. This rail is the shortcut instead: the same events
- * still appear in their date sections below.
+ * "You're signed up" — a pinned rail of the events the viewer is committed to,
+ * above the date feed (#423 Party invite card style: cover-coloured time band,
+ * normal-case heading and status pill).
  */
 
-type StatusStyle = { stripe: string; label: string; tint: string }
+type StatusStyle = { label: string; tint: string; bg: string }
 
-/**
- * The left stripe carries state at a glance, so the viewer doesn't have to read
- * the pill on each card to tell "I'm in" from "I might be in".
- */
 function statusStyle(status: MyEventStatus, waitlistPosition: number | null): StatusStyle {
   switch (status) {
     case 'hosting':
-      return { stripe: theme.colors.primary, label: 'HOSTING', tint: theme.colors.primaryText }
+      return { label: 'Hosting', tint: theme.colors.primaryText, bg: theme.colors.primarySoft }
     case 'attending':
-      return { stripe: theme.colors.cool, label: 'GOING', tint: theme.colors.cool }
+      return { label: 'Going', tint: theme.colors.cool, bg: theme.colors.background }
     case 'waitlisted':
       return {
-        stripe: theme.colors.warning,
-        // The position is the thing that decides whether you make other plans —
-        // "waitlisted" alone doesn't tell you anything actionable.
-        label: waitlistPosition !== null ? `WAITLIST #${waitlistPosition}` : 'WAITLISTED',
+        label: waitlistPosition !== null ? `Waitlist #${waitlistPosition}` : 'Waitlist',
         tint: theme.colors.warning,
+        bg: theme.colors.background,
       }
     case 'requested':
-      return { stripe: theme.colors.subtext, label: 'PENDING', tint: theme.colors.subtext }
+      return { label: 'Pending', tint: theme.colors.subtext, bg: theme.colors.background }
   }
 }
 
-/** "TONIGHT 7:00 PM" / "SAT AUG 16" / "NOW · ends 9:00 PM". */
+/** "Tonight · 7:00 PM" / "Tomorrow · 7:00 PM" / "Sat, Aug 16 · 7:00 PM" / "Now · ends 9:00 PM". */
 export function railTimeLabel(iso: string, durationMinutes: number, nowMs: number): string {
   const start = parseEventDate(iso)
   const startMs = start.getTime()
@@ -50,7 +42,7 @@ export function railTimeLabel(iso: string, durationMinutes: number, nowMs: numbe
 
   if (startMs <= nowMs) {
     const end = new Date(startMs + (durationMinutes ?? 0) * 60_000)
-    return `NOW · ends ${formatTime(end, { hour: 'numeric', minute: '2-digit' })}`
+    return `Now · ends ${formatTime(end, { hour: 'numeric', minute: '2-digit' })}`
   }
 
   const now = new Date(nowMs)
@@ -58,19 +50,16 @@ export function railTimeLabel(iso: string, durationMinutes: number, nowMs: numbe
     start.getFullYear() === now.getFullYear() &&
     start.getMonth() === now.getMonth() &&
     start.getDate() === now.getDate()
-  if (sameDay) return `TONIGHT ${time}`
+  if (sameDay) return `Tonight · ${time}`
 
   const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
   const isTomorrow =
     start.getFullYear() === tomorrow.getFullYear() &&
     start.getMonth() === tomorrow.getMonth() &&
     start.getDate() === tomorrow.getDate()
-  if (isTomorrow) return `TOMORROW ${time}`
+  if (isTomorrow) return `Tomorrow · ${time}`
 
-  // The approved mock reads "SAT AUG 16"; formatDate emits "Sat, Aug 16".
-  return formatDate(start, { weekday: 'short', month: 'short', day: 'numeric' })
-    .replace(/,/g, '')
-    .toUpperCase()
+  return `${formatDate(start, { weekday: 'short', month: 'short', day: 'numeric' })} · ${time}`
 }
 
 type CardProps = {
@@ -82,26 +71,30 @@ type CardProps = {
 const RailCard = memo(function RailCard({ item, nowMs, onPress }: CardProps) {
   const s = statusStyle(item.status, item.waitlistPosition)
   const { event } = item
+  const tags = event.event_tags?.map(et => et.tags) ?? []
+  const isTournament = event._isTournament || isTournamentTag(tags)
+  const bandBg = isTournament ? theme.colors.coverTournament : theme.colors.coverOpen
 
   return (
     <Pressable
       testID={`my-event-card-${event.id}`}
       accessibilityRole="button"
-      accessibilityLabel={`${event.title}, ${s.label.toLowerCase()}`}
+      accessibilityLabel={`${event.title}, ${s.label}`}
       onPress={() => onPress(event.id)}
-      style={({ pressed }) => [styles.card, pressed && { opacity: 0.75 }]}
+      style={({ pressed }) => [styles.card, pressed && { opacity: 0.78 }]}
     >
-      <View style={[styles.stripe, { backgroundColor: s.stripe }]} />
-      <View style={styles.cardBody}>
-        <Text style={[styles.when, { color: s.tint }]} numberOfLines={1}>
+      <View style={[styles.band, { backgroundColor: bandBg }]}>
+        <Text style={styles.when} numberOfLines={1}>
           {railTimeLabel(event.event_date, event.duration_minutes ?? 0, nowMs)}
         </Text>
-        <Text style={styles.title} numberOfLines={2}>{event.title}</Text>
+      </View>
+      <View style={styles.cardBody}>
+        <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
         {!!event.location && (
           <Text style={styles.location} numberOfLines={1}>{event.location}</Text>
         )}
         <View style={styles.pillRow}>
-          <View style={[styles.pill, { borderColor: s.tint }]}>
+          <View style={[styles.pill, { backgroundColor: s.bg, borderColor: s.tint }]}>
             <Text style={[styles.pillText, { color: s.tint }]} numberOfLines={1}>{s.label}</Text>
           </View>
         </View>
@@ -123,27 +116,23 @@ export const MyEventsRail = memo(function MyEventsRail({
   nowMs,
 }: MyEventsRailProps) {
   const now = nowMs ?? Date.now()
-  // "See all" opens the whole list right here in the rail (it's a horizontal scroller), "Show less" folds it back.
   const [expanded, setExpanded] = useState(false)
   const capped = items.length > MY_EVENTS_RAIL_CAP
   const visible = useMemo(() => (expanded ? items : items.slice(0, MY_EVENTS_RAIL_CAP)), [items, expanded])
 
-  // Nothing registered → render nothing at all. No header, no empty-state box,
-  // no zero badge. A brand-new member sees exactly the pre-rail screen.
   if (items.length === 0) return null
 
   return (
     <View testID="my-events-rail" style={styles.wrap}>
       <View style={styles.header}>
         <View style={styles.headerLeft}>
-          <View style={styles.dot} />
-          <Text style={styles.headerLabel}>YOU'RE GOING · {items.length}</Text>
+          <Text style={styles.headerLabel}>{FEED_FILTER_COPY.signedUpTitle} · {items.length}</Text>
         </View>
         {capped && (
           <Pressable
             testID="my-events-see-all"
             accessibilityRole="button"
-            accessibilityLabel={expanded ? 'Show fewer events you\'re going to' : 'See all events you\'re going to'}
+            accessibilityLabel={expanded ? 'Show fewer events you\'re signed up for' : 'See all events you\'re signed up for'}
             accessibilityState={{ expanded }}
             onPress={() => setExpanded(e => !e)}
             hitSlop={12}
@@ -172,26 +161,20 @@ const CARD_WIDTH = 196
 const styles = StyleSheet.create({
   wrap: {
     marginBottom: theme.spacing.md,
-    paddingBottom: theme.spacing.sm,
-    borderBottomWidth: 1,
-    borderBottomColor: theme.colors.borderSoft,
+    paddingBottom: theme.spacing.xs,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: theme.spacing.sm,
+    marginBottom: theme.spacing.xs,
   },
   headerLeft: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs + 2 },
-  dot: { width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.cool },
   headerLabel: {
-    fontFamily: theme.fonts.bodySemiBold,
-    fontSize: theme.font.size.xs,
-    letterSpacing: 1.1,
-    color: theme.colors.subtext,
+    fontFamily: theme.fonts.displaySemiBold,
+    fontSize: theme.font.size.md,
+    color: theme.colors.text,
   },
-  // ≥44pt tap target without adding visible height: the padding is symmetric
-  // and the row's other content is taller than the text alone.
   seeAll: { minHeight: 44, minWidth: 44, justifyContent: 'center', alignItems: 'flex-end' },
   seeAllText: {
     fontFamily: theme.fonts.bodySemiBold,
@@ -202,19 +185,22 @@ const styles = StyleSheet.create({
   card: {
     width: CARD_WIDTH,
     minHeight: 44,
-    flexDirection: 'row',
     borderRadius: theme.radius.lg,
     backgroundColor: theme.colors.card,
     ...theme.shadow.card,
     overflow: 'hidden',
   },
-  stripe: { width: 3 },
-  cardBody: { flex: 1, padding: theme.spacing.sm + 2, gap: 3 },
+  band: {
+    height: 34,
+    paddingHorizontal: theme.spacing.sm + 2,
+    justifyContent: 'center',
+  },
   when: {
     fontFamily: theme.fonts.bodySemiBold,
     fontSize: theme.font.size.xs,
-    letterSpacing: 0.6,
+    color: theme.colors.white,
   },
+  cardBody: { padding: theme.spacing.sm + 2, gap: 3 },
   title: {
     fontFamily: theme.fonts.displaySemiBold,
     fontSize: theme.font.size.md,
@@ -229,13 +215,12 @@ const styles = StyleSheet.create({
   pillRow: { flexDirection: 'row', marginTop: theme.spacing.xs },
   pill: {
     paddingHorizontal: theme.spacing.sm,
-    paddingVertical: 3,
-    borderRadius: theme.radius.sm,
+    paddingVertical: 2,
+    borderRadius: theme.radius.full,
     borderWidth: 1,
   },
   pillText: {
     fontFamily: theme.fonts.bodySemiBold,
     fontSize: theme.font.size.xs,
-    letterSpacing: 0.5,
   },
 })

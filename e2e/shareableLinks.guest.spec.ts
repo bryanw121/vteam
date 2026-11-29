@@ -14,9 +14,11 @@ const pathAndQuery = (page: Page) => {
   return u.pathname + u.search
 }
 
+import { openFeedFilters } from './feed'
+
 async function openFeed(page: Page, query = '') {
   await page.goto(`${BASE_URL}/${query}`)
-  await expect(page.getByTestId('filter-all').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
+  await expect(page.getByTestId('feed-filter-button').filter({ visible: true }).first()).toBeVisible({ timeout: 30_000 })
 }
 
 for (const [label, viewport] of [['phone', MOBILE], ['desktop', DESKTOP]] as const) {
@@ -25,21 +27,25 @@ for (const [label, viewport] of [['phone', MOBILE], ['desktop', DESKTOP]] as con
 
     test('a link with filters opens them, and tapping a chip updates the address', async ({ page }) => {
       await openFeed(page, '?type=tournament&surface=sand')
-      // Tournament is on (its "All tournaments" link shows), the link is kept, and Share appears.
-      await expect(page.getByTestId('all-tournaments-link').filter({ visible: true }).first()).toBeVisible()
+      // Filter button shows the active choice, the link is kept, and Share appears.
+      await expect(page.getByTestId('feed-filter-button').filter({ visible: true }).first()).toContainText('Tournament · Sand')
       await expect(page.getByTestId('events-share-button').filter({ visible: true }).first()).toBeVisible()
       expect(pathAndQuery(page)).toBe('/?type=tournament&surface=sand')
 
-      await page.getByTestId('filter-open_play').filter({ visible: true }).first().click()
+      await openFeedFilters(page)
+      await expect(page.getByTestId('all-tournaments-link').filter({ visible: true }).first()).toBeVisible()
+      await page.getByTestId('filter-open_play').filter({ visible: true }).first().dispatchEvent('click')
       await expect.poll(() => pathAndQuery(page)).toBe('/?type=open_play&surface=sand')
-      await page.getByTestId('filter-all').filter({ visible: true }).first().click()
-      await page.getByTestId('surface-sand').filter({ visible: true }).first().click() // tapping the active surface clears it
+      await openFeedFilters(page)
+      await page.getByTestId('filter-all').filter({ visible: true }).first().dispatchEvent('click')
+      await openFeedFilters(page)
+      await page.getByTestId('surface-sand').filter({ visible: true }).first().dispatchEvent('click') // tapping the active surface clears it
       await expect.poll(() => pathAndQuery(page)).toBe('/')
     })
 
     test('a bad or old value falls back to the plain feed', async ({ page }) => {
       await openFeed(page, '?type=mine&surface=lava&day=2020-01-01')
-      await expect(page.getByTestId('all-tournaments-link')).toHaveCount(0)
+      await expect(page.getByTestId('feed-filter-button').filter({ visible: true }).first()).toContainText('Filter')
       await expect(page.getByTestId('events-share-button')).toHaveCount(0)
     })
   })
@@ -60,7 +66,7 @@ test.describe('Tabs on a phone browser', () => {
     await page.goto(`${BASE_URL}/clubs`)
     await expect(page.getByRole('button', { name: /^Clubs, current tab/ })).toBeVisible({ timeout: 30_000 })
     await page.getByRole('button', { name: /^Events/ }).click()
-    await expect(page.getByTestId('filter-all').filter({ visible: true }).first()).toBeVisible()
+    await expect(page.getByTestId('feed-filter-button').filter({ visible: true }).first()).toBeVisible()
     await expect.poll(() => pathAndQuery(page)).toBe('/')
   })
 })
