@@ -82,7 +82,6 @@ begin
     delete from public.external_sessions
     where updated_at < run_at and starts_at >= run_at;
   end if;
-  -- Prune sessions that started more than a week ago so the table doesn't grow forever.
   delete from public.external_sessions where starts_at < run_at - interval '7 days';
   return n;
 end;
