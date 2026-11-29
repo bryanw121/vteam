@@ -279,6 +279,11 @@ jobs:
       - name: Chat badge browser check
         if: success() || failure()
         run: node scripts/shots/chat-unread-flow.mjs --dist dist-mock --out a11y-report/chat-unread
+      # Sheets are a centred dialog on desktop and a bottom sheet on phones (Nov 2026: the sign-up
+      # sheet sat at the bottom of a desktop window with nothing behind it).
+      - name: Sheet check (dialog on desktop, bottom sheet on phones)
+        if: success() || failure()
+        run: node scripts/shots/sheet-flow.mjs --dist dist-mock --out a11y-report/sheets
       # The app's own Back lands on the screen the player came from (Nov 28 2026: desktop Back from
       # every Settings page went to Events); phone and desktop, every Profile menu row and the main trips.
       - name: Back check (in-app Back returns where you came from)
