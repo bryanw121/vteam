@@ -95,8 +95,10 @@ jobs:
           node-version: 20
       - uses: supabase/setup-cli@v1
         if: steps.check-secret.outputs.configured == 'true'
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
-          version: latest
+          version: 3.4.0
       - name: Start local Supabase (Postgres + Auth)
         if: steps.check-secret.outputs.configured == 'true'
         run: |
