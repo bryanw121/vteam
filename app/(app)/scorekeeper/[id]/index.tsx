@@ -44,6 +44,7 @@ const SHOW_COURT_KEY = 'vteam.scorekeeper.showCourt'
 /** Side by side at this width; stacked on phones. */
 const SIDE_BY_SIDE_MIN = 700
 import type { TeamSide } from '../../../../types'
+import { navigateBack } from '../../../../lib/backNav'
 
 type SheetKind = 'sub' | 'libero' | 'timeout' | 'sanction' | 'wrong' | 'fix' | 'note' | 'end_set' | 'timeline' | 'more'
 
@@ -118,7 +119,7 @@ export default function ScoreMatchScreen() {
 
   const header = (
     <View style={styles.topBar}>
-      <IconButton icon="chevron-back" size={44} label="Back to Scorekeeper" onPress={() => (router.canGoBack() ? router.back() : router.replace(routes.scorekeeper({ mode: 'official' })))} />
+      <IconButton icon="chevron-back" size={44} label="Back to Scorekeeper" onPress={() => (navigateBack(router, routes.scorekeeper({ mode: 'official' })))} />
       <View style={{ flex: 1, alignItems: 'center' }}>
         <Text style={styles.topTitle} numberOfLines={1}>
           {!m.state ? 'Match' : set ? `Set ${set.index + 1} · Sets ${m.state.setsWon.A}–${m.state.setsWon.B}` : m.state.over ? 'Final' : `Set ${m.state.sets.length + 1} next`}

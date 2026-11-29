@@ -21,6 +21,7 @@ import { hitSquare } from '../../utils/hitArea'
 import { VIEW } from '../../utils/urlViews'
 import { SEARCH_MAX_CHARS, isSearchable, searchResultCount } from '../../utils/search'
 import type { SearchClubRowProps, SearchHostRowProps, SearchScope } from '../../types'
+import { navigateBack } from '../../lib/backNav'
 
 /**
  * Search (#176): upcoming games (vteam and other venues), hosts with upcoming
@@ -94,7 +95,7 @@ export default function SearchScreen() {
         <ScreenHeader
           title="Search"
           safeTop
-          onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.app()))}
+          onBack={() => (navigateBack(router, routes.app()))}
         />
         <View style={{ paddingHorizontal: theme.spacing.md, gap: theme.spacing.sm }}>
           <View style={shared.searchField}>

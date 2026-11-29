@@ -17,6 +17,7 @@ import {
   addPinGroup, cleanPins, drawSoloTeams, removePinGroup, soloTeamCount, soloTeamLevel, soloTeamSizes,
 } from '../../../../utils/soloTeams'
 import type { BalancePlayer, SoloTeamDraft, TeamMode, TournamentTeamWithRoster } from '../../../../types'
+import { navigateBack } from '../../../../lib/backNav'
 
 type Player = BalancePlayer & { name: string; first: string; line: string; pos: string }
 
@@ -73,7 +74,7 @@ export default function MakeTeamsScreen() {
   const teamCount = soloTeamCount(players.length, size)
   const sizes = soloTeamSizes(players.length, teamCount)
   const isOrganizer = !!tournament && !!userId && tournament.created_by === userId
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace(routes.tournament(id)))
+  const goBack = () => (navigateBack(router, routes.tournament(id)))
 
   function changePins(next: string[][]) {
     void savePins.mutate(next)

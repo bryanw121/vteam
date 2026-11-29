@@ -84,6 +84,8 @@ function rpcHandlers(db, signedIn, now) {
     }).sort((a, b) => ((b.last_message_at ?? b.created_at) > (a.last_message_at ?? a.created_at) ? 1 : -1))
   }
   return {
+    // Go ad-free reads the offer and the viewer's balance (an empty answer crashed the screen).
+    get_ad_free_status: () => ({ cost: 100, days: 30, balance: 142, ad_free_until: null }),
     get_feed_span: ({ p_start, p_end, p_external_updated_since }) => {
       const events = db.query('events', new URLSearchParams([
         ['select', signedIn ? `${FEED_EVENT_SELECT}, my_attendance:event_attendees(user_id, status)` : FEED_EVENT_SELECT],

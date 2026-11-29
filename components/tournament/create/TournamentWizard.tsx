@@ -20,6 +20,7 @@ import { RegistrationStep } from './RegistrationStep'
 import { RulesStep } from './RulesStep'
 import { PreviewStep } from './PreviewStep'
 import type { TournamentSaveStatus, TournamentWizardProps } from '../../../types'
+import { navigateBack } from '../../../lib/backNav'
 
 /**
  * The tournament wizard (#325), for a new tournament or, with `editId`, the host
@@ -40,8 +41,7 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
 
   function goBack() {
     if (wizard.goBack()) return
-    if (router.canGoBack()) router.back()
-    else router.replace(routes.app())
+    navigateBack(router, routes.app())
   }
 
   async function handleSave(status: TournamentSaveStatus) {
@@ -61,8 +61,7 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
     if (told === undefined) return
     toast.show({ message: tournamentSavedMessage(told), variant: 'success' })
     // Back to the tournament page the edit was opened from (it refetches); a replace would leave two copies of it.
-    if (router.canGoBack()) router.back()
-    else router.replace(routes.tournament(editId))
+    navigateBack(router, routes.tournament(editId))
   }
 
   if (editId && (edit.loading || edit.error || edit.notFound || edit.notHost)) {

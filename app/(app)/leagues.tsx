@@ -17,6 +17,7 @@ import { VIEW } from '../../utils/urlViews'
 import { ProgramHostChips } from '../../components/programs/ProgramHostChips'
 import { routes } from '../../utils/routes'
 import { PROGRAMS_SOURCE_NOTE } from '../../constants/copy'
+import { navigateBack } from '../../lib/backNav'
 
 /**
  * Leagues around town open for sign-up, from Schelagg's programs feed (ACES, Austin Sports &
@@ -56,7 +57,7 @@ export default function LeaguesScreen() {
         <ScreenHeader
           title="Leagues"
           safeTop
-          onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.app()))}
+          onBack={() => (navigateBack(router, routes.app()))}
           right={(
             <ShareLinkButton
               path={routes.leagues({ host: hostParam })}

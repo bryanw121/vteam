@@ -23,6 +23,7 @@ import type { AnchorRect, MessageWithDetails } from '../../../types'
 import { profileAvatarSmallUri } from '../../../utils'
 import { chatPeerName } from '../../../utils/chatComposer'
 import { routes } from '../../../utils/routes'
+import { navigateBack } from '../../../lib/backNav'
 
 /**
  * One conversation (#318: in pieces). The composer, @mentions and the bad-word
@@ -164,7 +165,7 @@ export default function ChatRoomScreen() {
         title={headerTitle}
         avatarUri={headerAvatar}
         isClub={isClub}
-        onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.chat()))}
+        onBack={() => (navigateBack(router, routes.chat()))}
         onOpenMenu={dmHeaderMenuOptions.length > 0 ? setHeaderMenuAnchor : undefined}
       />
 

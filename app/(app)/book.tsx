@@ -23,6 +23,7 @@ import type { AustinNow, FacilityDay, SurfaceFilter } from '../../types'
 import { useUrlParam } from '../../hooks/useUrlParam'
 import { parseIsoDay } from '../../utils/urlState'
 import { VIEW } from '../../utils/urlViews'
+import { navigateBack } from '../../lib/backNav'
 
 /**
  * Book a court: when Austin's rentable courts are free over the next week
@@ -76,8 +77,7 @@ export default function BookCourtScreen() {
   const errors = data?.errors ?? []
 
   function goBack() {
-    if (router.canGoBack()) router.back()
-    else router.replace(routes.events())
+    navigateBack(router, routes.events())
   }
 
   function book(day: FacilityDay) {
