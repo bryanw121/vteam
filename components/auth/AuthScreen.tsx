@@ -8,6 +8,7 @@ import { shared, theme } from '../../constants'
 import { routes, toRoute } from '../../utils/routes'
 import { takeGuestReturnPath } from '../../utils/authGate'
 import type { AuthScreenProps, AuthTab } from '../../types'
+import { APP_NAME } from '../../constants/copy'
 
 /** Wide enough for the purple panel (480) beside the form (400). */
 const PANEL_MIN_WIDTH = 1000
@@ -110,7 +111,7 @@ function AuthPanel() {
       <View pointerEvents="none" style={shared.authPanelDot} />
       <View style={shared.authPanelBrand}>
         <VteamMark size={48} inverted />
-        <Text style={shared.authPanelWordmark}>vteam</Text>
+        <Text style={shared.authPanelWordmark}>{APP_NAME}</Text>
         <BetaTag onPurple />
       </View>
       <View>

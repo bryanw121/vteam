@@ -4,6 +4,7 @@ import { EVENT_ID_RE, PREVIEW_ERROR_CACHE_CONTROL, supabaseRestConfig } from '..
 import { fetchRecap } from '../_lib/recap'
 import { OG_FONT_FILES, ogFonts } from './event'
 import type { RecapMeta } from '../../utils/recap'
+import { APP_NAME } from '../../constants/copy'
 
 /**
  * `/api/og/recap?event=<uuid>&user=<uuid>`: a story-sized (1080×1920) picture of
@@ -60,7 +61,7 @@ export function renderRecap(meta: RecapMeta) {
         color: theme.colors.white, fontFamily: 'Inter',
       }}
     >
-      <div style={{ display: 'flex', fontFamily: 'Space Grotesk', fontSize: SIZE.wordmark, fontWeight: 700, letterSpacing: -1 }}>vteam</div>
+      <div style={{ display: 'flex', fontFamily: 'Space Grotesk', fontSize: SIZE.wordmark, fontWeight: 700, letterSpacing: -1 }}>{APP_NAME}</div>
       <div style={{ display: 'flex', flexDirection: 'column' }}>
         <div style={{ display: 'flex', fontSize: SIZE.kicker, fontWeight: 700, color: withAlpha(theme.colors.white, 0.85) }}>
           {`${meta.name} played`}
@@ -77,7 +78,7 @@ export function renderRecap(meta: RecapMeta) {
           <Stat value={String(meta.gamesThisYear)} label={meta.gamesThisYear === 1 ? 'game this year' : 'games this year'} />
         </div>
       </div>
-      <div style={{ display: 'flex', fontSize: SIZE.cta, fontWeight: 700 }}>Find your next game on vteam</div>
+      <div style={{ display: 'flex', fontSize: SIZE.cta, fontWeight: 700 }}>Find your next game on {APP_NAME}</div>
     </div>
   )
 }

@@ -1,4 +1,5 @@
 import { ImageResponse } from '@vercel/og'
+import { APP_NAME } from '../../constants/copy'
 import { theme } from '../../constants/theme'
 import { formatPrice } from '../../utils/price'
 import { eventPreviewState, formatShareDate, formatShareTime, spotsLabel } from '../../utils/eventShare'
@@ -103,7 +104,7 @@ function Background({ children }: { children: React.ReactNode }) {
 function Wordmark() {
   return (
     <div style={{ display: 'flex', fontFamily: 'Space Grotesk', fontSize: SIZE.wordmark, fontWeight: 700, letterSpacing: -1 }}>
-      vteam
+      {APP_NAME}
     </div>
   )
 }
@@ -203,7 +204,7 @@ function GenericCard() {
     <Background>
       <div style={{ display: 'flex', flexGrow: 1, flexDirection: 'column', justifyContent: 'center' }}>
         <div style={{ display: 'flex', fontFamily: 'Space Grotesk', fontWeight: 700, fontSize: SIZE.hero, letterSpacing: -4 }}>
-          vteam
+          {APP_NAME}
         </div>
         <div style={{ display: 'flex', marginTop: 12, fontSize: SIZE.tagline, color: withAlpha(theme.colors.white, 0.92) }}>
           Find and join pickup volleyball near you.

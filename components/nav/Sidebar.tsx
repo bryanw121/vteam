@@ -6,6 +6,7 @@ import { TourTarget } from '../tour/TourTarget'
 import { CreateMenuList } from '../CreateMenuList'
 import { shared, theme, TABS, TOUR_TARGETS } from '../../constants'
 import type { DesktopCreateMenuProps, SidebarProps } from '../../types'
+import { APP_NAME } from '../../constants/copy'
 
 function SidebarToggleIcon() {
   return (
@@ -23,7 +24,7 @@ export function Sidebar({ activeIndex, chatUnread, collapsed, onToggleCollapsed,
       <View style={[shared.sidebarHead, collapsed ? shared.sidebarHeadCollapsed : shared.sidebarHeadOpen]}>
         {!collapsed && (
           <View style={shared.sidebarBrand}>
-            <Text style={shared.sidebarWordmark}>vteam</Text>
+            <Text style={shared.sidebarWordmark}>{APP_NAME}</Text>
             <View style={shared.sidebarBeta}>
               <Text style={shared.sidebarBetaText}>BETA</Text>
             </View>

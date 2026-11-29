@@ -7,6 +7,7 @@ import { CourtGrid } from './CourtGrid'
 import { dayParts, formatFreeSummary, formatRange } from '../../utils/courts'
 import { signupHost } from '../../utils/feedItems'
 import type { FacilityDay, MinuteRange } from '../../types'
+import { APP_NAME } from '../../constants/copy'
 
 type Props = {
   day: FacilityDay
@@ -97,7 +98,7 @@ export function FacilityCard({ day, span, nowMin, dayIso, onBook, onCreateEvent 
           testID="book-facility-create-event"
         >
           <Ionicons name="add-circle-outline" size={16} color={theme.colors.primaryText} />
-          <Text style={shared.bookFollowUpText}>Already booked? Create a vteam event for it</Text>
+          <Text style={shared.bookFollowUpText}>Already booked? Create a {APP_NAME} event for it</Text>
         </TouchableOpacity>
       </View>
     </View>

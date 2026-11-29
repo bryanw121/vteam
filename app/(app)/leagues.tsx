@@ -18,6 +18,7 @@ import { ProgramHostChips } from '../../components/programs/ProgramHostChips'
 import { routes } from '../../utils/routes'
 import { PROGRAMS_SOURCE_NOTE } from '../../constants/copy'
 import { navigateBack } from '../../lib/backNav'
+import { APP_NAME } from '../../constants/copy'
 
 /**
  * Leagues around town open for sign-up, from Schelagg's programs feed (ACES, Austin Sports &
@@ -61,7 +62,7 @@ export default function LeaguesScreen() {
           right={(
             <ShareLinkButton
               path={routes.leagues({ host: hostParam })}
-              title="Volleyball leagues open for sign-up, on vteam"
+              title={`Volleyball leagues open for sign-up, on ${APP_NAME}`}
               screen="leagues"
               filtered={!!host}
               testID="leagues-share-button"

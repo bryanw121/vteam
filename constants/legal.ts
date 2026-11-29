@@ -1,3 +1,5 @@
+import { APP_NAME } from './copy'
+
 /**
  * Terms and Conditions and Privacy Policy, rendered by `components/legal/LegalDocument`
  * at the public routes /terms and /privacy (and linked from sign-up, login and Profile).
@@ -17,13 +19,13 @@
  */
 export const TERMS_VERSION = '2026-10-27'
 
-export const TERMS_MARKDOWN = String.raw`# vteam Terms and Conditions
+export const TERMS_MARKDOWN = String.raw`# ${APP_NAME} Terms and Conditions
 
 Oct 27, 2026
 
 ## Agreement
 
-By creating an account or using vteam, you agree to these Terms and to our Privacy Policy. If you don't agree, don't use vteam. vteam (the mobile apps and vteamvolleyball.com) is operated from Austin, Texas ("we", "us").
+By creating an account or using ${APP_NAME}, you agree to these Terms and to our Privacy Policy. If you don't agree, don't use ${APP_NAME}. ${APP_NAME} (the mobile apps and vteamvolleyball.com) is operated from Austin, Texas ("we", "us").
 
 **Effective date:** \[fill in on publish\]
 
@@ -32,11 +34,11 @@ By creating an account or using vteam, you agree to these Terms and to our Priva
 - You must be at least 13 years old. If you are under 18, a parent or guardian must agree to these Terms for you.
 - Give accurate information, keep your password private, and tell us if your account is compromised. You're responsible for activity on your account.
 - One person per account. Usernames that impersonate others or are offensive may be changed or removed.
-- vteam is in beta. Features may change, break or be removed, and data may be reset in rare cases.
+- ${APP_NAME} is in beta. Features may change, break or be removed, and data may be reset in rare cases.
 
 ## Events and hosts
 
-vteam is a platform for finding and organizing volleyball events. We don't run, supervise or insure the events listed on it.
+${APP_NAME} is a platform for finding and organizing volleyball events. We don't run, supervise or insure the events listed on it.
 
 - **Hosts** are responsible for their events: accurate details, the venue and any permission to use it, capacity, and how they treat attendees. Hosts may approve, decline or remove attendees.
 - **Players** should RSVP honestly and cancel in the app if plans change.
@@ -44,15 +46,15 @@ vteam is a platform for finding and organizing volleyball events. We don't run, 
 
 ## Payments
 
-vteam does not process payments. When a host lists a price and a Venmo handle, any payment happens directly between you and the host, outside vteam. Refunds, disputes and missed payments are between you and the host. We're not a party to those transactions and aren't responsible for them.
+${APP_NAME} does not process payments. When a host lists a price and a Venmo handle, any payment happens directly between you and the host, outside ${APP_NAME}. Refunds, disputes and missed payments are between you and the host. We're not a party to those transactions and aren't responsible for them.
 
 ## Assumption of risk
 
-Volleyball is a physical sport, and injuries can happen. You take part in any event at your own risk and are responsible for judging whether an event, venue or group is safe and suitable for you. Meet people in public places, and use your own judgment when meeting someone you met through vteam.
+Volleyball is a physical sport, and injuries can happen. You take part in any event at your own risk and are responsible for judging whether an event, venue or group is safe and suitable for you. Meet people in public places, and use your own judgment when meeting someone you met through ${APP_NAME}.
 
 ## Acceptable use
 
-Don't use vteam to:
+Don't use ${APP_NAME} to:
 
 - Harass, threaten, discriminate against or impersonate anyone
 - Post content that is illegal, sexually explicit, hateful or violent, or that infringes someone else's rights
@@ -72,7 +74,7 @@ You can delete your account at any time. We may suspend or close accounts that b
 
 ## Disclaimers
 
-vteam is provided "as is" and "as available", without warranties of any kind, including fitness for a particular purpose, accuracy of event listings, or uninterrupted service. We don't vet users, hosts, venues or events.
+${APP_NAME} is provided "as is" and "as available", without warranties of any kind, including fitness for a particular purpose, accuracy of event listings, or uninterrupted service. We don't vet users, hosts, venues or events.
 
 ## Limitation of liability
 
@@ -86,26 +88,26 @@ These Terms are governed by the laws of the State of Texas, without regard to co
 
 ## Apple and Google
 
-If you got vteam from the App Store or Google Play, these Terms are between you and us, not Apple or Google, who have no responsibility for the app or its support. Apple is a third-party beneficiary of these Terms for iOS users.
+If you got ${APP_NAME} from the App Store or Google Play, these Terms are between you and us, not Apple or Google, who have no responsibility for the app or its support. Apple is a third-party beneficiary of these Terms for iOS users.
 
 ## Changes
 
-We may update these Terms. We'll change the effective date and, for material changes, notify you in the app or by email before they take effect. Continuing to use vteam after that means you accept the new Terms.
+We may update these Terms. We'll change the effective date and, for material changes, notify you in the app or by email before they take effect. Continuing to use ${APP_NAME} after that means you accept the new Terms.
 
 ## Contact
 
 **support@vteamvolleyball.com** \[set up this address before publishing\]
 `
 
-export const PRIVACY_MARKDOWN = String.raw`# vteam Privacy Policy
+export const PRIVACY_MARKDOWN = String.raw`# ${APP_NAME} Privacy Policy
 
 Nov 20, 2026
 
 ## About this policy
 
-This Privacy Policy describes how vteam generally collects, uses and shares information. It covers the vteam mobile apps (iOS and Android) and the web app at vteamvolleyball.com (together, "vteam" or "the Service").
+This Privacy Policy describes how ${APP_NAME} generally collects, uses and shares information. It covers the ${APP_NAME} mobile apps (iOS and Android) and the web app at vteamvolleyball.com (together, "${APP_NAME}" or "the Service").
 
-vteam is operated from Austin, Texas ("we", "us"). vteam is in beta, and our practices may change as the Service changes. This policy is a description of our practices, not a contract, and does not create rights for any third party. Your use of vteam is also governed by our Terms and Conditions, which control if the two conflict.
+${APP_NAME} is operated from Austin, Texas ("we", "us"). ${APP_NAME} is in beta, and our practices may change as the Service changes. This policy is a description of our practices, not a contract, and does not create rights for any third party. Your use of ${APP_NAME} is also governed by our Terms and Conditions, which control if the two conflict.
 
 **Effective date:** \[fill in on publish\]
 
@@ -121,28 +123,28 @@ vteam is operated from Austin, Texas ("we", "us"). vteam is in beta, and our pra
 | Feedback | Bug reports and feature requests you submit | You |
 | Host payment info | A host's Venmo handle and the event price they set | Hosts |
 | Event locations | Venue address and map coordinates | Hosts |
-| Approximate location | The city vteam covers that is nearest to you, worked out from your network's approximate location or, if you tap "Use my location", from your device's location (see below) | Your device, automatically |
-| Guest names | First and last name of a guest a member adds to an event (guests may not have a vteam account) | The member who adds them |
+| Approximate location | The city ${APP_NAME} covers that is nearest to you, worked out from your network's approximate location or, if you tap "Use my location", from your device's location (see below) | Your device, automatically |
+| Guest names | First and last name of a guest a member adds to an event (guests may not have a ${APP_NAME} account) | The member who adds them |
 | Device and usage data | Platform (iOS, Android or web), app version, push notification token, a random device ID, when the app is open and the types of screens you use (for example "an event page", not which event), in-app actions (for example, tutorial steps viewed), notification preferences | Your device, automatically |
 | Crash and error reports | Error details, device model, OS version, your account ID, and your IP address | Your device, via our crash reporter |
 
-To show games near you, vteam works out the nearest city it covers from your network's approximate location. If you tap "Use my location", your device's location is used once for the same purpose. Neither is saved to your account or kept on our servers; only the chosen city is remembered on your device. Event addresses are entered by hosts. If you add an event to your calendar, vteam writes that event to your device calendar but does not read it. If you choose a profile photo, vteam accesses only the photo you pick.
+To show games near you, ${APP_NAME} works out the nearest city it covers from your network's approximate location. If you tap "Use my location", your device's location is used once for the same purpose. Neither is saved to your account or kept on our servers; only the chosen city is remembered on your device. Event addresses are entered by hosts. If you add an event to your calendar, ${APP_NAME} writes that event to your device calendar but does not read it. If you choose a profile photo, ${APP_NAME} accesses only the photo you pick.
 
-vteam does not process payments. Payments between players and hosts happen outside vteam (for example, in Venmo) under that service's own terms, and vteam is not designed to collect card or bank details.
+${APP_NAME} does not process payments. Payments between players and hosts happen outside ${APP_NAME} (for example, in Venmo) under that service's own terms, and ${APP_NAME} is not designed to collect card or bank details.
 
 We may also receive other information you choose to give us, such as when you contact us.
 
-**Third-party session listings.** vteam may show open-play sessions compiled from publicly available schedules published by other venues and organizers. These listings describe sessions, venues and times, not vteam users, and no vteam user data is sent to those sources. Listings are provided for convenience, may be incomplete or out of date, and are subject to the organizer's own terms and policies. Organizers who want a listing corrected or removed can contact us.
+**Third-party session listings.** ${APP_NAME} may show open-play sessions compiled from publicly available schedules published by other venues and organizers. These listings describe sessions, venues and times, not ${APP_NAME} users, and no ${APP_NAME} user data is sent to those sources. Listings are provided for convenience, may be incomplete or out of date, and are subject to the organizer's own terms and policies. Organizers who want a listing corrected or removed can contact us.
 
 ## How we use and share it
 
 We may use information to operate, maintain and improve the Service and to develop new features; create and manage accounts; show and manage events; connect players with hosts; send notifications; communicate with you; understand how the Service is used; detect, prevent and respond to fraud, abuse, security issues and violations of our Terms; and comply with law.
 
-**What is public.** vteam is a community app, so much of your activity is visible to other users and to anyone browsing without an account: your full name, username, profile photo, bio, position, skill level, badges, clubs, kudos you receive, and the events you join with your RSVP status. Signed-in members can also see kudos you give. Event details are public too, including the venue address and the host's Venmo handle. Names of guests added to an event are shown to signed-in members on that event. Profile and club photos are stored at links that anyone who has the link can open. Photos sent in chat are private to the people in that conversation. Messages are visible to the people in that conversation.
+**What is public.** ${APP_NAME} is a community app, so much of your activity is visible to other users and to anyone browsing without an account: your full name, username, profile photo, bio, position, skill level, badges, clubs, kudos you receive, and the events you join with your RSVP status. Signed-in members can also see kudos you give. Event details are public too, including the venue address and the host's Venmo handle. Names of guests added to an event are shown to signed-in members on that event. Profile and club photos are stored at links that anyone who has the link can open. Photos sent in chat are private to the people in that conversation. Messages are visible to the people in that conversation.
 
 **Push notifications.** Notifications are delivered through Apple Push Notification service (iOS) and Firebase Cloud Messaging (Android). Chat notifications include the sender's name and the message text.
 
-**Service providers.** We use service providers to help operate vteam. They may process information on our behalf under their own terms, and currently include:
+**Service providers.** We use service providers to help operate ${APP_NAME}. They may process information on our behalf under their own terms, and currently include:
 
 | Provider | What they do |
 | --- | --- |
@@ -156,9 +158,9 @@ We may use information to operate, maintain and improve the Service and to devel
 
 These providers may process data in the United States and other countries.
 
-**Other sharing.** We may disclose information when we believe in good faith it is reasonably necessary to comply with law or legal process; to enforce our Terms; to protect the rights, property or safety of vteam, our users or others; to investigate fraud or abuse; or in connection with a merger, sale, financing, reorganization or transfer of all or part of the Service. We may also share information that is aggregated or de-identified. As of the effective date, vteam does not sell personal information or use it for third-party advertising.
+**Other sharing.** We may disclose information when we believe in good faith it is reasonably necessary to comply with law or legal process; to enforce our Terms; to protect the rights, property or safety of ${APP_NAME}, our users or others; to investigate fraud or abuse; or in connection with a merger, sale, financing, reorganization or transfer of all or part of the Service. We may also share information that is aggregated or de-identified. As of the effective date, ${APP_NAME} does not sell personal information or use it for third-party advertising.
 
-**Usage data.** We use it to see which parts of vteam get used and when it is busiest. Only vteam administrators can see it, including which account a session belongs to. It never includes what you type, which events or profiles you view, or your location. Detailed usage data is kept for 180 days; after that we keep only daily totals that don't identify anyone.
+**Usage data.** We use it to see which parts of ${APP_NAME} get used and when it is busiest. Only ${APP_NAME} administrators can see it, including which account a session belongs to. It never includes what you type, which events or profiles you view, or your location. Detailed usage data is kept for 180 days; after that we keep only daily totals that don't identify anyone.
 
 **How long we keep it.** We generally keep information for as long as your account is open and as long as we consider reasonably necessary for the purposes above. After an account is deleted, we take reasonable steps to delete or de-identify personal information within a reasonable time, but we may keep information as needed to comply with law, resolve disputes, prevent abuse, enforce our Terms, or where it remains in backups, logs or providers' systems. Content others have copied or that appears in their conversations may remain visible.
 
@@ -175,7 +177,7 @@ Depending on where you live, you may have additional rights under applicable law
 
 ## Children
 
-You must be 13 or older to use vteam. We do not knowingly collect information from children under 13. If we learn that we have, we will take steps to delete it. If you believe a child under 13 has an account, please contact us.
+You must be 13 or older to use ${APP_NAME}. We do not knowingly collect information from children under 13. If we learn that we have, we will take steps to delete it. If you believe a child under 13 has an account, please contact us.
 
 ## Security
 
@@ -183,11 +185,11 @@ We use measures designed to help protect information, such as encryption in tran
 
 ## Do Not Track
 
-vteam doesn't track you across other websites or apps, and we don't respond to browser Do Not Track signals.
+${APP_NAME} doesn't track you across other websites or apps, and we don't respond to browser Do Not Track signals.
 
 ## Changes to this policy
 
-We may update this policy from time to time. We'll post the updated version with a new effective date, and may also notify you in the app or by email where required by law. Continuing to use vteam after an update means the updated policy applies.
+We may update this policy from time to time. We'll post the updated version with a new effective date, and may also notify you in the app or by email where required by law. Continuing to use ${APP_NAME} after an update means the updated policy applies.
 
 ## Contact
 
@@ -195,11 +197,11 @@ Questions or requests: **privacy@vteamvolleyball.com** \[set up this address bef
 `
 
 /** Public page Google Play links to: how to delete an account, in the app or by email (/delete-account). */
-export const DELETE_ACCOUNT_MARKDOWN = String.raw`# Delete your vteam account
+export const DELETE_ACCOUNT_MARKDOWN = String.raw`# Delete your ${APP_NAME} account
 
 ## In the app
 
-- Open vteam and sign in.
+- Open ${APP_NAME} and sign in.
 - Go to **Profile > Account Settings > Delete account**.
 - If you signed in more than 10 minutes ago, confirm it's you with your password or an emailed code.
 - Check what will happen to your clubs, tournaments and events, type DELETE, and tap **Delete my account**.

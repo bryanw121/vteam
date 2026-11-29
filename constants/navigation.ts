@@ -2,6 +2,7 @@ import type { ComponentProps } from 'react'
 import type { Ionicons } from '@expo/vector-icons'
 import { routes, type RouteString } from '../utils/routes'
 import type { CreateMenuSectionKey } from '../types'
+import { APP_NAME } from './copy'
 
 /**
  * The only definition of the app's tabs and the create menu. The sidebar
@@ -166,7 +167,7 @@ export const CREATE_MENU: readonly CreateMenuSection[] = [
   },
   {
     key: 'vteam',
-    title: 'Create on vteam',
+    title: `Create on ${APP_NAME}`,
     options: [
       { label: 'Open Play',     path: routes.host({ maxAttendees: 18 }), icon: 'people-outline', requiresAuth: true },
       { label: 'Tournament',    path: routes.tournamentCreate(),         icon: 'trophy-outline', requiresAuth: true },

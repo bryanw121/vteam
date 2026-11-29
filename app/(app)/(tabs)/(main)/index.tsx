@@ -54,6 +54,7 @@ import { useOutsideSessionSheet } from '../../../../hooks/useOutsideSessionSheet
 import { useProgramSheet } from '../../../../hooks/useProgramSheet'
 import { ShareLinkButton } from '../../../../components/ShareLinkButton'
 import { buildMarkedDates, monthForIdx, weekForIdx } from '../../../../utils/calendarWeeks'
+import { APP_NAME } from '../../../../constants/copy'
 
 // No "Mine" chip: the games a player is going to or hosting are already in the
 // "You're going" rail above the feed.
@@ -282,7 +283,7 @@ export default function EventsScreen() {
   const shareButton = viewFiltered ? (
     <ShareLinkButton
       path={routes.events({ type: activeFilter, surface: surfaceFilter, day: selectedDate === today ? '' : selectedDate })}
-      title="Volleyball games on vteam"
+      title={`Volleyball games on ${APP_NAME}`}
       screen="events"
       filtered
       testID="events-share-button"

@@ -130,7 +130,7 @@ describe('GET /event/<id>', () => {
     mockPostgrest({ rows: [] })
     const res = await call()
     expect(res.statusCode).toBe(200)
-    expect(meta(res.body!, 'og:title')).toBe('vteam')
+    expect(meta(res.body!, 'og:title')).toBe('VTeam')
     expect(meta(res.body!, 'og:image')).toBe('https://vteamvolleyball.com/api/og/event')
     expect(res.headers['cache-control']).toContain('s-maxage=300')
   })
@@ -139,7 +139,7 @@ describe('GET /event/<id>', () => {
     const fetchMock = mockPostgrest({ rows: [EVENT] })
     const res = await call({ id: 'not-a-uuid,or=(id.neq.0)' })
     expect(fetchMock).not.toHaveBeenCalled()
-    expect(meta(res.body!, 'og:title')).toBe('vteam')
+    expect(meta(res.body!, 'og:title')).toBe('VTeam')
     expect(meta(res.body!, 'og:url')).toBe('https://vteamvolleyball.com')
   })
 
@@ -147,7 +147,7 @@ describe('GET /event/<id>', () => {
     mockPostgrest({ status: 503 })
     const res = await call()
     expect(res.statusCode).toBe(200)
-    expect(meta(res.body!, 'og:title')).toBe('vteam')
+    expect(meta(res.body!, 'og:title')).toBe('VTeam')
     expect(res.headers['cache-control']).toBe('public, max-age=0, s-maxage=30')
   })
 
@@ -161,7 +161,7 @@ describe('GET /event/<id>', () => {
       const fetchMock = mockPostgrest({ rows: [EVENT] })
       const res = await call()
       expect(fetchMock).not.toHaveBeenCalled()
-      expect(meta(res.body!, 'og:title')).toBe('vteam')
+      expect(meta(res.body!, 'og:title')).toBe('VTeam')
       expect(res.headers['cache-control']).toBe('public, max-age=0, s-maxage=30')
     } finally {
       process.env.EXPO_PUBLIC_SUPABASE_URL = saved.url

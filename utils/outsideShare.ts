@@ -1,3 +1,4 @@
+import { APP_NAME } from '../constants/copy'
 import { SHARE_TIME_ZONE } from '../constants/share'
 import { formatShareDate, formatShareTime, GENERIC_PREVIEW } from './eventShare'
 import { formatWith } from './dateFormat'
@@ -41,7 +42,7 @@ export function sessionPreviewMeta(s: ShareableSession | null, now: Date): Event
   return {
     state: ended ? 'ended' : 'upcoming',
     title: ended ? `${title} (ended)` : title,
-    description: `${sessionShareText(s)} On vteam, with the sign-up link.`,
+    description: `${sessionShareText(s)} On ${APP_NAME}, with the sign-up link.`,
     imageAlt: `${title}, ${formatShareDate(s.starts_at)}`,
   }
 }
