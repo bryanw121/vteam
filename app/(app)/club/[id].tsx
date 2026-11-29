@@ -26,6 +26,7 @@ import { memberNameLookup } from '../../../utils/clubForm'
 import { profileDisplayName } from '../../../utils'
 import { routes } from '../../../utils/routes'
 import { shared, theme } from '../../../constants'
+import { navigateBack } from '../../../lib/backNav'
 
 /**
  * A club's page. Composes the club hooks (`hooks/club/`) and sections
@@ -55,8 +56,7 @@ export default function ClubDetailScreen() {
   const memberName = useMemo(() => memberNameLookup(club, profileDisplayName), [club])
 
   function goBack() {
-    if (router.canGoBack()) router.back()
-    else router.replace(routes.events())
+    navigateBack(router, routes.events())
   }
 
   /** The club changed (edit, new photo): refetch its page and the Clubs list. */

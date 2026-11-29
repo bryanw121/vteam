@@ -24,6 +24,7 @@
     "stability": "node scripts/shots/stability-flow.mjs --dist dist-mock",
     "stability:baseline": "node scripts/shots/stability-flow.mjs --dist dist-mock --update-baseline",
     "ui": "node scripts/shots/ui-consistency-flow.mjs --dist dist-mock",
+    "back": "node scripts/shots/back-flow.mjs --dist dist-mock",
     "ui:baseline": "node scripts/shots/ui-consistency-flow.mjs --dist dist-mock --update-baseline",
     "startup": "node scripts/shots/startup-budget.mjs --dist dist-mock",
     "startup:baseline": "node scripts/shots/startup-budget.mjs --dist dist-mock --update",

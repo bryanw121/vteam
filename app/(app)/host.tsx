@@ -32,6 +32,7 @@ import { eventDates, formWithTemplate } from '../../utils/hostForm'
 import { draftsFromTemplate, templateBringItems } from '../../utils/bringList'
 import { defaultRecurrenceEndDate } from '../../utils/recurrence'
 import type { HostSaveOutcome, UserEventTemplate } from '../../types'
+import { navigateBack } from '../../lib/backNav'
 
 /**
  * Create or edit an event (#188): composition only. The form's state and edit
@@ -42,8 +43,7 @@ import type { HostSaveOutcome, UserEventTemplate } from '../../types'
 export default function HostEventScreen() {
   const router = useRouter()
   function goBack() {
-    if (router.canGoBack()) router.back()
-    else router.replace(routes.app())
+    navigateBack(router, routes.app())
   }
   const {
     mode: modeParam, edit: editParam, maxAttendees, location, surface, clubId: clubIdParam, date, title, pollId: pollIdParam,

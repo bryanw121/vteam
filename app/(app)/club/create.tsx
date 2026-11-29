@@ -17,6 +17,7 @@ import { useSession } from '../../../contexts/session'
 import { shared, theme } from '../../../constants'
 import { clubLocationFromPicker, matchMajorCity } from '../../../utils/clubLocation'
 import type { LocationValue, MajorCity, MembershipType } from '../../../types'
+import { navigateBack } from '../../../lib/backNav'
 
 export default function CreateClubScreen() {
   const router = useRouter()
@@ -95,7 +96,7 @@ export default function CreateClubScreen() {
         kicker="Clubs"
         title="Create club"
         safeTop
-        onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.clubs()))}
+        onBack={() => (navigateBack(router, routes.clubs()))}
       />
       <ScrollView
         style={shared.screen}

@@ -16,6 +16,7 @@ import { Spinner } from '../../components/ui/Spinner'
 import { ScreenHeader } from '../../components/ui'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
+import { navigateBack } from '../../lib/backNav'
 
 export default function NotificationsScreen() {
   const router = useRouter()
@@ -64,7 +65,7 @@ export default function NotificationsScreen() {
         kicker="Inbox"
         title="Notifications"
         safeTop
-        onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.app()))}
+        onBack={() => (navigateBack(router, routes.app()))}
         right={(
           <TouchableOpacity
             onPress={() => void handleMarkAll()}

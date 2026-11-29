@@ -15,6 +15,7 @@ import { routes } from '../../../../utils/routes'
 import { sheetExecUrl } from '../../../../utils/sheetScores'
 import { keepGames, keepGroups } from '../../../../utils/sheetScoring'
 import type { SheetKeepGame, SheetMatch } from '../../../../types'
+import { navigateBack } from '../../../../lib/backNav'
 
 const inputStyle = {
   minHeight: 48, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12,
@@ -122,7 +123,7 @@ export default function SheetScorekeeperScreen() {
           kicker="Scorekeeper"
           title="Score a game"
           safeTop
-          onBack={() => (open ? setOpen(null) : router.canGoBack() ? router.back() : router.replace(routes.programScores(programId)))}
+          onBack={() => (open ? setOpen(null) : navigateBack(router, routes.programScores(programId)))}
         />
         <ScreenState
           loading={scores.isLoading}

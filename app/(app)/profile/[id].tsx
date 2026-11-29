@@ -24,6 +24,7 @@ import { usePointsBalance } from '../../../hooks/usePoints'
 import { ReportSheet } from '../../../components/ReportSheet'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { profileFullName } from '../../../utils'
+import { navigateBack } from '../../../lib/backNav'
 
 export default function UserProfileDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -55,8 +56,7 @@ export default function UserProfileDetail() {
   }
 
   function goBack() {
-    if (router.canGoBack()) router.back()
-    else router.replace(routes.events())
+    navigateBack(router, routes.events())
   }
 
   function showToast(message: string, variant: 'error' | 'success' | 'info' = 'info') {

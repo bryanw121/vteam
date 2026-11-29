@@ -14,6 +14,7 @@ import { useSavedMatches } from '../../../hooks/useSavedMatches'
 import { openExampleMatch } from '../../../hooks/useScoreMatch'
 import { shared, theme } from '../../../constants'
 import { routes } from '../../../utils/routes'
+import { navigateBack } from '../../../lib/backNav'
 
 const MODES = [
   { id: 'simple', label: 'Simple' },
@@ -30,7 +31,7 @@ export default function ScorekeeperScreen() {
   const [mode, setMode] = useUrlParam('mode', VIEW.scorekeeper.mode)
   const top: ReactNode = (
     <>
-      <ScreenHeader safeTop kicker="Experimental" title="Scorekeeper" onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.settings('experimental')))} />
+      <ScreenHeader safeTop kicker="Experimental" title="Scorekeeper" onBack={() => (navigateBack(router, routes.settings('experimental')))} />
       <View style={shared.segments} role="tablist">
         {MODES.map(m => (
           <Pressable
