@@ -16,6 +16,7 @@ import { crashReportTime } from '../../../../utils/crashRecovery'
 import type { FeedbackFieldErrors, FeedbackKind, FeedbackPriority } from '../../../../types'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../utils/urlViews'
+import { APP_NAME } from '../../../../constants/copy'
 
 export default function FeedbackScreen() {
   // Feature / Bug is in the URL (`?type=bug`) so a "Report a problem" link opens it ready. What's typed never is.
@@ -86,7 +87,7 @@ export default function FeedbackScreen() {
       setDeviceType('')
       setTitle('')
       setDescription('')
-      toast.show({ title: 'Thanks for making vteam better!', message: 'Your feedback reached the team. We read every one.', variant: 'success' })
+      toast.show({ title: `Thanks for making ${APP_NAME} better!`, message: 'Your feedback reached the team. We read every one.', variant: 'success' })
     } catch (e: any) {
       setFeedbackError(GENERIC_ERROR_MESSAGE)
     } finally {
@@ -185,7 +186,7 @@ export default function FeedbackScreen() {
 
           <View style={shared.mt_sm} />
           <Text style={shared.caption}>
-            Your submission is saved and emailed to the vteam team.
+            Your submission is saved and emailed to the {APP_NAME} team.
           </Text>
         </View>
       </ScrollView>

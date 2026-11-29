@@ -26,6 +26,7 @@ import type { TournamentListItem } from '../../types'
 import { formatDate } from '../../utils/dateFormat'
 import { CLUB_TILE_COLORS } from '../../constants/theme'
 import { navigateBack } from '../../lib/backNav'
+import { APP_NAME } from '../../constants/copy'
 
 type Tab = 'upcoming' | 'past'
 
@@ -179,7 +180,7 @@ export default function TournamentsScreen() {
             <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
               <ShareLinkButton
                 path={routes.tournaments({ view: tab, host: hostParam })}
-                title="Volleyball tournaments on vteam"
+                title={`Volleyball tournaments on ${APP_NAME}`}
                 screen="tournaments"
                 filtered={tab !== 'upcoming' || !!host}
                 testID="tournaments-share-button"
@@ -199,7 +200,7 @@ export default function TournamentsScreen() {
             <EmptyState
               icon="trophy-outline"
               title="Sign in to see club tournaments"
-              body="Tournaments on vteam are shared with club members."
+              body={`Tournaments on ${APP_NAME} are shared with club members.`}
               actionLabel="Sign in"
               onAction={() => { requireSignIn() }}
             />

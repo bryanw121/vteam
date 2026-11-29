@@ -25,16 +25,16 @@ export const NETWORK_ERROR_MESSAGE = 'Check your connection and try again.'
 /** Body of the toast when save_event fails: it is one transaction, so nothing landed (#389). */
 export const HOST_SAVE_FAILED_MESSAGE = 'Nothing was saved. Check your connection and try again.'
 /** A write failed because vteam's server isn't answering (timeouts, gateway errors: #289), not the player's connection. */
-export const SERVER_DOWN_MESSAGE = "vteam's server isn't answering, so nothing was saved. Try again in a minute."
+export const SERVER_DOWN_MESSAGE = `${APP_NAME}'s server isn't answering, so nothing was saved. Try again in a minute.`
 /** ServerStatusBar and the server-down screen state (#289). */
 export const SERVER_DOWN_COPY = {
-  barTitle: "vteam isn't answering",
-  barOffline: "Can't reach vteam",
+  barTitle: `${APP_NAME} isn't answering`,
+  barOffline: `Can't reach ${APP_NAME}`,
   offlineBody: 'Check your connection',
   retrying: (seconds: number) => `Trying again in ${seconds} s`,
   trying: 'Trying again…',
   retry: 'Retry',
-  stateTitle: "vteam isn't answering right now",
+  stateTitle: `${APP_NAME} isn't answering right now`,
   stateBody: "It's our server, not your connection. We'll keep trying and show this as soon as it's back.",
   stateOfflineTitle: "You're offline",
   stateOfflineBody: 'Check your connection. This will load as soon as you are back online.',
@@ -46,18 +46,18 @@ export const CRASH_COPY = {
   tryAgain: 'Try again',
   goToEvents: 'Go to Events',
   againTitle: 'Still not working',
-  againBody: "Reloading starts vteam from scratch. Nothing saved on your account is lost.",
-  reload: 'Reload vteam',
+  againBody: `Reloading starts ${APP_NAME} from scratch. Nothing saved on your account is lost.`,
+  reload: `Reload ${APP_NAME}`,
   report: 'Report the problem',
   reportTitle: (screen: string) => `App crashed on ${screen}`,
   reportDetails: (screen: string, when: string, version: string) => `Crashed on ${screen} at ${when} (app ${version}).\n\nWhat I was doing: `,
 } as const
 /** A deploy while the tab was open (#359): the tab reloads into the new build. */
 export const UPDATE_COPY = {
-  updatingTitle: 'Getting the latest vteam…',
-  updatingBody: 'vteam was just updated.',
-  toastChunk: 'vteam was updated while you were away. Tap again to open that screen.',
-  toastResume: 'vteam was updated while you were away.',
+  updatingTitle: `Getting the latest ${APP_NAME}…`,
+  updatingBody: `${APP_NAME} was just updated.`,
+  toastChunk: `${APP_NAME} was updated while you were away. Tap again to open that screen.`,
+  toastResume: `${APP_NAME} was updated while you were away.`,
   offlineTitle: "Couldn't load this screen",
   offlineBody: "Check your connection, then try again.",
   retry: 'Try again',
@@ -172,7 +172,7 @@ export const TEAM_MODE_COPY = {
 
 
 /** Under outside leagues and tournaments (Leagues, Tournaments). */
-export const PROGRAMS_SOURCE_NOTE = "From each organizer's sign-up page, checked twice a day by Schelagg. Prices, caps and deadlines change: confirm on their page before you pay. Sign-up happens on their site, not in vteam."
+export const PROGRAMS_SOURCE_NOTE = `From each organizer's sign-up page, checked twice a day by Schelagg. Prices, caps and deadlines change: confirm on their page before you pay. Sign-up happens on their site, not in ${APP_NAME}.`
 
 /** The "Grab your spot?" sheet a guest sees back on the game after signing up or in (#229). */
 export const JOIN_INTENT_COPY = {
@@ -194,17 +194,17 @@ export const JOIN_INTENT_COPY = {
 /** Settings → Notifications → Push on this device (#189, components/settings/WebPushCard.tsx). */
 export const WEB_PUSH_COPY = {
   title: 'Push on this device',
-  ask: 'Get reminders before your games, waitlist spots and messages, even when vteam is closed.',
+  ask: `Get reminders before your games, waitlist spots and messages, even when ${APP_NAME} is closed.`,
   turnOn: 'Turn on notifications',
   on: 'Notifications are on for this browser.',
   turnOff: 'Turn off on this device',
   blocked: "Notifications are blocked for this site: turn them on in your browser's settings, then come back.",
-  unsupported: "This browser can't show notifications from vteam. The iPhone and Android apps can.",
+  unsupported: `This browser can't show notifications from ${APP_NAME}. The iPhone and Android apps can.`,
   installIntro: 'iPhone shows notifications only from apps on your Home Screen. It takes a moment:',
   installSteps: [
     'Tap the Share button (the square with an arrow) at the bottom of Safari.',
     'Choose Add to Home Screen, then Add.',
-    'Open vteam from your Home Screen and come back here to turn notifications on.',
+    `Open ${APP_NAME} from your Home Screen and come back here to turn notifications on.`,
   ],
   failed: "Couldn't turn on notifications. Please try again.",
   /** The line under "You're going" on a game page (#189), until dismissed or turned on. */
@@ -259,7 +259,7 @@ export const COURT_QUEUE_COPY = {
 /** The outside session sheet (#348): a session another venue runs, opened from its card. */
 export const OUTSIDE_SESSION_COPY = {
   cardAction: 'Details & sign-up',
-  notOnVteam: 'Not run on vteam',
+  notOnVteam: `Not run on ${APP_NAME}`,
   directions: 'Directions',
   alsoOn: 'Also on',
   share: 'Share',
@@ -282,7 +282,7 @@ export const PROGRAM_SHEET_COPY = {
 export const SPLASH_CAPTION = 'Finding games near you…'
 export const SPLASH_TIPS = [
   'Tap ⋯ on a card to hide games you don\'t want.',
-  'Games hosted on vteam earn points: 2 for open play, 5 for tournaments.',
+  `Games hosted on ${APP_NAME} earn points: 2 for open play, 5 for tournaments.`,
   'Give up to 5 cheers to teammates after every game.',
 ] as const
 

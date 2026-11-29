@@ -85,13 +85,13 @@ describe('outside game link previews (#395)', () => {
 
   it('falls back to the generic card for a gone row, a bad id and a failed read', async () => {
     mockPostgrest({})
-    expect((await call({ program: 'gone' })).body).toContain('<title>vteam</title>')
+    expect((await call({ program: 'gone' })).body).toContain('<title>VTeam</title>')
     const fetchMock = mockPostgrest({ sessions: [SESSION] })
-    expect((await call({ session: '../etc' })).body).toContain('<title>vteam</title>')
+    expect((await call({ session: '../etc' })).body).toContain('<title>VTeam</title>')
     expect(fetchMock).not.toHaveBeenCalled()
     mockPostgrest({}, 500)
     const failed = await call({ session: SESSION.id })
-    expect(failed.body).toContain('<title>vteam</title>')
+    expect(failed.body).toContain('<title>VTeam</title>')
     expect(failed.headers['cache-control']).toBe('public, max-age=0, s-maxage=30')
   })
 

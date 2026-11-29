@@ -60,7 +60,7 @@ describe('CREATE_MENU', () => {
   it('groups booking at a venue apart from creating on vteam', () => {
     expect(CREATE_MENU.map(s => [s.key, s.title])).toEqual([
       ['venue', 'Book at a venue'],
-      ['vteam', 'Create on vteam'],
+      ['vteam', 'Create on VTeam'],
     ])
   })
 

@@ -1,4 +1,5 @@
 import type { BannerDef } from '../types'
+import { APP_NAME } from './copy'
 
 /**
  * One-time banners: information a person needs once, the first time they open
@@ -10,7 +11,7 @@ export const BANNERS = {
   austinPilot: {
     id: 'austin-pilot-v2',
     title: "We're piloting in Austin!",
-    body: 'Games around Austin, Dallas and Houston: tap the city above the feed to switch. New to vteam?',
+    body: `Games around Austin, Dallas and Houston: tap the city above the feed to switch. New to ${APP_NAME}?`,
     action: { label: 'Check out our tour', type: 'startTour', tourId: 'intro' },
   },
 } satisfies Record<string, BannerDef>

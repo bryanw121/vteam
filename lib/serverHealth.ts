@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import { Platform } from 'react-native'
 import { classifyRequest, HARD_TIMEOUT_MS, HEALTHY, nextHealth, nextProbeDelay, offlineHealth, READ_TIMEOUT_MS, requestTimeoutMs, type RequestOutcome, type ServerHealth } from '../utils/serverHealth'
+import { APP_NAME } from '../constants/copy'
 
 /**
  * Whether vteam's server is answering (#289), fed by every request the
@@ -133,7 +134,7 @@ function ensureStarted(): void {
 }
 
 /** Error message of a request our time limit cut off (lib/toast reads it as a server failure). */
-export const TIMEOUT_MESSAGE = 'vteam request timed out'
+export const TIMEOUT_MESSAGE = `${APP_NAME} request timed out`
 
 /**
  * The Supabase client's fetch (lib/supabase `global.fetch`): the same request,

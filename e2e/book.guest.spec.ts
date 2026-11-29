@@ -61,7 +61,7 @@ test.describe('create menu (guest)', () => {
       const menu = await openCreateMenu(page)
 
       await expect(menu.getByText('Book at a venue', { exact: true })).toBeVisible()
-      await expect(menu.getByText('Create on vteam', { exact: true })).toBeVisible()
+      await expect(menu.getByText('Create on VTeam', { exact: true })).toBeVisible()
       for (const label of ['Open Play', 'Tournament', 'From Template']) {
         await expect(menuOption(page, 'vteam', label)).toBeVisible()
       }

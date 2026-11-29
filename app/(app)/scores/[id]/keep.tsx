@@ -16,6 +16,7 @@ import { sheetExecUrl } from '../../../../utils/sheetScores'
 import { keepGames, keepGroups } from '../../../../utils/sheetScoring'
 import type { SheetKeepGame, SheetMatch } from '../../../../types'
 import { navigateBack } from '../../../../lib/backNav'
+import { APP_NAME } from '../../../../constants/copy'
 
 const inputStyle = {
   minHeight: 48, borderWidth: 1, borderColor: theme.colors.border, borderRadius: theme.radius.md, paddingHorizontal: 12,
@@ -52,7 +53,7 @@ export default function SheetScorekeeperScreen() {
 
   async function signIn() {
     if (!execUrl || !state) return
-    const by = name.trim().slice(0, 40) || 'vteam scorekeeper'
+    const by = name.trim().slice(0, 40) || `${APP_NAME} scorekeeper`
     if (!state.settings.pin_required) {
       const k = { pin: '', by }
       setKeeper(programId, k)
@@ -73,7 +74,7 @@ export default function SheetScorekeeperScreen() {
     } catch (e) {
       // Scores load from this Sheet, so a failed scoring call is almost always a Sheet without doPost: in a browser,
       // Apps Script's error page has no CORS header, so it shows up as a network error, not SheetNotReadyError.
-      if (e instanceof SheetNotReadyError || state) setPinError("This tournament's sheet isn't set up for scorekeeping in vteam yet (or can't be reached). Ask the tournament desk to update it, then try again.")
+      if (e instanceof SheetNotReadyError || state) setPinError(`This tournament's sheet isn't set up for scorekeeping in ${APP_NAME} yet (or can't be reached). Ask the tournament desk to update it, then try again.`)
       else toast.error("Couldn't reach the tournament sheet", e)
     } finally {
       setChecking(false)
@@ -133,7 +134,7 @@ export default function SheetScorekeeperScreen() {
           empty={!execUrl}
           emptyIcon="clipboard-outline"
           emptyTitle="Scored at the tournament desk"
-          emptyBody="The organizers keep this tournament's scores. vteam only shows them."
+          emptyBody={`The organizers keep this tournament's scores. ${APP_NAME} only shows them.`}
         >
           <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }} keyboardShouldPersistTaps="handled">
             {!keeper && state ? (
