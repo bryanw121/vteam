@@ -9,7 +9,7 @@ import { SUPABASE_ANON_KEY, SUPABASE_URL } from '../env'
 import { withNetworkRetry } from '../retry'
 import { EXTERNAL_SESSION_SELECT } from '../../constants/events'
 import { readAlsoOnRows } from '../../utils/alsoOnQuery'
-import { mergeAlsoOn } from '../../utils/outsideSession'
+import { mergeAlsoOn, unknownSignupName } from '../../utils/outsideSession'
 import type { ExternalSession } from '../../types'
 
 const guest = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false } })
@@ -41,4 +41,18 @@ test('a guest reads a session\'s later dates past the loaded month, with the fee
   const listed = mergeAlsoOn(session, [session], rows, localDay(new Date()))
   expect(listed.length, 'Also on lists the later dates').toBeGreaterThan(0)
   expect(listed.every(s => key(s) === key(session))).toBe(true)
+})
+
+test('every sign-up label names only sites players know (or that vteam hides)', async () => {
+  // Skelly writes the labels ("Book on Volleyworld"); a new booking system ("Details on ACTIVE",
+  // Nov 2026) once reached players as a word they didn't know. Decide each new name in
+  // constants/schelagg.ts: KNOWN_SIGNUP_NAMES shows it, BOOKING_PLATFORMS hides it.
+  const labels = await withNetworkRetry(async () => {
+    const { data, error } = await guest.from('external_sessions').select('signup_label')
+      .gt('starts_at', new Date().toISOString()).not('signup_label', 'is', null).limit(1000)
+    if (error) throw new Error(`external_sessions: ${error.message}`)
+    return [...new Set((data ?? []).map(r => (r as { signup_label: string }).signup_label))]
+  })
+  const unknown = labels.map(l => ({ label: l, name: unknownSignupName(l) })).filter(x => x.name)
+  expect(unknown, `new sign-up names: add each to KNOWN_SIGNUP_NAMES or BOOKING_PLATFORMS (constants/schelagg.ts)`).toEqual([])
 })

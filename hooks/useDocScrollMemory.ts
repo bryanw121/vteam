@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useRef } from 'react'
 import { useFocusEffect } from 'expo-router'
 import { Platform } from 'react-native'
 import type { LayoutChangeEvent, View } from 'react-native'
-import { isShown, recallScroll, rememberScroll, restoreWhenReady } from '../utils/scrollMemory'
+import { createRestoreSession, isShown, recallScroll, rememberScroll, restoreWhenReady } from '../utils/scrollMemory'
 import type { ViewInstance } from 'react-native'
 
 /**
@@ -32,15 +32,17 @@ export function useDocScrollMemory(
   // reader's: the browser's own history restoration, or our first clamped
   // scrollTo while the page is still short, would overwrite the remembered
   // offset with a smaller one (#193 made the remount fast enough to hit it).
-  const restoring = useRef(true)
+  const restoreSession = useRef(createRestoreSession(true))
   const node = () => nodeRef.current as unknown as HTMLElement | null
   const hideNode = () => ((hideRef ?? nodeRef).current as unknown as HTMLElement | null)
   const docScrollOn = () => document.body.classList.contains('doc-scroll')
 
+  useEffect(() => () => { restoreSession.current.cancel(true) }, [])
+
   useEffect(() => {
     if (!enabled || !key || typeof window === 'undefined') return
     const onWindowScroll = () => {
-      if (!restoring.current && docScrollOn() && isShown(node())) rememberScroll(key, window.scrollY)
+      if (!restoreSession.current.isRestoring() && docScrollOn() && isShown(node())) rememberScroll(key, window.scrollY)
     }
     window.addEventListener('scroll', onWindowScroll, { passive: true })
     return () => window.removeEventListener('scroll', onWindowScroll)
@@ -73,13 +75,13 @@ export function useDocScrollMemory(
   const restore = () => {
     if (!key) return
     const y = recallScroll(key)
-    if (y <= 0) { restoring.current = false; reveal(); return }
-    restoreWhenReady({
+    if (y <= 0) { restoreSession.current.cancel(true); reveal(); return }
+    restoreSession.current.start({
       y,
       ready: () => docScrollOn() && isShown(node()),
       apply: to => window.scrollTo(0, to),
       current: () => window.scrollY,
-      onDone: () => { restoring.current = false; reveal() },
+      onDone: reveal,
     })
   }
 
@@ -100,7 +102,11 @@ export function useDocScrollMemory(
     const shown = e.nativeEvent.layout.height > 0
     const cameBack = shown && !wasShown.current
     wasShown.current = shown
-    if (!shown) { restoring.current = true; return }
+    if (!shown) {
+      restoreSession.current.cancel(false)
+      restoreSession.current.setPending(true)
+      return
+    }
     if (!cameBack) return
     restore()
     // eslint-disable-next-line react-hooks/exhaustive-deps -- nodeRef is stable
