@@ -71,7 +71,7 @@ try {
       assert.equal(crashes[0].props.screen.includes('-'), false, `${surface}: app_crash carries an id: ${crashes[0].props.screen}`)
 
       // 2. Try again recovers: the saved copy is gone and Profile is back.
-      await page.getByText('Try again', { exact: true }).click()
+      await page.getByTestId('crash-try-again').click()
       await page.waitForTimeout(3000)
       assert.equal(await crashShown(page), 0, `${surface}: Try again crashed again`)
       await page.screenshot({ path: resolve(out, `${surface}-recovered.png`) })

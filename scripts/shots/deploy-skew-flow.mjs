@@ -77,6 +77,16 @@ async function deploy(page, shape, { versionAnswers = true } = {}) {
     : route.abort('internetdisconnected'))
 }
 
+/**
+ * Events is ready once its Filter button is on screen (#444: before, this waited for the
+ * "Leagues" link, which #441 moved into the Filter sheet, and main went red).
+ */
+const eventsReady = page => page.getByTestId('feed-filter-button').first().waitFor({ timeout: 20000 })
+/** Leagues the way a player opens it: Filter, then the "Leagues open for sign-up" link. */
+async function openLeagues(page) {
+  await page.getByTestId('feed-filter-button').first().click()
+  await page.getByTestId('leagues-link').first().click()
+}
 const leagues = page => page.locator('[data-testid="leagues-soon"],[data-testid="leagues-open"],[data-testid="leagues-later"]').first()
 const named = (events, name) => events.filter(e => e.name === name)
 
@@ -87,17 +97,17 @@ try {
       const { context, page, events } = await open(surface, opts)
       try {
         await page.goto(`${server.url}/`, { waitUntil: 'load' })
-        await page.getByText(/^Leagues/).first().waitFor({ timeout: 20000 })
+        await eventsReady(page)
         await page.waitForTimeout(1500)
         await deploy(page, shape)
         const reloaded = page.waitForEvent('load', { timeout: 20000 })
-        await page.getByText(/^Leagues/).first().click()
+        await openLeagues(page)
         await reloaded
-        await page.getByText(/^Leagues/).first().waitFor({ timeout: 20000 })
+        await eventsReady(page)
         await expect(page.getByText('vteam was updated while you were away', { exact: false })).toBeVisible({ timeout: 10000 })
         await page.screenshot({ path: resolve(out, `${surface}-${shape}-after-reload.png`) })
         assert.equal(await page.getByText(CRASH).count(), 0, `${surface}/${shape}: the crash screen showed`)
-        await page.getByText(/^Leagues/).first().click()
+        await openLeagues(page)
         await leagues(page).waitFor({ state: 'visible', timeout: 20000 })
         await expect.poll(() => named(events, 'app_updated_in_tab').length, { timeout: 12000, message: `${surface}/${shape}: app_updated_in_tab not sent` }).toBeGreaterThan(0)
         assert.equal(named(events, 'app_updated_in_tab')[0].props.how, 'chunk')
@@ -114,10 +124,10 @@ try {
       const { context, page, events } = await open(surface, opts)
       try {
         await page.goto(`${server.url}/`, { waitUntil: 'load' })
-        await page.getByText(/^Leagues/).first().waitFor({ timeout: 20000 })
+        await eventsReady(page)
         await page.waitForTimeout(1500)
         await deploy(page, '404', { versionAnswers: false })
-        await page.getByText(/^Leagues/).first().click()
+        await openLeagues(page)
         await expect(page.getByText("Couldn't load this screen")).toBeVisible({ timeout: 15000 })
         await page.screenshot({ path: resolve(out, `${surface}-offline.png`) })
         assert.equal(await page.getByText(CRASH).count(), 0, `${surface}/offline: the crash screen showed`)
@@ -135,7 +145,7 @@ try {
       const { context, page } = await open(surface, opts)
       try {
         await page.goto(`${server.url}/`, { waitUntil: 'load' })
-        await page.getByText(/^Leagues/).first().waitFor({ timeout: 20000 })
+        await eventsReady(page)
         await page.waitForTimeout(1500)
         await deploy(page, '404')
         const setVisibility = state => page.evaluate(s => {
