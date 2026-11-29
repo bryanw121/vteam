@@ -953,6 +953,23 @@ export const shared = StyleSheet.create({
     borderTopRightRadius: radius.sheet,
     padding: spacing.lg,
   },
+  /** Wide web: the same sheet as a centred dialog (BottomSheet). */
+  sheetDialogRoot:     { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
+  sheetDialogBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.overlay },
+  sheetDialogCard: {
+    width: '100%',
+    maxHeight: '90%',
+    backgroundColor: colors.card,
+    borderRadius: radius.sheet,
+    overflow: 'hidden',
+    ...theme.shadow.card,
+  },
+  sheetDialogHeader:  { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, paddingLeft: spacing.lg, paddingRight: spacing.sm, paddingTop: spacing.sm },
+  sheetDialogTitle:   { flex: 1, marginBottom: 0 },
+  sheetDialogBody:    { flexGrow: 0 },
+  sheetDialogContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
+  sheetDialogContentUntitled: { paddingTop: spacing.lg, paddingRight: spacing.lg + 44 },
+  sheetDialogCloseCorner: { position: 'absolute', top: spacing.sm, right: spacing.sm },
   sheetHandle: {
     width: 36,
     height: 4,

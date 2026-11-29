@@ -1,7 +1,9 @@
 import { useEffect, useRef } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
 import { Text } from './Text'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { IconButton } from './IconButton'
+import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
 import { shared, theme } from '../../constants'
 import type { BottomSheetProps } from '../../types'
 
@@ -10,9 +12,17 @@ import type { BottomSheetProps } from '../../types'
  * Like the tournament sheets it replaces, there is no dimming scrim. Padding-bottom adds the
  * safe-area inset, and the sheet lifts above the keyboard on native.
  *
+ * On wide web (the sidebar layout, `BREAKPOINTS.sidebar` and up) the same sheet is a centred
+ * dialog instead: a dimmed backdrop, every corner rounded, a ✕ in the corner and its contents
+ * scrolling inside it (Nov 2026: a sheet pinned to the bottom of a desktop window floated over
+ * the feed with nothing behind it). Every sheet gets it; none has to opt in.
+ *
  * `onClosed` fires once the sheet is gone: on iOS from the Modal's own onDismiss (after the
  * slide-out, so another Modal can be presented), elsewhere as soon as `visible` turns false.
  */
+/** The dialog's width on wide web when a sheet doesn't set `maxWidth`. */
+const DIALOG_MAX_WIDTH = 520
+
 export function BottomSheet({ visible, onDismiss, title, children, onClosed, maxWidth, accessibilityLabel }: BottomSheetProps) {
   const insets = useSafeAreaInsets()
   const onClosedRef = useRef(onClosed)
@@ -22,6 +32,50 @@ export function BottomSheet({ visible, onDismiss, title, children, onClosed, max
     if (Platform.OS !== 'ios' && wasVisible.current && !visible) onClosedRef.current?.()
     wasVisible.current = visible
   }, [visible])
+
+  const narrowWeb = useIsNarrowWeb()
+  const dialog = Platform.OS === 'web' && !narrowWeb
+  const label = title || accessibilityLabel || undefined
+
+  if (dialog) {
+    return (
+      <Modal visible={visible} transparent animationType="fade" onRequestClose={onDismiss}>
+        <View style={shared.sheetDialogRoot}>
+          <Pressable
+            style={shared.sheetDialogBackdrop}
+            onPress={onDismiss}
+            accessibilityRole="button"
+            accessibilityLabel="Dismiss"
+            tabIndex={-1}
+            testID="bottom-sheet-backdrop"
+          />
+          <View
+            style={[shared.sheetDialogCard, { maxWidth: maxWidth ?? DIALOG_MAX_WIDTH }]}
+            testID="bottom-sheet"
+            role={label ? 'dialog' : undefined}
+            aria-label={label}
+            aria-modal
+          >
+            {title ? (
+              <View style={shared.sheetDialogHeader}>
+                <Text style={[shared.sheetTitle, shared.sheetDialogTitle]} accessibilityRole="header">{title}</Text>
+                <IconButton icon="close" label="Close" size={44} onPress={onDismiss} testID="bottom-sheet-close" />
+              </View>
+            ) : null}
+            <ScrollView style={shared.sheetDialogBody} contentContainerStyle={[shared.sheetDialogContent, !title && shared.sheetDialogContentUntitled]} keyboardShouldPersistTaps="handled">
+              {children}
+            </ScrollView>
+            {/* No title row: the ✕ sits in the corner over the content's own heading. */}
+            {!title ? (
+              <View style={shared.sheetDialogCloseCorner}>
+                <IconButton icon="close" label="Close" size={44} onPress={onDismiss} testID="bottom-sheet-close" />
+              </View>
+            ) : null}
+          </View>
+        </View>
+      </Modal>
+    )
+  }
 
   return (
     <Modal

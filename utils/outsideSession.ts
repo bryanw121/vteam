@@ -5,6 +5,7 @@
 import { sessionConfirmation } from './externalFreshness'
 import { signupHost } from './feedItems'
 import type { ExternalSession } from '../types'
+import { BOOKING_PLATFORMS } from '../constants/schelagg'
 
 /** How many other dates "Also on" lists. */
 export const ALSO_ON_MAX = 4
@@ -60,10 +61,18 @@ export function directionsQuery(session: Pick<ExternalSession, 'venue' | 'city'>
   return [session.venue, session.city].map(s => s?.trim()).filter(Boolean).join(', ')
 }
 
-/** The sign-up button's label: the venue's own wording, else "Sign up on reclub.co". */
+/**
+ * The sign-up button's label: the venue's own wording ("Drop in · $5 at the door", "Book on
+ * Volleyworld"), minus the name of a booking system players don't know ("Details on ACTIVE" ->
+ * "Details and sign-up", "Register on LeagueApps" -> "Register"), else plain "Sign up".
+ */
 export function signupButtonLabel(session: Pick<ExternalSession, 'signup_label' | 'signup_url'>): string | null {
-  if (session.signup_label?.trim()) return session.signup_label.trim()
-  return session.signup_url ? `Sign up on ${signupHost(session.signup_url)}` : null
+  if (!session.signup_url && !session.signup_label?.trim()) return null
+  const label = session.signup_label?.trim()
+  if (!label) return 'Sign up'
+  const m = label.match(/^(.+?)\s+(?:on|with|at|via)\s+(.+)$/i)
+  if (!m || !BOOKING_PLATFORMS.includes(m[2].trim().toLowerCase())) return label
+  return /^details$/i.test(m[1].trim()) ? 'Details and sign-up' : m[1].trim()
 }
 
 /**

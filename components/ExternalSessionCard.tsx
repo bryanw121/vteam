@@ -16,6 +16,7 @@ import { OUTSIDE_SESSION_COPY } from '../constants/copy'
 import { OutsideShareButton } from './OutsideShareButton'
 import { routes } from '../utils/routes'
 import { sessionShareText } from '../utils/outsideShare'
+import { signupButtonLabel } from '../utils/outsideSession'
 
 type Props = {
   session: ExternalSession
@@ -95,7 +96,7 @@ function ExternalSessionCardInner({ session, menuInset = false, hideDate = false
   const meta = [session.level, session.price]
     .filter(Boolean)
     .join(' · ')
-  const directLabel = session.signup_label ?? (session.signup_url ? `Sign up on ${signupHost(session.signup_url)}` : null)
+  const directLabel = signupButtonLabel(session)
   const signupLabel = onOpen ? OUTSIDE_SESSION_COPY.cardAction : directLabel
   const note = session.note?.trim() || null
 
