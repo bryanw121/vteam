@@ -28,6 +28,8 @@
  * The anon keys are public by design (they ship in every client bundle).
  */
 
+import { diffFingerprints as diffFingerprintMaps } from './lib/fingerprintDiff.mjs'
+
 const PROJECTS = {
   live: {
     url: process.env.LIVE_SUPABASE_URL || 'https://rmelsdqgrpfjzqisycdl.supabase.co',
@@ -91,16 +93,7 @@ export { rpc as callRpc, PROJECTS }
 
 /** Pure: the list of differences between two fingerprints, minus ALLOWED ones. */
 export function diffFingerprints(live, beta, allowed = ALLOWED) {
-  const out = []
-  for (const k of [...new Set([...Object.keys(live), ...Object.keys(beta)])].sort()) {
-    const inLive = k in live
-    const inBeta = k in beta
-    if (inLive && inBeta && live[k] === beta[k]) continue
-    const only = inLive && !inBeta ? 'live' : !inLive && inBeta ? 'beta' : null
-    if (only && allowed[k] === only) continue
-    out.push({ key: k, kind: only ? `only on ${only}` : 'defined differently' })
-  }
-  return out
+  return diffFingerprintMaps(live, beta, { allowed, leftLabel: 'live', rightLabel: 'beta' })
 }
 
 const REPO = process.env.GITHUB_REPOSITORY || 'bryanw121/vteam'
