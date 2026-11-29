@@ -14,10 +14,11 @@ import { EventsHeader } from '../../../../components/events/EventsHeader'
 import { EventsFeedDesktop } from '../../../../components/events/EventsFeedDesktop'
 import { EventsFeedMobile } from '../../../../components/events/EventsFeedMobile'
 import { FeedFilterButton, FeedFilterSheet } from '../../../../components/events/FeedFilterSheet'
+import { FeedWhenChips, FeedWhenPill } from '../../../../components/events/FeedWhen'
 import { FeedEmpty } from '../../../../components/events/FeedEmpty'
 import { useExternalPrograms } from '../../../../hooks/useExternalPrograms'
 import { normalizeProgramTournaments } from '../../../../utils/feedItems'
-import { useMyUpcomingEvents } from '../../../../hooks/useMyUpcomingEvents'
+import { myStatusFor, useMyUpcomingEvents } from '../../../../hooks/useMyUpcomingEvents'
 import { useEventsNotifications } from '../../../../hooks/useEventsNotifications'
 import { BANNERS, BREAKPOINTS, FEED_STALE_NOTICE, TOUR_TARGETS, shared, theme } from '../../../../constants'
 import { track } from '../../../../lib/analytics'
@@ -27,8 +28,10 @@ import { useTourWants } from '../../../../contexts/tour'
 import { IconButton, OneTimeBanner } from '../../../../components/ui'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
-import type { EventCardRsvpHandler, FeedCardContext, FeedFilter, FeedFilterChip, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
+import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, FeedWhen, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
 import { buildFeedSections } from '../../../../utils/feedSections'
+import { feedFilterButtonLabel } from '../../../../utils/feedFilterLabel'
+import { eventMatchesWhen } from '../../../../utils/feedWhen'
 import { DEFAULT_FEED_FILTERS, feedFiltersNow, loadFeedFilters, saveFeedFilters } from '../../../../utils/feedFilters'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
 import { useFeedDay } from '../../../../hooks/useFeedDay'
@@ -83,6 +86,9 @@ export default function EventsScreen() {
   const [surfaceFilter, setSurfaceFilter, surfaceInLink] = useUrlParam('surface', VIEW.feed.surface, {
     tab: 'events', fallback: () => feedFiltersNow()?.surface ?? DEFAULT_FEED_FILTERS.surface,
   })
+  const [whenFilter, setWhenFilter, whenInLink] = useUrlParam('when', VIEW.feed.when, {
+    tab: 'events', fallback: () => feedFiltersNow()?.when ?? DEFAULT_FEED_FILTERS.when,
+  })
   const feedRegion = useFeedRegion()
   // What this player hid from the feed (Settings → Hidden in feed), the ⋯ menu and revealed days.
   const {
@@ -99,7 +105,7 @@ export default function EventsScreen() {
   const myUpcoming = useMyUpcomingEvents(events, currentUserId)
   const activeFilter = chosenFilter
 
-  const filtersTouchedRef = useRef(typeInLink || surfaceInLink)
+  const filtersTouchedRef = useRef(typeInLink || surfaceInLink || whenInLink)
   useEffect(() => {
     if (filtersTouchedRef.current || feedFiltersNow()) return
     let live = true
@@ -107,19 +113,27 @@ export default function EventsScreen() {
       if (!live || filtersTouchedRef.current) return
       setChosenFilter(saved.filter)
       setSurfaceFilter(saved.surface)
+      setWhenFilter(saved.when)
     })
     return () => { live = false }
   }, [])
 
-  const selectFilters = useCallback((next: StoredFeedFilters) => {
+  const selectFilters = useCallback((next: StoredFeedFilters, changed?: 'when') => {
     filtersTouchedRef.current = true
-    track(ANALYTICS_EVENTS.feedFilterChanged, { filter: next.filter, surface: next.surface, from: 'sheet' })
+    track(ANALYTICS_EVENTS.feedFilterChanged, {
+      filter: changed === 'when' ? 'when' : next.filter,
+      surface: next.surface,
+      when: next.when,
+      from: 'sheet',
+    })
     setChosenFilter(next.filter)
     setSurfaceFilter(next.surface)
+    setWhenFilter(next.when)
     saveFeedFilters(next)
   }, [])
-  const selectFilter = useCallback((filter: FeedFilter) => selectFilters({ filter, surface: surfaceFilter }), [selectFilters, surfaceFilter])
-  const selectSurface = useCallback((surface: SurfaceFilterValue) => selectFilters({ filter: chosenFilter, surface }), [selectFilters, chosenFilter])
+  const selectFilter = useCallback((filter: FeedFilter) => selectFilters({ filter, surface: surfaceFilter, when: whenFilter }), [selectFilters, surfaceFilter, whenFilter])
+  const selectSurface = useCallback((surface: SurfaceFilterValue) => selectFilters({ filter: chosenFilter, surface, when: whenFilter }), [selectFilters, chosenFilter, whenFilter])
+  const selectWhen = useCallback((when: FeedWhen) => selectFilters({ filter: chosenFilter, surface: surfaceFilter, when }, 'when'), [selectFilters, chosenFilter, surfaceFilter])
 
   const handleRsvp: EventCardRsvpHandler = useCallback(async (eventId, action) => {
     if (!currentUserId) {
@@ -194,11 +208,22 @@ export default function EventsScreen() {
     return items.length ? [...events, ...items] : events
   }, [events, programs.data, lastLoadedMonth, tournamentsOnly])
 
+  const isOwnEvent = useCallback(
+    (event: EventWithDetails) => !!currentUserId && myStatusFor(event, currentUserId) !== null,
+    [currentUserId],
+  )
+
   const { sections, hiddenItemIds } = useMemo(
     () => buildFeedSections(feedEvents, {
-      filter: activeFilter, surface: surfaceFilter, region: feedRegion, isHidden: isHiddenForMe, revealed: revealedKeys,
+      filter: activeFilter,
+      surface: surfaceFilter,
+      when: whenFilter,
+      isOwn: isOwnEvent,
+      region: feedRegion,
+      isHidden: isHiddenForMe,
+      revealed: revealedKeys,
     }),
-    [feedEvents, activeFilter, surfaceFilter, feedRegion, isHiddenForMe, revealedKeys],
+    [feedEvents, activeFilter, surfaceFilter, whenFilter, isOwnEvent, feedRegion, isHiddenForMe, revealedKeys],
   )
 
   // The picked day, the calendar pages, and scrolling the feed to a day.
@@ -253,11 +278,15 @@ export default function EventsScreen() {
     />
   )
 
-  // Calendar dots leave out what this player hid.
-  const markedDates = useMemo(
-    () => buildMarkedDates(anyHidden ? feedEvents.filter(e => !isHiddenForMe(e)) : feedEvents, selectedDate),
-    [feedEvents, selectedDate, anyHidden, isHiddenForMe],
-  )
+  // Calendar dots leave out what this player hid and follow the When filter (keeping own games).
+  const markedDates = useMemo(() => {
+    const visibleForDots = feedEvents.filter(e => {
+      if (anyHidden && isHiddenForMe(e)) return false
+      if (whenFilter !== 'any' && !isOwnEvent(e) && !eventMatchesWhen(e, whenFilter)) return false
+      return true
+    })
+    return buildMarkedDates(visibleForDots, selectedDate)
+  }, [feedEvents, selectedDate, anyHidden, isHiddenForMe, whenFilter, isOwnEvent])
 
   // Flatten all events from sections for desktop grid layout
   const allEvents = useMemo(() => sections.flatMap(s => s.data), [sections])
@@ -278,10 +307,10 @@ export default function EventsScreen() {
   const sponsoredIds = useMemo(() => new Set(showAds ? feedAds?.sponsoredEventIds ?? [] : []), [showAds, feedAds])
 
   // Share appears once the view is more than the plain feed: a filter or a day other than today.
-  const viewFiltered = activeFilter !== 'all' || surfaceFilter !== 'any' || selectedDate !== today
+  const viewFiltered = activeFilter !== 'all' || surfaceFilter !== 'any' || whenFilter !== 'any' || selectedDate !== today
   const shareButton = viewFiltered ? (
     <ShareLinkButton
-      path={routes.events({ type: activeFilter, surface: surfaceFilter, day: selectedDate === today ? '' : selectedDate })}
+      path={routes.events({ type: activeFilter, surface: surfaceFilter, when: whenFilter, day: selectedDate === today ? '' : selectedDate })}
       title={`Volleyball games on ${APP_NAME}`}
       screen="events"
       filtered
@@ -325,10 +354,12 @@ export default function EventsScreen() {
         }}
       >
         <FeedCityPill />
+        <FeedWhenPill value={whenFilter} onChange={selectWhen} />
         <TourTarget id={TOUR_TARGETS.feedFilters}>
           <FeedFilterButton
             filter={activeFilter}
             surface={surfaceFilter}
+            labelOverride={feedFilterButtonLabel(activeFilter, surfaceFilter, whenFilter)}
             onPress={() => setFilterSheetOpen(true)}
           />
         </TourTarget>
@@ -347,7 +378,7 @@ export default function EventsScreen() {
       loading={loading || (tournamentsOnly && programs.isLoading && !programs.data)}
       error={events.length === 0 ? error : null}
       onRetry={() => void refresh()}
-      filterActive={activeFilter !== 'all' || surfaceFilter !== 'any'}
+      filterActive={activeFilter !== 'all' || surfaceFilter !== 'any' || whenFilter !== 'any'}
       isGuest={isGuest}
       onClearFilter={() => selectFilters(DEFAULT_FEED_FILTERS)}
     />
@@ -379,8 +410,9 @@ export default function EventsScreen() {
         onPressLeagues={() => router.push(routes.leagues())}
         onPressTournaments={() => router.push(routes.tournaments())}
         matchCount={allEvents.length}
-        hasActiveFilters={activeFilter !== 'all' || surfaceFilter !== 'any'}
+        hasActiveFilters={activeFilter !== 'all' || surfaceFilter !== 'any' || whenFilter !== 'any'}
         onClear={() => selectFilters(DEFAULT_FEED_FILTERS)}
+        extraSection={<FeedWhenChips active={whenFilter} onSelect={selectWhen} />}
       />
       <HideFeedSheet
         visible={!!hideTarget}

@@ -320,4 +320,20 @@ export const FEED_FILTER_COPY = {
   signedUpTitle: "You're signed up",
 } as const
 
+/** Events feed "When" time-of-week filter (#419). */
+export const FEED_WHEN_COPY = {
+  heading: 'When',
+  sheetTitle: 'When can you play?',
+  any: 'Any time',
+  weekday_evening: 'Evenings',
+  weekday_day: 'Daytime',
+  weekend: 'Weekends',
+  showAllTimes: 'Show all times',
+  notes: {
+    weekday_evening: 'Mon–Fri from 5 PM',
+    weekday_day: 'Mon–Fri before 5 PM',
+    weekend: 'Sat and Sun',
+  },
+} as const
+
 export const SETTINGS_KICKER = 'Settings'
