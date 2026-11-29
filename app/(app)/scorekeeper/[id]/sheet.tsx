@@ -18,6 +18,7 @@ import { rememberInfo } from '../../../../lib/scoresheet/teamStore'
 import { TOUR_TARGETS } from '../../../../constants/tours'
 import { shared, theme } from '../../../../constants'
 import { routes } from '../../../../utils/routes'
+import { navigateBack } from '../../../../lib/backNav'
 
 /** How far the zoom button zooms in (pinching goes anywhere from 1× to 4×). */
 const ENLARGED = 2.4
@@ -57,7 +58,7 @@ export default function ScoresheetScreen() {
                 safeTop
                 kicker={doc.example ? 'Example' : state.over ? 'Final' : 'In progress'}
                 title="Scoresheet"
-                onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.scorekeeperMatch(doc.id)))}
+                onBack={() => (navigateBack(router, routes.scorekeeperMatch(doc.id)))}
               />
               <Text style={[shared.body, { color: theme.colors.subtextStrong }]}>{matchTitle(doc)} · {scoreLine(state)}</Text>
               {doc.example && (

@@ -14,6 +14,7 @@ import { copySteps, resumeIndex } from '../../../../lib/scoresheet/copySteps'
 import { COMPACT_TEXT_SCALE, shared, theme } from '../../../../constants'
 import { routes } from '../../../../utils/routes'
 import type { CopySectionProps } from '../../../../types'
+import { navigateBack } from '../../../../lib/backNav'
 
 /**
  * Copy to paper: walks through the paper scoresheet in its own order, one part at a time, with
@@ -41,7 +42,7 @@ export default function CopyToPaperScreen() {
   const [group, short] = step?.title.includes(' · ') ? step.title.split(' · ') : ['', step?.title ?? '']
   const doneCount = steps.filter(s => copied.includes(s.id)).length
   const allDone = steps.length > 0 && doneCount === steps.length
-  const back = () => (router.canGoBack() ? router.back() : router.replace(routes.scorekeeperSheet(id ?? '')))
+  const back = () => (navigateBack(router, routes.scorekeeperSheet(id ?? '')))
 
   const next = () => {
     if (!step || index == null) return

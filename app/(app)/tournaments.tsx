@@ -25,6 +25,7 @@ import { VIEW } from '../../utils/urlViews'
 import type { TournamentListItem } from '../../types'
 import { formatDate } from '../../utils/dateFormat'
 import { CLUB_TILE_COLORS } from '../../constants/theme'
+import { navigateBack } from '../../lib/backNav'
 
 type Tab = 'upcoming' | 'past'
 
@@ -159,7 +160,7 @@ export default function TournamentsScreen() {
       body={tab === 'upcoming' ? 'Tournaments your clubs publish show up here.' : 'Finished tournaments and their podiums live here.'}
     />
   ) : null
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace(routes.app()))
+  const goBack = () => (navigateBack(router, routes.app()))
 
   async function refresh() {
     setRefreshing(true)

@@ -279,6 +279,11 @@ jobs:
       - name: Chat badge browser check
         if: success() || failure()
         run: node scripts/shots/chat-unread-flow.mjs --dist dist-mock --out a11y-report/chat-unread
+      # The app's own Back lands on the screen the player came from (Nov 28 2026: desktop Back from
+      # every Settings page went to Events); phone and desktop, every Profile menu row and the main trips.
+      - name: Back check (in-app Back returns where you came from)
+        if: success() || failure()
+        run: node scripts/shots/back-flow.mjs --dist dist-mock --out a11y-report/back
       - name: Alignment check (sibling screens put the same thing at the same height)
         if: success() || failure()
         run: node scripts/shots/alignment-flow.mjs --dist dist-mock --out a11y-report/alignment

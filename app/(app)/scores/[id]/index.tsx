@@ -21,6 +21,7 @@ import { bracketGroups, bracketRows, liveMatches, poolStandings, sheetExecUrl, u
 import type { SheetScoresView } from '../../../../types'
 import type { ScrollViewInstance } from 'react-native'
 import { formatTime } from '../../../../utils/dateFormat'
+import { navigateBack } from '../../../../lib/backNav'
 
 const VIEWS: { key: SheetScoresView; label: string }[] = [
   { key: 'live', label: 'Live' },
@@ -81,7 +82,7 @@ export default function ProgramScoresScreen() {
           kicker="Scores & brackets"
           title={title}
           safeTop
-          onBack={() => (router.canGoBack() ? router.back() : router.replace(routes.tournaments()))}
+          onBack={() => (navigateBack(router, routes.tournaments()))}
         />
         <ScreenState
           loading={scores.isLoading}

@@ -6,6 +6,7 @@ import { ScreenHeader } from '../../../../components/ui'
 import { SETTINGS_SCREENS, shared } from '../../../../constants'
 import { routes } from '../../../../utils/routes'
 import { settingsScreenKey } from '../../../../utils/settingsScreens'
+import { navigateBack } from '../../../../lib/backNav'
 
 /**
  * Every settings page gets the same header (#377): ScreenHeader with a 44-pt Back, drawn here
@@ -15,7 +16,7 @@ import { settingsScreenKey } from '../../../../utils/settingsScreens'
 export default function SettingsLayout() {
   const router = useRouter()
   const screen = SETTINGS_SCREENS[settingsScreenKey(useSegments())]
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace(routes.profile()))
+  const goBack = () => (navigateBack(router, routes.profile()))
   return (
     <View style={shared.screen}>
       {/* Party invite layout: Back pill and a centred title, no SETTINGS label above it. */}
