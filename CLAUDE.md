@@ -529,6 +529,9 @@ Add to `constants/styles.ts` inside the existing `StyleSheet.create({})` call, t
 ## Collaboration
 - It is okay — and encouraged — to ask the user clarifying questions before starting a task when the requirements are ambiguous or a decision would significantly affect the approach.
 
+## Every problem gets a guard, not just a fix
+When something goes wrong (a bug, an outage, a slow or confusing screen, a failed job), the PR that fixes it also adds what stops it from happening again: a test, a CI check, a budget or a lint rule that would have failed before the fix (the Nov 13 snapshot crash → the upgrade check; the Nov 12 stall → the outage flow are the model). Guard the pattern, not only the instance, and say in the PR which check now catches it.
+
 ## UI Best Practices
 When implementing any UI feature, follow best practices for all three target surfaces:
 - **Mobile app (iOS/Android)**: touch targets ≥44pt, gesture-friendly interactions, safe area insets via `useSafeAreaInsets`, no hover-only affordances
