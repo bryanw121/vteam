@@ -19,6 +19,7 @@ import { routes } from '../../../utils/routes'
 import { SavedTeamsPicker } from '../../../components/scoresheet/SavedTeamsPicker'
 import { loadSavedTeams, loadTodaysInfo, rememberInfo, rememberTeams } from '../../../lib/scoresheet/teamStore'
 import type { GridBox, Lineup, MatchInfo, NumberGridTeam, RosterPlayer, RulesPreset, SavedTeam, TeamSide } from '../../../types'
+import { navigateBack } from '../../../lib/backNav'
 
 const FORMAT_OPTIONS: { key: MatchFormatKey; label: string; hint: string }[] = [
   { key: 'oneSet', label: '1 set', hint: 'One set to 25 decides it' },
@@ -171,7 +172,7 @@ export default function NewScoreMatchScreen() {
     RULE_OPTIONS.find(o => o.key === preset)?.label,
   ].filter(Boolean).join(' · ')
   const missingTotal = gridIssues(teams.A).missingCourt + gridIssues(teams.B).missingCourt
-  const back = () => (step === 'serve' ? setStep('numbers') : router.canGoBack() ? router.back() : router.replace(routes.scorekeeper({ mode: 'official' })))
+  const back = () => (step === 'serve' ? setStep('numbers') : navigateBack(router, routes.scorekeeper({ mode: 'official' })))
 
   return (
     <View style={shared.screen}>

@@ -27,6 +27,7 @@ import { programKicker, programWhen } from '../../../utils/externalPrograms'
 import { draftFrom, FREE_AGENT_POSITIONS, FREE_AGENT_WANTS, takesFreeAgents, visibleFreeAgents } from '../../../utils/freeAgents'
 import { profileDisplayName } from '../../../utils'
 import type { FreeAgent } from '../../../types'
+import { navigateBack } from '../../../lib/backNav'
 
 /**
  * Find a team for an outside tournament or league (#304): who's looking for a team or a
@@ -59,7 +60,7 @@ export default function FindATeamScreen() {
   const initialDraft = useMemo(() => draftFrom(mine, me?.position), [mine, me?.position])
   const open = !!program && takesFreeAgents(program, today)
 
-  const back = () => (router.canGoBack() ? router.back() : router.replace(routes.tournaments()))
+  const back = () => (navigateBack(router, routes.tournaments()))
   const startLooking = () => { if (requireSignIn()) setSheetOpen(true) }
   const message = async (a: FreeAgent) => {
     track(ANALYTICS_EVENTS.freeAgentMessaged, {})

@@ -35,8 +35,11 @@ import { startQuerySnapshot } from '../lib/querySnapshot'
 import { isSafeStart } from '../lib/crashRecovery'
 import { noteScreen, screenPattern, setUsageUser, startUsageTracking } from '../lib/analytics'
 import { startStaleBuildWatch } from '../lib/staleBuild'
+import { startBackTracking } from '../lib/backNav'
 
 initSentry()
+// Note the history entries the app pushes, so Back knows the page before is vteam's (web).
+startBackTracking()
 // Last visit's profile / settings / chat list into the cache before the first render (web),
 // unless the app crashed a few minutes ago: then nothing saved is trusted (#316).
 startQuerySnapshot({ seed: !isSafeStart() })

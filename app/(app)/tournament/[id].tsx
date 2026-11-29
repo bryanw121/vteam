@@ -37,6 +37,7 @@ import {
 } from '../../../components/tournament/TournamentSheets'
 import type { TournamentTeamWithRoster } from '../../../types'
 import type { ScheduleConfig, SetScore, TournamentCommentWithAuthor, TournamentConfirm, TournamentMatchRow } from '../../../types'
+import { navigateBack } from '../../../lib/backNav'
 
 const EMPTY_COMMENTS: TournamentCommentWithAuthor[] = []
 
@@ -160,7 +161,7 @@ export default function TournamentDetailScreen() {
     return false
   }
 
-  const goBack = () => (router.canGoBack() ? router.back() : router.replace(routes.app()))
+  const goBack = () => (navigateBack(router, routes.app()))
 
   // ── Handlers ───────────────────────────────────────────────────────────────
 
