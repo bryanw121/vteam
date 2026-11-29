@@ -12,14 +12,14 @@ name: Warm-up (app reaches Events)
 - repeat:
     while:
       notVisible:
-        id: filter-all
+        id: feed-filter-button
     times: 18
     commands:
       - runFlow: _dialogs.yaml
       - extendedWaitUntil:
           visible:
-            id: filter-all
+            id: feed-filter-button
           timeout: 10000
           optional: true
 - assertVisible:
-    id: filter-all
+    id: feed-filter-button

@@ -26,7 +26,7 @@ async function expectStep(page: Page, index: number) {
 
 /** The Events feed is the visible tab (its filter chips are on screen). */
 async function expectEventsTab(page: Page) {
-  await expect(page.getByTestId('filter-all').locator('visible=true').first()).toBeVisible({ timeout: 10_000 })
+  await expect(page.getByTestId('feed-filter-button').locator('visible=true').first()).toBeVisible({ timeout: 10_000 })
 }
 
 for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 }]) {

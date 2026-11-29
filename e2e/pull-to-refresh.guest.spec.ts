@@ -31,7 +31,7 @@ function apiCalls(page: Page) {
 
 async function openFeed(page: Page) {
   await page.goto(`${BASE_URL}/`)
-  await expect(page.getByTestId('filter-all').first()).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByTestId('feed-filter-button').first()).toBeVisible({ timeout: 20_000 })
   // Let the first load settle so its requests aren't counted as a refresh.
   await page.waitForLoadState('networkidle')
 }

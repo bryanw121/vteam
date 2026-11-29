@@ -33,7 +33,7 @@ import {
   clearPlacesCache,
 } from './placesMock'
 import { E2E_BASE_URL as BASE_URL } from './env'
-import { expectInFeed } from './feed'
+import { expectInFeed, openFeedFilters } from './feed'
 
 
 test.describe.configure({ mode: 'serial' })
@@ -56,13 +56,15 @@ test.describe('Events', () => {
     // auth.setup.ts signs in once per Playwright run and each test receives
     // that stored session. Going directly to / proves the session restored.
     await page.goto(`${BASE_URL}/`)
-    await expect(page.getByTestId('filter-all').first()).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByTestId('feed-filter-button').first()).toBeVisible({ timeout: 20_000 })
   })
 
   test('feed lists upcoming events with filter chips', async ({ page }) => {
     await expect(page.getByText(OPEN_PLAY_EVENT).first()).toBeVisible({ timeout: 20000 })
+    await openFeedFilters(page)
     await expect(page.getByTestId('filter-all').first()).toBeVisible()
     await expect(page.getByTestId('filter-tournament').first()).toBeVisible()
+    await page.getByTestId('feed-filter-apply').first().click()
   })
 
   // Players should never misread what time they're signing up for: the start
@@ -94,17 +96,23 @@ test.describe('Events', () => {
     await expectInFeed(page, feed.getByText(OPEN_PLAY_EVENT))
 
     // Tournament filter: tournament event shown, open-play event gone.
-    await page.getByTestId('filter-tournament').first().dispatchEvent('click')
+    await openFeedFilters(page)
+    await page.getByTestId('filter-tournament').first().click()
+    await page.getByTestId('feed-filter-apply').first().click()
     await expectInFeed(page, feed.getByText(TOURNAMENT_EVENT), 5000)
     await expect(feed.getByText(OPEN_PLAY_EVENT)).toHaveCount(0)
 
     // Open Play filter: open-play event back, tournament event gone.
-    await page.getByTestId('filter-open_play').first().dispatchEvent('click')
+    await openFeedFilters(page)
+    await page.getByTestId('filter-open_play').first().click()
+    await page.getByTestId('feed-filter-apply').first().click()
     await expectInFeed(page, feed.getByText(OPEN_PLAY_EVENT), 5000)
     await expect(feed.getByText(TOURNAMENT_EVENT)).toHaveCount(0)
 
     // All: both visible again.
-    await page.getByTestId('filter-all').first().dispatchEvent('click')
+    await openFeedFilters(page)
+    await page.getByTestId('filter-all').first().click()
+    await page.getByTestId('feed-filter-apply').first().click()
     await expectInFeed(page, feed.getByText(TOURNAMENT_EVENT), 5000)
     await expectInFeed(page, feed.getByText(OPEN_PLAY_EVENT), 5000)
   })
@@ -232,7 +240,7 @@ test.describe('Events', () => {
     await expect(rail.getByText('HOSTING').first()).toBeVisible()
 
     // The header counts every commitment, not just the (capped) visible cards.
-    const headerCount = await rail.getByText(/^YOU'RE GOING · \d+$/).first().textContent()
+    const headerCount = await rail.getByText(/^You're signed up · \d+$/).first().textContent()
     expect(Number(headerCount!.split('·')[1].trim())).toBeGreaterThanOrEqual(2)
 
     // Tapping a card opens that event.
@@ -319,9 +327,13 @@ test.describe('Events', () => {
     const editedTitle = `${OPEN_PLAY_EVENT} ${Date.now()}`
 
     // Precondition: the fixture is tagged Open Play and shows under that chip.
+    await openFeedFilters(page)
     await page.getByTestId('filter-open_play').first().click()
+    await page.getByTestId('feed-filter-apply').first().click()
     await expectInFeed(page, feed.getByText(OPEN_PLAY_EVENT))
+    await openFeedFilters(page)
     await page.getByTestId('filter-all').first().click()
+    await page.getByTestId('feed-filter-apply').first().click()
 
     await expectInFeed(page, feed.getByText(OPEN_PLAY_EVENT))
 
@@ -349,12 +361,16 @@ test.describe('Events', () => {
 
     // Back to the feed: the renamed event must still carry its Open Play tag.
     await page.goto(`${BASE_URL}/`)
-    await expect(page.getByTestId('filter-all').first()).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByTestId('feed-filter-button').first()).toBeVisible({ timeout: 20_000 })
+    await openFeedFilters(page)
     await page.getByTestId('filter-open_play').first().click()
+    await page.getByTestId('feed-filter-apply').first().click()
     await expectInFeed(page, feed.getByText(editedTitle))
 
     // Restore the fixture name for reruns.
+    await openFeedFilters(page)
     await page.getByTestId('filter-all').first().click()
+    await page.getByTestId('feed-filter-apply').first().click()
     await expectInFeed(page, feed.getByText(editedTitle))
     await feed.getByText(editedTitle).first().click()
     await page.waitForURL(/\/event\//, { timeout: 20_000 })

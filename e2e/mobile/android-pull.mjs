@@ -32,7 +32,7 @@ try {
     // drive the tab Chrome opens on launch instead.
     page = context.pages()[0] ?? await context.waitForEvent('page')
     await page.goto(`${BASE}/`)
-    await page.getByTestId('filter-all').first().waitFor({ timeout: 90_000 })
+    await page.getByTestId('feed-filter-button').first().waitFor({ timeout: 90_000 })
   } catch (e) {
     throw e instanceof EnvironmentError ? e : new EnvironmentError(`the browser never showed the feed: ${e.message.split('\n')[0]}`)
   }

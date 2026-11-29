@@ -111,7 +111,7 @@ test.describe('Events keeps its place after going back (#254)', () => {
         w.__topFrames = []
         const start = performance.now()
         const tick = () => {
-          const chip = document.querySelector('[data-testid="filter-tournament"]') as HTMLElement | null
+          const chip = document.querySelector('[data-testid="feed-filter-button"]') as HTMLElement | null
           if (chip && chip.offsetParent !== null && getComputedStyle(chip).visibility !== 'hidden' && window.scrollY < target - 5) {
             const r = chip.getBoundingClientRect()
             if (r.bottom > 0 && r.top < window.innerHeight) w.__topFrames.push(Math.round(performance.now() - start))
