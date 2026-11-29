@@ -787,23 +787,26 @@
     "n": 1,
     "title": "main green again, and a red browser check stops the merge",
     "bucket": "testing",
-    "status": "proposed",
-    "summary": "main is red since #441: deploy-skew-flow.mjs waits for 'Leagues' on Events, now inside the Filter sheet. Open it by testID (feed-filter-button -> leagues-link), require the browser check in branch protection (4 of 7 merges on Nov 29 landed red), and add __tests__/browserFlowTestIds.test.ts so a renamed testID fails the PR."
+    "status": "approved",
+    "summary": "main is red since #441: deploy-skew-flow.mjs waits for 'Leagues' on Events, now inside the Filter sheet. Open it by testID (feed-filter-button -> leagues-link), require the browser check in branch protection (4 of 7 merges on Nov 29 landed red), and add __tests__/browserFlowTestIds.test.ts so a renamed testID fails the PR.",
+    "issue": 444
   },
   {
     "date": "2026-11-29",
     "n": 2,
     "title": "Played with: add the people from your games as friends, in one tap",
     "bucket": "competitor-gap",
-    "status": "proposed",
-    "summary": "0 friendships ever vs 75 co-played pairs in 120 days. 'You played with' card on the game recap and 'Played with recently' on Settings -> Friends, Add friend via send_friend_request; one invoker RPC get_played_with. Reclub's 'Recent Activity' list. Also fixes the recap's duplicated '+2 points'."
+    "status": "approved",
+    "summary": "0 friendships ever vs 75 co-played pairs in 120 days. 'You played with' card on the game recap and 'Played with recently' on Settings -> Friends, Add friend via send_friend_request; one invoker RPC get_played_with. Reclub's 'Recent Activity' list. Also fixes the recap's duplicated '+2 points'.",
+    "issue": 442
   },
   {
     "date": "2026-11-29",
     "n": 3,
     "title": "The inbox on the Party invite look: no outlines, one unread style, an icon per kind, and a test that keeps colour literals out",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "Notifications rows are outlined cards with a cyan/#FFD700 badge row; draw them like Chat (unread card + shadow + dot, read flat) with ProfileMenu-tone icon tiles. Move 21 colour literals onto tokens, add noColorLiterals.test.ts and a card-outline UI-consistency rule."
+    "status": "approved",
+    "summary": "Notifications rows are outlined cards with a cyan/#FFD700 badge row; draw them like Chat (unread card + shadow + dot, read flat) with ProfileMenu-tone icon tiles. Move 21 colour literals onto tokens, add noColorLiterals.test.ts and a card-outline UI-consistency rule.",
+    "issue": 443
   }
 ]
