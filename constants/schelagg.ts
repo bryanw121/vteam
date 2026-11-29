@@ -31,3 +31,11 @@ export const COURT_GRID_START_MIN = 6 * 60
 
 /** Free windows shorter than this are left out of a facility's "Free ..." summary. */
 export const COURT_MIN_FREE_MIN = 30
+
+/**
+ * Booking systems a venue uses behind the scenes, which mean nothing to a player ("Details on
+ * ACTIVE" read as random words, Nov 2026). A sign-up label naming one drops it ("Details on
+ * ACTIVE" -> "Details and sign-up"); labels naming the venue or group ("Book on Volleyworld",
+ * "Register on ACES", "Sign up on Reclub") stay as they are. Lower case.
+ */
+export const BOOKING_PLATFORMS = ['active', 'active.com', 'activenet', 'leagueapps', 'arketa', 'acuity', 'acuity scheduling', 'teamup', 'mindbody', 'eventbrite']

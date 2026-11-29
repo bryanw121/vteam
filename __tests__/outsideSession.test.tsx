@@ -57,9 +57,13 @@ describe('sheet lines', () => {
     expect(directionsQuery({ venue: 'Lantern Hall', city: null })).toBe('Lantern Hall')
   })
 
-  it("the sign-up button uses the venue's wording, else the site", () => {
+  it("the sign-up button uses the venue's wording, minus booking systems players don't know", () => {
     expect(signupButtonLabel({ ...base, signup_label: 'Drop in · $8 at the door' })).toBe('Drop in · $8 at the door')
-    expect(signupButtonLabel(base)).toBe('Sign up on reclub.co')
+    expect(signupButtonLabel({ ...base, signup_label: 'Book on Volleyworld' })).toBe('Book on Volleyworld')
+    expect(signupButtonLabel({ ...base, signup_label: 'Sign up on Reclub' })).toBe('Sign up on Reclub')
+    expect(signupButtonLabel({ ...base, signup_label: 'Details on ACTIVE' })).toBe('Details and sign-up')
+    expect(signupButtonLabel({ ...base, signup_label: 'Register on LeagueApps' })).toBe('Register')
+    expect(signupButtonLabel(base)).toBe('Sign up')
     expect(signupButtonLabel({ ...base, signup_url: null })).toBeNull()
   })
 
@@ -105,6 +109,6 @@ describe('ExternalSessionCard with onOpen', () => {
   it('without onOpen it is the old link card (no note line)', () => {
     const screen = render(<ExternalSessionCard session={base} />)
     expect(screen.queryByTestId('external-session-note')).toBeNull()
-    expect(screen.getByText('Sign up on reclub.co')).toBeTruthy()
+    expect(screen.getByText('Sign up')).toBeTruthy()
   })
 })
