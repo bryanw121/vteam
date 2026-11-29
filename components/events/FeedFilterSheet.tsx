@@ -181,7 +181,8 @@ const styles = StyleSheet.create({
   chipsWrap: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 8,
+    columnGap: 10,
+    rowGap: 14,
   },
   linkWrap: {
     marginBottom: theme.spacing.sm,

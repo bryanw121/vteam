@@ -92,7 +92,8 @@ function sessionTimeTileParts(startsAt: string, endsAt: string | null | undefine
   const s = new Date(startsAt)
   const sh = s.getHours()
   const sm = s.getMinutes()
-  const start = `${sh % 12 || 12}:${String(sm).padStart(2, '0')}`
+  const startPeriod = sh < 12 ? 'am' : 'pm'
+  const start = `${sh % 12 || 12}:${String(sm).padStart(2, '0')}${startPeriod}`
   if (endsAt) {
     const e = new Date(endsAt)
     const eh = e.getHours()
@@ -100,7 +101,7 @@ function sessionTimeTileParts(startsAt: string, endsAt: string | null | undefine
     const endClock = em === 0 ? `${eh % 12 || 12}` : `${eh % 12 || 12}:${String(em).padStart(2, '0')}`
     return { start, end: `to ${endClock}` }
   }
-  return { start, end: sh < 12 ? 'AM' : 'PM' }
+  return { start, end: '' }
 }
 
 function ExternalSessionCardInner({ session, menuInset = false, onOpen }: Props) {

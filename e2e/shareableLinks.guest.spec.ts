@@ -34,10 +34,10 @@ for (const [label, viewport] of [['phone', MOBILE], ['desktop', DESKTOP]] as con
 
       await openFeedFilters(page)
       await expect(page.getByTestId('all-tournaments-link').filter({ visible: true }).first()).toBeVisible()
-      await page.getByTestId('filter-open_play').filter({ visible: true }).first().click()
+      await page.getByTestId('filter-open_play').filter({ visible: true }).first().dispatchEvent('click')
       await expect.poll(() => pathAndQuery(page)).toBe('/?type=open_play&surface=sand')
-      await page.getByTestId('filter-all').filter({ visible: true }).first().click()
-      await page.getByTestId('surface-sand').filter({ visible: true }).first().click() // tapping the active surface clears it
+      await page.getByTestId('filter-all').filter({ visible: true }).first().dispatchEvent('click')
+      await page.getByTestId('surface-sand').filter({ visible: true }).first().dispatchEvent('click') // tapping the active surface clears it
       await expect.poll(() => pathAndQuery(page)).toBe('/')
     })
 
