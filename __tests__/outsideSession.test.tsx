@@ -95,20 +95,19 @@ describe('?session= links', () => {
 })
 
 describe('ExternalSessionCard with onOpen', () => {
-  it("shows the venue's note and opens the sheet instead of the venue's page", () => {
+  it("shows the compact meta line and opens the sheet instead of the venue's page (#423)", () => {
     const onOpen = jest.fn()
     const screen = render(<ExternalSessionCard session={base} onOpen={onOpen} />)
-    expect(screen.getByTestId('external-session-note').props.children).toBe('Self-called, no referees.')
-    expect(screen.getByText('Details & sign-up')).toBeTruthy()
+    expect(screen.getByText('Riverbend Rec Center · Indoor open play · $8')).toBeTruthy()
+    expect(screen.queryByText('Details & sign-up')).toBeNull()
     fireEvent.press(screen.getByTestId('external-session-card'))
     expect(onOpen).toHaveBeenCalledWith(base)
     // eslint-disable-next-line @typescript-eslint/no-require-imports
     expect((require('../lib/openExternalUrl') as { openExternalUrl: jest.Mock }).openExternalUrl).not.toHaveBeenCalled()
   })
 
-  it('without onOpen it is the old link card (no note line)', () => {
+  it('without onOpen it is the direct link card', () => {
     const screen = render(<ExternalSessionCard session={base} />)
-    expect(screen.queryByTestId('external-session-note')).toBeNull()
     expect(screen.getByText('Sign up')).toBeTruthy()
   })
 })

@@ -4,8 +4,8 @@
  * use the bubble phase so they win over the tab Pager (see CLAUDE.md
  * "Gesture layering"); swiping is behind SWIPE_NAVIGATION.calendar.
  */
-import React, { useState, useRef, useCallback, memo, useLayoutEffect } from 'react'
-import { View, TouchableOpacity, PanResponder, Animated, StyleSheet } from 'react-native'
+import React, { useState, useRef, useCallback, memo, useLayoutEffect, useMemo } from 'react'
+import { View, TouchableOpacity, PanResponder, Animated, ScrollView, StyleSheet } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
 import { COMPACT_TEXT_SCALE, SWIPE_NAVIGATION, TIGHT_TEXT_SCALE, theme } from '../../constants'
@@ -13,8 +13,8 @@ import { useTextScale } from '../../contexts/textScale'
 import { useToday } from '../../hooks/useToday'
 import { weekMonthLabel } from '../../utils/monthKeys'
 import { localDateKey } from '../../utils'
-import { getWeekDays, weekForIdx } from '../../utils/calendarWeeks'
-import type { MonthGridContentProps, WeekPagerProps, WeekStripContentProps } from '../../types'
+import { getWeekDays, upcomingStripDays, weekForIdx } from '../../utils/calendarWeeks'
+import type { MarkedDates, MonthGridContentProps, WeekPagerProps, WeekStripContentProps } from '../../types'
 import { formatDate } from '../../utils/dateFormat'
 
 const DAY_LABELS = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']
@@ -228,6 +228,93 @@ export const MonthGridContent = memo(function MonthGridContent({ month, selected
   )
 })
 
+const SHORT_DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
+const SHORT_MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+type UpcomingDaysStripProps = {
+  today: string
+  selectedDate: string
+  markedDates: MarkedDates
+  onSelectDate: (date: string) => void
+}
+
+/**
+ * Compact 50-pt days from today forward in a horizontal scroll (two weeks, #423).
+ * No month header or ‹ › arrows; the 1st of a month shows "Dec 1".
+ */
+export const UpcomingDaysStrip = memo(function UpcomingDaysStrip({
+  today,
+  selectedDate,
+  markedDates,
+  onSelectDate,
+}: UpcomingDaysStripProps) {
+  const days = useMemo(() => upcomingStripDays(today, 14), [today])
+  return (
+    <ScrollView
+      horizontal
+      showsHorizontalScrollIndicator={false}
+      style={weekNavStyles.stripScroll}
+      contentContainerStyle={weekNavStyles.stripContent}
+      testID="upcoming-days-strip"
+    >
+      {days.map(day => {
+        const dateStr = localDateKey(day)
+        const isSelected = dateStr === selectedDate
+        const isToday = dateStr === today
+        const isFirst = day.getDate() === 1
+        const hasGames = !!markedDates[dateStr]?.marked
+        const topLabel = isFirst ? SHORT_MONTH_NAMES[day.getMonth()] : SHORT_DAY_NAMES[day.getDay()]
+        return (
+          <TouchableOpacity
+            key={dateStr}
+            onPress={() => onSelectDate(dateStr)}
+            accessibilityRole="button"
+            accessibilityLabel={formatDate(day, { weekday: 'long', month: 'long', day: 'numeric' })}
+            accessibilityState={{ selected: isSelected }}
+            testID={`strip-day-${dateStr}`}
+            style={[weekNavStyles.stripDay, isSelected && weekNavStyles.stripDaySelected]}
+          >
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={COMPACT_TEXT_SCALE}
+              style={[
+                weekNavStyles.stripDayName,
+                isSelected && { color: theme.colors.white, opacity: 0.8 },
+              ]}
+            >
+              {topLabel}
+            </Text>
+            <Text
+              numberOfLines={1}
+              maxFontSizeMultiplier={COMPACT_TEXT_SCALE}
+              style={[
+                weekNavStyles.stripDayNum,
+                isSelected
+                  ? { color: theme.colors.white }
+                  : isToday
+                    ? { color: theme.colors.primaryText }
+                    : null,
+              ]}
+            >
+              {day.getDate()}
+            </Text>
+            <View style={weekNavStyles.stripDotRow}>
+              {hasGames && (
+                <View
+                  style={[
+                    weekNavStyles.stripDot,
+                    { backgroundColor: isSelected ? theme.colors.accent : theme.colors.primary },
+                  ]}
+                />
+              )}
+            </View>
+          </TouchableOpacity>
+        )
+      })}
+    </ScrollView>
+  )
+})
+
 // ─── Week Pager ──────────────────────────────────────────────────────────────
 
 export function WeekPager({ curWeekPage, selectedDate, markedDates, onSelectDate, onPrevWeek, onNextWeek, right }: WeekPagerProps) {
@@ -350,6 +437,51 @@ export function WeekPager({ curWeekPage, selectedDate, markedDates, onSelectDate
 }
 
 export const weekNavStyles = StyleSheet.create({
+  stripScroll: {
+    flexGrow: 0,
+  },
+  stripContent: {
+    paddingHorizontal: theme.spacing.lg,
+    paddingTop: theme.spacing.xs,
+    paddingBottom: theme.spacing.sm,
+    gap: 8,
+  },
+  stripDay: {
+    width: 50,
+    minHeight: 56,
+    paddingVertical: 8,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.card,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 2,
+  },
+  stripDaySelected: {
+    backgroundColor: theme.colors.primary,
+  },
+  stripDayName: {
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: theme.font.size.xs,
+    color: theme.colors.subtext,
+  },
+  stripDayNum: {
+    fontFamily: theme.fonts.display,
+    fontSize: theme.font.heading.sm,
+    lineHeight: 20,
+    color: theme.colors.text,
+  },
+  stripDotRow: {
+    height: 4,
+    flexDirection: 'row',
+    gap: 2,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  stripDot: {
+    width: 4,
+    height: 4,
+    borderRadius: 2,
+  },
   row: {
     flexDirection: 'row',
     alignItems: 'center',

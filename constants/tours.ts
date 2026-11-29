@@ -30,7 +30,7 @@ export const TOURS = {
         target: TOUR_TARGETS.feedFilters,
         tab: 'events',
         title: 'Find a game',
-        body: 'The Events feed lists sessions near you. Only want to play indoor? Select the Indoor filter.',
+        body: 'Only want sand? Tap Filter.',
       },
       {
         target: TOUR_TARGETS.calendar,
