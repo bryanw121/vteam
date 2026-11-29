@@ -3,7 +3,7 @@
  */
 import React from 'react'
 import { fireEvent, render } from '@testing-library/react-native'
-import { alsoOn, directionsQuery, listedLine, signupButtonLabel } from '../utils/outsideSession'
+import { alsoOn, directionsQuery, listedLine, signupButtonLabel, unknownSignupName } from '../utils/outsideSession'
 import { rowId } from '../utils/urlState'
 import { VIEW } from '../utils/urlViews'
 import { routes } from '../utils/routes'
@@ -65,6 +65,14 @@ describe('sheet lines', () => {
     expect(signupButtonLabel({ ...base, signup_label: 'Register on LeagueApps' })).toBe('Register')
     expect(signupButtonLabel(base)).toBe('Sign up')
     expect(signupButtonLabel({ ...base, signup_url: null })).toBeNull()
+  })
+
+  it('names a sign-up site vteam has no decision for yet', () => {
+    expect(unknownSignupName('Book on Volleyworld')).toBeNull()
+    expect(unknownSignupName('Details on ACTIVE')).toBeNull()
+    expect(unknownSignupName('Drop in · $5 at the door')).toBeNull()
+    expect(unknownSignupName('Register on Zzzbook')).toBe('Zzzbook')
+    expect(unknownSignupName(null)).toBeNull()
   })
 
   it('says where it is listed and when it was checked', () => {
