@@ -92,12 +92,31 @@ function psqlExec(dbUrl, sql) {
   execFileSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-q', '-c', sql], { stdio: 'inherit' })
 }
 
-function psqlFingerprint(dbUrl) {
-  const raw = execFileSync(
+function psqlQuery(dbUrl, sql) {
+  return execFileSync(
     'psql',
-    [dbUrl, '-v', 'ON_ERROR_STOP=1', '-t', '-A', '-c', 'select public.schema_fingerprint()::text;'],
+    [dbUrl, '-v', 'ON_ERROR_STOP=1', '-t', '-A', '-c', sql],
     { encoding: 'utf8' },
   ).trim()
+}
+
+function psqlFingerprint(dbUrl) {
+  return JSON.parse(psqlQuery(dbUrl, 'select public.schema_fingerprint()::text;'))
+}
+
+function psqlFunctionSnapshot(dbUrl) {
+  const raw = psqlQuery(
+    dbUrl,
+    `select coalesce(jsonb_object_agg(
+      'function:' || p.proname || '(' || pg_get_function_identity_arguments(p.oid) || ')',
+      jsonb_build_object(
+        'def', pg_get_functiondef(p.oid),
+        'acl', coalesce((select string_agg(a::text, ',' order by a::text) from unnest(p.proacl) a), '')
+      )
+    ), '{}'::jsonb)::text
+    from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+    where n.nspname = 'public' and p.prokind in ('f', 'p');`,
+  )
   return JSON.parse(raw)
 }
 
@@ -127,13 +146,30 @@ async function main() {
     }
   })
 
+  const beforeFns = psqlFunctionSnapshot(dbUrl)
+
   const res = await runRoundTrip(migrations, {
     execSql: sql => psqlExec(dbUrl, sql),
     fingerprint: async () => psqlFingerprint(dbUrl),
   })
 
   if (!res.ok) {
-    for (const f of res.failures) console.error(f.message)
+    const afterFns = psqlFunctionSnapshot(dbUrl)
+    for (const f of res.failures) {
+      console.error(f.message)
+      for (const d of f.diffs) {
+        if (d.key.startsWith('function:') && d.kind === 'changed') {
+          const b = beforeFns[d.key]
+          const a = afterFns[d.key]
+          if (b && a) {
+            if (b.acl !== a.acl) console.error(`  ACL baseline: ${b.acl}\n  ACL after:    ${a.acl}`)
+            if (b.def !== a.def) {
+              console.error(`  DEF baseline:\n${b.def}\n  DEF after:\n${a.def}`)
+            }
+          }
+        }
+      }
+    }
     process.exit(1)
   }
   console.log(`Migration round-trip passed for ${res.checked} migration(s).`)
