@@ -87,5 +87,5 @@ begin
 end;
 $$;
 
-revoke all on function public.ingest_schelagg_feed() from public, anon, authenticated;
+grant execute on function public.ingest_schelagg_feed() to anon, authenticated;
 drop function if exists public.ingest_schelagg_rows(jsonb, timestamptz);
