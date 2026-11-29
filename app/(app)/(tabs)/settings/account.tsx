@@ -5,6 +5,7 @@ import { useCallback, useState } from 'react'
 import { supabase } from '../../../../lib/supabase'
 import { forgetWebPushToken } from '../../../../utils/pushNotifications'
 import { Button } from '../../../../components/Button'
+import { ReclubImportCard } from '../../../../components/settings/ReclubImportCard'
 import { Spinner } from '../../../../components/ui'
 import { useSession } from '../../../../contexts/session'
 import { useMyProfile } from '../../../../hooks/useMyProfile'
@@ -97,6 +98,8 @@ export default function AccountSettingsScreen() {
         </View>
         {resetError && <Text style={[shared.errorText, { marginTop: theme.spacing.sm }]}>{resetError}</Text>}
       </View>
+
+      <ReclubImportCard userId={session?.user?.id} onImported={() => void refetch({ force: true })} />
 
       <View style={[shared.card, { marginTop: theme.spacing.md }]}>
         <Button label="Sign out" onPress={handleSignOut} variant="danger" />
