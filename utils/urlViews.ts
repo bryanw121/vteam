@@ -1,4 +1,4 @@
-import type { FeedFilter, SurfaceFilter, FeedbackKind, UrlCodec } from '../types'
+import type { FeedFilter, FeedWhen, SurfaceFilter, FeedbackKind, UrlCodec } from '../types'
 import type { MetricsRangeDays, AdminUserSort, MetricsTab, TrafficSpan } from '../types/metrics'
 import { flag, oneOf, optionalOneOf, rowId, tabIndexCodec, text } from './urlState'
 
@@ -21,6 +21,7 @@ export const VIEW = {
   feed: {
     type: oneOf<FeedFilter>(['all', 'open_play', 'tournament'], 'all'),
     surface: oneOf<SurfaceFilter>(SURFACES, 'any'),
+    when: oneOf<FeedWhen>(['any', 'weekday_evening', 'weekday_day', 'weekend'], 'any'),
     day: text(10),
     /** An outside session's sheet over the feed (#348): `/?session=<external_sessions.id>`. */
     session: rowId,

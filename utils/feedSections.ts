@@ -5,6 +5,7 @@
  * revealed. Pure, so the rules run without mounting the screen.
  */
 import { eventLocalDateKey, surfaceOf } from './index'
+import { eventMatchesWhen } from './feedWhen'
 import type { EventWithDetails, FeedDaySection, FeedFilter, FeedSectionOptions } from '../types'
 
 export function matchesFeedType(event: EventWithDetails, filter: FeedFilter): boolean {
@@ -31,12 +32,13 @@ export function compareFeedItems(a: EventWithDetails, b: EventWithDetails): numb
 
 export function buildFeedSections(
   events: readonly EventWithDetails[],
-  { filter, surface, region, isHidden, revealed }: FeedSectionOptions,
+  { filter, surface, when = 'any', isOwn, region, isHidden, revealed }: FeedSectionOptions,
 ): { sections: FeedDaySection[]; hiddenItemIds: Set<string> } {
   const filtered = events.filter(event => {
     // Outside sessions (Schelagg) only for the viewer's region: home city, else the pilot default.
     if (event._external && event._external.region !== region) return false
     if (surface !== 'any' && surfaceOf(event) !== surface) return false
+    if (when !== 'any' && !isOwn?.(event) && !eventMatchesWhen(event, when)) return false
     return matchesFeedType(event, filter)
   })
   const grouped: Record<string, FeedDaySection> = {}
