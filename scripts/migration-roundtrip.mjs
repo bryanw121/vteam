@@ -158,7 +158,7 @@ async function main() {
     for (const f of res.failures) {
       console.error(f.message)
       for (const d of f.diffs) {
-        if (d.key.startsWith('function:') && d.kind === 'changed') {
+        if (d.key.startsWith('function:') && d.kind === 'defined differently') {
           const b = beforeFns[d.key]
           const a = afterFns[d.key]
           if (b && a) {
