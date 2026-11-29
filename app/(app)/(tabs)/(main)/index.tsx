@@ -13,11 +13,8 @@ import { MyEventsRail } from '../../../../components/MyEventsRail'
 import { EventsHeader } from '../../../../components/events/EventsHeader'
 import { EventsFeedDesktop } from '../../../../components/events/EventsFeedDesktop'
 import { EventsFeedMobile } from '../../../../components/events/EventsFeedMobile'
-import { FilterChips } from '../../../../components/events/FilterChips'
-import { SurfaceFilter } from '../../../../components/events/SurfaceFilter'
+import { FeedFilterButton, FeedFilterSheet } from '../../../../components/events/FeedFilterSheet'
 import { FeedEmpty } from '../../../../components/events/FeedEmpty'
-import { AllTournamentsLink } from '../../../../components/events/AllTournamentsLink'
-import { LeaguesLink } from '../../../../components/events/LeaguesLink'
 import { useExternalPrograms } from '../../../../hooks/useExternalPrograms'
 import { normalizeProgramTournaments } from '../../../../utils/feedItems'
 import { useMyUpcomingEvents } from '../../../../hooks/useMyUpcomingEvents'
@@ -29,7 +26,7 @@ import { TourTarget } from '../../../../components/tour/TourTarget'
 import { useTourWants } from '../../../../contexts/tour'
 import { IconButton, OneTimeBanner } from '../../../../components/ui'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
-import { FeedCityLine, FeedCityPill } from '../../../../components/events/FeedCity'
+import { FeedCityPill } from '../../../../components/events/FeedCity'
 import type { EventCardRsvpHandler, FeedCardContext, FeedFilter, FeedFilterChip, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
 import { buildFeedSections } from '../../../../utils/feedSections'
 import { DEFAULT_FEED_FILTERS, feedFiltersNow, loadFeedFilters, saveFeedFilters } from '../../../../utils/feedFilters'
@@ -46,7 +43,6 @@ import { eventLocalDateKey, localDateKey } from '../../../../utils'
 import { useToday } from '../../../../hooks/useToday'
 import { useAdsEnabled } from '../../../../hooks/useAdsEnabled'
 import { useFeedAds } from '../../../../hooks/useFeedAds'
-import { useFeedForecasts } from '../../../../hooks/useForecast'
 import { planFeedAds } from '../../../../utils/feedAds'
 import { HideFeedSheet } from '../../../../components/events/FeedHiding'
 import { useFeedHiding } from '../../../../hooks/useFeedHiding'
@@ -56,8 +52,10 @@ import { ShareLinkButton } from '../../../../components/ShareLinkButton'
 import { buildMarkedDates, monthForIdx, weekForIdx } from '../../../../utils/calendarWeeks'
 import { APP_NAME } from '../../../../constants/copy'
 
+const EMPTY_FORECASTS = new Map()
+
 // No "Mine" chip: the games a player is going to or hosting are already in the
-// "You're going" rail above the feed.
+// "You're signed up" rail above the feed.
 const FILTER_CHIPS: FeedFilterChip[] = [
   { id: 'all',        label: 'All'        },
   { id: 'open_play',  label: 'Open Play'  },
@@ -92,6 +90,7 @@ export default function EventsScreen() {
     hideTarget, hideOptionsFor, openHideMenu, closeHideMenu, pickHideOption, unhideItem,
   } = useFeedHiding()
   const [eventsPullRefreshing, setEventsPullRefreshing] = useState(false)
+  const [filterSheetOpen, setFilterSheetOpen] = useState(false)
   const { userId: currentUserId, isGuest } = useSession()
   const requireSignIn = useRequireSignIn()
   // "You're going" rail. Derived from events already in memory — no extra query
@@ -114,7 +113,7 @@ export default function EventsScreen() {
 
   const selectFilters = useCallback((next: StoredFeedFilters) => {
     filtersTouchedRef.current = true
-    track(ANALYTICS_EVENTS.feedFilterChanged, { filter: next.filter, surface: next.surface })
+    track(ANALYTICS_EVENTS.feedFilterChanged, { filter: next.filter, surface: next.surface, from: 'sheet' })
     setChosenFilter(next.filter)
     setSurfaceFilter(next.surface)
     saveFeedFilters(next)
@@ -274,8 +273,8 @@ export default function EventsScreen() {
   const showAds = useAdsEnabled()
   const feedAds = useFeedAds(showAds)
   const adPlan = useMemo(() => planFeedAds(allEvents, feedAds, showAds), [allEvents, feedAds, showAds])
-  // Weather chips for sand / grass events in the next 7 days (#165): one request per court.
-  const forecasts = useFeedForecasts(allEvents)
+  // Weather chips stay on the event page (ForecastRow), not feed cards (#423): one less request per court.
+  const forecasts = EMPTY_FORECASTS
   const sponsoredIds = useMemo(() => new Set(showAds ? feedAds?.sponsoredEventIds ?? [] : []), [showAds, feedAds])
 
   // Share appears once the view is more than the plain feed: a filter or a day other than today.
@@ -315,27 +314,25 @@ export default function EventsScreen() {
   const filterChips = (
     <>
       <OneTimeBanner banner={BANNERS.austinPilot} style={isMobile ? shared.feedStaleNoticeMobile : undefined} />
-      {/* Phones: the city is the pill next to the month (cityPill below) */}
-      {!isMobile && <FeedCityLine />}
-      <TourTarget id={TOUR_TARGETS.feedFilters}>
-        {isMobile ? (
-          // Phones: type and surface in one row that scrolls sideways
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={shared.feedFilterScroll} contentContainerStyle={shared.feedFilterScrollContent}>
-            <FilterChips chips={FILTER_CHIPS} active={activeFilter} onSelect={selectFilter} wide={false} bare />
-            <View style={shared.feedFilterDivider} />
-            <SurfaceFilter active={surfaceFilter} onSelect={selectSurface} wide={false} bare />
-          </ScrollView>
-        ) : (
-          <>
-            <FilterChips chips={FILTER_CHIPS} active={activeFilter} onSelect={selectFilter} wide />
-            <SurfaceFilter active={surfaceFilter} onSelect={selectSurface} wide />
-          </>
-        )}
-      </TourTarget>
-      {activeFilter === 'tournament' && <AllTournamentsLink onPress={() => router.push(routes.tournaments())} />}
-      {(activeFilter === 'all' || activeFilter === 'tournament') && !!programs.data?.leagues.length && (
-        <LeaguesLink count={programs.data.leagues.length} onPress={() => router.push(routes.leagues())} />
-      )}
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: theme.spacing.sm,
+          paddingHorizontal: isMobile ? theme.spacing.lg : 0,
+          marginBottom: theme.spacing.sm,
+          flexWrap: 'wrap',
+        }}
+      >
+        <FeedCityPill />
+        <TourTarget id={TOUR_TARGETS.feedFilters}>
+          <FeedFilterButton
+            filter={activeFilter}
+            surface={surfaceFilter}
+            onPress={() => setFilterSheetOpen(true)}
+          />
+        </TourTarget>
+      </View>
       {staleNotice}
     </>
   )
@@ -370,6 +367,21 @@ export default function EventsScreen() {
       {notifs.popup}
       {outside.sheet}
       {programSheet.sheet}
+      <FeedFilterSheet
+        visible={filterSheetOpen}
+        onDismiss={() => setFilterSheetOpen(false)}
+        chips={FILTER_CHIPS}
+        activeFilter={activeFilter}
+        onSelectFilter={selectFilter}
+        surfaceFilter={surfaceFilter}
+        onSelectSurface={selectSurface}
+        leaguesCount={programs.data?.leagues.length ?? 0}
+        onPressLeagues={() => router.push(routes.leagues())}
+        onPressTournaments={() => router.push(routes.tournaments())}
+        matchCount={allEvents.length}
+        hasActiveFilters={activeFilter !== 'all' || surfaceFilter !== 'any'}
+        onClear={() => selectFilters(DEFAULT_FEED_FILTERS)}
+      />
       <HideFeedSheet
         visible={!!hideTarget}
         itemTitle={hideTarget?.title}

@@ -57,7 +57,7 @@ describe('MyEventsRail', () => {
     render(<MyEventsRail items={items} onPressEvent={noop} nowMs={NOW} />)
     expect(screen.getByTestId('my-event-card-c')).toBeTruthy()
     expect(screen.queryByTestId('my-event-card-d')).toBeNull()
-    expect(screen.getByText("YOU'RE GOING · 5")).toBeTruthy()
+    expect(screen.getByText("You're signed up · 5")).toBeTruthy()
   })
 
   it('hides "See all" when everything already fits', () => {
@@ -96,14 +96,14 @@ describe('MyEventsRail', () => {
         nowMs={NOW}
       />,
     )
-    expect(screen.getByText('WAITLIST #2')).toBeTruthy()
+    expect(screen.getByText('Waitlist #2')).toBeTruthy()
   })
 
-  it('falls back to WAITLISTED before the position is known', () => {
+  it('falls back to Waitlist before the position is known', () => {
     render(
       <MyEventsRail items={[item('a', 'waitlisted')]} onPressEvent={noop} nowMs={NOW} />,
     )
-    expect(screen.getByText('WAITLISTED')).toBeTruthy()
+    expect(screen.getByText('Waitlist')).toBeTruthy()
   })
 
   it('labels pending-approval and hosted events distinctly', () => {
@@ -115,8 +115,8 @@ describe('MyEventsRail', () => {
         nowMs={NOW}
       />,
     )
-    expect(screen.getByText('PENDING')).toBeTruthy()
-    expect(screen.getByText('HOSTING')).toBeTruthy()
+    expect(screen.getByText('Pending')).toBeTruthy()
+    expect(screen.getByText('Hosting')).toBeTruthy()
   })
 })
 
@@ -126,20 +126,20 @@ describe('railTimeLabel', () => {
   const local = (d: number, h: number, m = 0) => new Date(2026, 7, d, h, m).toISOString()
   const LOCAL_NOW = new Date(2026, 7, 20, 13, 0).getTime()
 
-  it('says TONIGHT for an event later today', () => {
-    expect(railTimeLabel(local(20, 22), 120, LOCAL_NOW)).toBe('TONIGHT 10:00 PM')
+  it('says Tonight for an event later today', () => {
+    expect(railTimeLabel(local(20, 22), 120, LOCAL_NOW)).toBe('Tonight · 10:00 PM')
   })
 
-  it('says TOMORROW for the next day', () => {
-    expect(railTimeLabel(local(21, 19), 120, LOCAL_NOW)).toBe('TOMORROW 7:00 PM')
+  it('says Tomorrow for the next day', () => {
+    expect(railTimeLabel(local(21, 19), 120, LOCAL_NOW)).toBe('Tomorrow · 7:00 PM')
   })
 
-  it('shows a weekday and date further out', () => {
-    expect(railTimeLabel(local(29, 19), 120, LOCAL_NOW)).toMatch(/^SAT AUG 29$/)
+  it('shows a weekday, date and time further out', () => {
+    expect(railTimeLabel(local(29, 19), 120, LOCAL_NOW)).toBe('Sat, Aug 29 · 7:00 PM')
   })
 
-  it('shows NOW and the end time once the event has started', () => {
+  it('shows Now and the end time once the event has started', () => {
     // Started 30 min ago, runs 120 → ends 90 min from now.
-    expect(railTimeLabel(local(20, 12, 30), 120, LOCAL_NOW)).toBe('NOW · ends 2:30 PM')
+    expect(railTimeLabel(local(20, 12, 30), 120, LOCAL_NOW)).toBe('Now · ends 2:30 PM')
   })
 })

@@ -24,10 +24,9 @@ export function isHostedOnVteam(event: EventWithDetails): boolean {
   return !event._external && !event._program
 }
 
-/** Feed order within a day: vteam's own first, then by start time. */
+/** Feed order within a day (#423): VTeam games and outside events sorted together by start time. */
 export function compareFeedItems(a: EventWithDetails, b: EventWithDetails): number {
-  const own = Number(isHostedOnVteam(b)) - Number(isHostedOnVteam(a))
-  return own !== 0 ? own : a.event_date.localeCompare(b.event_date)
+  return a.event_date.localeCompare(b.event_date)
 }
 
 export function buildFeedSections(

@@ -17,7 +17,7 @@ import { SponsoredLabel } from '../ads/SponsoredLabel'
 import { TourTarget } from '../tour/TourTarget'
 import { EventsHeader } from './EventsHeader'
 import { FeedItemShell, HiddenCountRow } from './FeedHiding'
-import { WeekPager, weekNavStyles } from './CalendarPagers'
+import { UpcomingDaysStrip, weekNavStyles } from './CalendarPagers'
 import { myStatusFor } from '../../hooks/useMyUpcomingEvents'
 import { TIGHT_TEXT_SCALE, TOUR_TARGETS, shared, theme } from '../../constants'
 import { dayLabel } from '../../utils'
@@ -193,41 +193,21 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
         onTouchEnd={p.onHeaderTouchEnd}
         onTouchCancel={p.onHeaderTouchEnd}
       >
-        <EventsHeader
-          wide={false}
-          right={p.curWeekPage === WEEK_CENTER ? p.headerRight : (
-            <View style={weekNavStyles.headerRight}>
-              <TouchableOpacity
-                testID="week-today"
-                onPress={p.onToday}
-                hitSlop={8}
-                accessibilityRole="button"
-                accessibilityLabel="Go to this week"
-                style={weekNavStyles.today}
-              >
-                <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={weekNavStyles.todayLabel}>Today</Text>
-              </TouchableOpacity>
-              {p.headerRight}
-            </View>
-          )}
-        />
-
-        {/* Calendar strip (not under the Tournament filter: that list isn't about a day) */}
-        {p.showCalendar && <TourTarget id={TOUR_TARGETS.calendar}>
-          <WeekPager
-            curWeekPage={p.curWeekPage}
-            selectedDate={p.selectedDate}
-            markedDates={p.markedDates}
-            onSelectDate={p.onSelectDate}
-            onPrevWeek={p.onPrevWeek}
-            onNextWeek={p.onNextWeek}
-            right={p.cityPill}
-          />
-        </TourTarget>}
-        {/* Under the Tournament filter the strip is hidden; the city pill keeps a row of its own */}
-        {!p.showCalendar && <View style={shared.feedCityRow}>{p.cityPill}</View>}
+        <EventsHeader wide={false} right={p.headerRight} />
 
         {p.filterChips}
+
+        {/* Compact two-week days strip (hidden under Tournament filter unless tour targets it) */}
+        {p.showCalendar && (
+          <TourTarget id={TOUR_TARGETS.calendar}>
+            <UpcomingDaysStrip
+              today={p.today}
+              selectedDate={p.selectedDate}
+              markedDates={p.markedDates}
+              onSelectDate={p.onSelectDate}
+            />
+          </TourTarget>
+        )}
       </View>
 
       {feed}

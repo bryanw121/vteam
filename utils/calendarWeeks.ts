@@ -55,6 +55,13 @@ export function offsetDate(date: Date, days: number): Date {
   return d
 }
 
+/** Two weeks of local-midnight Dates starting from `today` (`YYYY-MM-DD`) forward (#423). */
+export function upcomingStripDays(today: string, count = 14): Date[] {
+  const [y, m, d] = today.split('-').map(Number)
+  const base = new Date(y, m - 1, d)
+  return Array.from({ length: count }, (_, i) => offsetDate(base, i))
+}
+
 export function buildMarkedDates(events: EventWithDetails[], selectedDate: string): MarkedDates {
   const marks: MarkedDates = {}
   for (const event of events) {
