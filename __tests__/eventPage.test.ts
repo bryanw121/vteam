@@ -221,6 +221,15 @@ describe('helpers', () => {
     expect(supabaseRestConfig({})).toBeNull()
   })
 
+  it('supabaseRestConfig on the beta site reads beta, never the dashboard values', () => {
+    const live = { SUPABASE_URL: 'https://rmelsdqgrpfjzqisycdl.supabase.co', SUPABASE_ANON_KEY: 'live' }
+    const beta = supabaseRestConfig({ ...live, VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'beta' })
+    expect(beta?.url).toBe('https://uifolvbwtrbcmfrvelnl.supabase.co')
+    expect(beta?.anonKey).not.toBe('live')
+    expect(supabaseRestConfig({ ...live, VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_REF: 'beta' })?.url).toBe(live.SUPABASE_URL)
+    expect(supabaseRestConfig({ ...live, VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'other' })?.url).toBe(live.SUPABASE_URL)
+  })
+
   it('requestOrigin trusts only a well-formed host', () => {
     const h = (o: Record<string, string>) => (n: string) => o[n]
     expect(requestOrigin(h({ 'x-forwarded-host': 'a.com, b.com' }), 'https://f')).toBe('https://a.com')

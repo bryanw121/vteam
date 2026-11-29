@@ -1,7 +1,9 @@
 {
-  "buildCommand": "node scripts/vercel-schema-gate.mjs && npm run build:web",
-  "ignoreCommand": "[ \"$VERCEL_ENV\" = \"preview\" ]",
+  "buildCommand": "node scripts/vercel-schema-gate.mjs && node scripts/vercel-stage.mjs npm run build:web",
+  "ignoreCommand": "[ \"$VERCEL_ENV\" = \"preview\" ] && [ \"$VERCEL_GIT_COMMIT_REF\" != \"beta\" ]",
   "routes": [
+    { "src": "/(.*)", "has": [{ "type": "host", "value": "beta.vteamvolleyball.com" }], "headers": { "x-robots-tag": "noindex, nofollow" }, "continue": true },
+    { "src": "/(.*)", "has": [{ "type": "host", "value": ".*-git-beta-.*\\.vercel\\.app" }], "headers": { "x-robots-tag": "noindex, nofollow" }, "continue": true },
     {
       "src": "/(_expo/static|assets)/(.*)",
       "headers": { "cache-control": "public, max-age=31536000, immutable" },

@@ -138,7 +138,7 @@ describe('server-shared modules stay dependency-free', () => {
     const imports = [...src.matchAll(/^import\s+(type\s+)?[^'"]*['"]([^'"]+)['"]/gm)]
     for (const [, isType, spec] of imports) {
       if (isType) continue
-      expect([spec, file]).toEqual([expect.stringMatching(/^\.\.?\/(\.\.\/)?(constants\/(copy|share|selects|weather)|utils\/(eventDate|price))$|^\.\/(eventDate|price|time|dateFormat|_lib\/forecast)$/), file])
+      expect([spec, file]).toEqual([expect.stringMatching(/^\.\.?\/(\.\.\/)?(constants\/(copy|share|selects|weather|betaSite\.json)|utils\/(eventDate|price))$|^\.\/(eventDate|price|time|dateFormat|_lib\/forecast)$/), file])
     }
   })
 })
