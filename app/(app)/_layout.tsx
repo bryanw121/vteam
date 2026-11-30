@@ -18,6 +18,7 @@ import { toast } from '../../lib/toast'
 import { takeUpdateNotice } from '../../lib/staleBuild'
 import { UPDATE_COPY } from '../../constants/copy'
 import { ServerStatusBar } from '../../components/ServerStatusBar'
+import { BetaSiteBadge } from '../../components/BetaSiteBadge'
 
 // Collect every badge image URL defined in code and prefetch them so the
 // badges screen renders instantly without a network loading flash.
@@ -38,6 +39,8 @@ export default function AppLayout() {
         <ToastHost />
         {/* "vteam isn't answering" while the server or the connection is down (#289). */}
         <ServerStatusBar />
+        {/* "Beta site · test data" on beta.vteamvolleyball.com only. */}
+        <BetaSiteBadge />
       </TourProvider>
     </ChatUnreadProvider>
   )

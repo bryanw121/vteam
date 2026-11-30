@@ -1,0 +1,33 @@
+name: Beta site
+
+# Keeps the `beta` branch equal to `main`, so Vercel rebuilds the beta site
+# (beta.vteamvolleyball.com: the same app on the vteam beta database, public, for testing link
+# previews and showing friends) after every merge. Nobody works on `beta`: this job overwrites it.
+# Vercel builds only production and this branch (vercel.json ignoreCommand), and
+# scripts/vercel-stage.mjs gives the beta build the beta database and refuses a mix-up.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beta-site
+  cancel-in-progress: true
+
+jobs:
+  sync:
+    name: Beta site follows main
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Point beta at main
+        run: |
+          git push --force origin "HEAD:refs/heads/beta"
+          echo "### Beta site: \`beta\` now at ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Vercel rebuilds https://beta.vteamvolleyball.com from it." >> "$GITHUB_STEP_SUMMARY"
