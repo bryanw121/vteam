@@ -219,8 +219,8 @@ begin
     if found then
       released := released + 1;
       insert into public.notifications (user_id, notification_type, title, body, data)
-      select h.user_id, 'payment_hold', 'Your spot was released',
-             btrim(e.title) || ': no payment came in. Join again if there''s room.',
+      select h.user_id, 'payment_hold', 'Time ran out to pay',
+             btrim(e.title) || ': join again to pay and play.',
              jsonb_build_object('event_id', h.event_id, 'deep_link', '/event/' || h.event_id::text)
         from public.events e where e.id = h.event_id;
       perform pg_advisory_xact_lock(hashtextextended('event_capacity:' || h.event_id::text, 0));
@@ -255,7 +255,7 @@ begin
   insert into public.notifications (user_id, notification_type, title, body, data)
   select d.user_id, 'payment_hold',
          greatest(1, ceil(extract(epoch from d.expires_at - now()) / 60))::int || ' min left to pay',
-         btrim(e.title) || ': pay on Squarespace to keep your spot.',
+         btrim(e.title) || ': pay on Squarespace to get in.',
          jsonb_build_object('event_id', d.event_id, 'deep_link', '/event/' || d.event_id::text)
     from due d join public.events e on e.id = d.event_id;
   get diagnostics n = row_count;
@@ -298,13 +298,30 @@ create policy payment_order_items_read on public.payment_order_items for select 
  * Record what squarespace-sync found, in one call (service role only): matched items mark their
  * hold paid; the rest are kept for the host. An item already recorded is skipped.
  */
+/** A player who paid is in: attending, even over the game's limit (#448). Service-side only. */
+create or replace function public.admit_paid_player(p_event_id uuid, p_user_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  insert into public.event_attendees (event_id, user_id, status) values (p_event_id, p_user_id, 'attending')
+  on conflict do nothing;
+  -- The capacity trigger may have waitlisted the insert, or they were waitlisted already.
+  update public.event_attendees set status = 'attending'
+   where event_id = p_event_id and user_id = p_user_id and status is distinct from 'attending';
+end;
+$$;
+revoke all on function public.admit_paid_player(uuid, uuid) from public, anon, authenticated;
+
 create or replace function public.record_payment_matches(p_store_id uuid, p_matched jsonb, p_unmatched jsonb)
 returns integer
 language plpgsql
 security definer
 set search_path = public
 as $$
-declare m jsonb; marked integer := 0; h_event uuid; h_user uuid; h_released timestamptz;
+declare m jsonb; marked integer := 0; h_event uuid; h_user uuid; h_released timestamptz; v_user uuid; v_event uuid; v_hold uuid;
 begin
   for m in select * from jsonb_array_elements(coalesce(p_matched, '[]'::jsonb)) loop
     insert into public.payment_order_items (store_id, order_id, line_item_id, status, hold_id)
@@ -316,11 +333,11 @@ begin
        returning event_id, user_id, released_at into h_event, h_user, h_released;
       if found then
         marked := marked + 1;
-        -- Paid in time but the hold ran out before vteam saw it: back in if there's room (else the
-        -- capacity trigger waitlists them, and the host sees it).
+        -- A player who pays always gets in, even after their time ran out and even if the game
+        -- filled meanwhile (it goes one over; the capacity trigger runs on insert only).
         if h_released is not null then
-          insert into public.event_attendees (event_id, user_id, status) values (h_event, h_user, 'attending')
-          on conflict do nothing;
+          update public.event_payment_holds set released_at = null where id = (m->>'holdId')::uuid;
+          perform public.admit_paid_player(h_event, h_user);
         end if;
       end if;
     end if;
@@ -329,6 +346,27 @@ begin
     insert into public.payment_order_items (store_id, order_id, line_item_id, email, amount_cents, product_id, status, reason)
     values (p_store_id, m->>'orderId', m->>'lineItemId', m->>'email', (m->>'amountCents')::int, m->>'productId', 'unmatched', m->>'reason')
     on conflict do nothing;
+    -- Paid without joining in vteam: when the email is a vteam account and the product is one
+    -- upcoming game, they're in. Otherwise it waits on the host's Not matched list.
+    if found and m->>'reason' = 'no-hold' then
+      select u.id into v_user from auth.users u where lower(u.email) = lower(trim(m->>'email')) limit 1;
+      select case when count(*) = 1 then (array_agg(l.event_id))[1] end into v_event
+        from public.event_payment_links l join public.events e on e.id = l.event_id
+       where l.store_id = p_store_id and l.product_id = m->>'productId' and e.cancelled_at is null
+         and e.event_date > now() - interval '12 hours';
+      if v_user is not null and v_event is not null
+         and not exists (select 1 from public.event_payment_holds where event_id = v_event and user_id = v_user and paid_at is not null) then
+        insert into public.event_payment_holds (event_id, user_id, held_at, expires_at, paid_at, order_id, line_item_id)
+        values (v_event, v_user, now(), now(), now(), m->>'orderId', m->>'lineItemId')
+        on conflict (event_id, user_id) do update set paid_at = now(), released_at = null,
+          order_id = excluded.order_id, line_item_id = excluded.line_item_id
+        returning id into v_hold;
+        update public.payment_order_items set status = 'matched', reason = null, hold_id = v_hold
+         where store_id = p_store_id and order_id = m->>'orderId' and line_item_id = m->>'lineItemId';
+        perform public.admit_paid_player(v_event, v_user);
+        marked := marked + 1;
+      end if;
+    end if;
   end loop;
   update public.payment_stores set last_synced_at = now() where id = p_store_id;
   return marked;
@@ -353,12 +391,14 @@ as $$
     select h.*, l.store_id from public.event_payment_holds h
       join public.event_payment_links l on l.event_id = h.event_id
      where h.paid_at is null
-       and (h.released_at is null or h.released_at > now() - interval '1 day')
+       and (h.released_at is null or h.released_at > now() - interval '3 days')
        and (p_event_id is null or l.store_id = (select store_id from public.event_payment_links where event_id = p_event_id))
   )
   select coalesce(jsonb_agg(jsonb_build_object(
     'storeId', s.id,
-    'since', (select min(held_at) from holds where store_id = s.id),
+    -- From the oldest unpaid hold, else from the last look (stores read for players who paid
+    -- without joining in vteam).
+    'since', coalesce((select min(held_at) from holds where store_id = s.id), s.last_synced_at, now() - interval '1 day'),
     'links', (select coalesce(jsonb_agg(jsonb_build_object('eventId', l.event_id, 'productId', l.product_id, 'variantId', l.variant_id, 'priceCents', l.price_cents)), '[]'::jsonb)
                 from public.event_payment_links l where l.store_id = s.id),
     'holds', (select coalesce(jsonb_agg(jsonb_build_object('id', h.id, 'eventId', h.event_id, 'heldAt', h.held_at, 'expiresAt', h.expires_at,
@@ -369,6 +409,11 @@ as $$
   )), '[]'::jsonb)
   from public.payment_stores s
   where exists (select 1 from holds where store_id = s.id)
+     -- Every 10 minutes, any store with an upcoming linked game: someone may pay on Squarespace
+     -- without tapping Join in vteam, and they get in too.
+     or (p_event_id is null and coalesce(s.last_synced_at, '-infinity') < now() - interval '10 minutes'
+         and exists (select 1 from public.event_payment_links l join public.events e on e.id = l.event_id
+                      where l.store_id = s.id and e.cancelled_at is null and e.event_date > now() - interval '12 hours'))
 $$;
 revoke all on function public.payment_sync_work(uuid) from public, anon, authenticated;
 
@@ -441,7 +486,10 @@ begin
       headers := jsonb_build_object('Content-Type', 'application/json',
         'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key')),
       body := '{}'::jsonb)
-     where exists (select 1 from public.event_payment_holds where paid_at is null and released_at is null)
+     where (exists (select 1 from public.event_payment_holds where paid_at is null and released_at is null)
+            or exists (select 1 from public.payment_stores s where coalesce(s.last_synced_at, '-infinity') < now() - interval '10 minutes'
+                       and exists (select 1 from public.event_payment_links l join public.events e on e.id = l.event_id
+                                   where l.store_id = s.id and e.cancelled_at is null and e.event_date > now() - interval '12 hours')))
        and exists (select 1 from pg_extension where extname = 'pg_net')
        and (select count(*) from vault.decrypted_secrets where name in ('project_url', 'service_role_key')) = 2;
   $job$);

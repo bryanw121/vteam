@@ -32,14 +32,21 @@ describe('Squarespace order matching (#448)', () => {
     expect(r.matched.map(m => m.holdId).sort()).toEqual(['h1', 'h2'])
   })
 
-  it('never guesses: a different email, a wrong price or a late order is unmatched with why', () => {
+  it('a player who pays gets in: a different amount or paying after the timer still counts', () => {
+    const discounted = matchOrders([order('o2', 'bryan@example.com', 2, [{ unitPricePaid: { value: '8.00', currency: 'USD' } }])], [link('e1')], [hold('h1', 'e1', 'bryan@example.com')])
+    expect(discounted.matched.map(m => m.holdId)).toEqual(['h1'])
+    const late = matchOrders([order('o3', 'bryan@example.com', 15, [{}])], [link('e1')], [hold('h1', 'e1', 'bryan@example.com')])
+    expect(late.matched.map(m => m.holdId)).toEqual(['h1'])
+  })
+
+  it('never guesses a stranger: a different email, or an order from before they joined, is unmatched', () => {
     const r = matchOrders(
-      [order('o1', 'someone@else.com', 1, [{}]), order('o2', 'bryan@example.com', 2, [{ unitPricePaid: { value: '8.00', currency: 'USD' } }]), order('o3', 'bryan@example.com', 15, [{}])],
+      [order('o1', 'someone@else.com', 1, [{}]), order('o0', 'bryan@example.com', -30, [{}])],
       [link('e1')],
       [hold('h1', 'e1', 'bryan@example.com')],
     )
     expect(r.matched).toEqual([])
-    expect(r.unmatched.map(u => [u.orderId, u.reason])).toEqual([['o1', 'no-hold'], ['o2', 'amount'], ['o3', 'late']])
+    expect(r.unmatched.map(u => [u.orderId, u.reason])).toEqual([['o0', 'no-hold'], ['o1', 'no-hold']])
   })
 
   it('ignores products no game uses', () => {

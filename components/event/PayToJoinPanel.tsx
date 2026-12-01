@@ -9,7 +9,7 @@ import { PAY_COPY } from '../../constants/copy'
 import { copyText } from '../../lib/clipboard'
 import { toast } from '../../lib/toast'
 import { hitV } from '../../utils/hitArea'
-import { formatCents, formatCountdown, isEmailLike, PAY_HOLD_MINUTES } from '../../utils/payToJoin'
+import { formatCents, formatCountdown, isEmailLike } from '../../utils/payToJoin'
 import type { PayToJoinApi } from '../../types'
 
 type Props = { pay: PayToJoinApi; isAttending: boolean }
@@ -43,7 +43,7 @@ export function PayToJoinPanel({ pay, isAttending }: Props) {
             <Text style={styles.statusText}>{PAY_COPY.released}</Text>
           </View>
         )}
-        <Text testID="pay-price-note" style={styles.note}>{PAY_COPY.before(price, PAY_HOLD_MINUTES)}</Text>
+        <Text testID="pay-price-note" style={styles.note}>{PAY_COPY.before(price)}</Text>
       </View>
     )
   }

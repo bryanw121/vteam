@@ -3,12 +3,14 @@
  * globals and no URL imports, so the edge function and jest (`__tests__/squarespaceMatch.test.ts`)
  * run the same code.
  *
- * An order item pays a held spot only when everything lines up: the item's product (and date
- * option, when the game is linked to one) is the game's linked product, the price paid is the
- * game's price, the order's email is the player's (their vteam email or one they entered), the
- * order was placed while the spot was held, and the item hasn't paid for anything before. One spot
- * per unit bought, the oldest hold first. Anything else is never guessed: it comes back unmatched
- * with the reason, for the host's Not matched list.
+ * A player who pays always gets in (Bryan, Dec 1 2026): an order item pays a player's spot when
+ * the item's product (and date option, when the game is linked to one) is the game's linked
+ * product, the order's email is the player's (their vteam email or one they entered), the order
+ * was placed after they joined, and the item hasn't paid for anything before. The amount doesn't
+ * matter (a discount code still counts) and neither does the timer running out (the server lets a
+ * late payer back in even over the limit). One spot per unit bought, the oldest first. An item
+ * with no joined player comes back unmatched; the server still lets its buyer in when the email
+ * is a vteam account and the product is one upcoming game, else it goes to the host.
  */
 
 /** The parts of a Squarespace order this uses (Commerce Orders API). */
@@ -37,7 +39,7 @@ export type MatchResult = {
   matched: { holdId: string; orderId: string; lineItemId: string }[]
   unmatched: { orderId: string; lineItemId: string; email: string | null; amountCents: number; productId: string | null; reason: UnmatchedReason }[]
 }
-export type UnmatchedReason = 'no-hold' | 'amount' | 'late' | 'extra'
+export type UnmatchedReason = 'no-hold' | 'extra'
 
 /** An order placed up to this long before the hold (clock skew) still counts. */
 export const HOLD_EARLY_GRACE_MS = 60_000
@@ -76,7 +78,7 @@ export function matchOrders(
 ): MatchResult {
   const result: MatchResult = { matched: [], unmatched: [] }
   const open = holds
-    .map(h => ({ ...h, emailSet: new Set(h.emails.map(normalizeEmail).filter(Boolean)), held: Date.parse(h.heldAt), expires: Date.parse(h.expiresAt) }))
+    .map(h => ({ ...h, emailSet: new Set(h.emails.map(normalizeEmail).filter(Boolean)), held: Date.parse(h.heldAt) }))
     .sort((a, b) => a.held - b.held)
   const taken = new Set<string>()
 
@@ -92,11 +94,8 @@ export function matchOrders(
       const report = (reason: UnmatchedReason) =>
         result.unmatched.push({ orderId: order.id, lineItemId: item.id, email: order.customerEmail, amountCents: paid, productId: item.productId, reason })
 
-      const priced = itemLinks.filter(l => l.priceCents === paid)
-      if (!priced.length) { report('amount'); continue }
-      const events = new Set(priced.map(l => l.eventId))
-      const mine = open.filter(h => !taken.has(h.id) && events.has(h.eventId) && h.emailSet.has(email))
-      const inTime = mine.filter(h => placed >= h.held - HOLD_EARLY_GRACE_MS && placed <= h.expires)
+      const events = new Set(itemLinks.map(l => l.eventId))
+      const inTime = open.filter(h => !taken.has(h.id) && events.has(h.eventId) && h.emailSet.has(email) && placed >= h.held - HOLD_EARLY_GRACE_MS)
 
       let units = Math.max(1, Math.floor(item.quantity))
       for (const h of inTime) {
@@ -105,7 +104,7 @@ export function matchOrders(
         result.matched.push({ holdId: h.id, orderId: order.id, lineItemId: item.id })
         units--
       }
-      if (units > 0) report(inTime.length ? 'extra' : mine.length ? 'late' : 'no-hold')
+      if (units > 0) report(inTime.length ? 'extra' : 'no-hold')
     }
   }
   return result

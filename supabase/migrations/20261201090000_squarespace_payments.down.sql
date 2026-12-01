@@ -12,6 +12,7 @@ drop function if exists public.remove_payment_store(uuid);
 drop function if exists public.payment_store_key(uuid);
 drop function if exists public.save_payment_store(uuid, uuid, text, text, text);
 drop function if exists public.record_payment_matches(uuid, jsonb, jsonb);
+drop function if exists public.admit_paid_player(uuid, uuid);
 drop function if exists public.payment_sync_work(uuid);
 drop function if exists public.release_expired_payment_holds();
 drop function if exists public.remind_payment_holds();

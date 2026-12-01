@@ -1,3 +1,4 @@
+import { PAY_COPY } from '../../constants/copy'
 import React, { useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { hitV } from '../../utils/hitArea'
@@ -74,7 +75,7 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
   )
 }
 
-export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer }: EventWhoIsInProps) {
+export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer, awaitingPayment = false }: EventWhoIsInProps) {
   const going = attendeeRowsWithProfiles(event).filter(a => a.status === 'attending')
   const previews = going.slice(0, AVATARS)
   const count = status.count
@@ -105,9 +106,9 @@ export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer
           ? <AttendeeStack previews={previews} overflow={Math.max(0, count - previews.length)} variant="hero" />
           : <Text style={shared.evCardMeta}>Be the first in.</Text>}
         {(status.isAttending || status.isWaitlisted) && (
-          <View style={[shared.evStatusPill, status.isWaitlisted && shared.evStatusPillWait]}>
-            <Text style={[shared.evStatusText, status.isWaitlisted && shared.evStatusTextWait]}>
-              {status.isAttending ? "You're going" : `#${status.waitlistPosition} on waitlist`}
+          <View style={[shared.evStatusPill, (status.isWaitlisted || awaitingPayment) && shared.evStatusPillWait]}>
+            <Text style={[shared.evStatusText, (status.isWaitlisted || awaitingPayment) && shared.evStatusTextWait]}>
+              {awaitingPayment ? PAY_COPY.pill : status.isAttending ? "You're going" : `#${status.waitlistPosition} on waitlist`}
             </Text>
           </View>
         )}

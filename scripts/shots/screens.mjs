@@ -73,8 +73,8 @@ export const SCREENS = {
   },
   'event-details': { route: `/event/${E.sundaySand}`, ready: 'Butler Park', sources: EVENT_DETAIL },
   // Pay to join with Squarespace (#448): a held spot (countdown, email to pay with, Pay on Squarespace) and a game not joined yet (price, Join · $12).
-  'event-pay-held': { route: `/event/${E.tuesdayIndoor}`, ready: 'Spot held', sources: [...EVENT_DETAIL, 'utils/payToJoin.ts', 'lib/openCheckout.ts', 'lib/clipboard.ts'] },
-  'event-pay-before': { route: `/event/${E.grassTriples}`, ready: 'Joining holds your spot', sources: [...EVENT_DETAIL, 'utils/payToJoin.ts'] },
+  'event-pay-held': { route: `/event/${E.tuesdayIndoor}`, ready: 'Pay to get in', sources: [...EVENT_DETAIL, 'utils/payToJoin.ts', 'lib/openCheckout.ts', 'lib/clipboard.ts'] },
+  'event-pay-before': { route: `/event/${E.grassTriples}`, ready: "You're in once you pay", sources: [...EVENT_DETAIL, 'utils/payToJoin.ts'] },
   // Game recap (#227): a finished game the viewer played (Your game, Share), and a guest's view of it (the host's next game).
   // pastSand: the viewer attended and wasn't flagged (pastIndoor is the no-show screen's, #421).
   'event-past-recap': { route: `/event/${E.pastSand}`, ready: 'Your game', sources: [...EVENT_DETAIL, 'components/event/RecapFooter.tsx', 'components/event/YourGameCard.tsx', 'hooks/useMyGameRecap.ts', 'hooks/useHostNextGame.ts', 'utils/recap.ts'] },

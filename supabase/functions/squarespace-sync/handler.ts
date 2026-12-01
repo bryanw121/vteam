@@ -5,8 +5,9 @@
  * `_shared/squarespaceMatch.ts`; writes: `record_payment_matches()`, one call per store.
  *
  * Two callers:
- *   - pg_cron `payment-holds`, every minute while any hold is open, with the service-role bearer
- *     and body `{}`: every store with an unpaid hold.
+ *   - pg_cron `payment-holds`, every minute while any hold is open (and every 10 minutes for a
+ *     store with an upcoming linked game, for players who pay without joining), with the
+ *     service-role bearer and body `{}`.
  *   - The app's "Check again" / coming back from Squarespace, with the player's JWT and
  *     `{ eventId }`: only that game's store, and only if the caller has an unpaid hold there
  *     (12 a minute per player).
@@ -84,7 +85,7 @@ export function createHandler(deps: Deps) {
     let marked = 0
     let stores = 0
     for (const w of (work ?? []) as Work[]) {
-      if (!w.holds.length || !w.since) continue
+      if (!w.since) continue
       try {
         const { data: key } = await db.rpc('payment_store_key', { p_store_id: w.storeId })
         if (typeof key !== 'string' || !key) continue

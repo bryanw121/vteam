@@ -183,6 +183,7 @@ export function DetailsTab({
       <EventWhoIsIn
         event={event}
         status={eventStatus}
+        awaitingPayment={payUrgent}
         friendsGoing={friendsGoing}
         onOpenPeople={onOpenPeople}
         footer={eventStatus.isAttending && !event.cancelled_at && eventDateMs(event.event_date) > Date.now()

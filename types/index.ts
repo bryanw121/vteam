@@ -2999,6 +2999,8 @@ export type EventWhoIsInProps = {
   onOpenPeople: () => void
   /** "Get a reminder?" under the card while the viewer is going (WebPushNudge). */
   footer?: ReactNode
+  /** Pay to join (#448): joined but not paid yet, so the pill says so instead of "You're going". */
+  awaitingPayment?: boolean
 }
 export type EventHostNoteProps = {
   hosts: { id: string; name: string; avatarUrl: string | null; border: Profile['selected_border']; isMe: boolean; label: 'Host' | 'Co-host' }[]
