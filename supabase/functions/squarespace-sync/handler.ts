@@ -7,7 +7,8 @@
  * Two callers:
  *   - pg_cron `payment-holds`, every minute while any hold is open (and every 10 minutes for a
  *     store with an upcoming linked game, for players who pay without joining), with the
- *     service-role bearer and body `{}`.
+ *     database's own secret in `x-cron-secret` (compared with payment_cron_secret()) and body
+ *     `{}`. The service-role bearer works too.
  *   - The app's "Check again" / coming back from Squarespace, with the player's JWT and
  *     `{ eventId }`: only that game's store, and only if the caller has an unpaid hold there
  *     (12 a minute per player).
@@ -48,6 +49,14 @@ export async function fetchOrders(deps: Deps, key: string, since: string): Promi
   return orders
 }
 
+/** Compares without stopping at the first difference. */
+function sameText(a: string, b: string): boolean {
+  if (a.length !== b.length) return false
+  let diff = 0
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i)
+  return diff === 0
+}
+
 export function createHandler(deps: Deps) {
   return async (req: Request): Promise<Response> => {
     const cors = corsHeaders(req, deps.env)
@@ -62,10 +71,18 @@ export function createHandler(deps: Deps) {
     if (body.eventId !== undefined && !eventId) return json(400, { error: 'eventId must be a uuid' })
 
     const bearer = (req.headers.get('Authorization') ?? '').replace(/^Bearer\s+/i, '')
-    const service = !!bearer && bearer === deps.env('SUPABASE_SERVICE_ROLE_KEY')
+    const cronSecret = req.headers.get('x-cron-secret') ?? ''
 
     let db
     try { db = deps.getClient() } catch { return json(500, { error: 'not configured' }) }
+
+    // The timer: the database's own secret (payment_cron_secret), or the service role.
+    let service = !!bearer && bearer === deps.env('SUPABASE_SERVICE_ROLE_KEY')
+    if (!service && cronSecret) {
+      const { data: expected } = await db.rpc('payment_cron_secret')
+      if (typeof expected !== 'string' || expected.length < 32 || !sameText(cronSecret, expected)) return json(401, { error: 'not allowed' })
+      service = true
+    }
 
     if (!service) {
       if (!eventId) return json(401, { error: 'sign in required' })

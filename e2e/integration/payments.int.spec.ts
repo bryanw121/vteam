@@ -79,6 +79,7 @@ test('the server jobs are not callable by players', async () => {
     ['record_payment_matches', { p_store_id: NO_STORE, p_matched: [], p_unmatched: [] }],
     ['admit_paid_player', { p_event_id: eventId, p_user_id: me.id }],
     ['payment_store_key', { p_store_id: NO_STORE }],
+    ['payment_cron_secret', {}],
     ['save_payment_store', { p_owner: me.id, p_club: null, p_name: 'x', p_domain: 'x.com', p_key: 'x' }],
   ] as const) {
     await refused(fn, () => me.db.rpc(fn, args as never))

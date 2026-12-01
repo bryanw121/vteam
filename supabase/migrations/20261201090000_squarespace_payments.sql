@@ -488,6 +488,31 @@ $$;
 revoke all on function public.remove_payment_store(uuid) from public, anon;
 grant execute on function public.remove_payment_store(uuid) to authenticated;
 
+-- ── The timer's pass to the order check ─────────────────────────────────────
+-- The database makes its own random secret (in Vault); the timer sends it and squarespace-sync
+-- asks payment_cron_secret() (service role) to compare. No service key is stored anywhere.
+-- The timer also needs the project's public URL as the Vault secret `project_url` (set by hand
+-- once per project: select vault.create_secret('https://<ref>.supabase.co', 'project_url')).
+do $$
+begin
+  if not exists (select 1 from vault.secrets where name = 'payments_cron_secret') then
+    perform vault.create_secret(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'payments_cron_secret', 'payment-holds → squarespace-sync');
+  end if;
+end
+$$;
+
+/** The timer's secret, for squarespace-sync to compare (service role only). */
+create or replace function public.payment_cron_secret()
+returns text
+language sql
+stable
+security definer
+set search_path = public, vault
+as $$
+  select decrypted_secret from vault.decrypted_secrets where name = 'payments_cron_secret'
+$$;
+revoke all on function public.payment_cron_secret() from public, anon, authenticated;
+
 -- ── The timer ────────────────────────────────────────────────────────────────
 -- Every minute: release unpaid holds. The order check (squarespace-sync) is called from the same
 -- job only while some hold is open, so an idle vteam makes no calls to Squarespace.
@@ -504,14 +529,14 @@ begin
     select net.http_post(
       url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/squarespace-sync',
       headers := jsonb_build_object('Content-Type', 'application/json',
-        'Authorization', 'Bearer ' || (select decrypted_secret from vault.decrypted_secrets where name = 'service_role_key')),
+        'x-cron-secret', (select decrypted_secret from vault.decrypted_secrets where name = 'payments_cron_secret')),
       body := '{}'::jsonb)
      where (exists (select 1 from public.event_payment_holds where paid_at is null and released_at is null)
             or exists (select 1 from public.payment_stores s where coalesce(s.last_synced_at, '-infinity') < now() - interval '10 minutes'
                        and exists (select 1 from public.event_payment_links l join public.events e on e.id = l.event_id
                                    where l.store_id = s.id and e.cancelled_at is null and e.event_date > now() - interval '12 hours')))
        and exists (select 1 from pg_extension where extname = 'pg_net')
-       and (select count(*) from vault.decrypted_secrets where name in ('project_url', 'service_role_key')) = 2;
+       and (select count(*) from vault.decrypted_secrets where name in ('project_url', 'payments_cron_secret')) = 2;
   $job$);
 end
 $$;

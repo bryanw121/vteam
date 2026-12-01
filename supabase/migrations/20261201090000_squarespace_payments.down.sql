@@ -6,6 +6,8 @@ do $$ begin
 end $$;
 -- Keys of connected stores leave Vault with them.
 delete from vault.secrets where id in (select key_secret_id from public.payment_stores where key_secret_id is not null);
+delete from vault.secrets where name = 'payments_cron_secret';
+drop function if exists public.payment_cron_secret();
 drop trigger if exists trg_event_attendees_payment_hold on public.event_attendees;
 drop function if exists public.start_payment_hold();
 drop function if exists public.remove_payment_store(uuid);

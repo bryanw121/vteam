@@ -3,6 +3,7 @@ import { createHandler, SQS_ORDERS_URL, SQS_USER_AGENT } from './handler.ts'
 import { fakeSupabase, NOW, quietly, stubFetch, testDeps, webhookRequest } from '../_shared/testing.ts'
 
 const EVENT = '11111111-1111-4111-8111-111111111111'
+const CRON = 'c'.repeat(64)
 const at = (min: number) => new Date(NOW + min * 60_000).toISOString()
 
 const work = [{
@@ -25,6 +26,7 @@ function setup(opts: { pages?: unknown[]; status?: number; user?: { id: string }
       payment_store_key: { data: 'sqs-key' },
       record_payment_matches: { data: 1 },
       check_rate_limit: { data: !opts.limited },
+      payment_cron_secret: { data: CRON },
     },
     results: { 'event_payment_holds.select': { data: opts.holds ?? [{ id: 'hold-1' }] } },
     user: opts.user ?? null,
@@ -92,4 +94,9 @@ Deno.test('rejects a bad body', async () => {
   const { run } = setup()
   assert.equal((await run('{nope')).status, 400)
   assert.equal((await run({ eventId: 'x' })).status, 400)
+})
+
+Deno.test("the timer's own secret works; a wrong one is refused", async () => {
+  assert.equal((await setup().run({}, { 'x-cron-secret': CRON })).status, 200)
+  assert.equal((await setup().run({}, { 'x-cron-secret': 'd'.repeat(64) })).status, 401)
 })
