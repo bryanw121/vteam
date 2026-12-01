@@ -6,6 +6,7 @@ import { noteScreen } from '../../lib/analytics'
 import { toRoute } from '../../utils/routes'
 import { queryString } from '../../utils/urlState'
 import { tabParams } from '../../utils/tabViews'
+import { setTabAddress } from '../../lib/tabAddress'
 
 type Options = {
   pathname: string
@@ -24,7 +25,8 @@ type Options = {
  *   (the root layout records every other route by its pattern);
  * - narrow web keeps the address on the tab that's showing, with that tab's filters, so a copied
  *   link opens the same tab, and back/forward or a link to another tab's path moves the pager.
- *   Replace, not push: switching tabs isn't a step for Back (the wide-web sidebar does the same).
+ *   Replaced, not pushed: switching tabs isn't a step for Back (the wide-web sidebar does the same).
+ *   Written with setTabAddress, so the tab screens stay mounted (lib/tabAddress).
  */
 export function useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab }: Options) {
   const router = useRouter()
@@ -37,7 +39,7 @@ export function useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, 
   useEffect(() => {
     if (!narrowWebPager) return
     const tab = TABS[activeTabIndex]
-    if (pathname !== tab.path) router.replace(toRoute(tab.path + queryString(tabParams(tab.key))))
+    if (pathname !== tab.path) setTabAddress(router, toRoute(tab.path + queryString(tabParams(tab.key))))
   }, [narrowWebPager, activeTabIndex]) // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     if (!narrowWebPager) return

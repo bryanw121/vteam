@@ -296,6 +296,32 @@ Beyond the rules in [`CLAUDE.md`](CLAUDE.md):
 - **Count with `head: true`.** `select('id', { count: 'exact', head: true })` —
   never fetch rows to call `.length` on them.
 
+### Sheets and dialogs close whole — `BottomSheet`, `ConfirmDialog`
+
+Screens usually clear what a sheet shows (the session, the item to hide) in
+the same render that hides it. Drawn live, the sheet emptied to a strip and
+then slid away, a flicker on every close (Dec 1 2026). `BottomSheet` and
+`ConfirmDialog` now keep what they showed last while they close
+(`useKeepWhileClosing`), so a caller can clear its state on dismiss. Build a new
+sheet on `BottomSheet` (never a raw `Modal`), and if you hand-build a closing
+animation, keep its content with `useKeepWhileClosing` too.
+
+### Tab addresses on phone browsers — `setTabAddress(router, href)`
+
+On narrow web the four tab screens are drawn by the `(main)` layout with no
+route under them, so their address is written as a whole path. Write it with
+`setTabAddress` (`lib/tabAddress.ts`), never `router.replace`: replace swapped
+the whole tabs group, so every filter change, sheet open or close (`?session=`)
+and tab switch rebuilt all four screens. The screen flashed and lost its
+scroll and state. `setTabAddress` navigates to the same route, which only
+updates its params and still replaces the history entry.
+
+Checks: `__tests__/tabAddress.test.ts` fails on a new `router.replace` to a tab
+path (the few deliberate ones are listed with why), and
+`scripts/shots/keep-mounted-flow.mjs` (CI's **Browser: flows**) closes sheets
+and switches tabs at phone width and fails when the screen is rebuilt or a
+sheet empties before it slides away.
+
 ## Releases & change tracking
 
 The app deploys continuously (Vercel builds `main` on every merge), so a
