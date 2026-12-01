@@ -35,9 +35,9 @@ export const lightColors = {
     // Signal palette (also used as text: each >= 4.5:1 on white)
     warm:         '#AD3A0B',
     hot:          '#BE185D',
-    cool:         '#0F766E',
+    cool:         '#0B635C',
     // Status
-    error:        '#C62828',
+    error:        '#B42020',
     /** Filled destructive buttons (Button variant danger): white label at 5.6:1. */
     dangerFill:   '#C62828',
     warning:      '#92400E',

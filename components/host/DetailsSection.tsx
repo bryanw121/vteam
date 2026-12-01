@@ -39,14 +39,14 @@ export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps)
       {/* ── Price: Free | Squarespace | Venmo (#448) ── */}
       <View style={shared.hostFieldCard}>
         <Text style={shared.hostFieldLabel}>{PAY_FORM_COPY.priceHeading}</Text>
-        <View style={[shared.segments, { marginTop: 4 }]}>
+        <View style={[shared.segments, { marginTop: 4 }]} accessibilityRole="radiogroup" aria-label={PAY_FORM_COPY.priceHeading}>
           {(['free', 'squarespace', 'venmo'] as const).map(m => (
             <Pressable
               key={m}
               testID={`event-pay-${m}`}
               onPress={() => pay.setMode(m)}
-              accessibilityRole="tab"
-              accessibilityState={{ selected: pay.mode === m }}
+              accessibilityRole="radio"
+              aria-checked={pay.mode === m}
               style={[shared.segment, pay.mode === m && shared.segmentOn]}
             >
               <Text style={[shared.segmentText, pay.mode === m && shared.segmentTextOn]}>{PAY_FORM_COPY.modes[m]}</Text>

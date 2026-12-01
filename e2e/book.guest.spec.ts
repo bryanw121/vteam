@@ -223,8 +223,8 @@ test.describe('outside session last-mile check (guest)', () => {
 
     const finding = sheetFinding(page)
     await expect(finding).toHaveText('Cancelled at the venue')
-    // Red: theme.colors.error (#C62828), not the amber used for a changed time.
-    await expect(finding).toHaveCSS('color', 'rgb(198, 40, 40)')
+    // Red: theme.colors.error (#B42020), not the amber used for a changed time.
+    await expect(finding).toHaveCSS('color', 'rgb(180, 32, 32)')
     expect(popups).toBe(0)
   })
 
