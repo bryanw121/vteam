@@ -8,7 +8,10 @@ import { theme } from '../../constants'
 import { PAY_COPY } from '../../constants/copy'
 import { copyText } from '../../lib/clipboard'
 import { toast } from '../../lib/toast'
-import { hitV } from '../../utils/hitArea'
+import { hitV, TAP_MIN } from '../../utils/hitArea'
+
+/** The Copy pill's drawn height; its touchable reaches 44 pt around it (hitV). */
+const COPY_HEIGHT = 32
 import { formatCents, formatCountdown, isEmailLike } from '../../utils/payToJoin'
 import type { PayToJoinApi } from '../../types'
 
@@ -96,10 +99,12 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
               onPress={() => { void copy() }}
               accessibilityRole="button"
               accessibilityLabel={PAY_COPY.copyLabel}
-              style={[styles.copy, hitV(36)]}
+              style={hitV(COPY_HEIGHT)}
             >
-              <Ionicons name="copy-outline" size={16} color={theme.colors.primaryText} />
-              <Text style={styles.copyText}>Copy</Text>
+              <View style={styles.copy}>
+                <Ionicons name="copy-outline" size={16} color={theme.colors.primaryText} />
+                <Text style={styles.copyText}>Copy</Text>
+              </View>
             </Pressable>
           </View>
           <Text style={styles.note}>{PAY_COPY.emailMustMatch}</Text>
@@ -127,7 +132,7 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
           <Button testID="pay-alt-save" label={PAY_COPY.altSave} variant="secondary" loading={saving} onPress={() => { void saveAlt() }} />
         </View>
       ) : (
-        <Pressable testID="pay-alt-open" onPress={() => setAltOpen(true)} accessibilityRole="button" style={[{ alignSelf: 'center' }, hitV(20)]}>
+        <Pressable testID="pay-alt-open" onPress={() => setAltOpen(true)} accessibilityRole="button" style={styles.altLink}>
           <Text style={styles.link}>{PAY_COPY.altOpen}</Text>
         </Pressable>
       )}
@@ -142,7 +147,8 @@ const styles = StyleSheet.create({
   label: { fontSize: theme.font.size.sm, color: theme.colors.subtext },
   emailRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, borderRadius: theme.radius.md, backgroundColor: theme.colors.background, paddingLeft: 12, paddingRight: 4, minHeight: 44 },
   email: { flex: 1, fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
-  copy: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: 10, borderRadius: theme.radius.full, backgroundColor: theme.colors.primarySoft },
+  copy: { flexDirection: 'row', alignItems: 'center', gap: 4, height: COPY_HEIGHT, paddingHorizontal: 10, borderRadius: theme.radius.full, backgroundColor: theme.colors.primarySoft },
+  altLink: { alignSelf: 'center', minHeight: TAP_MIN, justifyContent: 'center', paddingHorizontal: theme.spacing.sm },
   copyText: { fontSize: theme.font.size.smd, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText },
   note: { fontSize: theme.font.size.smd, color: theme.colors.subtext },
   link: { fontSize: theme.font.size.smd, color: theme.colors.primaryText, fontWeight: theme.font.weight.semibold },

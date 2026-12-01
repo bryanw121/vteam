@@ -1,0 +1,3 @@
+__d(function(g,r,i,_a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),e.deliverPdf=async function(t,c){const o=URL.createObjectURL(new Blob([t],{type:'application/pdf'})),n=document.createElement('a');n.href=o,n.download=c,document.body.appendChild(n),n.click(),n.remove(),setTimeout(()=>URL.revokeObjectURL(o),6e4)}},3004,[]);
+//# sourceMappingURL=/_expo/static/js/web/deliverPdf-2a1a160b8c0685f3ecfecaa542c9ab4f.js.map
+//# debugId=3c8178be-1b17-4a28-ade0-129548912a54

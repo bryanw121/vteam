@@ -8,7 +8,7 @@ import { normalizePriceText, parsePrice, sanitizePriceInput } from '../../utils'
 import { Button } from '../Button'
 import { PayProductSheet } from './PayProductSheet'
 import { PAY_HOST_COPY } from '../../constants/copy'
-import { usePaymentStores } from '../../hooks/usePaymentStores'
+import { useStoreList } from '../../hooks/paymentStoreList'
 import { formatCents } from '../../utils/payToJoin'
 import { routes } from '../../utils/routes'
 import type { HostDetailsSectionProps } from '../../types'
@@ -16,7 +16,9 @@ import type { HostDetailsSectionProps } from '../../types'
 /** Description, price and how players pay (Free | Squarespace | Venmo, #448), surface. */
 export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps) {
   const router = useRouter()
-  const { stores, isLoading: storesLoading } = usePaymentStores()
+  const storeList = useStoreList()
+  const stores = storeList.data ?? []
+  const storesLoading = storeList.isLoading
   const [picking, setPicking] = useState(false)
   return (
     <>

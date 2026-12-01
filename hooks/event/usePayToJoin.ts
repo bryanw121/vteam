@@ -10,11 +10,11 @@ import { useSession } from '../../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../../constants'
 import { holdMsLeft, holdState, isFreshHold } from '../../utils/payToJoin'
 import { eventKeys } from './keys'
+import { fetchPaymentLink } from './paymentLink'
 import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi } from '../../types'
 
 const db = supabase
 
-export const LINK_COLUMNS = 'event_id, store_id, product_id, variant_id, product_url, product_title, price_cents'
 export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, alt_email'
 
 export const payKeys = {
@@ -22,12 +22,6 @@ export const payKeys = {
   hold: (eventId: string, userId: string) => queryKey('event', eventId, 'payHold', userId),
   /** Every open hold of the viewer, for the banners (`usePaymentHoldReminders`). */
   open: (userId: string) => queryKey('payHolds', userId),
-}
-
-export async function fetchPaymentLink(eventId: string): Promise<PaymentLinkRow | null> {
-  const { data, error } = await db.from('event_payment_links').select(LINK_COLUMNS).eq('event_id', eventId).maybeSingle()
-  if (error) throw error
-  return (data as PaymentLinkRow | null) ?? null
 }
 
 async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRow | null> {

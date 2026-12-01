@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchPaymentLink } from '../event/usePayToJoin'
-import { setEventPaymentLink } from '../usePaymentStores'
+import { fetchPaymentLink } from '../event/paymentLink'
+import { setEventPaymentLink } from './useStoreProducts'
 import { formatPriceAmount } from '../../utils'
 import type { HostPayLink, HostPayMode } from '../../types'
 

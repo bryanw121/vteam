@@ -1,0 +1,3 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return u}});var t=r(d[0]),n=r(d[1]);function u(){return(0,n.jsx)(t.TournamentWizardRoute,{})}},3057,[3058,136]);
+//# sourceMappingURL=/_expo/static/js/web/create-daea7b90667d5bac57fbbc91c2a75558.js.map
+//# debugId=bb9449b8-3274-451c-9414-df6bc57fd6d5

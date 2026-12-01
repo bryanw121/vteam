@@ -1,0 +1,3 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return f}});var t=r(d[0]),n=r(d[1]),u=r(d[2]),c=r(d[3]),o=r(d[4]),s=r(d[5]);function f(){const f=(0,t.useRouter)();return(0,s.jsx)(n.LegalScreen,{title:"Privacy",markdown:u.PRIVACY_MARKDOWN,onBack:()=>(0,o.navigateBack)(f,c.routes.events())})}},3105,[132,3102,1864,114,1984,136]);
+//# sourceMappingURL=/_expo/static/js/web/privacy-31f71639ad44512e416c8979d2db25d7.js.map
+//# debugId=c7e7906f-5f76-4e30-abc5-268d47314a38

@@ -1,0 +1,3 @@
+__d(function(g,r,i,a,m,_e,d){"use strict";Object.defineProperty(_e,'__esModule',{value:!0}),Object.defineProperty(_e,"default",{enumerable:!0,get:function(){return l}});var e,t=r(d[0]),n=(e=t)&&e.__esModule?e:{default:e},o=r(d[1]),u=r(d[2]),s=r(d[3]),c=r(d[4]);function l(){return(0,c.jsxs)(n.default,{style:{flex:1},children:[(0,c.jsx)(o.Stack,{screenOptions:{headerShown:!1,gestureEnabled:s.SWIPE_NAVIGATION.back,animation:'none',contentStyle:{backgroundColor:s.theme.colors.background}}}),(0,c.jsx)(u.ToastHost,{})]})}},1797,[12,132,1798,105,136]);
+//# sourceMappingURL=/_expo/static/js/web/_layout-8e234e6883a01e4ce7ab822987b12d0e.js.map
+//# debugId=3e9a48b9-936b-4385-b075-2301b2239aee

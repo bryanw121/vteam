@@ -1,0 +1,3 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return l}});var t=r(d[0]),n=r(d[1]),u=r(d[2]),c=r(d[3]),o=r(d[4]),s=r(d[5]);function l(){const l=(0,t.useRouter)();return(0,s.jsx)(n.LegalScreen,{title:"Delete account",markdown:u.DELETE_ACCOUNT_MARKDOWN,onBack:()=>(0,o.navigateBack)(l,c.routes.events())})}},3101,[132,3102,1864,114,1984,136]);
+//# sourceMappingURL=/_expo/static/js/web/delete-account-8c79ba31daf6d051da88be02ee80a140.js.map
+//# debugId=3d31d572-544b-4ff6-a921-0c6b1c82cc41

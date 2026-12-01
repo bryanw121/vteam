@@ -1,0 +1,3 @@
+__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return o}});var t=r(d[0]),n=r(d[1]),u=r(d[2]);function o(){const{id:o}=(0,t.useLocalSearchParams)();return(0,u.jsx)(n.TournamentWizardRoute,{editId:'string'==typeof o?o:null})}},3070,[132,3058,136]);
+//# sourceMappingURL=/_expo/static/js/web/[id]-81e88defe7ccab8d2d7a5d20b8951f79.js.map
+//# debugId=fa0229e4-f083-4802-be50-72d9a5407c62
