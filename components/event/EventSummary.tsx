@@ -1,4 +1,4 @@
-import { PAY_COPY } from '../../constants/copy'
+import { PAY_COPY } from '../../constants/payCopy'
 import React, { useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { hitV } from '../../utils/hitArea'

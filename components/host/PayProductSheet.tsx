@@ -3,9 +3,9 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { Text, TextInput } from '../ui/Text'
 import { BottomSheet, Chip, ScreenState } from '../ui'
 import { shared, theme } from '../../constants'
-import { PAY_HOST_COPY } from '../../constants/copy'
+import { PAY_FORM_COPY } from '../../constants/payHostCopy'
 import { useStoreProducts } from '../../hooks/host/useStoreProducts'
-import { formatCents } from '../../utils/payToJoin'
+import { formatCents } from '../../utils/price'
 import { productChoices, productFromLink } from '../../utils/payProducts'
 import type { HostPayLink, PaymentStore } from '../../types'
 
@@ -41,16 +41,16 @@ export function PayProductSheet({ visible, stores, current, onPick, onDismiss }:
   }
 
   return (
-    <BottomSheet visible={visible} onDismiss={onDismiss} title={PAY_HOST_COPY.pickerTitle}>
+    <BottomSheet visible={visible} onDismiss={onDismiss} title={PAY_FORM_COPY.pickerTitle}>
       <View style={{ gap: theme.spacing.sm }}>
         {stores.length > 1 && (
           <View style={shared.chipRowWrap}>
             {stores.map(s => <Chip key={s.id} label={s.name} active={s.id === storeId} onPress={() => setStoreId(s.id)} />)}
           </View>
         )}
-        <ScreenState loading={products.isLoading} ready={!products.isLoading} error={products.error ? PAY_HOST_COPY.productsError : null} onRetry={() => void products.refetch({ force: true })}>
+        <ScreenState loading={products.isLoading} ready={!products.isLoading} error={products.error ? PAY_FORM_COPY.productsError : null} onRetry={() => void products.refetch({ force: true })}>
           <View style={{ gap: theme.spacing.xs }}>
-            {choices.length === 0 && <Text style={shared.caption}>{PAY_HOST_COPY.noProducts}</Text>}
+            {choices.length === 0 && <Text style={shared.caption}>{PAY_FORM_COPY.noProducts}</Text>}
             {choices.map(c => {
               const picked = current?.productId === c.productId && (current?.variantId ?? null) === c.variantId
               return (
@@ -70,7 +70,7 @@ export function PayProductSheet({ visible, stores, current, onPick, onDismiss }:
             })}
           </View>
         </ScreenState>
-        <Text style={[shared.caption, { marginTop: theme.spacing.sm }]}>{PAY_HOST_COPY.pasteLink}</Text>
+        <Text style={[shared.caption, { marginTop: theme.spacing.sm }]}>{PAY_FORM_COPY.pasteLink}</Text>
         <TextInput
           testID="pay-product-link"
           value={pasted}
@@ -83,7 +83,7 @@ export function PayProductSheet({ visible, stores, current, onPick, onDismiss }:
           keyboardType="url"
           style={styles.input}
         />
-        {pasteError && <Text style={[shared.caption, { color: theme.colors.error }]}>{PAY_HOST_COPY.pasteNoMatch}</Text>}
+        {pasteError && <Text style={[shared.caption, { color: theme.colors.error }]}>{PAY_FORM_COPY.pasteNoMatch}</Text>}
       </View>
     </BottomSheet>
   )

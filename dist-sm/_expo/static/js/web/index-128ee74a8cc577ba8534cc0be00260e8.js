@@ -1,3 +1,0 @@
-__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return o}});var t=r(d[0]),u=r(d[1]),n=r(d[2]);function o(){const o=(0,u.useNavigation)(),c=(0,u.useRouter)();return(0,t.useEffect)(()=>{o.canGoBack()?o.goBack():c.replace(n.routes.profile())},[o,c]),null}},2025,[9,132,114]);
-//# sourceMappingURL=/_expo/static/js/web/index-128ee74a8cc577ba8534cc0be00260e8.js.map
-//# debugId=94759c39-9813-4d79-96d6-a0b74816e747

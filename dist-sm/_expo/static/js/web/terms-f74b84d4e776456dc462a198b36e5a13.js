@@ -1,3 +1,0 @@
-__d(function(g,r,i,a,m,e,d){"use strict";Object.defineProperty(e,'__esModule',{value:!0}),Object.defineProperty(e,"default",{enumerable:!0,get:function(){return f}});var t=r(d[0]),n=r(d[1]),u=r(d[2]),o=r(d[3]),c=r(d[4]),s=r(d[5]);function f(){const f=(0,t.useRouter)();return(0,s.jsx)(n.LegalScreen,{title:"Terms",markdown:u.TERMS_MARKDOWN,onBack:()=>(0,c.navigateBack)(f,o.routes.events())})}},3106,[132,3102,1864,114,1984,136]);
-//# sourceMappingURL=/_expo/static/js/web/terms-f74b84d4e776456dc462a198b36e5a13.js.map
-//# debugId=97b8eca5-712b-4bb8-8df2-2735b5ad65b2

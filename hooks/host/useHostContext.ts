@@ -8,7 +8,6 @@ import { supabase } from '../../lib/supabase'
 import { queryKey, useQuery } from '../../lib/query'
 import { STALE } from '../../constants'
 import { useTags } from '../useTags'
-import { useOwnedClubs } from '../useOwnedClubs'
 import { recentVenuesFrom } from '../../utils/hostForm'
 import type { LocationValue, OwnedClubOption, Tag, UserEventTemplate } from '../../types'
 
@@ -21,7 +20,21 @@ export function useHostContext(userId: string | null, templatesOpen: boolean) {
   const tagsQuery = useTags()
 
   // Clubs the host owns can be attached to the event
-  const ownedClubsQuery = useOwnedClubs(userId)
+  const ownedClubsQuery = useQuery<OwnedClubOption[]>(
+    userId ? queryKey('clubs', 'owned', userId) : null,
+    async () => {
+      const { data, error } = await supabase
+        .from('club_members')
+        .select('club_id, clubs (id, name)')
+        .eq('user_id', userId as string)
+        .eq('role', 'owner')
+      if (error) throw error
+      return ((data ?? []) as { clubs: OwnedClubOption | null }[])
+        .map(m => m.clubs)
+        .filter((c): c is OwnedClubOption => !!c)
+    },
+    { staleMs: STALE.feed, enabled: !!userId },
+  )
 
   // Venues from the host's past events, offered as quick picks in the location field
   const venuesQuery = useQuery<LocationValue[]>(

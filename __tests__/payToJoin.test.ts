@@ -1,9 +1,12 @@
-import { formatCents, formatCountdown, holdMsLeft, holdState, isEmailLike, isFreshHold, reminderDelays } from '../utils/payToJoin'
-import { clearAllHoldReminders, scheduleHoldReminders, scheduledHoldIds } from '../lib/payHoldReminders'
+import { formatCountdown, holdMsLeft, holdState, isEmailLike, isFreshHold } from '../utils/payToJoin'
+import { formatCents } from '../utils/price'
+import { clearAllHoldReminders, reminderDelays, scheduleHoldReminders, scheduledHoldIds } from '../lib/payHoldReminders'
 import { toast } from '../lib/toast'
 import type { PaymentHoldRow } from '../types'
 
 jest.mock('../lib/toast', () => ({ toast: { show: jest.fn() } }))
+let mockSessionUserId: string | null = 'u1'
+jest.mock('../lib/sessionUser', () => ({ getSessionUser: async () => (mockSessionUserId ? { id: mockSessionUserId } : null) }))
 
 const T0 = Date.UTC(2026, 11, 10, 1, 0)
 const hold = (over: Partial<PaymentHoldRow> = {}): PaymentHoldRow => ({
@@ -57,20 +60,30 @@ describe('hold banners on any screen (#448)', () => {
   beforeEach(() => { jest.useFakeTimers({ doNotFake: ['nextTick'] }); jest.setSystemTime(T0); (toast.show as jest.Mock).mockClear() })
   afterEach(() => { clearAllHoldReminders(); jest.useRealTimers() })
 
-  it('shows the 5- and 1-minute banners once each, with a Pay action', () => {
+  it('shows the 5- and 1-minute banners once each, with a Pay action', async () => {
+    mockSessionUserId = 'u1'
     const onPay = jest.fn()
-    scheduleHoldReminders('h1', hold().expires_at, 'Thursday drop-in', onPay)
-    scheduleHoldReminders('h1', hold().expires_at, 'Thursday drop-in', onPay) // a re-render: no second set
-    jest.advanceTimersByTime(5 * 60_000)
+    scheduleHoldReminders('h1', hold().expires_at, 'Thursday drop-in', onPay, 'u1')
+    scheduleHoldReminders('h1', hold().expires_at, 'Thursday drop-in', onPay, 'u1') // a re-render: no second set
+    await jest.advanceTimersByTimeAsync(5 * 60_000)
     expect(toast.show).toHaveBeenCalledTimes(1)
     expect((toast.show as jest.Mock).mock.calls[0][0].message).toBe('5 min left to pay for Thursday drop-in')
-    jest.advanceTimersByTime(4 * 60_000)
+    await jest.advanceTimersByTimeAsync(4 * 60_000)
     expect(toast.show).toHaveBeenCalledTimes(2)
     ;(toast.show as jest.Mock).mock.calls[1][0].action.onPress()
     expect(onPay).toHaveBeenCalled()
   })
 
-  it('a sign-out clears every pending banner', () => {
+  it("someone else signed in by the time it fires: no banner", async () => {
+    mockSessionUserId = 'u1'
+    scheduleHoldReminders('h1', hold().expires_at, 'A', jest.fn(), 'u1')
+    mockSessionUserId = null
+    await jest.advanceTimersByTimeAsync(20 * 60_000)
+    expect(toast.show).not.toHaveBeenCalled()
+    expect(scheduledHoldIds()).toEqual([])
+  })
+
+  it('clearing all drops every pending banner', () => {
     scheduleHoldReminders('h1', hold().expires_at, 'A', jest.fn())
     scheduleHoldReminders('h2', hold({ id: 'h2' }).expires_at, 'B', jest.fn())
     clearAllHoldReminders()

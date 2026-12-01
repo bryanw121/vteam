@@ -4,11 +4,14 @@ import { Text, TextInput } from '../../../../components/ui/Text'
 import { Chip, ScreenState, useConfirmDialog } from '../../../../components/ui'
 import { Button } from '../../../../components/Button'
 import { shared, theme } from '../../../../constants'
-import { PAY_HOST_COPY } from '../../../../constants/copy'
+import { PAY_SETTINGS_COPY } from '../../../../constants/paySettingsCopy'
 import { useSession } from '../../../../contexts/session'
 import { usePaymentStores, useUnmatchedPayments } from '../../../../hooks/usePaymentStores'
-import { useOwnedClubs } from '../../../../hooks/useOwnedClubs'
-import { formatCents } from '../../../../utils/payToJoin'
+import { supabase } from '../../../../lib/supabase'
+import { queryKey, useQuery } from '../../../../lib/query'
+import { STALE } from '../../../../constants'
+import type { OwnedClubOption } from '../../../../types'
+import { formatCents } from '../../../../utils/price'
 import { formatDate } from '../../../../utils/dateFormat'
 
 /**
@@ -19,7 +22,16 @@ import { formatDate } from '../../../../utils/dateFormat'
 export default function PaymentsScreen() {
   const { userId } = useSession()
   const { stores, isLoading, error, connect, remove } = usePaymentStores()
-  const clubs = useOwnedClubs(userId).data ?? []
+  // Clubs the host runs (a club can have its own store). Same key as the host form's read.
+  const clubs = useQuery<OwnedClubOption[]>(
+    userId ? queryKey('clubs', 'owned', userId) : null,
+    async () => {
+      const { data, error } = await supabase.from('club_members').select('club_id, clubs (id, name)').eq('user_id', userId as string).eq('role', 'owner')
+      if (error) throw error
+      return ((data ?? []) as { clubs: OwnedClubOption | null }[]).map(m => m.clubs).filter((c): c is OwnedClubOption => !!c)
+    },
+    { staleMs: STALE.feed },
+  ).data ?? []
   const unmatched = useUnmatchedPayments()
   const confirm = useConfirmDialog()
   const [adding, setAdding] = useState(false)
@@ -29,7 +41,7 @@ export default function PaymentsScreen() {
   const [problem, setProblem] = useState<string | null>(null)
 
   const submit = async () => {
-    if (key.trim().length < 20) { setProblem(PAY_HOST_COPY.keyTooShort); return }
+    if (key.trim().length < 20) { setProblem(PAY_SETTINGS_COPY.keyTooShort); return }
     setBusy(true)
     const err = await connect(key, clubId)
     setBusy(false)
@@ -41,15 +53,15 @@ export default function PaymentsScreen() {
   return (
     <View style={shared.screen}>
       <ScrollView contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: 32, gap: theme.spacing.md }]} keyboardShouldPersistTaps="handled">
-        <ScreenState loading={isLoading} ready={!isLoading} error={error ? PAY_HOST_COPY.loadError : null}>
+        <ScreenState loading={isLoading} ready={!isLoading} error={error ? PAY_SETTINGS_COPY.loadError : null}>
           <>
-            <Text style={shared.caption}>{PAY_HOST_COPY.intro}</Text>
+            <Text style={shared.caption}>{PAY_SETTINGS_COPY.intro}</Text>
 
             {stores.map(s => (
               <View key={s.id} style={[shared.card, styles.store]} testID="payment-store">
                 <View style={{ flex: 1 }}>
                   <Text style={styles.storeName}>{s.name}</Text>
-                  <Text style={shared.caption}>{[s.domain, s.club_id ? clubName(s.club_id) ?? PAY_HOST_COPY.clubStore : null].filter(Boolean).join(' · ')}</Text>
+                  <Text style={shared.caption}>{[s.domain, s.club_id ? clubName(s.club_id) ?? PAY_SETTINGS_COPY.clubStore : null].filter(Boolean).join(' · ')}</Text>
                 </View>
                 {s.owner_id === userId && (
                   <Button
@@ -58,7 +70,7 @@ export default function PaymentsScreen() {
                     size="sm"
                     fullWidth={false}
                     testID="payment-store-remove"
-                    onPress={() => confirm.ask({ title: PAY_HOST_COPY.removeTitle(s.name), body: PAY_HOST_COPY.removeBody, confirmLabel: 'Remove', onConfirm: () => { void remove(s.id) } })}
+                    onPress={() => confirm.ask({ title: PAY_SETTINGS_COPY.removeTitle(s.name), body: PAY_SETTINGS_COPY.removeBody, confirmLabel: 'Remove', onConfirm: () => { void remove(s.id) } })}
                   />
                 )}
               </View>
@@ -66,15 +78,15 @@ export default function PaymentsScreen() {
 
             {adding ? (
               <View style={[shared.card, { gap: theme.spacing.sm }]}>
-                <Text style={styles.storeName}>{PAY_HOST_COPY.connectTitle}</Text>
-                {PAY_HOST_COPY.steps.map((step, i) => (
+                <Text style={styles.storeName}>{PAY_SETTINGS_COPY.connectTitle}</Text>
+                {PAY_SETTINGS_COPY.steps.map((step, i) => (
                   <Text key={step} style={shared.caption}>{`${i + 1}. ${step}`}</Text>
                 ))}
                 <TextInput
                   testID="payment-store-key"
                   value={key}
                   onChangeText={v => { setKey(v); setProblem(null) }}
-                  placeholder={PAY_HOST_COPY.keyPlaceholder}
+                  placeholder={PAY_SETTINGS_COPY.keyPlaceholder}
                   placeholderTextColor={theme.colors.subtext}
                   autoCapitalize="none"
                   autoCorrect={false}
@@ -97,12 +109,12 @@ export default function PaymentsScreen() {
 
             {unmatched.items.length > 0 && (
               <View style={{ gap: theme.spacing.sm, marginTop: theme.spacing.md }}>
-                <Text style={shared.subpageSectionTitle}>{PAY_HOST_COPY.unmatchedTitle}</Text>
-                <Text style={shared.caption}>{PAY_HOST_COPY.unmatchedIntro}</Text>
+                <Text style={shared.subpageSectionTitle}>{PAY_SETTINGS_COPY.unmatchedTitle}</Text>
+                <Text style={shared.caption}>{PAY_SETTINGS_COPY.unmatchedIntro}</Text>
                 {unmatched.items.map(p => (
                   <View key={`${p.order_id}:${p.line_item_id}`} style={[shared.card, styles.store]} testID="payment-unmatched">
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.storeName}>{p.email ?? PAY_HOST_COPY.noEmail}</Text>
+                      <Text style={styles.storeName}>{p.email ?? PAY_SETTINGS_COPY.noEmail}</Text>
                       <Text style={shared.caption}>
                         {[p.amount_cents != null ? formatCents(p.amount_cents) : null, p.order_number ? `Order #${p.order_number}` : null, formatDate(new Date(p.created_at), { weekday: 'short', month: 'short', day: 'numeric' })].filter(Boolean).join(' · ')}
                       </Text>

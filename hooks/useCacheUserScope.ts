@@ -4,7 +4,6 @@ import { clearPendingAction } from '../utils/pendingAction'
 import { clearRecentSearches } from './useRecentSearches'
 import { useSession } from '../contexts/session'
 import { clearScrollMemory } from '../utils/scrollMemory'
-import { clearAllHoldReminders } from '../lib/payHoldReminders'
 import { resetChatReadState } from './useConversations'
 import { discardSeededSnapshot, setSnapshotOwner, snapshotOwner } from '../lib/querySnapshot'
 
@@ -43,7 +42,6 @@ export function useCacheUserScope(): void {
     USER_SCOPED_PREFIXES.forEach(p => invalidate(p))
     // Remembered scroll offsets belong to the previous user's screens too.
     clearScrollMemory()
-    clearAllHoldReminders()
     // So do chat reads still saving or retrying (#146).
     resetChatReadState()
   }, [userId, loading])

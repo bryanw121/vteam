@@ -5,14 +5,15 @@ import { Text, TextInput } from '../ui/Text'
 import { Spinner } from '../ui'
 import { Button } from '../Button'
 import { theme } from '../../constants'
-import { PAY_COPY } from '../../constants/copy'
+import { PAY_COPY } from '../../constants/payCopy'
 import { copyText } from '../../lib/clipboard'
 import { toast } from '../../lib/toast'
 import { hitV, TAP_MIN } from '../../utils/hitArea'
 
 /** The Copy pill's drawn height; its touchable reaches 44 pt around it (hitV). */
 const COPY_HEIGHT = 32
-import { formatCents, formatCountdown, isEmailLike } from '../../utils/payToJoin'
+import { formatCountdown, isEmailLike } from '../../utils/payToJoin'
+import { formatCents } from '../../utils/price'
 import type { PayToJoinApi } from '../../types'
 
 type Props = { pay: PayToJoinApi; isAttending: boolean }

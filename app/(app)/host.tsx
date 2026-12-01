@@ -29,7 +29,7 @@ import { useHostForm } from '../../hooks/host/useHostForm'
 import { useHostBringList } from '../../hooks/host/useHostBringList'
 import { useSaveEvent } from '../../hooks/host/useSaveEvent'
 import { useHostPayLink } from '../../hooks/host/useHostPayLink'
-import { PAY_HOST_COPY } from '../../constants/copy'
+import { PAY_FORM_COPY } from '../../constants/payHostCopy'
 import { eventDates, formWithTemplate } from '../../utils/hostForm'
 import { draftsFromTemplate, templateBringItems } from '../../utils/bringList'
 import { defaultRecurrenceEndDate } from '../../utils/recurrence'
@@ -127,7 +127,7 @@ export default function HostEventScreen() {
       }
 
       // Squarespace: link each saved game to the product (or unlink an edit that left it).
-      if (!(await pay.save(editId ? [editId] : ids))) toast.show({ message: PAY_HOST_COPY.linkFailed, variant: 'warning' })
+      if (!(await pay.save(editId ? [editId] : ids))) toast.show({ message: PAY_FORM_COPY.linkFailed, variant: 'warning' })
 
       // What to bring, the poll link and the template are conveniences: each
       // reports its own failure and never undoes the game.

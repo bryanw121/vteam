@@ -9,7 +9,7 @@ import { resolveJoinAction } from '../../hooks/event/derive'
 import type { AttendanceStatus } from '../../types'
 import type { EventAttendanceApi } from '../../types'
 import { formatDate, formatTime } from '../../utils/dateFormat'
-import { formatCents } from '../../utils/payToJoin'
+import { formatCents } from '../../utils/price'
 
 type Props = {
   /** `events.event_date`; restated above the button so nobody signs up for the wrong time. */

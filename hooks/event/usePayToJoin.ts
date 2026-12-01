@@ -119,9 +119,9 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   useEffect(() => {
     const h = hold.data
     if (!h) return
-    if (state === 'held') scheduleHoldReminders(h.id, h.expires_at, title, () => { void pay() })
+    if (state === 'held') scheduleHoldReminders(h.id, h.expires_at, title, () => { void pay() }, userId)
     else clearHoldReminders(h.id)
-  }, [state, hold.data, title, pay])
+  }, [state, hold.data, title, pay, userId])
 
   const setAltEmail = useCallback(async (email: string) => {
     const { error } = await supabase.rpc('set_payment_alt_email', { p_event_id: eventId, p_email: email.trim() })

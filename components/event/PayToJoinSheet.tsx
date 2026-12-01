@@ -1,7 +1,7 @@
 import React from 'react'
 import { BottomSheet } from '../ui'
 import { PayToJoinPanel } from './PayToJoinPanel'
-import { PAY_COPY } from '../../constants/copy'
+import { PAY_COPY } from '../../constants/payCopy'
 import type { PayToJoinApi } from '../../types'
 
 type Props = { pay: PayToJoinApi; isAttending: boolean }

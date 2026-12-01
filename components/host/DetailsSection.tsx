@@ -7,9 +7,9 @@ import { SURFACE_OPTIONS, shared, theme } from '../../constants'
 import { normalizePriceText, parsePrice, sanitizePriceInput } from '../../utils'
 import { Button } from '../Button'
 import { PayProductSheet } from './PayProductSheet'
-import { PAY_HOST_COPY } from '../../constants/copy'
+import { PAY_FORM_COPY } from '../../constants/payHostCopy'
 import { useStoreList } from '../../hooks/paymentStoreList'
-import { formatCents } from '../../utils/payToJoin'
+import { formatCents } from '../../utils/price'
 import { routes } from '../../utils/routes'
 import type { HostDetailsSectionProps } from '../../types'
 
@@ -38,7 +38,7 @@ export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps)
 
       {/* ── Price: Free | Squarespace | Venmo (#448) ── */}
       <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>{PAY_HOST_COPY.priceHeading}</Text>
+        <Text style={shared.hostFieldLabel}>{PAY_FORM_COPY.priceHeading}</Text>
         <View style={[shared.segments, { marginTop: 4 }]}>
           {(['free', 'squarespace', 'venmo'] as const).map(m => (
             <Pressable
@@ -49,7 +49,7 @@ export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps)
               accessibilityState={{ selected: pay.mode === m }}
               style={[shared.segment, pay.mode === m && shared.segmentOn]}
             >
-              <Text style={[shared.segmentText, pay.mode === m && shared.segmentTextOn]}>{PAY_HOST_COPY.modes[m]}</Text>
+              <Text style={[shared.segmentText, pay.mode === m && shared.segmentTextOn]}>{PAY_FORM_COPY.modes[m]}</Text>
             </Pressable>
           ))}
         </View>
@@ -57,8 +57,8 @@ export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps)
         {pay.mode === 'squarespace' && (
           stores.length === 0 && !storesLoading ? (
             <View style={{ gap: theme.spacing.sm, marginTop: 12 }}>
-              <Text style={shared.caption}>{PAY_HOST_COPY.connectFirst}</Text>
-              <Button testID="event-pay-connect" label={PAY_HOST_COPY.connect} variant="secondary" onPress={() => router.push(routes.settings('payments'))} />
+              <Text style={shared.caption}>{PAY_FORM_COPY.connectFirst}</Text>
+              <Button testID="event-pay-connect" label={PAY_FORM_COPY.connect} variant="secondary" onPress={() => router.push(routes.settings('payments'))} />
             </View>
           ) : pay.link ? (
             <View style={styles.picked} testID="event-pay-product">
@@ -66,11 +66,11 @@ export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps)
                 <Text style={styles.pickedTitle} numberOfLines={2}>{pay.link.productTitle}</Text>
                 <Text style={shared.caption}>{`${formatCents(pay.link.priceCents)} · ${stores.find(st => st.id === pay.link?.storeId)?.name ?? 'Squarespace'}`}</Text>
               </View>
-              <Button label={PAY_HOST_COPY.change} variant="ghost" size="sm" fullWidth={false} onPress={() => setPicking(true)} testID="event-pay-change" />
+              <Button label={PAY_FORM_COPY.change} variant="ghost" size="sm" fullWidth={false} onPress={() => setPicking(true)} testID="event-pay-change" />
             </View>
           ) : (
             <View style={{ marginTop: 12 }}>
-              <Button testID="event-pay-pick" label={PAY_HOST_COPY.pickProduct} variant="secondary" onPress={() => setPicking(true)} />
+              <Button testID="event-pay-pick" label={PAY_FORM_COPY.pickProduct} variant="secondary" onPress={() => setPicking(true)} />
             </View>
           )
         )}

@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase'
 import { useQuery } from '../../lib/query'
 import { STALE } from '../../constants'
-import { functionError, STORE_FUNCTION, storeKeys } from '../paymentStoreList'
+import { STORE_FUNCTION, storeKeys } from '../paymentStoreList'
 import type { StoreProduct } from '../../types'
 import type { Database } from '../../types/database'
 
@@ -11,7 +11,7 @@ export function useStoreProducts(storeId: string | null) {
     storeId ? storeKeys.products(storeId) : null,
     async () => {
       const { data, error } = await supabase.functions.invoke<{ products: StoreProduct[] }>(STORE_FUNCTION, { body: { action: 'products', storeId } })
-      if (error) throw new Error(await functionError(error))
+      if (error) throw new Error("Couldn't reach Squarespace. Try again.")
       return data?.products ?? []
     },
     { staleMs: STALE.detail },
