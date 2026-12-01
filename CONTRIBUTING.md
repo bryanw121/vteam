@@ -176,6 +176,24 @@ network or a real `.env`. Unit tests must never hit the network.
   hard-coded a first/last name; the member renamed themselves and the test
   went red with nothing wrong in the code. Prefer `@username`, a `testID`, or a
   role — and see **Database & test data** for how seeds drift.
+- **Test shared components once, as components.** A behaviour every screen gets
+  from a shared component (`components/ui`: `BottomSheet`, `ConfirmDialog`,
+  `Chip`, `ScreenState`, …) is tested on the component, not through each screen
+  that uses it:
+  - **Jest** (`__tests__/ui/`): render the component and assert what it does,
+    used the way screens use it (`__tests__/ui/bottomSheet.test.tsx` clears the
+    sheet's content in the same render that hides it, like real screens).
+  - **Browser** (the component lab, `app/ui-lab.tsx`, `/ui-lab`): the component
+    drawn alone in the mocked export (it redirects to Events in every real
+    build). Browser checks that are about the component (drag to close, closing
+    whole, dialog on desktop) open it there: `SHEET_CASES` in
+    `scripts/shots/lib/sheets.mjs`, `scripts/shots/keep-mounted-flow.mjs`.
+    Give a new shared component a block in the lab when it has behaviour only a
+    browser shows (animation, gestures, layout per screen size).
+  - **Screens** then only need to use the component; the pop-up test
+    (`__tests__/noInlineModals.test.ts`) fails on a hand-built one. A screen-level
+    check stays only for what the screen adds (the session sheet writing
+    `?session=` to the address).
 
 ## Database & test data
 

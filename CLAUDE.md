@@ -491,6 +491,8 @@ Use `components/ui` (import from `components/ui`) before hand-rolling UI:
 - `ConfirmDialog` for confirm/cancel prompts (extra fields as children; `useConfirmDialog` when a screen just needs to ask); `BottomSheet` for slide-up sheets and pickers; a toast for "it worked" (no inline `Modal`s: `__tests__/noInlineModals.test.ts` lists the few full-screen or anchored ones left, with why, #389)
 - `ScreenContainer` centers content on wide desktop web
 
+Shared components are tested once, as components: Jest in `__tests__/ui/`, and in the browser on the **component lab** (`app/ui-lab.tsx`, `/ui-lab`, `routes.uiLab()`; mocked export only, `UI_LAB_ENABLED` in `constants/lab.ts`, every real build redirects it to Events), where the sheet and keep-mounted checks open `BottomSheet` and `ConfirmDialog` with content cleared on close like real screens. Give a new shared component a block there when only a browser shows its behaviour (CONTRIBUTING.md, Writing tests).
+
 ## Routes
 Always navigate with `routes.*` from `utils/routes.ts`: `router.push(routes.event(id))`, `routes.profileOf(id)`, `routes.eventFrom(id, from)`, `routes.host({ edit })`, `routes.settings('account')`, `routes.app()`. Never build `/event/${id}` strings or cast to `any` in screens. A path that arrives at runtime (notification deep link, `?from=`, post-sign-in redirect) must pass `isAppPath(path)` before `router.push(toRoute(path))`. Add a new route as a builder in `routes.ts` (and, if account-only, in `utils/authGate.ts`; if dynamic, in `public/serve.json`).
 

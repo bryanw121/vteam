@@ -3,6 +3,8 @@
 
 /** Sheets to open: where, and what to tap. One per kind of opener is enough: they all share BottomSheet. */
 export const SHEET_CASES = [
+  // The component itself, in the lab (app/ui-lab.tsx): every rule is checked here once.
+  { name: 'component lab', path: '/ui-lab', open: '[data-testid="lab-open-sheet"]' },
   { name: 'outside session', path: '/', open: '[data-testid="external-session-card"]' },
   { name: 'hide from feed', path: '/', open: '[data-testid="feed-item-more"]' },
 ]

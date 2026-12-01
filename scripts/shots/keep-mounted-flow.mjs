@@ -23,15 +23,15 @@ const relationships = loadRelationships(process.cwd())
 const problems = []
 const browser = await launchChromium()
 
-async function openEvents() {
+async function openPage(path = '/', ready = '[data-testid="external-session-card"]') {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: TIME_ZONE, locale: 'en-US' })
   const now = defaultNow()
   await context.clock.install({ time: now })
   const page = await context.newPage()
   await installSupabaseMock(page, { now, signedIn: true, seenIds, relationships })
-  await page.goto(`${server.url}/`, { waitUntil: 'load' })
+  await page.goto(`${server.url}${path}`, { waitUntil: 'load' })
   await page.getByText('BETA', { exact: true }).waitFor({ state: 'detached', timeout: 30000 }).catch(() => {})
-  await page.locator('[data-testid="external-session-card"]').first().waitFor({ timeout: 20000 })
+  await page.locator(ready).first().waitFor({ timeout: 20000 })
   await page.waitForTimeout(500)
   return { context, page }
 }
@@ -44,30 +44,30 @@ const mark = page => page.evaluate(() => {
 const keptCount = page => page.evaluate(() => [...document.querySelectorAll('[data-testid]')].filter(el => el.__kept).length)
 
 /** Open a sheet, close it from the backdrop, and record its height every frame until it's gone. */
-async function closeSheet(page, name, opener) {
+async function closeSheet(page, name, opener, { sheetId = 'bottom-sheet', backdropId = 'bottom-sheet-backdrop' } = {}) {
   await page.locator(opener).locator('visible=true').first().click()
-  const sheet = page.getByTestId('bottom-sheet').locator('visible=true').first()
+  const sheet = page.getByTestId(sheetId).locator('visible=true').first()
   await sheet.waitFor({ timeout: 8000 })
   await page.waitForTimeout(600)
   const openHeight = (await sheet.boundingBox())?.height ?? 0
-  await page.evaluate(() => {
+  await page.evaluate(sheetId => {
     window.__heights = []
     const t0 = performance.now()
     const tick = () => {
-      const s = document.querySelector('[data-testid="bottom-sheet"]')
+      const s = document.querySelector(`[data-testid="${sheetId}"]`)
       window.__heights.push(s ? s.getBoundingClientRect().height : null)
       if (s && performance.now() - t0 < 1500) requestAnimationFrame(tick)
     }
     requestAnimationFrame(tick)
-  })
-  await page.getByTestId('bottom-sheet-backdrop').locator('visible=true').first().click({ position: { x: 100, y: 40 } })
+  }, sheetId)
+  await page.getByTestId(backdropId).locator('visible=true').first().click({ position: { x: 100, y: 40 } })
   await sheet.waitFor({ state: 'hidden', timeout: 4000 }).catch(() => {})
   await page.waitForTimeout(400)
   return closeFinding(name, openHeight, await page.evaluate(() => window.__heights))
 }
 
-async function step(name, fn) {
-  const { context, page } = await openEvents()
+async function step(name, fn, where) {
+  const { context, page } = await openPage(...(where ?? []))
   try {
     const finding = await fn(page)
     if (finding) {
@@ -82,8 +82,11 @@ async function step(name, fn) {
 }
 
 try {
-  // A sheet whose content clears on close, and one that writes the address (?session=).
-  await step('close the hide sheet', page => closeSheet(page, 'hide from feed', '[data-testid="feed-item-more"]'))
+  // The components, in the lab (app/ui-lab.tsx): content cleared in the same render that hides them.
+  const LAB = ['/ui-lab', '[data-testid="lab-open-sheet"]']
+  await step('lab sheet', page => closeSheet(page, 'BottomSheet (lab)', '[data-testid="lab-open-sheet"]'), LAB)
+  await step('lab dialog', page => closeSheet(page, 'ConfirmDialog (lab)', '[data-testid="lab-open-dialog"]', { sheetId: 'lab-dialog-card', backdropId: 'lab-dialog-backdrop' }), LAB)
+  // On a real screen: a sheet that writes the address (?session=).
   await step('close the session sheet', async page => {
     const marked = await mark(page)
     const shrank = await closeSheet(page, 'outside session', '[data-testid="external-session-card"]')
