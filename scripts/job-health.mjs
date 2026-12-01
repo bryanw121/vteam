@@ -65,7 +65,25 @@ export function formatAge(ms) {
  * ({ check, ok, info?, detail }). `info` rows are shown but never fail (the
  * Schelagg feeds already page through feed-freshness.yml).
  */
-export function evaluate(project, rows, { now = Date.now(), expectations = EXPECTATIONS, expectationsOnly = false } = {}) {
+/**
+ * Pure: the cron jobs another open PR is testing on beta (`cron:<name>` keys in beta's ledger,
+ * schema_pending_changes()), job → PR. `ownPr`: this run's PR, whose own jobs still need an entry.
+ */
+export function jobsOfOtherPrs(pending, ownPr = null) {
+  const out = new Map()
+  for (const p of pending ?? []) {
+    if (ownPr != null && Number(p.pr) === Number(ownPr)) continue
+    for (const k of p.keys ?? []) if (typeof k === 'string' && k.startsWith('cron:')) out.set(k.slice(5), p.pr)
+  }
+  return out
+}
+
+/**
+ * `otherPrJobs` (beta): jobs another open PR put on beta. Their expectation lands with that PR,
+ * so until it merges they are noted, not failed: on Dec 1 2026 #449 tested payment-holds on beta
+ * and every other PR's Web build failed on "no expectation for this job".
+ */
+export function evaluate(project, rows, { now = Date.now(), expectations = EXPECTATIONS, expectationsOnly = false, otherPrJobs = new Map() } = {}) {
   const out = []
   const jobs = new Set()
   for (const row of rows) {
@@ -74,6 +92,10 @@ export function evaluate(project, rows, { now = Date.now(), expectations = EXPEC
       const job = name.slice(6)
       jobs.add(job)
       const exp = expectations[job]
+      if ((!exp || (exp.only && exp.only !== project)) && otherPrJobs.has(job)) {
+        out.push({ check: name, ok: true, info: true, detail: `open PR #${otherPrJobs.get(job)} is testing this job on beta; its expectation comes with it` })
+        continue
+      }
       if (!exp || (exp.only && exp.only !== project)) {
         out.push({ check: name, ok: false, detail: `no expectation for this job: add it to EXPECTATIONS in scripts/job-health.mjs` })
         continue
@@ -141,7 +163,9 @@ async function main() {
   const results = {}
   for (const project of projects) {
     const rows = fixture ? fixture[project] ?? [] : await callRpc(project, 'job_health')
-    results[project] = evaluate(project, rows, { expectationsOnly: !!args['expectations-only'] })
+    const pending = project === 'beta' ? (fixture ? fixture.pending ?? [] : await callRpc('beta', 'schema_pending_changes').catch(() => [])) : []
+    const ownPr = args.pr ?? process.env.PR_NUMBER ?? null
+    results[project] = evaluate(project, rows, { expectationsOnly: !!args['expectations-only'], otherPrJobs: jobsOfOtherPrs(pending, ownPr) })
   }
   const summary = renderSummary(results)
   console.log(summary)
