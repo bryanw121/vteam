@@ -1,13 +1,14 @@
-import { useCallback, useMemo, useSyncExternalStore } from 'react'
+import { useCallback, useEffect, useMemo, useSyncExternalStore } from 'react'
 import { STALE } from '../constants'
 import { WHERE_API_PATH, WHERE_CLIENT_TIMEOUT_MS } from '../constants/feedRegions'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import { shareUrl } from '../constants/share'
 import { track } from '../lib/analytics'
-import { pickedFeedRegion, setPickedFeedRegion, subscribeFeedRegion } from '../lib/feedRegionStore'
+import { deviceNearestRegion, pickedFeedRegion, pickedFeedRegionHow, setDeviceNearestRegion, setPickedFeedRegion, subscribeFeedRegion } from '../lib/feedRegionStore'
+import { deviceRegion } from '../lib/deviceLocation'
 import { queryKey, useQuery } from '../lib/query'
 import { feedRegionName, isFeedRegion, regionSlug, resolveFeedRegion } from '../utils/feedRegion'
-import type { FeedCity, FeedRegionId } from '../types/feedRegion'
+import type { DeviceRegionResult, FeedCity, FeedRegionId } from '../types/feedRegion'
 import { useUserSettings } from './useUserSettings'
 
 export const WHERE_KEY = queryKey('where')
@@ -37,9 +38,39 @@ export async function fetchNearestRegion(): Promise<FeedRegionId | null> {
  * picked on this device; the profile's home city when vteam covers it; the nearest covered city
  * to the viewer's network; Austin. The network is only asked when the first two don't settle it.
  */
+/** Once per visit: a city picked by "Use my location" follows the device to where it is now. */
+let followChecked = false
+
+/** Ask the device; remember it as nearest, and pick it when asked to (a tap) or following. */
+async function locateAndPick(ask: boolean): Promise<DeviceRegionResult> {
+  const result = await deviceRegion({ ask })
+  if (result.kind === 'region') {
+    setDeviceNearestRegion(result.region)
+    if (ask || pickedFeedRegionHow() === 'device') {
+      const changed = pickedFeedRegion() !== result.region
+      setPickedFeedRegion(result.region, 'device')
+      if (ask || changed) track(ANALYTICS_EVENTS.feedCityChanged, { region: result.region, how: ask ? 'device' : 'follow' })
+    }
+  }
+  return result
+}
+
+/** Tests only. */
+export function resetFeedCityFollowForTests(): void {
+  followChecked = false
+}
+
 export function useFeedCity(): FeedCity {
   const { settings } = useUserSettings()
   const picked = useSyncExternalStore(subscribeFeedRegion, pickedFeedRegion, () => null)
+  const deviceNearest = useSyncExternalStore(subscribeFeedRegion, deviceNearestRegion, () => null)
+
+  // A location pick is re-checked on a new visit (never prompts: only when already allowed).
+  useEffect(() => {
+    if (followChecked || pickedFeedRegionHow() !== 'device') return
+    followChecked = true
+    void locateAndPick(false)
+  }, [picked])
   const homeCity = settings?.home_city?.city_name ?? null
   const settled = !!picked || isFeedRegion(homeCity ? regionSlug(homeCity) : null)
   const where = useQuery(WHERE_KEY, fetchNearestRegion, { staleMs: STALE.where, enabled: !settled })
@@ -47,13 +78,15 @@ export function useFeedCity(): FeedCity {
   const { region, source } = resolveFeedRegion({ picked, homeCity, located })
 
   const pick = useCallback((next: FeedRegionId, how: 'list' | 'device') => {
-    setPickedFeedRegion(next)
+    setPickedFeedRegion(next, how)
     track(ANALYTICS_EVENTS.feedCityChanged, { region: next, how })
   }, [])
+  const locate = useCallback(() => locateAndPick(true), [])
+  const nearest = deviceNearest ?? located
 
   return useMemo(
-    () => ({ region, name: feedRegionName(region), source, nearest: located, pick }),
-    [region, source, located, pick],
+    () => ({ region, name: feedRegionName(region), source, nearest, pick, locate }),
+    [region, source, nearest, pick, locate],
   )
 }
 

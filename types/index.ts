@@ -1791,6 +1791,17 @@ export type SidebarProps = {
   onSelect: (index: number) => void
 }
 
+/** `useSheetDrag`: what the sheet wears, and what its grab bar takes. */
+export type SheetDrag = {
+  sheetStyle: { transform: { translateY: import('react-native').Animated.Value }[] }
+  grabProps: SheetGrabProps
+}
+export type SheetGrabProps = {
+  panHandlers: import('react-native').GestureResponderHandlers
+  /** Also what a tap on the grab bar does for screen readers ("Close"). */
+  onDismiss: () => void
+}
+
 export type BottomSheetProps = {
   visible: boolean
   onDismiss: () => void

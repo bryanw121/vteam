@@ -1,4 +1,4 @@
-import { TouchableOpacity } from 'react-native'
+import { TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { shared, theme } from '../constants'
 import { useShareLink } from './ShareLinkButton'
@@ -21,7 +21,9 @@ export function OutsideShareButton({ testID, ...input }: Props) {
       style={shared.outsideShare}
       testID={testID}
     >
-      <Ionicons name={copied ? 'checkmark' : 'share-outline'} size={20} color={theme.colors.primaryText} />
+      <View style={shared.outsideShareCircle}>
+        <Ionicons name={copied ? 'checkmark' : 'share-outline'} size={18} color={theme.colors.primaryText} />
+      </View>
     </TouchableOpacity>
   )
 }

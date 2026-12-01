@@ -2,8 +2,8 @@
 // Events feed: the city control ("Austin ▾" next to the month on phones, "Games around <city> · Change" on desktop; #339). On the mocked export (`--dist dist-mock`),
 // as a guest and signed in, phone and desktop: the line names the city /api/where answers, the
 // sheet lists the covered cities and marks the nearest, picking one updates the line and survives
-// a reload, and "Use my location" (web) picks the nearest city to the device. `--out <dir>` keeps
-// screenshots.
+// a reload, "Use my location" (web) picks the nearest city to the device and marks it nearest,
+// and a location pick follows the device on the next visit. `--out <dir>` keeps screenshots.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -55,6 +55,16 @@ try {
         await page.getByTestId('feed-city').locator('visible=true').click()
         await page.getByTestId('feed-city-locate').click()
         await expect(page.getByTestId('feed-city').locator('visible=true')).toContainText('Houston', { timeout: 10000 })
+        // The device is the nearest city now, whatever the network said (Nov 30 2026: "Nearest to
+        // you" stayed on Dallas after a drive to Austin).
+        await page.getByTestId('feed-city').locator('visible=true').click()
+        await expect(page.getByTestId('feed-city-houston')).toContainText('Nearest to you')
+        await page.keyboard.press('Escape')
+        await page.getByTestId('bottom-sheet').locator('visible=true').waitFor({ state: 'hidden', timeout: 5000 }).catch(() => {})
+        // A location pick follows the device: the next visit, from Austin, shows Austin.
+        await context.setGeolocation({ latitude: 30.27, longitude: -97.74 })
+        await page.reload({ waitUntil: 'load' })
+        await expect(page.getByTestId('feed-city').locator('visible=true')).toContainText('Austin', { timeout: 20000 })
         assert.deepEqual(errors, [], `${who}: page errors`)
         console.log(`ok ${who}`)
       } catch (e) {

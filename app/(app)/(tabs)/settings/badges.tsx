@@ -30,7 +30,8 @@ import {
   isBorderUnlocked,
   badgeTitle,
 } from '../../../../constants'
-import { ScreenState } from '../../../../components/ui'
+import { ScreenState, SheetGrabber } from '../../../../components/ui'
+import { useSheetDrag } from '../../../../hooks/useSheetDrag'
 import type { UserBadge } from '../../../../types'
 import type { ProfileBorderType, BadgeDef } from '../../../../constants'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
@@ -260,9 +261,12 @@ function BadgeDetailPanel({ def, badge, onClose, bottomInset, animStyle }: Badge
   }
   const unit = statUnit[def.stat]
 
+  // Drag the panel down by its bar to close it, like every sheet (Nov 30 2026).
+  const drag = useSheetDrag(onClose)
+
   return (
+    <Animated.View style={[{ position: 'absolute', bottom: 0, left: 0, right: 0 }, animStyle]}>
     <Animated.View style={[{
-      position: 'absolute', bottom: 0, left: 0, right: 0,
       backgroundColor: theme.colors.card,
       borderTopLeftRadius: theme.radius.lg,
       borderTopRightRadius: theme.radius.lg,
@@ -274,11 +278,8 @@ function BadgeDetailPanel({ def, badge, onClose, bottomInset, animStyle }: Badge
       shadowOpacity: 0.12,
       shadowRadius: 12,
       elevation: 16,
-    }, animStyle]}>
-      {/* Handle */}
-      <View style={{ alignItems: 'center', marginBottom: theme.spacing.sm }}>
-        <View style={{ width: 36, height: 4, borderRadius: 2, backgroundColor: theme.colors.border }} />
-      </View>
+    }, drag.sheetStyle]}>
+      <SheetGrabber {...drag.grabProps} style={{ marginTop: -theme.spacing.sm, marginHorizontal: -theme.spacing.md, paddingHorizontal: theme.spacing.md }} />
 
       {/* Header row */}
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, marginBottom: theme.spacing.md }}>
@@ -354,6 +355,7 @@ function BadgeDetailPanel({ def, badge, onClose, bottomInset, animStyle }: Badge
           })}
         </View>
       )}
+    </Animated.View>
     </Animated.View>
   )
 }
