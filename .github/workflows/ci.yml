@@ -115,7 +115,10 @@ jobs:
       # Every pg_cron job needs a health expectation (#157): a PR that adds a job on
       # beta fails here until scripts/job-health.mjs knows how often it should succeed.
       - name: Job health expectations (beta)
+        # Jobs another open PR is testing on beta are noted, not failed (its entry lands with it).
         run: node scripts/job-health.mjs --project beta --expectations-only
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
       # Migrations reach live before the PR's code is deployed: flag drops,
       # renames, type changes and new required columns (expand, then contract).
       - name: Migration safety

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { evaluate, renderSummary, EXPECTATIONS, MAX_FAILURES_24H } from './job-health.mjs'
+import { evaluate, jobsOfOtherPrs, renderSummary, EXPECTATIONS, MAX_FAILURES_24H } from './job-health.mjs'
 
 const NOW = Date.parse('2026-11-10T23:40:00Z')
 const ago = ms => new Date(NOW - ms).toISOString()
@@ -116,4 +116,19 @@ test('beta runs some timers less often, so it gets their longer limit (live keep
   const row = evaluate('beta', stale, { now: NOW }).find(r => r.check === 'cron: sample-app-online')
   assert.equal(row.ok, false)
   assert.match(row.detail, /1\.3 h/)
+})
+
+test('a job another open PR is testing on beta is noted, not failed; the PR adding it still needs an entry', () => {
+  const BASE = Object.fromEntries(Object.entries(EXPECTATIONS).filter(([job]) => job !== 'payment-holds'))
+  const rows = [
+    ...healthy('beta').filter(r => r.check_name !== 'cron: payment-holds'),
+    { check_name: 'cron: payment-holds', ok: true, last_ok_at: ago(MIN), failures_24h: 0 },
+  ]
+  const pending = [{ pr: 449, migration: 'x.sql', keys: ['cron:payment-holds', 'table:payment_stores'] }]
+  const others = jobsOfOtherPrs(pending, 447)
+  const fromOther = evaluate('beta', rows, { expectationsOnly: true, otherPrJobs: others, expectations: BASE })
+  assert.ok(fromOther.every(r => r.ok))
+  assert.match(fromOther.find(r => r.check === 'cron: payment-holds').detail, /#449/)
+  const own = evaluate('beta', rows, { expectationsOnly: true, otherPrJobs: jobsOfOtherPrs(pending, 449), expectations: BASE })
+  assert.equal(own.find(r => r.check === 'cron: payment-holds').ok, false)
 })
