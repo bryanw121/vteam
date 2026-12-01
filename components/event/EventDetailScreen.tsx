@@ -28,6 +28,8 @@ import { EventFooter } from '../../components/event/EventFooter'
 import { EventRecapCards } from '../../components/event/EventRecapCards'
 import { EventDialogs } from '../../components/event/EventDialogs'
 import { DragGhost } from '../../components/event/DragGhost'
+import { PayToJoinSheet } from '../../components/event/PayToJoinSheet'
+import { usePayToJoin } from '../../hooks/event/usePayToJoin'
 import { theme, SWIPE_NAVIGATION } from '../../constants'
 import { EVENT_TAB } from '../../utils/eventDetail'
 import { profileDisplayName } from '../../utils'
@@ -82,6 +84,7 @@ export default function EventDetail() {
 
   const { status: eventStatus, paymentAccess, payments } = useEventViewerStatus(data, isHostOrCohost)
   const [footerHeight, setFooterHeight] = useState(80)
+  const pay = usePayToJoin({ eventId: id, isAttending: eventStatus.isAttending, title: event?.title ?? '' })
   const hostName = event?.profiles ? profileDisplayName(event.profiles) : 'the host'
 
   const joinIntent = useJoinIntent({ eventId: id, userId, event, loading: data.isLoading, status: eventStatus, over: eventOver, requiresApproval: event?.requires_approval === true, attendance })
@@ -158,6 +161,7 @@ export default function EventDetail() {
                   isHostOrCohost={isHostOrCohost}
                   recap={eventOver ? <EventRecapCards event={event} userId={userId} recap={recap} /> : null}
                   onOpenPeople={() => selectTab(EVENT_TAB.people)}
+                  pay={pay}
                 />
               ) : placeholder}
 
@@ -213,6 +217,7 @@ export default function EventDetail() {
                 docScrollActive={docScrollActive}
                 bottomInset={insets.bottom}
                 onHeightChange={setFooterHeight}
+                payPriceCents={pay.link && !isHostOrCohost ? pay.link.price_cents : null}
               />
             )}
           </>
@@ -239,6 +244,8 @@ export default function EventDetail() {
 
       {/* Back / Share / Edit float over the cover (rendered last so they sit on top) */}
       {headerActions}
+
+      <PayToJoinSheet pay={pay} isAttending={eventStatus.isAttending} />
 
       <DragGhost drag={drag} attendees={roster.attendees} assignments={teams.assignments} />
     </View>

@@ -342,3 +342,28 @@ export const FEED_WHEN_COPY = {
 } as const
 
 export const SETTINGS_KICKER = 'Settings'
+
+/** Pay to join with Squarespace (#448). Short on purpose: players read this while paying. */
+export const PAY_COPY = {
+  before: (price: string, minutes: number) => `${price} on Squarespace. Joining holds your spot for ${minutes} minutes while you pay.`,
+  held: 'Spot held',
+  checking: 'Checking for your payment…',
+  checkingShort: 'Checking…',
+  paid: (price: string) => `Paid ${price}. You're in.`,
+  released: 'No payment came in, so your spot was released.',
+  emailLabel: 'You are paying with this email',
+  emailMustMatch: 'This email must match the one on Squarespace.',
+  copyLabel: 'Copy your email',
+  copied: 'Email copied',
+  copyFailed: "Couldn't copy. Press and hold the email instead.",
+  payButton: (price: string) => `Pay ${price} on Squarespace`,
+  checkAgain: 'Check again',
+  altOpen: 'Paid with a different email?',
+  altLabel: 'The email you used on Squarespace',
+  altSave: 'Use this email',
+  altSaved: 'Got it. Checking with that email.',
+  altInvalid: 'Enter the full email, like name@example.com.',
+  sheetTitle: 'Pay to keep your spot',
+  reminder: (minutes: number, title: string) => `${minutes} min left to pay for ${title}`,
+  reminderAction: 'Pay',
+} as const

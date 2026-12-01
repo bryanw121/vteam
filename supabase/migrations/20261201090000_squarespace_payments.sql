@@ -108,6 +108,8 @@ begin
     store_id = excluded.store_id, product_id = excluded.product_id, variant_id = excluded.variant_id,
     product_url = excluded.product_url, product_title = excluded.product_title,
     price_cents = excluded.price_cents, updated_at = now();
+  -- The game's own price follows the product's, so cards, chips and link previews say the same.
+  update public.events set price = p_price_cents / 100.0 where id = p_event_id and price is distinct from p_price_cents / 100.0;
 end;
 $$;
 revoke all on function public.set_event_payment_link(uuid, uuid, text, text, text, text, integer) from public, anon;
@@ -125,6 +127,8 @@ create table public.event_payment_holds (
   line_item_id text,
   alt_email text check (alt_email is null or (char_length(alt_email) <= 320 and alt_email like '%@%')),
   released_at timestamptz,
+  -- When the 5-minutes-left push went out (once per hold).
+  reminded_at timestamptz,
   unique (event_id, user_id)
 );
 create index event_payment_holds_open_idx on public.event_payment_holds (expires_at) where paid_at is null and released_at is null;
@@ -189,7 +193,9 @@ grant execute on function public.set_payment_alt_email(uuid, text) to authentica
 
 /**
  * Release holds nobody paid: the player leaves the game and the oldest waitlisted player moves
- * up (and gets a hold of their own). Run every minute by pg_cron (payment-holds).
+ * up (and gets a hold of their own). Run every minute by pg_cron (payment-holds). A hold is
+ * released 2 minutes after it runs out, so an order placed in the last minute is seen by the
+ * order check (which the same job starts after this) before the spot goes.
  */
 create or replace function public.release_expired_payment_holds()
 returns integer
@@ -204,7 +210,7 @@ declare
 begin
   for h in
     select id, event_id, user_id from public.event_payment_holds
-     where paid_at is null and released_at is null and expires_at < now()
+     where paid_at is null and released_at is null and expires_at < now() - interval '2 minutes'
      order by expires_at
      for update skip locked
   loop
@@ -212,6 +218,11 @@ begin
     delete from public.event_attendees where event_id = h.event_id and user_id = h.user_id and status = 'attending';
     if found then
       released := released + 1;
+      insert into public.notifications (user_id, notification_type, title, body, data)
+      select h.user_id, 'payment_hold', 'Your spot was released',
+             btrim(e.title) || ': no payment came in. Join again if there''s room.',
+             jsonb_build_object('event_id', h.event_id, 'deep_link', '/event/' || h.event_id::text)
+        from public.events e where e.id = h.event_id;
       perform pg_advisory_xact_lock(hashtextextended('event_capacity:' || h.event_id::text, 0));
       select a.user_id into next_up from public.event_attendees a
        where a.event_id = h.event_id and a.status = 'waitlisted'
@@ -225,6 +236,41 @@ begin
 end;
 $$;
 revoke all on function public.release_expired_payment_holds() from public, anon, authenticated;
+
+/** The 5-minutes-left push (a notification row; the push webhook sends it), once per hold. */
+create or replace function public.remind_payment_holds()
+returns integer
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare n integer;
+begin
+  with due as (
+    update public.event_payment_holds h set reminded_at = now()
+     where h.paid_at is null and h.released_at is null and h.reminded_at is null
+       and h.expires_at > now() and h.expires_at <= now() + interval '5 minutes'
+    returning h.user_id, h.event_id, h.expires_at
+  )
+  insert into public.notifications (user_id, notification_type, title, body, data)
+  select d.user_id, 'payment_hold',
+         greatest(1, ceil(extract(epoch from d.expires_at - now()) / 60))::int || ' min left to pay',
+         btrim(e.title) || ': pay on Squarespace to keep your spot.',
+         jsonb_build_object('event_id', d.event_id, 'deep_link', '/event/' || d.event_id::text)
+    from due d join public.events e on e.id = d.event_id;
+  get diagnostics n = row_count;
+  return n;
+end;
+$$;
+revoke all on function public.remind_payment_holds() from public, anon, authenticated;
+
+-- The new notification type (same list as 20261126040000, plus payment_hold).
+alter table public.notifications drop constraint if exists notifications_notification_type_check;
+alter table public.notifications add constraint notifications_notification_type_check check (
+  notification_type = any (array[
+    'event_announcement', 'cheers_received', 'event_material_change', 'waitlist_promoted', 'event_cancelled', 'badge_earned', 'cohost_added', 'cheers_reminder', 'user_mentioned', 'join_request', 'request_approved', 'request_denied', 'tournament_team_invite', 'tournament_join_request', 'tournament_join_accepted', 'tournament_join_declined', 'tournament_free_agent_assigned', 'tournament_mention', 'chat_mention', 'event_reminder', 'late_dropout', 'friend_request', 'friend_accepted', 'bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold'
+  ])
+);
 
 -- ── Order items vteam has seen ───────────────────────────────────────────────
 create table public.payment_order_items (
@@ -389,6 +435,7 @@ begin
   perform cron.unschedule(jobid) from cron.job where jobname = 'payment-holds';
   perform cron.schedule('payment-holds', '* * * * *', $job$
     select public.release_expired_payment_holds();
+    select public.remind_payment_holds();
     select net.http_post(
       url := (select decrypted_secret from vault.decrypted_secrets where name = 'project_url') || '/functions/v1/squarespace-sync',
       headers := jsonb_build_object('Content-Type', 'application/json',

@@ -116,6 +116,7 @@ export const NOTIFICATION_TYPES = [
   'chat_mention',
   'report_resolved',
   'moderation_warning',
+  'payment_hold',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -3029,4 +3030,56 @@ export type ProgramSheetProps = {
   onClosed?: () => void
   onFindTeam: (program: ExternalProgram) => void
   onScores: (program: ExternalProgram) => void
+}
+
+// ─── Pay to join with Squarespace (#448) ────────────────────────────────────
+// Row shapes written out until types/database.ts is regenerated from live after #449 merges.
+
+/** `event_payment_links`: the Squarespace product a game is paid with (anyone may read). */
+export type PaymentLinkRow = {
+  event_id: string
+  store_id: string
+  product_id: string
+  variant_id: string | null
+  product_url: string
+  product_title: string | null
+  price_cents: number
+}
+
+/** `event_payment_holds`: the viewer's own hold on a game. */
+export type PaymentHoldRow = {
+  id: string
+  event_id: string
+  user_id: string
+  held_at: string
+  expires_at: string
+  paid_at: string | null
+  released_at: string | null
+  alt_email: string | null
+}
+
+/** none: no hold; held: time left; checking: ran out, the server hasn't decided yet; paid; released. */
+export type PayHoldState = 'none' | 'held' | 'checking' | 'paid' | 'released'
+
+/** An open hold with its game's title, for the 5- and 1-minute banners on any screen. */
+export type OpenPaymentHold = PaymentHoldRow & { events: { title: string } | null }
+
+/** What the event screen's pay panel and sheet need (`usePayToJoin`). */
+export type PayToJoinApi = {
+  link: PaymentLinkRow | null
+  hold: PaymentHoldRow | null
+  state: PayHoldState
+  msLeft: number
+  /** The email the player pays with: their vteam email. */
+  email: string | null
+  checking: boolean
+  sheetOpen: boolean
+  openSheet: () => void
+  closeSheet: () => void
+  /** Opens the product page (in-app browser on phones, a new tab on the web), then checks. */
+  pay: () => Promise<void>
+  /** Asks the server to look for the order now. */
+  checkNow: () => Promise<void>
+  /** "Paid with a different email?" */
+  setAltEmail: (email: string) => Promise<boolean>
 }

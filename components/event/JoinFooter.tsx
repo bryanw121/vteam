@@ -9,6 +9,7 @@ import { resolveJoinAction } from '../../hooks/event/derive'
 import type { AttendanceStatus } from '../../types'
 import type { EventAttendanceApi } from '../../types'
 import { formatDate, formatTime } from '../../utils/dateFormat'
+import { formatCents } from '../../utils/payToJoin'
 
 type Props = {
   /** `events.event_date`; restated above the button so nobody signs up for the wrong time. */
@@ -24,6 +25,8 @@ type Props = {
   docScrollActive: boolean
   bottomInset: number
   onHeightChange: (height: number) => void
+  /** Pay to join (#448): Join says the price (the pay sheet opens after). */
+  payPriceCents?: number | null
 }
 
 /**
@@ -31,7 +34,7 @@ type Props = {
  * viewer's state (join / leave / waitlist / request / denied, decided by
  * `resolveJoinAction`), plus the +1 button for attendees and hosts.
  */
-export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange }: Props) {
+export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null }: Props) {
   const { joining } = attendance
   const action = resolveJoinAction({ ...eventStatus, requiresApproval })
   const signingUp = action === 'join' || action === 'request' || action === 'waitlist' || action === 'rerequest'
@@ -82,7 +85,7 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
               <Text style={[shared.caption, { textAlign: 'center' }]}>{APPROVAL_REQUIRED_NOTE}</Text>
             </View>
           ) : (
-            <Button label="Join event" onPress={() => { void attendance.join() }} loading={joining} style={shared.evFooterButton} />
+            <Button label={payPriceCents ? `Join · ${formatCents(payPriceCents)}` : 'Join event'} testID="join-event" onPress={() => { void attendance.join() }} loading={joining} style={shared.evFooterButton} />
           )}
         </View>
         {(eventStatus.isAttending || eventStatus.isOwner) && (
