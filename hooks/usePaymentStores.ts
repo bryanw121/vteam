@@ -1,15 +1,13 @@
 import { useCallback } from 'react'
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import { invalidate, queryKey, useQuery } from '../lib/query'
 import { toast } from '../lib/toast'
 import { useSession } from '../contexts/session'
 import { STALE } from '../constants'
 import type { PaymentStore, StoreProduct, UnmatchedPayment } from '../types'
+import type { Database } from '../types/database'
 
-// TEMPORARY: the payment tables aren't in types/database.ts until it is regenerated from live
-// after #449 merges; read them through an untyped client with the row types in types/index.ts.
-const db = supabase as unknown as SupabaseClient
+const db = supabase
 
 export const STORE_FUNCTION = 'squarespace-store'
 
@@ -63,7 +61,7 @@ export function usePaymentStores() {
   }, [userId])
 
   const remove = useCallback(async (storeId: string) => {
-    const { error } = await supabase.rpc('remove_payment_store' as never, { p_store_id: storeId } as never)
+    const { error } = await supabase.rpc('remove_payment_store', { p_store_id: storeId })
     if (error) { toast.error("Couldn't remove the store", error); return }
     if (userId) invalidate(storeKeys.stores(userId))
   }, [userId])
@@ -99,7 +97,7 @@ export function useUnmatchedPayments() {
     { staleMs: STALE.detail },
   )
   const dismiss = useCallback(async (p: UnmatchedPayment) => {
-    const { error } = await supabase.rpc('dismiss_payment_item' as never, { p_store_id: p.store_id, p_order_id: p.order_id, p_line_item_id: p.line_item_id } as never)
+    const { error } = await supabase.rpc('dismiss_payment_item', { p_store_id: p.store_id, p_order_id: p.order_id, p_line_item_id: p.line_item_id })
     if (error) { toast.error("Couldn't clear it", error); return }
     if (userId) invalidate(storeKeys.unmatched(userId))
   }, [userId])
@@ -108,7 +106,7 @@ export function useUnmatchedPayments() {
 
 /** Link a saved game to a product (or unlink it with null). One call per game. */
 export async function setEventPaymentLink(eventId: string, link: { storeId: string; productId: string; variantId: string | null; productUrl: string; productTitle: string; priceCents: number } | null): Promise<void> {
-  const { error } = await supabase.rpc('set_event_payment_link' as never, {
+  const { error } = await supabase.rpc('set_event_payment_link', {
     p_event_id: eventId,
     p_store_id: link?.storeId ?? null,
     p_product_id: link?.productId ?? null,
@@ -116,6 +114,7 @@ export async function setEventPaymentLink(eventId: string, link: { storeId: stri
     p_product_url: link?.productUrl ?? null,
     p_product_title: link?.productTitle ?? null,
     p_price_cents: link?.priceCents ?? null,
-  } as never)
+    // Generated Args types every p_ as required, but the function takes nulls to unlink.
+  } as Database['public']['Functions']['set_event_payment_link']['Args'])
   if (error) throw error
 }

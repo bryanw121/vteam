@@ -3035,7 +3035,7 @@ export type ProgramSheetProps = {
 }
 
 // ─── Pay to join with Squarespace (#448) ────────────────────────────────────
-// Row shapes written out until types/database.ts is regenerated from live after #449 merges.
+// App-side shapes of the payment rows (the tables are in types/database.ts).
 
 /** `event_payment_links`: the Squarespace product a game is paid with (anyone may read). */
 export type PaymentLinkRow = {

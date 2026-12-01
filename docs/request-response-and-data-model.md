@@ -438,7 +438,7 @@ types fall into four groups:
 > Do not edit this section by hand. Run `npm run docs:update` and commit the
 > result. CI runs `npm run docs:check` and blocks a merge if it is stale.
 >
-> Inventory fingerprint: `85974e52e48f`
+> Inventory fingerprint: `4aa66fd1ab13`
 
 This inventory is generated from the repository's TypeScript and SQL. It is the
 fast lookup layer; the surrounding prose explains intent and relationships.
@@ -471,8 +471,8 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `event_court_queues` | [`hooks/event/useCourtQueue.ts:51`](../hooks/event/useCourtQueue.ts#L51) |
 | `event_guests` | [`hooks/event/useEventAttendance.ts:336`](../hooks/event/useEventAttendance.ts#L336)<br>[`hooks/event/useEventData.ts:52`](../hooks/event/useEventData.ts#L52)<br>[`hooks/event/useEventTeams.ts:103`](../hooks/event/useEventTeams.ts#L103) |
 | `event_guests_attending` | [`hooks/event/useEventData.ts:44`](../hooks/event/useEventData.ts#L44) |
-| `event_payment_holds` | [`hooks/event/usePayToJoin.ts:37`](../hooks/event/usePayToJoin.ts#L37)<br>[`supabase/functions/squarespace-sync/handler.ts:77`](../supabase/functions/squarespace-sync/handler.ts#L77) |
-| `event_payment_links` | [`hooks/event/usePayToJoin.ts:31`](../hooks/event/usePayToJoin.ts#L31) |
+| `event_payment_holds` | [`hooks/event/usePayToJoin.ts:34`](../hooks/event/usePayToJoin.ts#L34)<br>[`supabase/functions/squarespace-sync/handler.ts:94`](../supabase/functions/squarespace-sync/handler.ts#L94) |
+| `event_payment_links` | [`hooks/event/usePayToJoin.ts:28`](../hooks/event/usePayToJoin.ts#L28) |
 | `event_payments` | [`hooks/event/useEventPayments.ts:13`](../hooks/event/useEventPayments.ts#L13) |
 | `events` | [`hooks/event/useDeleteEvent.ts:14`](../hooks/event/useDeleteEvent.ts#L14)<br>[`hooks/event/useEventData.ts:31`](../hooks/event/useEventData.ts#L31)<br>[`hooks/feed/fallback.ts:26`](../hooks/feed/fallback.ts#L26)<br>[`hooks/host/useHostContext.ts:31`](../hooks/host/useHostContext.ts#L31)<br>[`hooks/host/useHostForm.ts:63`](../hooks/host/useHostForm.ts#L63)<br>[`hooks/useClub.ts:46`](../hooks/useClub.ts#L46)<br>+5 more files |
 | `external_programs` | [`hooks/useExternalPrograms.ts:17`](../hooks/useExternalPrograms.ts#L17) |
@@ -484,8 +484,8 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `message_reactions` | [`hooks/useMessages.ts:431`](../hooks/useMessages.ts#L431) |
 | `messages` | [`hooks/useMessages.ts:85`](../hooks/useMessages.ts#L85)<br>[`hooks/useOpenDm.ts:45`](../hooks/useOpenDm.ts#L45) |
 | `notifications` | [`hooks/event/useCohosts.ts:66`](../hooks/event/useCohosts.ts#L66)<br>[`hooks/event/useEventAttendance.ts:91`](../hooks/event/useEventAttendance.ts#L91)<br>[`hooks/useNotifications.ts:35`](../hooks/useNotifications.ts#L35)<br>[`utils/badges.ts:233`](../utils/badges.ts#L233) |
-| `payment_order_items` | [`hooks/usePaymentStores.ts:93`](../hooks/usePaymentStores.ts#L93) |
-| `payment_stores` | [`hooks/usePaymentStores.ts:50`](../hooks/usePaymentStores.ts#L50)<br>[`supabase/functions/squarespace-store/handler.ts:95`](../supabase/functions/squarespace-store/handler.ts#L95) |
+| `payment_order_items` | [`hooks/usePaymentStores.ts:91`](../hooks/usePaymentStores.ts#L91) |
+| `payment_stores` | [`hooks/usePaymentStores.ts:48`](../hooks/usePaymentStores.ts#L48)<br>[`supabase/functions/squarespace-store/handler.ts:95`](../supabase/functions/squarespace-store/handler.ts#L95) |
 | `point_balances` | [`hooks/usePoints.ts:24`](../hooks/usePoints.ts#L24) |
 | `point_events` | [`hooks/useMyGameRecap.ts:17`](../hooks/useMyGameRecap.ts#L17) |
 | `profiles` | [`app/(auth)/register.tsx:66`](../app/%28auth%29/register.tsx#L66)<br>[`hooks/event/useEventData.ts:110`](../hooks/event/useEventData.ts#L110)<br>[`hooks/tournament/api.ts:225`](../hooks/tournament/api.ts#L225)<br>[`hooks/useMessages.ts:68`](../hooks/useMessages.ts#L68)<br>[`hooks/useMyProfile.ts:112`](../hooks/useMyProfile.ts#L112)<br>[`hooks/useUserProfile.ts:20`](../hooks/useUserProfile.ts#L20)<br>+4 more files |
@@ -530,13 +530,13 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `admin_users` | [`hooks/useAdminMetrics.ts:125`](../hooks/useAdminMetrics.ts#L125) | [`supabase/migrations/20261111120000_admin_metrics.sql:339`](../supabase/migrations/20261111120000_admin_metrics.sql#L339) |
 | `app_heartbeat` | [`lib/analytics.ts:306`](../lib/analytics.ts#L306) | [`supabase/migrations/20261110230000_usage_sessions.sql:74`](../supabase/migrations/20261110230000_usage_sessions.sql#L74) |
 | `cancel_friend_request` | [`hooks/useFriends.ts:71`](../hooks/useFriends.ts#L71) | [`supabase/migrations/20261028203837_friends.sql:256`](../supabase/migrations/20261028203837_friends.sql#L256) |
-| `check_rate_limit` | [`supabase/functions/login-with-username/handler.ts:140`](../supabase/functions/login-with-username/handler.ts#L140)<br>[`supabase/functions/squarespace-store/handler.ts:70`](../supabase/functions/squarespace-store/handler.ts#L70)<br>[`supabase/functions/squarespace-sync/handler.ts:75`](../supabase/functions/squarespace-sync/handler.ts#L75) | [`supabase/migrations/20261028120200_rate_limit_core.sql:19`](../supabase/migrations/20261028120200_rate_limit_core.sql#L19) |
+| `check_rate_limit` | [`supabase/functions/login-with-username/handler.ts:140`](../supabase/functions/login-with-username/handler.ts#L140)<br>[`supabase/functions/squarespace-store/handler.ts:70`](../supabase/functions/squarespace-store/handler.ts#L70)<br>[`supabase/functions/squarespace-sync/handler.ts:92`](../supabase/functions/squarespace-sync/handler.ts#L92) | [`supabase/migrations/20261028120200_rate_limit_core.sql:19`](../supabase/migrations/20261028120200_rate_limit_core.sql#L19) |
 | `claim_bring_item` | [`hooks/event/useEventBringList.ts:49`](../hooks/event/useEventBringList.ts#L49) | [`supabase/migrations/20261112190000_event_bring_items.sql:214`](../supabase/migrations/20261112190000_event_bring_items.sql#L214) |
 | `complete_tournament` | [`hooks/tournament/api.ts:488`](../hooks/tournament/api.ts#L488) | [`supabase/migrations/20261028205312_tournament_trophies.sql:67`](../supabase/migrations/20261028205312_tournament_trophies.sql#L67) |
 | `create_club_poll` | [`hooks/useClubPollActions.ts:26`](../hooks/useClubPollActions.ts#L26) | [`supabase/migrations/20261113180000_club_polls.sql:86`](../supabase/migrations/20261113180000_club_polls.sql#L86) |
 | `current_user_is_admin` | [`hooks/useAdminMetrics.ts:33`](../hooks/useAdminMetrics.ts#L33) | [`supabase/migrations/20261028170100_ads.sql:18`](../supabase/migrations/20261028170100_ads.sql#L18) |
 | `delete_account` | [`supabase/functions/delete-account/handler.ts:84`](../supabase/functions/delete-account/handler.ts#L84) | [`supabase/migrations/20261028130000_account_deletion.sql:190`](../supabase/migrations/20261028130000_account_deletion.sql#L190) |
-| `dismiss_payment_item` | [`hooks/usePaymentStores.ts:102`](../hooks/usePaymentStores.ts#L102) | [`supabase/migrations/20261201090000_squarespace_payments.sql:380`](../supabase/migrations/20261201090000_squarespace_payments.sql#L380) |
+| `dismiss_payment_item` | [`hooks/usePaymentStores.ts:100`](../hooks/usePaymentStores.ts#L100) | [`supabase/migrations/20261201090000_squarespace_payments.sql:380`](../supabase/migrations/20261201090000_squarespace_payments.sql#L380) |
 | `find_or_create_dm` | [`hooks/useOpenDm.ts:70`](../hooks/useOpenDm.ts#L70) | [`supabase/migrations/20261028140000_rate_limits.down.sql:5`](../supabase/migrations/20261028140000_rate_limits.down.sql#L5)<br>[`supabase/migrations/20261028140000_rate_limits.sql:66`](../supabase/migrations/20261028140000_rate_limits.sql#L66) |
 | `get_account_deletion_preview` | [`hooks/useAccountDeletion.ts:18`](../hooks/useAccountDeletion.ts#L18) | [`supabase/migrations/20261028130000_account_deletion.sql:166`](../supabase/migrations/20261028130000_account_deletion.sql#L166) |
 | `get_ad_free_status` | [`hooks/useAdFree.ts:25`](../hooks/useAdFree.ts#L25) | [`supabase/migrations/20261028170200_ad_free_redeem.sql:48`](../supabase/migrations/20261028170200_ad_free_redeem.sql#L48) |
@@ -551,15 +551,16 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `mark_all_notifications_read` | [`hooks/useNotifications.ts:106`](../hooks/useNotifications.ts#L106) | [`supabase/migrations/20260402120000_notifications_inbox.sql:112`](../supabase/migrations/20260402120000_notifications_inbox.sql#L112) |
 | `mark_conversation_read` | [`hooks/useConversations.ts:118`](../hooks/useConversations.ts#L118) | Not checked in |
 | `mark_notification_read` | [`hooks/useNotifications.ts:93`](../hooks/useNotifications.ts#L93) | [`supabase/migrations/20260402120000_notifications_inbox.sql:98`](../supabase/migrations/20260402120000_notifications_inbox.sql#L98) |
-| `payment_store_key` | [`supabase/functions/squarespace-store/handler.ts:104`](../supabase/functions/squarespace-store/handler.ts#L104)<br>[`supabase/functions/squarespace-sync/handler.ts:90`](../supabase/functions/squarespace-sync/handler.ts#L90) | [`supabase/migrations/20261201090000_squarespace_payments.sql:459`](../supabase/migrations/20261201090000_squarespace_payments.sql#L459) |
-| `payment_sync_work` | [`supabase/functions/squarespace-sync/handler.ts:82`](../supabase/functions/squarespace-sync/handler.ts#L82) | [`supabase/migrations/20261201090000_squarespace_payments.sql:403`](../supabase/migrations/20261201090000_squarespace_payments.sql#L403) |
+| `payment_cron_secret` | [`supabase/functions/squarespace-sync/handler.ts:82`](../supabase/functions/squarespace-sync/handler.ts#L82) | [`supabase/migrations/20261201090000_squarespace_payments.sql:505`](../supabase/migrations/20261201090000_squarespace_payments.sql#L505) |
+| `payment_store_key` | [`supabase/functions/squarespace-store/handler.ts:104`](../supabase/functions/squarespace-store/handler.ts#L104)<br>[`supabase/functions/squarespace-sync/handler.ts:107`](../supabase/functions/squarespace-sync/handler.ts#L107) | [`supabase/migrations/20261201090000_squarespace_payments.sql:459`](../supabase/migrations/20261201090000_squarespace_payments.sql#L459) |
+| `payment_sync_work` | [`supabase/functions/squarespace-sync/handler.ts:99`](../supabase/functions/squarespace-sync/handler.ts#L99) | [`supabase/migrations/20261201090000_squarespace_payments.sql:403`](../supabase/migrations/20261201090000_squarespace_payments.sql#L403) |
 | `post_solo_teams` | [`hooks/tournament/useMakeTeams.ts:61`](../hooks/tournament/useMakeTeams.ts#L61) | [`supabase/migrations/20261124230000_tournament_solo_teams.sql:110`](../supabase/migrations/20261124230000_tournament_solo_teams.sql#L110) |
 | `program_free_agent_counts` | [`hooks/useFreeAgents.ts:25`](../hooks/useFreeAgents.ts#L25) | [`supabase/migrations/20261115120000_program_free_agents.sql:115`](../supabase/migrations/20261115120000_program_free_agents.sql#L115) |
-| `record_payment_matches` | [`supabase/functions/squarespace-sync/handler.ts:94`](../supabase/functions/squarespace-sync/handler.ts#L94) | [`supabase/migrations/20261201090000_squarespace_payments.sql:320`](../supabase/migrations/20261201090000_squarespace_payments.sql#L320) |
+| `record_payment_matches` | [`supabase/functions/squarespace-sync/handler.ts:111`](../supabase/functions/squarespace-sync/handler.ts#L111) | [`supabase/migrations/20261201090000_squarespace_payments.sql:320`](../supabase/migrations/20261201090000_squarespace_payments.sql#L320) |
 | `redeem_ad_free` | [`hooks/useAdFree.ts:43`](../hooks/useAdFree.ts#L43) | [`supabase/migrations/20261028170200_ad_free_redeem.sql:64`](../supabase/migrations/20261028170200_ad_free_redeem.sql#L64) |
 | `release_bring_item` | [`hooks/event/useEventBringList.ts:67`](../hooks/event/useEventBringList.ts#L67) | [`supabase/migrations/20261112190000_event_bring_items.sql:277`](../supabase/migrations/20261112190000_event_bring_items.sql#L277) |
 | `remove_friend` | [`hooks/useFriends.ts:73`](../hooks/useFriends.ts#L73) | [`supabase/migrations/20261028203837_friends.sql:294`](../supabase/migrations/20261028203837_friends.sql#L294) |
-| `remove_payment_store` | [`hooks/usePaymentStores.ts:66`](../hooks/usePaymentStores.ts#L66) | [`supabase/migrations/20261201090000_squarespace_payments.sql:473`](../supabase/migrations/20261201090000_squarespace_payments.sql#L473) |
+| `remove_payment_store` | [`hooks/usePaymentStores.ts:64`](../hooks/usePaymentStores.ts#L64) | [`supabase/migrations/20261201090000_squarespace_payments.sql:473`](../supabase/migrations/20261201090000_squarespace_payments.sql#L473) |
 | `replace_tournament_schedule` | [`hooks/tournament/api.ts:394`](../hooks/tournament/api.ts#L394) | [`supabase/migrations/20261025120000_tournament_rpcs.sql:100`](../supabase/migrations/20261025120000_tournament_rpcs.sql#L100) |
 | `report_user` | [`hooks/useReportUser.ts:13`](../hooks/useReportUser.ts#L13) | [`supabase/migrations/20261113010000_user_reports.sql:51`](../supabase/migrations/20261113010000_user_reports.sql#L51) |
 | `respond_friend_request` | [`hooks/useFriends.ts:72`](../hooks/useFriends.ts#L72) | [`supabase/migrations/20261028203837_friends.sql:216`](../supabase/migrations/20261028203837_friends.sql#L216) |
@@ -573,9 +574,9 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `send_friend_request` | [`hooks/useFriends.ts:70`](../hooks/useFriends.ts#L70) | [`supabase/migrations/20261028203837_friends.sql:144`](../supabase/migrations/20261028203837_friends.sql#L144) |
 | `set_best_friend` | [`hooks/useFriends.ts:74`](../hooks/useFriends.ts#L74) | [`supabase/migrations/20261028203837_friends.sql:318`](../supabase/migrations/20261028203837_friends.sql#L318) |
 | `set_club_game_alerts` | [`hooks/club/useClubMembership.ts:69`](../hooks/club/useClubMembership.ts#L69) | [`supabase/migrations/20261113120000_new_game_alerts.sql:48`](../supabase/migrations/20261113120000_new_game_alerts.sql#L48) |
-| `set_event_payment_link` | [`hooks/usePaymentStores.ts:111`](../hooks/usePaymentStores.ts#L111) | [`supabase/migrations/20261201090000_squarespace_payments.sql:86`](../supabase/migrations/20261201090000_squarespace_payments.sql#L86) |
+| `set_event_payment_link` | [`hooks/usePaymentStores.ts:109`](../hooks/usePaymentStores.ts#L109) | [`supabase/migrations/20261201090000_squarespace_payments.sql:86`](../supabase/migrations/20261201090000_squarespace_payments.sql#L86) |
 | `set_no_show` | [`hooks/event/useEventAttendance.ts:305`](../hooks/event/useEventAttendance.ts#L305) | [`supabase/migrations/20261104190000_event_no_show.sql:60`](../supabase/migrations/20261104190000_event_no_show.sql#L60) |
-| `set_payment_alt_email` | [`hooks/event/usePayToJoin.ts:136`](../hooks/event/usePayToJoin.ts#L136) | [`supabase/migrations/20261201090000_squarespace_payments.sql:173`](../supabase/migrations/20261201090000_squarespace_payments.sql#L173) |
+| `set_payment_alt_email` | [`hooks/event/usePayToJoin.ts:133`](../hooks/event/usePayToJoin.ts#L133) | [`supabase/migrations/20261201090000_squarespace_payments.sql:173`](../supabase/migrations/20261201090000_squarespace_payments.sql#L173) |
 | `update_tournament` | [`hooks/tournament/useSaveTournament.ts:35`](../hooks/tournament/useSaveTournament.ts#L35) | [`supabase/migrations/20261126040000_tournament_hosting.sql:217`](../supabase/migrations/20261126040000_tournament_hosting.sql#L217) |
 | `vote_club_poll` | [`hooks/useClubPollActions.ts:46`](../hooks/useClubPollActions.ts#L46) | [`supabase/migrations/20261113180000_club_polls.sql:174`](../supabase/migrations/20261113180000_club_polls.sql#L174) |
 
@@ -613,7 +614,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | Storage bucket | `club-avatars` | [`hooks/club/useClubMedia.ts:15`](../hooks/club/useClubMedia.ts#L15) |
 | Edge Function | `places-proxy` | [`components/LocationPickerField.tsx:70`](../components/LocationPickerField.tsx#L70) |
 | Edge Function | `send-feedback-email` | [`lib/feedback.ts:15`](../lib/feedback.ts#L15) |
-| Edge Function | `squarespace-sync` | [`hooks/event/usePayToJoin.ts:93`](../hooks/event/usePayToJoin.ts#L93) |
+| Edge Function | `squarespace-sync` | [`hooks/event/usePayToJoin.ts:90`](../hooks/event/usePayToJoin.ts#L90) |
 
 </details>
 

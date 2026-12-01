@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { AppState } from 'react-native'
-import type { SupabaseClient } from '@supabase/supabase-js'
 import { supabase } from '../../lib/supabase'
 import { invalidate, queryKey, useQuery } from '../../lib/query'
 import { openCheckout } from '../../lib/openCheckout'
@@ -13,9 +12,7 @@ import { holdMsLeft, holdState, isFreshHold } from '../../utils/payToJoin'
 import { eventKeys } from './keys'
 import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi } from '../../types'
 
-// TEMPORARY: the payment tables aren't in types/database.ts until it is regenerated from live
-// after #449 merges; read them through an untyped client with the row types in types/index.ts.
-const db = supabase as unknown as SupabaseClient
+const db = supabase
 
 export const LINK_COLUMNS = 'event_id, store_id, product_id, variant_id, product_url, product_title, price_cents'
 export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, alt_email'
@@ -133,7 +130,7 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   }, [state, hold.data, title, pay])
 
   const setAltEmail = useCallback(async (email: string) => {
-    const { error } = await supabase.rpc('set_payment_alt_email' as never, { p_event_id: eventId, p_email: email.trim() } as never)
+    const { error } = await supabase.rpc('set_payment_alt_email', { p_event_id: eventId, p_email: email.trim() })
     if (error) {
       toast.error("Couldn't save that email", error)
       return false
