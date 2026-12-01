@@ -37,7 +37,7 @@ export type PaymentHold = { id: string; eventId: string; emails: string[]; heldA
 
 export type MatchResult = {
   matched: { holdId: string; orderId: string; lineItemId: string }[]
-  unmatched: { orderId: string; lineItemId: string; email: string | null; amountCents: number; productId: string | null; reason: UnmatchedReason }[]
+  unmatched: { orderId: string; orderNumber: string | null; lineItemId: string; email: string | null; amountCents: number; productId: string | null; reason: UnmatchedReason }[]
 }
 export type UnmatchedReason = 'no-hold' | 'extra'
 
@@ -92,7 +92,7 @@ export function matchOrders(
       if (!itemLinks.length) continue // not a product any game uses: none of vteam's business
       const paid = cents(item.unitPricePaid.value)
       const report = (reason: UnmatchedReason) =>
-        result.unmatched.push({ orderId: order.id, lineItemId: item.id, email: order.customerEmail, amountCents: paid, productId: item.productId, reason })
+        result.unmatched.push({ orderId: order.id, orderNumber: order.orderNumber ?? null, lineItemId: item.id, email: order.customerEmail, amountCents: paid, productId: item.productId, reason })
 
       const events = new Set(itemLinks.map(l => l.eventId))
       const inTime = open.filter(h => !taken.has(h.id) && events.has(h.eventId) && h.emailSet.has(email) && placed >= h.held - HOLD_EARLY_GRACE_MS)

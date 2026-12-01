@@ -312,6 +312,7 @@ export const SETTINGS_SCREENS: Record<string, { title: string; kicker?: string }
   'metrics/index': { title: 'Admin metrics', kicker: 'Admin' },
   'metrics/[id]': { title: 'Person', kicker: 'Admin metrics' },
   notifications: { title: 'Notifications' },
+  payments: { title: 'Payments' },
   silenced: { title: 'Silenced people' },
 }
 /** Events feed filter button & sheet, and "You're signed up" rail (#423). */
@@ -365,4 +366,37 @@ export const PAY_COPY = {
   sheetTitle: "You're in once you pay",
   reminder: (minutes: number, title: string) => `${minutes} min left to pay for ${title}`,
   reminderAction: 'Pay',
+} as const
+
+/** The host's side of pay to join with Squarespace (#448): Settings → Payments and the host form. */
+export const PAY_HOST_COPY = {
+  intro: "Connect your Squarespace store and players who join your paid games pay there. They're in once their order comes through.",
+  loadError: "Couldn't load your stores. Try again.",
+  clubStore: 'Club store',
+  connectTitle: 'Connect a Squarespace store',
+  steps: [
+    'In Squarespace, open Settings → Developer API keys.',
+    'Generate a key with Orders and Products set to read.',
+    'Paste it here.',
+  ],
+  keyPlaceholder: 'Paste the API key',
+  keyTooShort: 'Paste the whole key from Squarespace.',
+  removeTitle: (name: string) => `Remove ${name}?`,
+  removeBody: 'Games paid there go back to free until you pick another way to pay.',
+  unmatchedTitle: 'Payments nobody matched',
+  unmatchedIntro: "These came in on your store, but the email isn't anyone's on vteam. Message them, then clear it.",
+  noEmail: 'No email on the order',
+  // Host form
+  priceHeading: 'Price',
+  modes: { free: 'Free', squarespace: 'Squarespace', venmo: 'Venmo' },
+  connectFirst: 'Connect your Squarespace store to take payments.',
+  connect: 'Connect a store',
+  pickProduct: 'Pick the product players buy',
+  change: 'Change',
+  pickerTitle: 'What do players buy?',
+  pasteLink: 'Or paste the product link',
+  pasteNoMatch: "That link isn't a product in this store.",
+  noProducts: 'No products in this store yet. Add one in Squarespace.',
+  productsError: "Couldn't load the products. Try again.",
+  linkFailed: "The game saved, but linking the Squarespace product didn't. Open it and pick the product again.",
 } as const

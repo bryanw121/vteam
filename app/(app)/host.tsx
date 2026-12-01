@@ -28,6 +28,8 @@ import { useHostContext } from '../../hooks/host/useHostContext'
 import { useHostForm } from '../../hooks/host/useHostForm'
 import { useHostBringList } from '../../hooks/host/useHostBringList'
 import { useSaveEvent } from '../../hooks/host/useSaveEvent'
+import { useHostPayLink } from '../../hooks/host/useHostPayLink'
+import { PAY_HOST_COPY } from '../../constants/copy'
 import { eventDates, formWithTemplate } from '../../utils/hostForm'
 import { draftsFromTemplate, templateBringItems } from '../../utils/bringList'
 import { defaultRecurrenceEndDate } from '../../utils/recurrence'
@@ -65,6 +67,8 @@ export default function HostEventScreen() {
   const bring = useHostBringList(editId, userId)
   const { tags: availableTags, tagsLoading, ownedClubs, recentVenues, templatesQuery, refetchAll } = useHostContext(userId, view === 'templates')
   const saveMutation = useSaveEvent()
+  // How players pay (#448): Free, a product on the host's Squarespace store, or Venmo.
+  const pay = useHostPayLink(editId ?? null, text => setField('priceText', text), form.priceText)
 
   const [loading, setLoading] = useState(false)
   const [saveAsTemplate, setSaveAsTemplate] = useState(false)
@@ -122,6 +126,9 @@ export default function HostEventScreen() {
         return
       }
 
+      // Squarespace: link each saved game to the product (or unlink an edit that left it).
+      if (!(await pay.save(editId ? [editId] : ids))) toast.show({ message: PAY_HOST_COPY.linkFailed, variant: 'warning' })
+
       // What to bring, the poll link and the template are conveniences: each
       // reports its own failure and never undoes the game.
       if (editId) {
@@ -163,6 +170,7 @@ export default function HostEventScreen() {
       showResult('saved', ids.length > 1 ? `${ids.length} events created!` : 'Event created!')
       reset()
       bring.reset()
+      pay.reset()
       setSaveAsTemplate(false)
       setTemplateName('')
     } finally {
@@ -249,7 +257,7 @@ export default function HostEventScreen() {
           }}
         />
         <PlayersSection form={form} setField={setField} tags={availableTags} selectedTagIds={selectedTagIds} onToggleTag={toggleTag} />
-        <DetailsSection form={form} setField={setField} />
+        <DetailsSection form={form} setField={setField} pay={pay} />
         {/* ── What to bring (#256) ── */}
         <BringItemsSection
           drafts={bring.drafts}

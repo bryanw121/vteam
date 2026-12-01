@@ -1,5 +1,5 @@
 /** Props of the host form's sections (#188 part 3; components/host/*Section). */
-import type { CreateEventForm, HostRecurrence, LocationValue, OwnedClubOption, Tag } from './index'
+import type { CreateEventForm, HostRecurrence, LocationValue, OwnedClubOption, Tag, HostPayApi } from './index'
 
 export type SetHostField = <K extends keyof CreateEventForm>(key: K, value: CreateEventForm[K]) => void
 
@@ -29,10 +29,12 @@ export type HostPlayersSectionProps = {
   onToggleTag: (id: string) => void
 }
 
-/** Description, price + Venmo, surface. */
+/** Description, price + how players pay, surface. */
 export type HostDetailsSectionProps = {
   form: CreateEventForm
   setField: SetHostField
+  /** Free | Squarespace | Venmo (#448). */
+  pay: HostPayApi
 }
 
 export type HostApprovalSectionProps = {

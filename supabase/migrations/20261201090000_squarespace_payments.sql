@@ -311,6 +311,8 @@ begin
   -- The capacity trigger may have waitlisted the insert, or they were waitlisted already.
   update public.event_attendees set status = 'attending'
    where event_id = p_event_id and user_id = p_user_id and status is distinct from 'attending';
+  -- Paid shows where it always has: the host's Paid pills on People, the player's own row.
+  insert into public.event_payments (event_id, user_id) values (p_event_id, p_user_id) on conflict do nothing;
 end;
 $$;
 revoke all on function public.admit_paid_player(uuid, uuid) from public, anon, authenticated;
@@ -337,14 +339,14 @@ begin
         -- filled meanwhile (it goes one over; the capacity trigger runs on insert only).
         if h_released is not null then
           update public.event_payment_holds set released_at = null where id = (m->>'holdId')::uuid;
-          perform public.admit_paid_player(h_event, h_user);
         end if;
+        perform public.admit_paid_player(h_event, h_user);
       end if;
     end if;
   end loop;
   for m in select * from jsonb_array_elements(coalesce(p_unmatched, '[]'::jsonb)) loop
-    insert into public.payment_order_items (store_id, order_id, line_item_id, email, amount_cents, product_id, status, reason)
-    values (p_store_id, m->>'orderId', m->>'lineItemId', m->>'email', (m->>'amountCents')::int, m->>'productId', 'unmatched', m->>'reason')
+    insert into public.payment_order_items (store_id, order_id, order_number, line_item_id, email, amount_cents, product_id, status, reason)
+    values (p_store_id, m->>'orderId', m->>'orderNumber', m->>'lineItemId', m->>'email', (m->>'amountCents')::int, m->>'productId', 'unmatched', m->>'reason')
     on conflict do nothing;
     -- Paid without joining in vteam: when the email is a vteam account and the product is one
     -- upcoming game, they're in. Otherwise it waits on the host's Not matched list.
@@ -373,6 +375,24 @@ begin
 end;
 $$;
 revoke all on function public.record_payment_matches(uuid, jsonb, jsonb) from public, anon, authenticated;
+
+/** The host clears a payment nobody matched from their list (they sorted it out themselves). */
+create or replace function public.dismiss_payment_item(p_store_id uuid, p_order_id text, p_line_item_id text)
+returns void
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+  if not public.can_use_payment_store(p_store_id) then
+    raise exception 'not your store' using errcode = '42501';
+  end if;
+  update public.payment_order_items set status = 'dismissed'
+   where store_id = p_store_id and order_id = p_order_id and line_item_id = p_line_item_id and status = 'unmatched';
+end;
+$$;
+revoke all on function public.dismiss_payment_item(uuid, text, text) from public, anon;
+grant execute on function public.dismiss_payment_item(uuid, text, text) to authenticated;
 
 /**
  * What squarespace-sync has to do (service role only): each store with an unpaid hold (open, or

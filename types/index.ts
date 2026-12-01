@@ -3085,3 +3085,57 @@ export type PayToJoinApi = {
   /** "Paid with a different email?" */
   setAltEmail: (email: string) => Promise<boolean>
 }
+
+/** `payment_stores` as the host reads it (never the key). */
+export type PaymentStore = {
+  id: string
+  owner_id: string
+  club_id: string | null
+  name: string
+  domain: string
+  last_synced_at: string | null
+  created_at: string
+}
+
+/** One product (and its date options) from the `squarespace-store` function. */
+export type StoreProduct = {
+  id: string
+  name: string
+  url: string | null
+  priceCents: number | null
+  variants: { id: string; label: string | null; priceCents: number | null }[]
+}
+
+/** The product a game is paid with, as the host form holds it. */
+export type HostPayLink = {
+  storeId: string
+  productId: string
+  variantId: string | null
+  productUrl: string
+  productTitle: string
+  priceCents: number
+}
+
+/** A payment to the host's store vteam couldn't place (`payment_order_items`, unmatched). */
+export type UnmatchedPayment = {
+  store_id: string
+  order_id: string
+  line_item_id: string
+  order_number: string | null
+  email: string | null
+  amount_cents: number | null
+  product_id: string | null
+  reason: string | null
+  created_at: string
+}
+
+/** How players pay for a game, in the host form. */
+export type HostPayMode = 'free' | 'squarespace' | 'venmo'
+
+/** The host form's payment state (`useHostPayLink`). */
+export type HostPayApi = {
+  mode: HostPayMode
+  setMode: (mode: HostPayMode) => void
+  link: HostPayLink | null
+  pick: (link: HostPayLink) => void
+}
