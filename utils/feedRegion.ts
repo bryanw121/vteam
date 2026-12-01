@@ -57,10 +57,20 @@ export function resolveFeedRegion(input: { picked?: string | null; homeCity?: st
 
 /** A stored pick → region id, or null when it's missing, corrupt or no longer a covered city. */
 export function parseStoredRegion(raw: string | null | undefined): FeedRegionId | null {
+  return parseStoredPick(raw)?.region ?? null
+}
+
+/**
+ * The saved pick and how it was made. `device` ("Use my location") means "follow where I am":
+ * it is checked again on each visit, so someone who drove from Dallas to Austin sees Austin
+ * (Nov 30 2026: a location pick stayed Dallas for good). Older saves have no `how`: a list pick.
+ */
+export function parseStoredPick(raw: string | null | undefined): { region: FeedRegionId; how: 'list' | 'device' } | null {
   if (!raw) return null
   try {
-    const v = JSON.parse(raw) as { region?: unknown } | null
-    return v && isFeedRegion(v.region) ? v.region : null
+    const v = JSON.parse(raw) as { region?: unknown; how?: unknown } | null
+    if (!v || !isFeedRegion(v.region)) return null
+    return { region: v.region, how: v.how === 'device' ? 'device' : 'list' }
   } catch {
     return null
   }

@@ -16,6 +16,7 @@ export const RULES = {
   'font-token': 'A font size that is not a theme.font token (size, heading, emoji, watermark) at the default text size.',
   'tap-target-44': `On a phone, a button or link smaller than ${TAP_MIN} pt in either direction (inline text links excepted).`,
   'page-overflow': 'The page scrolls sideways (wider than the viewport).',
+  'card-overflow': 'Something spills out of a card (Nov 30 2026: the share button hung over the card edge and covered the ⋯ menu): a control laid over a card that reaches its edge, two laid-over controls that cover each other, or text wider than its own box. Keep overlays inside the card (8 pt from the edge), give the card room for them, and give text room.',
   'button-shape': 'A filled action (primary, ink or lavender fill, up to 60 pt tall, with a label) that is not a pill. Use Button, or radius.full on the drawn control.',
 }
 
@@ -99,6 +100,7 @@ export function judge(m, { viewport, tokens, actionFills = [] }) {
     if (!f || !c.label || c.choice || f.radius === 0 || f.h > 60 || f.h <= 0 || !actionFills.includes(f.bg)) continue
     if (f.radius < f.h / 2 - 1) add('button-shape', `"${c.label}" ${f.h} tall, radius ${f.radius}`)
   }
+  for (const o of m.cardOverflows ?? []) add('card-overflow', o)
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
 }
@@ -212,5 +214,43 @@ export const MEASURE_IN_PAGE = () => {
     .filter(el => visible(el) && !el.closest('[data-testid=screen-title]'))
     .map(el => ({ text: short(el.textContent), size: parseFloat(getComputedStyle(el).fontSize), family: fam(el) }))
 
-  return { texts, controls, backs, nativeTitles, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+  // Cards (#377 card-overflow): a control laid over a card (absolutely placed, in the card or
+  // beside it in the same wrapper) must draw inside it, and text inside a card must fit its box.
+  const cardOverflows = []
+  for (const card of document.querySelectorAll('[data-testid$="-card"], [data-testid="event-card"]')) {
+    if (!visible(card)) continue
+    const c = card.getBoundingClientRect()
+    // The card's wrapper and the feed item around it (the ⋯ menu is laid over it from there).
+    const scope = card.parentElement?.parentElement ?? card.parentElement ?? card
+    const overlays = []
+    for (const el of scope.querySelectorAll('[role=button], button, a[href]')) {
+      if (el === card || card.contains(el) && getComputedStyle(el).position !== 'absolute') continue
+      if (!card.contains(el) && getComputedStyle(el).position !== 'absolute') continue
+      if (!visible(el)) continue
+      // What it draws: its filled child when it is a bigger touchable around a smaller control.
+      const drawn = [el.firstElementChild, el].find(x => x && getComputedStyle(x).backgroundColor !== 'rgba(0, 0, 0, 0)') ?? el
+      const b = drawn.getBoundingClientRect()
+      // Laid over the card: it must sit inside, clear of the edge and its border (4 px).
+      const inset = card.contains(el) ? -1 : 4
+      // Only what is laid over this card (another card in the same list is not this one's).
+      if (!card.contains(el) && (b.bottom <= c.top || b.top >= c.bottom || b.right <= c.left || b.left >= c.right)) continue
+      if (b.left < c.left + inset || b.right > c.right - inset || b.top < c.top + inset || b.bottom > c.bottom - inset) cardOverflows.push(`"${label(el)}" on or past the card's edge`)
+      if (getComputedStyle(el).position === 'absolute') overlays.push({ el, b })
+    }
+    // Two controls laid over the same card must not cover each other (the ⋯ menu and Share did).
+    for (let i = 0; i < overlays.length; i++) for (let j = i + 1; j < overlays.length; j++) {
+      const a = overlays[i].b, d = overlays[j].b
+      if (a.left < d.right && d.left < a.right && a.top < d.bottom && d.top < a.bottom) cardOverflows.push(`"${label(overlays[i].el)}" covers "${label(overlays[j].el)}"`)
+    }
+    for (const el of card.querySelectorAll('*')) {
+      if (el.children.length || !el.textContent.trim() || !visible(el)) continue
+      const t = el.getBoundingClientRect()
+      const p = el.parentElement?.getBoundingClientRect()
+      const spills = el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).textOverflow !== 'ellipsis'
+      const outside = p && (t.left < p.left - 1 || t.right > p.right + 1)
+      if (spills || outside) cardOverflows.push(`"${short(el.textContent)}" wider than its box`)
+    }
+  }
+
+  return { texts, controls, backs, nativeTitles, cardOverflows, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }

@@ -6,7 +6,8 @@ import { Text } from '../ui/Text'
 import { BottomSheet, Spinner } from '../ui'
 import { Button } from '../Button'
 import { theme } from '../../constants'
-import { DEVICE_LOCATION_TIMEOUT_MS, FEED_CITY_COPY, FEED_REGIONS } from '../../constants/feedRegions'
+import { FEED_CITY_COPY, FEED_REGIONS } from '../../constants/feedRegions'
+import { canLocateDevice } from '../../lib/deviceLocation'
 import { useFeedCity } from '../../hooks/useFeedCity'
 import { nearestFeedRegion } from '../../utils/feedRegion'
 import type { FeedCityLineProps, FeedCitySheetProps } from '../../types/feedRegion'
@@ -70,32 +71,22 @@ export function FeedCityPill() {
   )
 }
 
-/** The browser's location API; the phone apps don't have a location module yet (next store build). */
-const canLocate = (): boolean =>
-  Platform.OS === 'web' && typeof navigator !== 'undefined' && !!navigator.geolocation
-
 export function FeedCitySheet({ visible, onDismiss, city }: FeedCitySheetProps) {
   const [locating, setLocating] = useState(false)
   const [note, setNote] = useState<string | null>(null)
 
   const close = () => { setNote(null); setLocating(false); onDismiss() }
 
-  const useMyLocation = () => {
-    if (!canLocate() || locating) return
+  const locateMe = async () => {
+    if (!canLocateDevice() || locating) return
     setLocating(true)
     setNote(null)
-    // Asks for permission only here, from this tap. The position is used once, never stored.
-    navigator.geolocation.getCurrentPosition(
-      pos => {
-        setLocating(false)
-        const region = nearestFeedRegion(pos.coords.latitude, pos.coords.longitude)
-        if (!region) { setNote(FEED_CITY_COPY.tooFar); return }
-        city.pick(region, 'device')
-        close()
-      },
-      () => { setLocating(false); setNote(FEED_CITY_COPY.denied) },
-      { maximumAge: 10 * 60_000, timeout: DEVICE_LOCATION_TIMEOUT_MS, enableHighAccuracy: false },
-    )
+    // Asks for permission only here, from this tap. A fresh position, used once, never stored.
+    const result = await city.locate()
+    setLocating(false)
+    if (result.kind === 'region') close()
+    else if (result.kind === 'too-far') setNote(FEED_CITY_COPY.tooFar)
+    else setNote(FEED_CITY_COPY.denied)
   }
 
   return (
@@ -120,12 +111,12 @@ export function FeedCitySheet({ visible, onDismiss, city }: FeedCitySheetProps) 
           )
         })}
       </View>
-      {canLocate() ? (
+      {canLocateDevice() ? (
         <View style={styles.locate}>
           {locating ? (
             <View style={styles.locating}><Spinner label={FEED_CITY_COPY.locating} /><Text style={styles.optionNote}>{FEED_CITY_COPY.locating}</Text></View>
           ) : (
-            <Button label={FEED_CITY_COPY.useLocation} icon="navigate-outline" variant="secondary" onPress={useMyLocation} testID="feed-city-locate" />
+            <Button label={FEED_CITY_COPY.useLocation} icon="navigate-outline" variant="secondary" onPress={() => void locateMe()} testID="feed-city-locate" />
           )}
           <Text style={styles.note} role={note ? 'alert' : undefined}>{note ?? FEED_CITY_COPY.note}</Text>
         </View>

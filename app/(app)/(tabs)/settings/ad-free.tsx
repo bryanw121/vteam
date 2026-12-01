@@ -9,6 +9,9 @@ import { toast } from '../../../../lib/toast'
 import { useAdFreeStatus, useRedeemAdFree } from '../../../../hooks/useAdFree'
 import { GENERIC_ERROR_MESSAGE, shared, theme } from '../../../../constants'
 import { adFreeView, formatAdFreeDate } from '../../../../utils/adFree'
+import { ADS_LAUNCHED } from '../../../../constants/ads'
+import { Redirect } from 'expo-router'
+import { routes } from '../../../../utils/routes'
 
 /**
  * Spend points to hide ads (banners and sponsored slots) for a while. The
@@ -16,6 +19,12 @@ import { adFreeView, formatAdFreeDate } from '../../../../utils/adFree'
  * is running extends it from its current end.
  */
 export default function AdFreeScreen() {
+  // Ads aren't part of vteam yet: an old link lands on Profile instead (constants/ads.ts).
+  if (!ADS_LAUNCHED) return <Redirect href={routes.profile()} />
+  return <AdFreeOffer />
+}
+
+function AdFreeOffer() {
   const status = useAdFreeStatus()
   const redeem = useRedeemAdFree()
   const [confirming, setConfirming] = useState(false)

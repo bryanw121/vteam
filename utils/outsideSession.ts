@@ -107,3 +107,14 @@ export function listedLine(session: Pick<ExternalSession, 'source_id' | 'verifie
   const when = days <= 0 ? 'checked today' : days === 1 ? 'checked yesterday' : `checked ${days} days ago`
   return `${where} · ${when}`
 }
+
+/**
+ * The time a feed card shows: when it starts, "6:00pm", never a range (Nov 30 2026: "6:00pm to 12"
+ * crowded the tile; the end is on the event page and in the session sheet). Device time, like
+ * every other card.
+ */
+export function cardStartTime(startsAt: string): string {
+  const s = new Date(startsAt)
+  const h = s.getHours()
+  return `${h % 12 || 12}:${String(s.getMinutes()).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`
+}

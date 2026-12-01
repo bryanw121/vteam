@@ -4,6 +4,7 @@ import { Text } from '../ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import type { SettingsSection } from '../../utils/routes'
+import { ADS_LAUNCHED } from '../../constants/ads'
 
 type Props = {
   onOpen: (section: SettingsSection) => void
@@ -53,7 +54,7 @@ const MENU_GROUPS: readonly MenuGroup[] = [
       { title: 'Hidden in feed', icon: 'funnel-outline', tone: 'primary', section: 'hidden' },
       { title: 'Silenced people', icon: 'eye-off-outline', tone: 'primary', section: 'silenced' },
       { title: 'Account settings', icon: 'settings-outline', tone: 'primary', section: 'account' },
-      { title: 'Go ad-free', icon: 'sparkles-outline', tone: 'warning', section: 'ad-free' },
+      ...(ADS_LAUNCHED ? [{ title: 'Go ad-free', icon: 'sparkles-outline', tone: 'warning', section: 'ad-free' } as const] : []),
       { title: 'Experiments', icon: 'flask-outline', tone: 'cool', section: 'experimental' },
     ],
   },

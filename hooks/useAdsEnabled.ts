@@ -1,6 +1,7 @@
 import { useSession } from '../contexts/session'
 import { adsEnabled } from '../utils/feedAds'
 import { useAdFreeStatus } from './useAdFree'
+import { ADS_LAUNCHED } from '../constants/ads'
 
 /**
  * Whether this viewer sees ads. Every ad surface (feed banners, sponsored
@@ -13,7 +14,8 @@ import { useAdFreeStatus } from './useAdFree'
  */
 export function useAdsEnabled(): boolean {
   const { userId } = useSession()
-  const status = useAdFreeStatus()
+  const status = useAdFreeStatus({ enabled: ADS_LAUNCHED })
+  if (!ADS_LAUNCHED) return false
   if (!userId) return true
   if (!status.data) return status.error !== null
   return adsEnabled({ adFreeUntil: status.data.ad_free_until })

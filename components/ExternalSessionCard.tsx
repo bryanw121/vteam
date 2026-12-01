@@ -16,7 +16,7 @@ import { OUTSIDE_SESSION_COPY } from '../constants/copy'
 import { OutsideShareButton } from './OutsideShareButton'
 import { routes } from '../utils/routes'
 import { sessionShareText } from '../utils/outsideShare'
-import { signupButtonLabel } from '../utils/outsideSession'
+import { cardStartTime, signupButtonLabel } from '../utils/outsideSession'
 
 type Props = {
   session: ExternalSession
@@ -88,26 +88,12 @@ function findingLabel(finding: Exclude<SessionLinkDecision, { action: 'open' }>)
  * useOutsideSessionLink asks Schelagg whether the venue still lists it
  * (≤1.5s), and asks first if it was cancelled, moved or dropped.
  */
-function sessionTimeTileParts(startsAt: string, endsAt: string | null | undefined): { start: string; end: string } {
-  const s = new Date(startsAt)
-  const sh = s.getHours()
-  const sm = s.getMinutes()
-  const startPeriod = sh < 12 ? 'am' : 'pm'
-  const start = `${sh % 12 || 12}:${String(sm).padStart(2, '0')}${startPeriod}`
-  if (endsAt) {
-    const e = new Date(endsAt)
-    const eh = e.getHours()
-    const em = e.getMinutes()
-    const endClock = em === 0 ? `${eh % 12 || 12}` : `${eh % 12 || 12}:${String(em).padStart(2, '0')}`
-    return { start, end: `to ${endClock}` }
-  }
-  return { start, end: '' }
-}
 
 function ExternalSessionCardInner({ session, menuInset = false, onOpen }: Props) {
   const surface = session.surface ? { label: SURFACE_LABELS[session.surface], color: SURFACE_ACCENTS[session.surface] } : null
   const timeRange = formatSessionTimeRange(session.starts_at, session.ends_at)
-  const tile = sessionTimeTileParts(session.starts_at, session.ends_at)
+  // Cards show when it starts; the end is in the session sheet (Nov 30 2026).
+  const startLabel = cardStartTime(session.starts_at)
   const kind = [surface?.label, session.session_type].filter(Boolean).join(' ').toLowerCase()
   const kindLabel = kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : null
   const metaLine = [session.venue, kindLabel, session.price].filter(Boolean).join(' · ')
@@ -122,20 +108,19 @@ function ExternalSessionCardInner({ session, menuInset = false, onOpen }: Props)
   const confirmation = sessionConfirmation(session, useToday())
 
   return (
-    <View>
+    <View style={shared.externalCardWrap}>
     <TouchableOpacity
       activeOpacity={0.85}
       onPress={() => (onOpen ? onOpen(session) : void link.open())}
       disabled={onOpen ? false : !session.signup_url || link.checking}
-      style={shared.externalCard}
+      style={[shared.externalCard, shared.externalCardInWrap]}
       accessibilityRole={onOpen ? 'button' : 'link'}
       accessibilityState={{ busy: link.checking }}
       accessibilityLabel={`${session.title} at ${session.venue}, ${timeRange}. ${finding ? `${finding}. ` : confirmation.note ? `${confirmation.note}. ` : ''}${signupLabel ?? ''}`}
       testID="external-session-card"
     >
-      <View style={[shared.externalDateBlock, { width: 54, backgroundColor: theme.colors.time }]} testID="external-session-time">
-        <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.timeInk }]} numberOfLines={1}>{tile.start}</Text>
-        <Text style={[shared.externalDay, { letterSpacing: 0, color: theme.colors.timeText }]} numberOfLines={1}>{tile.end}</Text>
+      <View style={[shared.externalDateBlock, { width: 64, backgroundColor: theme.colors.time }]} testID="external-session-time">
+        <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.timeInk }]} numberOfLines={1}>{startLabel}</Text>
       </View>
 
       <View style={[shared.externalBody, { paddingRight: 36 }]}>

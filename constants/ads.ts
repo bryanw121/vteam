@@ -14,3 +14,11 @@ export const FEED_ADS = {
 
 /** Label on every ad surface, so a promoted card is never mistaken for a regular one. */
 export const SPONSORED_LABEL = 'Sponsored'
+
+/**
+ * Whether ads are part of vteam yet. While false nobody sees anything about them: no banners or
+ * sponsored slots in the feed, no Go ad-free row or screen, no ad-free line on account deletion,
+ * and the ad tables aren't read (`__tests__/adsHidden.test.ts`). The tables, functions and
+ * screens stay, ready for launch. Nov 30 2026: hidden before the App Store launch.
+ */
+export const ADS_LAUNCHED = false
