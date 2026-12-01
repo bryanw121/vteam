@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { useKeepWhileClosing } from '../../hooks/useKeepWhileClosing'
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
 import { Text } from './Text'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -27,8 +28,12 @@ import type { BottomSheetProps } from '../../types'
 /** The dialog's width on wide web when a sheet doesn't set `maxWidth`. */
 const DIALOG_MAX_WIDTH = 520
 
-export function BottomSheet({ visible, onDismiss, title, children, onClosed, maxWidth, accessibilityLabel }: BottomSheetProps) {
+export function BottomSheet({ visible, onDismiss, title: liveTitle, children: liveChildren, onClosed, maxWidth, accessibilityLabel: liveLabel }: BottomSheetProps) {
   const insets = useSafeAreaInsets()
+  // While it closes, the sheet keeps what it showed last (`keepWhileClosing`): screens clear the
+  // thing a sheet shows in the same render that hides it (the session, the item to hide), and the
+  // sheet used to shrink to an empty strip before sliding away, a flicker on every close (Dec 1 2026).
+  const { children, title, accessibilityLabel } = useKeepWhileClosing(visible, { children: liveChildren, title: liveTitle, accessibilityLabel: liveLabel })
   const onClosedRef = useRef(onClosed)
   onClosedRef.current = onClosed
   const wasVisible = useRef(visible)

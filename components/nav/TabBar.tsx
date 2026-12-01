@@ -69,6 +69,7 @@ export function TabBar({ activeTabIndex, chatUnread, createMenu, onTabPress, tra
                       accessibilityRole="button"
                       accessibilityLabel={active ? `${tab.name}, current tab` : tab.name}
                       style={shared.navTab}
+                      testID={`tab-${tab.key}`}
                     >
                       <View style={shared.navTabIcon}>
                         <Ionicons name={tab.icon} size={20} color={active ? theme.colors.primaryText : theme.colors.navInk} />
