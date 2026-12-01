@@ -85,7 +85,7 @@ try {
   // The components, in the lab (app/ui-lab.tsx): content cleared in the same render that hides them.
   const LAB = ['/ui-lab', '[data-testid="lab-open-sheet"]']
   await step('lab sheet', page => closeSheet(page, 'BottomSheet (lab)', '[data-testid="lab-open-sheet"]'), LAB)
-  await step('lab dialog', page => closeSheet(page, 'ConfirmDialog (lab)', '[data-testid="lab-open-dialog"]', { sheetId: 'lab-dialog-card', backdropId: 'lab-dialog-backdrop' }), LAB)
+  await step('lab dialog', page => closeSheet(page, 'ConfirmDialog (lab)', '[data-testid="lab-open-dialog"]', { sheetId: 'lab-dialog-panel', backdropId: 'lab-dialog-backdrop' }), LAB)
   // On a real screen: a sheet that writes the address (?session=).
   await step('close the session sheet', async page => {
     const marked = await mark(page)

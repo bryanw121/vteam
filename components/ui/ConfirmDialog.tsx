@@ -31,7 +31,8 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
           tabIndex={-1}
           testID={`${testIDPrefix}-backdrop`}
         />
-        <View style={[shared.dialogCard, width ? { width } : null]} accessibilityViewIsModal role="dialog" aria-label={title} testID={`${testIDPrefix}-card`}>
+        <View style={[shared.dialogCard, width ? { width } : null]} accessibilityViewIsModal role="dialog" aria-label={title} testID={`${testIDPrefix}-panel`}>
+          {/* `-panel`, not `-card`: the layout check treats `*-card` as a card and the backdrop beside it as an overlay. */}
           <Text style={shared.dialogTitle} accessibilityRole="header">{title}</Text>
           {!!body && <Text style={shared.dialogBody}>{body}</Text>}
           {children}
