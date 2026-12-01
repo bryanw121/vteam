@@ -17,7 +17,7 @@ type Props = { pay: PayToJoinApi; isAttending: boolean }
 /**
  * Pay to join with Squarespace (#448): what the player sees for a game linked to a product.
  * Before joining, the price and the 10-minute hold in one line; while held, the countdown, the
- * email to pay with (Copy), the pay button and "Check again"; then Paid, or that the spot went.
+ * email to pay with (Copy), and the pay button (it checks by itself on the way back); then Paid, or that the spot went.
  * Used in the Join sheet and on the Details tab.
  */
 export function PayToJoinPanel({ pay, isAttending }: Props) {
@@ -76,9 +76,10 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
       <View style={[styles.status, { backgroundColor: theme.colors.toastWarningBg }]}>
         <Ionicons name="time-outline" size={20} color={theme.colors.text} />
         <Text style={styles.statusText}>
-          {pay.state === 'checking' ? PAY_COPY.checking : PAY_COPY.held}
+          {checkingNow ? PAY_COPY.checking : PAY_COPY.held}
         </Text>
-        {pay.state === 'held' && (
+        {checkingNow && <Spinner label={PAY_COPY.checking} />}
+        {!checkingNow && (
           <Text testID="pay-countdown" style={styles.countdown} accessibilityLabel={`${formatCountdown(pay.msLeft)} left`}>
             {formatCountdown(pay.msLeft)}
           </Text>
@@ -106,14 +107,6 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
       )}
 
       <Button testID="pay-open-checkout" label={PAY_COPY.payButton(price)} icon="open-outline" onPress={() => { void pay.pay() }} />
-      <Button
-        testID="pay-check-again"
-        label={checkingNow ? PAY_COPY.checkingShort : PAY_COPY.checkAgain}
-        variant="secondary"
-        loading={pay.checking}
-        onPress={() => { void pay.checkNow() }}
-      />
-      {checkingNow && !pay.checking && <Spinner label={PAY_COPY.checking} />}
 
       {altOpen ? (
         <View style={{ gap: 6 }}>
