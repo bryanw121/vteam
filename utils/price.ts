@@ -69,3 +69,8 @@ export function formatPrice(price: number | null | undefined): string {
 export function formatPriceAmount(price: number): string {
   return price % 1 === 0 ? String(price) : price.toFixed(PRICE_DECIMALS)
 }
+
+/** "$12", "$12.50". */
+export function formatCents(cents: number): string {
+  return cents % 100 === 0 ? `$${cents / 100}` : `$${(cents / 100).toFixed(2)}`
+}

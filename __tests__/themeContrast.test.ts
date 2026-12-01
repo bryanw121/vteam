@@ -16,6 +16,13 @@ function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05)
 }
 
+/** `color` + a two-hex-digit alpha, drawn over `under`. */
+function tint(color: string, alpha: string, under: string): string {
+  const a = parseInt(alpha, 16) / 255
+  const ch = (hex: string, i: number) => parseInt(hex.replace('#', '').slice(i, i + 2), 16)
+  return '#' + [0, 2, 4].map(i => Math.round(ch(color, i) * a + ch(under, i) * (1 - a)).toString(16).padStart(2, '0')).join('')
+}
+
 const TEXT = ['text', 'subtext', 'subtextStrong', 'primaryText', 'error', 'warning', 'success', 'warm', 'hot', 'cool'] as const
 const SURFACES = ['background', 'card', 'primarySoft'] as const
 const WHITE_ON = ['primary', 'coverOpen', 'coverTournament', 'dangerFill'] as const
@@ -26,6 +33,12 @@ describe.each([
 ] as const)('%s palette', (_name, colors) => {
   it.each(TEXT.flatMap(t => SURFACES.map(s => [t, s] as const)))('%s on %s is at least 4.5:1', (text, surface) => {
     expect(contrast(colors[text], colors[surface])).toBeGreaterThanOrEqual(4.5)
+  })
+
+  // Coloured chips and pills draw their text on a tint of the same colour (`color + '1A'` / `'1F'`)
+  // over the page: the event page's fact chips, spots-left pill, icon tiles.
+  it.each(TEXT.flatMap(t => (['1A', '1F'] as const).map(a => [t, a] as const)))('%s on its own %s tint over the page is at least 4.5:1', (text, alpha) => {
+    expect(contrast(colors[text], tint(colors[text], alpha, colors.background))).toBeGreaterThanOrEqual(4.5)
   })
 
   it.each(WHITE_ON)('white on %s is at least 4.5:1', fill => {

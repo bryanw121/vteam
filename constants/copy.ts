@@ -312,6 +312,7 @@ export const SETTINGS_SCREENS: Record<string, { title: string; kicker?: string }
   'metrics/index': { title: 'Admin metrics', kicker: 'Admin' },
   'metrics/[id]': { title: 'Person', kicker: 'Admin metrics' },
   notifications: { title: 'Notifications' },
+  payments: { title: 'Payments' },
   silenced: { title: 'Silenced people' },
 }
 /** Events feed filter button & sheet, and "You're signed up" rail (#423). */

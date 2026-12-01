@@ -116,6 +116,7 @@ export const NOTIFICATION_TYPES = [
   'chat_mention',
   'report_resolved',
   'moderation_warning',
+  'payment_hold',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -2998,6 +2999,8 @@ export type EventWhoIsInProps = {
   onOpenPeople: () => void
   /** "Get a reminder?" under the card while the viewer is going (WebPushNudge). */
   footer?: ReactNode
+  /** Pay to join (#448): joined but not paid yet, so the pill says so instead of "You're going". */
+  awaitingPayment?: boolean
 }
 export type EventHostNoteProps = {
   hosts: { id: string; name: string; avatarUrl: string | null; border: Profile['selected_border']; isMe: boolean; label: 'Host' | 'Co-host' }[]
@@ -3029,4 +3032,110 @@ export type ProgramSheetProps = {
   onClosed?: () => void
   onFindTeam: (program: ExternalProgram) => void
   onScores: (program: ExternalProgram) => void
+}
+
+// ─── Pay to join with Squarespace (#448) ────────────────────────────────────
+// App-side shapes of the payment rows (the tables are in types/database.ts).
+
+/** `event_payment_links`: the Squarespace product a game is paid with (anyone may read). */
+export type PaymentLinkRow = {
+  event_id: string
+  store_id: string
+  product_id: string
+  variant_id: string | null
+  product_url: string
+  product_title: string | null
+  price_cents: number
+}
+
+/** `event_payment_holds`: the viewer's own hold on a game. */
+export type PaymentHoldRow = {
+  id: string
+  event_id: string
+  user_id: string
+  held_at: string
+  expires_at: string
+  paid_at: string | null
+  released_at: string | null
+  alt_email: string | null
+}
+
+/** none: no hold; held: time left; checking: ran out, the server hasn't decided yet; paid; released. */
+export type PayHoldState = 'none' | 'held' | 'checking' | 'paid' | 'released'
+
+/** An open hold with its game's title, for the 5- and 1-minute banners on any screen. */
+export type OpenPaymentHold = PaymentHoldRow & { events: { title: string } | null }
+
+/** What the event screen's pay panel and sheet need (`usePayToJoin`). */
+export type PayToJoinApi = {
+  link: PaymentLinkRow | null
+  hold: PaymentHoldRow | null
+  state: PayHoldState
+  msLeft: number
+  /** The email the player pays with: their vteam email. */
+  email: string | null
+  checking: boolean
+  sheetOpen: boolean
+  openSheet: () => void
+  closeSheet: () => void
+  /** Opens the product page (in-app browser on phones, a new tab on the web), then checks. */
+  pay: () => Promise<void>
+  /** Asks the server to look for the order now. */
+  checkNow: () => Promise<void>
+  /** "Paid with a different email?" */
+  setAltEmail: (email: string) => Promise<boolean>
+}
+
+/** `payment_stores` as the host reads it (never the key). */
+export type PaymentStore = {
+  id: string
+  owner_id: string
+  club_id: string | null
+  name: string
+  domain: string
+  last_synced_at: string | null
+  created_at: string
+}
+
+/** One product (and its date options) from the `squarespace-store` function. */
+export type StoreProduct = {
+  id: string
+  name: string
+  url: string | null
+  priceCents: number | null
+  variants: { id: string; label: string | null; priceCents: number | null }[]
+}
+
+/** The product a game is paid with, as the host form holds it. */
+export type HostPayLink = {
+  storeId: string
+  productId: string
+  variantId: string | null
+  productUrl: string
+  productTitle: string
+  priceCents: number
+}
+
+/** A payment to the host's store vteam couldn't place (`payment_order_items`, unmatched). */
+export type UnmatchedPayment = {
+  store_id: string
+  order_id: string
+  line_item_id: string
+  order_number: string | null
+  email: string | null
+  amount_cents: number | null
+  product_id: string | null
+  reason: string | null
+  created_at: string
+}
+
+/** How players pay for a game, in the host form. */
+export type HostPayMode = 'free' | 'squarespace' | 'venmo'
+
+/** The host form's payment state (`useHostPayLink`). */
+export type HostPayApi = {
+  mode: HostPayMode
+  setMode: (mode: HostPayMode) => void
+  link: HostPayLink | null
+  pick: (link: HostPayLink) => void
 }

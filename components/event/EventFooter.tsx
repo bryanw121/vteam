@@ -15,6 +15,8 @@ type Props = {
   docScrollActive: boolean
   bottomInset: number
   onHeightChange: (height: number) => void
+  /** Pay to join (#448): the Squarespace price, shown on Join. */
+  payPriceCents?: number | null
 }
 
 /** The Details tab's bottom bar: Join / Leave while a game is ahead (or cancelled), the recap once it has been played (#227). */
@@ -36,6 +38,7 @@ export function EventFooter(p: Props) {
       eventStatus={p.status}
       // An explicit host setting; never inferred from price.
       requiresApproval={p.event.requires_approval === true}
+      payPriceCents={p.payPriceCents ?? null}
       attendance={p.attendance}
       onLeave={p.onLeave}
       onAddGuest={p.onAddGuest}

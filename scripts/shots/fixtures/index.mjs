@@ -106,7 +106,7 @@ export function buildFixtures(now) {
     ev('beginnerClinic', { title: 'Beginner Passing Clinic', created_by: P.aishak, club_id: C.juniors, location: 'Round Rock Sports Center', latitude: 30.5083, longitude: -97.6789, event_date: t.naive(1, 10, 0), duration_minutes: 90, max_attendees: 10, price: 15, venmo_handle: 'aisha-khan', requires_approval: true, skill_levels: ['d', 'c'], description: 'Fundamentals of forearm passing and serve receive. No experience needed.' }),
     ev('tuesdayIndoor', { title: 'Indoor Open Gym', created_by: P.jordanr, club_id: C.indoor, location: 'Dittmar Recreation Center', latitude: 30.1880, longitude: -97.7951, event_date: t.naive(2, 19, 30), max_attendees: 12, price: 5, venmo_handle: 'jordan-reyes', skill_levels: ['b', 'bb'] }),
     ev('queensOfCourt', { title: 'Queens of the Court', created_by: P.sofiag, location: 'Volleyball Austin', latitude: 30.3780, longitude: -97.7330, event_date: t.naive(3, 18, 0), max_attendees: 12, surface: 'sand', skill_levels: ['a', 'aa_plus'] }),
-    ev('grassTriples', { title: 'Grass Triples at Zilker', created_by: P.sofiag, club_id: C.zilker, location: 'Zilker Park Great Lawn', latitude: 30.2669, longitude: -97.7729, event_date: t.naive(4, 9, 30), duration_minutes: 150, max_attendees: 12, surface: 'grass' }),
+    ev('grassTriples', { title: 'Grass Triples at Zilker', created_by: P.sofiag, club_id: C.zilker, location: 'Zilker Park Great Lawn', latitude: 30.2669, longitude: -97.7729, event_date: t.naive(4, 9, 30), duration_minutes: 150, max_attendees: 12, surface: 'grass', price: 12 }),
     ev('coedSixes', { title: 'Co-ed 6s Scrimmage', created_by: P.marcusw, location: 'Gustavo "Gus" Garcia Rec Center', event_date: t.naive(5, 18, 30), max_attendees: 14, price: 5 }),
     ev('morningDrills', { title: 'Setter Footwork Drills', club_id: C.eastside, location: 'Butler Park Sand Courts', event_date: t.naive(6, 8, 0), duration_minutes: 60, max_attendees: 6, surface: 'sand' }),
     ev('nextWeekSand', { title: 'Sand Doubles at Butler', club_id: C.eastside, location: 'Butler Park Sand Courts', event_date: t.naive(8, 16, 0), duration_minutes: 180, max_attendees: 16, surface: 'sand' }),
@@ -405,6 +405,19 @@ export function buildFixtures(now) {
     },
   }]
 
+  // Pay to join with Squarespace (#448): Indoor Open Gym is paid on the host's store and the
+  // viewer joined two minutes ago (spot held); Grass Triples is too, and the viewer hasn't joined.
+  const store = id('e7000000', 1)
+  const event_payment_links = [
+    { event_id: E.tuesdayIndoor, store_id: store, product_id: 'sqs-open-gym', variant_id: null, product_url: 'https://www.austinsandclub.com/shop/open-gym', product_title: 'Open gym drop-in', price_cents: 500, updated_at: t.ago(60 * 24) },
+    { event_id: E.grassTriples, store_id: store, product_id: 'sqs-triples', variant_id: null, product_url: 'https://www.austinsandclub.com/shop/grass-triples', product_title: 'Grass triples', price_cents: 1200, updated_at: t.ago(60 * 24) },
+  ]
+  const payment_stores = [{ id: store, owner_id: ME, club_id: null, provider: 'squarespace', name: 'Austin Sand Club', domain: 'www.austinsandclub.com', defaults: {}, last_synced_at: t.ago(1), created_at: t.ago(60 * 24 * 10) }]
+  const payment_order_items = [{ store_id: store, order_id: 'sqs-order-1', order_number: '1042', line_item_id: 'li-1', email: 'friend.of.jordan@example.com', amount_cents: 500, product_id: 'sqs-open-gym', status: 'unmatched', reason: 'no-hold', hold_id: null, created_at: t.ago(60 * 3) }]
+  const event_payment_holds = [
+    { id: id('e7100000', 1), event_id: E.tuesdayIndoor, user_id: ME, held_at: t.ago(2), expires_at: t.ago(-8), paid_at: null, order_id: null, line_item_id: null, alt_email: null, released_at: null, reminded_at: null },
+  ]
+
   return {
     profiles: profiles(t),
     tags, major_cities, clubs, club_members, club_posts, club_post_likes, club_post_comments, club_polls, club_poll_options, club_poll_votes,
@@ -413,7 +426,7 @@ export function buildFixtures(now) {
     tournament_matches, tournament_sets, tournament_comments, tournament_team_invitations: [], tournament_team_join_requests: [],
     conversations, conversation_members, messages, message_reactions,
     notifications, user_badges, user_settings, chat_silences, event_bring_items, event_bring_claims,
-    app_config: [], push_tokens: [], feedback_submissions: [], app_events: [], event_court_queues,
+    app_config: [], push_tokens: [], feedback_submissions: [], app_events: [], event_court_queues, event_payment_links, event_payment_holds, payment_stores, payment_order_items,
   }
 }
 

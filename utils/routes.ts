@@ -35,6 +35,7 @@ export const toRoute = href
 
 export type SettingsSection =
   | 'account'
+  | 'payments'
   | 'hosted'
   | 'history'
   | 'cheers'

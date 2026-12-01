@@ -1,0 +1,157 @@
+import React, { useState } from 'react'
+import { Pressable, StyleSheet, View } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { Text, TextInput } from '../ui/Text'
+import { Spinner } from '../ui'
+import { Button } from '../Button'
+import { theme } from '../../constants'
+import { PAY_COPY } from '../../constants/payCopy'
+import { copyText } from '../../lib/clipboard'
+import { toast } from '../../lib/toast'
+import { hitV, TAP_MIN } from '../../utils/hitArea'
+
+/** The Copy pill's drawn height; its touchable reaches 44 pt around it (hitV). */
+const COPY_HEIGHT = 32
+import { formatCountdown, isEmailLike } from '../../utils/payToJoin'
+import { formatCents } from '../../utils/price'
+import type { PayToJoinApi } from '../../types'
+
+type Props = { pay: PayToJoinApi; isAttending: boolean }
+
+/**
+ * Pay to join with Squarespace (#448): what the player sees for a game linked to a product.
+ * Before joining, the price and the 10-minute hold in one line; while held, the countdown, the
+ * email to pay with (Copy), and the pay button (it checks by itself on the way back); then Paid, or that the spot went.
+ * Used in the Join sheet and on the Details tab.
+ */
+export function PayToJoinPanel({ pay, isAttending }: Props) {
+  const { link, state } = pay
+  if (!link) return null
+  const price = formatCents(link.price_cents)
+
+  if (state === 'paid') {
+    return (
+      <View testID="pay-paid" style={[styles.status, { backgroundColor: theme.colors.toastSuccessBg }]}>
+        <Ionicons name="checkmark-circle" size={22} color={theme.colors.text} />
+        <Text style={styles.statusText}>{PAY_COPY.paid(price)}</Text>
+      </View>
+    )
+  }
+
+  if (state === 'none' || (state === 'released' && !isAttending)) {
+    return (
+      <View style={{ gap: theme.spacing.xs }}>
+        {state === 'released' && (
+          <View testID="pay-released" style={[styles.status, { backgroundColor: theme.colors.toastErrorBg }]}>
+            <Ionicons name="time-outline" size={20} color={theme.colors.text} />
+            <Text style={styles.statusText}>{PAY_COPY.released}</Text>
+          </View>
+        )}
+        <Text testID="pay-price-note" style={styles.note}>{PAY_COPY.before(price)}</Text>
+      </View>
+    )
+  }
+
+  return <HeldPanel pay={pay} price={price} />
+}
+
+function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
+  const [altOpen, setAltOpen] = useState(false)
+  const [alt, setAlt] = useState('')
+  const [altError, setAltError] = useState<string | null>(null)
+  const [saving, setSaving] = useState(false)
+  const checkingNow = pay.state === 'checking' || pay.checking
+
+  const copy = async () => {
+    if (!pay.email) return
+    const ok = await copyText(pay.email)
+    toast.show({ variant: ok ? 'success' : 'warning', message: ok ? PAY_COPY.copied : PAY_COPY.copyFailed })
+  }
+  const saveAlt = async () => {
+    if (!isEmailLike(alt)) { setAltError(PAY_COPY.altInvalid); return }
+    setSaving(true)
+    const ok = await pay.setAltEmail(alt)
+    setSaving(false)
+    if (ok) { setAltOpen(false); toast.show({ variant: 'info', message: PAY_COPY.altSaved }) }
+  }
+
+  return (
+    <View testID="pay-held" style={{ gap: theme.spacing.sm }}>
+      <View style={[styles.status, { backgroundColor: theme.colors.toastWarningBg }]}>
+        <Ionicons name="time-outline" size={20} color={theme.colors.text} />
+        <Text style={styles.statusText}>
+          {checkingNow ? PAY_COPY.checking : PAY_COPY.held}
+        </Text>
+        {checkingNow && <Spinner label={PAY_COPY.checking} />}
+        {!checkingNow && (
+          <Text testID="pay-countdown" style={styles.countdown} accessibilityLabel={`${formatCountdown(pay.msLeft)} left`}>
+            {formatCountdown(pay.msLeft)}
+          </Text>
+        )}
+      </View>
+
+      {pay.email && (
+        <View style={{ gap: 6 }}>
+          <Text style={styles.label}>{PAY_COPY.emailLabel}</Text>
+          <View style={styles.emailRow}>
+            <Text testID="pay-email" style={styles.email} numberOfLines={1} selectable>{pay.email}</Text>
+            <Pressable
+              testID="pay-copy-email"
+              onPress={() => { void copy() }}
+              accessibilityRole="button"
+              accessibilityLabel={PAY_COPY.copyLabel}
+              style={hitV(COPY_HEIGHT)}
+            >
+              <View style={styles.copy}>
+                <Ionicons name="copy-outline" size={16} color={theme.colors.primaryText} />
+                <Text style={styles.copyText}>Copy</Text>
+              </View>
+            </Pressable>
+          </View>
+          <Text style={styles.note}>{PAY_COPY.emailMustMatch}</Text>
+        </View>
+      )}
+
+      <Button testID="pay-open-checkout" label={PAY_COPY.payButton(price)} icon="open-outline" onPress={() => { void pay.pay() }} />
+
+      {altOpen ? (
+        <View style={{ gap: 6 }}>
+          <Text style={styles.label}>{PAY_COPY.altLabel}</Text>
+          <TextInput
+            testID="pay-alt-email"
+            value={alt}
+            onChangeText={v => { setAlt(v); setAltError(null) }}
+            placeholder="name@example.com"
+            placeholderTextColor={theme.colors.subtext}
+            autoCapitalize="none"
+            autoComplete="email"
+            keyboardType="email-address"
+            style={styles.input}
+            onSubmitEditing={() => { void saveAlt() }}
+          />
+          {altError && <Text style={[styles.note, { color: theme.colors.error }]}>{altError}</Text>}
+          <Button testID="pay-alt-save" label={PAY_COPY.altSave} variant="secondary" loading={saving} onPress={() => { void saveAlt() }} />
+        </View>
+      ) : (
+        <Pressable testID="pay-alt-open" onPress={() => setAltOpen(true)} accessibilityRole="button" style={styles.altLink}>
+          <Text style={styles.link}>{PAY_COPY.altOpen}</Text>
+        </Pressable>
+      )}
+    </View>
+  )
+}
+
+const styles = StyleSheet.create({
+  status: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, borderRadius: theme.radius.md, paddingVertical: 10, paddingHorizontal: 12 },
+  statusText: { flex: 1, fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
+  countdown: { fontFamily: theme.fonts.display, fontSize: theme.font.size.lg, fontWeight: theme.font.weight.bold, color: theme.colors.text, fontVariant: ['tabular-nums'] },
+  label: { fontSize: theme.font.size.sm, color: theme.colors.subtext },
+  emailRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, borderRadius: theme.radius.md, backgroundColor: theme.colors.background, paddingLeft: 12, paddingRight: 4, minHeight: 44 },
+  email: { flex: 1, fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
+  copy: { flexDirection: 'row', alignItems: 'center', gap: 4, height: COPY_HEIGHT, paddingHorizontal: 10, borderRadius: theme.radius.full, backgroundColor: theme.colors.primarySoft },
+  altLink: { alignSelf: 'center', minHeight: TAP_MIN, justifyContent: 'center', paddingHorizontal: theme.spacing.sm },
+  copyText: { fontSize: theme.font.size.smd, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText },
+  note: { fontSize: theme.font.size.smd, color: theme.colors.subtext },
+  link: { fontSize: theme.font.size.smd, color: theme.colors.primaryText, fontWeight: theme.font.weight.semibold },
+  input: { minHeight: 44, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, paddingHorizontal: 12, fontSize: theme.font.size.base, color: theme.colors.text, backgroundColor: theme.colors.background },
+})
