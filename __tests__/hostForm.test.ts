@@ -92,3 +92,45 @@ describe('recentVenuesFrom / formWithTemplate', () => {
     expect(f).toMatchObject({ title: 'Sand 4s', description: '', location: 'Zilker', maxAttendees: 8, locationLatitude: null, priceText: '5' })
   })
 })
+
+describe('More options (Dec 2 2026: the form shows only what most games need)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { moreOptionsChanged, moreOptionsSummary, titleForSave } = require('../utils/hostForm') as typeof import('../utils/hostForm')
+  const base = { surface: null, skillNames: [], description: '', bringCount: 0, requiresApproval: false, repeatCount: 1, clubName: null, saveAsTemplate: false }
+
+  it('summarises the defaults in one line', () => {
+    expect(moreOptionsSummary(base)).toBe('All levels · Anyone can join · One time')
+    expect(moreOptionsSummary({ ...base, repeatCount: null })).toBe('All levels · Anyone can join')
+  })
+
+  it('names what is set', () => {
+    expect(moreOptionsSummary({ ...base, surface: 'indoor', skillNames: ['BB', 'B'], requiresApproval: true, repeatCount: 6, clubName: 'Northside', bringCount: 2 }))
+      .toBe('Indoor · BB, B · You approve who joins · 6 games · Northside · 2 to bring')
+  })
+
+  it('starts open only when something inside differs from a new game', () => {
+    expect(moreOptionsChanged(base)).toBe(false)
+    expect(moreOptionsChanged({ ...base, clubName: 'Northside' })).toBe(false)
+    expect(moreOptionsChanged({ ...base, repeatCount: null })).toBe(false)
+    for (const patch of [{ surface: 'sand' as const }, { skillNames: ['A'] }, { description: 'Bring a friend' }, { bringCount: 1 }, { requiresApproval: true }, { repeatCount: 4 }, { saveAsTemplate: true }]) {
+      expect(moreOptionsChanged({ ...base, ...patch })).toBe(true)
+    }
+    expect(moreOptionsChanged({ ...base, description: '   ' })).toBe(false)
+  })
+
+  it('a blank title saves as the game type', () => {
+    expect(titleForSave('  ', 'Open Play')).toBe('Open Play')
+    expect(titleForSave(' Tuesday 6s ', 'Open Play')).toBe('Tuesday 6s')
+    expect(titleForSave('', null)).toBe('')
+  })
+
+  it('guard: only the basics sit outside More options', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const src: string = require('fs').readFileSync(require('path').resolve(__dirname, '../app/(app)/host.tsx'), 'utf8')
+    const outside = src.replace(/<MoreOptionsSection[\s\S]*?<\/MoreOptionsSection>/, '')
+    const sections = [...outside.matchAll(/<(\w+Section)\b/g)].map(m => m[1])
+    // A new field goes inside More options unless nearly every game needs it.
+    expect(sections).toEqual(['TypeSection', 'BasicsSection', 'PlayersSection', 'PriceSection'])
+    expect(src).toMatch(/<MoreOptionsSection/)
+  })
+})

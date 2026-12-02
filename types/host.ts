@@ -1,5 +1,5 @@
 /** Props of the host form's sections (#188 part 3; components/host/*Section). */
-import type { CreateEventForm, HostRecurrence, LocationValue, OwnedClubOption, Tag, HostPayApi } from './index'
+import type { CreateEventForm, HostRecurrence, LocationValue, OwnedClubOption, Tag, HostPayApi, Surface } from './index'
 
 export type SetHostField = <K extends keyof CreateEventForm>(key: K, value: CreateEventForm[K]) => void
 
@@ -18,6 +18,8 @@ export type HostBasicsSectionProps = {
   userId: string | null
   recentVenues: LocationValue[]
   onChangeDate: (date: Date) => void
+  /** Shown in an empty Title: the game type's name, which a blank title saves as. */
+  titlePlaceholder?: string
 }
 
 /** Max players and the skill-level (non-type) tags. */
@@ -80,4 +82,18 @@ export type HostSubmitButtonProps = {
   busy: boolean
   label: string
   onPress: () => void
+}
+
+/** What the host form's More options card holds, for its summary line and whether it starts open. */
+export type HostMoreOptions = {
+  surface: Surface | null
+  /** Picked skill tags' names, best first. */
+  skillNames: string[]
+  description: string
+  bringCount: number
+  requiresApproval: boolean
+  /** How many games Repeat makes; null on an edit (no Repeat there). */
+  repeatCount: number | null
+  clubName: string | null
+  saveAsTemplate: boolean
 }

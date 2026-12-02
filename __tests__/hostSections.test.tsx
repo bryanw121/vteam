@@ -3,7 +3,7 @@ import React from 'react'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import { ApprovalSection } from '../components/host/ApprovalSection'
 import { ClubSection } from '../components/host/ClubSection'
-import { PlayersSection } from '../components/host/PlayersSection'
+import { PlayersSection, SkillLevelSection } from '../components/host/PlayersSection'
 import { RepeatSection } from '../components/host/RepeatSection'
 import { HostSubmitButton } from '../components/host/HostSubmitButton'
 import { emptyForm } from '../utils/hostForm'
@@ -28,9 +28,10 @@ it('players: Unlimited toggles the cap, and skill tags group by category', () =>
     { id: 't1', name: 'Open Play', category: 'event_type' },
     { id: 't2', name: 'Intermediate', category: 'skill_level' },
   ] as Tag[]
-  render(<PlayersSection form={form} setField={setField} tags={tags} selectedTagIds={[]} onToggleTag={onToggleTag} />)
+  render(<PlayersSection form={form} setField={setField} />)
   fireEvent.press(screen.getByLabelText('Unlimited players'))
   expect(setField).toHaveBeenCalledWith('maxAttendees', 18)
+  render(<SkillLevelSection tags={tags} selectedTagIds={[]} onToggleTag={onToggleTag} />)
   expect(screen.getByText('Skill Level')).toBeTruthy()
   expect(screen.queryByText('Open Play')).toBeNull()
   fireEvent.press(screen.getByText('Intermediate'))

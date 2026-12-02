@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
-import { View } from 'react-native'
+import { Pressable, View } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native'
 import { Text, TextInput } from '../ui/Text'
 import { Chip, IconButton } from '../ui'
@@ -22,9 +23,13 @@ type Props = {
  * Host form: "What to bring" (#256). Suggestion chips by court surface, a
  * free-text item, and per item a quantity, "Needed for the game" and "I'm
  * bringing it". Saved by the host screen after the event row.
+ *
+ * Closed to one row until the host taps it or the game already has items (Dec 2 2026: most
+ * games, indoor ones above all, need nothing brought, and the open section filled half a screen).
  */
 export function BringItemsSection({ drafts, onChange, surface, cardStyle, labelStyle }: Props) {
   const [text, setText] = useState('')
+  const [opened, setOpened] = useState(false)
   const full = drafts.length >= BRING_LIMITS.items
   const suggestions = full ? [] : bringSuggestions(surface, drafts)
 
@@ -39,6 +44,24 @@ export function BringItemsSection({ drafts, onChange, surface, cardStyle, labelS
     if (!text.trim()) return
     add(text)
     setText('')
+  }
+
+  if (!opened && drafts.length === 0) {
+    return (
+      <View style={cardStyle} testID="host-bring-section">
+        <Pressable
+          onPress={() => setOpened(true)}
+          accessibilityRole="button"
+          accessibilityLabel={BRING_COPY.open}
+          testID="host-bring-open"
+          style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}
+        >
+          <Ionicons name="add" size={20} color={theme.colors.primaryText} />
+          <Text style={[labelStyle, { flex: 1, marginBottom: 0 }]}>{BRING_COPY.title}</Text>
+          <Text style={shared.caption}>{BRING_COPY.openHint}</Text>
+        </Pressable>
+      </View>
+    )
   }
 
   return (

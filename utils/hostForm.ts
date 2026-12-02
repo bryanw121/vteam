@@ -5,11 +5,11 @@
  * without the screen, and so a save RPC (part 4) and club poll prefill use the
  * same rules.
  */
-import { DEFAULT_DURATION_MINUTES } from '../constants'
+import { DEFAULT_DURATION_MINUTES, SURFACE_LABELS } from '../constants'
 import { isSurface, parsePrice } from './index'
 import { parsePrefillDate } from './clubPoll'
 import { generateEventDates } from './recurrence'
-import type { CreateEventForm, EventEditSource, HostFormParams, HostRecurrence, LocationValue, TablesInsert, UserEventTemplate } from '../types'
+import type { CreateEventForm, HostMoreOptions, EventEditSource, HostFormParams, HostRecurrence, LocationValue, TablesInsert, UserEventTemplate } from '../types'
 
 /** Now, rounded up to the next 5 minutes: the default start of a new game. */
 export function roundToNearest5(now: Date = new Date()): Date {
@@ -136,4 +136,37 @@ export function formWithTemplate(form: CreateEventForm, t: Pick<UserEventTemplat
     locationLongitude: null,
     maxAttendees: t.max_attendees,
   }
+}
+
+/**
+ * The host form's More options card (Dec 2 2026): one line saying what the
+ * fields inside it are set to, so a host can publish without opening it.
+ * "Indoor · All levels · Anyone can join · One time".
+ */
+export function moreOptionsSummary(o: HostMoreOptions): string {
+  const parts = [
+    o.surface ? SURFACE_LABELS[o.surface] : null,
+    o.skillNames.length > 0 ? o.skillNames.join(', ') : 'All levels',
+    o.requiresApproval ? 'You approve who joins' : 'Anyone can join',
+    o.repeatCount == null ? null : o.repeatCount > 1 ? `${o.repeatCount} games` : 'One time',
+    o.clubName,
+    o.bringCount > 0 ? `${o.bringCount} to bring` : null,
+  ].filter((p): p is string => !!p)
+  return parts.join(' · ')
+}
+
+/**
+ * Whether anything inside More options differs from a new game's defaults
+ * (an edit, a template, Book a court's surface, a repeat): then the card
+ * starts open so the host sees what is set. A club alone doesn't count: the
+ * summary names it.
+ */
+export function moreOptionsChanged(o: HostMoreOptions): boolean {
+  return !!o.surface || o.skillNames.length > 0 || o.description.trim() !== '' || o.bringCount > 0
+    || o.requiresApproval || (o.repeatCount ?? 1) > 1 || o.saveAsTemplate
+}
+
+/** The title a save uses: what the host typed, else the game type's name ("Open Play"). */
+export function titleForSave(title: string, typeName: string | null): string {
+  return title.trim() || (typeName ?? '')
 }

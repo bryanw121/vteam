@@ -13,13 +13,8 @@ import { formatCents } from '../../utils/price'
 import { routes } from '../../utils/routes'
 import type { HostDetailsSectionProps } from '../../types'
 
-/** Description, price and how players pay (Free | Squarespace | Venmo, #448), surface. */
-export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps) {
-  const router = useRouter()
-  const storeList = useStoreList()
-  const stores = storeList.data ?? []
-  const storesLoading = storeList.isLoading
-  const [picking, setPicking] = useState(false)
+/** Description (in More options). */
+export function DescriptionSection({ form, setField }: Pick<HostDetailsSectionProps, 'form' | 'setField'>) {
   return (
     <>
       {/* ── Description ── */}
@@ -35,7 +30,19 @@ export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps)
           style={[shared.hostFieldInput, { minHeight: 64, textAlignVertical: 'top' }]}
         />
       </View>
+    </>
+  )
+}
 
+/** Price and how players pay (Free | Squarespace | Venmo, #448): on the main form. */
+export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
+  const router = useRouter()
+  const storeList = useStoreList()
+  const stores = storeList.data ?? []
+  const storesLoading = storeList.isLoading
+  const [picking, setPicking] = useState(false)
+  return (
+    <>
       {/* ── Price: Free | Squarespace | Venmo (#448) ── */}
       <View style={shared.hostFieldCard}>
         <Text style={shared.hostFieldLabel}>{PAY_FORM_COPY.priceHeading}</Text>
@@ -115,7 +122,14 @@ export function DetailsSection({ form, setField, pay }: HostDetailsSectionProps)
         )}
       </View>
       <PayProductSheet visible={picking} stores={stores} current={pay.link} onPick={pay.pick} onDismiss={() => setPicking(false)} />
+    </>
+  )
+}
 
+/** Surface (in More options). */
+export function SurfaceSection({ form, setField }: Pick<HostDetailsSectionProps, 'form' | 'setField'>) {
+  return (
+    <>
       {/* ── Surface ── optional; lets the Events feed's surface filter include this event. */}
       <View style={shared.hostFieldCard}>
         <Text style={shared.hostFieldLabel}>Surface</Text>

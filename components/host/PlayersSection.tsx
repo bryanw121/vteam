@@ -11,13 +11,8 @@ const skillRank = (name: string) => {
   return i === -1 ? SKILL_TAG_ORDER.length : i
 }
 
-/** Max players, then a card per non-type tag category (skill level). */
-export function PlayersSection({ form, setField, tags, selectedTagIds, onToggleTag }: HostPlayersSectionProps) {
-  const byCategory = tags.reduce<Record<string, Tag[]>>((acc, tag) => {
-    if (tag.category === 'event_type') return acc
-    ;(acc[tag.category] ??= []).push(tag)
-    return acc
-  }, {})
+/** Max players. */
+export function PlayersSection({ form, setField }: Pick<HostPlayersSectionProps, 'form' | 'setField'>) {
   return (
     <>
       {/* ── Max players ── */}
@@ -51,7 +46,19 @@ export function PlayersSection({ form, setField, tags, selectedTagIds, onToggleT
           </TouchableOpacity>
         </View>
       </View>
+    </>
+  )
+}
 
+/** A card per non-type tag category (skill level); in More options. */
+export function SkillLevelSection({ tags, selectedTagIds, onToggleTag }: Pick<HostPlayersSectionProps, 'tags' | 'selectedTagIds' | 'onToggleTag'>) {
+  const byCategory = tags.reduce<Record<string, Tag[]>>((acc, tag) => {
+    if (tag.category === 'event_type') return acc
+    ;(acc[tag.category] ??= []).push(tag)
+    return acc
+  }, {})
+  return (
+    <>
       {/* ── Skill level tags ── */}
       {Object.entries(byCategory).map(([category, categoryTags]) => (
         <View key={category} style={shared.hostFieldCard}>
