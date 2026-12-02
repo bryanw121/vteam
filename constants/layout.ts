@@ -9,6 +9,20 @@ export const BREAKPOINTS = {
    * route; below it, web uses the bottom tab bar (and native always does).
    */
   sidebar: 768,
+  /** Wide web shows the left rail (shortcuts, your clubs) at or above this width. */
+  leftRail: 1280,
+} as const
+
+/** The wide-web frame (Dec 2 2026, after Facebook's desktop layout). */
+export const DESKTOP = {
+  /** The top bar's height. */
+  topBar: 64,
+  /** The left rail's width. */
+  leftRail: 300,
+  /** The Events feed's column: one card per row, centred between the rails. */
+  feedColumn: 680,
+  /** Other pages' content (Profile, Clubs, Chat, Settings): centred, never wider. */
+  page: 1040,
 } as const
 
 /** Desktop Events feed: a busy day shows this many games, then "Show N more". */

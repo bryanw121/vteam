@@ -1,0 +1,32 @@
+[
+ {
+  "screen": "events-feed",
+  "viewport": "mobile",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "events-feed",
+  "viewport": "desktop",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "profile-own",
+  "viewport": "mobile",
+  "counts": {
+   "tap-target-44": 1
+  },
+  "examples": {
+   "tap-target-44": [
+    "\"Edit profile\" 104×32"
+   ]
+  }
+ },
+ {
+  "screen": "profile-own",
+  "viewport": "desktop",
+  "counts": {},
+  "examples": {}
+ }
+]

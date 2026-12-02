@@ -1,15 +1,16 @@
-import { useEffect, useState } from 'react'
+import { useEffect } from 'react'
 import { Image, Platform, View } from 'react-native'
 import { Stack, useRouter, usePathname } from 'expo-router'
 import { theme, BADGE_DEFINITIONS, BREAKPOINTS, TABS, tabIndexFromPath, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
-import { DesktopCreateMenu, Sidebar } from '../../components/nav/Sidebar'
+import { DesktopCreateMenu, TopBar } from '../../components/nav/TopBar'
+import { LeftRail } from '../../components/nav/LeftRail'
 import { WebNavContext } from '../../contexts/webNav'
 import { SentryErrorBoundary } from '../../components/SentryErrorBoundary'
 import { ChatUnreadProvider, useChatUnread } from '../../hooks/useChatUnread'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
 import { useCreateMenu } from '../../hooks/nav/useCreateMenu'
 import { usePlayerSetupGate } from '../../hooks/usePlayerSetupGate'
-import { routes, toRoute } from '../../utils/routes'
+import { toRoute } from '../../utils/routes'
 import { queryString } from '../../utils/urlState'
 import { tabParams } from '../../utils/tabViews'
 import { TourProvider } from '../../contexts/tour'
@@ -49,7 +50,6 @@ export default function AppLayout() {
 function AppLayoutInner() {
   const router = useRouter()
   const pathname = usePathname()
-  const [collapsed, setCollapsed] = useState(false)
   const chatUnread = useChatUnread()
   usePlayerSetupGate(pathname)
 
@@ -69,6 +69,7 @@ function AppLayoutInner() {
   }, [])
   const createMenu = useCreateMenu()
   const isNarrowWeb = useIsNarrowWeb(BREAKPOINTS.sidebar)
+  const showLeftRail = !useIsNarrowWeb(BREAKPOINTS.leftRail)
 
   function goToTab(index: number) {
     // Back to the tab with the filters it last had (utils/tabViews).
@@ -82,12 +83,14 @@ function AppLayoutInner() {
     return (
       <WebNavContext.Provider value={{ activeTab: sidebarActive, goToTab }}>
         <SentryErrorBoundary>
-        <View style={{ flex: 1, flexDirection: 'row', backgroundColor: theme.colors.background }}>
-
-          <Sidebar activeIndex={sidebarActive} chatUnread={chatUnread} collapsed={collapsed} onToggleCollapsed={() => setCollapsed(c => !c)} onSelect={goToTab} />
+        <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+          {/* Facebook-style frame (Dec 2 2026): top bar, then the left rail (wide enough) and the screen. */}
+          <TopBar activeIndex={sidebarActive} chatUnread={chatUnread} onSelect={goToTab} createMenu={createMenu} />
+          <View style={{ flex: 1, flexDirection: 'row', minHeight: 0 }}>
+          {showLeftRail && <LeftRail />}
 
           {/* Content */}
-          <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
+          <View style={{ flex: 1, minWidth: 0, backgroundColor: theme.colors.background }}>
             <Stack
               screenOptions={{
                 headerStyle: { backgroundColor: theme.colors.background },
@@ -104,10 +107,9 @@ function AppLayoutInner() {
               ))}
             </Stack>
 
-            {/* Wide web shows the "+" on Events only; the phone tab bar shows it on every tab. Long-standing difference, kept as is. */}
-            <DesktopCreateMenu createMenu={createMenu} showButton={pathname === routes.events()} />
           </View>
-
+          </View>
+          <DesktopCreateMenu createMenu={createMenu} />
         </View>
         </SentryErrorBoundary>
       </WebNavContext.Provider>

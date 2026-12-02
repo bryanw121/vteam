@@ -322,7 +322,8 @@ export default function EventsScreen() {
   const headerRight = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
       {shareButton}
-      <IconButton icon="search-outline" label="Search" size={44} onPress={() => router.push(routes.search())} testID="events-search-button" />
+      {/* Wide web searches from the top bar. */}
+      {isMobile && <IconButton icon="search-outline" label="Search" size={44} onPress={() => router.push(routes.search())} testID="events-search-button" />}
       {accountButton}
     </View>
   )

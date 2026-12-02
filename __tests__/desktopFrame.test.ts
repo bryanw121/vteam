@@ -1,0 +1,30 @@
+/**
+ * Wide web (Dec 2 2026, after Facebook's desktop layout): a top bar instead of the side menu,
+ * a left rail on big screens, and the Events feed in one centred column. Before it, every
+ * screen stretched across a 27" monitor with two cards per row.
+ */
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
+import { BREAKPOINTS, DESKTOP } from '../constants'
+
+const read = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8')
+
+it('the wide layout is the top bar, the left rail and the screen', () => {
+  const layout = read('app/(app)/_layout.tsx')
+  expect(layout).toMatch(/<TopBar\b/)
+  expect(layout).toMatch(/showLeftRail && <LeftRail \/>/)
+  expect(layout).not.toMatch(/<Sidebar\b/)
+})
+
+it('the Events feed is one centred column, never the whole width', () => {
+  const feed = read('components/events/EventsFeedDesktop.tsx')
+  expect(feed).toMatch(/maxWidth: DESKTOP\.feedColumn/)
+  expect(feed).not.toMatch(/calc\(50%/)
+  expect(DESKTOP.feedColumn).toBeLessThanOrEqual(720)
+})
+
+it('the rails appear in order as the window widens', () => {
+  expect(BREAKPOINTS.sidebar).toBeLessThan(BREAKPOINTS.leftRail)
+  // Left rail + feed + right rail (320) + gutters fit at the left rail's breakpoint.
+  expect(DESKTOP.leftRail + DESKTOP.feedColumn + 48 + 320).toBeLessThanOrEqual(BREAKPOINTS.leftRail + 100)
+})

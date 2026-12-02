@@ -1775,8 +1775,6 @@ export type TabBarProps = {
 /** The desktop "+" and its menu (components/nav/Sidebar, #426). */
 export type DesktopCreateMenuProps = {
   createMenu: CreateMenuState
-  /** Wide web shows the "+" on Events only (the phone bar shows it on every tab). */
-  showButton: boolean
 }
 
 /** components/nav/TabsProviders (#426): one value for the three tab contexts. */
@@ -1786,13 +1784,16 @@ export type TabsProvidersProps = {
 }
 
 /** The desktop sidebar (components/nav/Sidebar, #426). */
-export type SidebarProps = {
+/** The wide-web top bar (Dec 2 2026, Facebook-style): logo and search, TABS as icons, Create. */
+export type TopBarProps = {
   activeIndex: number
   chatUnread: number
-  collapsed: boolean
-  onToggleCollapsed: () => void
   onSelect: (index: number) => void
+  createMenu: CreateMenuState
 }
+
+/** A club in the desktop left rail: just what its row draws. */
+export type ClubBrief = { id: string; name: string; avatar_url: string | null }
 
 /** `useSheetDrag`: what the sheet wears, and what its grab bar takes. */
 export type SheetDrag = {
