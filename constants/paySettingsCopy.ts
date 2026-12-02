@@ -17,7 +17,7 @@ export const PAY_SETTINGS_COPY = {
   unmatchedIntro: "These came in on your store, but the email isn't anyone's on vteam. Message them, then clear it.",
   noEmail: 'No email on the order',
   creditTitle: 'Your credit',
-  creditNote: "From games you left early. Used when you join their next game. Doesn't expire.",
+  creditAt: (store: string, kind: string) => `${store}. Join any of their ${kind} games with it, whatever the price. Doesn't expire.`,
   refundsTitle: 'Refund requests',
   refundsIntro: 'Refund it in Squarespace (Orders, open the order, Refund), then tap Refunded. Or give credit instead.',
   aPlayer: 'A player',

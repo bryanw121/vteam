@@ -30,7 +30,9 @@ import { EventDialogs } from '../../components/event/EventDialogs'
 import { DragGhost } from '../../components/event/DragGhost'
 import { PayToJoinSheet } from '../../components/event/PayToJoinSheet'
 import { usePayToJoin } from '../../hooks/event/usePayToJoin'
-import { canJoinWithCredit } from '../../utils/payRefund'
+import { canJoinWithCredit, creditLabel } from '../../utils/payRefund'
+import { REFUND_COPY } from '../../constants/payCopy'
+import { isTournamentEvent } from '../../utils/leaveConsequences'
 import { theme, SWIPE_NAVIGATION } from '../../constants'
 import { EVENT_TAB } from '../../utils/eventDetail'
 import { profileDisplayName } from '../../utils'
@@ -85,7 +87,7 @@ export default function EventDetail() {
 
   const { status: eventStatus, paymentAccess, payments } = useEventViewerStatus(data, isHostOrCohost)
   const [footerHeight, setFooterHeight] = useState(80)
-  const pay = usePayToJoin({ eventId: id, isAttending: eventStatus.isAttending, title: event?.title ?? '' })
+  const pay = usePayToJoin({ eventId: id, isAttending: eventStatus.isAttending, title: event?.title ?? '', isTournament: !!event && isTournamentEvent(event) })
   const hostName = event?.profiles ? profileDisplayName(event.profiles) : 'the host'
 
   const joinIntent = useJoinIntent({ eventId: id, userId, event, loading: data.isLoading, status: eventStatus, over: eventOver, requiresApproval: event?.requires_approval === true, attendance })
@@ -219,7 +221,8 @@ export default function EventDetail() {
                 bottomInset={insets.bottom}
                 onHeightChange={setFooterHeight}
                 payPriceCents={pay.link && !isHostOrCohost ? pay.link.price_cents : null}
-                onJoinWithCredit={!isHostOrCohost && canJoinWithCredit(pay.creditCents, pay.link?.price_cents) ? () => { void pay.joinWithCredit() } : null}
+                creditJoinLabel={!isHostOrCohost && canJoinWithCredit(pay.creditSpots) ? REFUND_COPY.joinWithCredit(creditLabel(pay.creditKind)) : null}
+                onJoinWithCredit={() => { void pay.joinWithCredit() }}
               />
             )}
           </>

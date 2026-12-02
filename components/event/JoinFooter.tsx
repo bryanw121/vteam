@@ -9,7 +9,6 @@ import { resolveJoinAction } from '../../hooks/event/derive'
 import type { AttendanceStatus } from '../../types'
 import type { EventAttendanceApi } from '../../types'
 import { formatDate, formatTime } from '../../utils/dateFormat'
-import { REFUND_COPY } from '../../constants/payCopy'
 import { formatCents } from '../../utils/price'
 
 type Props = {
@@ -28,8 +27,9 @@ type Props = {
   onHeightChange: (height: number) => void
   /** Pay to join (#448): Join says the price (the pay sheet opens after). */
   payPriceCents?: number | null
-  /** Refund credit covers it (#454): Join spends the credit, no checkout. */
-  onJoinWithCredit?: (() => void) | null
+  /** Refund credit (#454): set when a credit pays for this game; Join spends it, no checkout. */
+  creditJoinLabel?: string | null
+  onJoinWithCredit?: () => void
 }
 
 /**
@@ -37,7 +37,7 @@ type Props = {
  * viewer's state (join / leave / waitlist / request / denied, decided by
  * `resolveJoinAction`), plus the +1 button for attendees and hosts.
  */
-export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null, onJoinWithCredit = null }: Props) {
+export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null, creditJoinLabel = null, onJoinWithCredit }: Props) {
   const { joining } = attendance
   const action = resolveJoinAction({ ...eventStatus, requiresApproval })
   const signingUp = action === 'join' || action === 'request' || action === 'waitlist' || action === 'rerequest'
@@ -89,9 +89,9 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
             </View>
           ) : (
             <Button
-              label={payPriceCents && onJoinWithCredit ? REFUND_COPY.joinWithCredit(formatCents(payPriceCents)) : payPriceCents ? `Join · ${formatCents(payPriceCents)}` : 'Join event'}
+              label={creditJoinLabel ?? (payPriceCents ? `Join · ${formatCents(payPriceCents)}` : 'Join event')}
               testID="join-event"
-              onPress={() => { if (payPriceCents && onJoinWithCredit) onJoinWithCredit(); else void attendance.join() }}
+              onPress={() => { if (creditJoinLabel && onJoinWithCredit) onJoinWithCredit(); else void attendance.join() }}
               loading={joining}
               style={shared.evFooterButton}
             />

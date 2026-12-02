@@ -8,6 +8,7 @@ import { PAY_SETTINGS_COPY } from '../../../../constants/paySettingsCopy'
 import { useSession } from '../../../../contexts/session'
 import { usePaymentStores, useUnmatchedPayments } from '../../../../hooks/usePaymentStores'
 import { useMyCredits, useRefundRequests } from '../../../../hooks/useRefunds'
+import { creditLabel, kindName } from '../../../../utils/payRefund'
 import { supabase } from '../../../../lib/supabase'
 import { queryKey, useQuery } from '../../../../lib/query'
 import { STALE } from '../../../../constants'
@@ -62,12 +63,12 @@ export default function PaymentsScreen() {
               <View style={{ gap: theme.spacing.sm }} testID="payment-credits">
                 <Text style={shared.subpageSectionTitle}>{PAY_SETTINGS_COPY.creditTitle}</Text>
                 {credits.map(c => (
-                  <View key={c.store_id} style={[shared.card, styles.store]} testID="payment-credit">
+                  <View key={`${c.store_id}:${c.kind}`} style={[shared.card, styles.store]} testID="payment-credit">
                     <View style={{ flex: 1 }}>
-                      <Text style={styles.storeName}>{c.store_name}</Text>
-                      <Text style={shared.caption}>{PAY_SETTINGS_COPY.creditNote}</Text>
+                      <Text style={styles.storeName}>{creditLabel(c.kind, c.spots)}</Text>
+                      <Text style={shared.caption}>{PAY_SETTINGS_COPY.creditAt(c.store_name, kindName(c.kind))}</Text>
                     </View>
-                    <Text style={styles.amount}>{formatCents(c.balance_cents)}</Text>
+                    <Text style={styles.amount}>{`×${c.spots}`}</Text>
                   </View>
                 ))}
               </View>
@@ -83,7 +84,7 @@ export default function PaymentsScreen() {
                       <View style={{ flex: 1 }}>
                         <Text style={styles.storeName}>{[r.profiles?.first_name, r.profiles?.last_name].filter(Boolean).join(' ') || r.profiles?.username || PAY_SETTINGS_COPY.aPlayer}</Text>
                         <Text style={shared.caption}>
-                          {[r.event_title, r.order_number ? `Order #${r.order_number}` : null, r.late ? PAY_SETTINGS_COPY.late : null].filter(Boolean).join(' · ')}
+                          {[r.event_title, kindName(r.kind), r.order_number ? `Order #${r.order_number}` : null, r.late ? PAY_SETTINGS_COPY.late : null].filter(Boolean).join(' · ')}
                         </Text>
                       </View>
                       <Text style={styles.amount}>{formatCents(r.amount_cents)}</Text>

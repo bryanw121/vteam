@@ -7,7 +7,7 @@ import { Button } from '../Button'
 import { LEAVE_COPY, LEAVE_NOTE_MAX, LEAVE_REASONS, shared, theme } from '../../constants'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { formatCents } from '../../utils/price'
-import { refundChoices } from '../../utils/payRefund'
+import { aCredit, kindName, refundChoices } from '../../utils/payRefund'
 import type { LeaveConsequence, LeaveReason, RefundChoice, RefundOffer } from '../../types'
 
 type Props = {
@@ -70,10 +70,9 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
 
   const dismiss = () => { if (!leaving) onCancel() }
   const leave = () => onLeave(showReason ? reason : null, showReason ? note : '', refund ? choice : null)
-  const price = refund ? formatCents(refund.amountCents) : ''
   const choiceText: Record<RefundChoice, { label: string; note: string | null }> = {
-    credit: { label: REFUND_COPY.credit(price), note: REFUND_COPY.creditNote(hostName) },
-    refund: { label: refund?.early ? REFUND_COPY.askMoney : REFUND_COPY.askLate(hostName), note: REFUND_COPY.askMoneyNote(hostName) },
+    credit: { label: refund ? REFUND_COPY.credit(aCredit(refund.kind)) : '', note: refund ? REFUND_COPY.creditNote(kindName(refund.kind), hostName) : null },
+    refund: { label: refund?.early ? REFUND_COPY.askMoney : REFUND_COPY.askLate(hostName), note: refund ? `${formatCents(refund.amountCents)}. ${REFUND_COPY.askMoneyNote(hostName)}` : null },
     none: { label: REFUND_COPY.justLeave, note: null },
   }
   const prompt = LEAVE_COPY.reasonPrompt.replace('{host}', hostName)

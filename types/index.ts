@@ -3068,10 +3068,16 @@ export type PaymentHoldRow = {
 /** Leaving a paid game (#454): credit (24+ hours out), ask the host for money back, or just leave. */
 export type RefundChoice = 'credit' | 'refund' | 'none'
 
+/** A credit is one spot of a kind of game at a store, not an amount (#454): the same split as points. */
+export type CreditKind = 'open_play' | 'tournament'
+
 /** What the leave sheet offers a player who paid online (`refundOffer`). */
 export type RefundOffer = {
   /** 24+ hours before the start: credit is offered. */
   early: boolean
+  /** The credit they'd get: one spot of this kind. */
+  kind: CreditKind
+  /** What a money-back request is worth. */
   amountCents: number
   /** Pre-selected on the sheet. */
   defaultChoice: RefundChoice
@@ -3085,6 +3091,7 @@ export type RefundRequest = {
   user_id: string
   store_id: string
   amount_cents: number
+  kind: CreditKind
   order_number: string | null
   late: boolean
   status: 'open' | 'refunded' | 'credited' | 'declined'
@@ -3093,7 +3100,7 @@ export type RefundRequest = {
 }
 
 /** `my_payment_credits()`: credit left per store. */
-export type PaymentCredit = { store_id: string; store_name: string; balance_cents: number }
+export type PaymentCredit = { store_id: string; store_name: string; kind: CreditKind; spots: number }
 
 /** none: no hold; held: time left; checking: ran out, the server hasn't decided yet; paid; released. */
 export type PayHoldState = 'none' | 'held' | 'checking' | 'paid' | 'released'
@@ -3119,9 +3126,11 @@ export type PayToJoinApi = {
   checkNow: () => Promise<void>
   /** "Paid with a different email?" */
   setAltEmail: (email: string) => Promise<boolean>
-  /** The viewer's credit at this game's store, in cents (#454); null when not read. */
-  creditCents: number | null
-  /** Join and pay with credit in one step. */
+  /** Credits the viewer has that this game takes (its store and kind, #454); null when not read. */
+  creditSpots: number | null
+  /** The kind of credit this game takes (and gives back when left early). */
+  creditKind: CreditKind
+  /** Join and pay with a credit of this game's kind in one step. */
   joinWithCredit: () => Promise<boolean>
   /** Leave a paid game: credit, ask for money back, or just leave. */
   leavePaid: (choice: RefundChoice, hostName: string) => Promise<boolean>
