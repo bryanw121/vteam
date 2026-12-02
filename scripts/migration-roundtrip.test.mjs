@@ -3,6 +3,39 @@ import assert from 'node:assert/strict'
 import { runRoundTrip } from './migration-roundtrip.mjs'
 
 describe('migration-roundtrip (#150)', () => {
+  it('a migration beta already has (the copy this runs on) is undone first, not applied twice', async () => {
+    const state = { 'table:events': 'aaa', 'table:new_thing': 'ccc' } // beta has the PR's table
+    const order = []
+    const res = await runRoundTrip(
+      [{ name: '20261202_new_thing.sql', upSql: 'UP', downSql: 'DOWN' }],
+      {
+        execSql: async sql => {
+          order.push(sql)
+          if (sql === 'UP') { if (state['table:new_thing']) throw new Error('relation "new_thing" already exists'); state['table:new_thing'] = 'ccc' }
+          if (sql === 'DOWN') delete state['table:new_thing']
+        },
+        fingerprint: async () => ({ ...state }),
+      },
+    )
+    assert.equal(res.ok, true)
+    assert.deepEqual(order, ['DOWN', 'UP', 'DOWN', 'UP'])
+  })
+
+  it('a migration that is not applied yet: the first down fails quietly and the round-trip runs', async () => {
+    const state = { 'table:events': 'aaa' }
+    const res = await runRoundTrip(
+      [{ name: '20261202_new_thing.sql', upSql: 'UP', downSql: 'DOWN' }],
+      {
+        execSql: async sql => {
+          if (sql === 'DOWN') { if (!state['table:new_thing']) throw new Error('does not exist'); delete state['table:new_thing'] }
+          if (sql === 'UP') state['table:new_thing'] = 'ccc'
+        },
+        fingerprint: async () => ({ ...state }),
+      },
+    )
+    assert.equal(res.ok, true)
+  })
+
   it('passes when up -> down -> up restores baseline and matches first up', async () => {
     const state = { 'table:events': 'aaa' }
     const res = await runRoundTrip(

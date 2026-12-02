@@ -70,18 +70,59 @@ function changedMigrations(base) {
   return out.split('\n').filter(f => f.endsWith('.sql') && !f.endsWith('.down.sql') && existsSync(f))
 }
 
+/** Migrations from this one on record themselves (#439: a merged migration nobody applied). */
+export const LEDGER_FROM = '20261202240000'
+
+/**
+ * Pure: a migration must record that it ran, so the drift check can tell whether live and beta
+ * have it: `select public.note_migration('<own name>');` in the file, and
+ * `select public.unnote_migration('<own name>');` in its .down.sql.
+ */
+export function ledgerProblems(name, up, down) {
+  if (name.slice(0, 14) < LEDGER_FROM) return []
+  const esc = name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  const out = []
+  if (!new RegExp(`public\\.note_migration\\('${esc}'\\)`).test(up)) out.push(`does not record itself: end it with select public.note_migration('${name}');`)
+  if (down !== null && !new RegExp(`public\\.unnote_migration\\('${esc}'\\)`).test(down)) out.push(`its .down.sql does not un-record it: add select public.unnote_migration('${name}');`)
+  return out
+}
+
+/**
+ * Pure: a migration that creates or changes a database function ships with a pgTAP scenario
+ * (supabase/tests/*.test.sql) in the same PR, unless it says why not with "-- no-test: <why>".
+ * (The bug #456 fixed lived in a function no scenario exercised.)
+ */
+export function needsScenario(up, testsChanged) {
+  if (testsChanged) return false
+  if (/^\s*--\s*no-test:\s*\S/im.test(up)) return false
+  const code = up.replace(/--[^\n]*/g, ' ')
+  return /\bcreate\s+(or\s+replace\s+)?function\b/i.test(code)
+}
+
 /** Every up migration needs a rollback beside it, so beta can be reset if its PR is closed. */
 export function downFileFor(file) {
   return file.replace(/\.sql$/, '.down.sql')
 }
 
+function testsChangedSince(base) {
+  const out = execFileSync('git', ['diff', '--name-only', '--diff-filter=AM', `${base}...HEAD`, '--', 'supabase/tests/'], { encoding: 'utf8' })
+  return out.split('\n').some(f => f.endsWith('.test.sql'))
+}
+
 function main() {
   const base = process.argv[2] || 'origin/main'
   const files = changedMigrations(base)
+  const testsChanged = testsChangedSince(base)
   let bad = 0
   for (const f of files) {
-    const problems = findDestructive(readFileSync(f, 'utf8'))
+    const up = readFileSync(f, 'utf8')
+    const problems = findDestructive(up)
     if (!existsSync(downFileFor(f))) problems.push(`has no rollback: add ${downFileFor(f).split('/').pop()} that undoes it (used to reset beta if the PR is closed)`)
+    const name = f.split('/').pop()
+    problems.push(...ledgerProblems(name, up, existsSync(downFileFor(f)) ? readFileSync(downFileFor(f), 'utf8') : null))
+    if (name.slice(0, 14) >= LEDGER_FROM && needsScenario(up, testsChanged)) {
+      problems.push('changes a database function but no supabase/tests/*.test.sql changed: add or extend a scenario (or a line "-- no-test: <why>")')
+    }
     if (!problems.length) continue
     bad++
     console.error(`${f}:`)
@@ -91,7 +132,8 @@ function main() {
   if (bad) {
     console.error(`\n${bad} migration(s) need attention. A destructive one would break the app that is deployed`)
     console.error('when it is applied: make it additive (expand), or, if no deployed code uses the old shape any more,')
-    console.error('add a line "-- contract: <reason>". Every migration needs a .down.sql. See CLAUDE.md "Schema migrations".')
+    console.error('add a line "-- contract: <reason>". Every migration needs a .down.sql, records itself (note_migration),')
+    console.error('and comes with a pgTAP scenario when it changes a function. See CLAUDE.md "Schema migrations".')
     process.exitCode = 1
   } else {
     console.log(`Migration safety: ${files.length} changed migration(s), nothing destructive, all have rollbacks.`)

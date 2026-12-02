@@ -8,6 +8,12 @@
  *   3. .down.sql -> fingerprint must equal B
  *   4. up SQL again -> fingerprint must equal A
  *
+ * The local database is a copy of beta, and a PR's migration is tested on beta first (CLAUDE.md
+ * "Schema migrations"), so it is usually already there: each PR migration's .down.sql runs first,
+ * newest first, to get back to the schema before the PR (an error there means it wasn't applied;
+ * psql -c runs it as one transaction, so a failed down changes nothing). Before Dec 2 2026 the
+ * first `up` failed with "already exists" on every PR that followed the rules.
+ *
  * Usage: node scripts/migration-roundtrip.mjs --db-url <url> [--base origin/main]
  */
 import { execFileSync } from 'node:child_process'
@@ -38,6 +44,11 @@ export function listAddedMigrations(base = 'origin/main') {
  */
 export async function runRoundTrip(migrations, { execSql, fingerprint }) {
   const failures = []
+  // Back to before the PR when beta (this database's source) already has its migrations.
+  for (const m of [...migrations].reverse()) {
+    if (!m.downSql) continue
+    try { await execSql(m.downSql) } catch { /* not applied here */ }
+  }
   let baseline = await fingerprint()
 
   for (const m of migrations) {
@@ -89,7 +100,7 @@ export async function runRoundTrip(migrations, { execSql, fingerprint }) {
 }
 
 function psqlExec(dbUrl, sql) {
-  execFileSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-q', '-c', sql], { stdio: 'inherit' })
+  execFileSync('psql', [dbUrl, '-v', 'ON_ERROR_STOP=1', '-q', '-c', sql], { stdio: ['ignore', 'inherit', 'pipe'] })
 }
 
 function psqlQuery(dbUrl, sql) {
