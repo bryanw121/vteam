@@ -3,7 +3,7 @@
 -- GitHub's scheduled monitors (production watch, server and job health, every 30 min to 3 h)
 -- were running about once a day: GitHub runs scheduled workflows best-effort, and their failure
 -- emails were the only alert. This runs inside the database every 5 minutes, which pg_cron does
--- reliably, and sends a push (ntfy, with an email copy) when a check starts failing, every 12
+-- reliably, and sends a push (ntfy) when a check starts failing, every 12
 -- hours while it still fails, and when it recovers. A check must fail on two runs in a row
 -- (about 10 minutes) before anyone is woken up.
 --
@@ -12,6 +12,7 @@
 -- equal); outside sessions and programs imports are fresh; Squarespace checks run while players
 -- wait to pay; points are paid; app crashes; webhook calls fail.
 --
+-- alert_config.email stays null: ntfy.sh refuses email from anonymous senders (400, 40053).
 -- Only a project with an alert_config row sends anything (live). Beta has none, so it never
 -- notifies. If the database itself stops, nothing here can say so: alert_heartbeat_url (a Vault
 -- secret, optional) is pinged every run for an outside dead-man's switch.

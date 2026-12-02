@@ -16,7 +16,7 @@ begin
   delete from public.alert_config;
   perform set_config('t.beta', public.run_health_alerts(false)::text, true);
 
-  insert into public.alert_config (ntfy_topic, email) values ('vteam-alerts-test0000', 'owner@example.test');
+  insert into public.alert_config (ntfy_topic, email) values ('vteam-alerts-test0000', null);
   insert into public.payment_stores (owner_id, name, last_synced_at) values (v_host, 'Stalled Store', now() - interval '1 hour') returning id into v_store;
   g := tests.paid_game(v_host, v_store, now() + interval '2 days');
   insert into public.event_attendees (event_id, user_id) values (g, v_amy);
@@ -46,7 +46,7 @@ select is(current_setting('t.beta'), '0', 'without a config row (beta) nothing i
 select is(current_setting('t.problem'), 'true', 'players waiting to pay with no Squarespace check is a problem');
 select is(current_setting('t.first_quiet'), 'false', 'one failing run is remembered but nobody is told yet');
 select is(current_setting('t.told'), 'true', 'two runs in a row: the alert goes out');
-select is(current_setting('t.queued'), 'true', 'as a push (with an email copy)');
+select is(current_setting('t.queued'), 'true', 'as a push');
 select is(current_setting('t.once'), 'true', 'a third failing run does not repeat it');
 select ok(current_setting('t.recovered') = 'true' and current_setting('t.recovery_sent') = 'true', 'when it clears, "back to normal" goes out and the state is cleared');
 
