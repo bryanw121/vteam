@@ -5,14 +5,18 @@ import { GENERIC_ERROR_MESSAGE, STALE } from '../../constants'
 import { eventKeys } from './keys'
 import { reportEventError } from './telemetry'
 import { toast } from '../../lib/toast'
+import type { EventPaymentRow } from '../../types'
 
-const NONE: string[] = []
+const NONE: EventPaymentRow[] = []
 
-/** User ids with an "I've paid" row on this event that RLS lets the viewer read. */
-export async function fetchEventPayments(eventId: string): Promise<string[]> {
-  const { data, error } = await supabase.from('event_payments').select('user_id').eq('event_id', eventId)
+/**
+ * "I've paid" rows on this event that RLS lets the viewer read. `refunded`: the host refunded
+ * them in Squarespace and they're still in (#454), shown as Refunded instead of Paid.
+ */
+export async function fetchEventPayments(eventId: string): Promise<EventPaymentRow[]> {
+  const { data, error } = await supabase.from('event_payments').select('user_id, refunded_at').eq('event_id', eventId)
   if (error) throw error
-  return (data ?? []).map(r => r.user_id)
+  return (data ?? []).map(r => ({ user_id: r.user_id, refunded: !!r.refunded_at }))
 }
 
 /**
@@ -35,13 +39,15 @@ export function useEventPayments(
   const wasOnRoster = useRef(opts.onRoster)
   useEffect(() => {
     if (wasOnRoster.current && !opts.onRoster && key) {
-      setQueryData<string[]>(key, prev => (prev ?? NONE).filter(id => id !== userId))
+      setQueryData<EventPaymentRow[]>(key, prev => (prev ?? NONE).filter(r => r.user_id !== userId))
       invalidate(key)
     }
     wasOnRoster.current = opts.onRoster
   }, [opts.onRoster, key, userId])
 
-  const paidUserIds = useMemo(() => new Set(query.data ?? NONE), [query.data])
+  const rows = query.data ?? NONE
+  const paidUserIds = useMemo(() => new Set(rows.filter(r => !r.refunded).map(r => r.user_id)), [rows])
+  const refundedUserIds = useMemo(() => new Set(rows.filter(r => r.refunded).map(r => r.user_id)), [rows])
   const iPaid = !!userId && paidUserIds.has(userId)
 
   const toggle = useMutation(
@@ -58,10 +64,10 @@ export function useEventPayments(
     {
       onMutate: paid => {
         if (!key || !userId) return
-        const prev = getQueryData<string[]>(key) ?? NONE
-        const without = prev.filter(id => id !== userId)
-        setQueryData<string[]>(key, paid ? [...without, userId] : without)
-        return () => setQueryData<string[]>(key, prev)
+        const prev = getQueryData<EventPaymentRow[]>(key) ?? NONE
+        const without = prev.filter(r => r.user_id !== userId)
+        setQueryData<EventPaymentRow[]>(key, paid ? [...without, { user_id: userId, refunded: false }] : without)
+        return () => setQueryData<EventPaymentRow[]>(key, prev)
       },
       onError: e => {
         reportEventError(eventId, userId, 'payments.toggle', e)
@@ -72,6 +78,7 @@ export function useEventPayments(
 
   return {
     paidUserIds,
+    refundedUserIds,
     iPaid,
     loading: query.isLoading,
     setPaid: (paid: boolean) => { void toggle.mutate(paid) },

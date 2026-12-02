@@ -412,7 +412,7 @@ export function buildFixtures(now) {
     { event_id: E.tuesdayIndoor, store_id: store, product_id: 'sqs-open-gym', variant_id: null, product_url: 'https://www.austinsandclub.com/shop/open-gym', product_title: 'Open gym drop-in', price_cents: 500, updated_at: t.ago(60 * 24) },
     { event_id: E.grassTriples, store_id: store, product_id: 'sqs-triples', variant_id: null, product_url: 'https://www.austinsandclub.com/shop/grass-triples', product_title: 'Grass triples', price_cents: 1200, updated_at: t.ago(60 * 24) },
   ]
-  const payment_stores = [{ id: store, owner_id: ME, club_id: null, provider: 'squarespace', name: 'Austin Sand Club', domain: 'www.austinsandclub.com', defaults: {}, last_synced_at: t.ago(1), created_at: t.ago(60 * 24 * 10) }]
+  const payment_stores = [{ id: store, owner_id: ME, club_id: null, provider: 'squarespace', name: 'Austin Sand Club', domain: 'www.austinsandclub.com', defaults: {}, last_synced_at: t.ago(1), can_read_refunds: true, created_at: t.ago(60 * 24 * 10) }]
   const payment_order_items = [{ store_id: store, order_id: 'sqs-order-1', order_number: '1042', line_item_id: 'li-1', email: 'friend.of.jordan@example.com', amount_cents: 500, product_id: 'sqs-open-gym', status: 'unmatched', reason: 'no-hold', hold_id: null, created_at: t.ago(60 * 3) }]
   const event_payment_holds = [
     { id: id('e7100000', 1), event_id: E.tuesdayIndoor, user_id: ME, held_at: t.ago(2), expires_at: t.ago(-8), paid_at: null, order_id: null, line_item_id: null, alt_email: null, released_at: null, reminded_at: null },

@@ -4,7 +4,7 @@
  * `Json`, so hooks cast to these.
  */
 
-export type MetricsTab = 'overview' | 'live' | 'people' | 'retention' | 'reports'
+export type MetricsTab = 'overview' | 'live' | 'people' | 'retention' | 'refunds' | 'reports'
 
 export type MetricsRangeDays = 7 | 30 | 90
 
@@ -192,4 +192,49 @@ export type MetricsEvents = {
   filters: { filter: string; surface: string; times: number; people: number }[]
   scorekeeper: { started: number; finished: number; people: number }
   guest_funnel: { guests: number; signed_in: number; rsvped: number }
+}
+
+/** When before the game a paying player left asking for something back (#454). */
+export type RefundTiming = 'week' | 'days' | 'day' | 'hours' | 'after'
+
+export type RefundAsker = MetricsPersonBrief & {
+  asks: number
+  money: number
+  credits: number
+  cents: number
+  median_hours_before: number | null
+}
+
+export type RefundHost = MetricsPersonBrief & {
+  refunds: number
+  cents: number
+  in_squarespace: number
+  credited: number
+  declined: number
+  median_hours_to_answer: number | null
+}
+
+/** admin_refund_metrics(from, to): refunds and credits for paid games. */
+export type RefundMetrics = {
+  asks: number
+  money_asks: number
+  credit_leaves: number
+  tournament_asks: number
+  late_asks: number
+  askers: number
+  asked_cents: number
+  credited_cents: number
+  open: number
+  open_cents: number
+  refunded: number
+  refunded_cents: number
+  refunded_in_squarespace: number
+  credits_given_by_hosts: number
+  declined: number
+  credits_used: number
+  median_hours_before: number | null
+  median_hours_to_answer: number | null
+  by_when: { bucket: RefundTiming; n: number }[]
+  top_askers: RefundAsker[]
+  top_refunders: RefundHost[]
 }

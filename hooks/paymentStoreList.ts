@@ -23,7 +23,7 @@ export function useStoreList() {
   return useQuery<PaymentStore[]>(
     userId ? storeKeys.stores(userId) : null,
     async () => {
-      const { data, error } = await supabase.from('payment_stores').select('id, owner_id, club_id, name, domain, last_synced_at, created_at').is('removed_at', null).order('created_at')
+      const { data, error } = await supabase.from('payment_stores').select('id, owner_id, club_id, name, domain, last_synced_at, created_at, can_read_refunds').is('removed_at', null).order('created_at')
       if (error) throw error
       return (data ?? []) as PaymentStore[]
     },

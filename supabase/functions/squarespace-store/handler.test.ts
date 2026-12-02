@@ -1,16 +1,17 @@
 import assert from 'node:assert/strict'
 import { createHandler, SQS_PRODUCTS_URL, SQS_WEBSITE_URL } from './handler.ts'
 import { SQS_ORDERS_URL } from '../squarespace-sync/handler.ts'
+import { SQS_TRANSACTIONS_URL } from '../_shared/squarespaceRefunds.ts'
 import { fakeSupabase, quietly, stubFetch, testDeps, webhookRequest } from '../_shared/testing.ts'
 
 const KEY = 'sqs-test-key-0123456789abcdef'
 const STORE = '22222222-2222-4222-8222-222222222222'
 const JWT = { Authorization: 'Bearer user-jwt' }
 
-function setup(opts: { site?: number; orders?: number; products?: number; owner?: string; clubOwner?: boolean; user?: boolean } = {}) {
+function setup(opts: { site?: number; orders?: number; tx?: number; products?: number; owner?: string; clubOwner?: boolean; user?: boolean } = {}) {
   const db = fakeSupabase({
     user: opts.user === false ? null : { id: 'u1' },
-    rpc: { check_rate_limit: { data: true }, save_payment_store: { data: STORE }, payment_store_key: { data: KEY } },
+    rpc: { check_rate_limit: { data: true }, save_payment_store: { data: STORE }, payment_store_key: { data: KEY }, set_payment_store_refunds: { data: null } },
     results: {
       'club_members.select': { data: opts.clubOwner ? [{ user_id: 'u1' }] : [] },
       'payment_stores.select': { data: { owner_id: opts.owner ?? 'u1', club_id: 'club-1' } },
@@ -19,6 +20,7 @@ function setup(opts: { site?: number; orders?: number; products?: number; owner?
   const net = stubFetch([
     { url: SQS_WEBSITE_URL, respond: () => opts.site ? new Response('', { status: opts.site }) : Response.json({ title: 'Austin Sand Club', url: 'https://www.austinsandclub.com' }) },
     { url: `${SQS_ORDERS_URL}?`, respond: () => opts.orders ? new Response('', { status: opts.orders }) : Response.json({ result: [], pagination: { hasNextPage: false } }) },
+    { url: (u) => u.startsWith(SQS_TRANSACTIONS_URL), respond: () => opts.tx ? new Response('', { status: opts.tx }) : Response.json({ documents: [] }) },
     {
       url: (u) => u.startsWith(SQS_PRODUCTS_URL),
       respond: () => opts.products ? new Response('', { status: opts.products }) : Response.json({
@@ -40,10 +42,19 @@ Deno.test('connect: checks the key, keeps it in Vault, answers the store name', 
   const { db, net, run } = setup()
   const res = await run({ action: 'connect', key: KEY })
   assert.equal(res.status, 200)
-  assert.deepEqual(await res.json(), { storeId: STORE, name: 'Austin Sand Club', domain: 'www.austinsandclub.com' })
-  assert.equal(net.calls.length, 2)
+  assert.deepEqual(await res.json(), { storeId: STORE, name: 'Austin Sand Club', domain: 'www.austinsandclub.com', canReadRefunds: true })
+  assert.equal(net.calls.length, 3)
+  assert.deepEqual(db.rpcCalls.find((c) => c.fn === 'set_payment_store_refunds')?.args, { p_store_id: STORE, p_can_read: true })
   const saved = db.rpcCalls.find((c) => c.fn === 'save_payment_store')
   assert.deepEqual(saved?.args, { p_owner: 'u1', p_club: null, p_name: 'Austin Sand Club', p_domain: 'www.austinsandclub.com', p_key: KEY })
+})
+
+Deno.test('connect: Transactions is optional; without it the store still connects', async () => {
+  const { db, run } = setup({ tx: 403 })
+  const res = await run({ action: 'connect', key: KEY })
+  assert.equal(res.status, 200)
+  assert.equal((await res.json()).canReadRefunds, false)
+  assert.deepEqual(db.rpcCalls.find((c) => c.fn === 'set_payment_store_refunds')?.args, { p_store_id: STORE, p_can_read: false })
 })
 
 Deno.test('connect: names what is wrong with the key, and saves nothing', async () => {

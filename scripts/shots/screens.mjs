@@ -177,6 +177,7 @@ export const SCREENS = {
   'admin-metrics-live': { route: '/settings/metrics?tab=live', ready: 'By platform', sources: METRICS },
   'admin-metrics-people': { route: '/settings/metrics?tab=people', ready: 'Sessions 30d', sources: METRICS },
   'admin-metrics-retention': { route: '/settings/metrics?tab=retention', ready: 'Guests who signed up', sources: METRICS },
+  'admin-metrics-refunds': { route: '/settings/metrics?tab=refunds', ready: 'When they asked', sources: METRICS },
   'admin-metrics-person': { route: `/settings/metrics/${P.jordanr}`, ready: 'Recent sessions', sources: METRICS },
 
   // ── Tournaments ─────────────────────────────────────────────────────────

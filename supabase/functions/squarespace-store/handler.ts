@@ -5,7 +5,9 @@
  *   { action: 'connect', key, clubId? } checks the key with Squarespace (site info, then a
  *     one-minute orders read so a key without the Orders permission is refused now, not at the
  *     first payment), stores it in Vault through `save_payment_store()` and answers
- *     { storeId, name, domain }. A club store needs the caller to own the club. 10 an hour.
+ *     { storeId, name, domain, canReadRefunds }. canReadRefunds: the key also has the optional
+ *     Transactions (Read only) permission, so refunds made in Squarespace reach vteam on their
+ *     own; without it everything else works. A club store needs the caller to own the club. 10 an hour.
  *   { action: 'products', storeId } lists the store's products for the host form's picker:
  *     [{ id, name, url, priceCents, variants: [{ id, label, priceCents }] }]. 60 a minute.
  *
@@ -17,6 +19,7 @@ import type { Deps } from '../_shared/deps.ts'
 import { corsHeaders } from '../_shared/cors.ts'
 import { cents } from '../_shared/squarespaceMatch.ts'
 import { SQS_ORDERS_URL, SQS_USER_AGENT } from '../squarespace-sync/handler.ts'
+import { SQS_TRANSACTIONS_URL } from '../_shared/squarespaceRefunds.ts'
 
 export const SQS_WEBSITE_URL = 'https://api.squarespace.com/1.0/authorization/website'
 export const SQS_PRODUCTS_URL = 'https://api.squarespace.com/v2/commerce/products'
@@ -84,7 +87,11 @@ export function createHandler(deps: Deps) {
       const name = (info.title ?? domain ?? 'Squarespace store').slice(0, 80) || 'Squarespace store'
       const saved = await db.rpc('save_payment_store', { p_owner: user.id, p_club: clubId, p_name: name, p_domain: domain, p_key: key })
       if (saved.error || typeof saved.data !== 'string') return json(500, { error: 'could not save' })
-      return json(200, { storeId: saved.data, name, domain })
+      // Optional: Transactions (Read only) lets refunds made in Squarespace close out on their own.
+      const tx = await sqs(`${SQS_TRANSACTIONS_URL}?modifiedAfter=${encodeURIComponent(new Date(now - 60_000).toISOString())}&modifiedBefore=${encodeURIComponent(new Date(now).toISOString())}`, key)
+      const canReadRefunds = tx.ok
+      await db.rpc('set_payment_store_refunds', { p_store_id: saved.data, p_can_read: canReadRefunds })
+      return json(200, { storeId: saved.data, name, domain, canReadRefunds })
     }
 
     if (body.action === 'products') {
