@@ -17,6 +17,7 @@ export function BasicsSection({ form, setField, userId, recentVenues, onChangeDa
       <View style={shared.hostFieldCard}>
         <Text style={shared.hostFieldLabel}>Title</Text>
         <TextInput
+          testID="host-title-input"
           value={form.title}
           onChangeText={v => setField('title', v)}
           placeholder={titlePlaceholder ?? 'Friday Night Round Robin'}

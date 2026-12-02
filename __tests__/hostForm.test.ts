@@ -134,3 +134,12 @@ describe('More options (Dec 2 2026: the form shows only what most games need)', 
     expect(src).toMatch(/<MoreOptionsSection/)
   })
 })
+
+it('guard: e2e finds the title field by testID (its placeholder is the game type now)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const fs = require('fs') as typeof import('fs'), path = require('path') as typeof import('path')
+  const dir = path.resolve(__dirname, '../e2e')
+  const hits = (fs.readdirSync(dir, { recursive: true }) as string[]).filter(f => f.endsWith('.ts'))
+    .filter(f => fs.readFileSync(path.join(dir, f), 'utf8').includes("getByPlaceholder('Friday Night Round Robin')"))
+  expect(hits).toEqual([])
+})
