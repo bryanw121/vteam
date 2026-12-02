@@ -3140,7 +3140,12 @@ export type PaymentStore = {
   domain: string
   last_synced_at: string | null
   created_at: string
+  /** The key can read Transactions, so refunds made in Squarespace show up on their own (#454). */
+  can_read_refunds: boolean
 }
+
+/** A row of `event_payments` as People reads it. */
+export type EventPaymentRow = { user_id: string; refunded: boolean }
 
 /** One product (and its date options) from the `squarespace-store` function. */
 export type StoreProduct = {

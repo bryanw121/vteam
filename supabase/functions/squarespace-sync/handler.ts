@@ -16,13 +16,17 @@
  * Keys are read from Vault through `payment_store_key()` and never leave this function. Nothing
  * from an order is kept except what the host needs for a payment nobody matched.
  *
- * Responses: 200 { stores, marked }, 400 bad body, 401 not signed in, 404 no unpaid hold on that
+ * When the store's key can read Transactions (optional), refunds made in Squarespace are read too
+ * and handed to `record_payment_refunds()` (`_shared/squarespaceRefunds.ts`).
+ *
+ * Responses: 200 { stores, marked, refunded }, 400 bad body, 401 not signed in, 404 no unpaid hold on that
  * game, 429 too many checks, 500 database trouble. A store Squarespace refuses is skipped (its
  * error is logged) so one bad key never blocks the others.
  */
 
 import type { Deps } from '../_shared/deps.ts'
 import { corsHeaders } from '../_shared/cors.ts'
+import { fetchRefunds } from '../_shared/squarespaceRefunds.ts'
 import { matchOrders, type PaymentHold, type PaymentLink, type SqsOrder } from '../_shared/squarespaceMatch.ts'
 
 export const SQS_ORDERS_URL = 'https://api.squarespace.com/1.0/commerce/orders'
@@ -30,7 +34,7 @@ export const SQS_ORDERS_URL = 'https://api.squarespace.com/1.0/commerce/orders'
 export const SQS_USER_AGENT = 'vteam-payments/1.0 (https://vteamvolleyball.com)'
 const MAX_PAGES = 10
 
-type Work = { storeId: string; since: string | null; links: PaymentLink[]; holds: PaymentHold[]; used: string[] }
+type Work = { storeId: string; since: string | null; links: PaymentLink[]; holds: PaymentHold[]; used: string[]; refundsSince?: string | null }
 
 /** Orders changed since `since` (an hour earlier, for clock skew), every page up to MAX_PAGES. */
 export async function fetchOrders(deps: Deps, key: string, since: string): Promise<SqsOrder[]> {
@@ -100,6 +104,7 @@ export function createHandler(deps: Deps) {
     if (error) return json(500, { error: 'could not read holds' })
 
     let marked = 0
+    let refunded = 0
     let stores = 0
     for (const w of (work ?? []) as Work[]) {
       if (!w.since) continue
@@ -112,10 +117,22 @@ export function createHandler(deps: Deps) {
         if (saved.error) throw new Error(saved.error.message)
         marked += typeof saved.data === 'number' ? saved.data : 0
         stores++
+        // Refunds made in Squarespace, when the key may read Transactions. Its own try: a key
+        // that lost the permission still marks payments.
+        if (w.refundsSince) {
+          try {
+            const refunds = await fetchRefunds(deps.fetch, key, SQS_USER_AGENT, w.refundsSince, deps.now())
+            const done = await db.rpc('record_payment_refunds', { p_store_id: w.storeId, p_refunds: refunds })
+            if (done.error) throw new Error(done.error.message)
+            refunded += typeof done.data === 'number' ? done.data : 0
+          } catch (e) {
+            console.error(`squarespace-sync: refunds for store ${w.storeId}: ${e instanceof Error ? e.message : String(e)}`)
+          }
+        }
       } catch (e) {
         console.error(`squarespace-sync: store ${w.storeId}: ${e instanceof Error ? e.message : String(e)}`)
       }
     }
-    return json(200, { stores, marked })
+    return json(200, { stores, marked, refunded })
   }
 }

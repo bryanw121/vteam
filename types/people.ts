@@ -46,6 +46,8 @@ export type RosterCardContext = {
   guestMenu: (g: EventGuest) => (() => void) | undefined
   /** Hosts on a paid event; undefined hides the badge. */
   paidUserIds?: ReadonlySet<string>
+  /** Refunded in Squarespace and still in (#454). */
+  refundedUserIds?: ReadonlySet<string>
   noShows: ReadonlySet<string>
 }
 

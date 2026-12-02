@@ -1374,17 +1374,20 @@ export type Database = {
         Row: {
           event_id: string
           paid_at: string
+          refunded_at: string | null
           user_id: string
         }
         ComputedFields: never
         Insert: {
           event_id: string
           paid_at?: string
+          refunded_at?: string | null
           user_id: string
         }
         Update: {
           event_id?: string
           paid_at?: string
+          refunded_at?: string | null
           user_id?: string
         }
         Relationships: [
@@ -2138,43 +2141,62 @@ export type Database = {
           amount_cents: number | null
           created_at: string
           email: string | null
+          event_id: string | null
           hold_id: string | null
           line_item_id: string
           order_id: string
           order_number: string | null
           product_id: string | null
           reason: string | null
+          refunded_at: string | null
+          refunded_cents: number | null
           status: string
           store_id: string
+          user_id: string | null
         }
         ComputedFields: never
         Insert: {
           amount_cents?: number | null
           created_at?: string
           email?: string | null
+          event_id?: string | null
           hold_id?: string | null
           line_item_id: string
           order_id: string
           order_number?: string | null
           product_id?: string | null
           reason?: string | null
+          refunded_at?: string | null
+          refunded_cents?: number | null
           status: string
           store_id: string
+          user_id?: string | null
         }
         Update: {
           amount_cents?: number | null
           created_at?: string
           email?: string | null
+          event_id?: string | null
           hold_id?: string | null
           line_item_id?: string
           order_id?: string
           order_number?: string | null
           product_id?: string | null
           reason?: string | null
+          refunded_at?: string | null
+          refunded_cents?: number | null
           status?: string
           store_id?: string
+          user_id?: string | null
         }
         Relationships: [
+          {
+            foreignKeyName: "payment_order_items_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payment_order_items_hold_id_fkey"
             columns: ["hold_id"]
@@ -2187,6 +2209,13 @@ export type Database = {
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "payment_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_order_items_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -2274,6 +2303,7 @@ export type Database = {
       }
       payment_stores: {
         Row: {
+          can_read_refunds: boolean
           club_id: string | null
           created_at: string
           defaults: NonNullable<Json>
@@ -2284,10 +2314,12 @@ export type Database = {
           name: string
           owner_id: string
           provider: string
+          refunds_checked_at: string | null
           removed_at: string | null
         }
         ComputedFields: never
         Insert: {
+          can_read_refunds?: boolean
           club_id?: string | null
           created_at?: string
           defaults?: NonNullable<Json>
@@ -2298,9 +2330,11 @@ export type Database = {
           name: string
           owner_id: string
           provider?: string
+          refunds_checked_at?: string | null
           removed_at?: string | null
         }
         Update: {
+          can_read_refunds?: boolean
           club_id?: string | null
           created_at?: string
           defaults?: NonNullable<Json>
@@ -2311,6 +2345,7 @@ export type Database = {
           name?: string
           owner_id?: string
           provider?: string
+          refunds_checked_at?: string | null
           removed_at?: string | null
         }
         Relationships: [
@@ -3891,6 +3926,10 @@ export type Database = {
         Returns: Json
       }
       admin_online_now: { Args: Record<PropertyKey, never>; Returns: Json }
+      admin_refund_metrics: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
       admin_reports: {
         Args: { p_status?: string }
         Returns: {
@@ -4224,6 +4263,10 @@ export type Database = {
         Args: { p_matched: Json; p_store_id: string; p_unmatched: Json }
         Returns: number
       }
+      record_payment_refunds: {
+        Args: { p_refunds: Json; p_store_id: string }
+        Returns: number
+      }
       redeem_ad_free: { Args: Record<PropertyKey, never>; Returns: Json }
       release_bring_item: { Args: { p_item_id: string }; Returns: undefined }
       release_expired_payment_holds: {
@@ -4367,6 +4410,10 @@ export type Database = {
       }
       set_payment_alt_email: {
         Args: { p_email: string; p_event_id: string }
+        Returns: undefined
+      }
+      set_payment_store_refunds: {
+        Args: { p_can_read: boolean; p_store_id: string }
         Returns: undefined
       }
       settle_unplayable_payment: {
