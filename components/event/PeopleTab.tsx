@@ -101,6 +101,7 @@ export function PeopleTab({
     playerMenu: p => openMenu(profileDisplayName(p), memberRowActions(p, actionCtx, removeAttendee(p), noShowAction(p))),
     guestMenu: g => openMenu(guestFullName(g), guestActions(g)),
     paidUserIds: payments?.paidUserIds,
+    refundedUserIds: payments?.refundedUserIds,
     noShows,
   }
 

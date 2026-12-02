@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { COMPACT_TEXT_SCALE, theme } from '../../constants'
 import type { MetricsTab } from '../../types'
@@ -13,12 +13,15 @@ const TABS: { id: MetricsTab; label: string }[] = [
   { id: 'live', label: 'Live' },
   { id: 'people', label: 'People' },
   { id: 'retention', label: 'Retention' },
+  { id: 'refunds', label: 'Refunds' },
   { id: 'reports', label: 'Reports' },
 ]
 
 /** The Metrics sections, as a segmented control. */
 export function MetricsTabs({ active, onChange }: Props) {
   return (
+    // Six sections: on a narrow phone the bar scrolls sideways instead of squeezing the labels.
+    <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.scroll} contentContainerStyle={styles.scrollContent}>
     <View style={styles.bar} role="tablist" aria-label="Metrics sections">
       {TABS.map(tab => {
         const on = tab.id === active
@@ -36,11 +39,15 @@ export function MetricsTabs({ active, onChange }: Props) {
         )
       })}
     </View>
+    </ScrollView>
   )
 }
 
 const styles = StyleSheet.create({
+  scroll: { flexGrow: 0 },
+  scrollContent: { flexGrow: 1 },
   bar: {
+    flexGrow: 1,
     flexDirection: 'row',
     gap: theme.spacing.xs,
     padding: theme.spacing.xs,
@@ -49,7 +56,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
-  tab: { flex: 1, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.sm + 2 },
+  tab: { flexGrow: 1, paddingHorizontal: theme.spacing.sm, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.sm + 2 },
   tabOn: { backgroundColor: theme.colors.primarySoft },
   tabHover: { backgroundColor: theme.colors.borderSoft },
   label: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.subtextStrong },

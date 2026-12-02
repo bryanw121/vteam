@@ -3,6 +3,7 @@ import { Platform, TouchableOpacity, View } from 'react-native'
 import { GestureDetector, TouchableOpacity as GHTouchableOpacity } from 'react-native-gesture-handler'
 import Animated from 'react-native-reanimated'
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { REFUND_COPY } from '../../../constants/payCopy'
 import { Text } from '../../ui/Text'
 import { ProfileAvatar } from '../../ProfileAvatar'
 import { shared, theme, teamColor as colorOfTeam, teamTint } from '../../../constants'
@@ -100,6 +101,7 @@ export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: Rost
   const name = profileDisplayName(profile)
   const noShow = ctx.noShows.has(profile.id)
   const paid = ctx.paidUserIds ? ctx.paidUserIds.has(profile.id) : false
+  const refunded = !!ctx.refundedUserIds?.has(profile.id)
   const card = (
     <RosterCardShell
       {...dragProps(ctx, profile.id)}
@@ -119,6 +121,12 @@ export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: Rost
             <View testID="roster-paid-badge" accessibilityLabel="Marked paid" style={shared.peoplePaidBadge}>
               <Ionicons name="checkmark" size={11} color={theme.colors.success} />
               <Text style={shared.peoplePaidBadgeText}>Paid</Text>
+            </View>
+          )}
+          {refunded && (
+            <View testID="roster-refunded-badge" accessibilityLabel="Refunded, still in" style={shared.peopleRefundedBadge}>
+              <Ionicons name="return-down-back" size={11} color={theme.colors.subtextStrong} />
+              <Text style={shared.peopleRefundedBadgeText}>{REFUND_COPY.refundedBadge}</Text>
             </View>
           )}
         </>
