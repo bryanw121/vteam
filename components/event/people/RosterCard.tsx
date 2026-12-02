@@ -1,5 +1,5 @@
 import React from 'react'
-import { Platform, TouchableOpacity, View } from 'react-native'
+import { Platform, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { GestureDetector, TouchableOpacity as GHTouchableOpacity } from 'react-native-gesture-handler'
 import Animated from 'react-native-reanimated'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -124,9 +124,9 @@ export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: Rost
             </View>
           )}
           {refunded && (
-            <View testID="roster-refunded-badge" accessibilityLabel="Refunded, still in" style={shared.peopleRefundedBadge}>
+            <View testID="roster-refunded-badge" accessibilityLabel="Refunded, still in" style={refundStyles.badge}>
               <Ionicons name="return-down-back" size={11} color={theme.colors.subtextStrong} />
-              <Text style={shared.peopleRefundedBadgeText}>{REFUND_COPY.refundedBadge}</Text>
+              <Text style={refundStyles.text}>{REFUND_COPY.refundedBadge}</Text>
             </View>
           )}
         </>
@@ -178,3 +178,13 @@ export function GuestRosterCell({ guest, ctx }: { guest: EventGuest; ctx: Roster
     </View>
   )
 }
+
+// Local (#454): constants/styles loads on every first visit; this badge only shows on People.
+const refundStyles = StyleSheet.create({
+  badge: {
+    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: 3, gap: 2,
+    paddingHorizontal: 6, paddingVertical: 2, borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.borderSoft, borderWidth: 1, borderColor: theme.colors.border,
+  },
+  text: { fontSize: theme.font.size.xs, fontWeight: theme.font.weight.semibold, color: theme.colors.subtextStrong },
+})

@@ -1061,12 +1061,6 @@ export const shared = StyleSheet.create({
     backgroundColor: colors.success + '1A', borderWidth: 1, borderColor: colors.success + '40',
   },
   peoplePaidBadgeText:    { fontSize: font.size.xs, fontWeight: font.weight.semibold, color: colors.success },
-  peopleRefundedBadge: {
-    flexDirection: 'row', alignItems: 'center', alignSelf: 'flex-start', marginTop: 3, gap: 2,
-    paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.full,
-    backgroundColor: colors.borderSoft, borderWidth: 1, borderColor: colors.border,
-  },
-  peopleRefundedBadgeText: { fontSize: font.size.xs, fontWeight: font.weight.semibold, color: colors.subtextStrong },
   peopleStepper:          { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   peopleStepBtn: {
     width: 28, height: 28, borderRadius: 14, borderWidth: 1, borderColor: colors.border,
