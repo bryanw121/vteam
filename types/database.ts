@@ -285,6 +285,23 @@ export type Database = {
         }
         Relationships: []
       }
+      applied_migrations: {
+        Row: {
+          applied_at: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          applied_at?: string
+          name: string
+        }
+        Update: {
+          applied_at?: string
+          name?: string
+        }
+        Relationships: []
+      }
+
       badge_art: {
         Row: {
           badge_type: string
@@ -3926,6 +3943,10 @@ export type Database = {
         Returns: undefined
       }
       app_version_key: { Args: { p_version: string }; Returns: number[] }
+      applied_migration_names: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
       award_event_points: { Args: Record<PropertyKey, never>; Returns: number }
       build_public_tournament: { Args: { p_id: string }; Returns: Json }
       can_read_chat_image: { Args: { p_name: string }; Returns: boolean }
@@ -4168,6 +4189,7 @@ export type Database = {
           title: string
         }[]
       }
+      note_migration: { Args: { p_name: string }; Returns: undefined }
       notification_pref_enabled: {
         Args: {
           p_channel: string
@@ -4362,6 +4384,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      unnote_migration: { Args: { p_name: string }; Returns: undefined }
       update_tournament: {
         Args: {
           p_id: string
