@@ -120,7 +120,15 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
         </View>
       )}
 
-      <Button testID="pay-open-checkout" label={PAY_COPY.payButton(price)} icon="open-outline" onPress={() => { void pay.pay() }} />
+      {canJoinWithCredit(pay.creditSpots) ? (
+        // Moved up from the waitlist (or joined) with a credit here: spend it, nothing to pay (#454).
+        <>
+          <Button testID="pay-use-credit" label={REFUND_COPY.useCredit} icon="ticket-outline" onPress={() => { void pay.joinWithCredit() }} />
+          <Button testID="pay-open-checkout" label={PAY_COPY.payButton(price)} variant="secondary" icon="open-outline" onPress={() => { void pay.pay() }} />
+        </>
+      ) : (
+        <Button testID="pay-open-checkout" label={PAY_COPY.payButton(price)} icon="open-outline" onPress={() => { void pay.pay() }} />
+      )}
 
       {altOpen ? (
         <View style={{ gap: 6 }}>

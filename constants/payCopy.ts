@@ -35,6 +35,7 @@ export const REFUND_COPY = {
   leftAsked: (host: string) => `Left. ${host} will see your refund request.`,
   leaveFailed: "Couldn't leave",
   joinWithCredit: 'Join · use open play credit',
+  useCredit: 'Use open play credit',
   joinedWithCredit: "You're in. Used an open play credit.",
   creditHere: (credits: string) => `You have ${credits} here. Join uses one, nothing to pay.`,
   joinFailed: "Couldn't join",
