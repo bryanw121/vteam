@@ -44,6 +44,7 @@ export const EXPECTATIONS = {
   'payment-holds': { maxAgeMs: 10 * MIN, betaMaxAgeMs: 75 * MIN, what: 'paid-game holds: release and Squarespace check (every minute)' },
   'prune-rate-limits': { maxAgeMs: 2.5 * HOUR, betaMaxAgeMs: 13 * HOUR, what: 'rate limit cleanup (hourly)' },
   'sample-app-online': { maxAgeMs: 10 * MIN, betaMaxAgeMs: 75 * MIN, what: 'online-now sample (every minute)' },
+  'health-alerts': { maxAgeMs: 20 * MIN, betaMaxAgeMs: 2.5 * HOUR, what: 'phone and email alerts when something is down (every 5 min)' },
   'vclub-maintenance-cleanup': { maxAgeMs: 26 * HOUR, what: 'maintenance cleanup (daily)' },
 }
 

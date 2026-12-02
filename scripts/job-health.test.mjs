@@ -132,3 +132,12 @@ test('a job another open PR is testing on beta is noted, not failed; the PR addi
   const own = evaluate('beta', rows, { expectationsOnly: true, otherPrJobs: jobsOfOtherPrs(pending, 449), expectations: BASE })
   assert.equal(own.find(r => r.check === 'cron: payment-holds').ok, false)
 })
+
+test('the database alerts use the same job limits as this script (#health-alerts)', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const file = readdirSync('supabase/migrations').filter(f => /_health_alerts\.sql$/.test(f)).sort().pop()
+  const sql = readFileSync(`supabase/migrations/${file}`, 'utf8')
+  const seeded = Object.fromEntries([...sql.matchAll(/\('([a-z0-9-]+)', (\d+)\)/g)].map(m => [m[1], Number(m[2])]))
+  const expected = Object.fromEntries(Object.entries(EXPECTATIONS).map(([job, e]) => [job, e.maxAgeMs / 60_000]))
+  assert.deepEqual(seeded, expected)
+})

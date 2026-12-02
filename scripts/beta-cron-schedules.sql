@@ -13,5 +13,6 @@ join (values
   ('event-reminders',   '35 * * * *'),
   ('award-event-points','7 * * * *'),
   ('payment-holds',     '*/30 * * * *'),
-  ('prune-rate-limits', '41 */6 * * *')
+  ('prune-rate-limits', '41 */6 * * *'),
+  ('health-alerts',     '23 * * * *')
 ) as s(jobname, schedule) using (jobname);
