@@ -1,6 +1,6 @@
 ## ✅ UI consistency: nothing new beyond the baseline
 
-4 screen × viewport combinations judged against `scripts/shots/ui-consistency-baseline.json` (#377).
+10 screen × viewport combinations judged against `scripts/shots/ui-consistency-baseline.json` (#377).
 
 ### Totals on this build
 
