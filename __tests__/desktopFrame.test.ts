@@ -36,7 +36,12 @@ it('browser checks find the tabs by testID, not by a label the top bar no longer
   const files = readdirSync(resolve(__dirname, '../e2e'), { recursive: true }) as string[]
   const offenders = files.filter(f => /\.ts$/.test(f)).flatMap(f =>
     read(`e2e/${f}`).split('\n')
-      .filter(line => /getByText\('(Events|Clubs|Chat|Profile)'/.test(line) && !/\.or\(page\.getByText/.test(line))
+      .filter(line => (
+        // A tab by its label alone (the top bar shows icons)…
+        (/getByText\('(Events|Clubs|Chat|Profile)'/.test(line) && !/\.or\(page\.getByText/.test(line))
+        // …or a left rail label anywhere on the page: the rail shows it too, so scope it with a testID.
+        || (/getByText\('(Book a court|Games I played|Friends|Tournaments|Leagues|Cheers)'/.test(line) && !/getByTestId\(/.test(line))
+      ))
       .map(line => `${f}: ${line.trim()}`))
   expect(offenders).toEqual([])
 })
