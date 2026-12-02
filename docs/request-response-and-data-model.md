@@ -438,7 +438,7 @@ types fall into four groups:
 > Do not edit this section by hand. Run `npm run docs:update` and commit the
 > result. CI runs `npm run docs:check` and blocks a merge if it is stale.
 >
-> Inventory fingerprint: `7f7bf83ba12e`
+> Inventory fingerprint: `e4cbea1621d9`
 
 This inventory is generated from the repository's TypeScript and SQL. It is the
 fast lookup layer; the surrounding prose explains intent and relationships.
@@ -555,7 +555,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `mark_conversation_read` | [`hooks/useConversations.ts:118`](../hooks/useConversations.ts#L118) | Not checked in |
 | `mark_notification_read` | [`hooks/useNotifications.ts:93`](../hooks/useNotifications.ts#L93) | [`supabase/migrations/20260402120000_notifications_inbox.sql:98`](../supabase/migrations/20260402120000_notifications_inbox.sql#L98) |
 | `my_credit_for_event` | [`hooks/event/usePayToJoin.ts:55`](../hooks/event/usePayToJoin.ts#L55) | [`supabase/migrations/20261202170000_payment_credit.sql:56`](../supabase/migrations/20261202170000_payment_credit.sql#L56) |
-| `my_payment_credits` | [`hooks/useRefunds.ts:23`](../hooks/useRefunds.ts#L23) | [`supabase/migrations/20261202170000_payment_credit.sql:74`](../supabase/migrations/20261202170000_payment_credit.sql#L74) |
+| `my_payment_credits` | [`hooks/useMyCredits.ts:25`](../hooks/useMyCredits.ts#L25) | [`supabase/migrations/20261202170000_payment_credit.sql:74`](../supabase/migrations/20261202170000_payment_credit.sql#L74) |
 | `payment_cron_secret` | [`supabase/functions/squarespace-sync/handler.ts:86`](../supabase/functions/squarespace-sync/handler.ts#L86) | [`supabase/migrations/20261201090000_squarespace_payments.sql:505`](../supabase/migrations/20261201090000_squarespace_payments.sql#L505) |
 | `payment_store_key` | [`supabase/functions/squarespace-store/handler.ts:111`](../supabase/functions/squarespace-store/handler.ts#L111)<br>[`supabase/functions/squarespace-sync/handler.ts:112`](../supabase/functions/squarespace-sync/handler.ts#L112) | [`supabase/migrations/20261201090000_squarespace_payments.sql:459`](../supabase/migrations/20261201090000_squarespace_payments.sql#L459) |
 | `payment_sync_work` | [`supabase/functions/squarespace-sync/handler.ts:103`](../supabase/functions/squarespace-sync/handler.ts#L103) | [`supabase/migrations/20261201090000_squarespace_payments.sql:403`](../supabase/migrations/20261201090000_squarespace_payments.sql#L403)<br>[`supabase/migrations/20261202210000_payment_refund_sync.down.sql:73`](../supabase/migrations/20261202210000_payment_refund_sync.down.sql#L73)<br>[`supabase/migrations/20261202210000_payment_refund_sync.sql:112`](../supabase/migrations/20261202210000_payment_refund_sync.sql#L112) |
@@ -569,7 +569,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `remove_payment_store` | [`hooks/usePaymentStores.ts:52`](../hooks/usePaymentStores.ts#L52) | [`supabase/migrations/20261201090000_squarespace_payments.sql:473`](../supabase/migrations/20261201090000_squarespace_payments.sql#L473)<br>[`supabase/migrations/20261202190000_payment_sync_guards.down.sql:32`](../supabase/migrations/20261202190000_payment_sync_guards.down.sql#L32)<br>[`supabase/migrations/20261202190000_payment_sync_guards.sql:51`](../supabase/migrations/20261202190000_payment_sync_guards.sql#L51) |
 | `replace_tournament_schedule` | [`hooks/tournament/api.ts:394`](../hooks/tournament/api.ts#L394) | [`supabase/migrations/20261025120000_tournament_rpcs.sql:100`](../supabase/migrations/20261025120000_tournament_rpcs.sql#L100) |
 | `report_user` | [`hooks/useReportUser.ts:13`](../hooks/useReportUser.ts#L13) | [`supabase/migrations/20261113010000_user_reports.sql:51`](../supabase/migrations/20261113010000_user_reports.sql#L51) |
-| `resolve_refund_request` | [`hooks/useRefunds.ts:51`](../hooks/useRefunds.ts#L51) | [`supabase/migrations/20261202170000_payment_credit.sql:243`](../supabase/migrations/20261202170000_payment_credit.sql#L243) |
+| `resolve_refund_request` | [`hooks/useRefunds.ts:35`](../hooks/useRefunds.ts#L35) | [`supabase/migrations/20261202170000_payment_credit.sql:243`](../supabase/migrations/20261202170000_payment_credit.sql#L243) |
 | `respond_friend_request` | [`hooks/useFriends.ts:72`](../hooks/useFriends.ts#L72) | [`supabase/migrations/20261028203837_friends.sql:216`](../supabase/migrations/20261028203837_friends.sql#L216) |
 | `save_court_queue` | [`hooks/event/useCourtQueue.ts:76`](../hooks/event/useCourtQueue.ts#L76) | [`supabase/migrations/20261120090000_event_court_queues.sql:40`](../supabase/migrations/20261120090000_event_court_queues.sql#L40) |
 | `save_event` | [`hooks/host/useSaveEvent.ts:31`](../hooks/host/useSaveEvent.ts#L31) | [`supabase/migrations/20261113200000_save_event.sql:7`](../supabase/migrations/20261113200000_save_event.sql#L7) |
