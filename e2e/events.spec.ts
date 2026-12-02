@@ -305,7 +305,7 @@ test.describe('Events', () => {
     async function renameTo(next: string) {
       await page.getByTestId('event-edit-button').first().click()
       await page.waitForURL(/\/host\?edit=/, { timeout: 20000 })
-      const titleField = page.getByPlaceholder('Friday Night Round Robin')
+      const titleField = page.getByTestId('host-title-input')
       await expect(titleField).toBeVisible({ timeout: 20000 })
       await titleField.fill(next)
       await page.getByText('Save changes', { exact: true }).click()
@@ -357,7 +357,7 @@ test.describe('Events', () => {
     async function renameTo(next: string) {
       await page.getByTestId('event-edit-button').first().click()
       await page.waitForURL(/\/host\?edit=/, { timeout: 20_000 })
-      const titleField = page.getByPlaceholder('Friday Night Round Robin')
+      const titleField = page.getByTestId('host-title-input')
       await expect(titleField).toBeVisible({ timeout: 20_000 })
       await titleField.fill(next)
       // Deliberately touch nothing but the title — the whole point is that a
@@ -399,7 +399,7 @@ test.describe('Events', () => {
     await page.getByTestId('event-edit-button').first().click()
     await page.waitForURL(/\/host\?edit=/, { timeout: 20_000 })
 
-    const titleField = page.getByPlaceholder('Friday Night Round Robin')
+    const titleField = page.getByTestId('host-title-input')
     await expect(titleField).toBeVisible({ timeout: 20_000 })
 
     // The row, its tags and any promotion are one save_event transaction (#188),

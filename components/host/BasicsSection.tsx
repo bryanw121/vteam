@@ -9,7 +9,7 @@ import { DURATION_OPTIONS, shared, theme } from '../../constants'
 import type { HostBasicsSectionProps } from '../../types'
 
 /** Title, location, date & time, duration. */
-export function BasicsSection({ form, setField, userId, recentVenues, onChangeDate }: HostBasicsSectionProps) {
+export function BasicsSection({ form, setField, userId, recentVenues, onChangeDate, titlePlaceholder }: HostBasicsSectionProps) {
   const [durationModalOpen, setDurationModalOpen] = useState(false)
   return (
     <>
@@ -17,9 +17,10 @@ export function BasicsSection({ form, setField, userId, recentVenues, onChangeDa
       <View style={shared.hostFieldCard}>
         <Text style={shared.hostFieldLabel}>Title</Text>
         <TextInput
+          testID="host-title-input"
           value={form.title}
           onChangeText={v => setField('title', v)}
-          placeholder="Friday Night Round Robin"
+          placeholder={titlePlaceholder ?? 'Friday Night Round Robin'}
           placeholderTextColor={theme.colors.subtext}
           style={shared.hostFieldInput}
         />

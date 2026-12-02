@@ -30,6 +30,8 @@ export const BRING_DEFAULT_QUANTITY: Readonly<Record<string, number>> = { 'Game 
 
 export const BRING_COPY = {
   title: 'What to bring',
+  open: 'Add what to bring',
+  openHint: 'Optional',
   hostHint: 'Players who are going can say they\'ll bring each item.',
   addPlaceholder: 'Add something else…',
   mine: 'I\'m bringing it',

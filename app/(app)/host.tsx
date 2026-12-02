@@ -11,8 +11,9 @@ import { HostFormSkeleton } from '../../components/host/HostFormSkeleton'
 import { TemplatesView } from '../../components/host/TemplatesView'
 import { TypeSection } from '../../components/host/TypeSection'
 import { BasicsSection } from '../../components/host/BasicsSection'
-import { PlayersSection } from '../../components/host/PlayersSection'
-import { DetailsSection } from '../../components/host/DetailsSection'
+import { PlayersSection, SkillLevelSection } from '../../components/host/PlayersSection'
+import { DescriptionSection, PriceSection, SurfaceSection } from '../../components/host/DetailsSection'
+import { MoreOptionsSection } from '../../components/host/MoreOptionsSection'
 import { BringItemsSection } from '../../components/host/BringItemsSection'
 import { ApprovalSection } from '../../components/host/ApprovalSection'
 import { RepeatSection } from '../../components/host/RepeatSection'
@@ -30,7 +31,7 @@ import { useHostBringList } from '../../hooks/host/useHostBringList'
 import { useSaveEvent } from '../../hooks/host/useSaveEvent'
 import { useHostPayLink } from '../../hooks/host/useHostPayLink'
 import { PAY_FORM_COPY } from '../../constants/payHostCopy'
-import { eventDates, formWithTemplate } from '../../utils/hostForm'
+import { eventDates, formWithTemplate, moreOptionsChanged, moreOptionsSummary, titleForSave } from '../../utils/hostForm'
 import { draftsFromTemplate, templateBringItems } from '../../utils/bringList'
 import { defaultRecurrenceEndDate } from '../../utils/recurrence'
 import type { HostSaveOutcome, UserEventTemplate } from '../../types'
@@ -74,8 +75,25 @@ export default function HostEventScreen() {
   const [saveAsTemplate, setSaveAsTemplate] = useState(false)
   const [templateName, setTemplateName] = useState('')
   const [hostPullRefreshing, setHostPullRefreshing] = useState(false)
+  /** More options: null follows the form (open when anything inside is set), then the host's tap decides. */
+  const [moreOpened, setMoreOpened] = useState<boolean | null>(null)
   /** The poll this new event answers; cleared once linked (or if the club changes). */
   const pollIdRef = useRef(!isEdit && typeof pollIdParam === 'string' && pollIdParam ? pollIdParam : null)
+
+  // A blank title saves as the game type's name ("Open Play"), so a host can publish with just the basics.
+  const typeName = availableTags.find(t => t.category === 'event_type' && selectedTagIds.includes(t.id))?.name ?? null
+  const saveForm = { ...form, title: titleForSave(form.title, typeName) }
+  const moreOptions = {
+    surface: form.surface,
+    skillNames: availableTags.filter(t => t.category !== 'event_type' && selectedTagIds.includes(t.id)).map(t => t.name),
+    description: form.description,
+    bringCount: bring.drafts.length,
+    requiresApproval: form.requiresApproval,
+    repeatCount: isEdit ? null : (recurrence.enabled ? eventDates(form, recurrence).length : 1),
+    clubName: ownedClubs.find(c => c.id === selectedClubId)?.name ?? null,
+    saveAsTemplate,
+  }
+  const moreOpen = moreOpened ?? moreOptionsChanged(moreOptions)
 
   // Only the edit row gates the form: tags, clubs and venues fill in when they land.
   const initialLoading = editState === 'loading' || (isEdit && sessionLoading && !seed)
@@ -111,7 +129,7 @@ export default function HostEventScreen() {
   }
 
   async function handleSubmit() {
-    if (!userId) return
+    if (!userId || !saveForm.title) return
     if (!isEdit && eventDates(form, recurrence).length === 0) {
       toast.show({ title: "Couldn't create these games", message: 'The repeat settings give no dates. Check the end date.', variant: 'error' })
       return
@@ -120,7 +138,7 @@ export default function HostEventScreen() {
     try {
       // One transaction (save_event): the event rows, their tags and any waitlist
       // promotion either all land or none do.
-      const ids = await saveMutation.mutate({ editId, form, recurrence, tagIds: selectedTagIds, clubId: selectedClubId })
+      const ids = await saveMutation.mutate({ editId, form: saveForm, recurrence, tagIds: selectedTagIds, clubId: selectedClubId })
       if (!ids || ids.length === 0) {
         showResult('failed', GENERIC_ERROR_MESSAGE)
         return
@@ -148,11 +166,11 @@ export default function HostEventScreen() {
         pollIdRef.current = null
       }
 
-      if (saveAsTemplate && (templateName.trim() || form.title)) {
+      if (saveAsTemplate && (templateName.trim() || saveForm.title)) {
         const { error: templateError } = await supabase.from('user_event_templates').insert({
           user_id: userId,
-          name: templateName.trim() || form.title,
-          title: form.title,
+          name: templateName.trim() || saveForm.title,
+          title: saveForm.title,
           description: form.description || null,
           location: form.location || null,
           max_attendees: form.maxAttendees,
@@ -251,37 +269,43 @@ export default function HostEventScreen() {
           setField={setField}
           userId={userId}
           recentVenues={recentVenues}
+          titlePlaceholder={typeName ?? undefined}
           onChangeDate={d => {
             setField('date', d)
             if (!recurrence.enabled) setRecurrence(prev => ({ ...prev, endDate: defaultRecurrenceEndDate(d) }))
           }}
         />
-        <PlayersSection form={form} setField={setField} tags={availableTags} selectedTagIds={selectedTagIds} onToggleTag={toggleTag} />
-        <DetailsSection form={form} setField={setField} pay={pay} />
-        {/* ── What to bring (#256) ── */}
-        <BringItemsSection
-          drafts={bring.drafts}
-          onChange={bring.change}
-          surface={form.surface}
-          cardStyle={shared.hostFieldCard}
-          labelStyle={shared.hostFieldLabel}
-        />
-        <ApprovalSection value={form.requiresApproval} onChange={v => setField('requiresApproval', v)} />
-        {!isEdit && <RepeatSection recurrence={recurrence} onChange={setRecurrence} eventCount={eventCount} />}
-        <ClubSection clubs={ownedClubs} selectedClubId={selectedClubId} onSelect={setSelectedClubId} />
-        {!isEdit && (
-          <SaveTemplateSection
-            enabled={saveAsTemplate}
-            onToggle={setSaveAsTemplate}
-            name={templateName}
-            onChangeName={setTemplateName}
-            placeholder={form.title || 'Template name'}
+        <PlayersSection form={form} setField={setField} />
+        <PriceSection form={form} setField={setField} pay={pay} />
+        <MoreOptionsSection open={moreOpen} onToggle={() => setMoreOpened(!moreOpen)} summary={moreOptionsSummary(moreOptions)}>
+          <SurfaceSection form={form} setField={setField} />
+          <SkillLevelSection tags={availableTags} selectedTagIds={selectedTagIds} onToggleTag={toggleTag} />
+          <DescriptionSection form={form} setField={setField} />
+          {/* ── What to bring (#256) ── */}
+          <BringItemsSection
+            drafts={bring.drafts}
+            onChange={bring.change}
+            surface={form.surface}
+            cardStyle={shared.hostFieldCard}
+            labelStyle={shared.hostFieldLabel}
           />
-        )}
+          <ApprovalSection value={form.requiresApproval} onChange={v => setField('requiresApproval', v)} />
+          {!isEdit && <RepeatSection recurrence={recurrence} onChange={setRecurrence} eventCount={eventCount} />}
+          <ClubSection clubs={ownedClubs} selectedClubId={selectedClubId} onSelect={setSelectedClubId} />
+          {!isEdit && (
+            <SaveTemplateSection
+              enabled={saveAsTemplate}
+              onToggle={setSaveAsTemplate}
+              name={templateName}
+              onChangeName={setTemplateName}
+              placeholder={saveForm.title || 'Template name'}
+            />
+          )}
+        </MoreOptionsSection>
 
         <HostSubmitButton
           onPress={handleSubmit}
-          disabled={!form.title || !userId}
+          disabled={!saveForm.title || !userId}
           busy={loading}
           label={isEdit ? 'Save changes' : (eventCount > 1 ? `Publish ${eventCount} events` : 'Publish event')}
         />
