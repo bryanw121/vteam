@@ -1247,6 +1247,8 @@ export type Database = {
           line_item_id: string | null
           order_id: string | null
           paid_at: string | null
+          paid_cents: number | null
+          paid_with: string | null
           released_at: string | null
           reminded_at: string | null
           user_id: string
@@ -1261,6 +1263,8 @@ export type Database = {
           line_item_id?: string | null
           order_id?: string | null
           paid_at?: string | null
+          paid_cents?: number | null
+          paid_with?: string | null
           released_at?: string | null
           reminded_at?: string | null
           user_id: string
@@ -1274,6 +1278,8 @@ export type Database = {
           line_item_id?: string | null
           order_id?: string | null
           paid_at?: string | null
+          paid_cents?: number | null
+          paid_with?: string | null
           released_at?: string | null
           reminded_at?: string | null
           user_id?: string
@@ -2054,6 +2060,59 @@ export type Database = {
           },
         ]
       }
+      payment_credits: {
+        Row: {
+          created_at: string
+          event_id: string | null
+          id: string
+          reason: string
+          spots: number
+          store_id: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          reason: string
+          spots: number
+          store_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          event_id?: string | null
+          id?: string
+          reason?: string
+          spots?: number
+          store_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_credits_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_credits_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "payment_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_credits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_order_items: {
         Row: {
           amount_cents: number | null
@@ -2108,6 +2167,87 @@ export type Database = {
             columns: ["store_id"]
             isOneToOne: false
             referencedRelation: "payment_stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      payment_refund_requests: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          event_id: string | null
+          event_title: string
+          id: string
+          late: boolean
+          order_id: string | null
+          order_number: string | null
+          resolved_at: string | null
+          resolved_by: string | null
+          status: string
+          store_id: string
+          tournament: boolean
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          event_id?: string | null
+          event_title: string
+          id?: string
+          late: boolean
+          order_id?: string | null
+          order_number?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          store_id: string
+          tournament?: boolean
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          event_id?: string | null
+          event_title?: string
+          id?: string
+          late?: boolean
+          order_id?: string | null
+          order_number?: string | null
+          resolved_at?: string | null
+          resolved_by?: string | null
+          status?: string
+          store_id?: string
+          tournament?: boolean
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_refund_requests_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_refund_requests_resolved_by_fkey"
+            columns: ["resolved_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_refund_requests_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "payment_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_refund_requests_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -3834,6 +3974,7 @@ export type Database = {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: undefined
       }
+      event_is_tournament: { Args: { p_event_id: string }; Returns: boolean }
       event_reminder_text: {
         Args: {
           p_location: string
@@ -3971,6 +4112,11 @@ export type Database = {
           ok: boolean
         }[]
       }
+      join_with_credit: { Args: { p_event_id: string }; Returns: string }
+      leave_paid_game: {
+        Args: { p_choice: string; p_event_id: string }
+        Returns: number
+      }
       link_poll_event: {
         Args: { p_event_id: string; p_post_id: string }
         Returns: undefined
@@ -3986,6 +4132,15 @@ export type Database = {
       mark_notification_read: {
         Args: { p_notification_id: string }
         Returns: undefined
+      }
+      my_credit_for_event: { Args: { p_event_id: string }; Returns: number }
+      my_payment_credits: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          spots: number
+          store_id: string
+          store_name: string
+        }[]
       }
       new_game_alert_text: {
         Args: {
@@ -4013,6 +4168,10 @@ export type Database = {
       }
       payment_cron_secret: { Args: Record<PropertyKey, never>; Returns: string }
       payment_hold_minutes: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      payment_refund_cutoff_hours: {
         Args: Record<PropertyKey, never>
         Returns: number
       }
@@ -4058,6 +4217,10 @@ export type Database = {
           p_target: string
         }
         Returns: string
+      }
+      resolve_refund_request: {
+        Args: { p_action: string; p_id: string }
+        Returns: undefined
       }
       respond_friend_request: {
         Args: { p_accept: boolean; p_request_id: string }
