@@ -4,36 +4,37 @@ select plan(3);
 do $$
 declare
   v_user uuid := tests.create_user('adfree_user');
-  v_first timestamptz;
-  v_second timestamptz;
-  v_failed boolean := false;
+  v_cost int := (public.ad_free_offer()->>'cost')::int;
+  v_days int := (public.ad_free_offer()->>'days')::int;
+  v_short jsonb;
+  v_first jsonb;
+  v_second jsonb;
 begin
-  -- 99 points is not enough to redeem (needs 100).
-  insert into public.point_events (user_id, points, reason) values (v_user, 99, 'seed_99');
+  -- One point short of the offer: refused, nothing debited.
+  insert into public.point_events (user_id, amount, reason) values (v_user, v_cost - 1, 'pgtap_seed_short');
   perform tests.as_user(v_user);
-  begin
-    perform public.redeem_ad_free();
-  exception when others then
-    v_failed := true;
-  end;
+  v_short := public.redeem_ad_free();
   reset role;
-  perform set_config('test.failed_at_99', v_failed::text, true);
 
-  -- Top up to 200 points and redeem twice: second redeem extends from first expiry.
-  insert into public.point_events (user_id, points, reason) values (v_user, 101, 'seed_101');
+  -- Enough for two redeems: the second extends from the first expiry.
+  insert into public.point_events (user_id, amount, reason) values (v_user, v_cost + 1, 'pgtap_seed_top_up');
   perform tests.as_user(v_user);
   v_first := public.redeem_ad_free();
   v_second := public.redeem_ad_free();
   reset role;
 
-  perform set_config('test.first_days', round(extract(epoch from (v_first - now())) / 86400)::text, true);
-  perform set_config('test.diff_days', round(extract(epoch from (v_second - v_first)) / 86400)::text, true);
+  perform set_config('test.short_ok', coalesce(v_short->>'ok', ''), true);
+  perform set_config('test.first_days',
+    round(extract(epoch from ((v_first->>'ad_free_until')::timestamptz - now())) / 86400)::text, true);
+  perform set_config('test.diff_days',
+    round(extract(epoch from ((v_second->>'ad_free_until')::timestamptz - (v_first->>'ad_free_until')::timestamptz)) / 86400)::text, true);
+  perform set_config('test.offer_days', v_days::text, true);
 end;
 $$;
 
-select is(current_setting('test.failed_at_99')::boolean, true, 'redeem_ad_free fails with 99 points');
-select is(current_setting('test.first_days')::int, 30, 'first redeem grants 30 days');
-select is(current_setting('test.diff_days')::int, 30, 'second redeem extends by another 30 days');
+select is(current_setting('test.short_ok'), 'false', 'redeem_ad_free refuses one point short of the cost');
+select is(current_setting('test.first_days'), current_setting('test.offer_days'), 'first redeem grants the offer''s days');
+select is(current_setting('test.diff_days'), current_setting('test.offer_days'), 'second redeem extends from the first expiry');
 
 select * from finish();
 rollback;

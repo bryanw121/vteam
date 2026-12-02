@@ -11,21 +11,22 @@ declare
   v_second int;
   v_late int;
 begin
-  insert into public.event_attendees (event_id, user_id, status) values
-    (v_soon, v_p1, 'attending'),
-    (v_far, v_p1, 'attending');
+  -- Joined well before the reminder window (default lead 120 minutes).
+  insert into public.event_attendees (event_id, user_id, status, joined_at) values
+    (v_soon, v_p1, 'attending', now() - interval '1 day'),
+    (v_far, v_p1, 'attending', now() - interval '1 day');
 
   perform public.send_event_reminders();
   select count(*) into v_first from public.event_reminder_log where event_id = v_soon and user_id = v_p1;
 
-  -- Second run must not duplicate reminders.
   perform public.send_event_reminders();
   select count(*) into v_second from public.event_reminder_log where event_id = v_soon and user_id = v_p1;
 
-  -- Leaving within 24h notifies host of late dropout; leaving 5 days out does not.
+  -- Leaving within 24h notifies the host; leaving 5 days out does not.
   delete from public.event_attendees where event_id = v_far and user_id = v_p1;
   delete from public.event_attendees where event_id = v_soon and user_id = v_p1;
-  select count(*) into v_late from public.notifications where user_id = v_host and type = 'late_dropout';
+  select count(*) into v_late from public.notifications
+  where user_id = v_host and notification_type = 'late_dropout';
 
   perform set_config('test.rem_first', v_first::text, true);
   perform set_config('test.rem_second', v_second::text, true);
@@ -33,9 +34,9 @@ begin
 end;
 $$;
 
-select is(current_setting('test.rem_first')::int, 1, 'send_event_reminders logs once at lead time');
+select is(current_setting('test.rem_first')::int, 1, 'send_event_reminders logs once inside the lead time');
 select is(current_setting('test.rem_second')::int, 1, 'second send_event_reminders run is idempotent');
-select is(current_setting('test.rem_late')::int, 1, 'late_dropout fires only for dropouts within 24h');
+select is(current_setting('test.rem_late')::int, 1, 'late_dropout fires only for leaving within 24h');
 
 select * from finish();
 rollback;

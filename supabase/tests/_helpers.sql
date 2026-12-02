@@ -18,6 +18,11 @@ begin
     now(),
     now()
   );
+  -- The schema dump covers public only, so auth.users has no handle_new_user
+  -- trigger here: create the profile row the trigger would have created.
+  insert into public.profiles (id, username, terms_accepted_at, terms_version)
+  values (v_id, lower(p_name || '_' || substr(v_id::text, 1, 6)), now(), '2026-10-27')
+  on conflict (id) do nothing;
   return v_id;
 end;
 $$;

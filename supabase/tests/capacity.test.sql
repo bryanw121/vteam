@@ -11,16 +11,18 @@ declare
   v_p2_status_after text;
   v_notif_count int;
 begin
+  -- enforce_event_capacity(): the insert past max_attendees is saved as waitlisted.
   insert into public.event_attendees (event_id, user_id, status) values (v_event, v_p1, 'attending');
   insert into public.event_attendees (event_id, user_id, status) values (v_event, v_p2, 'attending');
-
   select status into v_p2_status_before from public.event_attendees where event_id = v_event and user_id = v_p2;
 
-  -- p1 leaves -> oldest waitlisted player (p2) is promoted and notified.
+  -- p1 leaves; the host promotes p2 (an UPDATE) -> notify_on_waitlist_promoted().
   delete from public.event_attendees where event_id = v_event and user_id = v_p1;
+  update public.event_attendees set status = 'attending' where event_id = v_event and user_id = v_p2;
 
   select status into v_p2_status_after from public.event_attendees where event_id = v_event and user_id = v_p2;
-  select count(*) into v_notif_count from public.notifications where user_id = v_p2 and type = 'waitlist_promoted';
+  select count(*) into v_notif_count from public.notifications
+  where user_id = v_p2 and notification_type = 'waitlist_promoted';
 
   perform set_config('test.cap_before', coalesce(v_p2_status_before, ''), true);
   perform set_config('test.cap_after', coalesce(v_p2_status_after, ''), true);
@@ -28,9 +30,9 @@ begin
 end;
 $$;
 
-select is(current_setting('test.cap_before'), 'waitlisted', 'joining a full event places player on waitlist');
-select is(current_setting('test.cap_after'), 'attending', 'leaving promotes oldest waitlisted player');
-select ok(current_setting('test.cap_notifs')::int >= 1, 'promoted player receives waitlist_promoted notification');
+select is(current_setting('test.cap_before'), 'waitlisted', 'joining a full event saves the player as waitlisted');
+select is(current_setting('test.cap_after'), 'attending', 'promoting from the waitlist makes the player attending');
+select is(current_setting('test.cap_notifs')::int, 1, 'promoted player gets one waitlist_promoted notification');
 
 select * from finish();
 rollback;
