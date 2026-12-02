@@ -4140,6 +4140,10 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      ingest_schelagg_rows: {
+        Args: { feed: Json; run_at?: string }
+        Returns: number
+      }
       is_app_admin: { Args: Record<PropertyKey, never>; Returns: boolean }
       is_club_owner: { Args: { p_club_id: string }; Returns: boolean }
       is_conversation_member: { Args: { conv_id: string }; Returns: boolean }
