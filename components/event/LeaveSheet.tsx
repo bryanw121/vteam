@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { Platform, Pressable, ScrollView, View, useWindowDimensions } from 'react-native'
+import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../ui/Text'
 import { BottomSheet, Chip, ConfirmDialog } from '../ui'
@@ -104,7 +104,7 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
                   aria-checked={choice === c}
                   onPress={() => setChoice(c)}
                   testID={`leave-refund-${c}`}
-                  style={[shared.leaveRefundOption, choice === c && shared.leaveRefundOptionOn]}
+                  style={[localStyles.option, choice === c && localStyles.optionOn]}
                 >
                   <Ionicons name={choice === c ? 'radio-button-on' : 'radio-button-off'} size={20} color={choice === c ? theme.colors.primaryText : theme.colors.subtext} aria-hidden />
                   <View style={{ flex: 1, minWidth: 0 }}>
@@ -177,3 +177,10 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
     </BottomSheet>
   )
 }
+
+// Local, not in constants/styles (#454): shared styles load on every first visit, and these are
+// only drawn inside the event screen's lazy chunk.
+const localStyles = StyleSheet.create({
+  option: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, minHeight: 56, paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card },
+  optionOn: { borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft },
+})

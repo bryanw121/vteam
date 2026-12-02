@@ -1,13 +1,10 @@
 import type { PaymentHoldRow, RefundChoice, RefundOffer } from '../types'
+export { creditLabel } from './creditLabel'
 
 /** Leaving this long or more before the start gets credit (`payment_refund_cutoff_hours()`, #454). */
 export const REFUND_CUTOFF_HOURS = 24
 
 /** "open play credit" / "2 open play credits". Credits are open play only (#454). */
-export function creditLabel(n = 1): string {
-  return n === 1 ? 'open play credit' : `${n} open play credits`
-}
-
 /**
  * What leaving a paid game offers (#454): from the hold the player paid with (online or with
  * credit) and the start time. Open play 24+ hours out gets a credit; inside 24 hours, or any

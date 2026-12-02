@@ -1474,8 +1474,6 @@ export const shared = StyleSheet.create({
   leaveLine: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.sm },
   leaveLineIcon: { marginTop: 1 },
   leaveLineText: { flex: 1, fontFamily: fonts.body, fontSize: font.size.md, lineHeight: 20, color: colors.subtextStrong },
-  leaveRefundOption: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, minHeight: 56, paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card },
-  leaveRefundOptionOn: { borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft },
   leaveLineStrong: { fontFamily: fonts.bodySemiBold, fontWeight: '600', color: colors.text },
   leaveReasonLabel: { fontFamily: fonts.body, fontSize: font.size.sm, color: colors.subtextStrong, marginBottom: spacing.xs },
   leaveNote: { marginTop: spacing.sm, marginBottom: spacing.md, fontSize: font.size.base, minHeight: 44 },

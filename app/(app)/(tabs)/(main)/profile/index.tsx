@@ -10,7 +10,7 @@ import { ScreenState } from '../../../../../components/ui'
 import { EditProfilePill, PROFILE_HERO_AVATAR, ProfileHero } from '../../../../../components/profile/ProfileHero'
 import { AvatarUploader } from '../../../../../components/profile/AvatarUploader'
 import { ProfileMenu } from '../../../../../components/profile/ProfileMenu'
-import { useMyCredits } from '../../../../../hooks/useRefunds'
+import { useMyCredits } from '../../../../../hooks/useMyCredits'
 import { useTour } from '../../../../../contexts/tour'
 import { EditProfileForm } from '../../../../../components/profile/EditProfileForm'
 import { TrophyCase } from '../../../../../components/profile/TrophyCase'
@@ -61,7 +61,8 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
   const { data: friends } = useFriends()
   const { silencedUserIds } = useSilencedUsers()
   const trophies = useUserTrophies(profile.id)
-  const credits = useMyCredits()
+  const { activeTabIndex } = useTabsActive()
+  const credits = useMyCredits({ enabled: activeTabIndex === PROFILE_TAB_INDEX })
   const { setTabBarHidden, tabBarHeight, docScrollActive } = useTabsShell()
   const lastScrollY = useRef(0)
   // The editor is in the URL (`/profile?edit=1`) so a refresh keeps it open and nudges can link to it.

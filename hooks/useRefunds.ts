@@ -1,33 +1,17 @@
 import { useCallback } from 'react'
 import { supabase } from '../lib/supabase'
-import { invalidate, queryKey, useQuery } from '../lib/query'
+import { invalidate, useQuery } from '../lib/query'
 import { toast } from '../lib/toast'
 import { track } from '../lib/analytics'
 import { useSession } from '../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../constants'
-import type { PaymentCredit, RefundRequest } from '../types'
+import type { RefundRequest } from '../types'
 
 const db = supabase
 
-export const refundKeys = {
-  credits: (userId: string) => queryKey('payCredits', userId),
-  requests: (userId: string) => queryKey('payRefunds', userId),
-}
+import { refundKeys } from './useMyCredits'
 
-/** The viewer's credit left at each store (#454), for Settings → Payments. */
-export function useMyCredits() {
-  const { userId } = useSession()
-  const q = useQuery<PaymentCredit[]>(
-    userId ? refundKeys.credits(userId) : null,
-    async () => {
-      const { data, error } = await db.rpc('my_payment_credits' as never)
-      if (error) throw error
-      return ((data as unknown as PaymentCredit[] | null) ?? [])
-    },
-    { staleMs: STALE.detail },
-  )
-  return q.data ?? []
-}
+export { refundKeys, useMyCredits } from './useMyCredits'
 
 /**
  * Open refund requests on the stores the host can use (#454), oldest first, and answering one:
