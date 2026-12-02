@@ -20,3 +20,21 @@ export const PAY_COPY = {
   altInvalid: 'Enter the full email, like name@example.com.',
   sheetTitle: "You're in once you pay",
 } as const
+
+/** Leaving a game paid on Squarespace, and credit (#454). */
+export const REFUND_COPY = {
+  credit: (price: string) => `Get ${price} back as credit`,
+  creditNote: (host: string) => `For your next game with ${host}. It doesn't expire.`,
+  askMoney: 'Ask for my money back',
+  askMoneyNote: (host: string) => `${host} refunds it on Squarespace.`,
+  lateNote: "It starts within 24 hours, so this spot isn't refunded.",
+  justLeave: 'Just leave',
+  askLate: (host: string) => `Ask ${host} for a refund`,
+  leftCredit: (price: string) => `Left. ${price} credit added.`,
+  leftAsked: (host: string) => `Left. ${host} will see your refund request.`,
+  leaveFailed: "Couldn't leave",
+  joinWithCredit: (price: string) => `Join · use ${price} credit`,
+  joinedWithCredit: (price: string) => `You're in. Used ${price} credit.`,
+  joinFailed: "Couldn't join",
+} as const
+

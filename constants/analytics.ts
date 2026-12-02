@@ -126,4 +126,10 @@ export const ANALYTICS_EVENTS = {
   payAltEmailSet: 'pay_alt_email_set',
   /** A 5- or 1-minute banner showed. props: { minutes } */
   payReminderShown: 'pay_reminder_shown',
+  /** Refund credit (#454): they joined a paid game with credit. */
+  payCreditUsed: 'pay_credit_used',
+  /** They left a paid game. props: { choice: credit | refund | none } */
+  payLeft: 'pay_left',
+  /** A host answered a refund request. props: { action: refunded | credited | declined } */
+  payRefundResolved: 'pay_refund_resolved',
 } as const

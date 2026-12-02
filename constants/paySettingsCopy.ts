@@ -16,4 +16,13 @@ export const PAY_SETTINGS_COPY = {
   unmatchedTitle: 'Payments nobody matched',
   unmatchedIntro: "These came in on your store, but the email isn't anyone's on vteam. Message them, then clear it.",
   noEmail: 'No email on the order',
+  creditTitle: 'Your credit',
+  creditNote: "From games you left early. Used when you join their next game. Doesn't expire.",
+  refundsTitle: 'Refund requests',
+  refundsIntro: 'Refund it in Squarespace (Orders, open the order, Refund), then tap Refunded. Or give credit instead.',
+  aPlayer: 'A player',
+  late: 'left within 24 hours',
+  refunded: 'Refunded',
+  giveCredit: 'Give credit',
+  decline: 'Decline',
 } as const

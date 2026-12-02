@@ -117,6 +117,8 @@ export const NOTIFICATION_TYPES = [
   'report_resolved',
   'moderation_warning',
   'payment_hold',
+  'refund_request',
+  'refund_resolved',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -3058,7 +3060,40 @@ export type PaymentHoldRow = {
   paid_at: string | null
   released_at: string | null
   alt_email: string | null
+  /** What they actually paid (a discount code can make it less than the price), #454. */
+  paid_cents?: number | null
+  paid_with?: 'squarespace' | 'credit' | null
 }
+
+/** Leaving a paid game (#454): credit (24+ hours out), ask the host for money back, or just leave. */
+export type RefundChoice = 'credit' | 'refund' | 'none'
+
+/** What the leave sheet offers a player who paid online (`refundOffer`). */
+export type RefundOffer = {
+  /** 24+ hours before the start: credit is offered. */
+  early: boolean
+  amountCents: number
+  /** Pre-selected on the sheet. */
+  defaultChoice: RefundChoice
+}
+
+/** `payment_refund_requests` as the host (and the asking player) read it. */
+export type RefundRequest = {
+  id: string
+  event_id: string | null
+  event_title: string
+  user_id: string
+  store_id: string
+  amount_cents: number
+  order_number: string | null
+  late: boolean
+  status: 'open' | 'refunded' | 'credited' | 'declined'
+  created_at: string
+  profiles?: { first_name: string | null; last_name: string | null; username: string | null } | null
+}
+
+/** `my_payment_credits()`: credit left per store. */
+export type PaymentCredit = { store_id: string; store_name: string; balance_cents: number }
 
 /** none: no hold; held: time left; checking: ran out, the server hasn't decided yet; paid; released. */
 export type PayHoldState = 'none' | 'held' | 'checking' | 'paid' | 'released'
@@ -3084,6 +3119,12 @@ export type PayToJoinApi = {
   checkNow: () => Promise<void>
   /** "Paid with a different email?" */
   setAltEmail: (email: string) => Promise<boolean>
+  /** The viewer's credit at this game's store, in cents (#454); null when not read. */
+  creditCents: number | null
+  /** Join and pay with credit in one step. */
+  joinWithCredit: () => Promise<boolean>
+  /** Leave a paid game: credit, ask for money back, or just leave. */
+  leavePaid: (choice: RefundChoice, hostName: string) => Promise<boolean>
 }
 
 /** `payment_stores` as the host reads it (never the key). */

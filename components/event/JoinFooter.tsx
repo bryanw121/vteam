@@ -9,6 +9,7 @@ import { resolveJoinAction } from '../../hooks/event/derive'
 import type { AttendanceStatus } from '../../types'
 import type { EventAttendanceApi } from '../../types'
 import { formatDate, formatTime } from '../../utils/dateFormat'
+import { REFUND_COPY } from '../../constants/payCopy'
 import { formatCents } from '../../utils/price'
 
 type Props = {
@@ -27,6 +28,8 @@ type Props = {
   onHeightChange: (height: number) => void
   /** Pay to join (#448): Join says the price (the pay sheet opens after). */
   payPriceCents?: number | null
+  /** Refund credit covers it (#454): Join spends the credit, no checkout. */
+  onJoinWithCredit?: (() => void) | null
 }
 
 /**
@@ -34,7 +37,7 @@ type Props = {
  * viewer's state (join / leave / waitlist / request / denied, decided by
  * `resolveJoinAction`), plus the +1 button for attendees and hosts.
  */
-export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null }: Props) {
+export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null, onJoinWithCredit = null }: Props) {
   const { joining } = attendance
   const action = resolveJoinAction({ ...eventStatus, requiresApproval })
   const signingUp = action === 'join' || action === 'request' || action === 'waitlist' || action === 'rerequest'
@@ -85,7 +88,13 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
               <Text style={[shared.caption, { textAlign: 'center' }]}>{APPROVAL_REQUIRED_NOTE}</Text>
             </View>
           ) : (
-            <Button label={payPriceCents ? `Join · ${formatCents(payPriceCents)}` : 'Join event'} testID="join-event" onPress={() => { void attendance.join() }} loading={joining} style={shared.evFooterButton} />
+            <Button
+              label={payPriceCents && onJoinWithCredit ? REFUND_COPY.joinWithCredit(formatCents(payPriceCents)) : payPriceCents ? `Join · ${formatCents(payPriceCents)}` : 'Join event'}
+              testID="join-event"
+              onPress={() => { if (payPriceCents && onJoinWithCredit) onJoinWithCredit(); else void attendance.join() }}
+              loading={joining}
+              style={shared.evFooterButton}
+            />
           )}
         </View>
         {(eventStatus.isAttending || eventStatus.isOwner) && (

@@ -30,6 +30,7 @@ import { EventDialogs } from '../../components/event/EventDialogs'
 import { DragGhost } from '../../components/event/DragGhost'
 import { PayToJoinSheet } from '../../components/event/PayToJoinSheet'
 import { usePayToJoin } from '../../hooks/event/usePayToJoin'
+import { canJoinWithCredit } from '../../utils/payRefund'
 import { theme, SWIPE_NAVIGATION } from '../../constants'
 import { EVENT_TAB } from '../../utils/eventDetail'
 import { profileDisplayName } from '../../utils'
@@ -88,7 +89,7 @@ export default function EventDetail() {
   const hostName = event?.profiles ? profileDisplayName(event.profiles) : 'the host'
 
   const joinIntent = useJoinIntent({ eventId: id, userId, event, loading: data.isLoading, status: eventStatus, over: eventOver, requiresApproval: event?.requires_approval === true, attendance })
-  const leave = useLeaveFlow({ event, userId, status: eventStatus, isHostOrCohost, iPaid: payments.iPaid, hostName, attendance, sendDm, openDm })
+  const leave = useLeaveFlow({ event, userId, status: eventStatus, isHostOrCohost, iPaid: payments.iPaid, hostName, attendance, sendDm, openDm, pay })
   const recap = useEventRecap({ eventId: id, userId, event, rows: roster.rows, over: eventOver })
   const goBack = useEventBack()
   const deleteEvent = useDeleteEvent(id, userId)
@@ -218,6 +219,7 @@ export default function EventDetail() {
                 bottomInset={insets.bottom}
                 onHeightChange={setFooterHeight}
                 payPriceCents={pay.link && !isHostOrCohost ? pay.link.price_cents : null}
+                onJoinWithCredit={!isHostOrCohost && canJoinWithCredit(pay.creditCents, pay.link?.price_cents) ? () => { void pay.joinWithCredit() } : null}
               />
             )}
           </>

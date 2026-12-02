@@ -7,6 +7,7 @@ import { shared, theme } from '../../../../constants'
 import { PAY_SETTINGS_COPY } from '../../../../constants/paySettingsCopy'
 import { useSession } from '../../../../contexts/session'
 import { usePaymentStores, useUnmatchedPayments } from '../../../../hooks/usePaymentStores'
+import { useMyCredits, useRefundRequests } from '../../../../hooks/useRefunds'
 import { supabase } from '../../../../lib/supabase'
 import { queryKey, useQuery } from '../../../../lib/query'
 import { STALE } from '../../../../constants'
@@ -33,6 +34,8 @@ export default function PaymentsScreen() {
     { staleMs: STALE.feed },
   ).data ?? []
   const unmatched = useUnmatchedPayments()
+  const credits = useMyCredits()
+  const refunds = useRefundRequests(stores.map(s => s.id))
   const confirm = useConfirmDialog()
   const [adding, setAdding] = useState(false)
   const [key, setKey] = useState('')
@@ -55,6 +58,46 @@ export default function PaymentsScreen() {
       <ScrollView contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: 32, gap: theme.spacing.md }]} keyboardShouldPersistTaps="handled">
         <ScreenState loading={isLoading} ready={!isLoading} error={error ? PAY_SETTINGS_COPY.loadError : null}>
           <>
+            {credits.length > 0 && (
+              <View style={{ gap: theme.spacing.sm }} testID="payment-credits">
+                <Text style={shared.subpageSectionTitle}>{PAY_SETTINGS_COPY.creditTitle}</Text>
+                {credits.map(c => (
+                  <View key={c.store_id} style={[shared.card, styles.store]} testID="payment-credit">
+                    <View style={{ flex: 1 }}>
+                      <Text style={styles.storeName}>{c.store_name}</Text>
+                      <Text style={shared.caption}>{PAY_SETTINGS_COPY.creditNote}</Text>
+                    </View>
+                    <Text style={styles.amount}>{formatCents(c.balance_cents)}</Text>
+                  </View>
+                ))}
+              </View>
+            )}
+
+            {refunds.items.length > 0 && (
+              <View style={{ gap: theme.spacing.sm }} testID="payment-refunds">
+                <Text style={shared.subpageSectionTitle}>{PAY_SETTINGS_COPY.refundsTitle}</Text>
+                <Text style={shared.caption}>{PAY_SETTINGS_COPY.refundsIntro}</Text>
+                {refunds.items.map(r => (
+                  <View key={r.id} style={[shared.card, { gap: theme.spacing.sm }]} testID="payment-refund">
+                    <View style={styles.store}>
+                      <View style={{ flex: 1 }}>
+                        <Text style={styles.storeName}>{[r.profiles?.first_name, r.profiles?.last_name].filter(Boolean).join(' ') || r.profiles?.username || PAY_SETTINGS_COPY.aPlayer}</Text>
+                        <Text style={shared.caption}>
+                          {[r.event_title, r.order_number ? `Order #${r.order_number}` : null, r.late ? PAY_SETTINGS_COPY.late : null].filter(Boolean).join(' · ')}
+                        </Text>
+                      </View>
+                      <Text style={styles.amount}>{formatCents(r.amount_cents)}</Text>
+                    </View>
+                    <View style={shared.chipRowWrap}>
+                      <Button label={PAY_SETTINGS_COPY.refunded} size="sm" fullWidth={false} testID="payment-refund-refunded" onPress={() => { void refunds.resolve(r, 'refunded') }} />
+                      <Button label={PAY_SETTINGS_COPY.giveCredit} variant="secondary" size="sm" fullWidth={false} testID="payment-refund-credit" onPress={() => { void refunds.resolve(r, 'credited') }} />
+                      <Button label={PAY_SETTINGS_COPY.decline} variant="ghost" size="sm" fullWidth={false} testID="payment-refund-decline" onPress={() => { void refunds.resolve(r, 'declined') }} />
+                    </View>
+                  </View>
+                ))}
+              </View>
+            )}
+
             <Text style={shared.caption}>{PAY_SETTINGS_COPY.intro}</Text>
 
             {stores.map(s => (
@@ -134,6 +177,7 @@ export default function PaymentsScreen() {
 
 const styles = StyleSheet.create({
   store: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
+  amount: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text, fontVariant: ['tabular-nums'] },
   storeName: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
   input: { minHeight: 44, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, paddingHorizontal: 12, fontSize: theme.font.size.base, color: theme.colors.text, backgroundColor: theme.colors.background },
 })

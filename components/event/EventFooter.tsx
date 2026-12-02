@@ -17,6 +17,8 @@ type Props = {
   onHeightChange: (height: number) => void
   /** Pay to join (#448): the Squarespace price, shown on Join. */
   payPriceCents?: number | null
+  /** Refund credit (#454): enough at this store, so Join spends it instead of checkout. */
+  onJoinWithCredit?: (() => void) | null
 }
 
 /** The Details tab's bottom bar: Join / Leave while a game is ahead (or cancelled), the recap once it has been played (#227). */
@@ -39,6 +41,7 @@ export function EventFooter(p: Props) {
       // An explicit host setting; never inferred from price.
       requiresApproval={p.event.requires_approval === true}
       payPriceCents={p.payPriceCents ?? null}
+      onJoinWithCredit={p.onJoinWithCredit ?? null}
       attendance={p.attendance}
       onLeave={p.onLeave}
       onAddGuest={p.onAddGuest}

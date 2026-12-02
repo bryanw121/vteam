@@ -9,19 +9,23 @@ import { track } from '../../lib/analytics'
 import { useSession } from '../../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../../constants'
 import { holdMsLeft, holdState, isFreshHold } from '../../utils/payToJoin'
+import { formatCents } from '../../utils/price'
+import { REFUND_COPY } from '../../constants/payCopy'
 import { eventKeys } from './keys'
 import { fetchPaymentLink } from './paymentLink'
-import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi } from '../../types'
+import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi, RefundChoice } from '../../types'
 
 const db = supabase
 
-export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, alt_email'
+export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, alt_email, paid_cents, paid_with'
 
 export const payKeys = {
   link: (eventId: string) => queryKey('event', eventId, 'payLink'),
   hold: (eventId: string, userId: string) => queryKey('event', eventId, 'payHold', userId),
   /** Every open hold of the viewer, for the banners (`usePaymentHoldReminders`). */
   open: (userId: string) => queryKey('payHolds', userId),
+  /** The viewer's credit at one store (#454). */
+  credit: (storeId: string, userId: string) => queryKey('payCredit', storeId, userId),
 }
 
 async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRow | null> {
@@ -44,6 +48,18 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   const linked = !!link.data
   const holdKey = userId && linked ? payKeys.hold(eventId, userId) : null
   const hold = useQuery(holdKey, () => fetchHold(eventId, userId as string), { staleMs: 5_000 })
+
+  // Credit at this game's store (#454): only read for a linked game, by a signed-in player.
+  const storeId = link.data?.store_id ?? null
+  const credit = useQuery(
+    storeId && userId ? payKeys.credit(storeId, userId) : null,
+    async () => {
+      const { data, error } = await supabase.rpc('payment_credit_balance' as never, { p_store_id: storeId } as never)
+      if (error) throw error
+      return (data as unknown as number | null) ?? 0
+    },
+    { staleMs: STALE.detail },
+  )
 
   const [now, setNow] = useState(() => Date.now())
   const state = holdState(hold.data, now)
@@ -134,7 +150,41 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     return true
   }, [eventId, checkNow])
 
+  const afterChange = useCallback(async () => {
+    invalidate(eventKeys.root(eventId))
+    if (userId) invalidate(payKeys.open(userId))
+    if (storeId && userId) invalidate(payKeys.credit(storeId, userId))
+    await hold.refetch({ force: true })
+  }, [eventId, userId, storeId, hold])
+
+  const joinWithCredit = useCallback(async () => {
+    const price = link.data?.price_cents
+    if (price == null) return false
+    const { data, error } = await supabase.rpc('join_with_credit' as never, { p_event_id: eventId } as never)
+    await afterChange()
+    if (error) { toast.error(REFUND_COPY.joinFailed, error); return false }
+    if ((data as unknown as string) === 'attending') {
+      toast.show({ variant: 'success', message: REFUND_COPY.joinedWithCredit(formatCents(price)) })
+      track(ANALYTICS_EVENTS.payCreditUsed, {})
+    }
+    return true
+  }, [eventId, link.data, afterChange])
+
+  const leavePaid = useCallback(async (choice: RefundChoice, hostName: string) => {
+    const { data, error } = await supabase.rpc('leave_paid_game' as never, { p_event_id: eventId, p_choice: choice } as never)
+    if (error) { toast.error(REFUND_COPY.leaveFailed, error); return false }
+    await afterChange()
+    const credited = (data as unknown as number | null) ?? 0
+    if (choice === 'credit' && credited > 0) toast.show({ variant: 'success', message: REFUND_COPY.leftCredit(formatCents(credited)) })
+    else if (choice === 'refund') toast.show({ variant: 'info', message: REFUND_COPY.leftAsked(hostName) })
+    track(ANALYTICS_EVENTS.payLeft, { choice })
+    return true
+  }, [eventId, afterChange])
+
   return {
+    creditCents: credit.data ?? null,
+    joinWithCredit,
+    leavePaid,
     link: link.data ?? null,
     hold: hold.data ?? null,
     state,
