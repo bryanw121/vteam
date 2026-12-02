@@ -10,6 +10,7 @@ import { ScreenState } from '../../../../../components/ui'
 import { EditProfilePill, PROFILE_HERO_AVATAR, ProfileHero } from '../../../../../components/profile/ProfileHero'
 import { AvatarUploader } from '../../../../../components/profile/AvatarUploader'
 import { ProfileMenu } from '../../../../../components/profile/ProfileMenu'
+import { useMyCredits } from '../../../../../hooks/useRefunds'
 import { useTour } from '../../../../../contexts/tour'
 import { EditProfileForm } from '../../../../../components/profile/EditProfileForm'
 import { TrophyCase } from '../../../../../components/profile/TrophyCase'
@@ -60,6 +61,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
   const { data: friends } = useFriends()
   const { silencedUserIds } = useSilencedUsers()
   const trophies = useUserTrophies(profile.id)
+  const credits = useMyCredits()
   const { setTabBarHidden, tabBarHeight, docScrollActive } = useTabsShell()
   const lastScrollY = useRef(0)
   // The editor is in the URL (`/profile?edit=1`) so a refresh keeps it open and nudges can link to it.
@@ -156,6 +158,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
               onOpenPrivacy={() => router.push(routes.privacy())}
               friendRequestCount={visibleIncoming(friends.incoming, silencedUserIds).length}
               showAdmin={isAdmin}
+              creditCount={credits.reduce((n, c) => n + c.spots, 0)}
             />
           </>
         ) : (

@@ -5,7 +5,7 @@ drop function if exists public.leave_paid_game(uuid, text);
 drop function if exists public.payment_refund_cutoff_hours();
 drop function if exists public.my_payment_credits();
 drop function if exists public.my_credit_for_event(uuid);
-drop function if exists public.event_credit_kind(uuid);
+drop function if exists public.event_is_tournament(uuid);
 drop table if exists public.payment_refund_requests;
 drop table if exists public.payment_credits;
 

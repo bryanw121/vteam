@@ -1,15 +1,16 @@
 -- Refund credit for Squarespace-paid games (#454).
 --
 -- Squarespace has no refund API (refunds happen in the store's Orders screen), so:
---   * A player who leaves a paid game 24+ hours before it starts gets a credit for one spot of
---     that kind of game at that store (`payment_credits`, a ledger): an open play credit or a
---     tournament credit, the same split as points. A credit is a spot, not an amount, so a price
---     change never costs the player anything. Credit never expires and is spent only on games of
---     that kind paid through the same store, i.e. the same host or club.
+--   * A player who leaves a paid open play game 24+ hours before it starts gets an open play
+--     credit at that store (`payment_credits`, a ledger): one spot, not an amount, so a price
+--     change never costs the player anything. Credit never expires and is spent only on open
+--     play games paid through the same store, i.e. the same host or club.
+--   * Tournaments (a game tagged Tournament) get no credit: prices vary too much, so refunds are
+--     between the player and the organizer (a refund request, below). Leagues will work the same.
 --   * A player who wants their money back instead (or leaves later and asks) files a refund
 --     request (`payment_refund_requests`); the host refunds in Squarespace and marks it, or gives
 --     credit instead.
---   * Joining a game with a credit of its kind at its store is one call (`join_with_credit`).
+--   * Joining an open play game with a credit at its store is one call (`join_with_credit`).
 -- The waitlist moves up when a paid player leaves, as when a hold runs out.
 
 -- What a hold was paid with, and how much (a discount code can make it less than the price).
@@ -22,37 +23,36 @@ create table public.payment_credits (
   id uuid primary key default gen_random_uuid(),
   user_id uuid not null references public.profiles(id) on delete cascade,
   store_id uuid not null references public.payment_stores(id) on delete cascade,
-  kind text not null check (kind in ('open_play', 'tournament')),
-  -- +1 a spot given back, -1 a spot used.
+  -- +1 an open play spot given back, -1 one used.
   spots integer not null check (spots in (1, -1)),
   reason text not null check (reason in ('left_early', 'used', 'host_credit')),
   event_id uuid references public.events(id) on delete set null,
   created_at timestamptz not null default now()
 );
-create index payment_credits_user_store_idx on public.payment_credits (user_id, store_id, kind);
+create index payment_credits_user_store_idx on public.payment_credits (user_id, store_id);
 alter table public.payment_credits enable row level security;
 revoke all on public.payment_credits from anon, authenticated;
 grant select on public.payment_credits to authenticated;
 -- A player sees their own credit; nobody writes it directly.
 create policy payment_credits_read on public.payment_credits for select to authenticated using (user_id = auth.uid());
 
-/** Which kind of credit a game takes: tournament when tagged Tournament, else open play (as points). */
-create or replace function public.event_credit_kind(p_event_id uuid)
-returns text
+/** A tournament (tagged Tournament, as points decide): no credit, refunds go through the organizer. */
+create or replace function public.event_is_tournament(p_event_id uuid)
+returns boolean
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select case when exists (
+  select exists (
     select 1 from public.event_tags et join public.tags t on t.id = et.tag_id
      where et.event_id = p_event_id and lower(t.name) = 'tournament'
-  ) then 'tournament' else 'open_play' end
+  )
 $$;
-revoke all on function public.event_credit_kind(uuid) from public, anon;
-grant execute on function public.event_credit_kind(uuid) to authenticated;
+revoke all on function public.event_is_tournament(uuid) from public, anon;
+grant execute on function public.event_is_tournament(uuid) to authenticated;
 
-/** The caller's credits that this game takes (its store, its kind). */
+/** The caller's open play credits that this game takes (its store); 0 for a tournament. */
 create or replace function public.my_credit_for_event(p_event_id uuid)
 returns integer
 language sql
@@ -60,28 +60,30 @@ stable
 security definer
 set search_path = public
 as $$
-  select coalesce(sum(c.spots), 0)::int
-    from public.payment_credits c
-    join public.event_payment_links l on l.store_id = c.store_id and l.event_id = p_event_id
-   where c.user_id = auth.uid() and c.kind = public.event_credit_kind(p_event_id)
+  select case when public.event_is_tournament(p_event_id) then 0 else (
+    select coalesce(sum(c.spots), 0)::int
+      from public.payment_credits c
+      join public.event_payment_links l on l.store_id = c.store_id and l.event_id = p_event_id
+     where c.user_id = auth.uid()
+  ) end
 $$;
 revoke all on function public.my_credit_for_event(uuid) from public, anon;
 grant execute on function public.my_credit_for_event(uuid) to authenticated;
 
-/** Every store and kind where the caller has credits left, for their profile. */
+/** Every store where the caller has open play credits left, for their profile. */
 create or replace function public.my_payment_credits()
-returns table (store_id uuid, store_name text, kind text, spots integer)
+returns table (store_id uuid, store_name text, spots integer)
 language sql
 stable
 security definer
 set search_path = public
 as $$
-  select c.store_id, s.name, c.kind, sum(c.spots)::int
+  select c.store_id, s.name, sum(c.spots)::int
     from public.payment_credits c join public.payment_stores s on s.id = c.store_id
    where c.user_id = auth.uid()
-   group by c.store_id, s.name, c.kind
+   group by c.store_id, s.name
   having sum(c.spots) > 0
-   order by s.name, c.kind
+   order by s.name
 $$;
 revoke all on function public.my_payment_credits() from public, anon;
 grant execute on function public.my_payment_credits() to authenticated;
@@ -94,8 +96,8 @@ create table public.payment_refund_requests (
   user_id uuid not null references public.profiles(id) on delete cascade,
   store_id uuid not null references public.payment_stores(id) on delete cascade,
   amount_cents integer not null check (amount_cents >= 0),
-  -- The credit a host gives instead is one spot of this kind.
-  kind text not null check (kind in ('open_play', 'tournament')),
+  -- A tournament: the organizer refunds or declines; there is no credit to give.
+  tournament boolean not null default false,
   order_id text,
   order_number text,
   -- Left inside 24 hours: no refund is owed, the host decides.
@@ -117,13 +119,14 @@ create or replace function public.payment_refund_cutoff_hours() returns integer 
 
 /**
  * Leave a game the caller paid for through Squarespace (or with credit). p_choice:
- *   'credit'  what they paid comes back as credit at the store (24+ hours before only)
- *   'refund'  ask the host for their money back (any time; the host decides inside 24 hours)
+ *   'credit'  an open play credit at the store (open play, 24+ hours before only)
+ *   'refund'  ask the host for their money back (any time; the host decides inside 24 hours,
+ *             and always for a tournament)
  *   'none'    just leave
- * Their spot goes to the oldest waitlisted player. Returns the kind of credit given, or null.
+ * Their spot goes to the oldest waitlisted player. Returns 1 when a credit was given, else 0.
  */
 create or replace function public.leave_paid_game(p_event_id uuid, p_choice text)
-returns text
+returns integer
 language plpgsql
 security definer
 set search_path = public
@@ -136,7 +139,7 @@ declare
   v_amount integer;
   v_early boolean;
   v_order_number text;
-  v_kind text := public.event_credit_kind(p_event_id);
+  v_tournament boolean := public.event_is_tournament(p_event_id);
   next_up uuid;
 begin
   if me is null then raise exception 'sign in first' using errcode = '42501'; end if;
@@ -152,15 +155,16 @@ begin
   v_early := e.event_date - now() >= make_interval(hours => public.payment_refund_cutoff_hours());
 
   if p_choice = 'credit' then
+    if v_tournament then raise exception 'tournament refunds go through the organizer' using errcode = '22023'; end if;
     if not v_early then raise exception 'too late for credit' using errcode = '22023'; end if;
-    insert into public.payment_credits (user_id, store_id, kind, spots, reason, event_id)
-    values (me, l.store_id, v_kind, 1, 'left_early', p_event_id);
+    insert into public.payment_credits (user_id, store_id, spots, reason, event_id)
+    values (me, l.store_id, 1, 'left_early', p_event_id);
   elsif p_choice = 'refund' then
     perform public.enforce_rate_limit('payrefund:' || me::text, 10, 86400);
     select order_number into v_order_number from public.payment_order_items
      where hold_id = h.id order by created_at limit 1;
-    insert into public.payment_refund_requests (event_id, event_title, user_id, store_id, amount_cents, kind, order_id, order_number, late)
-    values (p_event_id, btrim(e.title), me, l.store_id, v_amount, v_kind, h.order_id, v_order_number, not v_early);
+    insert into public.payment_refund_requests (event_id, event_title, user_id, store_id, amount_cents, tournament, order_id, order_number, late)
+    values (p_event_id, btrim(e.title), me, l.store_id, v_amount, v_tournament, h.order_id, v_order_number, not v_early and not v_tournament);
     insert into public.notifications (user_id, notification_type, title, body, data)
     values (e.created_by, 'refund_request', 'Refund request',
             coalesce((select nullif(btrim(first_name), '') from public.profiles where id = me), 'A player')
@@ -179,16 +183,16 @@ begin
   if next_up is not null and e.cancelled_at is null then
     update public.event_attendees set status = 'attending' where event_id = p_event_id and user_id = next_up;
   end if;
-  return case when p_choice = 'credit' then v_kind end;
+  return case when p_choice = 'credit' then 1 else 0 end;
 end;
 $$;
 revoke all on function public.leave_paid_game(uuid, text) from public, anon;
 grant execute on function public.leave_paid_game(uuid, text) to authenticated;
 
 /**
- * Join a Squarespace-paid game with a credit of its kind at its store: in at once, no checkout,
+ * Join a Squarespace-paid open play game with a credit at its store: in at once, no checkout,
  * whatever the game costs now. Returns the status the caller got ('attending', or 'waitlisted'
- * when it filled: then no credit is spent).
+ * when it filled: then no credit is spent). Tournaments don't take credit.
  */
 create or replace function public.join_with_credit(p_event_id uuid)
 returns text
@@ -199,15 +203,15 @@ as $$
 declare
   me uuid := auth.uid();
   l record;
-  v_kind text := public.event_credit_kind(p_event_id);
   v_status text;
 begin
   if me is null then raise exception 'sign in first' using errcode = '42501'; end if;
   select store_id, price_cents into l from public.event_payment_links where event_id = p_event_id;
   if not found then raise exception 'this game is not paid on Squarespace' using errcode = 'P0002'; end if;
+  if public.event_is_tournament(p_event_id) then raise exception 'no credit for this game' using errcode = '22023'; end if;
   -- Serialize this player's spending so two taps can't spend the same credit twice.
   perform pg_advisory_xact_lock(hashtextextended('payment_credit:' || me::text, 0));
-  if (select coalesce(sum(spots), 0) from public.payment_credits where user_id = me and store_id = l.store_id and kind = v_kind) < 1 then
+  if (select coalesce(sum(spots), 0) from public.payment_credits where user_id = me and store_id = l.store_id) < 1 then
     raise exception 'no credit for this game' using errcode = '22023';
   end if;
 
@@ -218,8 +222,8 @@ begin
     return v_status;
   end if;
 
-  insert into public.payment_credits (user_id, store_id, kind, spots, reason, event_id)
-  values (me, l.store_id, v_kind, -1, 'used', p_event_id);
+  insert into public.payment_credits (user_id, store_id, spots, reason, event_id)
+  values (me, l.store_id, -1, 'used', p_event_id);
   -- paid_cents: what a money-back request on this spot would be worth today.
   insert into public.event_payment_holds (event_id, user_id, held_at, expires_at, paid_at, paid_cents, paid_with)
   values (p_event_id, me, now(), now(), now(), l.price_cents, 'credit')
@@ -248,14 +252,15 @@ begin
   select * into r from public.payment_refund_requests where id = p_id for update;
   if not found or not public.can_use_payment_store(r.store_id) then raise exception 'not your store' using errcode = '42501'; end if;
   if r.status <> 'open' then raise exception 'already answered' using errcode = '22023'; end if;
+  if p_action = 'credited' and r.tournament then raise exception 'tournaments get no credit' using errcode = '22023'; end if;
   update public.payment_refund_requests set status = p_action, resolved_at = now(), resolved_by = auth.uid() where id = p_id;
   if p_action = 'credited' then
-    insert into public.payment_credits (user_id, store_id, kind, spots, reason, event_id)
-    values (r.user_id, r.store_id, r.kind, 1, 'host_credit', r.event_id);
+    insert into public.payment_credits (user_id, store_id, spots, reason, event_id)
+    values (r.user_id, r.store_id, 1, 'host_credit', r.event_id);
   end if;
   v_body := case p_action
     when 'refunded' then r.event_title || ': refunded to how you paid on Squarespace.'
-    when 'credited' then r.event_title || ': you have ' || case r.kind when 'tournament' then 'a tournament' else 'an open play' end || ' credit for your next game there.'
+    when 'credited' then r.event_title || ': you have an open play credit for your next game there.'
     else r.event_title || ': the host didn''t refund this one.' end;
   insert into public.notifications (user_id, notification_type, title, body, data)
   values (r.user_id, 'refund_resolved',

@@ -7,7 +7,7 @@ import { Button } from '../Button'
 import { LEAVE_COPY, LEAVE_NOTE_MAX, LEAVE_REASONS, shared, theme } from '../../constants'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { formatCents } from '../../utils/price'
-import { aCredit, kindName, refundChoices } from '../../utils/payRefund'
+import { refundChoices } from '../../utils/payRefund'
 import type { LeaveConsequence, LeaveReason, RefundChoice, RefundOffer } from '../../types'
 
 type Props = {
@@ -71,7 +71,7 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
   const dismiss = () => { if (!leaving) onCancel() }
   const leave = () => onLeave(showReason ? reason : null, showReason ? note : '', refund ? choice : null)
   const choiceText: Record<RefundChoice, { label: string; note: string | null }> = {
-    credit: { label: refund ? REFUND_COPY.credit(aCredit(refund.kind)) : '', note: refund ? REFUND_COPY.creditNote(kindName(refund.kind), hostName) : null },
+    credit: { label: REFUND_COPY.credit, note: REFUND_COPY.creditNote(hostName) },
     refund: { label: refund?.early ? REFUND_COPY.askMoney : REFUND_COPY.askLate(hostName), note: refund ? `${formatCents(refund.amountCents)}. ${REFUND_COPY.askMoneyNote(hostName)}` : null },
     none: { label: REFUND_COPY.justLeave, note: null },
   }
@@ -95,7 +95,7 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
         </View>
         {refund && (
           <View testID="leave-refund" style={{ gap: theme.spacing.sm, marginTop: theme.spacing.sm }}>
-            {!refund.early && <Text style={shared.caption}>{REFUND_COPY.lateNote}</Text>}
+            {!refund.early && <Text style={shared.caption}>{refund.tournament ? REFUND_COPY.tournamentNote(hostName) : REFUND_COPY.lateNote}</Text>}
             <View role="radiogroup" aria-label="Refund" style={{ gap: theme.spacing.sm }}>
               {refundChoices(refund).map(c => (
                 <Pressable

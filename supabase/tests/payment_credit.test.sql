@@ -1,9 +1,9 @@
--- Refund credit for Squarespace-paid games (#454): a credit is one spot of a kind of game
--- (open play or tournament) at a store, not an amount. Leave early for a credit, use it on a
--- pricier game of the same kind, not on another kind, too late for credit, and a refund request
+-- Refund credit for Squarespace-paid games (#454): an open play credit is one spot at a store,
+-- not an amount. Leave early for a credit, use it on a pricier open play game, never on a
+-- tournament (refunds there go through the organizer), too late for credit, and a refund request
 -- the host answers with a credit.
 begin;
-select plan(11);
+select plan(12);
 
 do $$
 declare
@@ -15,7 +15,7 @@ declare
   v_pricier uuid;
   v_tourney uuid;
   v_late uuid;
-  v_kind text;
+  v_got int;
   v_status text;
   v_req uuid;
   v_err text;
@@ -37,12 +37,24 @@ begin
   insert into public.event_attendees (event_id, user_id, status) values (v_early, v_wait, 'waitlisted');
 
   perform tests.as_user(v_player);
-  v_kind := public.leave_paid_game(v_early, 'credit');
-  perform set_config('test.kind', coalesce(v_kind, 'null'), true);
+  v_got := public.leave_paid_game(v_early, 'credit');
+  perform set_config('test.got', v_got::text, true);
   perform set_config('test.for_pricier', public.my_credit_for_event(v_pricier)::text, true);
   perform set_config('test.for_tourney', public.my_credit_for_event(v_tourney)::text, true);
   reset role;
   perform set_config('test.wait_moved_up', (select status from public.event_attendees where event_id = v_early and user_id = v_wait), true);
+
+  -- A paid tournament player leaving a week out gets no credit: the organizer decides.
+  insert into public.event_attendees (event_id, user_id, status) values (v_tourney, v_wait, 'attending');
+  update public.event_payment_holds set paid_at = now(), paid_cents = 4000 where event_id = v_tourney and user_id = v_wait;
+  perform tests.as_user(v_wait);
+  begin
+    perform public.leave_paid_game(v_tourney, 'credit');
+    v_err := 'credited';
+  exception when others then v_err := sqlerrm;
+  end;
+  reset role;
+  perform set_config('test.tourney_credit', v_err, true);
 
   -- An open play credit doesn't pay for a tournament.
   perform tests.as_user(v_player);
@@ -86,22 +98,23 @@ begin
   perform public.resolve_refund_request(v_req, 'credited');
   reset role;
   perform tests.as_user(v_player);
-  perform set_config('test.after_host_credit', (select string_agg(kind || ':' || spots, ',') from public.my_payment_credits()), true);
+  perform set_config('test.after_host_credit', (select string_agg(spots::text, ',') from public.my_payment_credits()), true);
   reset role;
 end;
 $$;
 
-select is(current_setting('test.kind'), 'open_play', 'leaving an open play game 3 days out gives an open play credit');
+select is(current_setting('test.got'), '1', 'leaving an open play game 3 days out gives an open play credit');
 select is(current_setting('test.for_pricier'), '1', 'the credit counts for another open play game at the store, at a higher price');
 select is(current_setting('test.for_tourney'), '0', 'and not for a tournament');
 select is(current_setting('test.wait_moved_up'), 'attending', 'the oldest waitlisted player moves up');
+select matches(current_setting('test.tourney_credit'), 'tournament refunds go through the organizer', 'a tournament gives no credit, even a week out');
 select matches(current_setting('test.wrong_kind'), 'no credit for this game', 'join_with_credit refuses a tournament with an open play credit');
 select is(current_setting('test.join_status'), 'attending', 'the credit joins the pricier open play game at once');
 select is(current_setting('test.left_after_join'), '0', 'one credit, one spot');
 select is(current_setting('test.paid_with'), 'credit', 'the spot is marked paid with credit');
 select matches(current_setting('test.late_credit'), 'too late for credit', 'inside 24 hours there is no credit');
 select is(current_setting('test.player_resolve'), '42501', 'only the host answers a refund request');
-select is(current_setting('test.after_host_credit'), 'open_play:1', 'the host''s answer gives one open play credit');
+select is(current_setting('test.after_host_credit'), '1', 'the host''s answer gives one open play credit');
 
 select * from finish();
 rollback;

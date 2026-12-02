@@ -51,7 +51,7 @@ export function PayToJoinPanel({ pay, isAttending }: Props) {
         {canJoinWithCredit(pay.creditSpots) ? (
           <View testID="pay-credit-note" style={[styles.status, { backgroundColor: theme.colors.toastSuccessBg }]}>
             <Ionicons name="ticket-outline" size={20} color={theme.colors.text} />
-            <Text style={styles.statusText}>{REFUND_COPY.creditHere(creditLabel(pay.creditKind, pay.creditSpots ?? 1))}</Text>
+            <Text style={styles.statusText}>{REFUND_COPY.creditHere(creditLabel(pay.creditSpots ?? 1))}</Text>
           </View>
         ) : (
           <Text testID="pay-price-note" style={styles.note}>{PAY_COPY.before(price)}</Text>

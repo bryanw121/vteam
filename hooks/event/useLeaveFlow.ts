@@ -4,7 +4,7 @@ import { LEAVE_COPY, LEAVE_REASONS } from '../../constants'
 import { track } from '../../lib/analytics'
 import { toast } from '../../lib/toast'
 import { hostWillBeTold, isTournamentEvent, leaveConsequences, leaveDmText, leaveSubtitle } from '../../utils/leaveConsequences'
-import { creditKind, refundOffer } from '../../utils/payRefund'
+import { refundOffer } from '../../utils/payRefund'
 import type { AttendanceStatus, EventAttendanceApi, EventWithDetails, LeaveConsequence, LeaveReason, PayToJoinApi, RefundChoice, RefundOffer } from '../../types'
 
 /**
@@ -32,7 +32,7 @@ export function useLeaveFlow(opts: {
   function open() {
     if (!event) return
     const now = Date.now()
-    const refund = isHostOrCohost || !pay ? null : refundOffer(pay.hold, pay.link?.price_cents ?? null, event.event_date, creditKind(isTournamentEvent(event)), now)
+    const refund = isHostOrCohost || !pay ? null : refundOffer(pay.hold, pay.link?.price_cents ?? null, event.event_date, isTournamentEvent(event), now)
     // Paid online: the sheet's refund choice replaces the "You marked it paid" line.
     const lines = leaveConsequences({ ...event, hostName }, status, { isHostOrCohost, paid: iPaid && !refund }, now)
     const within24h = hostWillBeTold(event.event_date, now)

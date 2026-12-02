@@ -20,6 +20,8 @@ type Props = {
    * Drawing it is cosmetic: every metrics read checks on the server.
    */
   showAdmin?: boolean
+  /** Open play credits left (#454), shown on the Payments row; hidden at 0. */
+  creditCount?: number
 }
 
 type IconName = ComponentProps<typeof Ionicons>['name']
@@ -87,7 +89,7 @@ const ADMIN_GROUP: MenuGroup = {
 const rowKey = (row: MenuRow) => ('section' in row ? row.section : row.action)
 
 /** The settings shortcuts under the profile hero, in labelled groups. Navigation is the caller's (`onOpen`). */
-export function ProfileMenu({ onOpen, onTakeTour, onOpenTerms, onOpenPrivacy, friendRequestCount = 0, showAdmin = false }: Props) {
+export function ProfileMenu({ onOpen, onTakeTour, onOpenTerms, onOpenPrivacy, friendRequestCount = 0, showAdmin = false, creditCount = 0 }: Props) {
   const actions = { tour: onTakeTour, terms: onOpenTerms, privacy: onOpenPrivacy }
   const groups = showAdmin ? [...MENU_GROUPS, ADMIN_GROUP] : MENU_GROUPS
   return (
@@ -115,6 +117,9 @@ export function ProfileMenu({ onOpen, onTakeTour, onOpenTerms, onOpenPrivacy, fr
                     <Ionicons name={row.icon} size={18} color={TONE_COLOR[row.tone]} />
                   </View>
                   <Text style={styles.rowTitle}>{row.title}</Text>
+                  {key === 'payments' && creditCount > 0 && (
+                    <Text style={styles.rowValue} testID="profile-menu-credits">{creditCount === 1 ? '1 credit' : `${creditCount} credits`}</Text>
+                  )}
                   {key === 'friends' && friendRequestCount > 0 && (
                     <View style={styles.countPip} accessibilityLabel={`${friendRequestCount} friend ${friendRequestCount === 1 ? 'request' : 'requests'}`} testID="profile-menu-friends-count">
                       <Text style={styles.countText} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{friendRequestCount > 9 ? '9+' : friendRequestCount}</Text>
@@ -182,6 +187,7 @@ const styles = StyleSheet.create({
     fontSize: theme.font.size.xs,
     color: theme.colors.white,
   },
+  rowValue: { fontSize: theme.font.size.smd, fontWeight: theme.font.weight.semibold, color: theme.colors.cool, marginRight: 4 },
   rowTitle: {
     flex: 1,
     fontFamily: theme.fonts.bodyMedium,

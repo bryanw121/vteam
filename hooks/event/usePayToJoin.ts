@@ -9,11 +9,10 @@ import { track } from '../../lib/analytics'
 import { useSession } from '../../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../../constants'
 import { holdMsLeft, holdState, isFreshHold } from '../../utils/payToJoin'
-import { aCredit, creditKind } from '../../utils/payRefund'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { eventKeys } from './keys'
 import { fetchPaymentLink } from './paymentLink'
-import type { CreditKind, PaymentHoldRow, PaymentLinkRow, PayToJoinApi, RefundChoice } from '../../types'
+import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi, RefundChoice } from '../../types'
 
 const db = supabase
 
@@ -34,7 +33,7 @@ async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRo
   return (data as PaymentHoldRow | null) ?? null
 }
 
-type Options = { eventId: string; isAttending: boolean; title: string; /** Tagged Tournament: takes tournament credits (#454). */ isTournament?: boolean }
+type Options = { eventId: string; isAttending: boolean; title: string }
 
 /**
  * Pay to join (#448) on the event screen: the game's Squarespace product, the viewer's hold, a
@@ -42,15 +41,14 @@ type Options = { eventId: string; isAttending: boolean; title: string; /** Tagge
  * minute job marks it paid), whenever the app or tab comes back to the front, and right after
  * the product page closes; the sheet opens by itself just after joining.
  */
-export function usePayToJoin({ eventId, isAttending, title, isTournament = false }: Options): PayToJoinApi {
-  const kind = creditKind(isTournament)
+export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoinApi {
   const { userId, session } = useSession()
   const link = useQuery(payKeys.link(eventId), () => fetchPaymentLink(eventId), { staleMs: STALE.detail })
   const linked = !!link.data
   const holdKey = userId && linked ? payKeys.hold(eventId, userId) : null
   const hold = useQuery(holdKey, () => fetchHold(eventId, userId as string), { staleMs: 5_000 })
 
-  // Credits this game takes (its store and kind, #454): only for a linked game and a signed-in player.
+  // Open play credits this game takes (its store; none for a tournament, #454): linked games, signed-in players.
   const credit = useQuery(
     linked && userId ? payKeys.credit(eventId, userId) : null,
     async () => {
@@ -162,18 +160,17 @@ export function usePayToJoin({ eventId, isAttending, title, isTournament = false
     await afterChange()
     if (error) { toast.error(REFUND_COPY.joinFailed, error); return false }
     if ((data as unknown as string) === 'attending') {
-      toast.show({ variant: 'success', message: REFUND_COPY.joinedWithCredit(aCredit(kind)) })
+      toast.show({ variant: 'success', message: REFUND_COPY.joinedWithCredit })
       track(ANALYTICS_EVENTS.payCreditUsed, {})
     }
     return true
-  }, [eventId, afterChange, kind])
+  }, [eventId, afterChange])
 
   const leavePaid = useCallback(async (choice: RefundChoice, hostName: string) => {
     const { data, error } = await supabase.rpc('leave_paid_game' as never, { p_event_id: eventId, p_choice: choice } as never)
     if (error) { toast.error(REFUND_COPY.leaveFailed, error); return false }
     await afterChange()
-    const kind = data as unknown as CreditKind | null
-    if (choice === 'credit' && kind) toast.show({ variant: 'success', message: REFUND_COPY.leftCredit(aCredit(kind)) })
+    if (choice === 'credit' && (data as unknown as number) === 1) toast.show({ variant: 'success', message: REFUND_COPY.leftCredit })
     else if (choice === 'refund') toast.show({ variant: 'info', message: REFUND_COPY.leftAsked(hostName) })
     track(ANALYTICS_EVENTS.payLeft, { choice })
     return true
@@ -181,7 +178,6 @@ export function usePayToJoin({ eventId, isAttending, title, isTournament = false
 
   return {
     creditSpots: credit.data ?? null,
-    creditKind: kind,
     joinWithCredit,
     leavePaid,
     link: link.data ?? null,

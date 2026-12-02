@@ -23,18 +23,19 @@ export const PAY_COPY = {
 
 /** Leaving a game paid on Squarespace, and credit (#454). */
 export const REFUND_COPY = {
-  credit: (aCredit: string) => `Get ${aCredit} back`,
-  creditNote: (kindName: string, host: string) => `Use it on any ${kindName} game with ${host}, whatever it costs then. It doesn't expire.`,
+  credit: 'Get an open play credit back',
+  creditNote: (host: string) => `Use it on any open play game with ${host}, whatever it costs then. It doesn't expire.`,
   askMoney: 'Ask for my money back',
   askMoneyNote: (host: string) => `${host} refunds it on Squarespace.`,
   lateNote: "It starts within 24 hours, so this spot isn't refunded.",
+  tournamentNote: (host: string) => `Tournament refunds are up to ${host}, the organizer.`,
   justLeave: 'Just leave',
   askLate: (host: string) => `Ask ${host} for a refund`,
-  leftCredit: (credit: string) => `Left. You have ${credit} for your next game.`,
+  leftCredit: 'Left. You have an open play credit for your next game.',
   leftAsked: (host: string) => `Left. ${host} will see your refund request.`,
   leaveFailed: "Couldn't leave",
-  joinWithCredit: (credit: string) => `Join · use ${credit}`,
-  joinedWithCredit: (credit: string) => `You're in. Used ${credit}.`,
+  joinWithCredit: 'Join · use open play credit',
+  joinedWithCredit: "You're in. Used an open play credit.",
   creditHere: (credits: string) => `You have ${credits} here. Join uses one, nothing to pay.`,
   joinFailed: "Couldn't join",
 } as const
