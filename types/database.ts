@@ -1244,6 +1244,7 @@ export type Database = {
           expires_at: string
           held_at: string
           id: string
+          left_at: string | null
           line_item_id: string | null
           order_id: string | null
           paid_at: string | null
@@ -1260,6 +1261,7 @@ export type Database = {
           expires_at: string
           held_at?: string
           id?: string
+          left_at?: string | null
           line_item_id?: string | null
           order_id?: string | null
           paid_at?: string | null
@@ -1275,6 +1277,7 @@ export type Database = {
           expires_at?: string
           held_at?: string
           id?: string
+          left_at?: string | null
           line_item_id?: string | null
           order_id?: string | null
           paid_at?: string | null
@@ -2264,6 +2267,7 @@ export type Database = {
           name: string
           owner_id: string
           provider: string
+          removed_at: string | null
         }
         ComputedFields: never
         Insert: {
@@ -2277,6 +2281,7 @@ export type Database = {
           name: string
           owner_id: string
           provider?: string
+          removed_at?: string | null
         }
         Update: {
           club_id?: string | null
@@ -2289,6 +2294,7 @@ export type Database = {
           name?: string
           owner_id?: string
           provider?: string
+          removed_at?: string | null
         }
         Relationships: [
           {
@@ -4335,6 +4341,10 @@ export type Database = {
       }
       set_payment_alt_email: {
         Args: { p_email: string; p_event_id: string }
+        Returns: undefined
+      }
+      settle_unplayable_payment: {
+        Args: { p_hold_id: string; p_reason: string }
         Returns: undefined
       }
       tournament_open_to_me: { Args: { p_id: string }; Returns: boolean }
