@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: theme.colors.border,
   },
-  tab: { flexGrow: 1, paddingHorizontal: theme.spacing.sm, minHeight: 44, alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.sm + 2 },
+  tab: { flexGrow: 1, paddingHorizontal: theme.spacing.sm, minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', borderRadius: theme.radius.sm + 2 },
   tabOn: { backgroundColor: theme.colors.primarySoft },
   tabHover: { backgroundColor: theme.colors.borderSoft },
   label: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.subtextStrong },
