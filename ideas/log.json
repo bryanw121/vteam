@@ -808,5 +808,53 @@
     "status": "approved",
     "summary": "Notifications rows are outlined cards with a cyan/#FFD700 badge row; draw them like Chat (unread card + shadow + dot, read flat) with ProfileMenu-tone icon tiles. Move 21 colour literals onto tokens, add noColorLiterals.test.ts and a card-outline UI-consistency rule.",
     "issue": 443
+  },
+  {
+    "date": "2026-11-30",
+    "n": 1,
+    "title": "A failed host action says what happened, in front of the dialog",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Remove/deny/no-show/re-request failures print raw e.message and the toast sits under any open ConfirmDialog/BottomSheet dim. Use toast.error/userFacingError, draw the toast above dialogs, title every error toast; guard with noRawErrorToasts test and a failure-toast browser flow."
+  },
+  {
+    "date": "2026-11-30",
+    "n": 2,
+    "title": "Shared event links: Join arrives with the event, and a seed flag that tells the truth",
+    "bucket": "latency",
+    "status": "proposed",
+    "summary": "With the page's event copy (#244) the event shows at 2.85 s but the footer only at 4.91 s (1.5 s server); draw EventFooter from the seed. Fix event_first_paint.seeded (always false), add join_ms, time the seeded path in event-link-flow."
+  },
+  {
+    "date": "2026-11-30",
+    "n": 3,
+    "title": "Chat rooms on lib/query: reopening a conversation shows it at once",
+    "bucket": "refactor",
+    "status": "proposed",
+    "summary": "useMessages (490 lines, own state machine) clears the room on every open: reopening a DM shows a spinner until 0.87 s at 800 ms. Cache the newest page in lib/query, patch it from realtime/sends, prefetch on row press-in; three small PRs."
+  },
+  {
+    "date": "2026-12-02",
+    "n": 1,
+    "title": "Share and Copy work one way everywhere",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Share behaves four ways: the event page opens an in-app menu (2 taps on phones, 'Copied!' in the menu) while every other Share opens the phone's share sheet; desktop copies show only a 2 s checkmark; Pay to join's Copy toasts 'Email copied'; refused clipboards fail silently. One useShareLink path, 'Link copied' toast, warning toast with the link on failure; guard with oneShareOneCopy test and a share-flow browser check."
+  },
+  {
+    "date": "2026-12-02",
+    "n": 2,
+    "title": "The next-day open: the page renews your sign-in and asks for your feed before the app loads",
+    "bucket": "latency",
+    "status": "proposed",
+    "summary": "Signed-in opens with an expired token (every next-day open) throw away the page's guest feed request, renew the token, hold all 10 start-up reads behind it and fetch the feed again (live p50 1.52 s vs 1.31 s; ~0.98 s to feed on a warm server). The head script renews under supabase-js's Web Lock, writes the session back and prefetches as the user; falls back to today's path on any error."
+  },
+  {
+    "date": "2026-12-02",
+    "n": 3,
+    "title": "Club waivers: agree once, then play every game",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "OpenSports and Spond collect waivers in the join; vteam clubs can't. Club admins add a plain-text waiver (versioned); a player's first join opens a waiver sheet with 'Agree and join'; enforced in the event_attendees insert RLS; club page shows when you agreed."
   }
 ]
