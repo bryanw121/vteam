@@ -45,3 +45,9 @@ it('browser checks find the tabs by testID, not by a label the top bar no longer
       .map(line => `${f}: ${line.trim()}`))
   expect(offenders).toEqual([])
 })
+
+it('every page but Events is centred and at most DESKTOP.page wide', () => {
+  const layout = read('app/(app)/_layout.tsx')
+  expect(layout).toMatch(/pathname !== routes\.events\(\) && \{ maxWidth: DESKTOP\.page \}/)
+  expect(DESKTOP.page).toBeLessThanOrEqual(1100)
+})
