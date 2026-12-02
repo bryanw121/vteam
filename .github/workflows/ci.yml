@@ -188,7 +188,10 @@ jobs:
       # Every pg_cron job needs a health expectation (#157): a PR that adds a job on
       # beta fails here until scripts/job-health.mjs knows how often it should succeed.
       - name: Job health expectations (beta)
+        # Jobs another open PR is testing on beta are noted, not failed (its entry lands with it).
         run: node scripts/job-health.mjs --project beta --expectations-only
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
       # Migrations reach live before the PR's code is deployed: flag drops,
       # renames, type changes and new required columns (expand, then contract).
       - name: Migration safety
@@ -357,6 +360,11 @@ jobs:
       - name: Sheet check (dialog on desktop, bottom sheet on phones)
         if: success() || failure()
         run: node scripts/shots/sheet-flow.mjs --dist dist-mock --out a11y-report/sheets
+      # Phone browsers: closing a sheet keeps its content until it has slid away, and closing one
+      # or switching tabs doesn't rebuild the screen (Dec 1 2026: every close flickered).
+      - name: Keep-mounted check (sheets close whole, screens stay put)
+        if: success() || failure()
+        run: node scripts/shots/keep-mounted-flow.mjs --dist dist-mock --out a11y-report/keep-mounted
       # The app's own Back lands on the screen the player came from (Nov 28 2026: desktop Back from
       # every Settings page went to Events); phone and desktop, every Profile menu row and the main trips.
       - name: Back check (in-app Back returns where you came from)

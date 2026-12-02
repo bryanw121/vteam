@@ -72,6 +72,9 @@ export const SCREENS = {
     sources: ['app/(app)/(tabs)/(main)/index.tsx', 'hooks/useFeedDay.ts', 'hooks/useFeedHiding.ts', 'components/events/**', 'components/EventCard.tsx', 'components/ExternalSessionCard.tsx', 'components/SignInButton.tsx', 'hooks/feed/**', 'utils/feed*.ts'],
   },
   'event-details': { route: `/event/${E.sundaySand}`, ready: 'Butler Park', sources: EVENT_DETAIL },
+  // Pay to join with Squarespace (#448): a held spot (countdown, email to pay with, Pay on Squarespace) and a game not joined yet (price, Join · $12).
+  'event-pay-held': { route: `/event/${E.tuesdayIndoor}`, ready: 'Pay to get in', sources: [...EVENT_DETAIL, 'utils/payToJoin.ts', 'lib/openCheckout.ts', 'lib/clipboard.ts'] },
+  'event-pay-before': { route: `/event/${E.grassTriples}`, ready: "You're in once you pay", sources: [...EVENT_DETAIL, 'utils/payToJoin.ts'] },
   // Game recap (#227): a finished game the viewer played (Your game, Share), and a guest's view of it (the host's next game).
   // pastSand: the viewer attended and wasn't flagged (pastIndoor is the no-show screen's, #421).
   'event-past-recap': { route: `/event/${E.pastSand}`, ready: 'Your game', sources: [...EVENT_DETAIL, 'components/event/RecapFooter.tsx', 'components/event/YourGameCard.tsx', 'hooks/useMyGameRecap.ts', 'hooks/useHostNextGame.ts', 'utils/recap.ts'] },
@@ -93,6 +96,8 @@ export const SCREENS = {
   'host-create-bring': { route: '/host', ready: 'Title', actions: [{ tap: 'event-surface-sand' }, { tap: 'host-bring-suggest-Net + antennas' }, { tap: 'host-bring-suggest-Game balls' }, { tap: 'host-bring-mine' }, { scroll: 900 }, { wait: 300 }], sources: ['app/(app)/host.tsx', 'components/host/BringItemsSection.tsx', 'utils/bringList.ts', 'constants/bringItems.ts'] },
   'host-create': { route: '/host', ready: 'Title', sources: ['app/(app)/host.tsx', 'components/host/**', 'components/DatePickerField*.tsx', 'components/LocationPickerField.tsx', 'components/Input.tsx'] },
   'host-edit': { route: `/host?edit=${E.sundaySand}`, sources: ['app/(app)/host.tsx', 'components/host/**'] },
+  // Pay to join (#448): a game paid on Squarespace opens with its product picked.
+  'host-edit-squarespace': { route: `/host?edit=${E.tuesdayIndoor}`, ready: 'Open gym drop-in', actions: [{ scroll: 700 }, { wait: 300 }], sources: ['app/(app)/host.tsx', 'components/host/**', 'hooks/host/useHostPayLink.ts', 'utils/payProducts.ts'] },
   // Player setup after sign-up (#156): the three steps.
   'welcome-position': { route: '/welcome', ready: 'What do you play?', sources: ['app/(app)/welcome.tsx', 'utils/playerSetup.ts', 'hooks/usePlayerSetupGate.ts'] },
   'welcome-level': { route: '/welcome', ready: 'What do you play?', actions: [{ tap: 'welcome-next' }, { wait: 300 }], sources: ['app/(app)/welcome.tsx', 'constants/copy.ts'] },
@@ -163,6 +168,8 @@ export const SCREENS = {
   'settings-feedback': { route: '/settings/feedback', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/feedback.tsx'] },
   // Submit with nothing filled in: what's missing, under each field (#228).
   'settings-feedback-errors': { route: '/settings/feedback', ready: 'Submit', actions: [{ click: 'Submit' }, { wait: 300 }], sources: [...SETTINGS, 'app/(app)/(tabs)/settings/feedback.tsx', 'utils/feedbackForm.ts'] },
+  // Pay to join with Squarespace (#448): the host's connected store and a payment nobody matched.
+  'settings-payments': { route: '/settings/payments', ready: 'Austin Sand Club', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/payments.tsx', 'hooks/usePaymentStores.ts'] },
   'settings-hidden': { route: '/settings/hidden', ready: 'ACES Volleyball', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/hidden.tsx', 'hooks/useHiddenFeed.ts', 'utils/hiddenFeed.ts', 'hooks/useUserSettings.ts'] },
   'settings-silenced': { route: '/settings/silenced', ready: 'Hannah', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/silenced.tsx', 'hooks/useSilencedUsers.ts'] },
   'admin-metrics': { route: '/settings/metrics', ready: 'Daily active people', sources: METRICS },

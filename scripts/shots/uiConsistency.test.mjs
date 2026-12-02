@@ -59,6 +59,8 @@ test('the same finding repeated on a screen counts once', () => {
 
 test('a page wider than the viewport is a finding', () => {
   assert.deepEqual(judge({ docWidth: 420, viewportWidth: 390 }, { viewport: 'mobile', tokens }).counts, { 'page-overflow': 1 })
+  // Something spilling out of a card counts once per instance (Nov 30 2026: the share button).
+  assert.deepEqual(judge({ cardOverflows: ['"Share" past the card\'s edge', '"Share" past the card\'s edge', '"6:00pm" wider than its box'] }, { viewport: 'mobile', tokens }).counts, { 'card-overflow': 2 })
   assert.deepEqual(judge({ docWidth: 391, viewportWidth: 390 }, { viewport: 'mobile', tokens }).counts, {})
 })
 

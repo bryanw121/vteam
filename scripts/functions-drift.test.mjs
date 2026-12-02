@@ -79,7 +79,7 @@ test('parseVerifyJwt reads every [functions.*] section and ignores comments', ()
   )
 })
 
-test('the real config.toml declares verify_jwt for the eight functions', () => {
+test('the real config.toml declares verify_jwt for every function', () => {
   const v = parseVerifyJwt(readFileSync(new URL('../supabase/config.toml', import.meta.url), 'utf8'))
   assert.deepEqual(v, {
     'send-chat-push': false,
@@ -93,5 +93,9 @@ test('the real config.toml declares verify_jwt for the eight functions', () => {
     'delete-account': true,
     // Admins only; the function checks current_user_is_admin() itself (#10).
     'generate-badge-art': true,
+    // Pay to join (#448): the timer (its own secret) and players' JWTs; the function checks both.
+    'squarespace-sync': false,
+    // Signed-in hosts (#448).
+    'squarespace-store': true,
   })
 })

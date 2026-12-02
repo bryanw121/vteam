@@ -56,7 +56,7 @@ function ExternalProgramCardInner({ program: p, compact = false, menuInset = fal
         void openExternalUrl(p.signup_url)
       }}
       disabled={!onOpen && !p.signup_url}
-      style={joined ? [shared.externalCard, shared.externalCardJoined] : shared.externalCard}
+      style={joined ? [shared.externalCard, shared.externalCardJoined] : [shared.externalCard, shared.externalCardInWrap]}
       accessibilityRole={onOpen ? 'button' : 'link'}
       accessibilityLabel={[p.title, where, relative, when, price, urgency ?? deadline, label].filter(Boolean).join('. ')}
       testID="external-program-card"
@@ -105,7 +105,7 @@ function ExternalProgramCardInner({ program: p, compact = false, menuInset = fal
   )
   // Share without opening it first (#395): a sibling of the card's button, over its corner.
   const shareable = (
-    <View>
+    <View style={joined ? null : shared.externalCardWrap}>
       {card}
       <OutsideShareButton path={programPath(p)} title={p.title} text={programShareText(p, today)} screen="outside_program_card" testID="external-program-share" />
     </View>

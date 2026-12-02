@@ -1,0 +1,8 @@
+{
+  "branch": "beta",
+  "origin": "https://beta.vteamvolleyball.com",
+  "supabaseUrl": "https://uifolvbwtrbcmfrvelnl.supabase.co",
+  "supabaseAnonKey": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpZm9sdmJ3dHJiY21mcnZlbG5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTY2OTUsImV4cCI6MjEwODUzMjY5NX0.8CcvfSOI3LNZ8KQ9OadOyN2dVy8lYiBeSVFzfC5ihh8",
+  "liveSupabaseRef": "rmelsdqgrpfjzqisycdl",
+  "betaSupabaseRef": "uifolvbwtrbcmfrvelnl"
+}

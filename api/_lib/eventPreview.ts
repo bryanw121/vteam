@@ -8,6 +8,7 @@
  */
 import { COHOST_SELECT, EVENT_DETAIL_SELECT, EVENT_PREVIEW_COLUMNS, GUEST_PUBLIC_SELECT } from '../../constants/selects'
 import type { EventPreviewRow, EventSeed } from '../../types'
+import BETA_SITE from '../../constants/betaSite.json'
 
 export const EVENT_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
 
@@ -30,8 +31,14 @@ type FetchLike = (input: string, init?: RequestInit) => Promise<Response>
 /**
  * `SUPABASE_URL` / `SUPABASE_ANON_KEY` (server-side copies of the public values),
  * else the `EXPO_PUBLIC_*` ones the web build already uses. Null when neither is set.
+ * The beta site (the `beta` branch's preview build) always reads the beta database from
+ * `constants/betaSite.json`, whatever the dashboard's variables say (`scripts/vercel-stage.mjs`
+ * does the same for the build).
  */
 export function supabaseRestConfig(env: Env): SupabaseRestConfig | null {
+  if (env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF === BETA_SITE.branch) {
+    return { url: BETA_SITE.supabaseUrl, anonKey: BETA_SITE.supabaseAnonKey }
+  }
   const url = (env.SUPABASE_URL || env.EXPO_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, '')
   const anonKey = env.SUPABASE_ANON_KEY || env.EXPO_PUBLIC_SUPABASE_ANON_KEY || ''
   return url && anonKey ? { url, anonKey } : null

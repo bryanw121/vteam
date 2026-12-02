@@ -11,6 +11,7 @@ import { useFriends } from '../../hooks/useFriends'
 import { attendeeRowsWithProfiles } from '../../hooks/event/derive'
 import { friendsGoingFromAttendees } from '../../utils/friends'
 import { PaidToggle } from './PaidToggle'
+import { PayToJoinPanel } from './PayToJoinPanel'
 import { Button } from '../Button'
 import { NO_SHOW_MESSAGE_HOST, NO_SHOW_PLAYER_BODY, NO_SHOW_PLAYER_TITLE } from '../../constants/copy'
 import { ForecastRow } from './ForecastRow'
@@ -22,7 +23,7 @@ import { eventScrollKey } from '../../utils/scrollMemory'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import { shared, theme, LOCATIONS } from '../../constants'
 import type { EventWithDetails, Profile, AttendanceStatus } from '../../types'
-import type { EventData, EventPaymentsApi } from '../../types'
+import type { EventData, EventPaymentsApi, PayToJoinApi } from '../../types'
 import { profileDisplayName, formatPriceAmount, isSurface } from '../../utils'
 import { toast } from '../../lib/toast'
 import { deviceTimeZone } from '../../utils/dateFormat'
@@ -96,6 +97,8 @@ type Props = {
   recap?: React.ReactNode
   /** Who's in opens the People tab. */
   onOpenPeople: () => void
+  /** Pay to join with Squarespace (#448): the game's product and the viewer's hold. */
+  pay?: PayToJoinApi | null
 }
 
 export function DetailsTab({
@@ -115,7 +118,17 @@ export function DetailsTab({
   isHostOrCohost = false,
   recap = null,
   onOpenPeople,
+  pay = null,
 }: Props) {
+  // A game paid on Squarespace marks players paid itself: no Venmo button, no "I've paid" switch.
+  const squarespace = !!pay?.link
+  const showPay = squarespace && !!pay && !isHostOrCohost && !event.cancelled_at
+  const payUrgent = pay?.state === 'held' || pay?.state === 'checking'
+  const payCard = pay ? (
+    <View style={shared.evCard} testID="pay-card">
+      <PayToJoinPanel pay={pay} isAttending={eventStatus.isAttending} />
+    </View>
+  ) : null
   const { refreshing, refresh: onRefresh, cohosts, userId } = data
   const requireSignIn = useRequireSignIn()
   const bring = useEventBringList(event.id, userId ?? null, { surface: isSurface(event.surface) ? event.surface : null })
@@ -154,6 +167,9 @@ export function DetailsTab({
       )}
 
       {/* ── The facts as coloured chips, then When / Where, who's in and the host's note (Party invite) ── */}
+      {/* A held spot is the most urgent thing on the page: it goes first */}
+      {showPay && payUrgent && payCard}
+
       <EventFactChips event={event} />
       <EventWhenWhere
         event={event}
@@ -167,6 +183,7 @@ export function DetailsTab({
       <EventWhoIsIn
         event={event}
         status={eventStatus}
+        awaitingPayment={payUrgent}
         friendsGoing={friendsGoing}
         onOpenPeople={onOpenPeople}
         footer={eventStatus.isAttending && !event.cancelled_at && eventDateMs(event.event_date) > Date.now()
@@ -190,8 +207,11 @@ export function DetailsTab({
       {/* Forecast, under the facts: sand / grass events with coordinates (#165) */}
       <ForecastRow event={event} />
 
+      {/* Pay to join (#448), not urgent: the price before joining, or Paid */}
+      {showPay && !payUrgent && payCard}
+
       {/* Pay the host: Venmo for non-owners of a paid game, and the "I've paid" switch */}
-      {((!isOwner && event.price != null && event.price > 0 && !!event.venmo_handle) || !!payments) && (
+      {!squarespace && ((!isOwner && event.price != null && event.price > 0 && !!event.venmo_handle) || !!payments) && (
         <View style={shared.evCard}>
           {!isOwner && event.price != null && event.price > 0 && event.venmo_handle && (
             <VenmoPayButton

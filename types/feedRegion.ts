@@ -11,10 +11,19 @@ export type FeedCity = {
   region: FeedRegionId
   name: string
   source: FeedRegionSource
-  /** The covered city nearest the viewer's network, when known (shown as "Nearest to you"). */
+  /** The covered city nearest the viewer: the device's location this visit when known, else the network's ("Nearest to you"). */
   nearest: FeedRegionId | null
   pick: (region: FeedRegionId, how: 'list' | 'device') => void
+  /** "Use my location": ask the device, pick the nearest city. Resolves with what happened. */
+  locate: () => Promise<DeviceRegionResult>
 }
 
 export type FeedCityLineProps = { style?: import('react-native').StyleProp<import('react-native').ViewStyle> }
 export type FeedCitySheetProps = { visible: boolean; onDismiss: () => void; city: FeedCity }
+
+/** `deviceRegion`: the nearest covered city to the device, or why there isn't one. */
+export type DeviceRegionResult =
+  | { kind: 'region'; region: FeedRegionId }
+  | { kind: 'too-far' }
+  | { kind: 'denied' }
+  | { kind: 'unavailable' }

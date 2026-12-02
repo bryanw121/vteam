@@ -1,14 +1,19 @@
 import { useEffect, useRef } from 'react'
-import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
+import { useKeepWhileClosing } from '../../hooks/useKeepWhileClosing'
+import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
 import { Text } from './Text'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IconButton } from './IconButton'
+import { SheetGrabber } from './SheetGrabber'
+import { useSheetDrag } from '../../hooks/useSheetDrag'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
 import { shared, theme } from '../../constants'
 import type { BottomSheetProps } from '../../types'
 
 /**
- * Slide-up sheet on a transparent Modal: tap the empty area above it (or hardware back) to dismiss.
+ * Slide-up sheet on a transparent Modal: tap the empty area above it (or hardware back) to dismiss,
+ * or drag it down by its grab bar and title (`SheetGrabber` + `useSheetDrag`; Nov 30 2026 the bar
+ * was drawn but dragging did nothing).
  * Like the tournament sheets it replaces, there is no dimming scrim. Padding-bottom adds the
  * safe-area inset, and the sheet lifts above the keyboard on native.
  *
@@ -23,8 +28,12 @@ import type { BottomSheetProps } from '../../types'
 /** The dialog's width on wide web when a sheet doesn't set `maxWidth`. */
 const DIALOG_MAX_WIDTH = 520
 
-export function BottomSheet({ visible, onDismiss, title, children, onClosed, maxWidth, accessibilityLabel }: BottomSheetProps) {
+export function BottomSheet({ visible, onDismiss, title: liveTitle, children: liveChildren, onClosed, maxWidth, accessibilityLabel: liveLabel }: BottomSheetProps) {
   const insets = useSafeAreaInsets()
+  // While it closes, the sheet keeps what it showed last (`keepWhileClosing`): screens clear the
+  // thing a sheet shows in the same render that hides it (the session, the item to hide), and the
+  // sheet used to shrink to an empty strip before sliding away, a flicker on every close (Dec 1 2026).
+  const { children, title, accessibilityLabel } = useKeepWhileClosing(visible, { children: liveChildren, title: liveTitle, accessibilityLabel: liveLabel })
   const onClosedRef = useRef(onClosed)
   onClosedRef.current = onClosed
   const wasVisible = useRef(visible)
@@ -33,6 +42,7 @@ export function BottomSheet({ visible, onDismiss, title, children, onClosed, max
     wasVisible.current = visible
   }, [visible])
 
+  const drag = useSheetDrag(onDismiss, visible)
   const narrowWeb = useIsNarrowWeb()
   const dialog = Platform.OS === 'web' && !narrowWeb
   const label = title || accessibilityLabel || undefined
@@ -95,16 +105,17 @@ export function BottomSheet({ visible, onDismiss, title, children, onClosed, max
           tabIndex={-1}
           testID="bottom-sheet-backdrop"
         />
-        <View
-          style={[shared.sheetCard, { paddingBottom: insets.bottom + theme.spacing.lg }, maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : null]}
+        <Animated.View
+          style={[shared.sheetCard, { paddingBottom: insets.bottom + theme.spacing.lg }, maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : null, drag.sheetStyle]}
           testID="bottom-sheet"
           role={title || accessibilityLabel ? 'dialog' : undefined}
           aria-label={title || accessibilityLabel || undefined}
         >
-          <View style={shared.sheetHandle} />
-          {!!title && <Text style={shared.sheetTitle} accessibilityRole="header">{title}</Text>}
+          <SheetGrabber {...drag.grabProps} style={shared.sheetGrabZoneLg}>
+            {!!title && <Text style={shared.sheetTitle} accessibilityRole="header">{title}</Text>}
+          </SheetGrabber>
           {children}
-        </View>
+        </Animated.View>
       </KeyboardAvoidingView>
     </Modal>
   )

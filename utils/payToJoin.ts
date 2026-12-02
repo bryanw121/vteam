@@ -1,0 +1,41 @@
+/**
+ * Pay to join with Squarespace (#448): the rules the player's screens follow. Pure, so jest
+ * checks them (`__tests__/payToJoin.test.ts`).
+ *
+ * A player who joins a game linked to a Squarespace product holds the spot for
+ * `PAY_HOLD_MINUTES` (the server's `payment_hold_minutes()`); the server releases an unpaid hold
+ * `PAY_RELEASE_GRACE_MS` after it runs out, so between the two the screen says it's checking.
+ */
+import type { PaymentHoldRow, PayHoldState } from '../types'
+
+export const PAY_HOLD_MINUTES = 10
+export const PAY_RELEASE_GRACE_MS = 2 * 60_000
+
+export function holdState(hold: PaymentHoldRow | null | undefined, now: number): PayHoldState {
+  if (!hold) return 'none'
+  if (hold.paid_at) return 'paid'
+  if (hold.released_at) return 'released'
+  return Date.parse(hold.expires_at) > now ? 'held' : 'checking'
+}
+
+/** Milliseconds left on a hold, never below 0. */
+export function holdMsLeft(hold: PaymentHoldRow | null | undefined, now: number): number {
+  return hold ? Math.max(0, Date.parse(hold.expires_at) - now) : 0
+}
+
+/** "7:42", "0:09". */
+export function formatCountdown(ms: number): string {
+  const s = Math.max(0, Math.ceil(ms / 1000))
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
+}
+
+/** True right after the viewer joined: the hold is new, so the pay sheet opens by itself. */
+export function isFreshHold(hold: PaymentHoldRow | null | undefined, now: number): boolean {
+  return !!hold && !hold.paid_at && !hold.released_at && now - Date.parse(hold.held_at) < 60_000
+}
+
+/** A plausible email for "Paid with a different email?" (the server checks it too). */
+export function isEmailLike(value: string): boolean {
+  const v = value.trim()
+  return v.length <= 320 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)
+}

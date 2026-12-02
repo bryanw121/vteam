@@ -35,6 +35,7 @@ export const toRoute = href
 
 export type SettingsSection =
   | 'account'
+  | 'payments'
   | 'hosted'
   | 'history'
   | 'cheers'
@@ -129,6 +130,8 @@ export const routes = {
 
   /** Terms and Conditions / Privacy Policy. Public (outside the auth gate). */
   terms: () => href('/terms'),
+  /** The component lab: shared UI drawn alone for the browser checks (mocked export only). */
+  uiLab: () => href('/ui-lab'),
   privacy: () => href('/privacy'),
   /** Public page on how to delete an account (the URL Google Play asks for). */
   deleteAccountInfo: () => href('/delete-account'),

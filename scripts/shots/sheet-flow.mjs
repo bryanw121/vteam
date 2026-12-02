@@ -2,7 +2,8 @@
 // Sheets look right on each surface (Nov 2026: on desktop the sign-up sheet sat at the bottom of
 // the window with nothing behind it). On the mocked export (`--dist dist-mock`): open each sheet in
 // SHEET_CASES on desktop and on a phone; desktop must show a centred dialog over a dimmed
-// backdrop with a Close button, a phone a sheet resting on the bottom edge (lib/sheets.mjs judges).
+// backdrop with a Close button, a phone a sheet resting on the bottom edge (lib/sheets.mjs judges)
+// that closes when its grab bar is dragged down.
 // `--out <dir>` keeps a screenshot of each failure. Fails with one line per sheet that's wrong.
 import { mkdir } from 'node:fs/promises'
 import { appendFileSync } from 'node:fs'
@@ -29,6 +30,22 @@ const problems = []
 let checked = 0
 let browser
 
+/** Drag the sheet's grab bar down with a finger-like pointer; null when the sheet closed. */
+async function dragFinding(page, name) {
+  const grabber = page.getByTestId('bottom-sheet-grabber').locator('visible=true').first()
+  const g = await grabber.boundingBox().catch(() => null)
+  if (!g) return `${name} (phone): no grab bar to drag (bottom-sheet-grabber)`
+  const x = g.x + g.width / 2
+  const y = g.y + Math.min(g.height / 2, 20)
+  await page.mouse.move(x, y)
+  await page.mouse.down()
+  for (let i = 1; i <= 10; i++) await page.mouse.move(x, y + i * 25)
+  await page.mouse.up()
+  const closed = await page.getByTestId('bottom-sheet').locator('visible=true').first()
+    .waitFor({ state: 'hidden', timeout: 4000 }).then(() => true, () => false)
+  return closed ? null : `${name} (phone): dragging the grab bar down didn't close the sheet`
+}
+
 async function check(viewport, c) {
   const context = await browser.newContext({ ...VIEWPORTS[viewport], timezoneId: TIME_ZONE, locale: 'en-US', reducedMotion: 'reduce' })
   const now = defaultNow()
@@ -48,7 +65,9 @@ async function check(viewport, c) {
     const backdrop = await page.getByTestId('bottom-sheet-backdrop').locator('visible=true').first()
       .evaluate(el => getComputedStyle(el).backgroundColor).catch(() => null)
     const close = await page.getByTestId('bottom-sheet-close').locator('visible=true').count()
-    const finding = sheetFinding({ name: c.name, viewport, box, window: VIEWPORTS[viewport].viewport, backdrop, close })
+    let finding = sheetFinding({ name: c.name, viewport, box, window: VIEWPORTS[viewport].viewport, backdrop, close })
+    // Phones: dragging the grab bar down closes the sheet (Nov 30 2026: the bar did nothing).
+    if (!finding && viewport === 'phone') finding = await dragFinding(page, c.name)
     if (finding && out) await page.screenshot({ path: `${out}/${viewport}-${c.name.replace(/\W+/g, '-')}.png` }).catch(() => {})
     return finding
   } catch (e) {

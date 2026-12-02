@@ -24,6 +24,8 @@ export const WHERE_API_PATH = '/api/where'
 export const WHERE_CLIENT_TIMEOUT_MS = 4_000
 /** How long "Use my location" waits for the device. */
 export const DEVICE_LOCATION_TIMEOUT_MS = 10_000
+/** A device position older than this is asked for again (it was 10 minutes, which outlasted a drive). */
+export const DEVICE_LOCATION_MAX_AGE_MS = 60_000
 
 export const FEED_CITY_COPY = {
   line: 'Games around',

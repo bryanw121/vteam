@@ -43,17 +43,13 @@ test.describe('Points', () => {
 })
 
 test.describe('Go ad-free', () => {
-  test('Shows the balance and the offer; a short balance explains what is missing', async ({ page }) => {
+  // Ads aren't part of vteam yet (constants/ads.ts ADS_LAUNCHED): no row, and an old link lands on Profile.
+  test('is hidden while ads are off', async ({ page }) => {
     await page.goto(`${BASE_URL}/profile`)
-    await page.getByTestId('profile-menu-ad-free').click()
-    const balance = page.getByTestId('ad-free-balance')
-    await expect(balance).toHaveText(/^\d+$/, { timeout: 20_000 })
-    const redeem = page.getByTestId('ad-free-redeem')
-    await expect(redeem).toContainText(/100 points/)
-    // Never redeem here (it would spend the shared e2e account's points).
-    if (Number(await balance.textContent()) < 100) {
-      await expect(page.getByTestId('ad-free-short')).toHaveText(/You need \d+ more points?\./)
-      await expect(redeem).toHaveAttribute('aria-disabled', 'true')
-    }
+    await expect(page.getByTestId('profile-menu-account')).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByTestId('profile-menu-ad-free')).toHaveCount(0)
+    await page.goto(`${BASE_URL}/settings/ad-free`)
+    await expect(page).toHaveURL(/\/profile$/, { timeout: 20_000 })
+    await expect(page.getByTestId('ad-free-balance')).toHaveCount(0)
   })
 })

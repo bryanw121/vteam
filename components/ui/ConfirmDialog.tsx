@@ -2,6 +2,7 @@ import { Modal, Pressable, StyleSheet, View } from 'react-native'
 import { Text } from './Text'
 import { shared, theme } from '../../constants'
 import { Button } from '../Button'
+import { useKeepWhileClosing } from '../../hooks/useKeepWhileClosing'
 import type { ConfirmDialogProps } from '../../types'
 
 /**
@@ -9,10 +10,14 @@ import type { ConfirmDialogProps } from '../../types'
  * so Cancel cannot bubble to the backdrop and double-close. While `loading`, the backdrop,
  * hardware back and Cancel are inert so a pending request cannot be abandoned half-way.
  */
-export function ConfirmDialog({
-  visible, title, body, confirmLabel, cancelLabel = 'Cancel',
-  destructive, onConfirm, onCancel, loading, confirmDisabled, children, width, testIDPrefix = 'confirm-dialog',
-}: ConfirmDialogProps) {
+export function ConfirmDialog(props: ConfirmDialogProps) {
+  // The fade-out keeps what the dialog said (useKeepWhileClosing): `useConfirmDialog` clears its
+  // question in the same render that hides it.
+  const { visible } = props
+  const {
+    title, body, confirmLabel, cancelLabel = 'Cancel',
+    destructive, onConfirm, onCancel, loading, confirmDisabled, children, width, testIDPrefix = 'confirm-dialog',
+  } = useKeepWhileClosing(props.visible, props)
   const dismiss = () => { if (!loading) onCancel() }
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={dismiss}>
@@ -26,7 +31,8 @@ export function ConfirmDialog({
           tabIndex={-1}
           testID={`${testIDPrefix}-backdrop`}
         />
-        <View style={[shared.dialogCard, width ? { width } : null]} accessibilityViewIsModal role="dialog" aria-label={title}>
+        <View style={[shared.dialogCard, width ? { width } : null]} accessibilityViewIsModal role="dialog" aria-label={title} testID={`${testIDPrefix}-panel`}>
+          {/* `-panel`, not `-card`: the layout check treats `*-card` as a card and the backdrop beside it as an overlay. */}
           <Text style={shared.dialogTitle} accessibilityRole="header">{title}</Text>
           {!!body && <Text style={shared.dialogBody}>{body}</Text>}
           {children}

@@ -176,6 +176,24 @@ network or a real `.env`. Unit tests must never hit the network.
   hard-coded a first/last name; the member renamed themselves and the test
   went red with nothing wrong in the code. Prefer `@username`, a `testID`, or a
   role — and see **Database & test data** for how seeds drift.
+- **Test shared components once, as components.** A behaviour every screen gets
+  from a shared component (`components/ui`: `BottomSheet`, `ConfirmDialog`,
+  `Chip`, `ScreenState`, …) is tested on the component, not through each screen
+  that uses it:
+  - **Jest** (`__tests__/ui/`): render the component and assert what it does,
+    used the way screens use it (`__tests__/ui/bottomSheet.test.tsx` clears the
+    sheet's content in the same render that hides it, like real screens).
+  - **Browser** (the component lab, `app/ui-lab.tsx`, `/ui-lab`): the component
+    drawn alone in the mocked export (it redirects to Events in every real
+    build). Browser checks that are about the component (drag to close, closing
+    whole, dialog on desktop) open it there: `SHEET_CASES` in
+    `scripts/shots/lib/sheets.mjs`, `scripts/shots/keep-mounted-flow.mjs`.
+    Give a new shared component a block in the lab when it has behaviour only a
+    browser shows (animation, gestures, layout per screen size).
+  - **Screens** then only need to use the component; the pop-up test
+    (`__tests__/noInlineModals.test.ts`) fails on a hand-built one. A screen-level
+    check stays only for what the screen adds (the session sheet writing
+    `?session=` to the address).
 
 ## Database & test data
 
@@ -295,6 +313,32 @@ Beyond the rules in [`CLAUDE.md`](CLAUDE.md):
   work, then issue one insert.
 - **Count with `head: true`.** `select('id', { count: 'exact', head: true })` —
   never fetch rows to call `.length` on them.
+
+### Sheets and dialogs close whole — `BottomSheet`, `ConfirmDialog`
+
+Screens usually clear what a sheet shows (the session, the item to hide) in
+the same render that hides it. Drawn live, the sheet emptied to a strip and
+then slid away, a flicker on every close (Dec 1 2026). `BottomSheet` and
+`ConfirmDialog` now keep what they showed last while they close
+(`useKeepWhileClosing`), so a caller can clear its state on dismiss. Build a new
+sheet on `BottomSheet` (never a raw `Modal`), and if you hand-build a closing
+animation, keep its content with `useKeepWhileClosing` too.
+
+### Tab addresses on phone browsers — `setTabAddress(router, href)`
+
+On narrow web the four tab screens are drawn by the `(main)` layout with no
+route under them, so their address is written as a whole path. Write it with
+`setTabAddress` (`lib/tabAddress.ts`), never `router.replace`: replace swapped
+the whole tabs group, so every filter change, sheet open or close (`?session=`)
+and tab switch rebuilt all four screens. The screen flashed and lost its
+scroll and state. `setTabAddress` navigates to the same route, which only
+updates its params and still replaces the history entry.
+
+Checks: `__tests__/tabAddress.test.ts` fails on a new `router.replace` to a tab
+path (the few deliberate ones are listed with why), and
+`scripts/shots/keep-mounted-flow.mjs` (CI's **Browser: flows**) closes sheets
+and switches tabs at phone width and fails when the screen is rebuilt or a
+sheet empties before it slides away.
 
 ## Releases & change tracking
 

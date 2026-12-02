@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { PollBlock } from './club/PollBlock'
 import { pollOf } from '../utils/clubPoll'
-import { View, TouchableOpacity, ScrollView, StyleSheet, Platform, Modal, Pressable, KeyboardAvoidingView } from 'react-native'
+import { Animated, View, TouchableOpacity, ScrollView, StyleSheet, Platform, Modal, Pressable, KeyboardAvoidingView } from 'react-native'
 import { isNetworkError, toast } from '../lib/toast'
 import { getSessionUser } from '../lib/sessionUser'
 import { Text, TextInput } from './ui/Text'
@@ -15,6 +15,8 @@ import { profileAvatarSmallUri, profileDisplayName } from '../utils'
 import { ProfileAvatar } from './ProfileAvatar'
 import { LinkedText } from './LinkedText'
 import { Spinner } from './ui/Spinner'
+import { SheetGrabber } from './ui/SheetGrabber'
+import { useSheetDrag } from '../hooks/useSheetDrag'
 import { formatDateTime } from '../utils/dateFormat'
 
 function formatPostTime(iso: string): string {
@@ -276,6 +278,8 @@ export function ClubPostComposerModal({ visible, clubId, onClose, onCreated }: C
   }
 
   const isWeb = Platform.OS === 'web'
+  // Phones: drag the composer down by its bar to close it, like every sheet.
+  const drag = useSheetDrag(handleClose, visible)
 
   return (
     <Modal visible={visible} transparent animationType={isWeb ? 'fade' : 'slide'} onRequestClose={handleClose}>
@@ -296,16 +300,18 @@ export function ClubPostComposerModal({ visible, clubId, onClose, onCreated }: C
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
           keyboardVerticalOffset={0}
         >
-          <View style={[styles.composerSheet, isWeb ? styles.composerSheetWeb : styles.composerSheetNative]}>
+          <Animated.View style={[styles.composerSheet, isWeb ? styles.composerSheetWeb : [styles.composerSheetNative, drag.sheetStyle]]}>
+            {!isWeb ? (
+              <SheetGrabber {...drag.grabProps} style={shared.sheetGrabZoneLg}>
+                <Text style={[shared.subheading, styles.composerTitle]}>New club post</Text>
+              </SheetGrabber>
+            ) : null}
             <ScrollView
               style={styles.composerScroll}
               contentContainerStyle={styles.composerScrollContent}
               keyboardShouldPersistTaps="handled"
             >
-              <View style={styles.composerHandleWrap}>
-                {!isWeb && <View style={styles.composerHandle} />}
-                <Text style={shared.subheading}>New club post</Text>
-              </View>
+              {isWeb ? <Text style={[shared.subheading, styles.composerTitle]}>New club post</Text> : null}
               <Text style={[shared.caption, { marginBottom: theme.spacing.sm }]}>
                 Visible to members of this club.
               </Text>
@@ -342,7 +348,7 @@ export function ClubPostComposerModal({ visible, clubId, onClose, onCreated }: C
                 </TouchableOpacity>
               </View>
             </ScrollView>
-          </View>
+          </Animated.View>
         </KeyboardAvoidingView>
       </View>
     </Modal>
@@ -481,18 +487,7 @@ const styles = StyleSheet.create({
   composerScrollContent: {
     flexGrow: 1,
   },
-  composerHandleWrap: {
-    alignItems: 'center',
-    marginBottom: theme.spacing.sm,
-    gap: theme.spacing.xs,
-  },
-  composerHandle: {
-    width: 36,
-    height: 4,
-    borderRadius: 2,
-    backgroundColor: theme.colors.border,
-    marginBottom: theme.spacing.xs,
-  },
+  composerTitle: { textAlign: 'center', marginBottom: theme.spacing.sm },
   composerInput: {
     minHeight: 120,
     marginBottom: theme.spacing.md,

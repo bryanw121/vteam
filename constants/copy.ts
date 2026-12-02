@@ -27,6 +27,11 @@ export const HOST_SAVE_FAILED_MESSAGE = 'Nothing was saved. Check your connectio
 /** A write failed because vteam's server isn't answering (timeouts, gateway errors: #289), not the player's connection. */
 export const SERVER_DOWN_MESSAGE = `${APP_NAME}'s server isn't answering, so nothing was saved. Try again in a minute.`
 /** ServerStatusBar and the server-down screen state (#289). */
+/** The beta site's label (beta.vteamvolleyball.com, `components/BetaSiteBadge`). */
+export const BETA_SITE_COPY = {
+  badge: 'Beta site · test data',
+} as const
+
 export const SERVER_DOWN_COPY = {
   barTitle: `${APP_NAME} isn't answering`,
   barOffline: `Can't reach ${APP_NAME}`,
@@ -307,6 +312,7 @@ export const SETTINGS_SCREENS: Record<string, { title: string; kicker?: string }
   'metrics/index': { title: 'Admin metrics', kicker: 'Admin' },
   'metrics/[id]': { title: 'Person', kicker: 'Admin metrics' },
   notifications: { title: 'Notifications' },
+  payments: { title: 'Payments' },
   silenced: { title: 'Silenced people' },
 }
 /** Events feed filter button & sheet, and "You're signed up" rail (#423). */

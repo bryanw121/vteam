@@ -114,4 +114,16 @@ export const ANALYTICS_EVENTS = {
   courtQueueEnded: 'court_queue_ended',
   /** Settings → Display → Appearance. props: { to (system | light | dark), applied (unchanged | reloading | next-launch) } */
   appearanceChanged: 'appearance_changed',
+  /** Pay to join (#448): the viewer joined a game paid on Squarespace and their 10-minute hold began. */
+  payHoldStarted: 'pay_hold_started',
+  /** They opened the store's product page. */
+  payCheckoutOpened: 'pay_checkout_opened',
+  /** Their hold was marked paid while the screen was open. */
+  payHoldPaid: 'pay_hold_paid',
+  /** Their hold ran out and the spot went. */
+  payHoldReleased: 'pay_hold_released',
+  /** They entered a different email they paid with. */
+  payAltEmailSet: 'pay_alt_email_set',
+  /** A 5- or 1-minute banner showed. props: { minutes } */
+  payReminderShown: 'pay_reminder_shown',
 } as const

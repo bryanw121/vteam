@@ -144,6 +144,11 @@ describe('useMonthEvents', () => {
 
   it('leaves out items that have already ended, but keeps upcoming ones and items with no known end', async () => {
     const at = (ms: number) => new Date(ms).toISOString().slice(0, 19) // event_date: UTC without a zone
+    // Mid-month at noon, so "3 hours ago" and "in 2 hours" stay in THIS_MONTH in every time zone
+    // (Dec 1 2026: run at 22:14 in Los Angeles, "in 2 hours" was already next month in UTC).
+    const [y, m] = THIS_MONTH.split('-').map(Number)
+    jest.useFakeTimers({ doNotFake: ['setTimeout', 'setInterval', 'setImmediate', 'clearTimeout', 'clearInterval', 'clearImmediate', 'queueMicrotask', 'nextTick'] })
+    jest.setSystemTime(new Date(y, m - 1, 15, 12, 0, 0))
     const now = Date.now()
     const ended = eventRow('ended', THIS_MONTH, { event_date: at(now - 3 * 3600_000), duration_minutes: 60 })
     const later = eventRow('later', THIS_MONTH, { event_date: at(now + 3600_000), duration_minutes: 60 })
@@ -154,6 +159,7 @@ describe('useMonthEvents', () => {
     act(() => feed.loadMonthSpan(months[0], addMonths(months[months.length - 1], 1)))
     await flush()
     expect(feed.events.map(e => e.id)).toEqual(['later', 'no-end'])
+    jest.useRealTimers()
   })
 
   it('scopes my_attendance to the signed-in user', async () => {

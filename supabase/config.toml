@@ -45,3 +45,12 @@ verify_jwt = true
 # session. The gateway verifies the JWT; the function checks admin itself.
 [functions.generate-badge-art]
 verify_jwt = true
+
+# Pay to join with Squarespace (#448): pg_cron calls it with the service-role
+# key, the app with the player's JWT; the function checks both itself.
+[functions.squarespace-sync]
+verify_jwt = false
+
+# Connect a Squarespace store and list its products (#448): signed-in hosts.
+[functions.squarespace-store]
+verify_jwt = true

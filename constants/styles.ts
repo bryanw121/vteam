@@ -469,11 +469,19 @@ export const shared = StyleSheet.create({
   },
   /** Share on an outside card (#395): over its bottom-right corner, a sibling of the card's button. */
   outsideShare: {
+    // A 44-pt touchable around a 36-pt circle that sits 8 pt inside the card's corner (#386 hit
+    // area): a 44-pt circle crowded short cards and spilled over their edge (Nov 30 2026).
     position: 'absolute',
-    right: theme.spacing.sm,
-    bottom: theme.spacing.sm,
+    right: theme.spacing.sm - 4,
+    bottom: theme.spacing.sm - 4,
     width: 44,
     height: 44,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  outsideShareCircle: {
+    width: 36,
+    height: 36,
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.primarySoft,
     alignItems: 'center',
@@ -560,6 +568,14 @@ export const shared = StyleSheet.create({
     color: theme.colors.text,
   },
   /** ExternalProgramCard with a Scores & brackets strip under it: the card's bottom edge joins the strip. */
+  /**
+   * A card with a share button laid over it (#395): the wrapper takes the card's bottom margin,
+   * so the button's corner is the card's corner (Nov 30 2026: with the margin inside the wrapper,
+   * the button sat on the card's bottom edge).
+   */
+  externalCardWrap:   { marginBottom: theme.spacing.sm },
+  /** Tall enough for the hide menu (⋯, top right) and the share button (bottom right) not to touch. */
+  externalCardInWrap: { marginBottom: 0, minHeight: 104 },
   externalCardJoined: {
     marginBottom: 0,
     borderBottomLeftRadius: 0,
@@ -970,13 +986,17 @@ export const shared = StyleSheet.create({
   sheetDialogContent: { paddingHorizontal: spacing.lg, paddingBottom: spacing.lg },
   sheetDialogContentUntitled: { paddingTop: spacing.lg, paddingRight: spacing.lg + 44 },
   sheetDialogCloseCorner: { position: 'absolute', top: spacing.sm, right: spacing.sm },
+  /** SheetGrabber: the bar and the title under it are one strip to drag the sheet down by. */
+  sheetGrabZone: { alignSelf: 'stretch', minHeight: 44 },
+  /** In a sheet padded `spacing.lg` (BottomSheet, the club post composer): the strip reaches its edges. */
+  sheetGrabZoneLg: { marginTop: -spacing.lg, marginHorizontal: -spacing.lg, paddingHorizontal: spacing.lg },
+  /** The bar's own tap target ("Close sheet"): 44 pt tall like every control. */
+  sheetGrabBarHit: { alignSelf: 'center', minHeight: 44, minWidth: 64, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.xs },
   sheetHandle: {
     width: 36,
     height: 4,
     borderRadius: 2,
     backgroundColor: colors.border,
-    alignSelf: 'center',
-    marginBottom: 20,
   },
   sheetTitle: {
     fontFamily: theme.fonts.displaySemiBold,

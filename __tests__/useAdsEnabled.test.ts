@@ -5,6 +5,8 @@ const mockStatus: { data: unknown; error: Error | null } = { data: undefined, er
 
 jest.mock('../contexts/session', () => ({ useSession: () => mockSession }))
 jest.mock('../hooks/useAdFree', () => ({ useAdFreeStatus: () => mockStatus }))
+// How ads behave once they launch (ADS_LAUNCHED); while they're off, adsHidden.test.ts covers it.
+jest.mock('../constants/ads', () => ({ ...jest.requireActual('../constants/ads'), ADS_LAUNCHED: true }))
 
 const future = new Date(Date.now() + 86_400_000).toISOString()
 const past = new Date(Date.now() - 86_400_000).toISOString()
