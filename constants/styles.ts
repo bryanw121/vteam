@@ -1889,12 +1889,5 @@ export const shared = StyleSheet.create({
     borderRadius: radius.full, backgroundColor: colors.primary,
   },
   topBarCreateText: { fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.white },
-  leftRail: { width: 300, flexGrow: 0, flexShrink: 0, paddingVertical: spacing.md, paddingHorizontal: spacing.sm },
-  leftRailRow: { minHeight: 52, flexDirection: 'row', alignItems: 'center', gap: spacing.md, paddingHorizontal: spacing.sm, borderRadius: radius.sm },
-  leftRailRowHover: { backgroundColor: colors.borderSoft },
-  leftRailIcon: { width: 36, height: 36, borderRadius: 10, alignItems: 'center', justifyContent: 'center' },
-  leftRailLabel: { flex: 1, fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.text },
-  leftRailDivider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm, marginHorizontal: spacing.sm },
-  leftRailHeading: { fontFamily: fonts.bodySemiBold, fontSize: font.size.lg, color: colors.subtextStrong, paddingHorizontal: spacing.sm, paddingTop: spacing.xs, paddingBottom: spacing.xs },
   desktopCreateMenu: { position: 'absolute', top: 64 + spacing.sm, right: spacing.md, alignItems: 'flex-end', zIndex: 20 },
 })

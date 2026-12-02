@@ -12,7 +12,7 @@ const read = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8')
 it('the wide layout is the top bar, the left rail and the screen', () => {
   const layout = read('app/(app)/_layout.tsx')
   expect(layout).toMatch(/<TopBar\b/)
-  expect(layout).toMatch(/showLeftRail && <LeftRail \/>/)
+  expect(layout).toMatch(/showLeftRail && <LeftRailSlot \/>/)
   expect(layout).not.toMatch(/<Sidebar\b/)
 })
 
@@ -27,4 +27,16 @@ it('the rails appear in order as the window widens', () => {
   expect(BREAKPOINTS.sidebar).toBeLessThan(BREAKPOINTS.leftRail)
   // Left rail + feed + right rail (320) + gutters fit at the left rail's breakpoint.
   expect(DESKTOP.leftRail + DESKTOP.feedColumn + 48 + 320).toBeLessThanOrEqual(BREAKPOINTS.leftRail + 100)
+})
+
+it('browser checks find the tabs by testID, not by a label the top bar no longer shows', () => {
+  // Dec 2 2026: the top bar draws the tabs as icons, and e2e's sign-in waited for the text
+  // "Events" from the old side menu. Look tabs up with `top-bar-tab-<key>` (or `.or()` it).
+  const { readdirSync } = require('fs') as typeof import('fs')
+  const files = readdirSync(resolve(__dirname, '../e2e'), { recursive: true }) as string[]
+  const offenders = files.filter(f => /\.ts$/.test(f)).flatMap(f =>
+    read(`e2e/${f}`).split('\n')
+      .filter(line => /getByText\('(Events|Clubs|Chat|Profile)'/.test(line) && !/\.or\(page\.getByText/.test(line))
+      .map(line => `${f}: ${line.trim()}`))
+  expect(offenders).toEqual([])
 })

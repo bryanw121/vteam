@@ -79,7 +79,7 @@ export async function loginForE2E(page: Page): Promise<void> {
             intervals: [250, 500, 1_000],
           },
         ).toBe('/')
-        await expect(page.getByText('Events', { exact: true }).first()).toBeVisible({ timeout: 15_000 })
+        await expect(page.getByTestId('top-bar-tab-events').or(page.getByText('Events', { exact: true })).first()).toBeVisible({ timeout: 15_000 })
         return
       } catch (error) {
         lastError = error instanceof Error ? error.message : String(error)

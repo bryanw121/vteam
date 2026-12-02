@@ -3,7 +3,7 @@ import { Image, Platform, View } from 'react-native'
 import { Stack, useRouter, usePathname } from 'expo-router'
 import { theme, BADGE_DEFINITIONS, BREAKPOINTS, TABS, tabIndexFromPath, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
 import { DesktopCreateMenu, TopBar } from '../../components/nav/TopBar'
-import { LeftRail } from '../../components/nav/LeftRail'
+import { LeftRailSlot } from '../../components/nav/LeftRailSlot'
 import { WebNavContext } from '../../contexts/webNav'
 import { SentryErrorBoundary } from '../../components/SentryErrorBoundary'
 import { ChatUnreadProvider, useChatUnread } from '../../hooks/useChatUnread'
@@ -87,7 +87,7 @@ function AppLayoutInner() {
           {/* Facebook-style frame (Dec 2 2026): top bar, then the left rail (wide enough) and the screen. */}
           <TopBar activeIndex={sidebarActive} chatUnread={chatUnread} onSelect={goToTab} createMenu={createMenu} />
           <View style={{ flex: 1, flexDirection: 'row', minHeight: 0 }}>
-          {showLeftRail && <LeftRail />}
+          {showLeftRail && <LeftRailSlot />}
 
           {/* Content */}
           <View style={{ flex: 1, minWidth: 0, backgroundColor: theme.colors.background }}>

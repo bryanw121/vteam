@@ -4,7 +4,6 @@ import { Image } from 'expo-image'
 import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { theme } from '../../constants'
-import { CLUB_TILE_COLORS } from '../../constants/theme'
 import { resolveClubAvatarUri } from '../../utils'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import { useClubMembership } from '../../hooks/club/useClubMembership'
@@ -22,18 +21,9 @@ export function memberCount(club: ClubListItem): number {
   return Number(club.club_members?.[0]?.count ?? 0)
 }
 
-/** "SS" for Sand Sharks ATX, "E" for Eastside: up to two initials. */
-export function clubInitials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(w => /^[A-Za-z0-9]/.test(w))
-  return words.slice(0, 2).map(w => w[0]!.toUpperCase()).join('') || '?'
-}
-
-/** The same fill for a club (or a person without a photo) everywhere, from its name. */
-export function nameColor(name: string): string {
-  let h = 0
-  for (let i = 0; i < name.length; i++) h = (h * 31 + name.charCodeAt(i)) & 0xffffffff
-  return CLUB_TILE_COLORS[Math.abs(h) % CLUB_TILE_COLORS.length]
-}
+// Pure, in utils/nameTile so the desktop left rail can use them without this file's image code.
+export { clubInitials, nameColor } from '../../utils/nameTile'
+import { clubInitials, nameColor } from '../../utils/nameTile'
 
 /** A picture, or the name's initials on the name's colour: rounded square (clubs) or, with radius size / 2, a circle (people). */
 export function InitialsTile({ name, uri, size, radius }: { name: string; uri: string | null; size: number; radius: number }) {
