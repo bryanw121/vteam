@@ -55,7 +55,7 @@ describe.each(['sheet', 'dialog'] as const)('LeaveSheet (%s)', layout => {
     fireEvent.press(screen.getByTestId('leave-reason-sick'))
     fireEvent.changeText(screen.getByTestId('leave-note'), 'Feel better soon')
     fireEvent.press(screen.getByTestId('leave-confirm'))
-    expect(onLeave).toHaveBeenCalledWith('sick', 'Feel better soon')
+    expect(onLeave).toHaveBeenCalledWith('sick', 'Feel better soon', null)
   })
 })
 
@@ -65,7 +65,7 @@ describe('LeaveSheet reason', () => {
     expect(screen.queryByTestId('leave-reason')).toBeNull()
     expect(screen.queryByTestId('leave-note')).toBeNull()
     fireEvent.press(screen.getByTestId('leave-confirm'))
-    expect(onLeave).toHaveBeenCalledWith(null, '')
+    expect(onLeave).toHaveBeenCalledWith(null, '', null)
   })
 
   it('tapping the chosen chip again clears it', () => {
@@ -73,7 +73,7 @@ describe('LeaveSheet reason', () => {
     fireEvent.press(screen.getByTestId('leave-reason-work'))
     fireEvent.press(screen.getByTestId('leave-reason-work'))
     fireEvent.press(screen.getByTestId('leave-confirm'))
-    expect(onLeave).toHaveBeenCalledWith(null, '')
+    expect(onLeave).toHaveBeenCalledWith(null, '', null)
   })
 
   it('the scrim is Stay in', () => {
