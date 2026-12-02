@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { hoursLabel, REFUND_TIMING_LABELS } from '../utils/metrics'
+import { hoursLabel, REFUND_TIMING_LABELS } from '../utils/refundMetrics'
 
 const METRICS_SQL = readFileSync('supabase/migrations/20261202220000_admin_refund_metrics.sql', 'utf8')
 const SYNC_SQL = readFileSync('supabase/migrations/20261202210000_payment_refund_sync.sql', 'utf8')

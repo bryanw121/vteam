@@ -6,7 +6,7 @@ import type { QueryResult } from '../lib/query'
 import { STALE } from '../constants/cache'
 import { useSession } from '../contexts/session'
 import type {
-  AdminReport, AdminUserActivity, AdminUserSort, ReportAction, AdminUsersPage, MetricsEvents, MetricsOverview, OnlineNow, RefundMetrics, RetentionReport, TrafficSeries,
+  AdminReport, AdminUserActivity, AdminUserSort, ReportAction, AdminUsersPage, MetricsEvents, MetricsOverview, OnlineNow, RetentionReport, TrafficSeries,
 } from '../types'
 
 /**
@@ -112,16 +112,6 @@ export function useRetention(opts?: { enabled?: boolean }): QueryResult<Retentio
     userId ? queryKey('admin', userId, 'retention') : null,
     () => rpcJson(supabase.rpc('admin_retention', { p_weeks: 12 })),
     { staleMs: STALE.metrics, enabled: opts?.enabled ?? true },
-  )
-}
-
-/** Refunds and credits on paid games (#454), for the same range chips as Overview. */
-export function useRefundMetrics(range: { from: string; to: string }, opts?: { enabled?: boolean }): QueryResult<RefundMetrics> {
-  const { userId } = useSession()
-  return useQuery<RefundMetrics>(
-    userId ? queryKey('admin', userId, 'refunds', range.from, range.to) : null,
-    () => rpcJson(supabase.rpc('admin_refund_metrics', { p_from: range.from, p_to: range.to })),
-    { staleMs: STALE.metrics, enabled: opts?.enabled ?? true, keepPreviousData: true },
   )
 }
 
