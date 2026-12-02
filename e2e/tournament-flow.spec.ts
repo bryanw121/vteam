@@ -74,10 +74,12 @@ test.describe('Tournament flow', () => {
     const titleField = page.getByPlaceholder('e.g. Summer Slam 2026')
     await gotoReady(page, `${BASE_URL}/tournament/create`, titleField)
     // The club list loads after the form: wait for it before picking.
-    await expect(page.getByText(CLUB_NAME, { exact: true })).toBeVisible({ timeout: 20_000 })
+    // The wizard's own club option: the desktop left rail lists the club too.
+    const clubOption = page.getByTestId('tournament-club-option').filter({ hasText: CLUB_NAME })
+    await expect(clubOption).toBeVisible({ timeout: 20_000 })
     await titleField.fill(TOURNAMENT_TITLE)
     // One club: picked automatically. Pick it anyway in case the account has others.
-    await page.getByText(CLUB_NAME, { exact: true }).click({ force: true })
+    await clubOption.click({ force: true })
     await page.locator('input[type="date"]').first().fill(inDays(7))
     await page.getByText('Continue', { exact: true }).click({ force: true })
 

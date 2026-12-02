@@ -51,14 +51,9 @@ async function gotoConversation(page: Page) {
   }
 }
 
-/**
- * The chat screen's "Chat" title. `getByText('Chat')` alone is ambiguous:
- * it also matches the sidebar nav item and (substring, case-insensitive) any
- * conversation preview containing "chat". exact:true excludes previews; the
- * sidebar renders first in the DOM, so nth(1) is the screen header.
- */
+/** The chat screen's "Chat" title (ScreenHeader's `screen-title`; the tab bar and top bar also say Chat). */
 function chatHeader(page: Page) {
-  return page.getByText('Chat', { exact: true }).nth(1)
+  return page.getByTestId('screen-title').filter({ hasText: /^Chat\.?$/ }).filter({ visible: true }).first()
 }
 
 /**
@@ -117,7 +112,7 @@ async function sendMessageAndWait(page: Page, messageText: string) {
   }).toPass({ timeout: 30_000, intervals: [0, 1000, 2000, 3000] })
 }
 
-/** The chat tab badge (sidebar on desktop, tab bar on mobile): its number, or 0 when none is shown. */
+/** The chat tab badge (top bar on desktop, tab bar on mobile): its number, or 0 when none is shown. */
 async function badgeCount(page: Page) {
   const badge = page.getByTestId('chat-unread-badge').filter({ visible: true })
   if (await badge.count() === 0) return 0

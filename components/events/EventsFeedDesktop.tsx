@@ -18,12 +18,13 @@ import { FeedItemShell, HiddenCountRow } from './FeedHiding'
 import { MonthGridContent } from './CalendarPagers'
 import { NextUpCard } from './NextUpCard'
 import { myStatusFor } from '../../hooks/useMyUpcomingEvents'
-import { DESKTOP_DAY_GAMES, TOUR_TARGETS, shared, theme } from '../../constants'
+import { DESKTOP, DESKTOP_DAY_GAMES, TOUR_TARGETS, shared, theme } from '../../constants'
 import { collapseDay, dayToScrollTo, desktopFeedMonths, gamesCount } from '../../utils/feedDays'
 import type { DesktopFeedDay, EventWithDetails, EventsFeedDesktopProps, FeedCardContext } from '../../types'
 
 /** Two cards a row, with the 10px gap (a web-only width). */
-const HALF = { width: 'calc(50% - 5px)' } as unknown as ViewStyle
+/** One card per row in the centred feed column (Dec 2 2026; was two per row across the whole width). */
+const HALF = { width: '100%' } as unknown as ViewStyle
 
 function RowCard({ event, cards, menuInset = false }: { event: EventWithDetails; cards: FeedCardContext; menuInset?: boolean }) {
   return (
@@ -191,7 +192,7 @@ export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDe
         docScroll={false}
         memoryKey="tab:events"
         style={{ flex: 1 }}
-        contentContainerStyle={{ padding: 28, paddingBottom: 48 }}
+        contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 20, paddingBottom: 48, width: '100%', maxWidth: DESKTOP.feedColumn + 48, alignSelf: 'center' }}
         scrollEventThrottle={200}
         onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
           if (contentSize.height - contentOffset.y - layoutMeasurement.height < 400) {
@@ -299,15 +300,12 @@ const styles = StyleSheet.create({
   dayCount: { fontFamily: theme.fonts.body, fontSize: theme.font.size.md, color: theme.colors.subtext },
   dayGoing: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.cool },
   rightRail: {
-    width: 300,
-    borderLeftWidth: 1,
-    borderLeftColor: theme.colors.border,
-    backgroundColor: theme.colors.card,
+    width: 320,
     flexShrink: 0,
   },
   miniCalendar: {
-    backgroundColor: theme.colors.background, borderRadius: 20, borderWidth: 1,
-    borderColor: theme.colors.border, marginBottom: 20, overflow: 'hidden',
+    backgroundColor: theme.colors.card, borderRadius: theme.radius.md, marginBottom: 20, overflow: 'hidden',
+    ...theme.shadow.card,
   },
   /** Right-rail section labels ("This week", "Next up"). */
   railLabel: {

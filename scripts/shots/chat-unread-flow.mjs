@@ -3,7 +3,7 @@
  * Chat tab badge in the real web export, with every Supabase call mocked (#146):
  * opening a conversation takes its unread count off the badge without a reload,
  * the badge stays there once the read is saved and the list is recounted, and a
- * reload agrees. Desktop (sidebar) and mobile (tab bar).
+ * reload agrees. Desktop (top bar) and mobile (tab bar).
  *
  *   node scripts/shots/chat-unread-flow.mjs --dist dist-mock [--out shots/chat-unread]
  */
