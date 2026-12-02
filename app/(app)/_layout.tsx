@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 import { Image, Platform, View } from 'react-native'
 import { Stack, useRouter, usePathname } from 'expo-router'
-import { theme, BADGE_DEFINITIONS, BREAKPOINTS, TABS, tabIndexFromPath, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
+import { theme, BADGE_DEFINITIONS, BREAKPOINTS, DESKTOP, TABS, tabIndexFromPath, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
 import { DesktopCreateMenu, TopBar } from '../../components/nav/TopBar'
 import { LeftRailSlot } from '../../components/nav/LeftRailSlot'
 import { WebNavContext } from '../../contexts/webNav'
@@ -10,7 +10,7 @@ import { ChatUnreadProvider, useChatUnread } from '../../hooks/useChatUnread'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
 import { useCreateMenu } from '../../hooks/nav/useCreateMenu'
 import { usePlayerSetupGate } from '../../hooks/usePlayerSetupGate'
-import { toRoute } from '../../utils/routes'
+import { routes, toRoute } from '../../utils/routes'
 import { queryString } from '../../utils/urlState'
 import { tabParams } from '../../utils/tabViews'
 import { TourProvider } from '../../contexts/tour'
@@ -78,7 +78,7 @@ function AppLayoutInner() {
 
   const sidebarActive = tabIndexFromPath(pathname)
 
-  // ── Web (wide): sidebar always visible ───────────────────────────────────
+  // ── Web (wide): top bar, left rail, centred page ───────────────────────────────────
   if (Platform.OS === 'web' && !isNarrowWeb) {
     return (
       <WebNavContext.Provider value={{ activeTab: sidebarActive, goToTab }}>
@@ -91,6 +91,9 @@ function AppLayoutInner() {
 
           {/* Content */}
           <View style={{ flex: 1, minWidth: 0, backgroundColor: theme.colors.background }}>
+            {/* Every page but Events (which has its own column and rail) is centred and at most
+                DESKTOP.page wide, like Facebook's: nothing stretches across a big monitor. */}
+            <View style={[{ flex: 1, width: '100%', alignSelf: 'center' }, pathname !== routes.events() && { maxWidth: DESKTOP.page }]}>
             <Stack
               screenOptions={{
                 headerStyle: { backgroundColor: theme.colors.background },
@@ -106,7 +109,7 @@ function AppLayoutInner() {
                 <Stack.Screen key={name} name={name} options={{ headerShown: false, gestureEnabled: SWIPE_NAVIGATION.back }} />
               ))}
             </Stack>
-
+            </View>
           </View>
           </View>
           <DesktopCreateMenu createMenu={createMenu} />

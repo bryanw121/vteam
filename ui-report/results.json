@@ -1,17 +1,5 @@
 [
  {
-  "screen": "events-feed",
-  "viewport": "mobile",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "events-feed",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
   "screen": "profile-own",
   "viewport": "mobile",
   "counts": {
@@ -25,6 +13,54 @@
  },
  {
   "screen": "profile-own",
+  "viewport": "desktop",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "profile-other",
+  "viewport": "mobile",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "profile-other",
+  "viewport": "desktop",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "event-details",
+  "viewport": "mobile",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "event-details",
+  "viewport": "desktop",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "club-detail",
+  "viewport": "mobile",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "club-detail",
+  "viewport": "desktop",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "settings-account",
+  "viewport": "mobile",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "settings-account",
   "viewport": "desktop",
   "counts": {},
   "examples": {}

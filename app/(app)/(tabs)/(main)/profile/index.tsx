@@ -16,7 +16,8 @@ import { EditProfileForm } from '../../../../../components/profile/EditProfileFo
 import { TrophyCase } from '../../../../../components/profile/TrophyCase'
 import { useUserTrophies } from '../../../../../hooks/useUserTrophies'
 import { useAvatarUploader } from '../../../../../components/profile/useAvatarUploader'
-import { PROFILE_TAB_INDEX, shared, theme } from '../../../../../constants'
+import { BREAKPOINTS, PROFILE_TAB_INDEX, shared, theme } from '../../../../../constants'
+import { useIsNarrowWeb } from '../../../../../hooks/useIsNarrowWeb'
 import { useSession } from '../../../../../contexts/session'
 import { useTabsActive, useTabsShell } from '../../../../../contexts/tabs'
 import { badgesKey, useBadges } from '../../../../../hooks/useBadges'
@@ -64,6 +65,8 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
   const { activeTabIndex } = useTabsActive()
   const credits = useMyCredits({ enabled: activeTabIndex === PROFILE_TAB_INDEX })
   const { setTabBarHidden, tabBarHeight, docScrollActive } = useTabsShell()
+  // Wide web puts trophies beside the menu (Dec 2 2026) instead of one long column.
+  const wide = Platform.OS === 'web' && !useIsNarrowWeb(BREAKPOINTS.sidebar)
   const lastScrollY = useRef(0)
   // The editor is in the URL (`/profile?edit=1`) so a refresh keeps it open and nudges can link to it.
   const [editing, setEditing] = useUrlParam('edit', VIEW.profile.edit, { tab: 'profile' })
@@ -150,8 +153,11 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
         )}
 
         {section === 'menu' ? (
-          <>
-            <TrophyCase trophies={trophies.data ?? []} own />
+          <View style={wide ? shared.profileColumns : undefined}>
+            <View style={wide ? shared.profileSideColumn : undefined}>
+              <TrophyCase trophies={trophies.data ?? []} own />
+            </View>
+            <View style={wide ? shared.profileMainColumn : undefined}>
             <ProfileMenu
               onOpen={s => router.push(routes.settings(s))}
               onTakeTour={() => tour.start('intro', 'profile_menu')}
@@ -161,7 +167,8 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
               showAdmin={isAdmin}
               creditCount={credits.reduce((n, c) => n + c.spots, 0)}
             />
-          </>
+            </View>
+          </View>
         ) : (
           <EditProfileForm
             profile={profile}
