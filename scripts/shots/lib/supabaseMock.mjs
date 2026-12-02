@@ -209,6 +209,9 @@ function rpcHandlers(db, signedIn, now) {
     mark_all_notifications_read: () => null,
     // The signed-in fixture viewer is an admin, so Profile shows Admin metrics and its screens have data.
     ...(signedIn ? metricsRpc(now) : { current_user_is_admin: () => false }),
+    // Refund credit (#454): the fixture viewer has none, so screens show the paid flow.
+    my_credit_for_event: () => 0,
+    my_payment_credits: () => [],
   }
 }
 

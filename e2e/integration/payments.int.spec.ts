@@ -91,6 +91,21 @@ test("a host can't clear or remove another host's store items", async () => {
   await refused('remove', () => me.db.rpc('remove_payment_store', { p_store_id: NO_STORE } as never))
 })
 
+test('refund credit (#454): nothing paid means nothing to leave with, and credit is the player\'s own', async () => {
+  // Not paid for (the host is exempt, and the game isn't linked): leaving through the paid path is refused.
+  await refused('leave a game you did not pay for', () => me.db.rpc('leave_paid_game', { p_event_id: eventId, p_choice: 'credit' } as never))
+  await refused('a made-up choice', () => me.db.rpc('leave_paid_game', { p_event_id: eventId, p_choice: 'cash' } as never))
+  await refused('credit on a game not paid on Squarespace', () => me.db.rpc('join_with_credit', { p_event_id: eventId } as never))
+  await refused('answer a refund request that is not yours', () => me.db.rpc('resolve_refund_request', { p_id: NO_STORE, p_action: 'refunded' } as never))
+  const credits = await ok('my credit', () => me.db.rpc('my_payment_credits' as never)) as { balance_cents: number }[]
+  expect(credits.every(c => c.balance_cents > 0)).toBe(true)
+  for (const table of ['payment_credits', 'payment_refund_requests']) {
+    const r = await guest.from(table).select('*').limit(1)
+    expect(r.error != null || (r.data ?? []).length === 0, `${table} is closed to guests`).toBe(true)
+  }
+  await refused('a guest leaves nothing', () => guest.rpc('leave_paid_game', { p_event_id: eventId, p_choice: 'none' } as never))
+})
+
 test('the order check function refuses players without a waiting payment', async () => {
   const res = await me.db.functions.invoke('squarespace-sync', { body: { eventId } })
   // Not deployed on beta (edge functions live only on live): a 404 from the gateway is fine there.

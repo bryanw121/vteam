@@ -70,8 +70,9 @@ export function EventDialogs(p: Props) {
         lines={p.leave.sheet?.lines ?? []}
         hostName={p.hostName}
         showReason={p.leave.sheet?.showReason ?? false}
-        leaving={p.attendance.joining}
-        onLeave={(reason, note) => { void p.leave.confirm(reason, note) }}
+        leaving={p.attendance.joining || p.leave.leavingPaid}
+        refund={p.leave.sheet?.refund ?? null}
+        onLeave={(reason, note, choice) => { void p.leave.confirm(reason, note, choice) }}
         onCancel={p.leave.cancel}
       />
       <AddGuestDialog

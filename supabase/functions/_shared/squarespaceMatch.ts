@@ -36,7 +36,7 @@ export type PaymentLink = { eventId: string; productId: string; variantId: strin
 export type PaymentHold = { id: string; eventId: string; emails: string[]; heldAt: string; expiresAt: string }
 
 export type MatchResult = {
-  matched: { holdId: string; orderId: string; lineItemId: string }[]
+  matched: { holdId: string; orderId: string; lineItemId: string; amountCents: number }[]
   unmatched: { orderId: string; orderNumber: string | null; lineItemId: string; email: string | null; amountCents: number; productId: string | null; reason: UnmatchedReason }[]
 }
 export type UnmatchedReason = 'no-hold' | 'extra'
@@ -101,7 +101,7 @@ export function matchOrders(
       for (const h of inTime) {
         if (!units) break
         taken.add(h.id)
-        result.matched.push({ holdId: h.id, orderId: order.id, lineItemId: item.id })
+        result.matched.push({ holdId: h.id, orderId: order.id, lineItemId: item.id, amountCents: paid })
         units--
       }
       if (units > 0) report(inTime.length ? 'extra' : 'no-hold')

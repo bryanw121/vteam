@@ -27,6 +27,9 @@ type Props = {
   onHeightChange: (height: number) => void
   /** Pay to join (#448): Join says the price (the pay sheet opens after). */
   payPriceCents?: number | null
+  /** Refund credit (#454): set when a credit pays for this game; Join spends it, no checkout. */
+  creditJoinLabel?: string | null
+  onJoinWithCredit?: () => void
 }
 
 /**
@@ -34,7 +37,7 @@ type Props = {
  * viewer's state (join / leave / waitlist / request / denied, decided by
  * `resolveJoinAction`), plus the +1 button for attendees and hosts.
  */
-export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null }: Props) {
+export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null, creditJoinLabel = null, onJoinWithCredit }: Props) {
   const { joining } = attendance
   const action = resolveJoinAction({ ...eventStatus, requiresApproval })
   const signingUp = action === 'join' || action === 'request' || action === 'waitlist' || action === 'rerequest'
@@ -85,7 +88,13 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
               <Text style={[shared.caption, { textAlign: 'center' }]}>{APPROVAL_REQUIRED_NOTE}</Text>
             </View>
           ) : (
-            <Button label={payPriceCents ? `Join · ${formatCents(payPriceCents)}` : 'Join event'} testID="join-event" onPress={() => { void attendance.join() }} loading={joining} style={shared.evFooterButton} />
+            <Button
+              label={creditJoinLabel ?? (payPriceCents ? `Join · ${formatCents(payPriceCents)}` : 'Join event')}
+              testID="join-event"
+              onPress={() => { if (creditJoinLabel && onJoinWithCredit) onJoinWithCredit(); else void attendance.join() }}
+              loading={joining}
+              style={shared.evFooterButton}
+            />
           )}
         </View>
         {(eventStatus.isAttending || eventStatus.isOwner) && (
