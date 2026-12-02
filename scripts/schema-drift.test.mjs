@@ -138,3 +138,20 @@ test('mergedByTree feeds readiness: an unmerged PR never blocks, a merged one mi
   assert.equal(readiness({ live, beta, pending, merged: mergedByTree(pending, () => false) }).ready, true)
   assert.deepEqual(readiness({ live, beta, pending, merged: mergedByTree(pending, () => true) }).missing, [{ pr: 7, migration: 'm7.sql', objects: 1 }])
 })
+
+test('migration files nobody applied are named (#439)', async () => {
+  const { unappliedFiles } = await import('./schema-drift.mjs')
+  const files = ['20261129010000_ingest_schelagg_rows.sql', '20261202240000_applied_migrations.sql']
+  assert.deepEqual(unappliedFiles(files, ['20261202240000_applied_migrations.sql']), ['20261129010000_ingest_schelagg_rows.sql'])
+  assert.deepEqual(unappliedFiles(files, files), [])
+})
+
+test('every migration file in the repository is listed somewhere the ledger knows', async () => {
+  const { localMigrationFiles } = await import('./schema-drift.mjs')
+  const { readFileSync } = await import('node:fs')
+  const ledger = readFileSync('supabase/migrations/20261202240000_applied_migrations.sql', 'utf8')
+  for (const f of await localMigrationFiles()) {
+    if (f.slice(0, 14) >= '20261202240000') continue // these record themselves (migration-safety)
+    assert.ok(ledger.includes(`('${f}')`), `${f} was in the repo before the ledger but isn't in its backfill`)
+  }
+})

@@ -25,6 +25,12 @@
  * (schema-ready.yml, the "Live schema ready" check Vercel waits on). Read-only.
  * See CLAUDE.md, "Schema migrations".
  *
+ * Migration files (#439 guard): every migration from 20261202240000 on records itself in
+ * public.applied_migrations (note_migration), and older ones were recorded when the ledger began.
+ * A file in the checkout that beta hasn't recorded fails here on every run; one live hasn't
+ * recorded fails on main and daily, and holds the deploy (--ready). #439's migration was merged
+ * and applied nowhere for days because only ledger PRs were checked.
+ *
  * The anon keys are public by design (they ship in every client bundle).
  */
 
@@ -195,6 +201,29 @@ export function treeResolver(dir = 'supabase/migrations') {
   }
 }
 
+/** Up migration file names in this checkout. */
+export async function localMigrationFiles(dir = 'supabase/migrations') {
+  const { readdirSync, existsSync } = await import('node:fs')
+  if (!existsSync(dir)) return []
+  return readdirSync(dir).filter(f => /^\d{14}_.+\.sql$/.test(f) && !f.endsWith('.down.sql')).sort()
+}
+
+/** Pure: files in the checkout that a project hasn't recorded as applied. */
+export function unappliedFiles(files, applied) {
+  const have = new Set(applied)
+  return files.filter(f => !have.has(f))
+}
+
+/** A project's recorded migration names, or null before the ledger exists there. */
+async function appliedNames(name) {
+  try {
+    return await rpc(name, 'applied_migration_names')
+  } catch (e) {
+    if (/HTTP 404|PGRST202|applied_migration_names/.test(String(e.message))) return null
+    throw e
+  }
+}
+
 function summary(lines) {
   if (process.env.GITHUB_STEP_SUMMARY) {
     import('node:fs').then(fs => fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n'))
@@ -207,7 +236,14 @@ export async function ready(sha, waitMinutes, resolveMerged = pending => mergedI
   for (;;) {
     const [live, beta, pending] = await Promise.all([rpc('live', 'schema_fingerprint'), rpc('beta', 'schema_fingerprint'), rpc('beta', 'schema_pending_changes')])
     const merged = await resolveMerged(pending)
-    const { ready: ok, missing } = readiness({ live, beta, pending, merged })
+    const { ready: ok0, missing } = readiness({ live, beta, pending, merged })
+    const liveNames = await appliedNames('live')
+    if (liveNames) {
+      for (const f of unappliedFiles(await localMigrationFiles(), liveNames)) {
+        if (!missing.some(m => m.migration === f)) missing.push({ pr: '?', migration: f, objects: 'not recorded' })
+      }
+    }
+    const ok = ok0 && missing.length === 0
     if (ok) {
       console.log(`Live schema ready for ${sha.slice(0, 7)}: ${Object.values(merged).filter(Boolean).length} merged migration(s) checked, all on live.`)
       if (announced) summary(['', `**Live now has it.** Passed at ${new Date().toISOString()}; Vercel can promote this deploy.`])
@@ -241,6 +277,19 @@ async function main() {
   const [live, beta, pending] = await Promise.all([rpc('live', 'schema_fingerprint'), rpc('beta', 'schema_fingerprint'), rpc('beta', 'schema_pending_changes')])
   const states = await prStates([...new Set(pending.map(p => p.pr))])
   const { errors, notes } = evaluate({ live, beta, pending, states })
+  // Migration files nobody applied (#439).
+  const files = await localMigrationFiles()
+  const onPr = process.env.GITHUB_EVENT_NAME === 'pull_request'
+  for (const [project, needed] of [['beta', true], ['live', !onPr]]) {
+    if (!needed) continue
+    const names = await appliedNames(project)
+    if (!names) { notes.push(`${project} has no migration ledger yet (applied_migration_names): file check skipped`); continue }
+    for (const f of unappliedFiles(files, names)) {
+      errors.push(project === 'beta'
+        ? `${f} is not applied to beta: run it there with beta_meta.apply_pr_migration(<PR>, '${f}', $up$...$up$, $down$...$down$)`
+        : `${f} is merged but not applied to live: apply it to live (it records itself), then complete_pr on beta`)
+    }
+  }
   for (const n of notes) console.log(`note: ${n}`)
   if (!errors.length) {
     console.log(`Schemas match: ${Object.keys(live).length} objects compared (live vs beta)${pending.length ? ', apart from the open PR changes above' : ''}.`)

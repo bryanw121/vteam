@@ -65,6 +65,60 @@ begin
 end;
 $$;
 
+-- ── Pay to join scenarios (#454): set up a paid game and move money in one line each. ──
+
+/** A game linked to a product at `p_store`, priced `p_cents`. */
+create or replace function tests.paid_game(
+  p_host uuid, p_store uuid, p_starts_at timestamptz, p_cents int default 1200,
+  p_max int default 12, p_tag_names text[] default '{}'
+)
+returns uuid
+language plpgsql
+as $$
+declare v_event uuid := tests.create_event(p_host, p_starts_at, 120, p_max, p_tag_names);
+begin
+  insert into public.event_payment_links (event_id, store_id, product_id, product_url, product_title, price_cents)
+  values (v_event, p_store, 'p-' || substr(v_event::text, 1, 8), 'https://example.com/p', 'Drop-in', p_cents);
+  return v_event;
+end;
+$$;
+
+/** The player joins and their Squarespace order `p_order` comes through, as squarespace-sync sends it. */
+create or replace function tests.join_and_pay(p_event uuid, p_user uuid, p_order text, p_cents int default 1200)
+returns uuid
+language plpgsql
+as $$
+declare v_hold uuid; v_store uuid;
+begin
+  insert into public.event_attendees (event_id, user_id) values (p_event, p_user) on conflict do nothing;
+  select id into v_hold from public.event_payment_holds where event_id = p_event and user_id = p_user;
+  select store_id into v_store from public.event_payment_links where event_id = p_event;
+  perform public.record_payment_matches(v_store,
+    jsonb_build_array(jsonb_build_object('holdId', v_hold, 'orderId', p_order, 'lineItemId', p_order || '-1', 'amountCents', p_cents)), '[]');
+  return v_hold;
+end;
+$$;
+
+/** The host refunds order `p_order` in Squarespace and the next check sees it. */
+create or replace function tests.refund_in_squarespace(p_store uuid, p_order text, p_cents int default 1200)
+returns integer
+language sql
+as $$
+  select public.record_payment_refunds(p_store, jsonb_build_array(jsonb_build_object('orderId', p_order, 'refundedCents', p_cents)))
+$$;
+
+/** Open play credits the player has at the store. */
+create or replace function tests.credits(p_user uuid, p_store uuid)
+returns integer
+language sql
+as $$ select coalesce(sum(spots), 0)::int from public.payment_credits where user_id = p_user and store_id = p_store $$;
+
+/** 'attending', 'waitlisted', or 'out'. */
+create or replace function tests.roster_status(p_event uuid, p_user uuid)
+returns text
+language sql
+as $$ select coalesce((select status from public.event_attendees where event_id = p_event and user_id = p_user), 'out') $$;
+
 select plan(1);
 select pass('pgTAP test helpers installed');
 select * from finish();
