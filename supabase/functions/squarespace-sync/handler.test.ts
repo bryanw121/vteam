@@ -53,7 +53,7 @@ Deno.test('cron run: reads orders with the store key and records the match', asy
   assert.equal(headers['User-Agent'], SQS_USER_AGENT)
   assert.match(call.url, /modifiedAfter=2026-11-04T10%3A55/)
   const saved = db.rpcCalls.find((c) => c.fn === 'record_payment_matches')
-  assert.deepEqual(saved?.args?.p_matched, [{ holdId: 'hold-1', orderId: 'o1', lineItemId: 'o1-li' }])
+  assert.deepEqual(saved?.args?.p_matched, [{ holdId: 'hold-1', orderId: 'o1', lineItemId: 'o1-li', amountCents: 1200 }])
   assert.deepEqual(saved?.args?.p_unmatched, [])
 })
 

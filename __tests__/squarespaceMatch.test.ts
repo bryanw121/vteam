@@ -19,7 +19,7 @@ describe('Squarespace order matching (#448)', () => {
 
   it('marks the held player paid when email, product, price and time line up', () => {
     const r = matchOrders([order('o1', 'Bryan@example.com', 3, [{}])], [link('e1')], [hold('h1', 'e1', 'bryan@example.com')])
-    expect(r.matched).toEqual([{ holdId: 'h1', orderId: 'o1', lineItemId: 'o1-0' }])
+    expect(r.matched).toEqual([{ holdId: 'h1', orderId: 'o1', lineItemId: 'o1-0', amountCents: 1000 }])
     expect(r.unmatched).toEqual([])
   })
 
@@ -35,6 +35,8 @@ describe('Squarespace order matching (#448)', () => {
   it('a player who pays gets in: a different amount or paying after the timer still counts', () => {
     const discounted = matchOrders([order('o2', 'bryan@example.com', 2, [{ unitPricePaid: { value: '8.00', currency: 'USD' } }])], [link('e1')], [hold('h1', 'e1', 'bryan@example.com')])
     expect(discounted.matched.map(m => m.holdId)).toEqual(['h1'])
+    // What they actually paid is kept: leaving early gives that back as credit, not the list price (#454).
+    expect(discounted.matched[0].amountCents).toBe(800)
     const late = matchOrders([order('o3', 'bryan@example.com', 15, [{}])], [link('e1')], [hold('h1', 'e1', 'bryan@example.com')])
     expect(late.matched.map(m => m.holdId)).toEqual(['h1'])
   })
@@ -70,7 +72,7 @@ describe('Squarespace order matching (#448)', () => {
       [link('e1'), link('e2')],
       [hold('h2', 'e2', 'bryan@example.com', 2), hold('h1', 'e1', 'bryan@example.com', 1)],
     )
-    expect(r.matched).toEqual([{ holdId: 'h1', orderId: 'o1', lineItemId: 'o1-0' }])
+    expect(r.matched).toEqual([{ holdId: 'h1', orderId: 'o1', lineItemId: 'o1-0', amountCents: 1000 }])
   })
 
   it('a cart with two games pays both; paying for two spots leaves the extra for the host', () => {
