@@ -1,11 +1,14 @@
 import { useEffect, useState } from 'react'
-import { Platform, ScrollView, View, useWindowDimensions } from 'react-native'
+import { Platform, Pressable, ScrollView, StyleSheet, View, useWindowDimensions } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../ui/Text'
 import { BottomSheet, Chip, ConfirmDialog } from '../ui'
 import { Button } from '../Button'
 import { LEAVE_COPY, LEAVE_NOTE_MAX, LEAVE_REASONS, shared, theme } from '../../constants'
-import type { LeaveConsequence, LeaveReason } from '../../types'
+import { REFUND_COPY } from '../../constants/payCopy'
+import { formatCents } from '../../utils/price'
+import { refundChoices } from '../../utils/payRefund'
+import type { LeaveConsequence, LeaveReason, RefundChoice, RefundOffer } from '../../types'
 
 type Props = {
   visible: boolean
@@ -20,7 +23,9 @@ type Props = {
   showReason: boolean
   /** The leave is in flight. */
   leaving: boolean
-  onLeave: (reason: LeaveReason | null, note: string) => void
+  /** Paid online (#454): credit, money back, or just leave. Null for everyone else. */
+  refund?: RefundOffer | null
+  onLeave: (reason: LeaveReason | null, note: string, choice: RefundChoice | null) => void
   /** Stay in, Esc, back, scrim tap. */
   onCancel: () => void
 }
@@ -43,15 +48,16 @@ const ICON_COLOR: Record<LeaveConsequence['kind'], string> = {
  * costs, and optionally why, for the host. Presentational: the screen decides
  * the lines and owns the leave and the DM. No navigation here.
  */
-export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showReason, leaving, onLeave, onCancel }: Props) {
+export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showReason, leaving, refund = null, onLeave, onCancel }: Props) {
   const [reason, setReason] = useState<LeaveReason | null>(null)
   const [note, setNote] = useState('')
+  const [choice, setChoice] = useState<RefundChoice | null>(refund?.defaultChoice ?? null)
   const { height } = useWindowDimensions()
 
   // A fresh sheet every time it opens.
   useEffect(() => {
-    if (visible) { setReason(null); setNote('') }
-  }, [visible])
+    if (visible) { setReason(null); setNote(''); setChoice(refund?.defaultChoice ?? null) }
+  }, [visible]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Focus starts on Stay in (web: keyboard and screen-reader users land on the safe choice).
   useEffect(() => {
@@ -63,7 +69,12 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
   }, [visible])
 
   const dismiss = () => { if (!leaving) onCancel() }
-  const leave = () => onLeave(showReason ? reason : null, showReason ? note : '')
+  const leave = () => onLeave(showReason ? reason : null, showReason ? note : '', refund ? choice : null)
+  const choiceText: Record<RefundChoice, { label: string; note: string | null }> = {
+    credit: { label: REFUND_COPY.credit, note: REFUND_COPY.creditNote(hostName) },
+    refund: { label: refund?.early ? REFUND_COPY.askMoney : REFUND_COPY.askLate(hostName), note: refund ? `${formatCents(refund.amountCents)}. ${REFUND_COPY.askMoneyNote(hostName)}` : null },
+    none: { label: REFUND_COPY.justLeave, note: null },
+  }
   const prompt = LEAVE_COPY.reasonPrompt.replace('{host}', hostName)
 
   const body = (
@@ -82,6 +93,29 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
             </View>
           ))}
         </View>
+        {refund && (
+          <View testID="leave-refund" style={{ gap: theme.spacing.sm, marginTop: theme.spacing.sm }}>
+            {!refund.early && <Text style={shared.caption}>{refund.tournament ? REFUND_COPY.tournamentNote(hostName) : REFUND_COPY.lateNote}</Text>}
+            <View role="radiogroup" aria-label="Refund" style={{ gap: theme.spacing.sm }}>
+              {refundChoices(refund).map(c => (
+                <Pressable
+                  key={c}
+                  role="radio"
+                  aria-checked={choice === c}
+                  onPress={() => setChoice(c)}
+                  testID={`leave-refund-${c}`}
+                  style={[localStyles.option, choice === c && localStyles.optionOn]}
+                >
+                  <Ionicons name={choice === c ? 'radio-button-on' : 'radio-button-off'} size={20} color={choice === c ? theme.colors.primaryText : theme.colors.subtext} aria-hidden />
+                  <View style={{ flex: 1, minWidth: 0 }}>
+                    <Text style={shared.leaveLineStrong}>{choiceText[c].label}</Text>
+                    {choiceText[c].note && <Text style={shared.caption}>{choiceText[c].note}</Text>}
+                  </View>
+                </Pressable>
+              ))}
+            </View>
+          </View>
+        )}
         {showReason && (
           <View testID="leave-reason">
             <Text style={shared.leaveReasonLabel}>{prompt}</Text>
@@ -143,3 +177,10 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
     </BottomSheet>
   )
 }
+
+// Local, not in constants/styles (#454): shared styles load on every first visit, and these are
+// only drawn inside the event screen's lazy chunk.
+const localStyles = StyleSheet.create({
+  option: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, minHeight: 56, paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, backgroundColor: theme.colors.card },
+  optionOn: { borderColor: theme.colors.primary, backgroundColor: theme.colors.primarySoft },
+})

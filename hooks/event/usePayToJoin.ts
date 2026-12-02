@@ -9,19 +9,22 @@ import { track } from '../../lib/analytics'
 import { useSession } from '../../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../../constants'
 import { holdMsLeft, holdState, isFreshHold } from '../../utils/payToJoin'
+import { REFUND_COPY } from '../../constants/payCopy'
 import { eventKeys } from './keys'
 import { fetchPaymentLink } from './paymentLink'
-import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi } from '../../types'
+import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi, RefundChoice } from '../../types'
 
 const db = supabase
 
-export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, alt_email'
+export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, alt_email, paid_cents, paid_with'
 
 export const payKeys = {
   link: (eventId: string) => queryKey('event', eventId, 'payLink'),
   hold: (eventId: string, userId: string) => queryKey('event', eventId, 'payHold', userId),
   /** Every open hold of the viewer, for the banners (`usePaymentHoldReminders`). */
   open: (userId: string) => queryKey('payHolds', userId),
+  /** Credits the viewer has that one game takes (#454). */
+  credit: (eventId: string, userId: string) => queryKey('event', eventId, 'payCredit', userId),
 }
 
 async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRow | null> {
@@ -44,6 +47,17 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   const linked = !!link.data
   const holdKey = userId && linked ? payKeys.hold(eventId, userId) : null
   const hold = useQuery(holdKey, () => fetchHold(eventId, userId as string), { staleMs: 5_000 })
+
+  // Open play credits this game takes (its store; none for a tournament, #454): linked games, signed-in players.
+  const credit = useQuery(
+    linked && userId ? payKeys.credit(eventId, userId) : null,
+    async () => {
+      const { data, error } = await supabase.rpc('my_credit_for_event' as never, { p_event_id: eventId } as never)
+      if (error) throw error
+      return (data as unknown as number | null) ?? 0
+    },
+    { staleMs: STALE.detail },
+  )
 
   const [now, setNow] = useState(() => Date.now())
   const state = holdState(hold.data, now)
@@ -134,7 +148,38 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     return true
   }, [eventId, checkNow])
 
+  const afterChange = useCallback(async () => {
+    invalidate(eventKeys.root(eventId))
+    if (userId) invalidate(payKeys.open(userId))
+    if (userId) invalidate(queryKey('payCredits', userId))
+    await hold.refetch({ force: true })
+  }, [eventId, userId, hold])
+
+  const joinWithCredit = useCallback(async () => {
+    const { data, error } = await supabase.rpc('join_with_credit' as never, { p_event_id: eventId } as never)
+    await afterChange()
+    if (error) { toast.error(REFUND_COPY.joinFailed, error); return false }
+    if ((data as unknown as string) === 'attending') {
+      toast.show({ variant: 'success', message: REFUND_COPY.joinedWithCredit })
+      track(ANALYTICS_EVENTS.payCreditUsed, {})
+    }
+    return true
+  }, [eventId, afterChange])
+
+  const leavePaid = useCallback(async (choice: RefundChoice, hostName: string) => {
+    const { data, error } = await supabase.rpc('leave_paid_game' as never, { p_event_id: eventId, p_choice: choice } as never)
+    if (error) { toast.error(REFUND_COPY.leaveFailed, error); return false }
+    await afterChange()
+    if (choice === 'credit' && (data as unknown as number) === 1) toast.show({ variant: 'success', message: REFUND_COPY.leftCredit })
+    else if (choice === 'refund') toast.show({ variant: 'info', message: REFUND_COPY.leftAsked(hostName) })
+    track(ANALYTICS_EVENTS.payLeft, { choice })
+    return true
+  }, [eventId, afterChange])
+
   return {
+    creditSpots: credit.data ?? null,
+    joinWithCredit,
+    leavePaid,
     link: link.data ?? null,
     hold: hold.data ?? null,
     state,
