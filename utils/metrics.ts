@@ -298,3 +298,4 @@ export function outsideKindsLine(byKind: Partial<Record<string, number>>): strin
     })
     .join(' · ')
 }
+

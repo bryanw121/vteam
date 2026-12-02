@@ -77,7 +77,7 @@ export default function PaymentsScreen() {
             {refunds.items.length > 0 && (
               <View style={{ gap: theme.spacing.sm }} testID="payment-refunds">
                 <Text style={shared.subpageSectionTitle}>{PAY_SETTINGS_COPY.refundsTitle}</Text>
-                <Text style={shared.caption}>{PAY_SETTINGS_COPY.refundsIntro}</Text>
+                <Text style={shared.caption}>{stores.length && stores.every(s => s.can_read_refunds) ? PAY_SETTINGS_COPY.refundsIntroAuto : PAY_SETTINGS_COPY.refundsIntro}</Text>
                 {refunds.items.map(r => (
                   <View key={r.id} style={[shared.card, { gap: theme.spacing.sm }]} testID="payment-refund">
                     <View style={styles.store}>
@@ -106,6 +106,9 @@ export default function PaymentsScreen() {
                 <View style={{ flex: 1 }}>
                   <Text style={styles.storeName}>{s.name}</Text>
                   <Text style={shared.caption}>{[s.domain, s.club_id ? clubName(s.club_id) ?? PAY_SETTINGS_COPY.clubStore : null].filter(Boolean).join(' · ')}</Text>
+                  <Text style={shared.caption} testID={s.can_read_refunds ? 'payment-store-refunds-on' : 'payment-store-refunds-off'}>
+                    {s.can_read_refunds ? PAY_SETTINGS_COPY.seesRefunds : PAY_SETTINGS_COPY.noRefunds}
+                  </Text>
                 </View>
                 {s.owner_id === userId && (
                   <Button
@@ -126,6 +129,7 @@ export default function PaymentsScreen() {
                 {PAY_SETTINGS_COPY.steps.map((step, i) => (
                   <Text key={step} style={shared.caption}>{`${i + 1}. ${step}`}</Text>
                 ))}
+                <Text style={shared.caption} testID="payment-store-refunds-step">{PAY_SETTINGS_COPY.refundsStep}</Text>
                 <Text style={shared.caption}>{PAY_SETTINGS_COPY.plan}</Text>
                 <TextInput
                   testID="payment-store-key"

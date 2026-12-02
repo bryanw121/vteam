@@ -319,7 +319,7 @@ function profile(id: string, first: string): Profile {
 }
 
 function renderPeople(opts: {
-  viewer: string; isOwner: boolean; isHostOrCohost: boolean; silenced?: string[]; paid?: string[]
+  viewer: string; isOwner: boolean; isHostOrCohost: boolean; silenced?: string[]; paid?: string[]; refunded?: string[]
   /** No-show window (#151): the event started 30 min ago, so it's open. Default: tomorrow (closed). */
   started?: boolean; noShows?: string[]
 }) {
@@ -361,7 +361,7 @@ function renderPeople(opts: {
     onDeny: jest.fn(),
     onMessage,
     silencedUserIds: new Set(opts.silenced ?? []),
-    payments: opts.paid ? { paidUserIds: new Set(opts.paid), refetch: jest.fn() } as never : null,
+    payments: opts.paid ? { paidUserIds: new Set(opts.paid), refundedUserIds: new Set(opts.refunded ?? []), refetch: jest.fn() } as never : null,
   }
   render(<PeopleTab {...props} />)
   return { onMessage, onOpenProfile, onRemoveAttendee, setNoShow }
@@ -426,6 +426,12 @@ describe('PeopleTab "I\'ve paid" badges (#6)', () => {
     renderPeople({ viewer: 'host', isOwner: true, isHostOrCohost: true, paid: ['amy'] })
     expect(screen.getAllByTestId('roster-paid-badge')).toHaveLength(1)
     expect(screen.getByText(/1 of 2 marked paid/)).toBeTruthy()
+  })
+
+  it('a player refunded in Squarespace who stayed in shows Refunded, not Paid (#454)', () => {
+    renderPeople({ viewer: 'host', isOwner: true, isHostOrCohost: true, paid: [], refunded: ['amy'] })
+    expect(screen.getAllByTestId('roster-refunded-badge')).toHaveLength(1)
+    expect(screen.queryByTestId('roster-paid-badge')).toBeNull()
   })
 })
 

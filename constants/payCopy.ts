@@ -23,6 +23,7 @@ export const PAY_COPY = {
 
 /** Leaving a game paid on Squarespace, and credit (#454). */
 export const REFUND_COPY = {
+  refundedBadge: 'Refunded',
   credit: 'Get an open play credit back',
   creditNote: (host: string) => `Use it on any open play game with ${host}, whatever it costs then. It doesn't expire.`,
   askMoney: 'Ask for my money back',

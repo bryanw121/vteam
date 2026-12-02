@@ -112,6 +112,24 @@ export function metricsRpc(now) {
     guest_devices: 134, guest_converted: 12,
   })
 
+  // Refunds on paid games (#454): example numbers.
+  const refunds = () => ({
+    asks: 14, money_asks: 5, credit_leaves: 9, tournament_asks: 1, late_asks: 3, askers: 11,
+    asked_cents: 7200, credited_cents: 10800, open: 1, open_cents: 1200,
+    refunded: 4, refunded_cents: 4800, refunded_in_squarespace: 3,
+    credits_given_by_hosts: 1, declined: 0, credits_used: 6,
+    median_hours_before: 51.5, median_hours_to_answer: 3.2,
+    by_when: [
+      { bucket: 'week', n: 2 }, { bucket: 'days', n: 6 }, { bucket: 'day', n: 3 }, { bucket: 'hours', n: 3 }, { bucket: 'after', n: 0 },
+    ],
+    top_askers: PEOPLE.slice(1, 4).map((p, i) => ({
+      user_id: p.id, ...person(p), asks: 3 - i, money: i === 0 ? 1 : 0, credits: 2 - i + (i === 0 ? 0 : 1), cents: (3 - i) * 1200, median_hours_before: [30, 72, 120][i],
+    })),
+    top_refunders: [PEOPLE[0]].map(p => ({
+      user_id: p.id, ...person(p), refunds: 4, cents: 4800, in_squarespace: 3, credited: 1, declined: 0, median_hours_to_answer: 3.2,
+    })),
+  })
+
   const lastSeenAgo = [0.2, 0.5, 1, 2, 120, 1500, 4400, null]
   const users = ({ p_search, p_sort, p_limit }) => {
     const q = (p_search ?? '').toLowerCase()
@@ -180,6 +198,7 @@ export function metricsRpc(now) {
     admin_online_now: online,
     admin_traffic_series: traffic,
     admin_retention: retention,
+    admin_refund_metrics: refunds,
     admin_users: users,
     admin_user_activity: activity,
   }
