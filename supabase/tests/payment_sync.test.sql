@@ -1,7 +1,7 @@
 -- Pay to join (#448, #454): every way a payment and a spot could drift apart, against the real
 -- functions. Orders arrive through record_payment_matches() exactly as squarespace-sync sends them.
 begin;
-select plan(24);
+select plan(25);
 
 create or replace function pg_temp.order_for(p_hold uuid, p_order text, p_cents int default 1200)
 returns jsonb language sql as $$
@@ -111,7 +111,8 @@ begin
   perform tests.as_user(v_a);
   perform set_config('t.before_taps', (select coalesce(sum(spots), 0)::text from public.payment_credits where user_id = v_a), true);
   v_status := public.join_with_credit(g_again);
-  v_status := public.join_with_credit(g_again);
+  v_status := public.join_with_credit(g_again);       -- the double tap
+  perform set_config('t.second_tap', v_status, true);
   perform set_config('t.after_taps', (select coalesce(sum(spots), 0)::text from public.payment_credits where user_id = v_a), true);
   perform public.leave_paid_game(g_again, 'credit');
   begin
@@ -163,6 +164,7 @@ select is(current_setting('t.cancel_late_credit'), '1', 'a payment for a game al
 select is(current_setting('t.full_waitlisted'), 'waitlisted', 'a full game waitlists the next player');
 select is(current_setting('t.full_paid_with'), 'credit', 'moved up with a credit, the held spot is paid with it');
 select is(current_setting('t.after_taps')::int, current_setting('t.before_taps')::int - 1, 'two taps on Join with credit spend one credit');
+select is(current_setting('t.second_tap'), 'attending', 'and the second tap answers "in", not "no credit"');
 select matches(current_setting('t.leave_twice'), 'nothing paid for this game', 'leaving a second time gives nothing more');
 select is(current_setting('t.rejoin_unpaid'), 'true', 'rejoining after taking credit starts a fresh, unpaid hold');
 select is(current_setting('t.removed_link') || '/' || current_setting('t.removed_games_free') || '/' || current_setting('t.removed_credits_kept'), '42501/true/1',

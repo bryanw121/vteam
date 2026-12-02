@@ -12,6 +12,8 @@
 --     refund request to the organizer) and is told; waiting holds are released.
 --  4. A waitlisted player with a credit who moves up: join_with_credit already pays a held spot,
 --     and the pay sheet offers it (app).
+--  5. Two taps on Join with credit: the second answers "attending" (it used to say "no credit"
+--     once the first had spent the last one).
 
 -- ── 1. Stores are removed softly and come back on reconnect ─────────────────
 alter table public.payment_stores add column removed_at timestamptz;
@@ -273,6 +275,59 @@ begin
   return NEW;
 end;
 $$;
+
+-- ── A second tap on Join with credit answers "in" instead of "no credit" ──
+/**
+ * Join a Squarespace-paid open play game with a credit at its store: in at once, no checkout,
+ * whatever the game costs now. Returns the status the caller got ('attending', or 'waitlisted'
+ * when it filled: then no credit is spent). Tournaments don't take credit.
+ */
+create or replace function public.join_with_credit(p_event_id uuid)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  me uuid := auth.uid();
+  l record;
+  v_status text;
+begin
+  if me is null then raise exception 'sign in first' using errcode = '42501'; end if;
+  select store_id, price_cents into l from public.event_payment_links where event_id = p_event_id;
+  if not found then raise exception 'this game is not paid on Squarespace' using errcode = 'P0002'; end if;
+  if public.event_is_tournament(p_event_id) then raise exception 'no credit for this game' using errcode = '22023'; end if;
+  -- Serialize this player's spending so two taps can't spend the same credit twice.
+  perform pg_advisory_xact_lock(hashtextextended('payment_credit:' || me::text, 0));
+  -- Already in and paid (a second tap, or paid on Squarespace meanwhile): nothing to spend.
+  if exists (select 1 from public.event_payment_holds where event_id = p_event_id and user_id = me and paid_at is not null)
+     and exists (select 1 from public.event_attendees where event_id = p_event_id and user_id = me and status = 'attending') then
+    return 'attending';
+  end if;
+  if (select coalesce(sum(spots), 0) from public.payment_credits where user_id = me and store_id = l.store_id) < 1 then
+    raise exception 'no credit for this game' using errcode = '22023';
+  end if;
+
+  insert into public.event_attendees (event_id, user_id) values (p_event_id, me) on conflict do nothing;
+  select status into v_status from public.event_attendees where event_id = p_event_id and user_id = me;
+  if v_status is distinct from 'attending' then return coalesce(v_status, 'none'); end if;
+  if exists (select 1 from public.event_payment_holds where event_id = p_event_id and user_id = me and paid_at is not null) then
+    return v_status;
+  end if;
+
+  insert into public.payment_credits (user_id, store_id, spots, reason, event_id)
+  values (me, l.store_id, -1, 'used', p_event_id);
+  -- paid_cents: what a money-back request on this spot would be worth today.
+  insert into public.event_payment_holds (event_id, user_id, held_at, expires_at, paid_at, paid_cents, paid_with)
+  values (p_event_id, me, now(), now(), now(), l.price_cents, 'credit')
+  on conflict (event_id, user_id) do update set paid_at = now(), released_at = null,
+    paid_cents = excluded.paid_cents, paid_with = 'credit';
+  perform public.admit_paid_player(p_event_id, me);
+  return 'attending';
+end;
+$$;
+revoke all on function public.join_with_credit(uuid) from public, anon;
+grant execute on function public.join_with_credit(uuid) to authenticated;
 
 -- ── 3. A cancelled game settles every paid spot ──────────────────────────────
 create or replace function public.settle_payments_on_cancel()
