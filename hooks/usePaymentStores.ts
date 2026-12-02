@@ -5,13 +5,14 @@ import { toast } from '../lib/toast'
 import { useSession } from '../contexts/session'
 import { STALE } from '../constants'
 import type { UnmatchedPayment } from '../types'
+import { SQS_KEY_MENU } from '../constants/paySettingsCopy'
 import { STORE_FUNCTION, storeKeys, useStoreList } from './paymentStoreList'
 
 const db = supabase
 
 /** What the connect call answers when it refuses, in words a host can act on. */
 export const CONNECT_ERRORS: Record<string, string> = {
-  key: "Squarespace didn't accept that key. Copy it again from Settings → Developer API keys.",
+  key: `Squarespace didn't accept that key. Copy it again from ${SQS_KEY_MENU}.`,
   orders: 'That key can\'t read orders. Make a new key with Orders and Products turned on.',
   'club owners only': 'Only a club owner can connect a store for the club.',
   'too many tries': 'Too many tries. Wait a little and try again.',

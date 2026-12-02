@@ -126,6 +126,7 @@ export default function PaymentsScreen() {
                 {PAY_SETTINGS_COPY.steps.map((step, i) => (
                   <Text key={step} style={shared.caption}>{`${i + 1}. ${step}`}</Text>
                 ))}
+                <Text style={shared.caption}>{PAY_SETTINGS_COPY.plan}</Text>
                 <TextInput
                   testID="payment-store-key"
                   value={key}

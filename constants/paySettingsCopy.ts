@@ -1,14 +1,18 @@
 // Pay to join (#448): Settings → Payments' words, in their own file so they load with that screen.
+/** Where Squarespace keeps API keys (developers.squarespace.com, Dec 2026). Every mention uses this. */
+export const SQS_KEY_MENU = 'Settings → Advanced → Developer API Keys'
+
 export const PAY_SETTINGS_COPY = {
   intro: "Connect your Squarespace store and players who join your paid games pay there. They're in once their order comes through.",
   loadError: "Couldn't load your stores. Try again.",
   clubStore: 'Club store',
   connectTitle: 'Connect a Squarespace store',
   steps: [
-    'In Squarespace, open Settings → Developer API keys.',
-    'Generate a key with Orders and Products set to read.',
-    'Paste it here.',
+    `In Squarespace, open ${SQS_KEY_MENU}.`,
+    'Tap Generate key, then set Orders and Products to Read only.',
+    'Copy the key (Squarespace shows it once) and paste it here.',
   ],
+  plan: 'Needs the Squarespace Commerce Advanced plan.',
   keyPlaceholder: 'Paste the API key',
   keyTooShort: 'Paste the whole key from Squarespace.',
   removeTitle: (name: string) => `Remove ${name}?`,
