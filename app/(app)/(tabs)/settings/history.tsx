@@ -6,7 +6,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useFocusRefetch } from '../../../../lib/query'
 import { useSession } from '../../../../contexts/session'
 import { eventHistoryKey, useEventHistory } from '../../../../hooks/useEventHistory'
-import { ScreenState } from '../../../../components/ui'
+import { LoadMore, ScreenState } from '../../../../components/ui'
 import { HISTORY_LOAD_ERROR } from '../../../../constants/copy'
 import { EventCard } from '../../../../components/EventCard'
 import { shared } from '../../../../constants'
@@ -41,7 +41,7 @@ export default function ProfileHistoryScreen() {
     }
   }
 
-  const events = active.data ?? []
+  const events = active.items
   const emptyMessage = historyFilter === 'attended'
     ? 'No past events attended.'
     : 'No past hosted events.'
@@ -51,6 +51,11 @@ export default function ProfileHistoryScreen() {
       <ScrollView
         contentContainerStyle={shared.scrollContentSubpage}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.colors.primary} />}
+        scrollEventThrottle={200}
+        onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
+          // The next page before the bottom is reached (cursor pages, usePagedQuery).
+          if (contentSize.height - contentOffset.y - layoutMeasurement.height < 600) active.loadMore()
+        }}
       >
         <View style={shared.card}>
           <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
@@ -70,20 +75,23 @@ export default function ProfileHistoryScreen() {
 
           <ScreenState
             loading={active.isLoading}
-            ready={active.data !== undefined}
+            ready={active.ready}
             error={active.error ? HISTORY_LOAD_ERROR : null}
             onRetry={() => void active.refetch({ force: true })}
           >
             {events.length === 0 ? (
               <Text style={shared.caption}>{emptyMessage}</Text>
             ) : (
-              events.map(event => (
-                <EventCard
-                  key={event.id}
-                  event={event}
-                  from={`/settings/history?filter=${historyFilter}`}
-                />
-              ))
+              <>
+                {events.map(event => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    from={`/settings/history?filter=${historyFilter}`}
+                  />
+                ))}
+                <LoadMore hasMore={active.hasMore} loading={active.loadingMore} onPress={active.loadMore} />
+              </>
             )}
           </ScreenState>
         </View>

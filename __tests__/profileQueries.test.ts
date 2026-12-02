@@ -6,7 +6,8 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
 import { fetchUserProfile, userProfileKey } from '../hooks/useUserProfile'
-import { fetchEventHistory, eventHistoryKey, HISTORY_LIMIT } from '../hooks/useEventHistory'
+import { fetchEventHistoryPage, fetchUpcomingHosted, eventHistoryKey, HISTORY_PAGE } from '../hooks/useEventHistory'
+import { encodeCursor } from '../utils/cursor'
 import { fetchCheersSummary, cheersSummaryKey } from '../hooks/useCheersSummary'
 import { USER_SCOPED_PREFIXES } from '../hooks/useCacheUserScope'
 
@@ -25,7 +26,7 @@ jest.mock('../lib/supabase', () => ({
         mockCalls.push(call)
         const take = () => (mockQueued[table] ?? []).shift() ?? { data: [], error: null }
         const chain: Record<string, unknown> = {}
-        for (const op of ['eq', 'lt', 'gte', 'not', 'order', 'limit']) {
+        for (const op of ['eq', 'lt', 'gte', 'not', 'or', 'order', 'limit']) {
           chain[op] = (...args: unknown[]) => { call.ops.push(`${op}(${args.map(a => JSON.stringify(a)).join(',')})`); return chain }
         }
         chain.maybeSingle = () => Promise.resolve(take())
@@ -73,27 +74,34 @@ describe('fetchUserProfile', () => {
   })
 })
 
-describe('fetchEventHistory', () => {
-  it('attended: past events where the viewer was attending, newest first, capped', async () => {
-    await fetchEventHistory('attended', 'u1')
+describe('fetchEventHistoryPage', () => {
+  it('attended: past events where the viewer was attending, newest first, one page plus one', async () => {
+    await fetchEventHistoryPage('attended', 'u1', null)
     const ops = mockCalls[0].ops.join(' ')
     expect(mockCalls[0].columns).toContain('event_attendees!inner(user_id, status)')
     expect(ops).toContain('eq("event_attendees.user_id","u1")')
     expect(ops).toContain('eq("event_attendees.status","attending")')
     expect(ops).toContain('lt("event_date"')
-    expect(ops).toContain(`limit(${HISTORY_LIMIT})`)
+    expect(ops).toContain(`limit(${HISTORY_PAGE + 1})`)
+    expect(ops).not.toContain('or(')
   })
 
-  it('hosted-past and hosted-upcoming split on now, upcoming soonest first', async () => {
-    await fetchEventHistory('hosted-past', 'u1')
-    await fetchEventHistory('hosted-upcoming', 'u1')
-    expect(mockCalls[0].ops.join(' ')).toMatch(/eq\("created_by","u1"\).*lt\("event_date"/)
-    expect(mockCalls[1].ops.join(' ')).toMatch(/gte\("event_date".*order\("event_date",\{"ascending":true\}\)/)
+  it('a cursor reads the rows after it (keyset, never OFFSET)', async () => {
+    await fetchEventHistoryPage('hosted-past', 'u1', encodeCursor({ k: '2026-11-01T18:00:00+00:00', id: 'e9' }))
+    const ops = mockCalls[0].ops.join(' ')
+    expect(ops).toMatch(/eq\("created_by","u1"\).*lt\("event_date"/)
+    expect(ops).toContain('or("event_date.lt.\\"2026-11-01T18:00:00+00:00\\",and(event_date.eq.\\"2026-11-01T18:00:00+00:00\\",id.lt.\\"e9\\")")')
+    expect(ops).not.toMatch(/range|offset/)
+  })
+
+  it('upcoming hosted is one read, soonest first', async () => {
+    await fetchUpcomingHosted('u1')
+    expect(mockCalls[0].ops.join(' ')).toMatch(/gte\("event_date".*order\("event_date",\{"ascending":true\}\)/)
   })
 
   it('throws on error and is cleared with the signed-in user', async () => {
     mockQueued = { events: [{ data: null, error: { message: 'boom' } }] }
-    await expect(fetchEventHistory('attended', 'u1')).rejects.toEqual({ message: 'boom' })
+    await expect(fetchEventHistoryPage('attended', 'u1', null)).rejects.toEqual({ message: 'boom' })
     expect(eventHistoryKey('attended', 'u1')).toBe('history:attended:u1')
     expect(USER_SCOPED_PREFIXES).toContain('history')
   })

@@ -3190,3 +3190,21 @@ export type HostPayApi = {
   link: HostPayLink | null
   pick: (link: HostPayLink) => void
 }
+
+/** Cursor pagination (`utils/cursor.ts`, Dec 2 2026): where the next page starts. */
+export type Cursor = { k: string | number; id: string }
+/** One page of a paged read: its rows and the cursor for the next page (null: no more). */
+export type Page<T> = { items: T[]; next: string | null }
+/** `usePagedQuery`: every page loaded so far, as one list. */
+export type PagedResult<T> = {
+  items: T[]
+  hasMore: boolean
+  loadMore: () => void
+  loadingMore: boolean
+  isLoading: boolean
+  /** The first page has arrived (it may be empty). */
+  ready: boolean
+  error: Error | null
+  /** Reloads the first page and keeps the rows already loaded below it. */
+  refetch: (opts?: { force?: boolean }) => Promise<void>
+}
