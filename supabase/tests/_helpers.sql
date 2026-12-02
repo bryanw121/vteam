@@ -64,3 +64,7 @@ begin
   execute 'set local role authenticated';
 end;
 $$;
+
+select plan(1);
+select pass('pgTAP test helpers installed');
+select * from finish();
