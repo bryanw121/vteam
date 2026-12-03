@@ -68,7 +68,13 @@ weekly() {
   local name; name="weekly/$(date -u +%Y-%m-%dT%H%MZ).dump"
   pg_dump "$EXPORT_DB_URL" --schema=public --format=custom --no-owner --no-privileges --file="$WORK/vteam.dump"
   local size; size=$(du -h "$WORK/vteam.dump" | cut -f1)
-  gcloud storage cp --quiet "$WORK/vteam.dump" "gs://$BUCKET/$name"
+  # Upload with the JSON API, which needs only create: `gcloud storage cp` first reads the
+  # destination object, and the export account may not read backups (Dec 2 2026, first run).
+  # ifGenerationMatch=0: never replace an existing backup.
+  curl -fsS -X POST --data-binary @"$WORK/vteam.dump" \
+    -H "Authorization: Bearer $(gcloud auth print-access-token)" \
+    -H "Content-Type: application/octet-stream" \
+    "https://storage.googleapis.com/upload/storage/v1/b/$BUCKET/o?uploadType=media&ifGenerationMatch=0&name=$(python3 -c 'import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=""))' "$name")" >/dev/null
   echo "Backup gs://$BUCKET/$name ($size)" >>"${GITHUB_STEP_SUMMARY:-/dev/null}"
   psql_q -c "select public.note_export_run('weekly', '$name $size')"
 }
