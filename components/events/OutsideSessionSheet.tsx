@@ -5,7 +5,7 @@ import { BottomSheet, Chip, ConfirmDialog, TimePill } from '../ui'
 import { Button } from '../Button'
 import { ShareLinkButton } from '../ShareLinkButton'
 import { shared, theme, SURFACE_LABELS } from '../../constants'
-import { OUTSIDE_SESSION_COPY } from '../../constants/copy'
+import { EXTERNAL_ARROW, OUTSIDE_SESSION_COPY } from '../../constants/copy'
 import { routes } from '../../utils/routes'
 import { formatDate } from '../../utils/dateFormat'
 import { formatSessionTimeRange, signupHost } from '../../utils/feedItems'
@@ -99,7 +99,7 @@ function SessionDetails({ session, alsoOn, onPickOther, onHide }: {
             style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}
             testID="outside-session-directions"
           >
-            <Text style={shared.sessionSheetLink}>{OUTSIDE_SESSION_COPY.directions} ↗</Text>
+            <Text style={shared.sessionSheetLink}>{OUTSIDE_SESSION_COPY.directions} {EXTERNAL_ARROW}</Text>
           </TouchableOpacity>
         </SheetRow>
       ) : null}
@@ -123,7 +123,7 @@ function SessionDetails({ session, alsoOn, onPickOther, onHide }: {
       ) : null}
       {signup ? (
         <Button
-          label={link.checking ? 'Checking with the venue…' : `${signup} ↗`}
+          label={link.checking ? 'Checking with the venue…' : `${signup} ${EXTERNAL_ARROW}`}
           onPress={() => void link.open()}
           loading={link.checking}
           style={{ marginTop: theme.spacing.md }}

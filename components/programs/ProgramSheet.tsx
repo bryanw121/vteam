@@ -5,7 +5,7 @@ import { Button } from '../Button'
 import { ShareLinkButton } from '../ShareLinkButton'
 import { SheetRow } from '../events/OutsideSessionSheet'
 import { shared, theme } from '../../constants'
-import { PROGRAM_SHEET_COPY } from '../../constants/copy'
+import { EXTERNAL_ARROW, PROGRAM_SHEET_COPY } from '../../constants/copy'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { formatDate } from '../../utils/dateFormat'
 import {
@@ -48,7 +48,7 @@ function ProgramDetails({ program: p, onFindTeam, onScores }: Omit<ProgramSheetP
             accessibilityLabel={`${PROGRAM_SHEET_COPY.directions} to ${place}`}
             style={{ alignSelf: 'flex-start', minHeight: 44, justifyContent: 'center' }}
           >
-            <Text style={shared.sessionSheetLink}>{PROGRAM_SHEET_COPY.directions} ↗</Text>
+            <Text style={shared.sessionSheetLink}>{PROGRAM_SHEET_COPY.directions} {EXTERNAL_ARROW}</Text>
           </TouchableOpacity>
         </SheetRow>
       ) : null}
@@ -64,7 +64,7 @@ function ProgramDetails({ program: p, onFindTeam, onScores }: Omit<ProgramSheetP
       {divisions ? <SheetRow icon="people-outline" main={divisions} /> : null}
       {p.signup_url ? (
         <Button
-          label={`${label} ↗`}
+          label={`${label} ${EXTERNAL_ARROW}`}
           onPress={() => {
             track(ANALYTICS_EVENTS.outsideLinkOpened, { kind: p.kind, org: p.org, from: 'sheet' })
             void openExternalUrl(p.signup_url!)
