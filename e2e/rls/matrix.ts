@@ -47,7 +47,6 @@ export const RLS_MATRIX: Record<TableName, RlsExpectation> = {
   app_sessions: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'usage metrics: written only by app_heartbeat(), read only by admin functions' },
   app_online_samples: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only (minute job)' },
   app_online_daily: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only (nightly job)' },
-  export_runs: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only: when the Google export last ran (note_export_run)' },
   metrics_excluded_users: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only list of test accounts; read only by admin_metrics_overview' },
   badge_art: { anonSelect: 'all', anonInsert: 'none', anonColumns: 'badge_type, tier, image_url, generated_at', why: 'generated badge art shows on public profiles; prompt and model are not granted; written only by the generate-badge-art function (#10)' },
   chat_silences: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'user_id', ownRowsOnly: true, noInsertAsOther: true } },
