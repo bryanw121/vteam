@@ -1,5 +1,6 @@
 import { devices, expect, test, type Page } from '@playwright/test'
-import { E2E_BASE_URL as BASE_URL } from './env'
+import { E2E_BASE_URL as BASE_URL, E2E_TITLE_PREFIX } from './env'
+import { signInE2eClient } from './eventsFixtures'
 
 // On a phone browser, going back to the Profile tab used to land at the top:
 // the browser's back (what the iPhone swipe-back does) remounts the tab screens,
@@ -79,6 +80,33 @@ function feedOffset(page: Page): Promise<number> {
 }
 
 test.describe('Events keeps its place after going back (#254)', () => {
+  // Its own games, so the feed is always tall enough to scroll, whatever else is on beta right
+  // now (Dec 3 2026: with two cards per row and a quiet beta, the feed didn't scroll at all).
+  // Deleted by id afterwards: other specs in the run share the title prefix.
+  let seeded: string[] = []
+  test.beforeAll(async () => {
+    const { supabase, userId } = await signInE2eClient()
+    const rows = Array.from({ length: 12 }, (_, i) => {
+      const d = new Date()
+      d.setDate(d.getDate() + 1 + Math.floor(i / 2))
+      d.setHours(9 + (i % 2) * 8, 0, 0, 0)
+      return {
+        title: `${E2E_TITLE_PREFIX} Scroll ${i + 1}`, description: 'Ephemeral e2e fixture — safe to ignore.',
+        location: 'E2E Gym', event_date: d.toISOString(), duration_minutes: 90, max_attendees: 12, created_by: userId,
+      }
+    })
+    const { data, error } = await supabase.from('events').insert(rows).select('id')
+    if (error) throw new Error(`Failed to seed scroll events: ${error.message}`)
+    seeded = (data ?? []).map(r => r.id as string)
+    await supabase.auth.signOut({ scope: 'local' })
+  })
+  test.afterAll(async () => {
+    if (!seeded.length) return
+    const { supabase } = await signInE2eClient()
+    await supabase.from('events').delete().in('id', seeded)
+    await supabase.auth.signOut({ scope: 'local' })
+  })
+
   test.describe('desktop', () => {
     // Short enough that the feed (two cards per row since #470) always has room to scroll.
     test.use({ viewport: { width: 1280, height: 640 } })
