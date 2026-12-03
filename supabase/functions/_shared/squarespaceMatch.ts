@@ -3,7 +3,7 @@
  * globals and no URL imports, so the edge function and jest (`__tests__/squarespaceMatch.test.ts`)
  * run the same code.
  *
- * A player who pays always gets in (Bryan, Dec 1 2026): an order item pays a player's spot when
+ * Matching (Dec 1 2026; seating is capped at the limit since Dec 3, admit_paid_player): an order item pays a player's spot when
  * the item's product (and date option, when the game is linked to one) is the game's linked
  * product, the order's email is the player's (their vteam email or one they entered), the order
  * was placed after they joined, and the item hasn't paid for anything before. The amount doesn't

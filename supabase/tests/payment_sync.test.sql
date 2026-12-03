@@ -55,6 +55,7 @@ begin
   -- ── Time ran out (released), then paid: still in ("a player who pays always gets in") ──
   insert into public.event_attendees (event_id, user_id) values (g_late, v_c);
   update public.event_payment_holds set expires_at = now() - interval '5 minutes', held_at = now() - interval '20 minutes' where event_id = g_late and user_id = v_c;
+  update public.payment_stores set last_synced_at = now() where id = v_store;   -- orders read since it ran out
   perform public.release_expired_payment_holds();
   select id into v_hold from public.event_payment_holds where event_id = g_late and user_id = v_c;
   perform set_config('t.late_released_not_left', (select (released_at is not null and left_at is null)::text from public.event_payment_holds where id = v_hold), true);
@@ -151,7 +152,7 @@ select is(current_setting('t.left_hold_gone') || '/' || current_setting('t.left_
 select is(current_setting('t.tleft_request'), '1', 'a tournament paid after leaving becomes a refund request for the organizer, for what was paid');
 select is(current_setting('t.tleft_no_credit'), 'true', 'and gives no credit');
 select is(current_setting('t.late_released_not_left'), 'true', 'a hold that runs out is released, not "left"');
-select is(current_setting('t.late_in'), 'attending', 'paying after the time ran out still gets the player in');
+select is(current_setting('t.late_in'), 'attending', 'paying after the time ran out still gets the player in while there is room');
 select is(current_setting('t.back_cleared'), 'true', 'joining again clears "left"');
 select is(current_setting('t.back_in'), 'attending', 'and the payment seats them as usual');
 select is(current_setting('t.dup_once'), '1', 'the same order seen twice marks one payment');
