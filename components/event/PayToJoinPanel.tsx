@@ -60,21 +60,37 @@ export function PayToJoinPanel({ pay, isAttending }: Props) {
     )
   }
 
+  if (pay.phase === 'pending') return <PendingPanel pay={pay} price={price} />
   return <HeldPanel pay={pay} price={price} />
 }
 
-function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
+/**
+ * Back from the checkout (Dec 3 2026): "Payment pending" until the order shows up. The app keeps
+ * checking by itself (on the way back, every 15 s, and the server every minute), so there is no
+ * countdown and no button to check. Pay is only a quiet link for someone who backed out.
+ */
+function PendingPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
+  return (
+    <View testID="pay-pending" style={{ gap: theme.spacing.sm }}>
+      <View style={[styles.status, { backgroundColor: theme.colors.toastInfoBg }]}>
+        <Spinner label={PAY_COPY.pending} />
+        <Text style={styles.statusText}>{PAY_COPY.pending}</Text>
+      </View>
+      <Text style={styles.note}>{PAY_COPY.pendingNote}</Text>
+      <AltEmail pay={pay} />
+      <Pressable testID="pay-open-checkout-again" onPress={() => { void pay.pay() }} accessibilityRole="button" style={styles.altLink}>
+        <Text style={styles.link}>{PAY_COPY.payAgain(price)}</Text>
+      </Pressable>
+    </View>
+  )
+}
+
+/** "Used a different email on Squarespace?" and its field. */
+function AltEmail({ pay }: { pay: PayToJoinApi }) {
   const [altOpen, setAltOpen] = useState(false)
   const [alt, setAlt] = useState('')
   const [altError, setAltError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
-  const checkingNow = pay.state === 'checking' || pay.checking
-
-  const copy = async () => {
-    if (!pay.email) return
-    const ok = await copyText(pay.email)
-    toast.show({ variant: ok ? 'success' : 'warning', message: ok ? PAY_COPY.copied : PAY_COPY.copyFailed })
-  }
   const saveAlt = async () => {
     if (!isEmailLike(alt)) { setAltError(PAY_COPY.altInvalid); return }
     setSaving(true)
@@ -82,7 +98,42 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
     setSaving(false)
     if (ok) { setAltOpen(false); toast.show({ variant: 'info', message: PAY_COPY.altSaved }) }
   }
+  if (!altOpen) {
+    return (
+      <Pressable testID="pay-alt-open" onPress={() => setAltOpen(true)} accessibilityRole="button" style={styles.altLink}>
+        <Text style={styles.link}>{PAY_COPY.altOpen}</Text>
+      </Pressable>
+    )
+  }
+  return (
+    <View style={{ gap: 6 }}>
+      <Text style={styles.label}>{PAY_COPY.altLabel}</Text>
+      <TextInput
+        testID="pay-alt-email"
+        value={alt}
+        onChangeText={v => { setAlt(v); setAltError(null) }}
+        placeholder="name@example.com"
+        placeholderTextColor={theme.colors.subtext}
+        autoCapitalize="none"
+        autoComplete="email"
+        keyboardType="email-address"
+        style={styles.input}
+        onSubmitEditing={() => { void saveAlt() }}
+      />
+      {altError && <Text style={[styles.note, { color: theme.colors.error }]}>{altError}</Text>}
+      <Button testID="pay-alt-save" label={PAY_COPY.altSave} variant="secondary" loading={saving} onPress={() => { void saveAlt() }} />
+    </View>
+  )
+}
 
+function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
+  const checkingNow = pay.checking
+
+  const copy = async () => {
+    if (!pay.email) return
+    const ok = await copyText(pay.email)
+    toast.show({ variant: ok ? 'success' : 'warning', message: ok ? PAY_COPY.copied : PAY_COPY.copyFailed })
+  }
   return (
     <View testID="pay-held" style={{ gap: theme.spacing.sm }}>
       <View style={[styles.status, { backgroundColor: theme.colors.toastWarningBg }]}>
@@ -130,29 +181,7 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
         <Button testID="pay-open-checkout" label={PAY_COPY.payButton(price)} icon="open-outline" onPress={() => { void pay.pay() }} />
       )}
 
-      {altOpen ? (
-        <View style={{ gap: 6 }}>
-          <Text style={styles.label}>{PAY_COPY.altLabel}</Text>
-          <TextInput
-            testID="pay-alt-email"
-            value={alt}
-            onChangeText={v => { setAlt(v); setAltError(null) }}
-            placeholder="name@example.com"
-            placeholderTextColor={theme.colors.subtext}
-            autoCapitalize="none"
-            autoComplete="email"
-            keyboardType="email-address"
-            style={styles.input}
-            onSubmitEditing={() => { void saveAlt() }}
-          />
-          {altError && <Text style={[styles.note, { color: theme.colors.error }]}>{altError}</Text>}
-          <Button testID="pay-alt-save" label={PAY_COPY.altSave} variant="secondary" loading={saving} onPress={() => { void saveAlt() }} />
-        </View>
-      ) : (
-        <Pressable testID="pay-alt-open" onPress={() => setAltOpen(true)} accessibilityRole="button" style={styles.altLink}>
-          <Text style={styles.link}>{PAY_COPY.altOpen}</Text>
-        </Pressable>
-      )}
+      <AltEmail pay={pay} />
     </View>
   )
 }

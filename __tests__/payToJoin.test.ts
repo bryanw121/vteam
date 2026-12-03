@@ -1,4 +1,6 @@
-import { formatCountdown, holdMsLeft, holdState, isEmailLike, isFreshHold } from '../utils/payToJoin'
+import { formatCountdown, holdMsLeft, holdState, isEmailLike, isFreshHold, payPhase } from '../utils/payToJoin'
+import { readFileSync } from 'fs'
+import { resolve } from 'path'
 import { formatCents } from '../utils/price'
 import { clearAllHoldReminders, reminderDelays, scheduleHoldReminders, scheduledHoldIds } from '../lib/payHoldReminders'
 import { toast } from '../lib/toast'
@@ -90,5 +92,27 @@ describe('hold banners on any screen (#448)', () => {
     expect(scheduledHoldIds()).toEqual([])
     jest.advanceTimersByTime(20 * 60_000)
     expect(toast.show).not.toHaveBeenCalled()
+  })
+})
+
+describe('payment pending (Dec 3 2026)', () => {
+  it('says pending once the player opened the checkout, until the order shows up', () => {
+    expect(payPhase('held', false)).toBe('held')
+    expect(payPhase('held', true)).toBe('pending')
+    expect(payPhase('checking', false)).toBe('pending')
+    expect(payPhase('paid', true)).toBe('paid')
+    expect(payPhase('released', true)).toBe('released')
+    expect(payPhase('none', false)).toBe('none')
+  })
+
+  it('never puts the Pay button or a countdown back on screen while pending (people paid twice)', () => {
+    const panel = readFileSync(resolve(__dirname, '../components/event/PayToJoinPanel.tsx'), 'utf8')
+    const pending = panel.slice(panel.indexOf('function PendingPanel'), panel.indexOf('function AltEmail'))
+    expect(pending).not.toMatch(/<Button\b/)
+    expect(pending).not.toMatch(/formatCountdown|msLeft|checkNow/)
+    expect(panel).toMatch(/if \(pay\.phase === 'pending'\) return <PendingPanel/)
+    // No "pay now" banners once they've gone to pay.
+    const hook = readFileSync(resolve(__dirname, '../hooks/event/usePayToJoin.ts'), 'utf8')
+    expect(hook).toMatch(/state === 'held' && !checkoutOpened\) scheduleHoldReminders/)
   })
 })

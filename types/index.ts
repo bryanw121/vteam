@@ -2988,6 +2988,8 @@ export type EventWhoIsInProps = {
   footer?: ReactNode
   /** Pay to join (#448): joined but not paid yet, so the pill says so instead of "You're going". */
   awaitingPayment?: boolean
+  /** Back from the checkout, waiting for the order: the pill says "Payment pending". */
+  paymentPending?: boolean
 }
 export type EventHostNoteProps = {
   hosts: { id: string; name: string; avatarUrl: string | null; border: Profile['selected_border']; isMe: boolean; label: 'Host' | 'Co-host' }[]
@@ -3095,6 +3097,8 @@ export type PayToJoinApi = {
   link: PaymentLinkRow | null
   hold: PaymentHoldRow | null
   state: PayHoldState
+  /** What the panel shows: `pending` once the player opened the checkout (utils/payToJoin `payPhase`). */
+  phase: import('../utils/payToJoin').PayPhase
   msLeft: number
   /** The email the player pays with: their vteam email. */
   email: string | null

@@ -18,6 +18,18 @@ export function holdState(hold: PaymentHoldRow | null | undefined, now: number):
   return Date.parse(hold.expires_at) > now ? 'held' : 'checking'
 }
 
+/**
+ * What the pay panel shows (Dec 3 2026). Once the player has opened the checkout for this hold, it
+ * says "Payment pending" until the order shows up, never the Pay button again: Squarespace can take
+ * a minute to list a new order, and a Pay button back on screen got people paying twice.
+ */
+export type PayPhase = 'none' | 'held' | 'pending' | 'paid' | 'released'
+export function payPhase(state: PayHoldState, checkoutOpened: boolean): PayPhase {
+  if (state === 'checking') return 'pending'
+  if (state === 'held') return checkoutOpened ? 'pending' : 'held'
+  return state
+}
+
 /** Milliseconds left on a hold, never below 0. */
 export function holdMsLeft(hold: PaymentHoldRow | null | undefined, now: number): number {
   return hold ? Math.max(0, Date.parse(hold.expires_at) - now) : 0
