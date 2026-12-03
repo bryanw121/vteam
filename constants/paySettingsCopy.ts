@@ -1,5 +1,7 @@
 // Pay to join (#448): Settings → Payments' words, in their own file so they load with that screen.
 /** Where Squarespace keeps API keys (developers.squarespace.com, Dec 2026). Every mention uses this. */
+import { APP_NAME } from './copy'
+
 export const SQS_KEY_MENU = 'Settings → Advanced → Developer API Keys'
 
 export const PAY_SETTINGS_COPY = {
@@ -21,8 +23,8 @@ export const PAY_SETTINGS_COPY = {
   keyTooShort: 'Paste the whole key from Squarespace.',
   removeTitle: (name: string) => `Remove ${name}?`,
   removeBody: 'Games paid there go back to free until you pick another way to pay.',
-  unmatchedTitle: 'Payments nobody matched',
-  unmatchedIntro: "These came in on your store, but the email isn't anyone's on vteam. Message them, then clear it.",
+  unmatchedTitle: `Paid with an email not on ${APP_NAME}`,
+  unmatchedIntro: `Someone bought this game on your store, maybe straight from your site, with an email that isn't on ${APP_NAME}. Add them to the game or message them, then clear it.`,
   noEmail: 'No email on the order',
   creditTitle: 'Your credit',
   creditAt: (store: string) => `${store}. Join any of their open play games with it, whatever the price. Doesn't expire.`,
