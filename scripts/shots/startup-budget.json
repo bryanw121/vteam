@@ -86,5 +86,23 @@
       "GET sponsored_events select=event_id",
       "POST rpc/get_feed_span"
     ]
+  },
+  "events-desktop-month-start": {
+    "paintMs": null,
+    "requests": 11,
+    "allowedDuplicates": [],
+    "requestList": [
+      "GET app_config select=platform,min_version,store_url,message",
+      "GET chat_silences select=silenced_user_id,created_at,profiles!chat_silences_silenced_",
+      "GET club_members select=club:clubs(id,name,avatar_url)",
+      "GET external_programs select=id,kind,surface,region,state,series,org,title,venue,city,add",
+      "GET friend_requests select=id,requester_id,addressee_id,created_at,requester:profiles!f",
+      "GET friendships select=friend_id,is_best_friend,created_at,profile:profiles!friends",
+      "GET profiles select=id,username,first_name,last_name,avatar_url,position,skill_l",
+      "GET user_settings select=user_id,home_city_id,seen_banners,reminder_lead_minutes,hidd",
+      "HEAD notifications select=id",
+      "POST rpc/get_feed_span",
+      "POST rpc/get_my_conversations"
+    ]
   }
 }

@@ -8,30 +8,38 @@ import { buildFeedPrefetchScript } from '../utils/feedPrefetchScript'
 import { feedPrefetchTiming, takeFeedPrefetch } from '../lib/feedPrefetch.web'
 import { TIMEOUT_MESSAGE } from '../lib/serverHealth'
 import { HARD_TIMEOUT_MS } from '../utils/serverHealth'
-import { addMonths, monthEndIso, monthStartIso } from '../utils/monthKeys'
+import { monthEndIso, monthStartIso } from '../utils/monthKeys'
+import { feedFirstMonths } from '../utils/feedFirstMonths'
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import { localDateKey } from '../utils'
 import { EXTERNAL_SESSION_MAX_AGE_MS } from '../constants/events'
 /** A Date at this wall-clock time in the zone the tests run in (month is 1-based). */
 const localDate = (y: number, mo: number, d: number, h = 0, mi = 0) => new Date(y, mo - 1, d, h, mi)
 
-/** What the Events screen asks for first: the week strip's month(s) on a phone, this month + 3 on desktop. */
+/** What the Events screen asks for first: the screen's own function (#Dec 3 2026: this used to be a copy of the rule in this file, so the desktop mismatch in weeks that began last month went unseen). */
 function appSpan(now: Date, wide: boolean) {
-  const month = localDateKey(now).substring(0, 7)
-  if (wide) return { p_start: monthStartIso(month), p_end: monthEndIso(addMonths(month, 3)) }
-  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay())
-  const weekEnd = new Date(weekStart.getTime() + 6 * 86_400_000)
-  const m1 = localDateKey(weekStart).substring(0, 7)
-  const m2 = localDateKey(weekEnd).substring(0, 7)
-  return { p_start: monthStartIso(m1), p_end: monthEndIso(m2) }
+  const months = feedFirstMonths(now, wide)
+  return { p_start: monthStartIso(months[0]), p_end: monthEndIso(months[months.length - 1]) }
 }
 
 const DATES = [
   localDate(2026, 11, 7, 13, 20), // mid-month
   localDate(2026, 11, 30, 23, 50), // week runs into December
   localDate(2026, 12, 1, 0, 5), // week started in November
+  localDate(2026, 12, 3, 10, 0), // week started in November (desktop asked twice before Dec 2026)
   localDate(2026, 12, 31, 22, 0), // year end
   localDate(2026, 3, 8, 3, 0), // spring-forward day
 ]
+
+/** Every day of 2026 and 2027, early and late. */
+const EVERY_DAY = (() => {
+  const out: Date[] = []
+  for (let d = localDate(2026, 1, 1); d.getFullYear() < 2028; d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)) {
+    out.push(new Date(d.getFullYear(), d.getMonth(), d.getDate(), 0, 30), new Date(d.getFullYear(), d.getMonth(), d.getDate(), 23, 30))
+  }
+  return out
+})()
 
 describe('feedSpanArgs', () => {
   it.each(DATES.map(d => [d.toISOString(), d] as const))('matches the app span at %s, narrow and wide', (_, d) => {
@@ -40,6 +48,24 @@ describe('feedSpanArgs', () => {
       expect({ p_start: args.p_start, p_end: args.p_end }).toEqual(appSpan(d, wide))
       expect(args.p_external_updated_since).toBe(new Date(d.getTime() - EXTERNAL_SESSION_MAX_AGE_MS).toISOString())
     }
+  })
+
+  it('matches what the Events screen asks for on every day of two years, narrow and wide', () => {
+    const misses: string[] = []
+    for (const d of EVERY_DAY) {
+      for (const wide of [false, true]) {
+        const args = feedSpanArgs(d.getTime(), wide, EXTERNAL_SESSION_MAX_AGE_MS)
+        const app = appSpan(d, wide)
+        if (args.p_start !== app.p_start || args.p_end !== app.p_end) misses.push(`${localDateKey(d)} ${wide ? 'wide' : 'narrow'}`)
+      }
+    }
+    expect(misses).toEqual([])
+  })
+
+  it('the Events screen loads its desktop span through feedFirstMonths', () => {
+    // The span above is only the screen's if the screen uses this function for it.
+    const src = readFileSync(join(__dirname, '..', 'app', '(app)', '(tabs)', '(main)', 'index.tsx'), 'utf8')
+    expect(src).toMatch(/feedFirstMonths\(new Date\(`\$\{today\}T12:00:00`\), true\)/)
   })
 
   it('works the same from its own source (the way the inline script runs it)', () => {
