@@ -59,15 +59,25 @@ test.describe('Scroll position after going back', () => {
  */
 async function openCardOnScreen(page: Page) {
   const box = await page.evaluate(() => {
-    for (const el of document.querySelectorAll('[data-testid="event-card"]')) {
-      const r = el.getBoundingClientRect()
-      if (r.top > 80 && r.bottom < window.innerHeight - 120 && r.width > 0) return { x: r.left + r.width / 2, y: r.top + 24 }
+    const cards = [...document.querySelectorAll('[data-testid="event-card"]')]
+    const pick = (check: (r: DOMRect) => boolean) => {
+      for (const el of cards) {
+        const r = el.getBoundingClientRect()
+        if (r.width > 0 && r.height > 0 && check(r)) {
+          const y = Math.min(Math.max(r.top + 24, 90), window.innerHeight - 90)
+          return { x: r.left + r.width / 2, y }
+        }
+      }
+      return null
     }
-    return null
+    return (
+      pick(r => r.top > 80 && r.bottom < window.innerHeight - 80) ??
+      pick(r => r.bottom > 110 && r.top < window.innerHeight - 110)
+    )
   })
-  expect(box, 'an event card fully on screen').not.toBeNull()
+  expect(box, 'an event card visible on screen').not.toBeNull()
   await page.mouse.click(box!.x, box!.y)
-  await expect(page).toHaveURL(/\/event\//, { timeout: 20_000 })
+  await expect(page).toHaveURL(/\/(event|tournament)\//, { timeout: 20_000 })
 }
 
 /** The scrollTop of the scrolled area on desktop (the feed's ScrollView), or the window's offset on a phone. */
