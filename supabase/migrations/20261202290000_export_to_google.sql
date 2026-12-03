@@ -34,7 +34,7 @@ create table if not exists public.export_runs (
 alter table public.export_runs enable row level security;
 revoke all on public.export_runs from anon, authenticated;
 
-/** The export workflow's last step: it ran. The only write export_reader can make. */
+/** The last step of the export workflow: it ran. The only write export_reader can make. */
 create or replace function public.note_export_run(p_kind text, p_detail text default null)
 returns void
 language plpgsql
@@ -134,9 +134,15 @@ begin
 
   -- Exports to Google (BigQuery nightly, database backup weekly): only once one has run, so
   -- nothing is reported before the export is set up (Dec 2 2026).
-  for r in select kind, last_ok_at from public.export_runs loop
-    if r.last_ok_at < now() - case r.kind when 'nightly' then interval '48 hours' else interval '9 days' end then
-      check_name := 'export: ' || case r.kind when 'nightly' then 'BigQuery nightly' else 'weekly backup' end;
+  -- (The CASEs live in the query: in a PL/pgSQL IF, the first THEN ends the condition.)
+  for r in
+    select e.last_ok_at,
+           case e.kind when 'nightly' then interval '48 hours' else interval '9 days' end as max_age,
+           case e.kind when 'nightly' then 'BigQuery nightly' else 'weekly backup' end as label
+      from public.export_runs e
+  loop
+    if r.last_ok_at < now() - r.max_age then
+      check_name := 'export: ' || r.label;
       detail := 'no successful run since ' || to_char(r.last_ok_at at time zone 'America/Chicago', 'Mon DD HH12:MI AM');
       return next;
     end if;
