@@ -84,7 +84,7 @@ export const SKILL_LEVEL_LABELS: Record<string, string> = {
 }
 
 /** Approval-gated events: told to the player before they tap (event page, feed card) and echoed in the host form. */
-export const APPROVAL_REQUIRED_NOTE = 'The host reviews requests for this event'
+export const APPROVAL_REQUIRED_NOTE = 'The host reviews requests for this game'
 
 /** Username sign-in: the same message for an unknown username and a wrong password (no account enumeration). */
 export const INCORRECT_USERNAME_OR_PASSWORD = 'Incorrect username or password'
@@ -112,6 +112,21 @@ export const NO_SHOW_MESSAGE_HOST = 'Message host'
 
 /** Shown in place of someone who deleted their account (e.g. the other side of a DM). */
 export const DELETED_USER_LABEL = 'Deleted user'
+/**
+ * The event footer's buttons (Dec 3 2026: sentence case like every other button, and "game"
+ * like the leave sheet it opens; it said "Join event" / "Leave Waitlist"). Checks find these
+ * buttons by testID, never by these words.
+ */
+export const EVENT_FOOTER_COPY = {
+  join: 'Join game',
+  leave: 'Leave game',
+  joinWaitlist: 'Join waitlist',
+  leaveWaitlist: 'Leave waitlist',
+  request: 'Request to join',
+  cancelRequest: 'Cancel request',
+  requestAgain: 'Request again',
+} as const
+
 /** The leave sheet (#171): what leaving costs, said before it happens. Lines come from utils/leaveConsequences.ts. */
 export const LEAVE_COPY = {
   title: 'Leave this game?',

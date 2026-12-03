@@ -122,11 +122,12 @@ export function PreviewStep({ draft, clubs, onSaveDraft, onPublish, saving, edit
         <TouchableOpacity
           onPress={onPublish}
           disabled={saving}
+          testID="tournament-publish"
           style={{ backgroundColor: theme.colors.primary, borderRadius: theme.radius.full, padding: 16, alignItems: 'center' }}
         >
           {saving
             ? <Spinner color={theme.colors.onPrimary} />
-            : <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.onPrimary }}>Publish Tournament</Text>
+            : <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.onPrimary }}>Publish tournament</Text>
           }
         </TouchableOpacity>
         <TouchableOpacity

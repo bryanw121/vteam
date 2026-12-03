@@ -14,7 +14,8 @@ tags: [guest]
     timeout: 30000
 - assertVisible: ".*Android open play.*"
 - takeScreenshot: guest-event
-- tapOn: "Join event"
+- tapOn:
+    id: join-event
 - extendedWaitUntil:
     visible:
       id: join-context

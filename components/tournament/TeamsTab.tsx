@@ -54,7 +54,7 @@ export function TeamsTab({ teams, myTeam, viewerId, isCreator, registrationOpen,
       {/* Captain action strip */}
       {myTeam && myTeam.captain_user_id === viewerId && (
         <View style={{ marginBottom: 14 }}>
-          <Button label="Invite Players" icon="person-add-outline" onPress={actions.onInvite} />
+          <Button label="Invite players" icon="person-add-outline" onPress={actions.onInvite} />
         </View>
       )}
 
