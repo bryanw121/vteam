@@ -52,10 +52,10 @@ test.describe('Scroll position after going back', () => {
   })
 })
 
-/** Opens Book a court from the create menu: a pushed route with no data of its own, so it works on any database. */
+/** Opens Book a court from the Host sheet: a pushed route with no data of its own, so it works on any database. */
 async function openBookACourt(page: Page) {
   await page.getByTestId('create-menu-button').locator('visible=true').first().click()
-  // Inside the menu: the desktop left rail has a Book a court row too.
+  // Inside the sheet: the desktop left rail has a Book a court row too.
   await page.getByTestId('create-menu').locator('visible=true').getByText('Book a court', { exact: true }).first().click()
   await expect(page).toHaveURL(/\/book/)
 }

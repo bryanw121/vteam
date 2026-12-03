@@ -32,7 +32,7 @@ test.use({ timezoneId: AUSTIN_TZ })
 const MOBILE = { width: 390, height: 844 }
 const DESKTOP = { width: 1280, height: 800 }
 
-/** The create button on screen: the tab bar's on phones, the FAB on wide web. */
+/** Host on the Events header (v2, #470: it was the tab bar's + and the top bar's Create). */
 function createButton(page: Page): Locator {
   return page.getByTestId('create-menu-button').filter({ visible: true }).first()
 }
@@ -53,8 +53,8 @@ async function openCreateMenu(page: Page) {
 
 const facility = (page: Page, id: string) => page.getByTestId(`book-facility-${id}`)
 
-test.describe('create menu (guest)', () => {
-  for (const [name, viewport] of [['mobile tab bar', MOBILE], ['desktop FAB', DESKTOP]] as const) {
+test.describe('Host sheet (guest)', () => {
+  for (const [name, viewport] of [['phone Host', MOBILE], ['desktop Host', DESKTOP]] as const) {
     test(`${name}: both groups show, Book a court opens /book`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await mockCourts(page, 'live')

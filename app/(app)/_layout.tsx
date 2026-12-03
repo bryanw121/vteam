@@ -2,13 +2,13 @@ import { useEffect } from 'react'
 import { Image, Platform, View } from 'react-native'
 import { Stack, useRouter, usePathname } from 'expo-router'
 import { theme, BADGE_DEFINITIONS, BREAKPOINTS, DESKTOP, TABS, tabIndexFromPath, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
-import { DesktopCreateMenu, TopBar } from '../../components/nav/TopBar'
+import { TopBar } from '../../components/nav/TopBar'
 import { LeftRailSlot } from '../../components/nav/LeftRailSlot'
 import { WebNavContext } from '../../contexts/webNav'
 import { SentryErrorBoundary } from '../../components/SentryErrorBoundary'
 import { ChatUnreadProvider, useChatUnread } from '../../hooks/useChatUnread'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
-import { useCreateMenu } from '../../hooks/nav/useCreateMenu'
+import { useSession } from '../../contexts/session'
 import { usePlayerSetupGate } from '../../hooks/usePlayerSetupGate'
 import { routes, toRoute } from '../../utils/routes'
 import { queryString } from '../../utils/urlState'
@@ -67,9 +67,12 @@ function AppLayoutInner() {
     if (Platform.OS === 'web') return
     BADGE_IMAGE_URLS.forEach(url => { void Image.prefetch(url) })
   }, [])
-  const createMenu = useCreateMenu()
   const isNarrowWeb = useIsNarrowWeb(BREAKPOINTS.sidebar)
-  const showLeftRail = !useIsNarrowWeb(BREAKPOINTS.leftRail)
+  const { isGuest } = useSession()
+  // A guest on Chat or Profile sees only the sign-in card: no left rail beside it, so the
+  // card sits in the middle of the window, not of what the rail leaves (v2, #470).
+  const signInPage = isGuest && TABS.some(tab => tab.requiresAuth && tab.path === pathname)
+  const showLeftRail = !useIsNarrowWeb(BREAKPOINTS.leftRail) && !signInPage
 
   function goToTab(index: number) {
     // Back to the tab with the filters it last had (utils/tabViews).
@@ -85,7 +88,7 @@ function AppLayoutInner() {
         <SentryErrorBoundary>
         <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
           {/* Facebook-style frame (Dec 2 2026): top bar, then the left rail (wide enough) and the screen. */}
-          <TopBar activeIndex={sidebarActive} chatUnread={chatUnread} onSelect={goToTab} createMenu={createMenu} />
+          <TopBar activeIndex={sidebarActive} chatUnread={chatUnread} onSelect={goToTab} />
           <View style={{ flex: 1, flexDirection: 'row', minHeight: 0 }}>
           {showLeftRail && <LeftRailSlot />}
 
@@ -112,7 +115,6 @@ function AppLayoutInner() {
             </View>
           </View>
           </View>
-          <DesktopCreateMenu createMenu={createMenu} />
         </View>
         </SentryErrorBoundary>
       </WebNavContext.Provider>
