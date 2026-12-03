@@ -3,6 +3,13 @@ import type { LeaveReason } from '../types'
 /** User-facing copy shared across screens. */
 
 /** The app's name as people see it: the browser tab title on web and the iOS home-screen label. */
+/**
+ * The "opens another site" arrow, always drawn as text: a bare ↗ (U+2197) turns into a blue emoji
+ * tile on iPhones (Dec 3 2026, the outside session sheet's Directions and Book on Volleyworld).
+ * The text variation selector (U+FE0E) keeps it in the label's font and colour.
+ */
+export const EXTERNAL_ARROW = '\u2197\uFE0E'
+
 export const APP_NAME = 'VTeam'
 /** Badge on feed cards for games and tournaments made in vteam (not outside sessions). */
 export const HOSTED_ON_VTEAM = `Hosted on ${APP_NAME}`
