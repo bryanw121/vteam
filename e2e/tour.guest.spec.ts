@@ -47,13 +47,13 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
         await expectStep(page, i)
         if (STEPS[i].tab === 'events') await expectEventsTab(page)
         if (STEPS[i].target === 'create-button') {
-          // The spotlight surrounds the real + button (tab bar on mobile, FAB on desktop).
+          // The spotlight surrounds the real Host button on the Events header.
           const spot = (await page.getByTestId('tour-spotlight').boundingBox())!
-          const plus = (await page.getByTestId('create-menu-button').locator('visible=true').boundingBox())!
-          expect(plus.x).toBeGreaterThanOrEqual(spot.x)
-          expect(plus.y).toBeGreaterThanOrEqual(spot.y)
-          expect(plus.x + plus.width).toBeLessThanOrEqual(spot.x + spot.width + 1)
-          expect(plus.y + plus.height).toBeLessThanOrEqual(spot.y + spot.height + 1)
+          const host = (await page.getByTestId('create-menu-button').locator('visible=true').boundingBox())!
+          expect(host.x).toBeGreaterThanOrEqual(spot.x)
+          expect(host.y).toBeGreaterThanOrEqual(spot.y)
+          expect(host.x + host.width).toBeLessThanOrEqual(spot.x + spot.width + 1)
+          expect(host.y + host.height).toBeLessThanOrEqual(spot.y + spot.height + 1)
         }
         if (i === STEPS.length - 1) break
         if (i === 1) {

@@ -9,18 +9,21 @@ jest.mock('../hooks/useRequireSignIn', () => ({ useRequireSignIn: () => () => mo
 import { useCreateMenu } from '../hooks/nav/useCreateMenu'
 import { UnreadPip } from '../components/ui/UnreadPip'
 
-describe('useCreateMenu (#426)', () => {
+describe('useCreateMenu (the Host sheet, #426 / #470)', () => {
   beforeEach(() => { jest.useFakeTimers(); mockPush.mockClear() })
   afterEach(() => jest.useRealTimers())
 
-  it('opens, closes and toggles', () => {
+  it('opens and closes, and closes when an option is picked', () => {
+    mockSignedIn = true
     const { result } = renderHook(() => useCreateMenu())
     expect(result.current.open).toBe(false)
-    act(() => result.current.toggle())
+    act(() => result.current.show())
     expect(result.current.open).toBe(true)
-    expect(result.current.openRef.current).toBe(true)
-    act(() => { result.current.toggle(); jest.runAllTimers() })
-    expect(result.current.openRef.current).toBe(false)
+    act(() => result.current.hide())
+    expect(result.current.open).toBe(false)
+    act(() => result.current.show())
+    act(() => result.current.choose({ label: 'Book a court', path: '/book', icon: 'calendar-clear-outline', requiresAuth: false } as never))
+    expect(result.current.open).toBe(false)
   })
 
   it('a guest picking an option that needs an account goes to sign-in, not the screen', () => {

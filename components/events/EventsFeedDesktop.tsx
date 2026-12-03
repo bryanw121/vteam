@@ -24,7 +24,8 @@ import type { DesktopFeedDay, EventWithDetails, EventsFeedDesktopProps, FeedCard
 
 /** Two cards a row, with the 10px gap (a web-only width). */
 /** One card per row in the centred feed column (Dec 2 2026; was two per row across the whole width). */
-const HALF = { width: '100%' } as unknown as ViewStyle
+// Two cards per row in the centred column (v2, #470).
+const HALF = { width: 'calc(50% - 5px)' } as unknown as ViewStyle
 
 function RowCard({ event, cards, menuInset = false }: { event: EventWithDetails; cards: FeedCardContext; menuInset?: boolean }) {
   return (

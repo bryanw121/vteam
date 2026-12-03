@@ -42,7 +42,7 @@ export const TOURS = {
         target: TOUR_TARGETS.create,
         tab: 'events',
         title: 'Host or book',
-        body: 'Use + to create an event or book a court.',
+        body: 'Tap Host to start a game, run a tournament or book a court.',
       },
       {
         target: TOUR_TARGETS.tab('clubs'),
