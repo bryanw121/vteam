@@ -123,7 +123,7 @@ export function DetailsTab({
   // A game paid on Squarespace marks players paid itself: no Venmo button, no "I've paid" switch.
   const squarespace = !!pay?.link
   const showPay = squarespace && !!pay && !isHostOrCohost && !event.cancelled_at
-  const payUrgent = pay?.state === 'held' || pay?.state === 'checking'
+  const payUrgent = pay?.phase === 'held' || pay?.phase === 'pending'
   const payCard = pay ? (
     <View style={shared.evCard} testID="pay-card">
       <PayToJoinPanel pay={pay} isAttending={eventStatus.isAttending} />
@@ -184,6 +184,7 @@ export function DetailsTab({
         event={event}
         status={eventStatus}
         awaitingPayment={payUrgent}
+        paymentPending={pay?.phase === 'pending'}
         friendsGoing={friendsGoing}
         onOpenPeople={onOpenPeople}
         footer={eventStatus.isAttending && !event.cancelled_at && eventDateMs(event.event_date) > Date.now()

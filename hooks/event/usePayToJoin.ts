@@ -4,11 +4,12 @@ import { supabase } from '../../lib/supabase'
 import { invalidate, queryKey, useQuery } from '../../lib/query'
 import { openCheckout } from '../../lib/openCheckout'
 import { clearHoldReminders, scheduleHoldReminders } from '../../lib/payHoldReminders'
+import { markCheckoutOpened, wasCheckoutOpened } from '../../lib/payCheckoutMemory'
 import { toast } from '../../lib/toast'
 import { track } from '../../lib/analytics'
 import { useSession } from '../../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../../constants'
-import { holdMsLeft, holdState, isFreshHold } from '../../utils/payToJoin'
+import { holdMsLeft, holdState, isFreshHold, payPhase } from '../../utils/payToJoin'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { eventKeys } from './keys'
 import { fetchPaymentLink } from './paymentLink'
@@ -62,6 +63,11 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   const [now, setNow] = useState(() => Date.now())
   const state = holdState(hold.data, now)
   const [checking, setChecking] = useState(false)
+  // Opened the checkout for this hold: "Payment pending" from then on, never Pay again.
+  const [checkoutHold, setCheckoutHold] = useState<string | null>(null)
+  const holdId = hold.data?.id ?? null
+  const checkoutOpened = !!holdId && (checkoutHold === holdId || wasCheckoutOpened(holdId))
+  const phase = payPhase(state, checkoutOpened)
   const [sheetOpen, setSheetOpen] = useState(false)
   const openedFor = useRef<string | null>(null)
 
@@ -125,17 +131,19 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   const pay = useCallback(async () => {
     if (!link.data) return
     track(ANALYTICS_EVENTS.payCheckoutOpened, {})
+    if (holdId) { markCheckoutOpened(holdId); setCheckoutHold(holdId) }
     await openCheckout(link.data.product_url)
     await checkNow()
-  }, [link.data, checkNow])
+  }, [link.data, checkNow, holdId])
 
   // The 5- and 1-minute banners, on any screen, while the spot is held.
   useEffect(() => {
     const h = hold.data
     if (!h) return
-    if (state === 'held') scheduleHoldReminders(h.id, h.expires_at, title, () => { void pay() }, userId)
+    // No "pay now" banners once they've gone to pay: the order is on its way.
+    if (state === 'held' && !checkoutOpened) scheduleHoldReminders(h.id, h.expires_at, title, () => { void pay() }, userId)
     else clearHoldReminders(h.id)
-  }, [state, hold.data, title, pay, userId])
+  }, [state, hold.data, title, pay, userId, checkoutOpened])
 
   const setAltEmail = useCallback(async (email: string) => {
     const { error } = await supabase.rpc('set_payment_alt_email', { p_event_id: eventId, p_email: email.trim() })
@@ -183,6 +191,7 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     link: link.data ?? null,
     hold: hold.data ?? null,
     state,
+    phase,
     msLeft: holdMsLeft(hold.data, now),
     email: session?.user?.email ?? null,
     checking,

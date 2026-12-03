@@ -75,7 +75,7 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
   )
 }
 
-export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer, awaitingPayment = false }: EventWhoIsInProps) {
+export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer, awaitingPayment = false, paymentPending = false }: EventWhoIsInProps) {
   const going = attendeeRowsWithProfiles(event).filter(a => a.status === 'attending')
   const previews = going.slice(0, AVATARS)
   const count = status.count
@@ -108,7 +108,7 @@ export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer
         {(status.isAttending || status.isWaitlisted) && (
           <View style={[shared.evStatusPill, (status.isWaitlisted || awaitingPayment) && shared.evStatusPillWait]}>
             <Text style={[shared.evStatusText, (status.isWaitlisted || awaitingPayment) && shared.evStatusTextWait]}>
-              {awaitingPayment ? PAY_COPY.pill : status.isAttending ? "You're going" : `#${status.waitlistPosition} on waitlist`}
+              {paymentPending ? PAY_COPY.pending : awaitingPayment ? PAY_COPY.pill : status.isAttending ? "You're going" : `#${status.waitlistPosition} on waitlist`}
             </Text>
           </View>
         )}
