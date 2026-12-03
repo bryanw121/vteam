@@ -16,6 +16,9 @@ import type { NotificationItem } from '../types'
 export function useEventsNotifications() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const [notifOpen, setNotifOpen] = useState(false)
+  // The list is read once the popup opens; it is the same cached first page the inbox shows,
+  // so See all paints at once (Dec 3 2026). Until then only the unread count is read.
   const {
     notifications: notifItems,
     unreadCount,
@@ -23,8 +26,7 @@ export function useEventsNotifications() {
     markRead,
     markAllRead,
     loading: notifLoading,
-  } = useNotifications({ fetchListOnMount: false })
-  const [notifOpen, setNotifOpen] = useState(false)
+  } = useNotifications({ fetchListOnMount: notifOpen })
 
   const openNotifItem = useCallback(
     async (item: NotificationItem) => {
