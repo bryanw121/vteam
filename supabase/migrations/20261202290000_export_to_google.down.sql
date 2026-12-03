@@ -1,0 +1,106 @@
+-- Undo 20261202290000_export_to_google.sql: health_problems() as #463 left it, no export role.
+/** Everything failing right now, one row per check. p_probe_site: false in tests (no network). */
+create or replace function public.health_problems(p_probe_site boolean default true)
+returns table (check_name text, detail text)
+language plpgsql
+volatile
+security definer
+set search_path = public, extensions
+as $$
+declare r record; v_status integer; v_url text;
+begin
+  -- The site answers.
+  if p_probe_site then
+    select site_url into v_url from public.alert_config;
+    if v_url is not null then
+      begin
+        perform extensions.http_set_curlopt('CURLOPT_TIMEOUT_MS', '10000');
+        select status into v_status from extensions.http_get(v_url);
+      exception when others then v_status := null;
+      end;
+      if v_status is distinct from 200 then
+        check_name := 'site: vteamvolleyball.com'; detail := 'answered ' || coalesce(v_status::text, 'nothing (timeout or error)');
+        return next;
+      end if;
+    end if;
+  end if;
+
+  -- Cron jobs: present, active, recently successful, not failing on and off.
+  if to_regclass('cron.job') is not null then
+    for r in
+      select x.jobname, x.max_age_minutes, j.jobid, j.active,
+             (select max(d.end_time) from cron.job_run_details d where d.jobid = j.jobid and d.status = 'succeeded') as last_ok,
+             (select count(*) from cron.job_run_details d where d.jobid = j.jobid and d.status = 'failed' and d.start_time > now() - interval '24 hours') as failed
+        from public.alert_job_expectations x left join cron.job j on j.jobname = x.jobname
+    loop
+      if r.jobid is null then
+        if r.jobname <> 'kudos-reminders' or exists (select 1 from public.alert_config) then
+          check_name := 'job: ' || r.jobname; detail := 'missing'; return next;
+        end if;
+      elsif not r.active then
+        check_name := 'job: ' || r.jobname; detail := 'turned off'; return next;
+      elsif r.last_ok is null or r.last_ok < now() - make_interval(mins => r.max_age_minutes) then
+        check_name := 'job: ' || r.jobname;
+        detail := 'no successful run since ' || coalesce(to_char(r.last_ok at time zone 'America/Chicago', 'Mon DD HH12:MI AM'), 'ever')
+                  || ' (limit ' || r.max_age_minutes || ' min)';
+        return next;
+      elsif r.failed >= 3 then
+        check_name := 'job: ' || r.jobname; detail := r.failed || ' failed runs in 24 h'; return next;
+      end if;
+    end loop;
+  end if;
+
+  -- Outside schedules (Skelly imports), same limits as scripts/feed-freshness.mjs.
+  if coalesce((select max(updated_at) from public.external_sessions where region = 'austin'), '-infinity') < now() - interval '3 hours' then
+    check_name := 'feed: outside sessions'; detail := 'no import in 3 h'; return next;
+  end if;
+  if coalesce((select max(updated_at) from public.external_programs), '-infinity') < now() - interval '6 hours' then
+    check_name := 'feed: leagues and tournaments'; detail := 'no import in 6 h'; return next;
+  end if;
+
+  -- Players waiting to pay, and Squarespace hasn't been checked for them.
+  for r in
+    select s.name, count(*) as waiting
+      from public.event_payment_holds h
+      join public.event_payment_links l on l.event_id = h.event_id
+      join public.payment_stores s on s.id = l.store_id
+     where h.paid_at is null and h.released_at is null and h.held_at < now() - interval '10 minutes'
+       and coalesce(s.last_synced_at, '-infinity') < now() - interval '10 minutes'
+     group by s.name
+  loop
+    check_name := 'payments: ' || r.name; detail := r.waiting || ' players waiting, no Squarespace check in 10 min'; return next;
+  end loop;
+
+  -- Usage metrics are kept forever (Dec 2 2026): say when they outgrow their budget, so old raw
+  -- months can move to Storage before the database fills (their summaries stay).
+  if public.metrics_storage_mb() > 1024 then
+    check_name := 'storage: usage metrics';
+    detail := public.metrics_storage_mb() || ' MB, over the 1 GB budget: archive raw months older than a year';
+    return next;
+  end if;
+
+  -- The rest of job_health(): points, crashes, webhook calls.
+  for r in select * from public.job_health() h where h.check_name in ('points: unpaid attendees', 'app: crashes', 'pg_net: responses') loop
+    if (r.check_name = 'pg_net: responses' and r.failures_24h >= 3) or (r.check_name <> 'pg_net: responses' and r.ok = false) then
+      check_name := r.check_name; detail := r.detail; return next;
+    end if;
+  end loop;
+end;
+$$;
+revoke all on function public.health_problems(boolean) from public, anon, authenticated;
+
+drop function if exists public.note_export_run(text, text);
+drop table if exists public.export_runs;
+do $$
+begin
+  if exists (select 1 from pg_roles where rolname = 'export_reader') then
+    alter default privileges in schema public revoke select on tables from export_reader;
+    alter default privileges in schema public revoke select on sequences from export_reader;
+    revoke select on all tables in schema public from export_reader;
+    revoke select on all sequences in schema public from export_reader;
+    revoke usage on schema public from export_reader;
+    drop role export_reader;
+  end if;
+end $$;
+
+select public.unnote_migration('20261202290000_export_to_google.sql');

@@ -154,6 +154,7 @@ We may use information to operate, maintain and improve the Service and to devel
 | Apple and Google (Firebase) | Deliver push notifications to your device |
 | Google Maps Platform | Venue search: what a host types to find a venue is sent to Google |
 | Sentry | Crash and error reporting |
+| Google Cloud | Long-term usage totals (without account or device ids), and weekly database backups kept for 35 days |
 | Google and Apple | Sign-in, if you choose it; app distribution |
 
 These providers may process data in the United States and other countries.
