@@ -4,7 +4,7 @@ import { Text } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import { useFocusRefetch } from '../../../../lib/query'
 import { useSession } from '../../../../contexts/session'
-import { eventHistoryKey, useEventHistory } from '../../../../hooks/useEventHistory'
+import { eventHistoryKey, useUpcomingHosted } from '../../../../hooks/useUpcomingHosted'
 import { EventCard } from '../../../../components/EventCard'
 import { ScreenState } from '../../../../components/ui'
 import { shared, theme } from '../../../../constants'
@@ -12,7 +12,7 @@ import { HISTORY_LOAD_ERROR } from '../../../../constants/copy'
 
 export default function ProfileHostedEventsScreen() {
   const { userId } = useSession()
-  const hosted = useEventHistory('hosted-upcoming')
+  const hosted = useUpcomingHosted()
   useFocusRefetch(eventHistoryKey('hosted-upcoming', userId))
   const [refreshing, setRefreshing] = useState(false)
   const events = hosted.data ?? []

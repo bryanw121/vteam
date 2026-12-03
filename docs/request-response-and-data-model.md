@@ -438,7 +438,7 @@ types fall into four groups:
 > Do not edit this section by hand. Run `npm run docs:update` and commit the
 > result. CI runs `npm run docs:check` and blocks a merge if it is stale.
 >
-> Inventory fingerprint: `fc4d7aa2b9b9`
+> Inventory fingerprint: `ead1c328a1f7`
 
 This inventory is generated from the repository's TypeScript and SQL. It is the
 fast lookup layer; the surrounding prose explains intent and relationships.
@@ -474,7 +474,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `event_payment_holds` | [`hooks/event/usePayToJoin.ts:31`](../hooks/event/usePayToJoin.ts#L31)<br>[`supabase/functions/squarespace-sync/handler.ts:98`](../supabase/functions/squarespace-sync/handler.ts#L98) |
 | `event_payment_links` | [`hooks/event/paymentLink.ts:12`](../hooks/event/paymentLink.ts#L12) |
 | `event_payments` | [`hooks/event/useEventPayments.ts:17`](../hooks/event/useEventPayments.ts#L17) |
-| `events` | [`hooks/event/useDeleteEvent.ts:14`](../hooks/event/useDeleteEvent.ts#L14)<br>[`hooks/event/useEventData.ts:31`](../hooks/event/useEventData.ts#L31)<br>[`hooks/feed/fallback.ts:26`](../hooks/feed/fallback.ts#L26)<br>[`hooks/host/useHostContext.ts:44`](../hooks/host/useHostContext.ts#L44)<br>[`hooks/host/useHostForm.ts:63`](../hooks/host/useHostForm.ts#L63)<br>[`hooks/useClub.ts:46`](../hooks/useClub.ts#L46)<br>+5 more files |
+| `events` | [`hooks/event/useDeleteEvent.ts:14`](../hooks/event/useDeleteEvent.ts#L14)<br>[`hooks/event/useEventData.ts:31`](../hooks/event/useEventData.ts#L31)<br>[`hooks/feed/fallback.ts:26`](../hooks/feed/fallback.ts#L26)<br>[`hooks/host/useHostContext.ts:44`](../hooks/host/useHostContext.ts#L44)<br>[`hooks/host/useHostForm.ts:63`](../hooks/host/useHostForm.ts#L63)<br>[`hooks/useClub.ts:46`](../hooks/useClub.ts#L46)<br>+6 more files |
 | `external_programs` | [`hooks/useExternalPrograms.ts:17`](../hooks/useExternalPrograms.ts#L17) |
 | `external_sessions` | [`hooks/feed/fallback.ts:62`](../hooks/feed/fallback.ts#L62)<br>[`hooks/useOutsideSession.ts:17`](../hooks/useOutsideSession.ts#L17)<br>[`utils/alsoOnQuery.ts:21`](../utils/alsoOnQuery.ts#L21) |
 | `feedback_submissions` | [`app/(app)/(tabs)/settings/feedback.tsx:72`](../app/%28app%29/%28tabs%29/settings/feedback.tsx#L72)<br>[`supabase/functions/send-feedback-email/handler.ts:88`](../supabase/functions/send-feedback-email/handler.ts#L88) |
@@ -672,7 +672,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | Court queue for open play (#333) | [`CourtQueueRule`](../types/index.ts#L2916), [`CourtQueueGame`](../types/index.ts#L2918), [`CourtQueueState`](../types/index.ts#L2920), [`CourtQueueSnapshot`](../types/index.ts#L2929), [`CourtQueuePlace`](../types/index.ts#L2931), [`CourtQueue`](../types/index.ts#L2933), [`CourtQueueTally`](../types/index.ts#L2942), [`DesktopFeedDay`](../types/index.ts#L2945), [`DesktopFeedMonth`](../types/index.ts#L2952), [`ColorScheme`](../types/index.ts#L2956), [`AppearancePref`](../types/index.ts#L2958), [`AppearanceApplied`](../types/index.ts#L2960) |
 | Sign in / sign up (Nov 2026 redesign) | [`AuthTab`](../types/index.ts#L2964), [`AuthScreenProps`](../types/index.ts#L2965), [`AuthCtaProps`](../types/index.ts#L2973), [`GoogleButtonProps`](../types/index.ts#L2980), [`VteamMarkProps`](../types/index.ts#L2981) |
 | Event page (Party invite layout) | [`EventHeroProps`](../types/index.ts#L2988), [`EventWhenWhereProps`](../types/index.ts#L2993), [`EventWhoIsInProps`](../types/index.ts#L2997), [`EventHostNoteProps`](../types/index.ts#L3008), [`EventFactChipsProps`](../types/index.ts#L3014), [`ShareLinkInput`](../types/index.ts#L3017), [`ProgramSheetProps`](../types/index.ts#L3031) |
-| Pay to join with Squarespace (#448) | [`PaymentLinkRow`](../types/index.ts#L3044), [`PaymentHoldRow`](../types/index.ts#L3055), [`RefundChoice`](../types/index.ts#L3070), [`RefundOffer`](../types/index.ts#L3073), [`RefundRequest`](../types/index.ts#L3085), [`PaymentCredit`](../types/index.ts#L3101), [`PayHoldState`](../types/index.ts#L3104), [`OpenPaymentHold`](../types/index.ts#L3107), [`PayToJoinApi`](../types/index.ts#L3110), [`PaymentStore`](../types/index.ts#L3136), [`EventPaymentRow`](../types/index.ts#L3149), [`StoreProduct`](../types/index.ts#L3152), [`HostPayLink`](../types/index.ts#L3161), [`UnmatchedPayment`](../types/index.ts#L3171), [`HostPayMode`](../types/index.ts#L3184), [`HostPayApi`](../types/index.ts#L3187) |
+| Pay to join with Squarespace (#448) | [`PaymentLinkRow`](../types/index.ts#L3044), [`PaymentHoldRow`](../types/index.ts#L3055), [`RefundChoice`](../types/index.ts#L3070), [`RefundOffer`](../types/index.ts#L3073), [`RefundRequest`](../types/index.ts#L3085), [`PaymentCredit`](../types/index.ts#L3101), [`PayHoldState`](../types/index.ts#L3104), [`OpenPaymentHold`](../types/index.ts#L3107), [`PayToJoinApi`](../types/index.ts#L3110), [`PaymentStore`](../types/index.ts#L3136), [`EventPaymentRow`](../types/index.ts#L3149), [`StoreProduct`](../types/index.ts#L3152), [`HostPayLink`](../types/index.ts#L3161), [`UnmatchedPayment`](../types/index.ts#L3171), [`HostPayMode`](../types/index.ts#L3184), [`HostPayApi`](../types/index.ts#L3187), [`Cursor`](../types/index.ts#L3195), [`Page`](../types/index.ts#L3197), [`PagedResult`](../types/index.ts#L3199) |
 
 ### Constrained string values
 
