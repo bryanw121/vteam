@@ -53,31 +53,20 @@ test.describe('Scroll position after going back', () => {
 })
 
 /**
- * Opens the first event card that is already on screen, clicking where it is: the Host button sits
- * in the Events header (v2, #470), and clicking it would scroll the page back to the top first,
- * which is the very offset these tests check is NOT restored.
+ * Opens Book a court from the Host sheet without moving the page: Host sits in the Events header
+ * (v2, #470), scrolled out of view here, and a normal click would scroll back to the top first,
+ * the very offset these tests check is not restored. A DOM click() fires onPress (react-native-web
+ * presses on the native click event) without scrolling.
  */
-async function openCardOnScreen(page: Page) {
-  const box = await page.evaluate(() => {
-    const cards = [...document.querySelectorAll('[data-testid="event-card"]')]
-    const pick = (check: (r: DOMRect) => boolean) => {
-      for (const el of cards) {
-        const r = el.getBoundingClientRect()
-        if (r.width > 0 && r.height > 0 && check(r)) {
-          const y = Math.min(Math.max(r.top + 24, 90), window.innerHeight - 90)
-          return { x: r.left + r.width / 2, y }
-        }
-      }
-      return null
-    }
-    return (
-      pick(r => r.top > 80 && r.bottom < window.innerHeight - 80) ??
-      pick(r => r.bottom > 110 && r.top < window.innerHeight - 110)
-    )
+async function openBookACourt(page: Page) {
+  await page.evaluate(() => {
+    const host = [...document.querySelectorAll<HTMLElement>('[data-testid="create-menu-button"]')].find(el => el.offsetParent !== null)
+    host?.click()
   })
-  expect(box, 'an event card visible on screen').not.toBeNull()
-  await page.mouse.click(box!.x, box!.y)
-  await expect(page).toHaveURL(/\/(event|tournament)\//, { timeout: 20_000 })
+  const option = page.getByTestId('create-menu-venue-book-a-court').filter({ visible: true }).first()
+  await expect(option).toBeVisible()
+  await option.evaluate(el => (el as HTMLElement).click())
+  await expect(page).toHaveURL(/\/book/, { timeout: 20_000 })
 }
 
 /** The scrollTop of the scrolled area on desktop (the feed's ScrollView), or the window's offset on a phone. */
@@ -98,12 +87,11 @@ test.describe('Events keeps its place after going back (#254)', () => {
       await page.goto(`${BASE_URL}/`)
       await expect(page.getByTestId('events-feed')).toBeVisible({ timeout: 20_000 })
       await page.mouse.move(640, 500)
-      await expect(page.getByTestId('event-card').first()).toBeVisible({ timeout: 20_000 })
       for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 150); await page.waitForTimeout(50) }
       await expect.poll(() => feedOffset(page)).toBeGreaterThan(100)
       await page.waitForTimeout(300) // let the throttled scroll event record the offset
       const y = await feedOffset(page)
-      await openCardOnScreen(page)
+      await openBookACourt(page)
       await page.goBack()
       await expect(page.getByTestId('events-feed')).toBeVisible({ timeout: 20_000 })
       await expect.poll(() => feedOffset(page), { timeout: 5_000 }).toBeGreaterThan(y - 5)
@@ -124,7 +112,7 @@ test.describe('Events keeps its place after going back (#254)', () => {
       })).toBeGreaterThan(220)
       await page.waitForTimeout(400)
       const y = await page.evaluate(() => window.scrollY)
-      await openCardOnScreen(page)
+      await openBookACourt(page)
       // From the moment Back starts, record every frame where the filter chips are on screen at the wrong offset.
       await page.evaluate((target) => {
         const w = window as unknown as { __topFrames: number[] }
