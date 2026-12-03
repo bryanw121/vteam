@@ -23,7 +23,7 @@ import { formatDate } from '../../../../utils/dateFormat'
  */
 export default function PaymentsScreen() {
   const { userId } = useSession()
-  const { stores, isLoading, error, connect, remove } = usePaymentStores()
+  const { stores, isLoading, error, connect, remove, refetch } = usePaymentStores()
   // Clubs the host runs (a club can have its own store). Same key as the host form's read.
   const clubs = useQuery<OwnedClubOption[]>(
     userId ? queryKey('clubs', 'owned', userId) : null,
@@ -57,7 +57,7 @@ export default function PaymentsScreen() {
   return (
     <View style={shared.screen}>
       <ScrollView contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: 32, gap: theme.spacing.md }]} keyboardShouldPersistTaps="handled">
-        <ScreenState loading={isLoading} ready={!isLoading} error={error ? PAY_SETTINGS_COPY.loadError : null}>
+        <ScreenState loading={isLoading} ready={!isLoading && !error} error={error ? PAY_SETTINGS_COPY.loadError : null} onRetry={() => void refetch({ force: true })}>
           <>
             {credits.length > 0 && (
               <View style={{ gap: theme.spacing.sm }} testID="payment-credits">
