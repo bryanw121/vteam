@@ -88,7 +88,8 @@ test.describe('Events keeps its place after going back (#254)', () => {
     const { supabase, userId } = await signInE2eClient()
     const rows = Array.from({ length: 12 }, (_, i) => {
       const d = new Date()
-      d.setDate(d.getDate() + 1 + Math.floor(i / 2))
+      // Three weeks out: clear of the days other specs' fixtures use (a busy desktop day shows 4).
+      d.setDate(d.getDate() + 20 + Math.floor(i / 2))
       d.setHours(9 + (i % 2) * 8, 0, 0, 0)
       return {
         title: `${E2E_TITLE_PREFIX} Scroll ${i + 1}`, description: 'Ephemeral e2e fixture — safe to ignore.',
@@ -114,9 +115,13 @@ test.describe('Events keeps its place after going back (#254)', () => {
     test('browser Back from a pushed screen returns the feed to the same offset', async ({ page }) => {
       await page.goto(`${BASE_URL}/`)
       await expect(page.getByTestId('events-feed')).toBeVisible({ timeout: 20_000 })
-      await page.mouse.move(640, 500)
-      for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 150); await page.waitForTimeout(50) }
-      await expect.poll(() => feedOffset(page)).toBeGreaterThan(100)
+      // Beta can be slow: the feed's container shows before its cards, so keep scrolling until it moves.
+      await expect(page.getByTestId('event-card').first()).toBeVisible({ timeout: 30_000 })
+      await page.mouse.move(640, 400)
+      await expect.poll(async () => {
+        for (let i = 0; i < 4; i++) { await page.mouse.wheel(0, 150); await page.waitForTimeout(50) }
+        return feedOffset(page)
+      }, { timeout: 20_000 }).toBeGreaterThan(100)
       await page.waitForTimeout(300) // let the throttled scroll event record the offset
       const y = await feedOffset(page)
       await openBookACourt(page)
