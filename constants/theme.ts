@@ -261,6 +261,14 @@ export const theme = {
       shadowRadius: 10,
       elevation: 2,
     },
+    /** Phone sheets: a shadow cast upward over the dimmed page, so the sheet's top edge reads. */
+    sheet: {
+      shadowColor: '#1E1033',
+      shadowOffset: { width: 0, height: -6 },
+      shadowOpacity: 0.18,
+      shadowRadius: 24,
+      elevation: 16,
+    },
   },
 }
 

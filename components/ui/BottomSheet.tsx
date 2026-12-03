@@ -11,10 +11,11 @@ import { shared, theme } from '../../constants'
 import type { BottomSheetProps } from '../../types'
 
 /**
- * Slide-up sheet on a transparent Modal: tap the empty area above it (or hardware back) to dismiss,
+ * Slide-up sheet over a dimmed page (Dec 3 2026: on phones a white sheet on the pale page read as
+ * part of it): tap the dimmed area above it (or hardware back) to dismiss,
  * or drag it down by its grab bar and title (`SheetGrabber` + `useSheetDrag`; Nov 30 2026 the bar
  * was drawn but dragging did nothing).
- * Like the tournament sheets it replaces, there is no dimming scrim. Padding-bottom adds the
+ * The scrim fades in while the sheet rises (`useSheetDrag`). Padding-bottom adds the
  * safe-area inset, and the sheet lifts above the keyboard on native.
  *
  * On wide web (the sidebar layout, `BREAKPOINTS.sidebar` and up) the same sheet is a centred
@@ -91,13 +92,14 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
     <Modal
       visible={visible}
       transparent
-      animationType="slide"
+      animationType="fade"
       onRequestClose={onDismiss}
       onDismiss={Platform.OS === 'ios' ? () => onClosedRef.current?.() : undefined}
     >
-      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={shared.sheetRoot}>
+      <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={shared.sheetScrim}>
         <Pressable
-          style={{ flex: 1 }}
+          // No focus ring: the Modal focuses this area on open, and its outline framed the scrim.
+          style={shared.sheetScrimTap}
           onPress={onDismiss}
           accessibilityRole="button"
           accessibilityLabel="Dismiss"

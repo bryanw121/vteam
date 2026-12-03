@@ -4,6 +4,8 @@ import type { SheetDrag } from '../types'
 import { sheetOffset, shouldDismissSheet, startsSheetDrag } from '../utils/sheetDrag'
 
 const NATIVE_DRIVER = Platform.OS !== 'web'
+/** How far below its place a sheet starts when it opens. */
+const SHEET_RISE = 48
 
 /**
  * Drag a sheet down by its grab bar to close it. Put `sheetStyle` on the sheet (it follows the
@@ -16,9 +18,12 @@ export function useSheetDrag(onDismiss: () => void, visible = true): SheetDrag {
   const onDismissRef = useRef(onDismiss)
   onDismissRef.current = onDismiss
 
-  // A sheet that opens again starts in place.
+  // Opening: the sheet rises into place while its Modal fades the scrim in (Dec 3 2026: the
+  // Modal used to slide the whole layer, which a scrim can't ride along with).
   useEffect(() => {
-    if (visible) y.setValue(0)
+    if (!visible) return
+    y.setValue(SHEET_RISE)
+    Animated.timing(y, { toValue: 0, duration: 220, useNativeDriver: NATIVE_DRIVER }).start()
   }, [visible, y])
 
   const responder = useMemo(() => PanResponder.create({

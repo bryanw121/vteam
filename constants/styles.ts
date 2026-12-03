@@ -968,11 +968,15 @@ export const shared = StyleSheet.create({
 
   // ── BottomSheet ───────────────────────────────────────────
   sheetRoot:     { flex: 1, justifyContent: 'flex-end' },
+  /** Phones: the page dims behind a sheet, so the sheet stands apart from it (Dec 3 2026). */
+  sheetScrim:    { flex: 1, justifyContent: 'flex-end', backgroundColor: colors.overlay },
+  sheetScrimTap: { flex: 1, ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : null) },
   sheetCard: {
     backgroundColor: colors.card,
     borderTopLeftRadius: radius.sheet,
     borderTopRightRadius: radius.sheet,
     padding: spacing.lg,
+    ...theme.shadow.sheet,
   },
   /** Wide web: the same sheet as a centred dialog (BottomSheet). */
   sheetDialogRoot:     { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
