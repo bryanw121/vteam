@@ -92,6 +92,75 @@ export type Database = {
           },
         ]
       }
+      alert_config: {
+        Row: {
+          email: string | null
+          id: boolean
+          ntfy_topic: string
+          site_url: string
+        }
+        ComputedFields: never
+        Insert: {
+          email?: string | null
+          id?: boolean
+          ntfy_topic: string
+          site_url?: string
+        }
+        Update: {
+          email?: string | null
+          id?: boolean
+          ntfy_topic?: string
+          site_url?: string
+        }
+        Relationships: []
+      }
+      alert_job_expectations: {
+        Row: {
+          jobname: string
+          max_age_minutes: number
+        }
+        ComputedFields: never
+        Insert: {
+          jobname: string
+          max_age_minutes: number
+        }
+        Update: {
+          jobname?: string
+          max_age_minutes?: number
+        }
+        Relationships: []
+      }
+      alert_state: {
+        Row: {
+          check_name: string
+          detail: string | null
+          fail_runs: number
+          failing: boolean
+          failing_since: string | null
+          notified_at: string | null
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          check_name: string
+          detail?: string | null
+          fail_runs?: number
+          failing?: boolean
+          failing_since?: string | null
+          notified_at?: string | null
+          updated_at?: string
+        }
+        Update: {
+          check_name?: string
+          detail?: string | null
+          fail_runs?: number
+          failing?: boolean
+          failing_since?: string | null
+          notified_at?: string | null
+          updated_at?: string
+        }
+        Relationships: []
+      }
       app_admins: {
         Row: {
           created_at: string
@@ -198,6 +267,34 @@ export type Database = {
         }
         Relationships: []
       }
+      app_events_hourly: {
+        Row: {
+          events: number
+          hour: string
+          name: string
+          people: number
+          platform: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          events: number
+          hour: string
+          name: string
+          people: number
+          platform?: string
+          updated_at?: string
+        }
+        Update: {
+          events?: number
+          hour?: string
+          name?: string
+          people?: number
+          platform?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       app_online_daily: {
         Row: {
           avg_online: number
@@ -221,6 +318,31 @@ export type Database = {
           day?: string
           peak?: number
           peak_at?: string | null
+          samples?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      app_online_hourly: {
+        Row: {
+          avg_online: number
+          hour: string
+          peak: number
+          samples: number
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          avg_online?: number
+          hour: string
+          peak: number
+          samples?: number
+          updated_at?: string
+        }
+        Update: {
+          avg_online?: number
+          hour?: string
+          peak?: number
           samples?: number
           updated_at?: string
         }
@@ -301,7 +423,6 @@ export type Database = {
         }
         Relationships: []
       }
-
       badge_art: {
         Row: {
           badge_type: string
@@ -1557,6 +1678,25 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      export_runs: {
+        Row: {
+          detail: string | null
+          kind: string
+          last_ok_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          detail?: string | null
+          kind: string
+          last_ok_at: string
+        }
+        Update: {
+          detail?: string | null
+          kind?: string
+          last_ok_at?: string
+        }
+        Relationships: []
       }
       external_programs: {
         Row: {
@@ -3971,6 +4111,7 @@ export type Database = {
         Args: { p_event_id: string; p_user_id: string }
         Returns: undefined
       }
+      anonymize_old_usage: { Args: { p_days?: number }; Returns: number }
       app_heartbeat: {
         Args: {
           p_anon: string
@@ -4153,6 +4294,13 @@ export type Database = {
         }[]
       }
       get_public_tournament: { Args: { p_id: string }; Returns: Json }
+      health_problems: {
+        Args: { p_probe_site?: boolean }
+        Returns: {
+          check_name: string
+          detail: string
+        }[]
+      }
       ingest_schelagg_feed: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4203,6 +4351,7 @@ export type Database = {
         Args: { p_notification_id: string }
         Returns: undefined
       }
+      metrics_storage_mb: { Args: Record<PropertyKey, never>; Returns: number }
       my_credit_for_event: { Args: { p_event_id: string }; Returns: number }
       my_payment_credits: {
         Args: Record<PropertyKey, never>
@@ -4227,6 +4376,10 @@ export type Database = {
           body: string
           title: string
         }[]
+      }
+      note_export_run: {
+        Args: { p_detail?: string; p_kind: string }
+        Returns: undefined
       }
       note_migration: { Args: { p_name: string }; Returns: undefined }
       notification_pref_enabled: {
@@ -4302,7 +4455,10 @@ export type Database = {
         Returns: string
       }
       rollup_app_events: { Args: { p_days?: number }; Returns: number }
+      rollup_app_events_hourly: { Args: { p_hours?: number }; Returns: number }
       rollup_app_online: { Args: { p_days?: number }; Returns: number }
+      rollup_app_online_hourly: { Args: { p_hours?: number }; Returns: number }
+      run_health_alerts: { Args: { p_probe_site?: boolean }; Returns: number }
       sample_app_online: {
         Args: Record<PropertyKey, never>
         Returns: undefined
