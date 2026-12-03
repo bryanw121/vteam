@@ -1,5 +1,6 @@
 import React, { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../../../../components/ui/Text'
 import { Chip, ScreenState, useConfirmDialog } from '../../../../components/ui'
 import { Button } from '../../../../components/Button'
@@ -105,7 +106,13 @@ export default function PaymentsScreen() {
               <View key={s.id} style={[shared.card, styles.store]} testID="payment-store">
                 <View style={{ flex: 1 }}>
                   <Text style={styles.storeName}>{s.name}</Text>
-                  <Text style={shared.caption}>{[s.domain, s.club_id ? clubName(s.club_id) ?? PAY_SETTINGS_COPY.clubStore : null].filter(Boolean).join(' · ')}</Text>
+                  <View style={styles.storeFor} testID="payment-store-for">
+                    <Ionicons name={s.club_id ? 'people' : 'person'} size={14} color={theme.colors.primaryText} />
+                    <Text style={styles.storeForText}>
+                      {s.club_id ? PAY_SETTINGS_COPY.storeForClub(s.clubs?.name ?? clubName(s.club_id) ?? PAY_SETTINGS_COPY.clubStore) : PAY_SETTINGS_COPY.storeForYou}
+                    </Text>
+                  </View>
+                  <Text style={shared.caption}>{s.domain}</Text>
                   <Text style={shared.caption} testID={s.can_read_refunds ? 'payment-store-refunds-on' : 'payment-store-refunds-off'}>
                     {s.can_read_refunds ? PAY_SETTINGS_COPY.seesRefunds : PAY_SETTINGS_COPY.noRefunds}
                   </Text>
@@ -184,6 +191,11 @@ export default function PaymentsScreen() {
 const styles = StyleSheet.create({
   store: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
   amount: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text, fontVariant: ['tabular-nums'] },
+  storeFor: {
+    flexDirection: 'row', alignItems: 'center', gap: 4, alignSelf: 'flex-start', marginVertical: 4,
+    paddingHorizontal: 10, paddingVertical: 3, borderRadius: theme.radius.full, backgroundColor: theme.colors.primarySoft,
+  },
+  storeForText: { fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText },
   storeName: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
   input: { minHeight: 44, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, paddingHorizontal: 12, fontSize: theme.font.size.base, color: theme.colors.text, backgroundColor: theme.colors.background },
 })
