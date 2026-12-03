@@ -121,8 +121,8 @@ jobs:
             create extension if not exists pg_net with schema extensions;
             create extension if not exists pg_cron;
             alter default privileges for role postgres in schema public revoke all on functions from anon, authenticated;
-            # Tables and sequences too: the dump carries beta's own GRANTs, so without this every table
-            # the dump creates was also readable by anon/authenticated here (export_runs, Dec 2 2026).
+            -- Tables and sequences too: the dump carries beta's own GRANTs, so without this every table
+            -- the dump creates was also readable by anon/authenticated here (export_runs, Dec 2 2026).
             alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
             alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated;
           "
