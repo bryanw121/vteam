@@ -13,14 +13,31 @@ it('the wide layout is the top bar, the left rail and the screen', () => {
   const layout = read('app/(app)/_layout.tsx')
   expect(layout).toMatch(/<TopBar\b/)
   expect(layout).toMatch(/showLeftRail && <LeftRailSlot \/>/)
+  // A guest's sign-in card is centred in the window, so the rail steps aside there (#470).
+  expect(layout).toMatch(/const showLeftRail = !useIsNarrowWeb\(BREAKPOINTS\.leftRail\) && !signInPage/)
   expect(layout).not.toMatch(/<Sidebar\b/)
 })
 
-it('the Events feed is one centred column, never the whole width', () => {
+it('the Events feed is one centred column, never the whole width, with two cards per row', () => {
   const feed = read('components/events/EventsFeedDesktop.tsx')
   expect(feed).toMatch(/maxWidth: DESKTOP\.feedColumn/)
-  expect(feed).not.toMatch(/calc\(50%/)
+  // v2 (#470): two cards side by side inside the column (Bryan, Dec 3 2026).
+  expect(feed).toMatch(/const HALF = \{ width: 'calc\(50% - 5px\)' \}/)
   expect(DESKTOP.feedColumn).toBeLessThanOrEqual(720)
+})
+
+it('creating lives on its page, not in the bars; guests get Sign in on every tab (#470)', () => {
+  // Dec 3 2026: Create sat in the top bar on every tab, where Bryan wanted Sign in.
+  const topBar = read('components/nav/TopBar.tsx')
+  const tabBar = read('components/nav/TabBar.tsx')
+  for (const bar of [topBar, tabBar]) {
+    expect(bar).not.toMatch(/TOUR_TARGETS\.create|create-menu-button|CreateMenuList/)
+  }
+  expect(topBar).toMatch(/isGuest && \(/)
+  expect(topBar).toMatch(/<SignInButton \/>/)
+  expect(topBar).toMatch(/testID="top-bar-search"/)
+  expect(read('app/(app)/(tabs)/(main)/index.tsx')).toMatch(/<HostButton wide=/)
+  expect(read('components/events/HostButton.tsx')).toMatch(/TOUR_TARGETS\.create/)
 })
 
 it('the rails appear in order as the window widens', () => {

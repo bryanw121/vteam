@@ -193,7 +193,7 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
         onTouchEnd={p.onHeaderTouchEnd}
         onTouchCancel={p.onHeaderTouchEnd}
       >
-        <EventsHeader wide={false} right={p.headerRight} />
+        <EventsHeader wide={false} right={p.headerRight} onSearch={p.onSearch} />
 
         {p.filterChips}
 

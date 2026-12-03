@@ -1,36 +1,42 @@
-import { Animated, Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
 import { Text } from '../ui/Text'
 import { UnreadPip } from '../ui/UnreadPip'
 import { TourTarget } from '../tour/TourTarget'
-import { CreateMenuList } from '../CreateMenuList'
+import { SignInButton } from '../SignInButton'
 import { shared, theme, TABS, TOUR_TARGETS } from '../../constants'
 import { routes } from '../../utils/routes'
-import type { DesktopCreateMenuProps, TopBarProps } from '../../types'
+import { useSession } from '../../contexts/session'
+import { useGoToSignIn } from '../../hooks/useRequireSignIn'
+import type { TopBarProps } from '../../types'
 import { APP_NAME } from '../../constants/copy'
 
 /**
- * The wide-web top bar (Dec 2 2026, after Facebook's desktop layout; replaced the side menu):
- * the wordmark and search on the left, TABS as icons in the middle, Create on the right.
+ * The wide-web top bar (v2, Dec 3 2026): the wordmark, search in the middle, TABS as icons,
+ * and Sign up / Sign in for guests on every tab. Creating lives on the page it belongs to
+ * (Host on Events, New club on Clubs, New on Chat), never in the bar (#470).
  */
-export function TopBar({ activeIndex, chatUnread, onSelect, createMenu }: TopBarProps) {
+export function TopBar({ activeIndex, chatUnread, onSelect }: TopBarProps) {
   const router = useRouter()
+  const { isGuest } = useSession()
+  const goToSignIn = useGoToSignIn()
   return (
     <View style={shared.topBar} accessibilityRole="banner">
-      <View style={shared.topBarSide}>
-        <View style={shared.topBarBrand}>
-          <Text style={shared.topBarWordmark}>{APP_NAME}</Text>
-          <View style={shared.topBarBeta}>
-            <Text style={shared.topBarBetaText}>BETA</Text>
-          </View>
+      <View style={shared.topBarBrand}>
+        <Text style={shared.topBarWordmark}>{APP_NAME}</Text>
+        <View style={shared.topBarBeta}>
+          <Text style={shared.topBarBetaText}>BETA</Text>
         </View>
+      </View>
+
+      <View style={shared.topBarMiddle}>
         <Pressable
           onPress={() => router.push(routes.search())}
           accessibilityRole="button"
           accessibilityLabel="Search games, clubs and players"
           testID="top-bar-search"
-          style={shared.topBarSearch}
+          style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [shared.topBarSearch, hovered && shared.topBarSearchHover]}
         >
           <Ionicons name="search-outline" size={18} color={theme.colors.subtext} />
           <Text style={shared.topBarSearchText} numberOfLines={1}>Search games, clubs, players</Text>
@@ -53,7 +59,7 @@ export function TopBar({ activeIndex, chatUnread, onSelect, createMenu }: TopBar
                 ]}
               >
                 <View style={shared.navTabIcon}>
-                  <Ionicons name={tab.icon} size={26} color={active ? theme.colors.primaryText : theme.colors.subtext} />
+                  <Ionicons name={tab.icon} size={24} color={active ? theme.colors.primaryText : theme.colors.subtext} />
                   {tab.key === 'chat' && <UnreadPip count={chatUnread} size="sm" style={shared.navIconBadge} testID="chat-unread-badge" />}
                 </View>
               </Pressable>
@@ -62,37 +68,19 @@ export function TopBar({ activeIndex, chatUnread, onSelect, createMenu }: TopBar
         })}
       </View>
 
-      <View style={[shared.topBarSide, { justifyContent: 'flex-end' }]}>
-        <TourTarget id={TOUR_TARGETS.create}>
+      {isGuest && (
+        <View style={shared.topBarAccount}>
           <Pressable
-            onPress={createMenu.toggle}
+            onPress={() => goToSignIn('register')}
             accessibilityRole="button"
-            accessibilityLabel={createMenu.open ? 'Close create menu' : 'Create'}
-            accessibilityState={{ expanded: createMenu.open }}
-            testID="create-menu-button"
-            style={shared.topBarCreate}
+            testID="top-bar-sign-up"
+            style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [shared.topBarSignUp, hovered && shared.topBarSearchHover]}
           >
-            <Animated.View style={{ transform: [{ rotate: createMenu.rotate }] }}>
-              <Ionicons name="add" size={20} color={theme.colors.white} />
-            </Animated.View>
-            <Text style={shared.topBarCreateText}>Create</Text>
+            <Text style={shared.topBarSignUpText}>Sign up</Text>
           </Pressable>
-        </TourTarget>
-      </View>
-    </View>
-  )
-}
-
-/** The create menu under the top bar's Create (#426; the phone bar has its own "+"). */
-export function DesktopCreateMenu({ createMenu }: DesktopCreateMenuProps) {
-  return (
-    <>
-      {createMenu.open && <Pressable style={StyleSheet.absoluteFill} onPress={createMenu.hide} accessibilityLabel="Close create menu" />}
-      {createMenu.open && (
-        <Animated.View style={[shared.desktopCreateMenu, { opacity: createMenu.anim, transform: [{ translateY: createMenu.rise }] }]}>
-          <CreateMenuList variant="panel" onSelect={createMenu.choose} />
-        </Animated.View>
+          <SignInButton />
+        </View>
       )}
-    </>
+    </View>
   )
 }

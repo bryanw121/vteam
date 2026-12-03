@@ -11,6 +11,7 @@ import { useIsNarrowWeb } from '../../../../hooks/useIsNarrowWeb'
 import { useFriendsGoing } from '../../../../hooks/useFriendsGoing'
 import { MyEventsRail } from '../../../../components/MyEventsRail'
 import { EventsHeader } from '../../../../components/events/EventsHeader'
+import { HostButton } from '../../../../components/events/HostButton'
 import { EventsFeedDesktop } from '../../../../components/events/EventsFeedDesktop'
 import { EventsFeedMobile } from '../../../../components/events/EventsFeedMobile'
 import { FeedFilterButton, FeedFilterSheet } from '../../../../components/events/FeedFilterSheet'
@@ -25,7 +26,7 @@ import { track } from '../../../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../../../constants/analytics'
 import { TourTarget } from '../../../../components/tour/TourTarget'
 import { useTourWants } from '../../../../contexts/tour'
-import { IconButton, OneTimeBanner } from '../../../../components/ui'
+import { OneTimeBanner } from '../../../../components/ui'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
 import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, FeedWhen, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
@@ -317,16 +318,17 @@ export default function EventsScreen() {
       testID="events-share-button"
     />
   ) : null
-  const accountButton = isGuest ? <SignInButton /> : notifs.button
-  // Search (#176): games, places, hosts and clubs.
+  // Guests sign in from the top bar on wide web, and from here on phones (v2, #470).
+  const accountButton = isGuest ? (isMobile ? <SignInButton /> : null) : notifs.button
   const headerRight = (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
       {shareButton}
-      {/* Wide web searches from the top bar. */}
-      {isMobile && <IconButton icon="search-outline" label="Search" size={44} onPress={() => router.push(routes.search())} testID="events-search-button" />}
       {accountButton}
+      <HostButton wide={!isMobile} quiet={isGuest && isMobile} />
     </View>
   )
+  // Search (#176): games, places, hosts and clubs. A pill under the title on phones.
+  const openSearch = useCallback(() => router.push(routes.search()), [router])
 
   // A refresh failed while older events are on screen (cache or last visit's
   // saved feed): say so rather than silently showing what may be out of date.
@@ -451,6 +453,7 @@ export default function EventsScreen() {
     <EventsFeedMobile
       {...layoutProps}
       headerRight={headerRight}
+      onSearch={openSearch}
       curWeekPage={curWeekPage}
       onPrevWeek={goPrevWeek}
       onNextWeek={goNextWeek}

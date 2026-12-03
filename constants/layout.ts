@@ -19,7 +19,7 @@ export const DESKTOP = {
   topBar: 64,
   /** The left rail's width. */
   leftRail: 300,
-  /** The Events feed's column: one card per row, centred between the rails. */
+  /** The Events feed's column: two cards per row (v2, #470), centred between the rails. */
   feedColumn: 680,
   /** Other pages' content (Profile, Clubs, Chat, Settings): centred, never wider. */
   page: 1040,

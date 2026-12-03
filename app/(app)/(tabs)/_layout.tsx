@@ -10,7 +10,6 @@ import { TabBar } from "../../../components/nav/TabBar";
 import { useChatUnread } from "../../../hooks/useChatUnread";
 import { useDocScrollMode } from "../../../hooks/useDocScrollMode";
 import { useIsNarrowWeb } from "../../../hooks/useIsNarrowWeb";
-import { useCreateMenu } from "../../../hooks/nav/useCreateMenu";
 import { useHidingTabBar } from "../../../hooks/nav/useHidingTabBar";
 import { useTabAddress } from "../../../hooks/nav/useTabAddress";
 import { shouldRefreshEventsOnFocus } from "../../../utils/monthKeys";
@@ -37,8 +36,6 @@ export default function TabsLayout() {
     return () => { blurredAtMs.current = Date.now(); };
   }, []));
 
-  const createMenu = useCreateMenu();
-  const { hide: closeCreateMenu, openRef: createMenuOpenRef } = createMenu;
   const insets = useSafeAreaInsets();
 
   // In a mobile browser the home indicator area is already covered by the browser
@@ -65,12 +62,11 @@ export default function TabsLayout() {
   const tabBarHeight = tabBar.height;
 
   // Stable callback so the TabsContext value (memoized below) doesn't change
-  // identity on every render — keeps tab screens from re-rendering on a create-menu toggle.
+  // identity on every render.
   const goToTab = useCallback((index: number) => {
     setActiveTabIndex(index);
-    if (createMenuOpenRef.current) closeCreateMenu();
     setTabBarHidden(false);
-  }, [closeCreateMenu, createMenuOpenRef, setTabBarHidden]);
+  }, [setTabBarHidden]);
 
   /** When a stack screen (settings or another user's profile) is open, switch tabs by resetting the stack to the right home route. */
   function handleTabPress(tabIndex: number) {
@@ -149,12 +145,10 @@ export default function TabsLayout() {
         <TabBar
           activeTabIndex={activeTabIndex}
           chatUnread={chatUnread}
-          createMenu={createMenu}
           onTabPress={handleTabPress}
           translateY={tabBar.translateY}
           onLayout={tabBar.onLayout}
           bottomInset={bottomInset}
-          height={tabBarHeight}
         />
       </View>
     </TabsProviders>
