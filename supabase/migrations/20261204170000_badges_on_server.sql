@@ -7,6 +7,9 @@
 -- award_my_badges() (their own only); the client may only change how a badge is displayed.
 -- Thresholds and labels mirror constants/badges.ts (__tests__/badgeServerSync.test.ts checks).
 -- Guards: supabase/tests/badges.test.sql, __tests__/clientWrites.test.ts.
+-- contract: the revoked privileges (insert, delete, truncate, update of anything but the display
+-- columns) were never usable by the deployed app: RLS refused its inserts, and it updates only
+-- display_order and display_tier, which stay granted.
 
 create or replace function public.badge_tiers()
 returns table (badge_type text, stat text, tier int, threshold int, label text, description text)
