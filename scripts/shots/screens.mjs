@@ -72,6 +72,8 @@ export const SCREENS = {
     sources: ['app/(app)/(tabs)/(main)/index.tsx', 'hooks/useFeedDay.ts', 'hooks/useFeedHiding.ts', 'components/events/**', 'components/EventCard.tsx', 'components/ExternalSessionCard.tsx', 'components/SignInButton.tsx', 'hooks/feed/**', 'utils/feed*.ts'],
   },
   'event-details': { route: `/event/${E.sundaySand}`, ready: 'Butler Park', sources: EVENT_DETAIL },
+  // A game the host approves (Request to join): the footer's other wording, judged by the UI check (Dec 3 2026: it was Title Case).
+  'event-request': { route: `/event/${E.beginnerClinic}`, readyTestId: 'request-join', sources: EVENT_DETAIL },
   // Pay to join with Squarespace (#448): a held spot (countdown, email to pay with, Pay on Squarespace) and a game not joined yet (price, Join · $12).
   'event-pay-held': { route: `/event/${E.tuesdayIndoor}`, ready: 'Pay to get in', sources: [...EVENT_DETAIL, 'utils/payToJoin.ts', 'lib/openCheckout.ts', 'lib/clipboard.ts'] },
   'event-pay-before': { route: `/event/${E.grassTriples}`, ready: "You're in once you pay", sources: [...EVENT_DETAIL, 'utils/payToJoin.ts'] },

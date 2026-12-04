@@ -9,7 +9,7 @@ import { toast } from '../../lib/toast'
 import { track } from '../../lib/analytics'
 import { useSession } from '../../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../../constants'
-import { holdMsLeft, holdState, isFreshHold, payPhase } from '../../utils/payToJoin'
+import { HOLD_RECHECK_FOR_MS, HOLD_RECHECK_MS, holdMsLeft, holdState, isFreshHold, needsHoldRecheck, payPhase } from '../../utils/payToJoin'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { eventKeys } from './keys'
 import { fetchPaymentLink } from './paymentLink'
@@ -17,7 +17,7 @@ import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi, RefundChoice } from 
 
 const db = supabase
 
-export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, alt_email, paid_cents, paid_with'
+export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, left_at, alt_email, paid_cents, paid_with'
 
 export const payKeys = {
   link: (eventId: string) => queryKey('event', eventId, 'payLink'),
@@ -32,6 +32,12 @@ async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRo
   const { data, error } = await db.from('event_payment_holds').select(HOLD_COLUMNS).eq('event_id', eventId).eq('user_id', userId).maybeSingle()
   if (error) throw error
   return (data as PaymentHoldRow | null) ?? null
+}
+
+/** Whether the game is paid on Squarespace (the same cached read as `usePayToJoin`'s). */
+export function usePaymentLinked(eventId: string): boolean {
+  const link = useQuery(payKeys.link(eventId), () => fetchPaymentLink(eventId), { staleMs: STALE.detail })
+  return !!link.data
 }
 
 type Options = { eventId: string; isAttending: boolean; title: string }
@@ -71,8 +77,20 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   const [sheetOpen, setSheetOpen] = useState(false)
   const openedFor = useRef<string | null>(null)
 
-  // A hold appears a moment after joining: re-read it when attendance changes.
+  // A hold appears a moment after joining: re-read it when attendance changes, and keep looking
+  // while the player shows as in but no live hold has been read (Join shows them in before the
+  // server has saved it).
   useEffect(() => { if (holdKey) void hold.refetch({ force: true }) }, [isAttending, holdKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  const recheck = !!holdKey && needsHoldRecheck(isAttending, hold.data)
+  useEffect(() => {
+    if (!recheck) return
+    const started = Date.now()
+    const timer = setInterval(() => {
+      if (Date.now() - started > HOLD_RECHECK_FOR_MS) { clearInterval(timer); return }
+      void hold.refetch({ force: true })
+    }, HOLD_RECHECK_MS)
+    return () => clearInterval(timer)
+  }, [recheck]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Open the sheet once, right after the viewer joined.
   useEffect(() => {
