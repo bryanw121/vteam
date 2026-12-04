@@ -4,7 +4,7 @@ import { Text, TextInput } from '../../components/ui/Text'
 import { useRouter } from 'expo-router'
 import { supabase } from '../../lib/supabase'
 import { obfuscateEmail, sendPasswordReset } from '../../lib/passwordReset'
-import { signInWithGoogle, sendEmailOtp, verifyEmailOtp } from '../../lib/socialAuth'
+import { signInWithApple, signInWithGoogle, sendEmailOtp, verifyEmailOtp } from '../../lib/socialAuth'
 import { isUnknownEmailOtpError } from '../../utils/authErrors'
 import { signInWithUsername } from '../../lib/usernameAuth'
 import { Input } from '../../components/Input'
@@ -14,6 +14,7 @@ import { routes } from '../../utils/routes'
 import { hitV } from '../../utils/hitArea'
 import { AgreementLine } from '../../components/legal/AgreementLine'
 import { AuthScreen } from '../../components/auth/AuthScreen'
+import { AppleButton } from '../../components/auth/AppleButton'
 import { AuthCta, AuthLink, GoogleButton, OrWithEmail } from '../../components/auth/AuthBits'
 import { JoinContextCard } from '../../components/auth/JoinContextCard'
 import { useUrlParam } from '../../hooks/useUrlParam'
@@ -91,11 +92,11 @@ export default function Login() {
     }
   }
 
-  async function handleGoogleSignIn() {
+  async function handleSocialSignIn(signIn: () => Promise<void>) {
     setSocialError('')
     setSocialLoading(true)
     try {
-      await signInWithGoogle()
+      await signIn()
     } catch (e: any) {
       // Ignore user-cancelled errors
       const msg: string = e?.message ?? ''
@@ -238,7 +239,8 @@ export default function Login() {
     <AuthScreen heading="Welcome back" sub="Sign in to save your spot in games." tab="login">
       <JoinContextCard />
       {socialError ? <Text style={shared.authError}>{socialError}</Text> : null}
-      <GoogleButton loading={socialLoading} onPress={() => void handleGoogleSignIn()} />
+      <AppleButton loading={socialLoading} onPress={() => void handleSocialSignIn(signInWithApple)} />
+      <GoogleButton loading={socialLoading} onPress={() => void handleSocialSignIn(signInWithGoogle)} />
       <OrWithEmail />
 
       <Input

@@ -127,6 +127,8 @@ export const shared = StyleSheet.create({
     minHeight: 52, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card,
     flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
   },
+  /** Apple's own button (iPhone): the Google pill's height, Apple's colours. */
+  authApple:       { height: 52, width: '100%', alignItems: 'center', justifyContent: 'center' },
   authGoogleLabel: { fontFamily: theme.fonts.bodySemiBold, fontSize: font.size.base, color: colors.text },
   authOr:          { flexDirection: 'row', alignItems: 'center', gap: 10 },
   authOrLine:      { flex: 1, height: 1, backgroundColor: colors.border },

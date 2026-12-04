@@ -2980,6 +2980,7 @@ export type AuthCtaProps = {
   testID?: string
 }
 export type GoogleButtonProps = { loading: boolean; onPress: () => void; disabled?: boolean }
+export type AppleButtonProps = { loading: boolean; onPress: () => void }
 export type VteamMarkProps = {
   size: number
   /** White tile and purple V, for a purple background. */
