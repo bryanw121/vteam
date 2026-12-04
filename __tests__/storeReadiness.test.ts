@@ -43,9 +43,11 @@ describe('build and updates', () => {
   it('iPhone only for now (no iPad review or screenshots)', () => {
     expect(expo.ios.supportsTablet).toBe(false)
   })
-  it('ships with over-the-air updates tied to the app version, on a channel per build', () => {
+  it('ships with over-the-air updates tied to the native code, on a channel per build', () => {
     expect(JSON.parse(read('package.json')).dependencies['expo-updates']).toBeDefined()
-    expect(expo.runtimeVersion).toEqual({ policy: 'appVersion' })
+    // fingerprint, not appVersion: a native change merged without a version bump gets a new runtime
+    // version, so its update reaches no installed build that lacks the native code (#503).
+    expect(expo.runtimeVersion).toEqual({ policy: 'fingerprint' })
     for (const profile of ['preview', 'production']) expect(eas.build[profile].channel).toBe(profile)
   })
   it('names no SDK version in app.json (the installed expo package decides)', () => {
