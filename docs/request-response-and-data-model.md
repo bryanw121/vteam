@@ -438,7 +438,7 @@ types fall into four groups:
 > Do not edit this section by hand. Run `npm run docs:update` and commit the
 > result. CI runs `npm run docs:check` and blocks a merge if it is stale.
 >
-> Inventory fingerprint: `bf332251053b`
+> Inventory fingerprint: `ea535a9a54a9`
 
 This inventory is generated from the repository's TypeScript and SQL. It is the
 fast lookup layer; the surrounding prose explains intent and relationships.
@@ -483,7 +483,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `major_cities` | [`hooks/useMajorCities.ts:10`](../hooks/useMajorCities.ts#L10) |
 | `message_reactions` | [`hooks/useMessages.ts:431`](../hooks/useMessages.ts#L431) |
 | `messages` | [`hooks/useMessages.ts:85`](../hooks/useMessages.ts#L85)<br>[`hooks/useOpenDm.ts:45`](../hooks/useOpenDm.ts#L45) |
-| `notifications` | [`hooks/event/useCohosts.ts:66`](../hooks/event/useCohosts.ts#L66)<br>[`hooks/event/useEventAttendance.ts:91`](../hooks/event/useEventAttendance.ts#L91)<br>[`hooks/useNotifications.ts:35`](../hooks/useNotifications.ts#L35)<br>[`utils/badges.ts:233`](../utils/badges.ts#L233) |
+| `notifications` | [`hooks/event/useCohosts.ts:66`](../hooks/event/useCohosts.ts#L66)<br>[`hooks/event/useEventAttendance.ts:91`](../hooks/event/useEventAttendance.ts#L91)<br>[`hooks/notifications/inbox.ts:29`](../hooks/notifications/inbox.ts#L29)<br>[`utils/badges.ts:233`](../utils/badges.ts#L233) |
 | `payment_order_items` | [`hooks/usePaymentStores.ts:66`](../hooks/usePaymentStores.ts#L66) |
 | `payment_stores` | [`hooks/paymentStoreList.ts:26`](../hooks/paymentStoreList.ts#L26)<br>[`supabase/functions/squarespace-store/handler.ts:102`](../supabase/functions/squarespace-store/handler.ts#L102) |
 | `point_balances` | [`hooks/usePoints.ts:24`](../hooks/usePoints.ts#L24) |
@@ -551,9 +551,9 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `join_with_credit` | [`hooks/event/usePayToJoin.ts:167`](../hooks/event/usePayToJoin.ts#L167) | [`supabase/migrations/20261202170000_payment_credit.sql:197`](../supabase/migrations/20261202170000_payment_credit.sql#L197)<br>[`supabase/migrations/20261202190000_payment_sync_guards.down.sql:172`](../supabase/migrations/20261202190000_payment_sync_guards.down.sql#L172)<br>[`supabase/migrations/20261202190000_payment_sync_guards.sql:285`](../supabase/migrations/20261202190000_payment_sync_guards.sql#L285) |
 | `leave_paid_game` | [`hooks/event/usePayToJoin.ts:178`](../hooks/event/usePayToJoin.ts#L178) | [`supabase/migrations/20261202170000_payment_credit.sql:128`](../supabase/migrations/20261202170000_payment_credit.sql#L128) |
 | `link_poll_event` | [`app/(app)/host.tsx:163`](../app/%28app%29/host.tsx#L163) | [`supabase/migrations/20261113180000_club_polls.sql:217`](../supabase/migrations/20261113180000_club_polls.sql#L217) |
-| `mark_all_notifications_read` | [`hooks/useNotifications.ts:106`](../hooks/useNotifications.ts#L106) | [`supabase/migrations/20260402120000_notifications_inbox.sql:112`](../supabase/migrations/20260402120000_notifications_inbox.sql#L112) |
+| `mark_all_notifications_read` | [`hooks/useNotifications.ts:78`](../hooks/useNotifications.ts#L78) | [`supabase/migrations/20260402120000_notifications_inbox.sql:112`](../supabase/migrations/20260402120000_notifications_inbox.sql#L112) |
 | `mark_conversation_read` | [`hooks/useConversations.ts:118`](../hooks/useConversations.ts#L118) | Not checked in |
-| `mark_notification_read` | [`hooks/useNotifications.ts:93`](../hooks/useNotifications.ts#L93) | [`supabase/migrations/20260402120000_notifications_inbox.sql:98`](../supabase/migrations/20260402120000_notifications_inbox.sql#L98) |
+| `mark_notification_read` | [`hooks/useNotifications.ts:70`](../hooks/useNotifications.ts#L70) | [`supabase/migrations/20260402120000_notifications_inbox.sql:98`](../supabase/migrations/20260402120000_notifications_inbox.sql#L98) |
 | `my_credit_for_event` | [`hooks/event/usePayToJoin.ts:56`](../hooks/event/usePayToJoin.ts#L56) | [`supabase/migrations/20261202170000_payment_credit.sql:56`](../supabase/migrations/20261202170000_payment_credit.sql#L56) |
 | `my_payment_credits` | [`hooks/useMyCredits.ts:25`](../hooks/useMyCredits.ts#L25) | [`supabase/migrations/20261202170000_payment_credit.sql:74`](../supabase/migrations/20261202170000_payment_credit.sql#L74) |
 | `payment_cron_secret` | [`supabase/functions/squarespace-sync/handler.ts:86`](../supabase/functions/squarespace-sync/handler.ts#L86) | [`supabase/migrations/20261201090000_squarespace_payments.sql:505`](../supabase/migrations/20261201090000_squarespace_payments.sql#L505) |
