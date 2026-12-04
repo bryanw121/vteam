@@ -199,8 +199,8 @@ export default function TournamentsScreen() {
           <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }}>
             <EmptyState
               icon="trophy-outline"
-              title="Sign in to see club tournaments"
-              body={`Tournaments on ${APP_NAME} are shared with club members.`}
+              title={`Sign in to see tournaments on ${APP_NAME}`}
+              body="Your clubs' tournaments, and open ones anyone can join."
               actionLabel="Sign in"
               onAction={() => { requireSignIn() }}
             />
