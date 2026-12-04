@@ -4127,7 +4127,46 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: string[]
       }
+      award_badges_for: {
+        Args: { p_notify?: boolean; p_user: string }
+        Returns: {
+          awarded_at: string
+          badge_type: string
+          display_order: number | null
+          display_tier: number | null
+          id: string
+          tier: number
+          user_id: string
+        }[]
+      }
       award_event_points: { Args: Record<PropertyKey, never>; Returns: number }
+      award_my_badges: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          awarded_at: string
+          badge_type: string
+          display_order: number | null
+          display_tier: number | null
+          id: string
+          tier: number
+          user_id: string
+        }[]
+      }
+      badge_stats: {
+        Args: { p_user: string }
+        Returns: { stat: string; value: number }[]
+      }
+      badge_tiers: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          badge_type: string
+          description: string
+          label: string
+          stat: string
+          threshold: number
+          tier: number
+        }[]
+      }
       build_public_tournament: { Args: { p_id: string }; Returns: Json }
       can_read_chat_image: { Args: { p_name: string }; Returns: boolean }
       can_use_payment_store: { Args: { p_store_id: string }; Returns: boolean }
