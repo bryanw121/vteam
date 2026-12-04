@@ -3,7 +3,6 @@
     "name": "VTeam",
     "slug": "vteam",
     "version": "1.0.0",
-    "sdkVersion": "54.0.0",
     "orientation": "portrait",
     "scheme": "vteam",
     "icon": "./assets/branding/vteam-app-icon.png",
@@ -14,8 +13,9 @@
       "backgroundColor": "#F7F3FF"
     },
     "ios": {
-      "supportsTablet": true,
-      "bundleIdentifier": "com.vteamvolleyball.app"
+      "supportsTablet": false,
+      "bundleIdentifier": "com.vteamvolleyball.app",
+      "usesAppleSignIn": true
     },
     "android": {
       "package": "com.vteamvolleyball.app",
@@ -26,7 +26,12 @@
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "blockedPermissions": [
+        "android.permission.RECORD_AUDIO",
+        "android.permission.CAMERA",
+        "android.permission.SYSTEM_ALERT_WINDOW"
+      ]
     },
     "web": {
       "bundler": "metro",
@@ -46,17 +51,24 @@
       [
         "expo-image-picker",
         {
-          "photosPermission": "Allow VTeam to access your photos to set your profile picture."
+          "photosPermission": "Allow VTeam to use your photos for your profile picture, club pictures and photos you send in chat.",
+          "cameraPermission": false,
+          "microphonePermission": false
         }
       ],
       [
         "expo-calendar",
         {
-          "calendarPermission": "Allow VTeam to add events to your calendar."
+          "calendarPermission": "Allow VTeam to add games to your calendar.",
+          "remindersPermission": false
         }
       ],
+      "expo-apple-authentication",
       "expo-web-browser",
       "@sentry/react-native"
-    ]
+    ],
+    "runtimeVersion": {
+      "policy": "appVersion"
+    }
   }
 }
