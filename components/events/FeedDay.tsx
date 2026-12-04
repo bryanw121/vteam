@@ -11,7 +11,7 @@ import type { FeedDayPillProps } from '../../types'
 const FeedDaySheet = lazy(() => import('./FeedDaySheet'))
 
 const PILL_HIT = hitV(36)
-const CLEAR_HIT = hitSquare(28)
+const CLEAR_HIT = hitSquare(24)
 
 /** "Sat, Dec 12" for a picked day. */
 export function dayPillLabel(date: string): string {
@@ -33,14 +33,16 @@ export function FeedDayPill({ today, selectedDate, markedDates, onSelect }: Feed
       <View style={[styles.pill, picked && styles.pillActive]}>
         <TouchableOpacity
           onPress={() => setOpen(true)}
-          style={[PILL_HIT, styles.open]}
+          style={PILL_HIT}
           accessibilityRole="button"
           accessibilityLabel={`${FEED_DAY_COPY.sheetTitle}: ${label}`}
           testID="day-pill"
         >
-          <Ionicons name="calendar-outline" size={15} color={picked ? theme.colors.white : theme.colors.primaryText} />
-          <Text style={[styles.pillText, picked && styles.pillTextActive]} numberOfLines={1}>{label}</Text>
-          {!picked && <Ionicons name="chevron-down" size={14} color={theme.colors.subtext} />}
+          <View style={styles.open}>
+            <Ionicons name="calendar-outline" size={15} color={picked ? theme.colors.white : theme.colors.primaryText} />
+            <Text style={[styles.pillText, picked && styles.pillTextActive]} numberOfLines={1}>{label}</Text>
+            {!picked && <Ionicons name="chevron-down" size={14} color={theme.colors.subtext} />}
+          </View>
         </TouchableOpacity>
         {picked && (
           <TouchableOpacity
@@ -76,14 +78,13 @@ const styles = StyleSheet.create({
   pill: {
     flexDirection: 'row',
     alignItems: 'center',
-    minHeight: 36,
     paddingLeft: 12,
     paddingRight: 6,
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.card,
   },
   pillActive: { backgroundColor: theme.colors.primary },
-  open: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 6 },
+  open: { minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 4, paddingRight: 6 },
   pillText: {
     fontFamily: theme.fonts.bodySemiBold,
     fontSize: theme.font.size.sm,

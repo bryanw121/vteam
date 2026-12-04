@@ -32,6 +32,7 @@ export default function FeedDaySheet({ visible, today, selectedDate, markedDates
           style={[styles.anyDay, anyDay && styles.anyDayOn]}
           accessibilityRole="button"
           accessibilityState={{ selected: anyDay }}
+          aria-selected={anyDay}
           testID="day-sheet-any"
         >
           <Text style={[styles.anyDayText, anyDay && styles.anyDayTextOn]}>{FEED_DAY_COPY.any}</Text>
@@ -65,6 +66,7 @@ export default function FeedDaySheet({ visible, today, selectedDate, markedDates
                     accessibilityRole="button"
                     accessibilityLabel={`${spoken(cell.date)}, ${games ? FEED_DAY_COPY.games : cell.inWindow ? FEED_DAY_COPY.noGames : FEED_DAY_COPY.notShown}`}
                     accessibilityState={{ selected, disabled: !cell.inWindow }}
+                    aria-selected={selected}
                     testID={`day-sheet-${cell.date}`}
                     style={[styles.cell, selected && styles.cellSelected, isToday && !selected && styles.cellToday]}
                   >

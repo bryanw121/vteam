@@ -1,66 +1,96 @@
 [
  {
-  "screen": "profile-own",
+  "screen": "events-feed",
+  "viewport": "mobile",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "events-feed",
+  "viewport": "desktop",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "events-day-sheet",
+  "viewport": "mobile",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "events-day-sheet",
+  "viewport": "desktop",
+  "counts": {},
+  "examples": {}
+ },
+ {
+  "screen": "events-session-sheet",
   "viewport": "mobile",
   "counts": {
    "tap-target-44": 1
   },
   "examples": {
    "tap-target-44": [
-    "\"Edit profile\" 104×32"
+    "\"Directions to ATX Beach Volleyball, Aust\" 73×32"
    ]
   }
  },
  {
-  "screen": "profile-own",
+  "screen": "events-session-sheet",
   "viewport": "desktop",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "profile-other",
+  "screen": "events-feed-guest",
   "viewport": "mobile",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "profile-other",
+  "screen": "events-feed-guest",
   "viewport": "desktop",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "event-details",
+  "screen": "events-feed-tournaments",
   "viewport": "mobile",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "event-details",
+  "screen": "events-feed-tournaments",
   "viewport": "desktop",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "club-detail",
+  "screen": "events-feed-link",
   "viewport": "mobile",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "club-detail",
+  "screen": "events-feed-link",
   "viewport": "desktop",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "settings-account",
+  "screen": "tournaments-program-sheet",
   "viewport": "mobile",
-  "counts": {},
-  "examples": {}
+  "counts": {
+   "tap-target-44": 1
+  },
+  "examples": {
+   "tap-target-44": [
+    "\"Sign in\" 35×15"
+   ]
+  }
  },
  {
-  "screen": "settings-account",
+  "screen": "tournaments-program-sheet",
   "viewport": "desktop",
   "counts": {},
   "examples": {}
