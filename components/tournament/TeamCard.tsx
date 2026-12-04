@@ -43,7 +43,7 @@ export function TeamCard({ team, isOrganizer, viewerId, myTeam, registrationOpen
             <Text style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.lgs, color: theme.colors.text, letterSpacing: -0.2 }}>{team.name}</Text>
             {team.seed !== null && !isFreeAgent && <StatusPill label={`Seed ${team.seed}`} color={theme.colors.cool} />}
             {isMyTeam && <StatusPill label="You" color={theme.colors.primaryText} />}
-            {isFreeAgent && <StatusPill label="Free Agent" color={theme.colors.subtext} />}
+            {isFreeAgent && <StatusPill label="Free agent" color={theme.colors.subtext} />}
             {team.is_paid && <StatusPill label="Paid" color={theme.colors.cool} />}
             {!team.is_approved && !isFreeAgent && <StatusPill label="Pending" color={theme.colors.warm} />}
           </View>
@@ -94,7 +94,7 @@ export function TeamCard({ team, isOrganizer, viewerId, myTeam, registrationOpen
       {isOrganizer && !isFreeAgent && (
         <View style={{ flexDirection: 'row', gap: 8, marginTop: 12, flexWrap: 'wrap' }}>
           {!team.is_approved && <OrgButton label="Approve" color={theme.colors.primaryText} onPress={() => actions.onApprove(team.id)} />}
-          {!team.is_paid && <OrgButton label="Mark Paid" color={theme.colors.cool} onPress={() => actions.onMarkPaid(team.id)} />}
+          {!team.is_paid && <OrgButton label="Mark paid" color={theme.colors.cool} onPress={() => actions.onMarkPaid(team.id)} />}
           <OrgButton label="Remove" color={theme.colors.error} onPress={() => actions.onRemove(team.id, team.name)} />
         </View>
       )}
@@ -115,7 +115,7 @@ export function TeamCard({ team, isOrganizer, viewerId, myTeam, registrationOpen
           onPress={() => actions.onRequestJoin(team)}
           style={{ marginTop: 10, paddingVertical: 9, borderRadius: 10, backgroundColor: theme.colors.border, alignItems: 'center' }}
         >
-          <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: theme.colors.text }}>Request to Join</Text>
+          <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: theme.colors.text }}>Request to join</Text>
         </TouchableOpacity>
       )}
 

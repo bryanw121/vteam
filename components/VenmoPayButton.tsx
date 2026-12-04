@@ -5,8 +5,6 @@ import * as Linking from 'expo-linking'
 import { theme } from '../constants'
 import { venmoNote, venmoPayLinks } from '../utils/venmo'
 
-/** Venmo's brand blue: a third-party colour, so not a theme token. */
-const VENMO_BLUE = '#008CFF'
 
 type Props = {
   handle: string
@@ -42,7 +40,7 @@ export function VenmoPayButton({ handle, amount, title, date, label }: Props) {
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
         flexDirection: 'row', alignItems: 'center', justifyContent: 'center',
         gap: 8, minHeight: 48, paddingVertical: 12, paddingHorizontal: theme.spacing.md,
-        borderRadius: theme.radius.md, backgroundColor: VENMO_BLUE,
+        borderRadius: theme.radius.md, backgroundColor: theme.colors.venmo,
         opacity: pressed ? 0.85 : hovered ? 0.92 : 1,
         ...(Platform.OS === 'web' ? { cursor: 'pointer', touchAction: 'manipulation' } as object : null),
       })}

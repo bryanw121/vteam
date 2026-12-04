@@ -116,7 +116,7 @@ describe('JoinFooter', () => {
   it('asks for a request and says the host reviews it, before the player taps', () => {
     const { view, attendance } = renderFooter(status(), true)
     expect(view.getByText(APPROVAL_REQUIRED_NOTE)).toBeTruthy()
-    fireEvent.press(view.getByText('Request to Join'))
+    fireEvent.press(view.getByTestId('request-join'))
     expect(attendance.requestToJoin).toHaveBeenCalled()
     expect(attendance.join).not.toHaveBeenCalled()
   })
@@ -124,7 +124,7 @@ describe('JoinFooter', () => {
   it('joins instantly when approval is off, with no disclosure line', () => {
     const { view, attendance } = renderFooter(status(), false)
     expect(view.queryByText(APPROVAL_REQUIRED_NOTE)).toBeNull()
-    fireEvent.press(view.getByText('Join event'))
+    fireEvent.press(view.getByTestId('join-event'))
     expect(attendance.join).toHaveBeenCalled()
   })
 
@@ -145,19 +145,19 @@ describe('JoinFooter', () => {
 
   it('leaving the waitlist and cancelling a request stay one tap', () => {
     const waitlisted = renderFooter(status({ isWaitlisted: true, waitlistPosition: 2 }), false)
-    fireEvent.press(waitlisted.view.getByText('Leave Waitlist'))
+    fireEvent.press(waitlisted.view.getByTestId('leave-waitlist'))
     expect(waitlisted.attendance.leaveWaitlist).toHaveBeenCalled()
     expect(waitlisted.onLeave).not.toHaveBeenCalled()
     const requested = renderFooter(status({ isRequested: true }), true)
-    fireEvent.press(requested.view.getByText('Cancel Request'))
+    fireEvent.press(requested.view.getByTestId('cancel-request'))
     expect(requested.attendance.cancelRequest).toHaveBeenCalled()
     expect(requested.onLeave).not.toHaveBeenCalled()
   })
 
   it('offers the waitlist on a full approval-gated event', () => {
     const { view } = renderFooter(status({ isFull: true, spotsLeft: 0 }), true)
-    expect(view.getByText('Join Waitlist')).toBeTruthy()
-    expect(view.queryByText('Request to Join')).toBeNull()
+    expect(view.getByTestId('join-waitlist')).toBeTruthy()
+    expect(view.queryByTestId('request-join')).toBeNull()
   })
 })
 

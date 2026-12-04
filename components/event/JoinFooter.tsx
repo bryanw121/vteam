@@ -3,7 +3,7 @@ import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Button } from '../Button'
-import { APPROVAL_REQUIRED_NOTE, shared, theme } from '../../constants'
+import { APPROVAL_REQUIRED_NOTE, EVENT_FOOTER_COPY, shared, theme } from '../../constants'
 import { eventDateMs } from '../../hooks/event'
 import { resolveJoinAction } from '../../hooks/event/derive'
 import type { AttendanceStatus } from '../../types'
@@ -19,7 +19,7 @@ type Props = {
   /** `events.requires_approval`: joins become requests the host approves. Independent of price. */
   requiresApproval: boolean
   attendance: EventAttendanceApi
-  /** "Leave event" while attending: the screen opens the leave sheet (#171). Waitlist / request leaves stay one tap. */
+  /** "Leave game" while attending: the screen opens the leave sheet (#171). Waitlist / request leaves stay one tap. */
   onLeave: () => void
   onAddGuest: () => void
   /** Mobile-web document scroll: pin to the viewport (`fixed`) instead of the screen (`absolute`). */
@@ -68,36 +68,36 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
               <Button label={PAY_COPY.giveUp} onPress={onLeave} loading={joining} style={[shared.evFooterButton, { flex: 1 }]} variant="secondary" testID="give-up-spot" />
             </View>
           ) : action === 'leave' ? (
-            <Button label="Leave event" onPress={onLeave} loading={joining} style={shared.evFooterButton} variant="secondary" testID="leave-event" />
+            <Button label={EVENT_FOOTER_COPY.leave} onPress={onLeave} loading={joining} style={shared.evFooterButton} variant="secondary" testID="leave-event" />
           ) : action === 'leave-waitlist' ? (
             <View style={{ gap: theme.spacing.xs }}>
-              <Button label="Leave Waitlist" onPress={() => { void attendance.leaveWaitlist() }} loading={joining} style={shared.evFooterButton} variant="secondary" />
+              <Button label={EVENT_FOOTER_COPY.leaveWaitlist} onPress={() => { void attendance.leaveWaitlist() }} loading={joining} style={shared.evFooterButton} variant="secondary" testID="leave-waitlist" />
               <Text style={[shared.caption, { textAlign: 'center' }]}>
                 You are #{eventStatus.waitlistPosition} on the waitlist
               </Text>
             </View>
           ) : action === 'cancel-request' ? (
             <View style={{ gap: theme.spacing.xs }}>
-              <Button label="Cancel Request" onPress={() => { void attendance.cancelRequest() }} loading={joining} style={shared.evFooterButton} variant="secondary" />
+              <Button label={EVENT_FOOTER_COPY.cancelRequest} onPress={() => { void attendance.cancelRequest() }} loading={joining} style={shared.evFooterButton} variant="secondary" testID="cancel-request" />
               <Text style={[shared.caption, { textAlign: 'center' }]}>Pending host approval</Text>
             </View>
           ) : action === 'rerequest' ? (
             <View style={{ gap: theme.spacing.xs }}>
-              <Button label="Request Again" onPress={() => { void attendance.rerequest() }} loading={joining} style={shared.evFooterButton} />
+              <Button label={EVENT_FOOTER_COPY.requestAgain} onPress={() => { void attendance.rerequest() }} loading={joining} style={shared.evFooterButton} testID="request-again" />
               <Text style={[shared.caption, { textAlign: 'center', color: theme.colors.error }]}>
                 Request denied{eventStatus.denialReason ? `: "${eventStatus.denialReason}"` : ''}
               </Text>
             </View>
           ) : action === 'waitlist' ? (
-            <Button label="Join Waitlist" onPress={() => { void attendance.joinWaitlist() }} loading={joining} style={shared.evFooterButton} />
+            <Button label={EVENT_FOOTER_COPY.joinWaitlist} onPress={() => { void attendance.joinWaitlist() }} loading={joining} style={shared.evFooterButton} testID="join-waitlist" />
           ) : action === 'request' ? (
             <View style={{ gap: theme.spacing.xs }}>
-              <Button label="Request to Join" onPress={() => { void attendance.requestToJoin() }} loading={joining} style={shared.evFooterButton} />
+              <Button label={EVENT_FOOTER_COPY.request} onPress={() => { void attendance.requestToJoin() }} loading={joining} style={shared.evFooterButton} testID="request-join" />
               <Text style={[shared.caption, { textAlign: 'center' }]}>{APPROVAL_REQUIRED_NOTE}</Text>
             </View>
           ) : (
             <Button
-              label={creditJoinLabel ?? (payPriceCents ? `Join · ${formatCents(payPriceCents)}` : 'Join event')}
+              label={creditJoinLabel ?? (payPriceCents ? `Join · ${formatCents(payPriceCents)}` : EVENT_FOOTER_COPY.join)}
               testID="join-event"
               onPress={() => { if (creditJoinLabel && onJoinWithCredit) onJoinWithCredit(); else void attendance.join() }}
               loading={joining}

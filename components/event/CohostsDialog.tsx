@@ -18,12 +18,12 @@ type Props = { cohosts: CohostsApi }
 const REMOVE_HIT = hitSquare(18)
 
 /**
- * Host's "Manage Co-hosts": current co-hosts with remove, and member search to add (max 3).
+ * Host's "Manage co-hosts": current co-hosts with remove, and member search to add (max 3).
  * A bottom sheet (#389): it is a list to work through, not a yes/no.
  */
 export function CohostsDialog({ cohosts: c }: Props) {
   return (
-    <BottomSheet visible={c.visible} onDismiss={c.close} title="Manage Co-hosts" maxWidth={560}>
+    <BottomSheet visible={c.visible} onDismiss={c.close} title="Manage co-hosts" maxWidth={560}>
           <View style={styles.card}>
             <Text style={styles.body}>
               Up to 3 co-hosts. They can post announcements, edit the event, manage teams, and remove attendees.
