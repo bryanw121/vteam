@@ -883,5 +883,29 @@
     "status": "approved",
     "summary": "useNotifications keeps its own state: every inbox open starts empty, reads 80 rows twice (mount + focus), the popup holds a second copy, the 80 cap is in NOT_YET_PAGED, errors show raw e.message. usePagedQuery (20 a page, LoadMore), one shared unread count, optimistic read mutations, ScreenState; three PRs, before #443.",
     "issue": 482
+  },
+  {
+    "date": "2026-12-04",
+    "n": 1,
+    "title": "Paid Join never says \"you're in\", not even for a second",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Health-check fix: after Join on a Squarespace game the screen shows You're going / Leave game / +1 guest for one round trip (0.83-0.91 s at a 0.8 s server) before the hold is read. Seed the hold in the join mutation, a pure spotPhase with a 'Holding your spot' state, and teach the shots mock the server's join rules plus a frame-sampling pay-join flow."
+  },
+  {
+    "date": "2026-12-04",
+    "n": 2,
+    "title": "Pass your spot to a friend",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "From the leave sheet a player offers their spot (and paid hold) to a friend; they stay in until the friend taps Take the spot, then it moves in one transaction. Only when nobody is waitlisted. New event_spot_passes table, offer/respond/cancel RPCs, four notification types. Cites Ticketmaster ticket transfer, Playtomic, OpenSports."
+  },
+  {
+    "date": "2026-12-04",
+    "n": 3,
+    "title": "One time style in the feed: venue games on the TimePill, and \"games\" on phones",
+    "bucket": "refactor",
+    "status": "proposed",
+    "summary": "Three hand-rolled am/pm formatters (6:00pm, 7:30-9pm, 9am-12am) move onto utils/dateFormat, outside session cards use TimePill like vteam cards, phone day header says games not events; a unit test bans ad-hoc am/pm."
   }
 ]
