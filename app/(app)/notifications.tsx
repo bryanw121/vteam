@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react'
+import React, { useCallback, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
 import { FlatList, TouchableOpacity, View } from 'react-native'
 import { Text } from '../../components/ui/Text'
@@ -12,21 +12,30 @@ import { formatShortTime } from '../../utils/notificationUtils'
 import type { NotificationItem } from '../../types'
 import { NotificationCheerChips } from '../../components/NotificationCheerChips'
 import { inboxBody } from '../../utils/notificationGroups'
-import { Spinner } from '../../components/ui/Spinner'
-import { ScreenHeader } from '../../components/ui'
+import { ScreenHeader, ScreenState } from '../../components/ui'
+import { LoadMore } from '../../components/ui/LoadMore'
+import { NOTIFICATIONS_LOAD_FAILED } from '../../constants/copy'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { navigateBack } from '../../lib/backNav'
 
 export default function NotificationsScreen() {
   const router = useRouter()
-  const { notifications, loading, error, refetch, markRead, markAllRead } = useNotifications()
+  const { notifications, loading, ready, error, refetch, markRead, markAllRead, hasMore, loadMore, loadingMore } = useNotifications()
+  const [refreshing, setRefreshing] = useState(false)
 
+  // Coming back to the inbox shows the cached rows at once and reads again only when they are stale
+  // (Dec 3 2026: every open used to start empty and read the list twice).
   useFocusEffect(
     useCallback(() => {
-      void refetch(true)
+      void refetch()
     }, [refetch]),
   )
+
+  const pullToRefresh = useCallback(async () => {
+    setRefreshing(true)
+    try { await refetch(true) } finally { setRefreshing(false) }
+  }, [refetch])
 
   const openItem = useCallback(
     async (item: NotificationItem) => {
@@ -78,36 +87,31 @@ export default function NotificationsScreen() {
         )}
       />
 
-      {error ? (
-        <View style={[shared.centered, { padding: theme.spacing.lg }]}>
-          <Text style={shared.errorText}>{error}</Text>
-          <TouchableOpacity onPress={() => void refetch(true)} style={{ marginTop: theme.spacing.md }}>
-            <Text style={shared.primaryText}>Retry</Text>
-          </TouchableOpacity>
-        </View>
-      ) : (
+      <ScreenState
+        loading={loading}
+        ready={ready}
+        error={error ? NOTIFICATIONS_LOAD_FAILED : null}
+        onRetry={() => void refetch(true)}
+        empty={ready && notifications.length === 0}
+        emptyIcon="notifications-off-outline"
+        emptyTitle="No notifications yet"
+        emptyBody="Cheers, game updates and messages from hosts show up here."
+      >
         <FlatList
           data={notifications}
           keyExtractor={item => item.id}
           style={{ flex: 1, width: '100%' }}
           refreshControl={
-            <RefreshControl refreshing={loading} onRefresh={() => void refetch(true)} tintColor={theme.colors.primary} />
+            <RefreshControl refreshing={refreshing} onRefresh={() => void pullToRefresh()} tintColor={theme.colors.primary} />
           }
+          onEndReached={loadMore}
+          onEndReachedThreshold={0.5}
+          ListFooterComponent={<LoadMore hasMore={hasMore} loading={loadingMore} onPress={loadMore} />}
           contentContainerStyle={{
             padding: theme.spacing.lg,
             paddingBottom: theme.spacing.xl,
             flexGrow: 1,
           }}
-          ListEmptyComponent={
-            loading ? (
-              <Spinner color={theme.colors.primaryText} style={{ marginTop: theme.spacing.xl }} />
-            ) : (
-              <View style={{ alignItems: 'center', paddingTop: theme.spacing.xl, gap: theme.spacing.sm }}>
-                <Ionicons name="notifications-off-outline" size={40} color={theme.colors.subtext} />
-                <Text style={[shared.caption, { textAlign: 'center' }]}>No notifications yet</Text>
-              </View>
-            )
-          }
           renderItem={({ item }) => {
             const isBadge = item.notification_type === 'badge_earned'
             return (
@@ -118,7 +122,7 @@ export default function NotificationsScreen() {
                   backgroundColor: isBadge ? theme.colors.accent + '22' : item.read_at ? theme.colors.background : theme.colors.card,
                   borderRadius: theme.radius.md,
                   borderWidth: 1,
-                  borderColor: isBadge ? '#FFD700' : theme.colors.border,
+                  borderColor: isBadge ? theme.colors.medalGold : theme.colors.border,
                   padding: theme.spacing.md,
                   marginBottom: theme.spacing.sm,
                   overflow: 'hidden',
@@ -128,7 +132,7 @@ export default function NotificationsScreen() {
                 }}
               >
                 {isBadge && (
-                  <Ionicons name="ribbon-outline" size={20} color="#FFD700" style={{ marginTop: 1 }} />
+                  <Ionicons name="ribbon-outline" size={20} color={theme.colors.medalGold} style={{ marginTop: 1 }} />
                 )}
                 <View style={{ flex: 1, minWidth: 0 }}>
                   <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text }} numberOfLines={2}>
@@ -154,7 +158,7 @@ export default function NotificationsScreen() {
             )
           }}
         />
-      )}
+      </ScreenState>
     </View>
   )
 }

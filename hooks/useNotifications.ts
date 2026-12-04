@@ -1,122 +1,98 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { supabase } from '../lib/supabase'
+import { getQueryData, setQueryData, useQuery } from '../lib/query'
 import { useSession } from '../contexts/session'
 import { STALE } from '../constants'
-import type { Notification, NotificationItem } from '../types'
+import { usePagedQuery } from './usePagedQuery'
+import { fetchInboxPage, fetchUnreadCount, inboxKey, markPageRead, unreadKey } from './notifications/inbox'
+import type { Notification, NotificationItem, Page } from '../types'
 import { groupNotifications } from '../utils/notificationGroups'
 
-const NOTIFICATION_SELECT =
-  'id, user_id, notification_type, title, body, data, read_at, created_at'
-
 type UseNotificationsOptions = {
-  /** When false (Events tab badge), only fetch unread count until the list is needed. Default true for inbox screens. */
+  /** When false (the Events bell before its popup opens), only the unread count is read. Default true. */
   fetchListOnMount?: boolean
 }
 
+/**
+ * The viewer's notifications on lib/query (Dec 3 2026; before, each caller kept its own copy in
+ * component state, every inbox open started empty and read 80 rows twice). The list is cursor-paged
+ * (`usePagedQuery`, 20 a page, `loadMore`) and shared by the inbox and the bell's popup; the unread
+ * count is one cached read for every badge. Marking read updates both caches at once and puts them
+ * back if the server refuses.
+ */
 export function useNotifications(opts: UseNotificationsOptions = {}) {
-  const fetchListOnMount = opts.fetchListOnMount !== false
-  const [notifications, setNotifications] = useState<NotificationItem[]>([])
-  const [unreadCount, setUnreadCount] = useState(0)
-  const [loading, setLoading] = useState(fetchListOnMount)
-  const [error, setError] = useState<string | null>(null)
-  const lastFetchedAt = useRef(0)
-  // Refetch when the signed-in user changes (guest → signed in, or sign out).
+  const listEnabled = opts.fetchListOnMount !== false
   const { userId } = useSession()
-  // Callbacks read the latest id without changing identity on every sign-in.
-  const userIdRef = useRef(userId)
-  userIdRef.current = userId
+  const listKey = inboxKey(userId)
+  const countKey = unreadKey(userId)
 
-  const fetchUnreadCount = useCallback(async () => {
-    if (!userIdRef.current) {
-      setUnreadCount(0)
-      return
-    }
-    const { count, error: cErr } = await supabase
-      .from('notifications')
-      .select('id', { count: 'exact', head: true })
-      .is('read_at', null)
-    if (cErr) return
-    setUnreadCount(count ?? 0)
-  }, [])
+  const list = usePagedQuery<Notification>(listKey, fetchInboxPage, n => n.id, {
+    staleMs: STALE.notifications,
+    enabled: !!userId && listEnabled,
+  })
+  const unread = useQuery<number>(countKey, fetchUnreadCount, { staleMs: STALE.notifications, enabled: !!userId })
 
-  const fetchList = useCallback(async (force = false) => {
-    if (!force && Date.now() - lastFetchedAt.current < STALE.notifications) return
-    if (!userIdRef.current) {
-      setNotifications([])
-      setUnreadCount(0)
-      setLoading(false)
-      return
-    }
+  const notifications: NotificationItem[] = useMemo(() => (userId ? groupNotifications(list.items) : []), [list.items, userId])
+
+  const { refetch: refetchList } = list
+  const { refetch: refetchCount } = unread
+  /** `force` for explicit asks (pull to refresh, opening the bell); otherwise only what is stale. */
+  const refetch = useCallback(async (force = false) => {
+    if (!userId) return
+    await Promise.all([refetchList({ force }), refetchCount({ force })])
+  }, [userId, refetchList, refetchCount])
+
+  const refreshUnread = useCallback(async () => { await refetchCount({ force: true }) }, [refetchCount])
+
+  /** Optimistic: mark in both caches, call the server, put both back and rethrow if it refuses. */
+  const markWith = useCallback(async (ids: ReadonlySet<string> | null, call: () => Promise<unknown>) => {
+    if (!listKey || !countKey) return
+    const prevPage = getQueryData<Page<Notification>>(listKey)
+    const prevCount = getQueryData<number>(countKey)
+    const { page, newlyRead } = markPageRead(prevPage, ids, new Date().toISOString())
+    if (page && page !== prevPage) setQueryData(listKey, page)
+    if (prevCount !== undefined) setQueryData(countKey, ids ? Math.max(0, prevCount - newlyRead) : 0)
     try {
-      setLoading(true)
-      setError(null)
-      // Grouped rows (#194) move up as cheers or edits fold in: order by
-      // last_activity_at, or by created_at while that column isn't there yet
-      // (the migration and the web deploy land around the same time).
-      const list = (orderBy: string) => supabase
-        .from('notifications')
-        .select(NOTIFICATION_SELECT)
-        .order(orderBy as 'created_at', { ascending: false })
-        .limit(80)
-      let { data, error: qErr } = await list('last_activity_at')
-      if (qErr?.code === '42703') ({ data, error: qErr } = await list('created_at'))
-      if (qErr) throw qErr
-      setNotifications(groupNotifications((data ?? []) as Notification[]))
-      lastFetchedAt.current = Date.now()
-      await fetchUnreadCount()
-    } catch (e: any) {
-      setError(e.message ?? 'Failed to load notifications')
-    } finally {
-      setLoading(false)
+      await call()
+    } catch (e) {
+      if (prevPage) setQueryData(listKey, prevPage)
+      if (prevCount !== undefined) setQueryData(countKey, prevCount)
+      throw e
     }
-  }, [fetchUnreadCount])
+    // The server's count, in case rows outside the loaded pages changed too.
+    void refetchCount({ force: true })
+  }, [listKey, countKey, refetchCount])
 
-  useEffect(() => {
-    if (!userId) {
-      setNotifications([])
-      setUnreadCount(0)
-      setLoading(false)
-      return
-    }
-    if (fetchListOnMount) {
-      void fetchList(true)
-    } else {
-      void fetchUnreadCount()
-      setLoading(false)
-    }
-  }, [userId, fetchListOnMount, fetchList, fetchUnreadCount])
-
-  const markRead = useCallback(
-    async (id: string, groupIds?: string[]) => {
-      // A row collapsed client-side stands for several: mark them all.
-      const ids = groupIds?.length ? groupIds : [id]
+  const markRead = useCallback(async (id: string, groupIds?: string[]) => {
+    // A row collapsed client-side stands for several: mark them all.
+    const ids = groupIds?.length ? groupIds : [id]
+    await markWith(new Set(ids), async () => {
       const results = await Promise.all(ids.map(nid => supabase.rpc('mark_notification_read', { p_notification_id: nid })))
       const rpcErr = results.find(r => r.error)?.error
       if (rpcErr) throw rpcErr
-      const now = new Date().toISOString()
-      setNotifications(prev =>
-        prev.map(n => (n.id === id ? { ...n, read_at: n.read_at ?? now } : n)),
-      )
-      await fetchUnreadCount()
-    },
-    [fetchUnreadCount],
-  )
+    })
+  }, [markWith])
 
   const markAllRead = useCallback(async () => {
-    const { error: rpcErr } = await supabase.rpc('mark_all_notifications_read')
-    if (rpcErr) throw rpcErr
-    const now = new Date().toISOString()
-    setNotifications(prev => prev.map(n => ({ ...n, read_at: n.read_at ?? now })))
-    await fetchUnreadCount()
-  }, [fetchUnreadCount])
+    await markWith(null, async () => {
+      const { error } = await supabase.rpc('mark_all_notifications_read')
+      if (error) throw error
+    })
+  }, [markWith])
 
   return {
     notifications,
-    unreadCount,
-    loading,
-    error,
-    refetch: fetchList,
-    refreshUnread: fetchUnreadCount,
+    unreadCount: userId ? unread.data ?? 0 : 0,
+    /** Nothing to show yet and the first page is on its way. */
+    loading: !!userId && listEnabled && list.isLoading,
+    /** The first page has arrived at least once (cached rows can show). */
+    ready: !userId || list.ready,
+    error: list.error,
+    hasMore: list.hasMore,
+    loadMore: list.loadMore,
+    loadingMore: list.loadingMore,
+    refetch,
+    refreshUnread,
     markRead,
     markAllRead,
   }
