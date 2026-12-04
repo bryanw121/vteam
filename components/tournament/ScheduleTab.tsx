@@ -260,10 +260,10 @@ export function ScheduleTab(p: Props) {
         ) : (
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 16 }}>
             <View style={{ flex: 1 }}>
-              <Button label="Change Settings" icon="settings-outline" variant="secondary" onPress={() => setEditingConfig(true)} />
+              <Button label="Change settings" icon="settings-outline" variant="secondary" onPress={() => setEditingConfig(true)} />
             </View>
             <View style={{ flex: 1 }}>
-              <Button label="Publish Schedule" onPress={p.onPublishSchedule} loading={p.publishing} />
+              <Button label="Publish schedule" onPress={p.onPublishSchedule} loading={p.publishing} />
             </View>
           </View>
         )

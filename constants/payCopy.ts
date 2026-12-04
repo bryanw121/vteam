@@ -22,6 +22,9 @@ export const PAY_COPY = {
   altSaved: 'Got it.',
   altInvalid: 'Enter the full email, like name@example.com.',
   sheetTitle: "You're in once you pay",
+  /** Footer while the spot is held and not paid (Dec 3 2026): what's left to do, never "Leave event". */
+  footerPay: (price: string, left: string) => `Pay ${price} · ${left}`,
+  giveUp: 'Give up spot',
 } as const
 
 /** Leaving a game paid on Squarespace, and credit (#454). */

@@ -1,4 +1,4 @@
-import { formatCountdown, holdMsLeft, holdState, isEmailLike, isFreshHold, payPhase } from '../utils/payToJoin'
+import { formatCountdown, holdMsLeft, holdState, isEmailLike, heldFooter, isFreshHold, needsHoldRecheck, payPhase, showsJoinAtOnce } from '../utils/payToJoin'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
 import { formatCents } from '../utils/price'
@@ -114,5 +114,49 @@ describe('payment pending (Dec 3 2026)', () => {
     // No "pay now" banners once they've gone to pay.
     const hook = readFileSync(resolve(__dirname, '../hooks/event/usePayToJoin.ts'), 'utf8')
     expect(hook).toMatch(/state === 'held' && !checkoutOpened\) scheduleHoldReminders/)
+  })
+})
+
+describe('leaving and joining a paid game (Dec 3 2026)', () => {
+  // Joined, left 12 s later, then the pay sheet popped up with Pay for a game he had left.
+  it('a hold the player left is nothing to pay for', () => {
+    const left = hold({ left_at: new Date(T0 + 12_000).toISOString() })
+    expect(holdState(left, T0 + 15_000)).toBe('none')
+    expect(isFreshHold(left, T0 + 15_000)).toBe(false)
+    expect(holdState(hold({ left_at: 'x', paid_at: 'y' }), T0)).toBe('paid')
+  })
+
+  // Join shows the player in before the server saves it, so the first read found no hold and
+  // the sheet never opened: keep looking while in with no live hold.
+  it('keeps looking for the hold while the player shows as in', () => {
+    expect(needsHoldRecheck(true, null)).toBe(true)
+    expect(needsHoldRecheck(true, hold({ left_at: 'x' }))).toBe(true)
+    expect(needsHoldRecheck(true, hold({ released_at: 'x' }))).toBe(true)
+    expect(needsHoldRecheck(true, hold())).toBe(false)
+    expect(needsHoldRecheck(false, null)).toBe(false)
+  })
+
+  // Pattern guard: the hook must read every hold column the rules look at, or a rule silently
+  // sees undefined (left_at was missing from the read).
+  it('the hold read selects every column the rules use', () => {
+    const rules = readFileSync(resolve(__dirname, '../utils/payToJoin.ts'), 'utf8')
+    const hook = readFileSync(resolve(__dirname, '../hooks/event/usePayToJoin.ts'), 'utf8')
+    const columns = (hook.match(/HOLD_COLUMNS = '([^']+)'/)?.[1] ?? '').split(',').map((c) => c.trim())
+    const used = new Set([...rules.matchAll(/hold\.([a-z_]+)/g)].map((m) => m[1]))
+    for (const col of used) expect(columns).toContain(col)
+  })
+})
+
+describe('Join on a paid game never says you are in (Dec 3 2026)', () => {
+  it('waits for the server on a paid game, except for hosts', () => {
+    expect(showsJoinAtOnce(true, false)).toBe(false)
+    expect(showsJoinAtOnce(true, true)).toBe(true)
+    expect(showsJoinAtOnce(false, false)).toBe(true)
+  })
+
+  it('the footer says what is left to do until paid', () => {
+    expect(heldFooter('held', 1200, 581_000)).toEqual({ label: expect.stringMatching(/^Pay \$12(\.00)? · 9:41$/), pending: false })
+    expect(heldFooter('pending', 1200, 0)).toEqual({ label: 'Payment pending', pending: true })
+    for (const phase of ['none', 'paid', 'released'] as const) expect(heldFooter(phase, 1200, 0)).toBeNull()
   })
 })

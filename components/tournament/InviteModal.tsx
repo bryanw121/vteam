@@ -18,7 +18,7 @@ type Props = {
   onInvite: (userId: string) => void
 }
 
-/** Full-screen member search for the captain's "Invite Players". */
+/** Full-screen member search for the captain's "Invite players". */
 export function InviteModal({ visible, onClose, viewerId, teams, invitingId, onInvite }: Props) {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'>[]>([])

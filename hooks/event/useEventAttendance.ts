@@ -98,8 +98,11 @@ async function notify(row: TablesInsert<'notifications'> & { notification_type: 
  * guess with the server's row (status + embedded profile — so this works even
  * before the viewer's own profile has loaded), and an error rolls back.
  */
-export function useEventAttendance(data: EventData) {
+/** `joinAtOnce: false` (a game paid on Squarespace, Dec 3 2026): Join waits for the server instead of showing the player in. */
+export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joinAtOnce?: boolean } = {}) {
   const { id, userId, event, viewerProfile, roster } = data
+  const joinAtOnceRef = useRef(joinAtOnce)
+  joinAtOnceRef.current = joinAtOnce
   const requireSignIn = useRequireSignIn()
   const goToSignIn = useGoToSignIn()
 
@@ -155,6 +158,8 @@ export function useEventAttendance(data: EventData) {
     {
       onMutate: action => {
         const uid = userId as string
+        // A paid game: nothing says "you're in" until the server has saved the spot (the pay sheet follows).
+        if (action === 'join' && !joinAtOnceRef.current) return () => {}
         const status = OPTIMISTIC_STATUS[action]
         const optimistic: EventAttendeeWithProfile | null = status
           ? {

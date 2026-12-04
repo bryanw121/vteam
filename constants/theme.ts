@@ -7,6 +7,7 @@ export const colorScheme: ColorScheme =
 export const lightColors = {
     // Brand
     primary:      '#7445F7',   // vteam purple: fills, white on it (5.3:1), and as text on background (4.9:1)
+    venmo:        '#0070D2',   // Venmo's blue darkened so its white label reads (4.9:1; their #008CFF is 3.4:1)
     primaryDark:  '#5B21B6',
     primarySoft:  '#EDE6FA',   // lavender tint for soft chip bgs
     primaryText:  '#6D28D9',   // purple for text and small icons on background/card (6.5:1)
@@ -90,6 +91,7 @@ export const darkColors: ColorTokens = {
   // `background`, `card` and `primarySoft` (__tests__/themeContrast.test.ts).
   // Fills keep the light values where white text sits on them.
   primary:      '#7445F7',
+  venmo:        '#0070D2',
   primaryDark:  '#5B21B6',
   primarySoft:  '#2C1F4D',
   primaryText:  '#C4B0FF',

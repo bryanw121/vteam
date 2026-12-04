@@ -99,7 +99,7 @@ export function OverviewTab(p: Props) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 3 }}>
               <Ionicons name="checkmark-circle" size={14} color={theme.colors.primaryText} />
               <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.primaryText }}>
-                {myTeam.status === 'free_agent' ? 'Registered as Free Agent' : myTeam.status === 'waitlisted' ? 'On the waitlist' : 'Registered'}
+                {myTeam.status === 'free_agent' ? 'Registered as a free agent' : myTeam.status === 'waitlisted' ? 'On the waitlist' : 'Registered'}
               </Text>
             </View>
             <Text style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.lgm, letterSpacing: -0.3, color: theme.colors.text }}>{myTeam.name}</Text>
@@ -125,7 +125,7 @@ export function OverviewTab(p: Props) {
 
       {/* Registration CTA (organizers can enter a team of their own too) */}
       {!solo && !myTeam && p.registrationOpen && (
-        <Button label="Register Team" testID="register-team" onPress={p.onRegister} style={{ marginBottom: 12 }} />
+        <Button label="Register team" testID="register-team" onPress={p.onRegister} style={{ marginBottom: 12 }} />
       )}
       {!isCreator && !myTeam && !p.registrationOpen && tournament.status === 'published' && (
         <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.smd, color: theme.colors.subtext, marginBottom: 12, textAlign: 'center' }}>
@@ -304,7 +304,7 @@ export function OverviewTab(p: Props) {
 
       {/* Publish button for draft */}
       {isCreator && tournament.status === 'draft' && (
-        <Button label="Publish Tournament" onPress={p.onPublish} loading={p.publishing} />
+        <Button label="Publish tournament" testID="publish-tournament" onPress={p.onPublish} loading={p.publishing} />
       )}
     </ScrollView>
   )

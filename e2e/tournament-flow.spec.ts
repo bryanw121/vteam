@@ -86,7 +86,7 @@ test.describe('Tournament flow', () => {
     await page.getByText('Bracket Only', { exact: true }).click({ force: true })
     for (let i = 0; i < 3; i++) await page.getByText('Continue', { exact: true }).click({ force: true })
 
-    await page.getByText('Publish Tournament', { exact: true }).click({ force: true })
+    await page.getByTestId('tournament-publish').click({ force: true })
     await expect(page).toHaveURL(/\/tournament\/[0-9a-f-]{36}$/, { timeout: 20_000 })
     tournamentUrl = page.url()
     await expect(page.getByText(TOURNAMENT_TITLE).first()).toBeVisible()
