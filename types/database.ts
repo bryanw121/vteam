@@ -4138,6 +4138,12 @@ export type Database = {
           tier: number
           user_id: string
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "user_badges"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       award_event_points: { Args: Record<PropertyKey, never>; Returns: number }
       award_my_badges: {
@@ -4151,10 +4157,19 @@ export type Database = {
           tier: number
           user_id: string
         }[]
+        SetofOptions: {
+          from: "*"
+          to: "user_badges"
+          isOneToOne: false
+          isSetofReturn: true
+        }
       }
       badge_stats: {
         Args: { p_user: string }
-        Returns: { stat: string; value: number }[]
+        Returns: {
+          stat: string
+          value: number
+        }[]
       }
       badge_tiers: {
         Args: Record<PropertyKey, never>
