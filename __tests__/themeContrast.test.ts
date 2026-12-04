@@ -25,7 +25,8 @@ function tint(color: string, alpha: string, under: string): string {
 
 const TEXT = ['text', 'subtext', 'subtextStrong', 'primaryText', 'error', 'warning', 'success', 'warm', 'hot', 'cool'] as const
 const SURFACES = ['background', 'card', 'primarySoft'] as const
-const WHITE_ON = ['primary', 'coverOpen', 'coverTournament', 'dangerFill'] as const
+// venmo: the Pay via Venmo button (Dec 3 2026: Venmo's own #008CFF was 3.4:1 with white).
+const WHITE_ON = ['primary', 'coverOpen', 'coverTournament', 'dangerFill', 'venmo'] as const
 
 describe.each([
   ['light', lightColors],
