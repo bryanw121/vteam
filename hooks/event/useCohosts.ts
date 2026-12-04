@@ -63,13 +63,7 @@ export function useCohosts(data: EventData) {
         patchQuery<EventCohostWithProfile[]>(eventKeys.cohosts(id), rows => [...rows, row])
         setResults([])
         setQuery('')
-        void supabase.from('notifications').insert({
-          user_id: candidate.id,
-          notification_type: 'cohost_added',
-          title: 'You\'ve been added as a co-host',
-          body: `You are now a co-host for "${event?.title}".`,
-          data: { event_id: id },
-        })
+        // The co-host hears about it from the server (notify_cohost_added trigger, #495).
       },
       onError: e => {
         reportEventError(id, userId, 'addCohost', e)
