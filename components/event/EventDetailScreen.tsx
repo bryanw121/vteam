@@ -29,8 +29,9 @@ import { EventRecapCards } from '../../components/event/EventRecapCards'
 import { EventDialogs } from '../../components/event/EventDialogs'
 import { DragGhost } from '../../components/event/DragGhost'
 import { PayToJoinSheet } from '../../components/event/PayToJoinSheet'
-import { usePayToJoin } from '../../hooks/event/usePayToJoin'
+import { usePaymentLinked, usePayToJoin } from '../../hooks/event/usePayToJoin'
 import { canJoinWithCredit } from '../../utils/payRefund'
+import { heldFooter, showsJoinAtOnce } from '../../utils/payToJoin'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { theme, SWIPE_NAVIGATION } from '../../constants'
 import { EVENT_TAB } from '../../utils/eventDetail'
@@ -69,7 +70,8 @@ export default function EventDetail() {
   const eventOver = isEventOver(event)
   useEventFirstPaint(!!event)
 
-  const attendance = useEventAttendance(data)
+  const payLinked = usePaymentLinked(id)
+  const attendance = useEventAttendance(data, { joinAtOnce: showsJoinAtOnce(payLinked, isHostOrCohost) })
   const teams = useEventTeams(data, isHostOrCohost)
   const drag = useTeamDrag(teams.moveToTeam)
   const cohostsApi = useCohosts(data)
@@ -222,6 +224,10 @@ export default function EventDetail() {
                 payPriceCents={pay.link && !isHostOrCohost ? pay.link.price_cents : null}
                 creditJoinLabel={!isHostOrCohost && canJoinWithCredit(pay.creditSpots) ? REFUND_COPY.joinWithCredit : null}
                 onJoinWithCredit={() => { void pay.joinWithCredit() }}
+                payHeld={(() => {
+                  const f = !isHostOrCohost && eventStatus.isAttending ? heldFooter(pay.phase, pay.link?.price_cents ?? null, pay.msLeft) : null
+                  return f ? { ...f, onPress: pay.openSheet } : null
+                })()}
               />
             )}
           </>

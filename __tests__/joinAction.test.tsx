@@ -212,3 +212,30 @@ describe('host form persists the approval choice', () => {
     expect(source('components/host/ApprovalSection.tsx')).toMatch(/value=\{value\}\s*onValueChange=\{onChange\}/)
   })
 })
+
+describe('JoinFooter on a paid game (Dec 3 2026)', () => {
+  const status: AttendanceStatus = {
+    count: 4, spotsLeft: 8, isFull: false, isAttending: true, isOwner: false, isWaitlisted: false,
+    waitlistPosition: null, waitlistCount: 0, isRequested: false, isDenied: false, denialReason: null,
+  }
+  const attendance = { joining: false } as unknown as EventAttendanceApi
+  const footer = (payHeld: { label: string; pending: boolean; onPress: () => void } | null, onLeave = jest.fn()) => render(
+    <JoinFooter eventDate="2026-09-09T22:35:00" eventStatus={status} requiresApproval={false} attendance={attendance}
+      onLeave={onLeave} onAddGuest={() => {}} docScrollActive={false} bottomInset={0} onHeightChange={() => {}} payHeld={payHeld} />,
+  )
+
+  // A held spot isn't a spot you're in: the footer says what's left to do, never "Leave event".
+  it('shows Pay and Give up spot while the spot is held', () => {
+    const onPress = jest.fn(); const onLeave = jest.fn()
+    const view = footer({ label: 'Pay $12.00 · 9:41', pending: false, onPress }, onLeave)
+    expect(view.queryByTestId('leave-event')).toBeNull()
+    expect(view.queryByText('+1 guest')).toBeNull()
+    fireEvent.press(view.getByTestId('pay-held-button'))
+    fireEvent.press(view.getByTestId('give-up-spot'))
+    expect(onPress).toHaveBeenCalled(); expect(onLeave).toHaveBeenCalled()
+  })
+
+  it('is the usual Leave once paid', () => {
+    expect(footer(null).getByTestId('leave-event')).toBeTruthy()
+  })
+})

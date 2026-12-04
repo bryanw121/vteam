@@ -7,6 +7,8 @@
  * `PAY_RELEASE_GRACE_MS` after it runs out, so between the two the screen says it's checking.
  */
 import type { PaymentHoldRow, PayHoldState } from '../types'
+import { PAY_COPY } from '../constants/payCopy'
+import { formatCents } from './price'
 
 export const PAY_HOLD_MINUTES = 10
 export const PAY_RELEASE_GRACE_MS = 2 * 60_000
@@ -55,6 +57,21 @@ export function isFreshHold(hold: PaymentHoldRow | null | undefined, now: number
  */
 export function needsHoldRecheck(isAttending: boolean, hold: PaymentHoldRow | null | undefined): boolean {
   return isAttending && (!hold || !!hold.left_at || !!hold.released_at)
+}
+
+/**
+ * The footer while the player holds a spot they haven't paid for (Dec 3 2026): Join on a paid game
+ * never says "you're in"; the footer says what's left to do. Null once paid, released or no hold.
+ */
+export function heldFooter(phase: PayPhase, priceCents: number | null, msLeft: number): { label: string; pending: boolean } | null {
+  if (phase === 'pending') return { label: PAY_COPY.pending, pending: true }
+  if (phase !== 'held' || priceCents == null) return null
+  return { label: PAY_COPY.footerPay(formatCents(priceCents), formatCountdown(msLeft)), pending: false }
+}
+
+/** Join on a paid game waits for the server instead of showing the player in at once. */
+export function showsJoinAtOnce(payLinked: boolean, hostOrCohost: boolean): boolean {
+  return !payLinked || hostOrCohost
 }
 
 /** How often and for how long to look for the hold after joining. */
