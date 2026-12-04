@@ -361,6 +361,11 @@ jobs:
       - name: Chat badge browser check
         if: success() || failure()
         run: node scripts/shots/chat-unread-flow.mjs --dist dist-mock --out a11y-report/chat-unread
+      # Pull to refresh with real touch events on a phone-sized page (#490): the nightly real-phone
+      # run caught a break only after merge.
+      - name: Pull to refresh browser check
+        if: success() || failure()
+        run: node scripts/shots/pull-refresh-flow.mjs --dist dist-mock --out a11y-report/pull-refresh
       # Sheets are a centred dialog on desktop and a bottom sheet on phones (Nov 2026: the sign-up
       # sheet sat at the bottom of a desktop window with nothing behind it).
       - name: Sheet check (dialog on desktop, bottom sheet on phones)
