@@ -3,7 +3,7 @@ import { join, relative, resolve } from 'path'
 
 /**
  * Opening a screen whose code wasn't loaded yet showed a blank page for ~300 ms on web (Dec 3
- * 2026). lib/routePrefetch.web.ts fetches the screens' chunks while idle. A new screen must be
+ * 2026). lib/routePrefetch.web.ts fetches the screens' chunks (listed in lib/routeChunkList.ts) while idle. A new screen must be
  * added there, or listed here with why it waits until it is opened.
  */
 const NOT_PRELOADED: Record<string, string> = {
@@ -38,7 +38,8 @@ function routes(dir: string): string[] {
 }
 
 describe('route chunks are fetched ahead on web', () => {
-  const source = readFileSync(resolve(__dirname, '../lib/routePrefetch.web.ts'), 'utf8')
+  const source = readFileSync(resolve(__dirname, '../lib/routeChunkList.ts'), 'utf8')
+  const prefetch = readFileSync(resolve(__dirname, '../lib/routePrefetch.web.ts'), 'utf8')
   const preloaded = new Set([...source.matchAll(/import\('\.\.\/app\/\(app\)\/([^']+)'\)/g)].map(m => m[1]))
 
   it('every screen is preloaded or listed with a reason', () => {
@@ -52,6 +53,6 @@ describe('route chunks are fetched ahead on web', () => {
   })
 
   it('skips preloading for players saving data', () => {
-    expect(source).toMatch(/saveData/)
+    expect(prefetch).toMatch(/saveData/)
   })
 })

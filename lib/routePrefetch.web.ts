@@ -8,44 +8,9 @@ import { preloadWhenIdle } from '../components/LazyChunk'
  * the tap draws at once. The chunks are small (a few KB each); a player who asked to save data
  * keeps loading them on demand.
  *
- * Every route under app/(app) is here or in NOT_PRELOADED in __tests__/routePrefetch.test.ts
- * with a reason; the stability flow's `nav` check fails on a blank frame after a tap.
+ * The list is lib/routeChunkList.ts (its own chunk). Every route under app/(app) is there or in
+ * NOT_PRELOADED in __tests__/routePrefetch.test.ts with a reason; the stability flow's `nav` check fails on a blank frame after a tap.
  */
-const ROUTES = (): Promise<unknown>[] => [
-  import('../app/(app)/event/[id]'),
-  import('../app/(app)/club/[id]'),
-  import('../app/(app)/club/create'),
-  import('../app/(app)/profile/[id]'),
-  import('../app/(app)/chat/[id]'),
-  import('../app/(app)/search'),
-  import('../app/(app)/notifications'),
-  import('../app/(app)/tournament/[id]'),
-  import('../app/(app)/tournaments'),
-  import('../app/(app)/leagues'),
-  import('../app/(app)/find-a-team/[programId]'),
-  import('../app/(app)/book'),
-  import('../app/(app)/host'),
-  import('../app/(app)/welcome'),
-  import('../app/(app)/scores/[id]/index'),
-  import('../app/(app)/(tabs)/profile/_layout'),
-  import('../app/(app)/(tabs)/settings/_layout'),
-  import('../app/(app)/(tabs)/settings/index'),
-  import('../app/(app)/(tabs)/settings/account'),
-  import('../app/(app)/(tabs)/settings/ad-free'),
-  import('../app/(app)/(tabs)/settings/badges'),
-  import('../app/(app)/(tabs)/settings/cheers'),
-  import('../app/(app)/(tabs)/settings/delete-account'),
-  import('../app/(app)/(tabs)/settings/display'),
-  import('../app/(app)/(tabs)/settings/experimental'),
-  import('../app/(app)/(tabs)/settings/feedback'),
-  import('../app/(app)/(tabs)/settings/friends'),
-  import('../app/(app)/(tabs)/settings/hidden'),
-  import('../app/(app)/(tabs)/settings/history'),
-  import('../app/(app)/(tabs)/settings/hosted'),
-  import('../app/(app)/(tabs)/settings/notifications'),
-  import('../app/(app)/(tabs)/settings/payments'),
-  import('../app/(app)/(tabs)/settings/silenced'),
-]
 
 let started = false
 
@@ -59,5 +24,5 @@ export function preloadRouteChunks(): void {
   if (started || typeof window === 'undefined') return
   started = true
   if (savingData()) return
-  preloadWhenIdle(() => Promise.allSettled(ROUTES()), 1500)
+  preloadWhenIdle(() => import('./routeChunkList').then(m => m.loadRouteChunks()), 1500)
 }
