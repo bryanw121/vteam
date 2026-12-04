@@ -106,3 +106,32 @@ export function rawRouteCases(full) {
   }
   return cases
 }
+
+/**
+ * Forward trips for the `nav` check (Dec 3 2026): tap from a screen to another and the page must
+ * never go blank in between (opening a screen whose code wasn't loaded showed nothing for
+ * ~300 ms). `tap`: `testId`, or `testIdPrefix` with `nth` (default 0); per surface when the
+ * control differs (`phone` / `desktop`). `pr`: also in the PR run.
+ */
+export const NAV_CASES = [
+  { name: 'events-event', from: '/', tap: { testIdPrefix: 'event-card', nth: 1 }, guest: true, pr: true },
+  { name: 'events-search', from: '/', tap: { phone: { testId: 'events-search-button' }, desktop: { testId: 'top-bar-search' } }, pr: true },
+  { name: 'profile-history', from: '/profile', tap: { testId: 'profile-menu-history' }, pr: true },
+  { name: 'profile-friends', from: '/profile', tap: { testId: 'profile-menu-friends' } },
+  { name: 'profile-notifications', from: '/profile', tap: { testId: 'profile-menu-notifications' } },
+  { name: 'clubs-club', from: '/clubs', tap: { testIdPrefix: 'club-tile-' }, pr: true },
+  { name: 'chat-conversation', from: '/chat', tap: { testIdPrefix: 'conversation-row' } },
+  { name: 'tournaments-tournament', from: '/tournaments', tap: { testIdPrefix: 'tournament-row-' } },
+]
+
+export function navCases(full) {
+  const cases = []
+  for (const c of NAV_CASES) {
+    if (!full && !c.pr) continue
+    for (const viewport of ['phone', 'desktop']) for (const signedIn of c.guest ? [true, false] : [true]) {
+      if (!full && !signedIn) continue
+      cases.push({ ...c, viewport, signedIn })
+    }
+  }
+  return cases
+}

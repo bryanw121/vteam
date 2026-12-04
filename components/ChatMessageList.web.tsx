@@ -13,8 +13,9 @@ import type { ChatMessageListProps } from '../types'
 const loadList = () => import('./ChatMessageListWeb').then(m => ({ default: m.ChatMessageList }))
 
 // Fetched when the browser is idle after load, so opening a conversation
-// doesn't wait for it (only the very first open right after load can).
-preloadWhenIdle(loadList)
+// doesn't wait for it (only the very first open right after load can). This module itself is
+// fetched ahead by lib/routePrefetch, so 1.5 s after that, not 3 s (Dec 3 2026).
+preloadWhenIdle(loadList, 1500)
 
 export const ChatMessageList = lazyChunk<ChatMessageListProps>(
   loadList,

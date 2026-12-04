@@ -49,6 +49,9 @@ async function open(surface, opts) {
   const context = await browser.newContext({ ...opts, timezoneId: TIME_ZONE, locale: 'en-US', serviceWorkers: 'block' })
   await context.clock.install({ time: defaultNow() })
   await context.addInitScript(() => { try { localStorage.setItem('vteam.analytics', 'on') } catch { /* ignore */ } })
+  // The tab hasn't fetched Leagues yet: route chunks are preloaded while idle (lib/routePrefetch.web.ts,
+  // Dec 3 2026), which a player asking to save data skips; that is the case this flow is about.
+  await context.addInitScript(() => { try { Object.defineProperty(navigator, 'connection', { value: { saveData: true } }) } catch { /* ignore */ } })
   const page = await context.newPage()
   const events = []
   const errors = []

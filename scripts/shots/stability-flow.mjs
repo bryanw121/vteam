@@ -11,6 +11,8 @@
  *   doesn't vanish and spinners don't return (#250, #254).
  * - links: every `VIEW` link keeps its values, a change follows into the address,
  *   and phone tab switches keep each tab's view.
+ * - nav: tapping from one screen to another never shows a blank page in between (the screen's
+ *   code loads ahead while idle, lib/routePrefetch.web.ts; Dec 3 2026).
  * - routes: no screen ever shows a route's file name ("event/[id]", "(tabs)") while it
  *   loads, e.g. a stack header for a screen not registered as headerless (#306).
  *
@@ -29,12 +31,12 @@ import { serveDist } from './lib/server.mjs'
 import { installSupabaseMock } from './lib/supabaseMock.mjs'
 import { loadRelationships, loadSeenIds } from './lib/schema.mjs'
 import { defaultNow, TIME_ZONE } from './fixtures/time.mjs'
-import { LINK_CASES, SCROLL_SCREENS, rawRouteCases, tourCases } from './stabilityCases.mjs'
-import { analyzeSamples, rawRouteText, baselineFrom, confirmFailures, diffBaseline, paramMismatches, renderHtml, renderMarkdown, tourFindings } from './lib/stability.mjs'
+import { LINK_CASES, SCROLL_SCREENS, navCases, rawRouteCases, tourCases } from './stabilityCases.mjs'
+import { analyzeSamples, navFindings, rawRouteText, baselineFrom, confirmFailures, diffBaseline, paramMismatches, renderHtml, renderMarkdown, tourFindings } from './lib/stability.mjs'
 
 const args = parseArgs(process.argv.slice(2))
 const full = !!args.full
-const only = args.only ? String(args.only).split(',') : ['tours', 'scroll', 'links', 'routes']
+const only = args.only ? String(args.only).split(',') : ['tours', 'scroll', 'links', 'routes', 'nav']
 const out = resolve(args.out || 'stability-report')
 const concurrency = Number(args.concurrency ?? 4)
 const BASELINE = resolve('scripts/shots/stability-baseline.json')
@@ -401,10 +403,54 @@ async function rawRouteCase(c, viewport, delay) {
   }))
 }
 
+// ── Forward trips ───────────────────────────────────────────────────────────
+
+/** Runs in the page: every animation frame for 1.5 s, whether the middle of the screen shows something. */
+const NAV_SAMPLER = () => {
+  const st = window.__nav = { t0: performance.now(), samples: [] }
+  const tick = () => {
+    const t = Math.round(performance.now() - st.t0)
+    const hit = document.elementFromPoint(innerWidth / 2, innerHeight / 2)
+    // Text, or a loading state a screen draws on purpose: a skeleton under the middle (they carry a
+    // testID) or a spinner anywhere on screen.
+    const spinner = [...document.querySelectorAll('[role=progressbar]')].some(e => e.offsetParent !== null)
+    const drawn = spinner || (!!hit && hit !== document.body && hit !== document.documentElement && ((hit.innerText || '').trim().length > 0 || !!hit.closest('[data-testid*=skeleton],[data-testid*=placeholder]')))
+    st.samples.push({ t, drawn })
+    if (t < 1500) requestAnimationFrame(tick)
+  }
+  requestAnimationFrame(tick)
+}
+
+async function navCase(c) {
+  const { context, page } = await newPage(c.viewport, { signedIn: c.signedIn })
+  const who = c.signedIn ? 'in' : 'guest'
+  const caseId = `${c.name}:${who}`
+  try {
+    await page.goto(server.url + c.from, { waitUntil: 'load' })
+    await splashGone(page)
+    // A player looks at a screen for a few seconds before tapping on: the idle preloading has run.
+    await page.waitForTimeout(4000)
+    const tap = c.tap[c.viewport] ?? c.tap
+    const target = tap.testId ? page.getByTestId(tap.testId).first() : page.locator(`[data-testid^="${tap.testIdPrefix}"]`).nth(tap.nth ?? 0)
+    if (!(await target.count())) { skipped.push(`nav ${c.name} (${c.viewport}, ${who}): nothing to tap`); return [] }
+    const before = page.url()
+    await page.evaluate(NAV_SAMPLER)
+    await target.evaluate(e => e.click())
+    await page.waitForTimeout(1700)
+    if (page.url() === before) { skipped.push(`nav ${c.name} (${c.viewport}, ${who}): the tap didn't navigate`); return [] }
+    const st = await page.evaluate(() => window.__nav)
+    return navFindings(st?.samples).map(f => ({ check: 'nav', screen: c.name, viewport: c.viewport, caseId, ...f, detail: `${f.detail} (${who})` }))
+  } catch (e) {
+    return [{ check: 'nav', screen: c.name, viewport: c.viewport, caseId, kind: 'forward:error', value: 1, detail: String(e).split('\n')[0] }]
+  } finally {
+    await context.close()
+  }
+}
+
 // ── Run ─────────────────────────────────────────────────────────────────────
 
 const skipped = []
-const counts = { tours: 0, scroll: 0, links: 0, routes: 0, cases: 0 }
+const counts = { tours: 0, scroll: 0, links: 0, routes: 0, nav: 0, cases: 0 }
 const ran = new Set()
 const jobs = []
 const delays = full ? [0, 800] : [0]
@@ -424,6 +470,10 @@ if (only.includes('links')) for (const c of LINK_CASES) for (const viewport of [
 if (only.includes('routes')) for (const d of delays) for (const c of rawRouteCases(full)) for (const viewport of ['phone', 'desktop']) {
   jobs.push({ key: `routes:${c.path}:${c.signedIn}:${viewport}:${d}`, run: () => rawRouteCase(c, viewport, d) })
   ran.add(`routes|${c.path.split('?')[0].replace(/[0-9a-f]{8}-[0-9a-f-]{27}/g, ':id')}|${viewport}`); counts.routes++
+}
+if (only.includes('nav')) for (const c of navCases(full)) {
+  jobs.push({ key: `nav:${c.name}:${c.viewport}:${c.signedIn}`, run: () => navCase(c) })
+  ran.add(`nav|${c.name}|${c.viewport}`); counts.nav++
 }
 counts.cases = jobs.length
 
