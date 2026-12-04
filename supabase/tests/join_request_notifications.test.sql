@@ -40,9 +40,15 @@ select lives_ok(
   'a player can edit their own comment');
 reset role;
 select tests.as_user(current_setting('t.bo_id')::uuid);
-select is(
-  (with u as (update public.event_comments set deleted_at = now() where id = current_setting('t.comment')::uuid returning 1) select count(*)::int from u),
-  0, 'and nobody else can delete it');
+do $$
+declare n int;
+begin
+  update public.event_comments set deleted_at = now() where id = current_setting('t.comment')::uuid;
+  get diagnostics n = row_count;
+  perform set_config('t.bo_deleted', n::text, true);
+end;
+$$;
+select is(current_setting('t.bo_deleted'), '0', 'and nobody else can delete it');
 reset role;
 
 select * from finish();
