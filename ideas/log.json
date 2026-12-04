@@ -862,23 +862,26 @@
     "n": 1,
     "title": "Buttons in one voice: sentence case everywhere, and \"game\" on the event footer",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "12 of 83 Button labels are Title Case (event footer 5, tournament screens 7), beside sentence-case ones on the same screens; the footer says Join/Leave event while its sheet says game. Move to copy constants in sentence case, footer testIDs first (three browser checks find it by text), and a buttonLabelCase unit test."
+    "status": "approved",
+    "summary": "12 of 83 Button labels are Title Case (event footer 5, tournament screens 7), beside sentence-case ones on the same screens; the footer says Join/Leave event while its sheet says game. Move to copy constants in sentence case, footer testIDs first (three browser checks find it by text), and a buttonLabelCase unit test.",
+    "issue": 480
   },
   {
     "date": "2026-12-03",
     "n": 2,
     "title": "One feed request on desktop: the page and the screen ask for the same months",
     "bucket": "latency",
-    "status": "proposed",
-    "summary": "On desktop, when this week began last month (about 1 day in 8), Events loads the week strip's months plus current+3 (Nov-Mar) while the head script asks Dec-Mar: the prefetch is thrown away and the first card waits a second read (1.71 s vs 1.16 s at 800 ms). One firstFeedMonths function for script and screen, a test against the screen instead of a copy, a desktop request budget, wide on feed_first_paint."
+    "status": "approved",
+    "summary": "On desktop, when this week began last month (about 1 day in 8), Events loads the week strip's months plus current+3 (Nov-Mar) while the head script asks Dec-Mar: the prefetch is thrown away and the first card waits a second read (1.71 s vs 1.16 s at 800 ms). One firstFeedMonths function for script and screen, a test against the screen instead of a copy, a desktop request budget, wide on feed_first_paint.",
+    "issue": 481
   },
   {
     "date": "2026-12-03",
     "n": 3,
     "title": "The inbox on lib/query and cursor pages",
     "bucket": "refactor",
-    "status": "proposed",
-    "summary": "useNotifications keeps its own state: every inbox open starts empty, reads 80 rows twice (mount + focus), the popup holds a second copy, the 80 cap is in NOT_YET_PAGED, errors show raw e.message. usePagedQuery (20 a page, LoadMore), one shared unread count, optimistic read mutations, ScreenState; three PRs, before #443."
+    "status": "approved",
+    "summary": "useNotifications keeps its own state: every inbox open starts empty, reads 80 rows twice (mount + focus), the popup holds a second copy, the 80 cap is in NOT_YET_PAGED, errors show raw e.message. usePagedQuery (20 a page, LoadMore), one shared unread count, optimistic read mutations, ScreenState; three PRs, before #443.",
+    "issue": 482
   }
 ]
