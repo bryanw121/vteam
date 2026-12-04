@@ -1,66 +1,24 @@
 [
  {
-  "screen": "profile-own",
+  "screen": "events-day-sheet",
   "viewport": "mobile",
-  "counts": {
-   "tap-target-44": 1
-  },
-  "examples": {
-   "tap-target-44": [
-    "\"Edit profile\" 104×32"
-   ]
-  }
+  "counts": {},
+  "examples": {}
  },
  {
-  "screen": "profile-own",
+  "screen": "events-day-sheet",
   "viewport": "desktop",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "profile-other",
+  "screen": "events-feed",
   "viewport": "mobile",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "profile-other",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "event-details",
-  "viewport": "mobile",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "event-details",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "club-detail",
-  "viewport": "mobile",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "club-detail",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "settings-account",
-  "viewport": "mobile",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "settings-account",
+  "screen": "events-feed",
   "viewport": "desktop",
   "counts": {},
   "examples": {}

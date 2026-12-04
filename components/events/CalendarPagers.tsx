@@ -14,6 +14,8 @@ import { useToday } from '../../hooks/useToday'
 import { weekMonthLabel } from '../../utils/monthKeys'
 import { localDateKey } from '../../utils'
 import { getWeekDays, upcomingStripDays, weekForIdx } from '../../utils/calendarWeeks'
+import { stripDayCount } from '../../utils/feedWindow'
+import { Hatch } from '../ui/Hatch'
 import type { MarkedDates, MonthGridContentProps, WeekPagerProps, WeekStripContentProps } from '../../types'
 import { formatDate } from '../../utils/dateFormat'
 
@@ -146,7 +148,7 @@ const WeekStripContent = memo(function WeekStripContent({ weekDays, selectedDate
 // Custom month calendar built from plain Views — no third-party library,
 // no remounting, no loading flash. Same interaction model as WeekStripContent.
 
-export const MonthGridContent = memo(function MonthGridContent({ month, selectedDate, markedDates, onSelectDate, onPrevMonth, onNextMonth, inViewDate }: MonthGridContentProps) {
+export const MonthGridContent = memo(function MonthGridContent({ month, selectedDate, markedDates, onSelectDate, onPrevMonth, onNextMonth, inViewDate, lastDay }: MonthGridContentProps) {
   const today = useToday()
   const [year, mon] = month.split('-').map(Number)
   const monthLabel  = formatDate(new Date(year, mon - 1, 15), { month: 'long', year: 'numeric' })
@@ -191,15 +193,19 @@ export const MonthGridContent = memo(function MonthGridContent({ month, selected
             const dateStr    = `${month}-${String(day).padStart(2, '0')}`
             const isSelected = dateStr === selectedDate
             const isToday    = dateStr === today
-            const hasEvent   = !!markedDates[dateStr]?.marked
+            const beyond     = !!lastDay && dateStr > lastDay
+            const hasEvent   = !beyond && !!markedDates[dateStr]?.marked
             const inView     = !isSelected && inViewDate === dateStr
             return (
               <TouchableOpacity
                 key={di}
                 onPress={() => onSelectDate(dateStr)}
-                style={{ flex: 1, alignItems: 'center', paddingVertical: 3 }}
+                disabled={beyond}
+                accessibilityState={{ disabled: beyond, selected: isSelected }}
+                style={{ flex: 1, alignItems: 'center', paddingVertical: 3, opacity: beyond ? 0.6 : 1 }}
                 testID={`calendar-day-${dateStr}`}
               >
+                {beyond && <Hatch radius={10} />}
                 <View style={{
                   width: 34, height: 34, borderRadius: 10,
                   backgroundColor: isSelected ? theme.colors.primary : isToday ? theme.colors.primarySoft : 'transparent',
@@ -233,6 +239,8 @@ const SHORT_MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug
 
 type UpcomingDaysStripProps = {
   today: string
+  /** The feed window's last day: the two days after it are struck through and can't be picked. */
+  lastDay: string
   selectedDate: string
   markedDates: MarkedDates
   onSelectDate: (date: string) => void
@@ -244,11 +252,12 @@ type UpcomingDaysStripProps = {
  */
 export const UpcomingDaysStrip = memo(function UpcomingDaysStrip({
   today,
+  lastDay,
   selectedDate,
   markedDates,
   onSelectDate,
 }: UpcomingDaysStripProps) {
-  const days = useMemo(() => upcomingStripDays(today, 14), [today])
+  const days = useMemo(() => upcomingStripDays(today, stripDayCount()), [today])
   return (
     <ScrollView
       horizontal
@@ -262,24 +271,27 @@ export const UpcomingDaysStrip = memo(function UpcomingDaysStrip({
         const isSelected = dateStr === selectedDate
         const isToday = dateStr === today
         const isFirst = day.getDate() === 1
-        const hasGames = !!markedDates[dateStr]?.marked
+        const beyond = dateStr > lastDay
+        const hasGames = !beyond && !!markedDates[dateStr]?.marked
         const topLabel = isFirst ? SHORT_MONTH_NAMES[day.getMonth()] : SHORT_DAY_NAMES[day.getDay()]
         return (
           <TouchableOpacity
             key={dateStr}
             onPress={() => onSelectDate(dateStr)}
+            disabled={beyond}
             accessibilityRole="button"
             accessibilityLabel={formatDate(day, { weekday: 'long', month: 'long', day: 'numeric' })}
-            accessibilityState={{ selected: isSelected }}
+            accessibilityState={{ selected: isSelected, disabled: beyond }}
             testID={`strip-day-${dateStr}`}
-            style={[weekNavStyles.stripDay, isSelected && weekNavStyles.stripDaySelected]}
+            style={[weekNavStyles.stripDay, isSelected && weekNavStyles.stripDaySelected, beyond && weekNavStyles.stripDayBeyond]}
           >
+            {beyond && <Hatch radius={25} />}
             <Text
               numberOfLines={1}
               maxFontSizeMultiplier={COMPACT_TEXT_SCALE}
               style={[
                 weekNavStyles.stripDayName,
-                isSelected && { color: theme.colors.white, opacity: 0.8 },
+                isSelected && { color: theme.colors.white },
               ]}
             >
               {topLabel}
@@ -458,6 +470,11 @@ export const weekNavStyles = StyleSheet.create({
   },
   stripDaySelected: {
     backgroundColor: theme.colors.primary,
+  },
+  /** Past the feed window: struck through (Hatch), no card, faded. */
+  stripDayBeyond: {
+    backgroundColor: 'transparent',
+    opacity: 0.6,
   },
   stripDayName: {
     fontFamily: theme.fonts.bodySemiBold,

@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { FEED_WINDOW_DAYS } from '../constants/events'
 import { E2E_BASE_URL as BASE_URL } from './env'
 
 // Runs without the shared session (see the `guest` project in playwright.config.ts).
@@ -10,12 +11,15 @@ test.describe('guest browsing', () => {
     await expect(page.getByTestId('header-sign-in').first()).toBeVisible()
   })
 
-  test('days strip shows two weeks of upcoming days from today forward (#423)', async ({ page }) => {
+  test('days strip shows the month the feed covers, then two days it can\'t pick (#423, #500)', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto(`${BASE_URL}/`)
     const strip = page.getByTestId('upcoming-days-strip').first()
     await expect(strip).toBeVisible({ timeout: 20_000 })
-    await expect(strip.locator('[data-testid^="strip-day-"]')).toHaveCount(14)
+    const days = strip.locator('[data-testid^="strip-day-"]')
+    await expect(days).toHaveCount(FEED_WINDOW_DAYS + 2)
+    await expect(days.nth(FEED_WINDOW_DAYS - 1)).not.toHaveAttribute('aria-disabled', 'true')
+    await expect(days.nth(FEED_WINDOW_DAYS)).toHaveAttribute('aria-disabled', 'true')
   })
 
   test('chat and profile ask the guest to sign in', async ({ page }) => {
