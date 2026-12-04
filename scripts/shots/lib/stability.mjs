@@ -5,7 +5,7 @@
  * samples.
  *
  * A finding: { check, screen, viewport, kind, value, detail, caseId?, frames? }
- * - check: 'tours' | 'scroll' | 'links'
+ * - check: 'tours' | 'scroll' | 'links' | 'routes' | 'nav'
  * - kind: what went wrong, prefixed with how the screen was reached for scroll
  *   findings ('reload:layout-shift', 'back:not-restored', 'back:jump', ...), and
  *   ending in '@slow' when it was found with the server slowed down (--full only)
@@ -81,6 +81,30 @@ function describeSources(src = []) {
 }
 
 function round(v) { return Math.round(v * 1000) / 1000 }
+
+/** Consecutive animation frames with nothing drawn in the middle of the screen that count as a blank page (~50 ms). */
+export const BLANK_FRAMES = 3
+
+/**
+ * Findings for one forward trip (`nav` check, Dec 3 2026), from the frames sampled after the tap
+ * ({ t, drawn }: whether the middle of the screen shows text or a marked loading placeholder). A run
+ * of BLANK_FRAMES or more undrawn frames after something was drawn is a blank page between screens.
+ */
+export function navFindings(samples, { blankFrames = BLANK_FRAMES } = {}) {
+  if (!samples?.length) return [{ kind: 'forward:no-samples', value: 1, detail: 'the page recorded nothing' }]
+  let run = 0, start = null, worst = null
+  for (const s of samples) {
+    if (s.drawn) {
+      if (run >= blankFrames && (!worst || run > worst.frames)) worst = { frames: run, from: start, to: s.t }
+      run = 0
+    } else {
+      if (!run) start = s.t
+      run++
+    }
+  }
+  if (run >= blankFrames && (!worst || run > worst.frames)) worst = { frames: run, from: start, to: samples[samples.length - 1].t }
+  return worst ? [{ kind: 'forward:blank', value: worst.to - worst.from, detail: `nothing drawn for ${worst.to - worst.from} ms (+${worst.from} to +${worst.to} ms, ${worst.frames} frames)` }] : []
+}
 
 /**
  * Findings for one tour walk: each step read as { n, of, spot } ("n of M" on
@@ -184,7 +208,7 @@ const md = s => String(s).replace(/\|/g, '\\|').replace(/\n/g, ' ')
 
 export function renderMarkdown({ diff, counts, seconds, mode }) {
   const lines = ['## Stability check', '']
-  lines.push(`${mode} run, ${counts.cases} cases in ${seconds} s: tours ${counts.tours}, refresh/Back ${counts.scroll}, links ${counts.links}, raw route names ${counts.routes ?? 0}.`, '')
+  lines.push(`${mode} run, ${counts.cases} cases in ${seconds} s: tours ${counts.tours}, refresh/Back ${counts.scroll}, links ${counts.links}, raw route names ${counts.routes ?? 0}, forward trips ${counts.nav ?? 0}.`, '')
   if (!diff.failures.length) lines.push('**Passed.** No finding beyond `scripts/shots/stability-baseline.json`.', '')
   else {
     lines.push(`**${diff.failures.length} new finding(s)** (frames in the \`a11y-report\` artifact, \`stability/\`):`, '')

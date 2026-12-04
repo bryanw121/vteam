@@ -43,6 +43,7 @@ const loadEventDetail = () => import('./EventDetailScreen')
 // Most visits open an event: fetch its chunk when the browser is idle after
 // load, so the first tap on a card doesn't wait for it. A shared /event/<id>
 // link starts it right away through the route itself.
-preloadWhenIdle(loadEventDetail)
+// Sooner than other chunks: a game is what players open most, and its skeleton showed while this downloaded.
+preloadWhenIdle(loadEventDetail, 1500)
 
 export default lazyChunk(loadEventDetail, <EventDetailFallback />)
