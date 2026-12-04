@@ -34,6 +34,12 @@ async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRo
   return (data as PaymentHoldRow | null) ?? null
 }
 
+/** Whether the game is paid on Squarespace (the same cached read as `usePayToJoin`'s). */
+export function usePaymentLinked(eventId: string): boolean {
+  const link = useQuery(payKeys.link(eventId), () => fetchPaymentLink(eventId), { staleMs: STALE.detail })
+  return !!link.data
+}
+
 type Options = { eventId: string; isAttending: boolean; title: string }
 
 /**
