@@ -40,6 +40,9 @@ describe('permissions (guideline 5.1.1, Play permissions policy)', () => {
 })
 
 describe('build and updates', () => {
+  it('declares standard encryption only (HTTPS), so builds skip the export-compliance question', () => {
+    expect(expo.ios.config?.usesNonExemptEncryption).toBe(false)
+  })
   it('iPhone only for now (no iPad review or screenshots)', () => {
     expect(expo.ios.supportsTablet).toBe(false)
   })
@@ -64,5 +67,19 @@ describe('App Store Connect (Dec 4 2026: app record 6843141800, team 82WZPXAN6U)
   })
   it('the bundle id matches the App ID registered with Apple', () => {
     expect(expo.ios.bundleIdentifier).toBe('com.vteamvolleyball.app')
+  })
+})
+
+describe('EAS cloud builds', () => {
+  // Dec 4 2026: the first App Store build failed in its last Xcode step because
+  // @sentry/react-native uploads source maps with sentry-cli, and EAS has no Sentry org or
+  // auth token. Until one is set up (SENTRY_ORG / SENTRY_PROJECT / SENTRY_AUTH_TOKEN as EAS
+  // secrets), every build profile turns the upload off; crash reports still send.
+  it('no build profile depends on a Sentry upload it has no credentials for', () => {
+    for (const [name, profile] of Object.entries<{ env?: Record<string, string> }>(eas.build)) {
+      const env = profile.env ?? {}
+      const uploads = env.SENTRY_DISABLE_AUTO_UPLOAD !== 'true'
+      if (uploads) expect({ profile: name, org: env.SENTRY_ORG }).toEqual({ profile: name, org: expect.any(String) })
+    }
   })
 })
