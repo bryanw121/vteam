@@ -1,6 +1,6 @@
 ## ✅ UI consistency: nothing new beyond the baseline
 
-14 screen × viewport combinations judged against `scripts/shots/ui-consistency-baseline.json` (#377).
+4 screen × viewport combinations judged against `scripts/shots/ui-consistency-baseline.json` (#377).
 
 ### Totals on this build
 
@@ -10,7 +10,7 @@
 | screen-title | 0 |
 | font-family | 0 |
 | font-token | 0 |
-| tap-target-44 | 2 |
+| tap-target-44 | 0 |
 | page-overflow | 0 |
 | card-overflow | 0 |
 | button-shape | 0 |

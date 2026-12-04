@@ -1,17 +1,5 @@
 [
  {
-  "screen": "events-feed",
-  "viewport": "mobile",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "events-feed",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
   "screen": "events-day-sheet",
   "viewport": "mobile",
   "counts": {},
@@ -24,73 +12,13 @@
   "examples": {}
  },
  {
-  "screen": "events-session-sheet",
-  "viewport": "mobile",
-  "counts": {
-   "tap-target-44": 1
-  },
-  "examples": {
-   "tap-target-44": [
-    "\"Directions to ATX Beach Volleyball, Aust\" 73×32"
-   ]
-  }
- },
- {
-  "screen": "events-session-sheet",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "events-feed-guest",
+  "screen": "events-feed",
   "viewport": "mobile",
   "counts": {},
   "examples": {}
  },
  {
-  "screen": "events-feed-guest",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "events-feed-tournaments",
-  "viewport": "mobile",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "events-feed-tournaments",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "events-feed-link",
-  "viewport": "mobile",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "events-feed-link",
-  "viewport": "desktop",
-  "counts": {},
-  "examples": {}
- },
- {
-  "screen": "tournaments-program-sheet",
-  "viewport": "mobile",
-  "counts": {
-   "tap-target-44": 1
-  },
-  "examples": {
-   "tap-target-44": [
-    "\"Sign in\" 35×15"
-   ]
-  }
- },
- {
-  "screen": "tournaments-program-sheet",
+  "screen": "events-feed",
   "viewport": "desktop",
   "counts": {},
   "examples": {}
