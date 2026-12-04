@@ -55,3 +55,14 @@ describe('build and updates', () => {
     expect(read('utils/pushNotifications.ts')).toMatch(/getExpoPushTokenAsync\(\{ projectId \}\)/)
   })
 })
+
+describe('App Store Connect (Dec 4 2026: app record 6843141800, team 82WZPXAN6U)', () => {
+  it('eas submit knows which app and team to upload to (a blank id stops the upload)', () => {
+    const ios = eas.submit.production.ios
+    expect(ios.ascAppId).toMatch(/^\d{9,}$/)
+    expect(ios.appleTeamId).toMatch(/^[A-Z0-9]{10}$/)
+  })
+  it('the bundle id matches the App ID registered with Apple', () => {
+    expect(expo.ios.bundleIdentifier).toBe('com.vteamvolleyball.app')
+  })
+})
