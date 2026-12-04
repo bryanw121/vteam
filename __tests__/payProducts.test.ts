@@ -1,4 +1,4 @@
-import { productChoices, productFromLink, productPath } from '../utils/payProducts'
+import { productChoices, productFromLink, productPath, activeStoreId } from '../utils/payProducts'
 import type { StoreProduct } from '../types'
 
 const products: StoreProduct[] = [
@@ -20,5 +20,18 @@ describe('host product picker (#448)', () => {
     expect(productFromLink(productChoices(products), 'austinsandclub.com/shop/thursday')).toBeNull()
     expect(productFromLink(productChoices(products), 'https://austinsandclub.com/shop/Thursday?x=1')?.productId).toBe('p1')
     expect(productFromLink(productChoices(products), 'https://austinsandclub.com/shop/hats')).toBeNull()
+  })
+})
+
+describe('activeStoreId (Dec 3 2026: the picker kept asking for a removed store)', () => {
+  const stores = [{ id: 'club' }, { id: 'mine' }]
+  it('uses the store the host tapped, then the linked one, then the first', () => {
+    expect(activeStoreId('mine', 'club', stores)).toBe('mine')
+    expect(activeStoreId(null, 'mine', stores)).toBe('mine')
+    expect(activeStoreId(null, null, stores)).toBe('club')
+  })
+  it('never a store that is no longer in the list', () => {
+    expect(activeStoreId('removed', 'removed', stores)).toBe('club')
+    expect(activeStoreId('removed', null, [])).toBeNull()
   })
 })

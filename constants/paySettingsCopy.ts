@@ -8,6 +8,9 @@ export const PAY_SETTINGS_COPY = {
   intro: "Connect your Squarespace store and players who join your paid games pay there. They're in once their order comes through.",
   loadError: "Couldn't load your stores. Try again.",
   clubStore: 'Club store',
+  /** Whose games a store takes payments for (Dec 3 2026: a host with two stores couldn't tell). */
+  storeForClub: (club: string) => `For ${club}`,
+  storeForYou: 'For your own games',
   connectTitle: 'Connect a Squarespace store',
   steps: [
     `In Squarespace, open ${SQS_KEY_MENU}.`,
