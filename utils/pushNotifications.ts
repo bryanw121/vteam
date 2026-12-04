@@ -6,9 +6,17 @@ import { track } from '../lib/analytics'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import type { NotificationResponse } from 'expo-notifications'
 import type * as ExpoNotifications from 'expo-notifications'
+import Constants from 'expo-constants'
 import type { PushData, WebPushState } from '../types'
 
 export { pushDeepLink }
+
+/** The EAS project id from app.json (`extra.eas.projectId`), or from the build's EAS config. */
+export function easProjectId(): string | null {
+  const id = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId
+    ?? (Constants as unknown as { easConfig?: { projectId?: string } }).easConfig?.projectId
+  return typeof id === 'string' && id.length > 0 ? id : null
+}
 
 /** Pushes already opened in this app session (the launch push is reported again on resubscribe). */
 const openedPushes = new Set<string>()
@@ -91,7 +99,11 @@ export async function registerPushToken(): Promise<void> {
 
     if (finalStatus !== 'granted') return
 
-    const tokenData = await Notifications.getExpoPushTokenAsync()
+    // A store build needs the EAS project id (`eas init` puts it in app.json); without it there is
+    // no push token to save, so don't ask the push service and fail (#491).
+    const projectId = easProjectId()
+    if (!projectId) return
+    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId })
     const token = tokenData.data
 
     const user = await getSessionUser()

@@ -1042,6 +1042,10 @@ type EventsFeedLayoutBase = {
   selectedDate: string
   markedDates: MarkedDates
   onSelectDate: (date: string) => void
+  /** The feed window's last day (utils/feedWindow): the calendars strike through later days. */
+  windowEnd: string
+  /** The striped end of the feed once it has loaded through the window, else null. */
+  feedEnd: ReactNode
 }
 
 export type EventsFeedDesktopProps = EventsFeedLayoutBase & {
@@ -2824,6 +2828,18 @@ export type WeekStripContentProps = {
   onNextWeek: () => void
 }
 
+export type FeedDayPillProps = {
+  today: string
+  selectedDate: string
+  markedDates: MarkedDates
+  onSelect: (date: string) => void
+}
+
+export type FeedDaySheetProps = FeedDayPillProps & {
+  visible: boolean
+  onDismiss: () => void
+}
+
 export type MonthGridContentProps = {
   month: string  // "YYYY-MM"
   selectedDate: string
@@ -2833,6 +2849,8 @@ export type MonthGridContentProps = {
   onNextMonth: () => void
   /** The day at the top of the feed as it scrolls: ringed when it isn't the picked day. */
   inViewDate?: string | null
+  /** The feed window's last day (utils/feedWindow): later days are struck through and can't be picked. */
+  lastDay?: string
 }
 
 export type WeekPagerProps = {
@@ -2962,6 +2980,7 @@ export type AuthCtaProps = {
   testID?: string
 }
 export type GoogleButtonProps = { loading: boolean; onPress: () => void; disabled?: boolean }
+export type AppleButtonProps = { loading: boolean; onPress: () => void }
 export type VteamMarkProps = {
   size: number
   /** White tile and purple V, for a purple background. */

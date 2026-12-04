@@ -140,16 +140,36 @@ test('chat: the friend messages the host, it is unread for the host until read',
   await ok('friend deletes it', () => friend!.db.from('messages').update({ deleted_at: new Date().toISOString() }).eq('id', msg.id))
 })
 
+/**
+ * Who sends today's friend request. The limit is 3 a week per direction (send_friend_request),
+ * and this test runs 3 days a week plus a retry and on-demand runs, so one direction alone ran
+ * out on Fridays (Dec 4 2026, #492). Ask one way; if that direction is spent, ask the other way;
+ * if both are, the limit is doing its job and there's nothing to test today.
+ */
+async function askEitherWay(a: Me, b: Me): Promise<{ from: Me; to: Me } | null> {
+  for (const [from, to] of [[a, b], [b, a]] as const) {
+    const res = await from.db.rpc('send_friend_request', { p_user_id: to.id })
+    if (!res.error) {
+      expect(res.data).toBe('requested')
+      return { from, to }
+    }
+    expect(res.error.code, `send_friend_request: ${res.error.message}`).toBe('PT429')
+  }
+  return null
+}
+
 test('friends: request, accept, then unfriend (Mon, Wed and Fri only)', async () => {
   test.skip(!friend, 'e2efriend does not exist on beta yet')
   test.skip(![1, 3, 5].includes(new Date().getUTCDay()), 'friend requests are limited to 3 a week per pair')
-  // Start from not-friends.
+  // Start from not-friends, with nothing pending either way.
   await friend!.db.rpc('remove_friend', { p_user_id: host.id })
   await friend!.db.rpc('cancel_friend_request', { p_user_id: host.id })
-  const sent = await ok('host asks', () => host.db.rpc('send_friend_request', { p_user_id: friend!.id }))
-  expect(sent).toBe('requested')
-  const pending = await ok('friend sees it', () => friend!.db.from('friend_requests').select('id').eq('requester_id', host.id).eq('addressee_id', friend!.id).eq('status', 'pending').single()) as { id: string }
-  expect(await ok('friend accepts', () => friend!.db.rpc('respond_friend_request', { p_request_id: pending.id, p_accept: true }))).toBe('friends')
+  await host.db.rpc('cancel_friend_request', { p_user_id: friend!.id })
+  const pair = await askEitherWay(host, friend!)
+  test.skip(!pair, 'both directions used their 3 requests this week')
+  const { from, to } = pair!
+  const pending = await ok('they see it', () => to.db.from('friend_requests').select('id').eq('requester_id', from.id).eq('addressee_id', to.id).eq('status', 'pending').single()) as { id: string }
+  expect(await ok('they accept', () => to.db.rpc('respond_friend_request', { p_request_id: pending.id, p_accept: true }))).toBe('friends')
   const going = await ok('both rows', () => host.db.from('friendships').select('friend_id').eq('friend_id', friend!.id))
   expect(going).toHaveLength(1)
   expect(await ok('best friend', () => host.db.rpc('set_best_friend', { p_user_id: friend!.id, p_best: true }))).toBe(true)

@@ -3,13 +3,14 @@ import { View } from 'react-native'
 import { Text, TextInput } from '../../components/ui/Text'
 import { useRouter } from 'expo-router'
 import { supabase } from '../../lib/supabase'
-import { signInWithGoogle } from '../../lib/socialAuth'
+import { signInWithApple, signInWithGoogle } from '../../lib/socialAuth'
 import { Input } from '../../components/Input'
 import { shared } from '../../constants'
 import { routes } from '../../utils/routes'
 import { AgreementLine } from '../../components/legal/AgreementLine'
 import { TERMS_VERSION } from '../../constants/legal'
 import { AuthScreen } from '../../components/auth/AuthScreen'
+import { AppleButton } from '../../components/auth/AppleButton'
 import { AuthCta, GoogleButton, OrWithEmail } from '../../components/auth/AuthBits'
 import { JoinContextCard } from '../../components/auth/JoinContextCard'
 import { toast } from '../../lib/toast'
@@ -32,11 +33,11 @@ export default function Register() {
   const [socialLoading, setSocialLoading] = useState(false)
   const [socialError, setSocialError] = useState('')
 
-  async function handleGoogleSignIn() {
+  async function handleSocialSignIn(signIn: () => Promise<void>) {
     setSocialError('')
     setSocialLoading(true)
     try {
-      await signInWithGoogle()
+      await signIn()
     } catch (e: any) {
       const msg: string = e?.message ?? ''
       if (!msg.includes('cancel') && !msg.includes('dismiss') && !msg.includes('ERR_CANCELED')) {
@@ -119,7 +120,8 @@ export default function Register() {
     <AuthScreen heading="Join the game" sub="Find games, save your spot, earn points." tab="register">
       <JoinContextCard />
       {socialError ? <Text style={shared.authError}>{socialError}</Text> : null}
-      <GoogleButton loading={socialLoading} onPress={() => void handleGoogleSignIn()} />
+      <AppleButton loading={socialLoading} onPress={() => void handleSocialSignIn(signInWithApple)} />
+      <GoogleButton loading={socialLoading} onPress={() => void handleSocialSignIn(signInWithGoogle)} />
       <OrWithEmail />
 
       <View style={shared.authNameRow}>
