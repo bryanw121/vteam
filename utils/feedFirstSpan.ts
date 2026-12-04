@@ -8,7 +8,13 @@
  *
  * - Narrow (phone): the month(s) of the current Sunday-to-Saturday week, as
  *   the week strip shows them.
- * - Wide (≥ the sidebar breakpoint): this month plus the next 3.
+ * - Wide (≥ the sidebar breakpoint): from the week's first month (the screen
+ *   loads the week strip's months there too) through this month plus 3. In a
+ *   week that began last month (Dec 1–5 2026) that is Nov → Mar; before Dec 2026
+ *   this said Dec → Mar, so the page's request was thrown away and the feed
+ *   asked again on desktop about one day in eight (0.55 s at 800 ms).
+ *   `utils/feedFirstMonths.ts` is what the screen asks for; the test holds the
+ *   two equal on every day.
  * Bounds are local midnights as UTC instants (utils/monthKeys monthStartIso).
  * Written in ES5 on purpose: it runs as-is in the page's <head>.
  */
@@ -18,16 +24,16 @@ export function feedSpanArgs(nowMs: number, wide: boolean, maxAgeMs: number): Fe
   var m = now.getMonth()
   var endY = y
   var endM = m
+  var weekStart = new Date(y, m, now.getDate() - now.getDay())
+  var weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6)
   if (wide) {
     endM = m + 3
   } else {
-    var weekStart = new Date(y, m, now.getDate() - now.getDay())
-    var weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6)
-    y = weekStart.getFullYear()
-    m = weekStart.getMonth()
     endY = weekEnd.getFullYear()
     endM = weekEnd.getMonth()
   }
+  y = weekStart.getFullYear()
+  m = weekStart.getMonth()
   return {
     p_start: new Date(y, m, 1, 0, 0, 0, 0).toISOString(),
     p_end: new Date(endY, endM + 1, 1, 0, 0, 0, 0).toISOString(),

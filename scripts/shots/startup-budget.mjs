@@ -39,20 +39,29 @@ export const ENTRIES = [
   { name: 'chat', path: '/chat', signedIn: true, target: 'conversation-row' },
   { name: 'tournaments', path: '/tournaments', signedIn: true, target: 'external-program-card' },
   { name: 'events-guest', path: '/', signedIn: false, target: 'event-card' },
+  // Desktop on a day whose week began last month (Thu Dec 3 2026, week from Sun Nov 29): the page's
+  // own feed request must be the one the app uses, so get_feed_span is read once (Dec 2026: twice).
+  { name: 'events-desktop-month-start', path: '/', signedIn: true, target: 'event-card', desktop: true, day: '2026-12-03', readsOnly: true },
 ]
 
 const server = await serveDist(resolve(args.dist || 'dist'))
 let browser
 const measured = {}
 
-const newContext = () => browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Chicago', locale: 'en-US' })
-const mock = (page, signedIn) => installSupabaseMock(page, { now: defaultNow(), signedIn, seenIds: loadSeenIds(process.cwd()), relationships: loadRelationships(process.cwd()) })
+/** The fixtures' "now": 10:00 today, or 10:00 on the entry's fixed `day` (its page clock runs from there too). */
+const nowFor = entry => entry.day ? defaultNow(new Date(`${entry.day}T18:00:00Z`)) : defaultNow()
+const newContext = async (entry) => {
+  const context = await browser.newContext({ viewport: entry.desktop ? { width: 1280, height: 860 } : { width: 390, height: 844 }, timezoneId: 'America/Chicago', locale: 'en-US' })
+  if (entry.day) await context.clock.install({ time: nowFor(entry) })
+  return context
+}
+const mock = (page, entry) => installSupabaseMock(page, { now: nowFor(entry), signedIn: entry.signedIn, seenIds: loadSeenIds(process.cwd()), relationships: loadRelationships(process.cwd()) })
 const isSupabase = href => href.includes('.supabase.co/') && !href.includes('/realtime/')
 
 async function countReads(entry) {
-  const context = await newContext()
+  const context = await newContext(entry)
   const page = await context.newPage()
-  await mock(page, entry.signedIn)
+  await mock(page, entry)
   const seen = []
   page.on('request', request => {
     const href = request.url()
@@ -80,9 +89,9 @@ async function timeUntil(page, start, testId, budget) {
 }
 
 async function measurePaint(entry) {
-  const context = await newContext()
+  const context = await newContext(entry)
   const page = await context.newPage()
-  await mock(page, entry.signedIn)
+  await mock(page, entry)
   // Visit 1: fast server; what the device keeps is written about a second after the data lands.
   await page.goto(`${server.url}${entry.path}`, { waitUntil: 'load' })
   await page.getByTestId(entry.target).first().waitFor({ timeout: 30000 }).catch(() => {})
@@ -116,9 +125,10 @@ try {
   browser = await launchChromium()
   for (const entry of ENTRIES) {
     const requestList = await countReads(entry)
-    let paintMs = await measurePaint(entry)
+    // readsOnly: the entry guards what is read; the paint on a fixed page clock isn't comparable.
+    let paintMs = entry.readsOnly ? null : await measurePaint(entry)
     const limit = budget[entry.name]?.paintMs
-    if (limit != null && (paintMs == null || paintMs > limit)) paintMs = await measurePaint(entry) // once more before failing
+    if (!entry.readsOnly && limit != null && (paintMs == null || paintMs > limit)) paintMs = await measurePaint(entry) // once more before failing
     measured[entry.name] = { paintMs, requests: requestList.length, duplicates: duplicates(requestList), requestList }
   }
 } finally {

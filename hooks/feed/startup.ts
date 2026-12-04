@@ -2,6 +2,7 @@ import { feedPrefetchTiming } from '../../lib/feedPrefetch'
 import { browserAgent, isBotAgent } from '../../utils/botAgent'
 import { landedOnFeed, msSinceOpen, track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
+import { BREAKPOINTS } from '../../constants/layout'
 import { getQueryData, invalidate, setQueryData } from '../../lib/query'
 import { isSafeStart } from '../../lib/crashRecovery'
 import { addMonths, monthKeyFromIso } from '../../utils/monthKeys'
@@ -21,7 +22,8 @@ import type { AnalyticsProps, EventWithDetails } from '../../types'
  * for the app's own start-up); for the app's fetch, `server_ms` is the wait.
  * `cold` marks a server over 1 s. `wait_ms` (prefetch: since the <head>
  * request started) stays until early December 2026 so the two can be compared,
- * then goes. `bot` labels a crawler-like browser (utils/botAgent). Once per launch.
+ * then goes. `bot` labels a crawler-like browser (utils/botAgent). `wide` (web) is the
+ * desktop layout (≥ `BREAKPOINTS.sidebar`), whose first span differs from a phone's. Once per launch.
  */
 let firstPaintTracked = false
 export function trackFirstPaint(source: 'snapshot' | 'prefetch' | 'fetch', startedAt?: number): void {
@@ -39,6 +41,7 @@ export function trackFirstPaint(source: 'snapshot' | 'prefetch' | 'fetch', start
   if (serverMs !== null) props.server_ms = serverMs
   if (timing) props.boot_ms = timing.bootMs
   if (isBotAgent(browserAgent())) props.bot = true
+  if (typeof window !== 'undefined' && typeof window.innerWidth === 'number') props.wide = window.innerWidth >= BREAKPOINTS.sidebar
   track(ANALYTICS_EVENTS.feedFirstPaint, props)
 }
 

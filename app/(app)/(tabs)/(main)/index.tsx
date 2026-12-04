@@ -36,6 +36,7 @@ import { eventMatchesWhen } from '../../../../utils/feedWhen'
 import { DEFAULT_FEED_FILTERS, feedFiltersNow, loadFeedFilters, saveFeedFilters } from '../../../../utils/feedFilters'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
 import { useFeedDay } from '../../../../hooks/useFeedDay'
+import { feedFirstMonths } from '../../../../utils/feedFirstMonths'
 import { VIEW } from '../../../../utils/urlViews'
 import { useTabsShell } from '../../../../contexts/tabs'
 import { useSession } from '../../../../contexts/session'
@@ -247,12 +248,13 @@ export default function EventsScreen() {
     visibleMonths.forEach(m => { loadMonth(m) })
   }, [visibleMonths, loadMonth])
 
-  // On desktop, the current month plus the next 3 so the grid isn't sparse.
-  // One range query: the hook batches months requested in the same tick.
+  // On desktop, the week's months through the current month plus 3, so the grid isn't sparse.
+  // One range query: the hook batches months requested in the same tick, and the page's own
+  // early request (utils/feedFirstSpan) asks for exactly this span, so the app adopts it.
   useEffect(() => {
     if (isMobile) return
-    const current = today.substring(0, 7)
-    loadMonthSpan(current, addMonths(current, 3))
+    const months = feedFirstMonths(new Date(`${today}T12:00:00`), true)
+    loadMonthSpan(months[0], months[months.length - 1])
   }, [isMobile, loadMonthSpan, today])
 
   // Force-reload visible months after create/edit (cached data stays on screen meanwhile).
