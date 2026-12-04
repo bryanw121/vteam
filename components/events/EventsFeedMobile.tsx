@@ -129,6 +129,7 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
           </View>
         ))}
         {footerSpinner}
+        {p.feedEnd ? <View style={PAD}>{p.feedEnd}</View> : null}
         </View>
       </View>
     )
@@ -179,7 +180,7 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
             if (Math.abs(diff) > 5) p.onScrollTabBar(diff > 0)
           }
         }}
-        ListFooterComponent={footerSpinner ?? undefined}
+        ListFooterComponent={footerSpinner ?? (p.feedEnd ? <View style={PAD}>{p.feedEnd}</View> : undefined)}
         refreshControl={refreshControl}
       />
     )
@@ -202,6 +203,7 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
           <TourTarget id={TOUR_TARGETS.calendar}>
             <UpcomingDaysStrip
               today={p.today}
+              lastDay={p.windowEnd}
               selectedDate={p.selectedDate}
               markedDates={p.markedDates}
               onSelectDate={p.onSelectDate}

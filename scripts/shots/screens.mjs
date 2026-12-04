@@ -47,6 +47,10 @@ export const SCREENS = {
       'components/event/ForecastChip.tsx', 'hooks/useForecast.ts', 'utils/forecast.ts', 'constants/weather.ts', 'scripts/shots/fixtures/forecast.mjs',
       'hooks/useHiddenFeed.ts', 'utils/hiddenFeed.ts', 'hooks/useUserSettings.ts'],
   },
+  'events-day-sheet': {
+    route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'day-pill' }, { wait: 400 }],
+    sources: ['components/events/FeedDay.tsx', 'components/events/FeedDaySheet.tsx', 'components/ui/Hatch.tsx', 'utils/feedWindow.ts'],
+  },
   'events-feed-tournaments': {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'feed-filter-button' }, { tap: 'filter-tournament', text: 'Tournament' }, { tap: 'feed-filter-apply' }, { wait: 400 }], fullPage: true,
     sources: ['app/(app)/(tabs)/(main)/index.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts', 'utils/externalPrograms.ts', 'utils/feedItems.ts', 'components/events/LeaguesLink.tsx', 'components/events/AllTournamentsLink.tsx'],
