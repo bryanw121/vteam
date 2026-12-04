@@ -2,8 +2,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { analyzeSamples, baselineFrom, confirmFailures, diffBaseline, paramMismatches, renderMarkdown, tourFindings, worseThan } from './lib/stability.mjs'
-import { LINK_CASES, SCROLL_SCREENS, tourCases } from './stabilityCases.mjs'
+import { analyzeSamples, navFindings, baselineFrom, confirmFailures, diffBaseline, paramMismatches, renderMarkdown, tourFindings, worseThan } from './lib/stability.mjs'
+import { LINK_CASES, NAV_CASES, SCROLL_SCREENS, navCases, tourCases } from './stabilityCases.mjs'
 
 /** A run of samples every 60 ms: splash for `splashMs`, then painted at `offsets` in turn. */
 function samples({ splashMs = 120, offsets = [0], text = 2000, spinners = [] } = {}) {
@@ -129,4 +129,23 @@ test('slow-server entries are only reported as improved by a run that slowed the
   const baseline = baselineFrom([f('tournaments', 'reload:layout-shift@slow', 0.247, 'phone')])
   assert.deepEqual(diffBaseline([], baseline, new Set(['scroll|tournaments|phone'])).improved, [])
   assert.equal(diffBaseline([], baseline, new Set(['scroll|tournaments|phone', '@slow'])).improved.length, 1)
+})
+
+// Forward trips (Dec 3 2026): opening a screen whose code wasn't loaded showed a blank page ~300 ms.
+test('a trip that goes blank between screens is a finding', () => {
+  const frames = (pattern) => [...pattern].map((c, i) => ({ t: i * 16, drawn: c === '#' }))
+  assert.deepEqual(navFindings(frames('####################')), [])
+  assert.deepEqual(navFindings(frames('#####.##############')), [], 'one dropped frame is not a blank page')
+  const [f] = navFindings(frames('####' + '.'.repeat(19) + '#########'))
+  assert.equal(f.kind, 'forward:blank')
+  assert.equal(f.value, 19 * 16)
+  assert.equal(navFindings([])[0].kind, 'forward:no-samples')
+})
+
+test('forward trips cover the main screens on both surfaces', () => {
+  const names = new Set(NAV_CASES.map(c => c.name))
+  for (const n of ['events-event', 'events-search', 'profile-history', 'clubs-club']) assert.ok(names.has(n), n)
+  const pr = navCases(false)
+  assert.ok(pr.some(c => c.viewport === 'phone') && pr.some(c => c.viewport === 'desktop'))
+  assert.ok(navCases(true).length > pr.length)
 })

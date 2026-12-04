@@ -36,6 +36,7 @@ import { isSafeStart } from '../lib/crashRecovery'
 import { noteScreen, screenPattern, setUsageUser, startUsageTracking } from '../lib/analytics'
 import { startStaleBuildWatch } from '../lib/staleBuild'
 import { startBackTracking } from '../lib/backNav'
+import { preloadRouteChunks } from '../lib/routePrefetch'
 
 initSentry()
 // Note the history entries the app pushes, so Back knows the page before is vteam's (web).
@@ -164,6 +165,8 @@ function RootNavigator() {
     if (!navReady) return
     return startStaleBuildWatch()
   }, [navReady])
+  // Web: fetch the screens' code while idle, so opening one never shows a blank page first.
+  useEffect(() => { if (navReady) preloadRouteChunks() }, [navReady])
   useEffect(() => {
     if (!navReady) return
     startUsageTracking(userId)
