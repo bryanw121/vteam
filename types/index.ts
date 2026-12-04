@@ -3046,6 +3046,8 @@ export type PaymentHoldRow = {
   expires_at: string
   paid_at: string | null
   released_at: string | null
+  /** Set when the player left the game before paying: the hold no longer counts. */
+  left_at?: string | null
   alt_email: string | null
   /** What they actually paid (a discount code can make it less than the price), #454. */
   paid_cents?: number | null

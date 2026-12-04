@@ -14,6 +14,8 @@ export const PAY_RELEASE_GRACE_MS = 2 * 60_000
 export function holdState(hold: PaymentHoldRow | null | undefined, now: number): PayHoldState {
   if (!hold) return 'none'
   if (hold.paid_at) return 'paid'
+  // Left the game before paying: nothing to pay for (Dec 3 2026: the sheet offered Pay after leaving).
+  if (hold.left_at) return 'none'
   if (hold.released_at) return 'released'
   return Date.parse(hold.expires_at) > now ? 'held' : 'checking'
 }
@@ -43,8 +45,21 @@ export function formatCountdown(ms: number): string {
 
 /** True right after the viewer joined: the hold is new, so the pay sheet opens by itself. */
 export function isFreshHold(hold: PaymentHoldRow | null | undefined, now: number): boolean {
-  return !!hold && !hold.paid_at && !hold.released_at && now - Date.parse(hold.held_at) < 60_000
+  return !!hold && !hold.paid_at && !hold.released_at && !hold.left_at && now - Date.parse(hold.held_at) < 60_000
 }
+
+/**
+ * Re-read the hold soon (Dec 3 2026): Join shows the player in at once, before the server has
+ * saved them, so the read made then finds no hold yet and the pay sheet never opened. While the
+ * player is in a linked game and the hold read doesn't show a live hold, keep checking for a while.
+ */
+export function needsHoldRecheck(isAttending: boolean, hold: PaymentHoldRow | null | undefined): boolean {
+  return isAttending && (!hold || !!hold.left_at || !!hold.released_at)
+}
+
+/** How often and for how long to look for the hold after joining. */
+export const HOLD_RECHECK_MS = 1_500
+export const HOLD_RECHECK_FOR_MS = 20_000
 
 /** A plausible email for "Paid with a different email?" (the server checks it too). */
 export function isEmailLike(value: string): boolean {
