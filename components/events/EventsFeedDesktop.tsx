@@ -235,6 +235,7 @@ export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDe
             {p.loading && (
               <Spinner style={{ marginVertical: theme.spacing.lg }} color={theme.colors.primaryText} />
             )}
+            {p.feedEnd}
           </>
         )}
         </View>
@@ -257,6 +258,7 @@ export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDe
               onSelectDate={p.onSelectDate}
               onPrevMonth={p.onPrevMonth}
               onNextMonth={p.onNextMonth}
+              lastDay={p.windowEnd}
               inViewDate={inViewDate}
             />
           </TourTarget>}

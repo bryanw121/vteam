@@ -15,7 +15,10 @@ import { HostButton } from '../../../../components/events/HostButton'
 import { EventsFeedDesktop } from '../../../../components/events/EventsFeedDesktop'
 import { EventsFeedMobile } from '../../../../components/events/EventsFeedMobile'
 import { FeedFilterButton, FeedFilterSheet } from '../../../../components/events/FeedFilterSheet'
-import { FeedWhenChips, FeedWhenPill } from '../../../../components/events/FeedWhen'
+import { FeedWhenChips } from '../../../../components/events/FeedWhen'
+import { FeedDayPill } from '../../../../components/events/FeedDay'
+import { FeedWindowEnd } from '../../../../components/events/FeedWindowEnd'
+import { feedWindowEnd, feedWindowLastMonth } from '../../../../utils/feedWindow'
 import { FeedEmpty } from '../../../../components/events/FeedEmpty'
 import { useExternalPrograms } from '../../../../hooks/useExternalPrograms'
 import { normalizeProgramTournaments } from '../../../../utils/feedItems'
@@ -151,9 +154,12 @@ export default function EventsScreen() {
     [loadedMonths, today],
   )
 
+  // The feed shows a month ahead (utils/feedWindow): it loads no month past the window's last day.
+  const windowEnd = useMemo(() => feedWindowEnd(today), [today])
+  const windowLastMonth = feedWindowLastMonth(today, windowEnd)
   const handleScrollNearBottom = useCallback(() => {
-    if (!loading && !reachedEnd) loadMonth(nextScrollMonth)
-  }, [loading, reachedEnd, loadMonth, nextScrollMonth])
+    if (!loading && !reachedEnd && nextScrollMonth <= windowLastMonth) loadMonth(nextScrollMonth)
+  }, [loading, reachedEnd, loadMonth, nextScrollMonth, windowLastMonth])
 
   const handleEventsPullRefresh = useCallback(async () => {
     setEventsPullRefreshing(true)
@@ -207,8 +213,11 @@ export default function EventsScreen() {
       : programs.data?.tournaments ?? []
     const items = normalizeProgramTournaments(rows)
       .filter(e => tournamentsOnly || (!!lastLoadedMonth && eventLocalDateKey(e.event_date).substring(0, 7) <= lastLoadedMonth))
-    return items.length ? [...events, ...items] : events
-  }, [events, programs.data, lastLoadedMonth, tournamentsOnly])
+    // Nothing past the window: the Tournament list is the exception, since people plan those further ahead.
+    const inWindow = (e: EventWithDetails) => tournamentsOnly || eventLocalDateKey(e.event_date) <= windowEnd
+    const all = items.length ? [...events, ...items] : events
+    return all.filter(inWindow)
+  }, [events, programs.data, lastLoadedMonth, tournamentsOnly, windowEnd])
 
   const isOwnEvent = useCallback(
     (event: EventWithDetails) => !!currentUserId && myStatusFor(event, currentUserId) !== null,
@@ -359,7 +368,7 @@ export default function EventsScreen() {
         }}
       >
         <FeedCityPill />
-        <FeedWhenPill value={whenFilter} onChange={selectWhen} />
+        <FeedDayPill today={today} selectedDate={selectedDate} markedDates={markedDates} onSelect={selectDate} />
         <TourTarget id={TOUR_TARGETS.feedFilters}>
           <FeedFilterButton
             filter={activeFilter}
@@ -429,9 +438,13 @@ export default function EventsScreen() {
     </>
   )
 
+  // Loaded through the window's last day: the striped end shows nothing comes after.
+  const windowEndReached = !tournamentsOnly && !loading && sections.length > 0 && loadedMonths.includes(windowLastMonth)
+
   const layoutProps = {
     sections, today, loading, cards, onToggleReveal: toggleReveal, refreshControl, onNearBottom: handleScrollNearBottom,
     filterChips, cityPill: <FeedCityPill />, rail: railNode, feedEmpty, overlays, showCalendar, selectedDate, markedDates, onSelectDate: selectDate,
+    windowEnd, feedEnd: windowEndReached ? <FeedWindowEnd lastDay={windowEnd} /> : null,
   }
 
   if (!isMobile) {
