@@ -3125,6 +3125,8 @@ export type PaymentStore = {
   id: string
   owner_id: string
   club_id: string | null
+  /** The club this store takes payments for (null: the host's own games). */
+  clubs?: { name: string } | null
   name: string
   domain: string
   last_synced_at: string | null
