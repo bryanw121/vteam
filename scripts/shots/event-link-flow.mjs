@@ -78,7 +78,7 @@ async function measureOnce(browser, server, preload) {
     }
     const t0 = Date.now()
     await page.goto(`${server.url}${EVENT_PATH}`, { waitUntil: 'commit' })
-    await page.getByText('Join event', { exact: true }).first().waitFor({ timeout: 60_000 })
+    await page.getByTestId('join-event').filter({ visible: true }).first().waitFor({ timeout: 60_000 })
     const joinMs = Date.now() - t0
     const timing = await page.evaluate(src => {
       const e = performance.getEntriesByType('resource').find(r => r.name.endsWith(src))

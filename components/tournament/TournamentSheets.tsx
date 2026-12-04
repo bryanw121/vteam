@@ -42,8 +42,8 @@ export function RegisterSheet({ visible, onDismiss, tournament, full, busy, onSu
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} title="Register">
       <View style={{ flexDirection: 'row', gap: 10, marginBottom: 20 }}>
-        {toggle(!freeAgent, 'Register Team', () => setFreeAgent(false))}
-        {toggle(freeAgent, 'Free Agent', () => setFreeAgent(true))}
+        {toggle(!freeAgent, 'Register team', () => setFreeAgent(false))}
+        {toggle(freeAgent, 'Free agent', () => setFreeAgent(true))}
       </View>
 
       {!freeAgent ? (
@@ -84,11 +84,11 @@ export function JoinRequestSheet({ team, onDismiss, busy, onSend }: {
   onSend: (team: TournamentTeamWithRoster) => void
 }) {
   return (
-    <BottomSheet visible={!!team} onDismiss={onDismiss} title="Request to Join">
+    <BottomSheet visible={!!team} onDismiss={onDismiss} title="Request to join">
       <Text style={{ fontSize: theme.font.size.md, color: theme.colors.subtext, marginBottom: 20 }}>
         Send a join request to <Text style={{ color: theme.colors.text, fontWeight: '600' }}>{team?.name}</Text>. The captain will be notified.
       </Text>
-      <Button label="Send Request" loading={busy} onPress={() => team && onSend(team)} />
+      <Button label="Send request" loading={busy} onPress={() => team && onSend(team)} />
     </BottomSheet>
   )
 }
@@ -144,11 +144,11 @@ export function PrizeSheet({ visible, onDismiss, busy, onSubmit }: {
   }
 
   return (
-    <BottomSheet visible={visible} onDismiss={onDismiss} title="Add Prize">
+    <BottomSheet visible={visible} onDismiss={onDismiss} title="Add prize">
       <Input label="Place label" value={form.placeLabel} onChangeText={v => setForm(f => ({ ...f, placeLabel: v }))} placeholder="e.g. 1st Place" inputStyle={sheetInput} />
       <Input label="Description" value={form.description} onChangeText={v => setForm(f => ({ ...f, description: v }))} placeholder="e.g. Trophy + Medal" inputStyle={sheetInput} />
       <Input label="Amount (optional)" value={form.amount} onChangeText={v => setForm(f => ({ ...f, amount: v }))} placeholder="e.g. $200" inputStyle={sheetInput} />
-      <Button label="Add Prize" loading={busy} disabled={!valid} onPress={() => { void submit() }} />
+      <Button label="Add prize" loading={busy} disabled={!valid} onPress={() => { void submit() }} />
     </BottomSheet>
   )
 }
@@ -170,7 +170,7 @@ export function AnnouncementSheet({ visible, onDismiss, busy, onSubmit }: {
   }
 
   return (
-    <BottomSheet visible={visible} onDismiss={onDismiss} title="Post Announcement">
+    <BottomSheet visible={visible} onDismiss={onDismiss} title="Post announcement">
       <Input
         value={text}
         onChangeText={setText}

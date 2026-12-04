@@ -247,7 +247,7 @@ export function DetailsTab({
         >
           <Ionicons name="person-add-outline" size={14} color={theme.colors.primaryText} />
           <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.primaryText, fontWeight: theme.font.weight.medium }}>
-            Manage Co-hosts{cohosts.length > 0 ? ` (${cohosts.length})` : ''}
+            Manage co-hosts{cohosts.length > 0 ? ` (${cohosts.length})` : ''}
           </Text>
         </TouchableOpacity>
       )}

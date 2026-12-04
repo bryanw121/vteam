@@ -67,7 +67,7 @@ export function StatusPill({ label, color }: { label: string; color: string }) {
   )
 }
 
-/** Tinted organizer action ("Approve", "Mark Paid", "Remove"). */
+/** Tinted organizer action ("Approve", "Mark paid", "Remove"). */
 export function OrgButton({ label, color, onPress, disabled }: { label: string; color: string; onPress: () => void; disabled?: boolean }) {
   return (
     <TouchableOpacity
