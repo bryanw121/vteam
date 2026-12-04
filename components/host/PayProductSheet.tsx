@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useMemo, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Text, TextInput } from '../ui/Text'
 import { BottomSheet, Chip, ScreenState } from '../ui'
@@ -6,7 +6,7 @@ import { shared, theme } from '../../constants'
 import { PAY_FORM_COPY } from '../../constants/payHostCopy'
 import { useStoreProducts } from '../../hooks/host/useStoreProducts'
 import { formatCents } from '../../utils/price'
-import { productChoices, productFromLink } from '../../utils/payProducts'
+import { activeStoreId, productChoices, productFromLink } from '../../utils/payProducts'
 import type { HostPayLink, PaymentStore } from '../../types'
 
 type Props = {
@@ -22,8 +22,8 @@ type Props = {
  * of its date options, read from Squarespace; or paste the product's link.
  */
 export function PayProductSheet({ visible, stores, current, onPick, onDismiss }: Props) {
-  const [storeId, setStoreId] = useState<string | null>(current?.storeId ?? stores[0]?.id ?? null)
-  useEffect(() => { if (!storeId && stores[0]) setStoreId(stores[0].id) }, [stores, storeId])
+  const [picked, setStoreId] = useState<string | null>(null)
+  const storeId = activeStoreId(picked, current?.storeId, stores)
   const products = useStoreProducts(visible ? storeId : null)
   const choices = useMemo(() => productChoices(products.data ?? []), [products.data])
   const [pasted, setPasted] = useState('')
