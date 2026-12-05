@@ -1,6 +1,6 @@
 import { Platform, StyleSheet } from 'react-native'
 import { theme } from './theme'
-import { TAB_BAR } from './layout'
+import { DESKTOP, TAB_BAR } from './layout'
 
 const { colors, spacing, font, radius, shadow, fonts } = theme
 
@@ -1847,9 +1847,8 @@ export const shared = StyleSheet.create({
 
   // Desktop sidebar (#426, components/nav/Sidebar).
   /** Profile on wide web: trophies on the left, the menu on the right. */
-  profileColumns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
-  profileSideColumn: { width: 340, flexShrink: 0 },
-  profileMainColumn: { flex: 1, minWidth: 0 },
+  // Wide web: Profile is one centred column (Dec 5 2026; the trophies-beside-menu split left an empty column).
+  profileColumnWide: { width: '100%', maxWidth: DESKTOP.profileColumn, alignSelf: 'center' },
   // ── Wide web frame (Dec 2 2026, after Facebook's desktop layout) ──
   topBar: {
     height: 64, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md,
