@@ -15,7 +15,7 @@
  * `--update` writes today's numbers as the budget (lowering is free; raising one
  * needs a line in the PR saying why, as with the a11y baseline).
  *
- *   node scripts/shots/startup-budget.mjs --dist dist-mock [--update] [--delay 8000] [--out startup-report]
+ *   node scripts/shots/startup-budget.mjs --dist dist-mock [--update] [--strict] [--delay 8000] [--out startup-report]
  */
 import { mkdir, readFile, writeFile } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -136,7 +136,7 @@ try {
   await server.close()
 }
 
-result = compareStartup(budget, measured)
+result = compareStartup(budget, measured, { strict: !!args.strict })
 await mkdir(out, { recursive: true })
 await writeFile(`${out}/startup.json`, JSON.stringify({ measured, result }, null, 2))
 const summary = formatStartupSummary(measured, result, delay)

@@ -1,6 +1,7 @@
 // node --test scripts/shots/*.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { createDb, parseSelect } from './lib/postgrest.mjs'
 import { parseRelationships } from './lib/schema.mjs'
 import { affectedScreens, globToRegExp } from './affected.mjs'
@@ -180,6 +181,31 @@ test('startup: over budget, a new duplicate and slow paint fail; fewer reads onl
   assert.deepEqual(fewer.failures, [])
   assert.match(fewer.notes[0], /lower it/)
   assert.match(compareStartup({}, { x: { paintMs: 1, requests: 1, duplicates: [], requestList: [] } }).notes[0], /no budget yet/)
+})
+
+// #528: CI runs strict: a saved read is banked in the PR that saved it; a fast paint never fails.
+test('startup strict: fewer reads than the budget fail, faster paint does not', () => {
+  const budget = { events: { paintMs: 1000, requests: 2, allowedDuplicates: [], requestList: ['GET a', 'GET b'] } }
+  const fewer = compareStartup(budget, { events: { paintMs: 300, requests: 1, duplicates: [], requestList: ['GET a'] } }, { strict: true })
+  assert.match(fewer.failures[0], /1 reads, budget 2: lower it/)
+  const fast = compareStartup(budget, { events: { paintMs: 100, requests: 2, duplicates: [], requestList: ['GET a', 'GET b'] } }, { strict: true })
+  assert.deepEqual(fast.failures, [])
+})
+
+test('CI runs the a11y, UI consistency and startup checks strict (#528)', () => {
+  const ci = readFileSync(new URL('../../.github/workflows/ci.yml', import.meta.url), 'utf8')
+  for (const step of ['npm run a11y -- ', 'scripts/shots/ui-consistency-flow.mjs', 'scripts/shots/startup-budget.mjs']) {
+    const line = ci.split('\n').find(l => l.includes('run:') && l.includes(step))
+    assert.ok(line, `ci.yml runs ${step}`)
+    assert.match(line, /--strict\b/, `ci.yml runs ${step} with --strict`)
+  }
+})
+
+test('apply-baseline maps a CI file to the committed one', async () => {
+  const { targetName } = await import('./apply-baseline.mjs')
+  assert.equal(targetName('/x/a11y-report/a11y-baseline.next.json'), 'a11y-baseline.json')
+  assert.equal(targetName('ui-consistency/ui-consistency-baseline.next.json'), 'ui-consistency-baseline.json')
+  assert.equal(targetName('summary.md'), null)
 })
 
 // #421: a screen that never shows its ready state is a failure, not a pass.

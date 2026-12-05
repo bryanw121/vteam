@@ -187,9 +187,11 @@ export const EVENT_CARD_LIST_SELECT_MINIMAL = `${EVENT_LIST_EVENT_COLUMNS}, prof
 
 // ─── Team colors (event People & Cheers tabs) ──────────────────────────────────
 // Used for dots, borders and team names, so the dark theme takes lighter shades that read on its surfaces.
-export const TEAM_COLORS = colorScheme === 'dark'
-  ? ['#A98EFF', '#FF9C9C', '#5FD49A', '#FFB45C', '#6CC4F5', '#E28AF2']
-  : ['#6C47FF', '#E85D5D', '#2DA265', '#E07B00', '#1A8FD1', '#9C27B0']
+// Light shades darkened Dec 5 2026 (#528): red, green, orange and blue team names read at 2.7–3.3:1 on the page;
+// `__tests__/themeContrast.test.ts` now holds every team colour to 4.5:1 on the page and on cards, in both themes.
+export const TEAM_COLORS_LIGHT = ['#6C47FF', '#C53030', '#1A7A47', '#A65300', '#136EA5', '#9C27B0'] as const
+export const TEAM_COLORS_DARK = ['#A98EFF', '#FF9C9C', '#5FD49A', '#FFB45C', '#6CC4F5', '#E28AF2'] as const
+export const TEAM_COLORS: readonly string[] = colorScheme === 'dark' ? TEAM_COLORS_DARK : TEAM_COLORS_LIGHT
 export const TEAM_COLOR_NAMES = ['Purple',  'Red',     'Green',   'Orange',  'Blue',    'Violet']
 
 /** Team `n` (1-based): its colour and name ("Purple"). */
