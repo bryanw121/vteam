@@ -803,7 +803,9 @@ export const shared = StyleSheet.create({
   },
   // The title never shrinks (Dec 4 2026: "Eve…" beside Sign in and Host on an iPhone with large
   // text); when the right slot doesn't fit beside it, the slot wraps under it (screenHeader wraps).
-  screenHeaderText:  { flexShrink: 0, maxWidth: '100%' },
+  // Title and right slot each sit on a fixed 44-pt line: a wrapping row is as tall as its tallest
+  // item, so Chat's taller New button moved its title 2-3 px below Events and Clubs (Dec 5 2026).
+  screenHeaderText:  { flexShrink: 0, maxWidth: '100%', minHeight: 44, justifyContent: 'center' },
   // ScreenHeader `compact` (Settings): Back pill | centred title | right slot, one row.
   screenHeaderCompact: {
     flexDirection: 'row',
@@ -847,7 +849,7 @@ export const shared = StyleSheet.create({
     color: colors.text,
     marginTop: 2,
   },
-  screenHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  screenHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 44 },
   // BackButton (#377): a 44-pt target on every surface (hitSlop does nothing on the web). Fixed
   // height: the chevron's icon font loads late on web and used to grow the row, moving the screen (#288).
   backRow:           { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', height: 44, minWidth: 44, paddingRight: spacing.sm },
