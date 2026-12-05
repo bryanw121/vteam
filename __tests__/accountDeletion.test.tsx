@@ -75,8 +75,8 @@ describe('DeletionPlanList', () => {
     expect(view.getByText('Goes to Bo Lee (@bo) (your co-host)')).toBeTruthy()
     expect(view.getByText('Deleted with the club')).toBeTruthy()
     expect(view.getByText('Cancelled, and players who joined are notified')).toBeTruthy()
-    expect(view.getByText('3 past events you hosted will stay, without your name.')).toBeTruthy()
-    expect(view.getByText(/7 kudos you gave stay with the people who received them/)).toBeTruthy()
+    expect(view.getByText('3 past games you hosted will stay, without your name.')).toBeTruthy()
+    expect(view.getByText(/7 cheers you gave stay with the people who received them/)).toBeTruthy()
   })
   it('spells out what a club deletion takes with it', () => {
     expect(clubConsequences(PLAN.clubs[1])).toBe(

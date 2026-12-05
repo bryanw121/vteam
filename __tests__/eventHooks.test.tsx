@@ -305,7 +305,7 @@ describe('useEventAttendance — join', () => {
     expect(status().isWaitlisted).toBe(true)
     expect(status().waitlistPosition).toBe(1)
     expect(api.data.roster.waitlistProfiles.map(p => p.id)).toEqual(['me'])
-    expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ title: 'Event just filled up', message: expect.stringContaining('waitlist'), variant: 'warning' }))
+    expect(toastSpy).toHaveBeenCalledWith(expect.objectContaining({ title: 'Game just filled up', message: expect.stringContaining('waitlist'), variant: 'warning' }))
   })
 
   it('ignores a second tap while the first join is in flight', async () => {

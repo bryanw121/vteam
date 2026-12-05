@@ -43,8 +43,8 @@ function outsideSession(over: Partial<ExternalSession> = {}): EventWithDetails {
 describe('hideOptions', () => {
   it('offers the event, its host, its type tags and its surface (not skill level)', () => {
     expect(hideOptions(vteamEvent(), 'me').map(o => o.title)).toEqual([
-      'Hide this event',
-      'Hide events from Dana Lee',
+      'Hide this game',
+      'Hide games from Dana Lee',
       'Hide all Open Play',
       'Hide all indoor games',
     ])

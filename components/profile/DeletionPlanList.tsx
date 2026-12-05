@@ -63,7 +63,7 @@ export function DeletionPlanList({ plan }: Props) {
   if (deletionPlanIsEmpty(plan)) {
     return (
       <View style={shared.card}>
-        <Text style={shared.body}>You don't own any clubs, tournaments or upcoming events, so nothing else is deleted or handed over.</Text>
+        <Text style={shared.body}>You don't own any clubs, tournaments or upcoming games, so nothing else is deleted or handed over.</Text>
       </View>
     )
   }
@@ -98,7 +98,7 @@ export function DeletionPlanList({ plan }: Props) {
         </Section>
       )}
       {plan.events.length > 0 && (
-        <Section title="Upcoming events you host">
+        <Section title="Upcoming games you host">
           {plan.events.map(e => (
             <Row
               key={e.id}
@@ -113,14 +113,14 @@ export function DeletionPlanList({ plan }: Props) {
       {plan.kudos_given_kept > 0 && (
         <View style={shared.card}>
           <Text style={shared.body}>
-            {plan.kudos_given_kept === 1 ? '1 kudo' : `${plan.kudos_given_kept} kudos`} you gave stay with the people who received them, from "Deleted user".
+            {plan.kudos_given_kept === 1 ? '1 cheer' : `${plan.kudos_given_kept} cheers`} you gave stay with the people who received them, from "Deleted user".
           </Text>
         </View>
       )}
       {plan.past_events_kept > 0 && (
         <View style={shared.card}>
           <Text style={shared.body}>
-            {plan.past_events_kept === 1 ? '1 past event' : `${plan.past_events_kept} past events`} you hosted will stay, without your name.
+            {plan.past_events_kept === 1 ? '1 past game' : `${plan.past_events_kept} past games`} you hosted will stay, without your name.
           </Text>
         </View>
       )}

@@ -9,6 +9,7 @@ import { Platform, ScrollView, SectionList, StyleSheet, TouchableOpacity, View }
 import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { DocPullToRefresh } from '../RefreshControl'
+import { gamesCount } from '../../utils/feedDays'
 import { EventCard } from '../EventCard'
 import { ExternalSessionCard } from '../ExternalSessionCard'
 import { ExternalProgramCard } from '../ExternalProgramCard'
@@ -96,7 +97,7 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
     >
       <Text style={styles.sectionDate} testID={`feed-day-${section.date}`}>{dayLabel(section.date, p.today)}</Text>
       {section.data.length > 0 && (
-        <Text style={styles.sectionCountText}>{section.data.length} {section.data.length === 1 ? 'event' : 'events'}</Text>
+        <Text style={styles.sectionCountText}>{gamesCount(section.data.length)}</Text>
       )}
     </View>
   )

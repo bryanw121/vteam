@@ -92,7 +92,7 @@ export default function AccountSettingsScreen() {
       <View style={[shared.card, { marginTop: theme.spacing.md, gap: theme.spacing.sm }]}>
         <Text style={shared.subheading}>Delete account</Text>
         <Text style={shared.caption}>
-          Permanently delete your account and data. You'll see exactly what happens to your clubs, tournaments and events before anything is deleted.
+          Permanently delete your account and data. You'll see exactly what happens to your clubs, tournaments and games before anything is deleted.
         </Text>
         <Button
           label="Delete account…"

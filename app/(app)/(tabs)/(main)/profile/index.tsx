@@ -259,7 +259,7 @@ export default function MyProfile() {
       <SignInPrompt
         icon="person-circle-outline"
         title="Your volleyball profile"
-        body="Sign in or sign up to track the events you play, your cheers and your badges."
+        body="Sign in or sign up to track the games you play, your cheers and your badges."
         extra={{ label: 'Take the tour', onPress: () => tour.start('intro', 'profile_menu'), testID: 'take-tour' }}
       />
     )

@@ -19,11 +19,11 @@ export const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.'
 
 /** A list or profile that failed to load (not "not found"): shown with Retry (#185). */
 export const PROFILE_LOAD_ERROR = "Couldn't load this profile. Check your connection and try again."
-export const HISTORY_LOAD_ERROR = "Couldn't load your events. Check your connection and try again."
+export const HISTORY_LOAD_ERROR = "Couldn't load your games. Check your connection and try again."
 export const CHEERS_LOAD_ERROR = "Couldn't load your cheers. Check your connection and try again."
 
 /** Shown when a join raced the last spot and the database saved it as waitlisted. */
-export const EVENT_JUST_FILLED_TITLE = 'Event just filled up'
+export const EVENT_JUST_FILLED_TITLE = 'Game just filled up'
 export const EVENT_JUST_FILLED_BODY =
   "The last spot was taken a moment before you. You're on the waitlist and will be notified if you get in."
 
@@ -95,7 +95,7 @@ export const INCORRECT_EMAIL_OR_PASSWORD = 'Incorrect email or password'
 /** Roster ⋯ menu (hosts and co-hosts, from the start until 2 hours after the end). */
 export const NO_SHOW_MARK_LABEL = 'Mark as no-show'
 export const NO_SHOW_UNDO_LABEL = 'Undo no-show'
-export const NO_SHOW_MARK_SUBTITLE = (until: string) => `No points for this event. You can undo until ${until}.`
+export const NO_SHOW_MARK_SUBTITLE = (until: string) => `No points for this game. You can undo until ${until}.`
 export const NO_SHOW_UNDO_SUBTITLE = (until: string) => `They get points with everyone else at ${until}.`
 /** Badge on a flagged roster card. A non-breaking hyphen: the card's text column is narrow on phones. */
 export const NO_SHOW_BADGE = 'No\u2011show'
@@ -107,7 +107,7 @@ export const NO_SHOW_HOST_NOTE = (flagged: number, pointsAt: string) =>
 /** The flagged player's own card on Details. */
 export const NO_SHOW_PLAYER_TITLE = 'Marked as a no-show'
 export const NO_SHOW_PLAYER_BODY =
-  "The host marked you as not attending, so this event earns no points. If that's a mistake, message the host."
+  "The host marked you as not attending, so this game earns no points. If that's a mistake, message the host."
 export const NO_SHOW_MESSAGE_HOST = 'Message host'
 
 /** The inbox's first page didn't load (ScreenState's error block, with Retry). */
@@ -333,7 +333,7 @@ export const SETTINGS_SCREENS: Record<string, { title: string; kicker?: string }
   friends: { title: 'Friends' },
   hidden: { title: 'Hidden in feed' },
   history: { title: 'Games I played' },
-  hosted: { title: 'Hosted events' },
+  hosted: { title: 'Games I host' },
   'metrics/index': { title: 'Admin metrics', kicker: 'Admin' },
   'metrics/[id]': { title: 'Person', kicker: 'Admin metrics' },
   notifications: { title: 'Notifications' },

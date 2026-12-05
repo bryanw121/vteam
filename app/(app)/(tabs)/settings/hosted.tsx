@@ -42,7 +42,7 @@ export default function ProfileHostedEventsScreen() {
         >
           <View style={shared.card}>
             {events.length === 0 ? (
-              <Text style={shared.caption}>No upcoming hosted events.</Text>
+              <Text style={shared.caption}>No upcoming games you host.</Text>
             ) : (
               events.map(event => <EventCard key={event.id} event={event} from="/settings/hosted" />)
             )}

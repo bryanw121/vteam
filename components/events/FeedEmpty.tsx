@@ -14,7 +14,7 @@ export function FeedEmpty({ loading, error, onRetry, filterActive, isGuest, onCl
       onRetry={onRetry}
       empty
       emptyIcon="calendar-outline"
-      emptyTitle={filterActive ? 'No events match this filter' : isGuest ? 'No upcoming events yet' : 'No upcoming events — create one!'}
+      emptyTitle={filterActive ? 'No games match this filter' : isGuest ? 'No upcoming games yet' : 'No upcoming games. Host one!'}
       emptyActionLabel={filterActive ? 'Clear filter' : undefined}
       onEmptyAction={filterActive ? onClearFilter : undefined}
     />

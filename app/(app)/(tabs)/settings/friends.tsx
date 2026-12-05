@@ -102,7 +102,7 @@ export default function FriendsScreen() {
             <View style={[shared.card, { alignItems: 'center', gap: theme.spacing.xs, paddingVertical: theme.spacing.xl }]}>
               <Text style={[shared.body, { textAlign: 'center' }]}>No friends yet</Text>
               <Text style={[shared.caption, { textAlign: 'center' }]}>
-                Open a player's profile and tap {FRIEND_COPY.add}. You'll see which friends are going to each event.
+                Open a player's profile and tap {FRIEND_COPY.add}. You'll see which friends are going to each game.
               </Text>
             </View>
           ) : (

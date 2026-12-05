@@ -378,7 +378,7 @@ describe('PeopleTab roster menu', () => {
   it('the host gets Message → the attendee’s id, via the sheet', () => {
     const { onMessage } = renderPeople({ viewer: 'host', isOwner: true, isHostOrCohost: true })
     fireEvent.press(screen.getByLabelText('Actions for Amy Test'))
-    expect(screen.getByLabelText('Remove from event')).toBeTruthy()
+    expect(screen.getByLabelText('Remove from game')).toBeTruthy()
     fireEvent.press(screen.getByLabelText('Message'))
     finishSlideOut()
     expect(onMessage).toHaveBeenCalledWith('amy')
@@ -411,7 +411,7 @@ describe('PeopleTab roster menu', () => {
     renderPeople({ viewer: 'cohost', isOwner: false, isHostOrCohost: true })
     fireEvent.press(screen.getByLabelText('Actions for Amy Test'))
     expect(screen.getByLabelText('Message')).toBeTruthy()
-    expect(screen.queryByLabelText('Remove from event')).toBeNull()
+    expect(screen.queryByLabelText('Remove from game')).toBeNull()
   })
 })
 
@@ -450,7 +450,7 @@ describe('PeopleTab no-show flag (#151)', () => {
     // Above Remove, with when it can be undone.
     const labels = screen.getAllByTestId(/^roster-action-/).map(n => n.props.testID)
     expect(labels).toEqual(['roster-action-message', 'roster-action-profile', 'roster-action-no-show', 'roster-action-remove'])
-    expect(screen.getByText(/No points for this event\. You can undo until/)).toBeTruthy()
+    expect(screen.getByText(/No points for this game\. You can undo until/)).toBeTruthy()
     fireEvent.press(screen.getByLabelText('Mark as no-show'))
     finishSlideOut()
     expect(setNoShow).toHaveBeenCalledWith('amy', true)

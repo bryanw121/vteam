@@ -52,7 +52,7 @@ export const TOURS = {
       {
         target: TOUR_TARGETS.tab('chat'),
         title: 'Chat',
-        body: 'Message other players and your event groups here.',
+        body: 'Message other players and your clubs here.',
       },
       {
         target: TOUR_TARGETS.tab('profile'),

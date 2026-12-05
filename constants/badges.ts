@@ -255,7 +255,7 @@ export const PROFILE_BORDERS: ProfileBorderDef[] = [
     label: 'Bronze',
     color: '#CD7F32',
     ringColors: ['#CD7F32', '#CD7F32'],
-    description: 'Reach Veteran (10 events) or Organizer (5 hosted)',
+    description: 'Reach Veteran (10 games) or Organizer (5 hosted)',
     unlockedBy: [
       { badgeType: 'event_attendee', minTier: 3 },
       { badgeType: 'event_host', minTier: 2 },
@@ -266,7 +266,7 @@ export const PROFILE_BORDERS: ProfileBorderDef[] = [
     label: 'Gold',
     color: '#FFD700',
     ringColors: ['#FFE066', '#FFD700', '#CC8800'],
-    description: 'Reach Elite (25 events) or Head Honcho (25 hosted)',
+    description: 'Reach Elite (25 games) or Head Honcho (25 hosted)',
     unlockedBy: [
       { badgeType: 'event_attendee', minTier: 4 },
       { badgeType: 'event_host', minTier: 3 },
@@ -278,7 +278,7 @@ export const PROFILE_BORDERS: ProfileBorderDef[] = [
     color: '#6C47FF',
     gradientColors: ['#6C47FF', '#FFD700', '#B9F2FF'] as const,
     ringColors: ['#6C47FF', '#FFD700', '#B9F2FF'],
-    description: 'Reach Legend (100 events attended)',
+    description: 'Reach Legend (100 games played)',
     unlockedBy: [{ badgeType: 'event_attendee', minTier: 5 }],
   },
 ]
@@ -291,10 +291,10 @@ export function badgeTierLabel(def: BadgeDef, tier: number): string {
 /** Returns a display title for a badge type. */
 export function badgeTitle(type: BadgeType): string {
   const titles: Record<BadgeType, string> = {
-    event_attendee:      'Event Attendance',
-    event_host:          'Event Host',
-    cheers_received:     'Cheers Received',
-    cheers_given:        'Cheers Given',
+    event_attendee:      'Games played',
+    event_host:          'Games hosted',
+    cheers_received:     'Cheers received',
+    cheers_given:        'Cheers given',
     spike_cheer:         'Spike',
     serve_cheer:         'Serve',
     block_cheer:         'Block',
@@ -331,7 +331,7 @@ export const CARD_BACKGROUNDS: CardBgDef[] = [
     type: 'ember',
     label: 'Ember',
     colors: ['#7A2800', '#2A0E00', '#100500'] as const,
-    description: 'Reach Elite (25 events attended)',
+    description: 'Reach Elite (25 games played)',
     unlockedBy: [{ badgeType: 'event_attendee', minTier: 4 }],
   },
   {
@@ -345,7 +345,7 @@ export const CARD_BACKGROUNDS: CardBgDef[] = [
     type: 'aurora',
     label: 'Aurora',
     colors: ['#2C0058', '#003828', '#000F08'] as const,
-    description: 'Reach Legend (100 events attended)',
+    description: 'Reach Legend (100 games played)',
     unlockedBy: [{ badgeType: 'event_attendee', minTier: 5 }],
   },
 ]

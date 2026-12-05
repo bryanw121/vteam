@@ -168,7 +168,7 @@ describe('Reminders', () => {
     const view = render(<NotificationSettingsScreen />)
     await flush()
     expect(view.queryByTestId('reminder-lead-60')).toBeNull()
-    const pushReminder = prefSwitches(view).find(s => s.props.accessibilityLabel === 'Event reminders')
+    const pushReminder = prefSwitches(view).find(s => s.props.accessibilityLabel === 'Game reminders')
     expect(pushReminder?.props.disabled).toBe(true)
   })
 

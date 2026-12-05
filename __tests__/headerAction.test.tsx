@@ -58,7 +58,7 @@ describe('event header controls are >=44pt targets (#39)', () => {
 
   it('every control has an accessibility label', () => {
     renderHeader()
-    for (const label of ['Go back', 'Share this event', 'Edit this event', 'More event actions']) {
+    for (const label of ['Go back', 'Share this game', 'Edit this game', 'More game actions']) {
       expect(screen.getByLabelText(label)).toBeTruthy()
     }
   })
@@ -93,10 +93,10 @@ describe('event header actions', () => {
     try {
       const onManageCohosts = jest.fn()
       const props = renderHeader({ onManageCohosts })
-      expect(screen.queryByText('Delete event')).toBeNull()
+      expect(screen.queryByText('Delete game')).toBeNull()
       fireEvent.press(screen.getByTestId('event-more-button'))
       expect(screen.getByText('Manage co-hosts')).toBeTruthy()
-      fireEvent.press(screen.getByText('Delete event'))
+      fireEvent.press(screen.getByText('Delete game'))
       act(() => { jest.runAllTimers() })
       expect(props.onDelete).toHaveBeenCalledTimes(1)
     } finally {
