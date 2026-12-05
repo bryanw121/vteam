@@ -49,7 +49,8 @@ jobs:
       - uses: actions/setup-node@v4
         if: steps.ready.outputs.ok == 'true'
         with:
-          node-version: 20
+          # eas-cli and Metro need Node 22+ (the first run failed installing eas-cli on 20, Dec 5 2026).
+          node-version: 22
           cache: npm
       - if: steps.ready.outputs.ok == 'true'
         run: npm ci
