@@ -4,7 +4,8 @@ name: Phone update
 # update on the `production` channel (#503), the way the website deploys on merge. App code only:
 # runtimeVersion uses the `fingerprint` policy, so a merge that changes native code (a permission, a
 # native library, app.json native settings, an Expo upgrade) gets a new runtime version and its update
-# reaches only builds made from it. Those need `eas build` and a store review.
+# reaches only builds made from it. The TestFlight workflow on Expo builds those; this one also makes
+# sure the build for each update's native code was uploaded to TestFlight (scripts/testflight-reach.mjs).
 # Skips with a notice until the Expo project is set up: `eas init` (adds extra.eas.projectId to
 # app.json) and an EXPO_TOKEN repository secret (expo.dev > Account settings > Access tokens).
 
@@ -68,5 +69,25 @@ jobs:
         if: steps.ready.outputs.ok == 'true'
         run: |
           message=$(git log -1 --format=%s)
-          eas update --channel production --platform all --non-interactive --message "$message"
+          eas update --channel production --platform all --non-interactive --message "$message" --json > "$RUNNER_TEMP/updates.json"
+          cat "$RUNNER_TEMP/updates.json"
           echo "Published to phones: $message" >> "$GITHUB_STEP_SUMMARY"
+      # An update reaches only iPhone builds of the same native code. Make sure that build is on
+      # TestFlight: on Dec 5 2026 it existed on Expo but had never been uploaded, so the installed
+      # Build 5 never got the update. Each build is sent once (markers kept in the Actions cache).
+      - name: Remember builds already sent to TestFlight
+        if: steps.ready.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .testflight-submitted
+          key: testflight-submitted-${{ github.run_id }}
+          restore-keys: testflight-submitted-
+      - name: Put the iPhone build for this update on TestFlight
+        if: steps.ready.outputs.ok == 'true'
+        run: node scripts/testflight-reach.mjs "$RUNNER_TEMP/updates.json" --submitted-dir .testflight-submitted
+      - name: Save which builds were sent
+        if: steps.ready.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .testflight-submitted
+          key: testflight-submitted-${{ github.run_id }}
