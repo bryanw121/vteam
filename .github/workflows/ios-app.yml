@@ -36,7 +36,7 @@ env:
 jobs:
   app:
     name: Build and run the flows (simulator)
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     env:
       E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
@@ -54,11 +54,18 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      # Expo SDK 58 builds with the newest Xcode; the runner's default can be older (#498's first
-      # run failed in ExpoModulesJSI's build phase).
-      - name: Use the newest Xcode on the runner
+      # Build with the Xcode EAS uses for SDK 58 (its sdk-58 image: Xcode 27.1), so this check
+      # builds what the store build builds. Xcode 26 fails in expo-modules-jsi (Swift's data race
+      # check, #498). Bump XCODE with the SDK.
+      - name: Use the Xcode the store build uses
+        env:
+          XCODE: '27.1'
         run: |
-          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          XC=$(ls -d /Applications/Xcode_${XCODE}*.app 2>/dev/null | sort -V | tail -1)
+          if [ -z "$XC" ]; then
+            echo "::error::Xcode $XCODE isn't on this runner. Installed: $(ls /Applications | grep Xcode_ | tr '\n' ' ')"
+            exit 1
+          fi
           sudo xcode-select -s "$XC"
           xcodebuild -version
       - run: npm ci
