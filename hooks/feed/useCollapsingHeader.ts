@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
-import { COLLAPSED_BAR_HEIGHT, HEADER_SLIDE_MS, feedScrollY, nextHidden, snapTarget } from '../../utils/collapsingHeader'
+import { COLLAPSED_BAR_HEIGHT, HEADER_SLIDE_MS, feedScrollY, nextHidden, scrollDirection, snapTarget } from '../../utils/collapsingHeader'
 
 /**
  * The Events header that collapses with the feed on phones (Dec 5 2026; rules in
@@ -16,6 +16,7 @@ export function useCollapsingHeader() {
   const nudgeTotal = useRef(0)
   const hiddenNow = useRef(0)
   const lastY = useRef(0)
+  const direction = useRef(0)
   const heightRef = useRef(0)
   heightRef.current = height
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -50,7 +51,7 @@ export function useCollapsingHeader() {
   const reveal = useCallback(() => { slideTo(0) }, [slideTo])
 
   const settle = useCallback(() => {
-    const target = snapTarget(hiddenNow.current, heightRef.current, lastY.current)
+    const target = snapTarget(hiddenNow.current, heightRef.current, lastY.current, direction.current)
     if (target !== null) slideTo(target)
   }, [slideTo])
 
@@ -60,6 +61,7 @@ export function useCollapsingHeader() {
       useNativeDriver: true,
       listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
         const y = feedScrollY(e.nativeEvent.contentOffset.y)
+        direction.current = scrollDirection(direction.current, y - lastY.current)
         hiddenNow.current = nextHidden(hiddenNow.current, y - lastY.current, heightRef.current)
         lastY.current = y
       },

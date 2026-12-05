@@ -1,4 +1,5 @@
-import { collapsedBarOpacity, feedScrollY, nextHidden, snapTarget } from '../utils/collapsingHeader'
+import { theme } from '../constants/theme'
+import { FEED_CARD_ELEVATIONS, headerElevation, collapsedBarOpacity, feedScrollY, nextHidden, scrollDirection, snapTarget } from '../utils/collapsingHeader'
 
 const H = 220
 
@@ -30,8 +31,23 @@ describe('snapTarget', () => {
     expect(snapTarget(60, H, 900)).toBe(0)
   })
 
+  it('finishes the move the finger was making, however little of a tall header it moved', () => {
+    // A tall header (first-visit banner): a flick up showed 140 of 380 points. It comes back.
+    expect(snapTarget(240, 380, 2000, -1)).toBe(0)
+    // A short scroll down hides it, even with most of it still showing.
+    expect(snapTarget(60, 380, 2000, 1)).toBe(380)
+  })
+
   it('always comes back near the top, so no blank band opens above the first game', () => {
     expect(snapTarget(150, H, 150)).toBe(0)
+  })
+})
+
+describe('scrollDirection', () => {
+  it('is the sign of the last step, and keeps it while the scroll stands still', () => {
+    expect(scrollDirection(0, -4)).toBe(-1)
+    expect(scrollDirection(-1, 7)).toBe(1)
+    expect(scrollDirection(-1, 0)).toBe(-1)
   })
 })
 
@@ -48,5 +64,12 @@ describe('collapsedBarOpacity', () => {
     expect(collapsedBarOpacity(H - 40, H)).toBe(0)
     expect(collapsedBarOpacity(H - 20, H)).toBeCloseTo(0.5)
     expect(collapsedBarOpacity(H, H)).toBe(1)
+  })
+})
+
+describe('headerElevation', () => {
+  it('lifts the header above every card shadow, so cards never slide over it on Android', () => {
+    const h = headerElevation(FEED_CARD_ELEVATIONS)
+    for (const key of ['sm', 'md', 'card'] as const) expect(h).toBeGreaterThan(theme.shadow[key].elevation)
   })
 })

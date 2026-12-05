@@ -23,6 +23,7 @@ import { myStatusFor } from '../../hooks/useMyUpcomingEvents'
 import { TIGHT_TEXT_SCALE, TOUR_TARGETS, shared, theme } from '../../constants'
 import { dayLabel } from '../../utils'
 import { useCollapsingHeader } from '../../hooks/feed/useCollapsingHeader'
+import { FEED_CARD_ELEVATIONS, headerElevation } from '../../utils/collapsingHeader'
 import { useTourWants } from '../../contexts/tour'
 import { WEEK_CENTER } from '../../utils/calendarWeeks'
 import type { EventWithDetails, EventsFeedMobileProps, FeedCardContext, FeedDaySection } from '../../types'
@@ -280,10 +281,13 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
   )
 })
 
+/** Above the feed cards' Android elevation (`headerElevation`). */
+const HEADER_ELEVATION = headerElevation(FEED_CARD_ELEVATIONS)
+
 const styles = StyleSheet.create({
-  collapsingHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, backgroundColor: theme.colors.background },
+  collapsingHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, elevation: HEADER_ELEVATION, backgroundColor: theme.colors.background },
   collapsedBar: {
-    position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2,
+    position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, elevation: HEADER_ELEVATION + 1,
     alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.background,
   },
   collapsedTitle: { fontFamily: theme.fonts.display, fontSize: theme.font.heading.sm, color: theme.colors.text },

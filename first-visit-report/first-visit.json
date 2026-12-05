@@ -1,0 +1,52 @@
+{
+  "scriptsKB": 2454,
+  "feedReadyMs": 621,
+  "scriptsMs": 1098,
+  "appStartMs": 2050,
+  "cardMs": 2713,
+  "paintMs": 2963,
+  "cardBeforeSplashGone": true,
+  "samples": [
+    {
+      "feedReadyMs": 619,
+      "scriptsMs": 1079,
+      "appStartMs": 2224,
+      "cardMs": 3092,
+      "paintMs": 3131,
+      "cardBeforeSplashGone": true
+    },
+    {
+      "feedReadyMs": 624,
+      "scriptsMs": 1098,
+      "appStartMs": 2066,
+      "cardMs": 2697,
+      "paintMs": 3088,
+      "cardBeforeSplashGone": true
+    },
+    {
+      "feedReadyMs": 621,
+      "scriptsMs": 1113,
+      "appStartMs": 2042,
+      "cardMs": 2713,
+      "paintMs": 2919,
+      "cardBeforeSplashGone": true
+    },
+    {
+      "feedReadyMs": 623,
+      "scriptsMs": 1126,
+      "appStartMs": 2050,
+      "cardMs": 2648,
+      "paintMs": 2906,
+      "cardBeforeSplashGone": true
+    },
+    {
+      "feedReadyMs": 615,
+      "scriptsMs": 1090,
+      "appStartMs": 1949,
+      "cardMs": 2759,
+      "paintMs": 2963,
+      "cardBeforeSplashGone": true
+    }
+  ],
+  "retried": true
+}
