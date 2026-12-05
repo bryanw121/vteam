@@ -1,0 +1,105 @@
+name: iPhone app screenshots
+
+# The real iPhone app (JS bundled in, Release) on the iOS simulator: every screen in
+# e2e/ios/routes.txt in dark and light, default and extra-large text, as a guest and
+# signed in (Dec 4 2026: labels cut off, a caption against the screen edge, a ✕ that
+# should have been Back, all invisible to the web checks). Against the vteam beta
+# database. Screenshots go to the `ios-shots` branch (one commit, replaced each run) and
+# the run's artifact. Nightly, on demand, and on PRs that change native settings.
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # 09:17 UTC
+  workflow_dispatch:
+  push:
+    branches: [ios-shots-request]
+  pull_request:
+    branches: [main]
+    paths:
+      - app.json
+      - eas.json
+      - e2e/ios/**
+      - .github/workflows/ios-app-shots.yml
+
+concurrency:
+  group: ios-app-shots-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  EXPO_PUBLIC_SUPABASE_URL: https://uifolvbwtrbcmfrvelnl.supabase.co
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpZm9sdmJ3dHJiY21mcnZlbG5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTY2OTUsImV4cCI6MjEwODUzMjY5NX0.8CcvfSOI3LNZ8KQ9OadOyN2dVy8lYiBeSVFzfC5ihh8
+  EXPO_PUBLIC_APP_ENV: e2e
+
+jobs:
+  shots:
+    name: Build and screenshot (simulator)
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
+      E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+      E2E_RUN_TAG: ios-r${{ github.run_id }}-${{ github.run_attempt }}
+      MAESTRO_E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
+      MAESTRO_E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Generate the native project
+        run: npx expo prebuild --platform ios
+      - name: Release build for the simulator
+        env:
+          SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+          NODE_ENV: production
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          set -o pipefail
+          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -40
+          echo "APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)" >> "$GITHUB_ENV"
+      - name: Boot an iPhone simulator
+        run: |
+          SIM=$(xcrun simctl list devices available -j | node -e 'const d=JSON.parse(require("fs").readFileSync(0)).devices;const all=Object.entries(d).filter(([k])=>k.includes("iOS")).flatMap(([,v])=>v);const p=all.find(x=>/^iPhone 1[5-7]( Pro)?$/.test(x.name))||all.find(x=>x.name.startsWith("iPhone"));console.log(p.udid)')
+          echo "SIM=$SIM" >> "$GITHUB_ENV"
+          xcrun simctl boot "$SIM"
+          xcrun simctl bootstatus "$SIM" -b
+          xcrun simctl install "$SIM" "$APP"
+          # Skip the "Open in VTeam?" prompt for vteam:// links.
+          xcrun simctl privacy "$SIM" grant all com.vteamvolleyball.app || true
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Create the event fixture (beta)
+        run: node e2e/android/fixture.mjs create >> "$GITHUB_ENV"
+      - name: Screenshots
+        run: bash e2e/ios/shots.sh
+      - name: Delete the event fixture
+        if: always()
+        run: node e2e/android/fixture.mjs delete || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-shots
+          path: ios-shots/
+          retention-days: 14
+      # A branch, so the shots can be read where the Actions API can't be reached.
+      - name: Publish to the ios-shots branch
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          [ -d ios-shots ] || exit 0
+          cd ios-shots
+          git init -q -b ios-shots
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          echo "Run ${{ github.run_id }}, commit ${{ github.sha }}" > README.md
+          git add -A && git commit -qm "iPhone screenshots: run ${{ github.run_id }} (${{ github.sha }})"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" ios-shots
