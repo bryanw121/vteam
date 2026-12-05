@@ -28,7 +28,7 @@ describe('document title', () => {
 
   it('is outside the hydration gate, so the static export includes it', () => {
     const titleAt = layout.indexOf('<title>{APP_NAME}</title>')
-    const gateAt = layout.indexOf('{hydrated && (')
+    const gateAt = layout.search(/\{hydrated &&(?: fontsLoaded &&)? \(/)
     expect(titleAt).toBeGreaterThan(-1)
     expect(gateAt).toBeGreaterThan(titleAt)
   })
