@@ -9,16 +9,18 @@ tags: [guest]
 - runFlow: _ready.yaml
 - takeScreenshot: guest-events
 - tapOn:
-    text: "Clubs"
-    index: 0
-- tapOn: "Chat"
+    id: tab-clubs
+- tapOn:
+    id: tab-chat
 - extendedWaitUntil:
     visible:
       id: sign-in-prompt
     timeout: 15000
-- tapOn: "Me"
+- tapOn:
+    id: tab-profile
 - assertVisible:
     id: sign-in-prompt
-- tapOn: "Events"
+- tapOn:
+    id: tab-events
 - assertVisible:
     id: feed-filter-button

@@ -8,6 +8,20 @@ tags: [guest]
     clearState: true
 - runFlow: _ready.yaml
 - openLink: vteam://event/${EVENT_ID}
+# iOS asks "Open in “VTeam”?" before a custom-scheme link opens the app.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - extendedWaitUntil:
+          visible: "Open"
+          timeout: 10000
+          optional: true
+      - runFlow:
+          when:
+            visible: "Open"
+          commands:
+            - tapOn: "Open"
 - extendedWaitUntil:
     visible:
       id: event-hero-title
