@@ -66,7 +66,7 @@ export async function runA11y(o) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const args = parseArgs(process.argv.slice(2))
   if (args.help) {
-    console.log('node scripts/shots/a11y.mjs [--dist dist-mock] [--out a11y-report] [--screens a,b] [--mobile-only] [--update-baseline] [--src .] [--now ISO] [--scheme dark]')
+    console.log('node scripts/shots/a11y.mjs [--dist dist-mock] [--out a11y-report] [--screens a,b] [--mobile-only] [--update-baseline] [--src .] [--now ISO] [--scheme dark] [--strict]')
     process.exit(0)
   }
   const out = typeof args.out === 'string' ? args.out : 'a11y-report'
@@ -99,7 +99,26 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.exit(0)
   }
 
-  const diff = diffBaseline(scans, baseline, { allScreens: screens ? undefined : Object.keys(SCREENS) })
+  const diffOpts = { allScreens: screens ? undefined : Object.keys(SCREENS), strict: !!args.strict && !screens }
+  let diff = diffBaseline(scans, baseline, diffOpts)
+  // Strict (#528): a count under the baseline must hold on a second scan. Contrast node counts
+  // can differ by one between runs (a row still fading in), so keep the higher count per rule
+  // before asking for a smaller baseline.
+  if (diff.slack && diff.improvements.length) {
+    const again = [...new Set(diff.improvements.map(i => i.screen))]
+    process.stderr.write(`[a11y] under the baseline, scanning again: ${again.join(', ')}\n`)
+    const { scans: second } = await runA11y({ dist: typeof args.dist === 'string' ? args.dist : 'dist-mock', screens: again, concurrency: 6, src: typeof args.src === 'string' ? args.src : undefined, now: typeof args.now === 'string' ? new Date(args.now) : undefined, scheme: args.scheme === 'dark' ? 'dark' : 'light' })
+    for (const s2 of second) {
+      const first = scans.find(s => s.screen === s2.screen && s.size === s2.size)
+      if (!first || s2.errors.length) continue
+      for (const v of s2.violations) {
+        const had = first.violations.find(x => x.id === v.id)
+        if (!had) first.violations.push(v)
+        else if (v.nodes > had.nodes) had.nodes = v.nodes
+      }
+    }
+    diff = diffBaseline(scans, baseline, diffOpts)
+  }
   const meta = { axeVersion: AXE_VERSION, tags: AXE_TAGS, seconds }
   mkdirSync(out, { recursive: true })
   writeFileSync(join(out, 'a11y-report.json'), JSON.stringify({ axeVersion: AXE_VERSION, tags: AXE_TAGS, seconds, ok: diff.ok, failures: diff.failures, improvements: diff.improvements, stale: diff.stale, results: scans }, null, 2))
@@ -116,6 +135,11 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     process.stderr.write(`[a11y] FAIL ${msg}\n`)
     // GitHub shows these on the PR's checks (the first 10 per step).
     if (process.env.GITHUB_ACTIONS) console.log(`::error title=a11y ${f.rule ?? 'scan error'}::${msg.replace(/\n/g, ' ')}`)
+  }
+  if (diff.slack) {
+    const msg = `the baseline allows more than this build has (${diff.improvements.length} count(s) lower${diff.stale.length ? `, ${diff.stale.length} removed screen(s)` : ''}): commit a11y-baseline.next.json from the a11y-report artifact as scripts/shots/a11y-baseline.json`
+    process.stderr.write(`[a11y] FAIL ${msg}\n`)
+    if (process.env.GITHUB_ACTIONS) console.log(`::error title=a11y baseline slack::${msg}`)
   }
   process.exit(diff.ok && !notReady ? 0 : 1)
 }

@@ -115,3 +115,17 @@ test('button-shape: a filled action must be a pill; tiles, chips of other colour
   assert.deepEqual(counts, { 'button-shape': 1 })
   assert.match(examples['button-shape'][0], /Send/)
 })
+
+// #528: CI runs strict, so a fix has to be banked in the PR that made it.
+test('strict: a count under the baseline fails, and the summary says what to commit', () => {
+  const r = (screen, viewport, counts) => ({ screen, viewport, counts, examples: {} })
+  const baseline = { settings: { mobile: { 'tap-target-44': 3 } } }
+  const better = [r('settings', 'mobile', { 'tap-target-44': 1 })]
+  assert.equal(diffBaseline(better, baseline).slack, false)
+  const strict = diffBaseline(better, baseline, { strict: true })
+  assert.equal(strict.slack, true)
+  const md = renderMarkdown({ results: better, diff: strict })
+  assert.match(md, /❌ UI consistency: the baseline allows more than this build has/)
+  assert.match(md, /ui-consistency-baseline\.next\.json/)
+  assert.equal(diffBaseline([r('settings', 'mobile', { 'tap-target-44': 3 })], baseline, { strict: true }).slack, false)
+})

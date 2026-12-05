@@ -49,9 +49,11 @@ function sortKeys(baseline) {
  * Compare a scan with the baseline.
  * @param {object[]} results scan results
  * @param {object} baseline
- * @param {{ allScreens?: string[] }} [opts] every screen the harness knows; baseline
- *   screens not in it are reported as stale (a removed screen). Omit on a partial run.
- * @returns {{ ok: boolean, failures: object[], improvements: object[], stale: string[], reported: object[] }}
+ * @param {{ allScreens?: string[], strict?: boolean }} [opts] `allScreens`: every screen the harness
+ *   knows; baseline screens not in it are reported as stale (a removed screen). Omit on a partial run.
+ *   `strict` (CI, #528): a baseline that allows more than this build has (improvements or stale
+ *   entries) fails too, so a fix is banked by the PR that made it instead of hiding the next regression.
+ * @returns {{ ok: boolean, slack: boolean, failures: object[], improvements: object[], stale: string[], reported: object[] }}
  *   failures: { kind: 'new-rule' | 'increase' | 'scan-error', screen, size, rule?, impact?, baseline?, count?, help?, helpUrl?, target?, message? }
  *   improvements: { screen, size, rule, baseline, count }  (count 0 = fixed)
  *   reported: minor/moderate violations (never fail)
@@ -81,7 +83,8 @@ export function diffBaseline(results, baseline, opts = {}) {
     }
   }
   const stale = opts.allScreens ? Object.keys(baseline).filter(s => !opts.allScreens.includes(s)).sort() : []
-  return { ok: failures.length === 0, failures, improvements, stale, reported }
+  const slack = !!opts.strict && (improvements.length > 0 || stale.length > 0)
+  return { ok: failures.length === 0 && !slack, slack, failures, improvements, stale, reported }
 }
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -109,7 +112,10 @@ export function renderMarkdown(results, diff, meta = {}) {
   const scanned = new Set(results.map(r => r.screen)).size
   lines.push(`## Accessibility (axe ${meta.axeVersion ?? ''})`.trimEnd())
   lines.push('')
-  lines.push(`${diff.ok ? '✅ No new serious or critical violations' : `❌ ${diff.failures.length} new serious/critical finding${diff.failures.length === 1 ? '' : 's'}`} · ${scanned} screens × ${new Set(results.map(r => r.size)).size} viewports${meta.seconds ? ` · ${meta.seconds}s` : ''}`)
+  const head = diff.failures.length
+    ? `❌ ${diff.failures.length} new serious/critical finding${diff.failures.length === 1 ? '' : 's'}`
+    : diff.slack ? '❌ The baseline allows more than this build has: bank the fix' : '✅ No new serious or critical violations'
+  lines.push(`${head} · ${scanned} screens × ${new Set(results.map(r => r.size)).size} viewports${meta.seconds ? ` · ${meta.seconds}s` : ''}`)
   lines.push('')
   if (diff.failures.length) {
     lines.push('### New violations (fail)')
@@ -127,7 +133,9 @@ export function renderMarkdown(results, diff, meta = {}) {
   if (diff.improvements.length) {
     lines.push(`### Fewer violations than the baseline (${diff.improvements.length})`)
     lines.push('')
-    lines.push('Run `npm run a11y:baseline` to lock in the fix, so it can\'t come back.')
+    lines.push(diff.slack
+      ? 'This fails in CI (#528): commit the smaller baseline in this PR, so the fix can\'t quietly come back. Copy `a11y-baseline.next.json` from this run\'s `a11y-report` artifact to `scripts/shots/a11y-baseline.json` (`node scripts/shots/apply-baseline.mjs <artifact folder or zip>`), or run `npm run a11y:baseline` if your counts match CI\'s.'
+      : 'Run `npm run a11y:baseline` to lock in the fix, so it can\'t come back.')
     lines.push('')
     lines.push('| Rule | Screen | Baseline → now |')
     lines.push('|---|---|---|')

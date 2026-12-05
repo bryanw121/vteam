@@ -1,5 +1,6 @@
 import { CLUB_TILE_COLORS, darkColors, lightColors } from '../constants/theme'
 import { DOCUMENT_BACKGROUND } from '../constants/colorScheme'
+import { TEAM_COLORS_DARK, TEAM_COLORS_LIGHT } from '../constants/events'
 
 // Every text colour of both palettes stays readable (WCAG AA, 4.5:1) on the
 // surfaces it sits on, and white text on the saturated fills.
@@ -29,9 +30,15 @@ const SURFACES = ['background', 'card', 'primarySoft'] as const
 const WHITE_ON = ['primary', 'coverOpen', 'coverTournament', 'dangerFill', 'venmo'] as const
 
 describe.each([
-  ['light', lightColors],
-  ['dark', darkColors],
-] as const)('%s palette', (_name, colors) => {
+  ['light', lightColors, TEAM_COLORS_LIGHT],
+  ['dark', darkColors, TEAM_COLORS_DARK],
+] as const)('%s palette', (_name, colors, teamColors) => {
+  // Team colours are text too (team names on People and Cheers): Dec 5 2026, the red team's name
+  // was 3.1:1 and the only contrast finding axe still had on phones (#528).
+  it.each(teamColors.flatMap(c => (['background', 'card'] as const).map(s => [c, s] as const)))('team colour %s on %s is at least 4.5:1', (color, surface) => {
+    expect(contrast(color, colors[surface])).toBeGreaterThanOrEqual(4.5)
+  })
+
   it.each(TEXT.flatMap(t => SURFACES.map(s => [t, s] as const)))('%s on %s is at least 4.5:1', (text, surface) => {
     expect(contrast(colors[text], colors[surface])).toBeGreaterThanOrEqual(4.5)
   })

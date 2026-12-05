@@ -35,8 +35,10 @@ export function newReads(before = [], now = []) {
 /**
  * Compare measured screens with the budget. Returns `{ failures, notes }`:
  * a screen with no budget yet only gets a note (it enters the budget with `--update`).
+ * `strict` (CI, #528): fewer reads than the budget fails too, so a saved read is banked in the
+ * PR that saved it. Paint times keep their headroom (timing noise) and never fail for being fast.
  */
-export function compareStartup(budget, measured) {
+export function compareStartup(budget, measured, { strict = false } = {}) {
   const failures = []
   const notes = []
   for (const [name, m] of Object.entries(measured)) {
@@ -46,7 +48,9 @@ export function compareStartup(budget, measured) {
       const extra = newReads(b.requestList, m.requestList)
       failures.push(`${name}: ${m.requests} reads, budget ${b.requests}${extra.length ? `. New: ${extra.join('; ')}` : ''}`)
     } else if (m.requests < b.requests) {
-      notes.push(`${name}: ${m.requests} reads, budget ${b.requests}: lower it with npm run startup:baseline`)
+      const msg = `${name}: ${m.requests} reads, budget ${b.requests}: lower it with npm run startup:baseline`
+      if (strict) failures.push(`${msg} and commit scripts/shots/startup-budget.json (#528: a saved read is banked in the PR that saved it; the reads are exact, so a local run matches CI)`)
+      else notes.push(msg)
     }
     const newDupes = m.duplicates.filter(d => !(b.allowedDuplicates ?? []).includes(d))
     if (newDupes.length) failures.push(`${name}: sent twice: ${newDupes.join('; ')}`)

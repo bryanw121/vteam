@@ -120,9 +120,10 @@ export function baselineFrom(results) {
 /**
  * New or worse findings fail (`failures`); counts under the baseline are `improved`
  * (shrink it with `npm run ui:baseline`). A screen that didn't load isn't judged, so
- * it can't count as improved.
+ * it can't count as improved. `strict` (CI, #528): improved counts fail too (`slack`),
+ * so a fix is banked in the PR that made it.
  */
-export function diffBaseline(results, baseline) {
+export function diffBaseline(results, baseline, { strict = false } = {}) {
   const failures = [], improved = []
   const seen = new Set()
   for (const r of results) {
@@ -136,7 +137,7 @@ export function diffBaseline(results, baseline) {
       if (now < n) improved.push({ screen: r.screen, viewport: r.viewport, rule, count: now, base: n })
     }
   }
-  return { failures, improved, judged: seen.size }
+  return { failures, improved, judged: seen.size, slack: strict && improved.length > 0 }
 }
 
 /** Totals per rule across every screen and viewport, for the summary table. */
@@ -148,8 +149,8 @@ export function totals(results) {
 
 export function renderMarkdown({ results, diff, skipped = [] }) {
   const lines = []
-  const ok = !diff.failures.length
-  lines.push(`## ${ok ? '✅' : '❌'} UI consistency: ${ok ? 'nothing new beyond the baseline' : `${diff.failures.length} new finding(s)`}`)
+  const ok = !diff.failures.length && !diff.slack
+  lines.push(`## ${ok ? '✅' : '❌'} UI consistency: ${diff.failures.length ? `${diff.failures.length} new finding(s)` : diff.slack ? 'the baseline allows more than this build has' : 'nothing new beyond the baseline'}`)
   lines.push('', `${diff.judged} screen × viewport combinations judged against \`scripts/shots/ui-consistency-baseline.json\` (#377).`)
   if (diff.failures.length) {
     lines.push('', '### New', '', '| Rule | Screen | Viewport | Count (baseline) | Examples |', '| --- | --- | --- | --- | --- |')
@@ -158,6 +159,7 @@ export function renderMarkdown({ results, diff, skipped = [] }) {
   }
   if (diff.improved.length) {
     lines.push('', `### Fewer than the baseline (${diff.improved.length}): run \`npm run ui:baseline\` and commit the smaller baseline`, '')
+    if (diff.slack) lines.push('This fails in CI (#528): bank the fix in this PR. Copy `ui-consistency-baseline.next.json` from this run\'s `a11y-report-flows` artifact (`ui-consistency/`) to `scripts/shots/ui-consistency-baseline.json` (`node scripts/shots/apply-baseline.mjs <artifact folder or zip>`).', '')
     for (const i of diff.improved.slice(0, 30)) lines.push(`- ${i.screen} (${i.viewport}) ${i.rule}: ${i.base} → ${i.count}`)
   }
   const t = totals(results)
