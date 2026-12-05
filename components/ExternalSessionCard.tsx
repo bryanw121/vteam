@@ -124,8 +124,8 @@ function ExternalSessionCardInner({ session, menuInset = false, onOpen }: Props)
       </View>
 
       <View style={[shared.externalBody, { paddingRight: 36 }]}>
-        <Text style={[shared.externalTitle, menuInset && { paddingRight: 28 }]} numberOfLines={1}>{session.title}</Text>
-        <Text style={shared.externalMeta} numberOfLines={1}>{metaLine}</Text>
+        <Text style={[shared.externalTitle, menuInset && { paddingRight: 28 }]} numberOfLines={2}>{session.title}</Text>
+        <Text style={shared.externalMeta} numberOfLines={2}>{metaLine}</Text>
         {!finding && confirmation.note ? (
           <Text style={shared.externalFinding} numberOfLines={1} testID="external-session-unconfirmed">{confirmation.note}</Text>
         ) : null}
