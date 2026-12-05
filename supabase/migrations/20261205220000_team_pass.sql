@@ -328,9 +328,9 @@ begin
   if p_choice = 'credit' then
     if v_tournament then raise exception 'tournament refunds go through the organizer' using errcode = '22023'; end if;
     if not v_early then raise exception 'too late for credit' using errcode = '22023'; end if;
-    -- A team pass leaves a credit for every spot it paid for.
+    -- A team pass leaves a credit for every spot it paid for (the ledger is one row per spot).
     insert into public.payment_credits (user_id, store_id, spots, reason, event_id)
-    values (me, l.store_id, greatest(h.spots, 1), 'left_early', p_event_id);
+    select me, l.store_id, 1, 'left_early', p_event_id from generate_series(1, greatest(h.spots, 1));
   elsif p_choice = 'refund' then
     perform public.enforce_rate_limit('payrefund:' || me::text, 10, 86400);
     select order_number into v_order_number from public.payment_order_items
@@ -400,7 +400,7 @@ begin
               jsonb_build_object('event_id', h.event_id, 'deep_link', '/settings/payments'));
     else
       insert into public.payment_credits (user_id, store_id, spots, reason, event_id)
-      values (h.user_id, v_store, greatest(h.spots, 1), p_reason, h.event_id);
+      select h.user_id, v_store, 1, p_reason, h.event_id from generate_series(1, greatest(h.spots, 1));
     end if;
   end if;
 
