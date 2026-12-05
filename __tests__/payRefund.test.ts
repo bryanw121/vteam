@@ -14,7 +14,7 @@ const MIGRATION = readFileSync('supabase/migrations/20261202170000_payment_credi
 describe('refund credit (#454): an open play credit is a spot, not an amount; tournaments go through the organizer', () => {
   it('24 hours or more out: an open play credit, pre-selected', () => {
     const o = refundOffer(hold({ paid_cents: 1000 }), 1200, at(REFUND_CUTOFF_HOURS), false, NOW)
-    expect(o).toEqual({ early: true, tournament: false, amountCents: 1000, defaultChoice: 'credit' })
+    expect(o).toEqual({ early: true, tournament: false, team: false, spots: 1, amountCents: 1000, defaultChoice: 'credit' })
     expect(refundChoices(o!)).toEqual(['credit', 'refund'])
   })
 
@@ -64,5 +64,14 @@ describe('refund credit (#454): an open play credit is a spot, not an amount; to
     const ledger = MIGRATION.slice(MIGRATION.indexOf('create table public.payment_credits'), MIGRATION.indexOf('create index payment_credits_user_store_idx'))
     expect(ledger).not.toMatch(/cents/)
     expect(ledger).toMatch(/spots integer not null check \(spots in \(1, -1\)\)/)
+  })
+
+  it('a team pass leaves like one spot, with a credit for every spot (Dec 5 2026)', () => {
+    const early = refundOffer(hold({ spots: 6, paid_cents: 6600 }), 1200, at(48), false, NOW)
+    expect(early).toMatchObject({ early: true, team: true, spots: 6, amountCents: 6600, defaultChoice: 'credit' })
+    expect(refundChoices(early!)).toEqual(['credit', 'refund'])
+    const late = refundOffer(hold({ spots: 6 }), 6600, at(REFUND_CUTOFF_HOURS - 1), false, NOW)
+    expect(late).toMatchObject({ early: false, team: true, defaultChoice: 'none' })
+    expect(refundChoices(late!)).toEqual(['none', 'refund'])
   })
 })

@@ -15,8 +15,10 @@ export function refundOffer(hold: PaymentHoldRow | null, priceCents: number | nu
   if (!hold?.paid_at || priceCents == null) return null
   const start = Date.parse(eventDate)
   if (!Number.isFinite(start) || start <= now) return null
+  // A Team pass (Dec 5 2026) leaves the same way, with a credit for every spot it paid for.
+  const spots = Math.max(1, hold.spots ?? 1)
   const early = !tournament && start - now >= REFUND_CUTOFF_HOURS * 3_600_000
-  return { early, tournament, amountCents: hold.paid_cents ?? priceCents, defaultChoice: early ? 'credit' : 'none' }
+  return { early, tournament, team: spots > 1, spots, amountCents: hold.paid_cents ?? priceCents, defaultChoice: early ? 'credit' : 'none' }
 }
 
 /** The choices the sheet shows, in order. Credit only for open play 24+ hours out. */

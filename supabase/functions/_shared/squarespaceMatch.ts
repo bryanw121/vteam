@@ -29,11 +29,17 @@ export type SqsLineItem = {
   unitPricePaid: { value: string; currency: string }
 }
 
-/** A game linked to a store product. */
-export type PaymentLink = { eventId: string; productId: string; variantId: string | null; priceCents: number }
+/**
+ * A game linked to a store product. `spots`: 1 for the game's Individual pass, more for its Team
+ * pass (Dec 5 2026), which pays only for a hold of that many spots. Missing means 1.
+ */
+export type PaymentLink = { eventId: string; productId: string; variantId: string | null; priceCents: number; spots?: number }
 
-/** A held spot waiting for payment. `emails`: the player's vteam email and any they entered. */
-export type PaymentHold = { id: string; eventId: string; emails: string[]; heldAt: string; expiresAt: string }
+/**
+ * A held spot waiting for payment. `emails`: the player's vteam email and any they entered.
+ * `spots`: how many spots the hold covers (a team pass holds several). Missing means 1.
+ */
+export type PaymentHold = { id: string; eventId: string; emails: string[]; heldAt: string; expiresAt: string; spots?: number }
 
 export type MatchResult = {
   matched: { holdId: string; orderId: string; lineItemId: string; amountCents: number }[]
@@ -43,6 +49,11 @@ export type UnmatchedReason = 'no-hold' | 'extra'
 
 /** An order placed up to this long before the hold (clock skew) still counts. */
 export const HOLD_EARLY_GRACE_MS = 60_000
+
+/** Which pass of which game: the game and how many spots it covers (1 = Individual). */
+function passKey(eventId: string, spots: number | undefined): string {
+  return `${eventId}:${spots && spots > 1 ? spots : 1}`
+}
 
 /** "12.00" → 1200. Squarespace sends money as decimal strings. */
 export function cents(value: string): number {
@@ -94,8 +105,9 @@ export function matchOrders(
       const report = (reason: UnmatchedReason) =>
         result.unmatched.push({ orderId: order.id, orderNumber: order.orderNumber ?? null, lineItemId: item.id, email: order.customerEmail, amountCents: paid, productId: item.productId, reason })
 
-      const events = new Set(itemLinks.map(l => l.eventId))
-      const inTime = open.filter(h => !taken.has(h.id) && events.has(h.eventId) && h.emailSet.has(email) && placed >= h.held - HOLD_EARLY_GRACE_MS)
+      // A game's Individual pass pays a one-spot hold, its Team pass a team hold, never the other way.
+      const passes = new Set(itemLinks.map(l => passKey(l.eventId, l.spots)))
+      const inTime = open.filter(h => !taken.has(h.id) && passes.has(passKey(h.eventId, h.spots)) && h.emailSet.has(email) && placed >= h.held - HOLD_EARLY_GRACE_MS)
 
       let units = Math.max(1, Math.floor(item.quantity))
       for (const h of inTime) {

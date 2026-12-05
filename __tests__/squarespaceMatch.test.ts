@@ -103,4 +103,29 @@ describe('Squarespace order matching (#448)', () => {
     const again = matchOrders([o], [link('e1')], [hold('h9', 'e1', 'bryan@example.com')], new Set(['o1:o1-0']))
     expect(again).toEqual({ matched: [], unmatched: [] })
   })
+
+  // Team passes (Dec 5 2026): a game's Team pass pays a team hold, its Individual pass a one-spot hold.
+  describe('team passes', () => {
+    const team = (eventId: string): PaymentLink => ({ ...link(eventId, 'team-pass', 6600), spots: 6 })
+    const teamHold = (id: string, eventId: string, email: string): PaymentHold => ({ ...hold(id, eventId, email), spots: 6 })
+
+    it('the Team pass product pays the team hold, once, for every spot', () => {
+      const r = matchOrders([order('o1', 'bryan@example.com', 2, [{ productId: 'team-pass', unitPricePaid: { value: '66.00', currency: 'USD' } }])],
+        [link('e1'), team('e1')], [teamHold('h1', 'e1', 'bryan@example.com')])
+      expect(r.matched).toEqual([{ holdId: 'h1', orderId: 'o1', lineItemId: 'o1-0', amountCents: 6600 }])
+    })
+
+    it('an Individual pass never pays a team hold, and a Team pass never pays a one-spot hold', () => {
+      const single = matchOrders([order('o1', 'bryan@example.com', 2, [{}])], [link('e1'), team('e1')], [teamHold('h1', 'e1', 'bryan@example.com')])
+      expect(single.matched).toEqual([])
+      expect(single.unmatched.map(u => u.reason)).toEqual(['no-hold'])
+      const teamForOne = matchOrders([order('o2', 'bryan@example.com', 2, [{ productId: 'team-pass' }])], [link('e1'), team('e1')], [hold('h2', 'e1', 'bryan@example.com')])
+      expect(teamForOne.matched).toEqual([])
+    })
+
+    it('holds without a spot count are one-spot holds, as before', () => {
+      const r = matchOrders([order('o1', 'bryan@example.com', 2, [{}])], [{ ...link('e1'), spots: 1 }], [hold('h1', 'e1', 'bryan@example.com')])
+      expect(r.matched).toHaveLength(1)
+    })
+  })
 })

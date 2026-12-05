@@ -145,7 +145,10 @@ export default function HostEventScreen() {
       }
 
       // Squarespace: link each saved game to the product (or unlink an edit that left it).
-      if (!(await pay.save(editId ? [editId] : ids))) toast.show({ message: PAY_FORM_COPY.linkFailed, variant: 'warning' })
+      const payIds = editId ? [editId] : ids
+      if (!(await pay.save(payIds))) toast.show({ message: PAY_FORM_COPY.linkFailed, variant: 'warning' })
+      // The Team pass sits beside the product, so it saves after it (Dec 5 2026).
+      else if (!(await pay.saveTeam(payIds))) toast.show({ message: PAY_FORM_COPY.teamFailed, variant: 'warning' })
 
       // What to bring, the poll link and the template are conveniences: each
       // reports its own failure and never undoes the game.
