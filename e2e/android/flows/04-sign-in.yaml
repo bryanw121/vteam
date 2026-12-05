@@ -9,24 +9,60 @@ tags: [signed-in]
 - runFlow: _ready.yaml
 - tapOn:
     id: header-sign-in
-- tapOn:
-    id: login-identifier
-- inputText: ${MAESTRO_E2E_USERNAME}
-- tapOn:
-    id: login-password
-- inputText: ${MAESTRO_E2E_PASSWORD}
-- hideKeyboard
-- tapOn:
-    id: login-submit
-- runFlow:
-    when:
-      visible:
-        id: welcome-skip
+- runFlow: _sign-in-fields.yaml
+# The keyboard's Go submits (onSubmitEditing → handleLogin). hideKeyboard can't
+# dismiss this input on iOS ("Couldn't hide the keyboard", Dec 4 2026).
+- pressKey: Enter
+# Until Events shows (about 90 s): iOS may offer to save the password, a new
+# account gets player setup, and if Go didn't submit, tap Sign in (Dec 4 2026:
+# on the iPhone simulator Events never showed after Go).
+- repeat:
+    while:
+      notVisible:
+        id: feed-filter-button
+    times: 9
     commands:
-      - tapOn:
-          id: welcome-skip
+      - extendedWaitUntil:
+          visible:
+            id: feed-filter-button
+          timeout: 10000
+          optional: true
+      - runFlow: _dialogs.yaml
+      # A box that got the wrong text: type both again (the loop then submits).
+      - runFlow:
+          when:
+            visible: "Incorrect username or password"
+          commands:
+            - runFlow: _sign-in-fields.yaml
+      # iOS: Maestro's Enter didn't submit and the keyboard covered Sign in (Dec 5 2026),
+      # so press the keyboard's own Go key while it is up.
+      - runFlow:
+          when:
+            visible: "go"
+          commands:
+            - tapOn: "go"
+      - runFlow:
+          when:
+            visible: "Not Now"
+          commands:
+            - tapOn: "Not Now"
+      - runFlow:
+          when:
+            visible:
+              id: welcome-skip
+          commands:
+            - tapOn:
+                id: welcome-skip
+      - runFlow:
+          when:
+            visible:
+              id: login-submit
+          commands:
+            - tapOn:
+                id: login-submit
 - runFlow: _ready.yaml
-- tapOn: "Me"
+- tapOn:
+    id: tab-profile
 - extendedWaitUntil:
     visible:
       id: profile-points-count
@@ -35,10 +71,12 @@ tags: [signed-in]
 # Center the row before tapping: right after scrolling it can sit under the tab
 # bar or still be moving, and the tap misses (#361: Nov 16 and 23).
 - scrollUntilVisible:
-    element: "Experiments"
+    element:
+      id: profile-menu-experimental
     direction: DOWN
     centerElement: true
-- tapOn: "Experiments"
+- tapOn:
+    id: profile-menu-experimental
 - extendedWaitUntil:
     visible:
       id: experiment-scorekeeper

@@ -25,6 +25,8 @@ type Props = {
   displayedBadges: UserBadge[]
   /** `profile` on your own (Profile tab), `user-profile` on someone else's. */
   testIdPrefix?: 'profile' | 'user-profile'
+  /** Wide web: avatar over the name, everything centred, Share beside the actions (Dec 5 2026). */
+  centered?: boolean
 }
 
 export const PROFILE_HERO_AVATAR = 72
@@ -43,19 +45,28 @@ function subline(profile: Profile): string {
  * badges, bio, then three colour-coded counts. Shared by the Profile tab and other
  * players' profiles.
  */
-export function ProfileHero({ profile, avatar, actions, trailing, totalCheers, totalPoints, trophyCount = 0, displayedBadges, testIdPrefix = 'profile' }: Props) {
+export function ProfileHero({ profile, avatar, actions, trailing, totalCheers, totalPoints, trophyCount = 0, displayedBadges, testIdPrefix = 'profile', centered = false }: Props) {
   const line = subline(profile)
   return (
     <View style={styles.wrap} testID={`${testIdPrefix}-hero`}>
-      <View style={styles.head}>
-        {avatar}
-        <View style={styles.headText}>
-          <Text style={styles.name} numberOfLines={2}>{profileFullName(profile)}</Text>
-          {line ? <Text style={styles.subline} numberOfLines={1}>{line}</Text> : null}
-          {actions ? <View style={styles.headActions}>{actions}</View> : null}
+      {centered ? (
+        <View style={styles.headCentered}>
+          {avatar}
+          <Text style={[styles.name, styles.textCentered]} numberOfLines={2}>{profileFullName(profile)}</Text>
+          {line ? <Text style={[styles.subline, styles.textCentered]} numberOfLines={1}>{line}</Text> : null}
+          {actions || trailing ? <View style={[styles.headActions, styles.headActionsCentered]}>{actions}{trailing}</View> : null}
         </View>
-        {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
-      </View>
+      ) : (
+        <View style={styles.head}>
+          {avatar}
+          <View style={styles.headText}>
+            <Text style={styles.name} numberOfLines={2}>{profileFullName(profile)}</Text>
+            {line ? <Text style={styles.subline} numberOfLines={1}>{line}</Text> : null}
+            {actions ? <View style={styles.headActions}>{actions}</View> : null}
+          </View>
+          {trailing ? <View style={styles.trailing}>{trailing}</View> : null}
+        </View>
+      )}
 
       {displayedBadges.length > 0 && (
         <View style={styles.badges}>
@@ -67,7 +78,7 @@ export function ProfileHero({ profile, avatar, actions, trailing, totalCheers, t
         </View>
       )}
 
-      {profile.bio ? <Text style={styles.bio}>{profile.bio}</Text> : null}
+      {profile.bio ? <Text style={[styles.bio, centered && styles.textCentered]}>{profile.bio}</Text> : null}
 
       <View style={styles.stats}>
         <Stat value={totalPoints} label="points" color={theme.colors.primaryText} testID={`${testIdPrefix}-points-count`} />
@@ -108,6 +119,9 @@ const styles = StyleSheet.create({
   head: { flexDirection: 'row', alignItems: 'center', gap: 14 },
   headText: { flex: 1, gap: 2, minWidth: 0 },
   trailing: { alignSelf: 'flex-start' },
+  headCentered: { alignItems: 'center', gap: 2 },
+  textCentered: { textAlign: 'center' },
+  headActionsCentered: { justifyContent: 'center' },
   name: {
     fontFamily: theme.fonts.display,
     fontSize: theme.font.heading.md,

@@ -377,6 +377,8 @@ export const shared = StyleSheet.create({
     marginBottom: theme.spacing.sm,
   },
   programSectionTitleHot: { color: theme.colors.warning },
+  // Outside games (sessions, tournaments, leagues): a plain card like every other, its time tile
+  // in the venue's colour (`venueColor`). The dashed outline went with colour by venue (Dec 4 2026).
   externalCard: {
     backgroundColor: theme.colors.card,
     borderRadius: 20,
@@ -385,9 +387,11 @@ export const shared = StyleSheet.create({
     flexDirection: 'row',
     gap: 14,
     borderWidth: 1,
-    borderColor: theme.colors.border,
-    borderStyle: 'dashed',
+    borderColor: 'transparent',
+    ...theme.shadow.card,
   },
+  /** Text on a venue-coloured time tile or date block (CLUB_TILE_COLORS: white reads on each). */
+  onVenueFill: { color: theme.colors.onPrimary },
   externalDateBlock: {
     width: 56,
     flexShrink: 0,
@@ -592,8 +596,7 @@ export const shared = StyleSheet.create({
     marginBottom: theme.spacing.sm,
     borderWidth: 1,
     borderTopWidth: 0,
-    borderColor: theme.colors.border,
-    borderStyle: 'dashed',
+    borderColor: 'transparent',
     borderBottomLeftRadius: 20,
     borderBottomRightRadius: 20,
     backgroundColor: theme.colors.primarySoft,
@@ -1851,9 +1854,6 @@ export const shared = StyleSheet.create({
 
   // Desktop sidebar (#426, components/nav/Sidebar).
   /** Profile on wide web: trophies on the left, the menu on the right. */
-  profileColumns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
-  profileSideColumn: { width: 340, flexShrink: 0 },
-  profileMainColumn: { flex: 1, minWidth: 0 },
   // ── Wide web frame (Dec 2 2026, after Facebook's desktop layout) ──
   topBar: {
     height: 64, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md,

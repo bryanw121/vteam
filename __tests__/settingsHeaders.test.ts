@@ -1,3 +1,4 @@
+import { ADMIN_GROUP, MENU_GROUPS } from '../constants/profileMenu'
 import { readdirSync, readFileSync, statSync } from 'fs'
 import { join, resolve } from 'path'
 import { SETTINGS_SCREENS } from '../constants/copy'
@@ -32,8 +33,9 @@ describe('settings headers (#377)', () => {
   })
 
   it('titles match the Profile menu rows that open them', () => {
-    const menu = readFileSync(resolve(__dirname, '..', 'components', 'profile', 'ProfileMenu.tsx'), 'utf8')
-    const rows = [...menu.matchAll(/\{ title: '([^']+)'[^}]*?section: '([^']+)'[^}]*\}/g)]
+    // The menu's rows live in constants/profileMenu.ts (Dec 5 2026), read as data, not source text.
+    const rows = [...MENU_GROUPS, ADMIN_GROUP].flatMap(g => g.rows)
+      .flatMap(r => ('section' in r ? [[r.title, r.title, r.section] as const] : []))
     expect(rows.length).toBeGreaterThan(10)
     for (const [, title, section] of rows) {
       const key = section === 'metrics' ? 'metrics/index' : section

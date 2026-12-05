@@ -36,6 +36,11 @@ function storedViewer(): string | null {
   try { return readStoredSession()?.user?.id ?? null } catch { return null }
 }
 
+/** Whether the page's own feed request is waiting to be taken (without taking it). */
+export function hasFeedPrefetch(): boolean {
+  return !!slot()?.feed
+}
+
 /**
  * The prefetched rows' promise if span and viewer match, else null. Either way
  * it is used up. A stored session whose token had expired means the script

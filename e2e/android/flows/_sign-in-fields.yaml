@@ -1,0 +1,27 @@
+# Shared: type the e2e account into the sign-in form, each box cleared first.
+# On iOS a tap during the keyboard's animation can miss, and the password then
+# went into the username box (Dec 5 2026), so wait for the keyboard after each step.
+appId: com.vteamvolleyball.app
+---
+- tapOn:
+    id: login-identifier
+- waitForAnimationToEnd
+- eraseText: 80
+- inputText: ${MAESTRO_E2E_USERNAME}
+# iOS: a tap on the password box didn't move the cursor there, and the password
+# kept going into the username box (Dec 5 2026). The keyboard's next key moves it
+# the app's own way (onSubmitEditing focuses the password box).
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - tapOn: "next"
+- runFlow:
+    when:
+      platform: Android
+    commands:
+      - tapOn:
+          id: login-password
+- waitForAnimationToEnd
+- eraseText: 80
+- inputText: ${MAESTRO_E2E_PASSWORD}
