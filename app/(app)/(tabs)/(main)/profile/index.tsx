@@ -65,7 +65,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
   const { activeTabIndex } = useTabsActive()
   const credits = useMyCredits({ enabled: activeTabIndex === PROFILE_TAB_INDEX })
   const { setTabBarHidden, tabBarHeight, docScrollActive } = useTabsShell()
-  // Wide web puts trophies beside the menu (Dec 2 2026) instead of one long column.
+  // Wide web: one centred column, hero centred (Dec 5 2026, Bryan: the trophies-beside-menu split looked uneven).
   const wide = Platform.OS === 'web' && !useIsNarrowWeb(BREAKPOINTS.sidebar)
   const lastScrollY = useRef(0)
   // The editor is in the URL (`/profile?edit=1`) so a refresh keeps it open and nudges can link to it.
@@ -112,7 +112,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
       <DocScrollView
         docScroll={docScrollActive}
         memoryKey={`tab:profile:${section}`}
-        contentContainerStyle={[shared.scrollContent, { paddingBottom: tabBarHeight + 32 }]}
+        contentContainerStyle={[shared.scrollContent, wide && shared.profileColumnWide, { paddingBottom: tabBarHeight + 32 }]}
         onScroll={handleScroll}
         scrollEventThrottle={100}
         keyboardShouldPersistTaps="handled"
@@ -149,15 +149,13 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
             totalPoints={totalPoints}
             trophyCount={trophies.data?.length ?? 0}
             displayedBadges={displayedBadges}
+            centered={wide}
           />
         )}
 
         {section === 'menu' ? (
-          <View style={wide ? shared.profileColumns : undefined}>
-            <View style={wide ? shared.profileSideColumn : undefined}>
-              <TrophyCase trophies={trophies.data ?? []} own />
-            </View>
-            <View style={wide ? shared.profileMainColumn : undefined}>
+          <>
+            <TrophyCase trophies={trophies.data ?? []} own />
             <ProfileMenu
               onOpen={s => router.push(routes.settings(s))}
               onTakeTour={() => tour.start('intro', 'profile_menu')}
@@ -168,8 +166,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
               creditCount={credits.reduce((n, c) => n + c.spots, 0)}
             />
             <SignOutRow />
-            </View>
-          </View>
+          </>
         ) : (
           <EditProfileForm
             profile={profile}

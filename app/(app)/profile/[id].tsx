@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { View, ScrollView, TouchableOpacity } from 'react-native'
+import { Platform, View, ScrollView, TouchableOpacity } from 'react-native'
 import { Text } from '../../../components/ui/Text'
 import { RefreshControl } from '../../../components/RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -26,11 +26,14 @@ import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { profileFullName } from '../../../utils'
 import { navigateBack } from '../../../lib/backNav'
 import { APP_NAME } from '../../../constants/copy'
+import { useIsNarrowWeb } from '../../../hooks/useIsNarrowWeb'
 
 export default function UserProfileDetail() {
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  // Wide web: one centred column, hero centred, like your own Profile (Dec 5 2026).
+  const wide = Platform.OS === 'web' && !useIsNarrowWeb()
 
   const profileQuery = useUserProfile(id)
   // undefined = not loaded yet; null = no such player.
@@ -133,7 +136,7 @@ export default function UserProfileDetail() {
       ) : (
         <ScrollView
           style={shared.screen}
-          contentContainerStyle={[shared.scrollContent, { paddingBottom: insets.bottom + 32 }]}
+          contentContainerStyle={[shared.scrollContent, wide && shared.profileColumnWide, { paddingBottom: insets.bottom + 32 }]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} tintColor={theme.colors.primary} />
@@ -143,7 +146,7 @@ export default function UserProfileDetail() {
             profile={profile}
             avatar={<ProfileAvatar uri={avatarUri} border={profile.selected_border ?? null} size={PROFILE_HERO_AVATAR} />}
             actions={
-              <View style={{ flex: 1 }} testID="profile-friend-action">
+              <View style={wide ? undefined : { flex: 1 }} testID="profile-friend-action">
                 <FriendButton userId={id} profile={profile} onMessage={showToast} />
               </View>
             }
@@ -152,6 +155,7 @@ export default function UserProfileDetail() {
             trophyCount={trophies.data?.length ?? 0}
             displayedBadges={displayBadges}
             testIdPrefix="user-profile"
+            centered={wide}
           />
 
           {/* ── Trophy case ── */}
