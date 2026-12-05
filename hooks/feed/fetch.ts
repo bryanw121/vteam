@@ -1,6 +1,10 @@
 import { EXTERNAL_SESSION_MAX_AGE_MS } from '../../constants'
 import { supabase } from '../../lib/supabase'
-import { takeFeedPrefetch } from '../../lib/feedPrefetch'
+import { hasFeedPrefetch, takeFeedPrefetch } from '../../lib/feedPrefetch'
+import { prefetchQuery } from '../../lib/query'
+import { STALE } from '../../constants/cache'
+import { BREAKPOINTS } from '../../constants/layout'
+import { feedFirstMonths } from '../../utils/feedFirstMonths'
 import { localDateKey } from '../../utils'
 import { sessionConfirmation } from '../../utils/externalFreshness'
 import { bucketByMonthKey, enumerateMonths, monthEndIso, monthStartIso } from '../../utils/monthKeys'
@@ -8,7 +12,7 @@ import { previewsFromRows, withEventCardPreviews } from '../../utils/eventCardPr
 import { isFeedRpcUnavailable, parseFeedSpan } from '../../utils/feedSpan'
 import { TIMEOUT_MESSAGE } from '../../lib/serverHealth'
 import { normalizeExternalSessions, normalizeTournaments } from '../../utils/feedItems'
-import { feedMonthKey, feedState } from './state'
+import { feedMonthKey, feedState, withMonths } from './state'
 import { hydratePreviewsWhenLanded } from './previews'
 import { scheduleSnapshot, trackFirstPaint } from './startup'
 import { fetchFeedSpanQueries } from './fallback'
@@ -168,6 +172,25 @@ function flushQueue(): void {
       batch.forEach(w => w.reject(e))
     },
   )
+}
+
+/**
+ * Take the page's own feed request (#184) as soon as this module loads, not when the
+ * Events screen first renders (Dec 4 2026). Before, the screen drew once with no
+ * months, asked for them in an effect, drew again, then adopted the request the page
+ * had finished long before: about 0.85 s on a mid-range phone between the screen
+ * mounting and its first card. Now the months the screen will ask for
+ * (`feedFirstMonths`, the same span as the page's request) are in the cache, or in
+ * flight, before React starts, so the first render draws the games.
+ */
+export function adoptFeedPrefetchAtLoad(now: Date = new Date()): boolean {
+  if (typeof window === 'undefined' || !hasFeedPrefetch()) return false
+  const wide = typeof window.innerWidth === 'number' && window.innerWidth >= BREAKPOINTS.sidebar
+  const months = feedFirstMonths(now, wide)
+  // Same tick: one batch, one span, which fetchFeedSpanRpc matches to the page's request.
+  months.forEach(m => { void prefetchQuery(feedMonthKey(m), () => fetchFeedMonth(m), { staleMs: STALE.feed }) })
+  feedState.requestedMonths = withMonths(feedState.requestedMonths, months)
+  return true
 }
 
 /** Test-only. */
