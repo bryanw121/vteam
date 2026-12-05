@@ -9,7 +9,7 @@ import { SignInPrompt } from '../../../../../components/SignInPrompt'
 import { ScreenState } from '../../../../../components/ui'
 import { EditProfilePill, PROFILE_HERO_AVATAR, ProfileHero } from '../../../../../components/profile/ProfileHero'
 import { AvatarUploader } from '../../../../../components/profile/AvatarUploader'
-import { ProfileMenu } from '../../../../../components/profile/ProfileMenu'
+import { ProfileMenu, SignOutRow } from '../../../../../components/profile/ProfileMenu'
 import { useMyCredits } from '../../../../../hooks/useMyCredits'
 import { useTour } from '../../../../../contexts/tour'
 import { EditProfileForm } from '../../../../../components/profile/EditProfileForm'
@@ -167,6 +167,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
               showAdmin={isAdmin}
               creditCount={credits.reduce((n, c) => n + c.spots, 0)}
             />
+            <SignOutRow />
             </View>
           </View>
         ) : (

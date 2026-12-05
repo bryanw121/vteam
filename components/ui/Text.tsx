@@ -3,15 +3,17 @@ import { Platform, Text as RNText, TextInput as RNTextInput } from 'react-native
 import type { TextInputProps, TextProps } from 'react-native'
 import { useTextScale } from '../../contexts/textScale'
 import { MAX_TEXT_SCALE } from '../../constants/textSize'
-import { scaleTextStyle, textScaleFor, withDefaultFamily } from '../../utils/textScale'
+import { resolvedFamily, scaleTextStyle, textScaleFor, withDefaultFamily } from '../../utils/textScale'
 import type { TextInstance, TextInputInstance } from 'react-native'
 
 const PLATFORM = Platform.OS === 'web' ? 'web' : 'native'
 /**
- * True inside another app `Text`: nested text inherits its parent's font, so only the
- * outermost one gets the default family (#385); a bold word in a display title stays display.
+ * Inside another app `Text`: the enclosing Text's Outfit file (null outside any Text). Nested
+ * text inherits it, so only the outermost Text gets the default family (#385) and a word in a
+ * display title stays display; a nested weight heavier than that file gets the heavier file
+ * (iOS would draw the lighter one, Dec 4 2026).
  */
-const InsideText = createContext(false)
+const InsideText = createContext<string | null>(null)
 /** Web inputs below 16px make iOS Safari zoom the page on focus. */
 const WEB_INPUT_MIN_FONT = 16
 
@@ -28,16 +30,16 @@ const WEB_INPUT_MIN_FONT = 16
  */
 export const Text = forwardRef<TextInstance, TextProps>(function Text({ style, maxFontSizeMultiplier, children, ...rest }, ref) {
   const { appScale, osScale } = useTextScale()
-  const nested = useContext(InsideText)
+  const parentFamily = useContext(InsideText)
   const { factor, maxFontSizeMultiplier: osCap } = textScaleFor(PLATFORM, appScale, osScale, maxFontSizeMultiplier ?? MAX_TEXT_SCALE)
   return (
     <RNText
       ref={ref}
       {...rest}
-      style={scaleTextStyle(nested ? style : withDefaultFamily(style), factor)}
+      style={scaleTextStyle(withDefaultFamily(style, parentFamily), factor)}
       maxFontSizeMultiplier={PLATFORM === 'native' ? osCap : undefined}
     >
-      {nested || !Children.toArray(children).some(isValidElement) ? children : <InsideText.Provider value>{children}</InsideText.Provider>}
+      {!Children.toArray(children).some(isValidElement) ? children : <InsideText.Provider value={resolvedFamily(style, parentFamily)}>{children}</InsideText.Provider>}
     </RNText>
   )
 })

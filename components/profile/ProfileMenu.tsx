@@ -2,9 +2,11 @@ import type { ComponentProps } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Text } from '../ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
+import { APP_NAME, shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import type { SettingsSection } from '../../utils/routes'
 import { ADS_LAUNCHED } from '../../constants/ads'
+import { useConfirmDialog } from '../ui'
+import { useSignOut } from '../../hooks/useSignOut'
 
 type Props = {
   onOpen: (section: SettingsSection) => void
@@ -136,7 +138,35 @@ export function ProfileMenu({ onOpen, onTakeTour, onOpenTerms, onOpenPrivacy, fr
   )
 }
 
+/** Sign out, at the very bottom of Profile (Dec 4 2026: it was inside Account). Asks first. */
+export function SignOutRow() {
+  const signOut = useSignOut()
+  const confirm = useConfirmDialog('sign-out')
+  return (
+    <>
+      <View style={[shared.card, styles.card, styles.signOut]}>
+        <Pressable
+          onPress={() => confirm.ask({ title: `Sign out of ${APP_NAME}?`, confirmLabel: 'Sign out', onConfirm: () => { void signOut() } })}
+          accessibilityRole="button"
+          accessibilityLabel="Sign out"
+          testID="profile-sign-out"
+          style={({ pressed }) => [styles.row, pressed && { backgroundColor: theme.colors.background }]}
+        >
+          <View style={[styles.rowIcon, { backgroundColor: theme.colors.error + '1F' }]}>
+            <Ionicons name="log-out-outline" size={18} color={theme.colors.error} />
+          </View>
+          <Text style={[styles.rowTitle, { color: theme.colors.error }]}>Sign out</Text>
+        </Pressable>
+      </View>
+      {confirm.dialog}
+    </>
+  )
+}
+
 const styles = StyleSheet.create({
+  signOut: {
+    marginTop: theme.spacing.lg,
+  },
   groups: {
     marginTop: theme.spacing.lg,
     gap: theme.spacing.lg,

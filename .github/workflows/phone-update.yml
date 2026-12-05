@@ -1,0 +1,72 @@
+name: Phone update
+
+# Every merge to main that passes CI also goes to the iPhone and Android apps as an over-the-air
+# update on the `production` channel (#503), the way the website deploys on merge. App code only:
+# runtimeVersion uses the `fingerprint` policy, so a merge that changes native code (a permission, a
+# native library, app.json native settings, an Expo upgrade) gets a new runtime version and its update
+# reaches only builds made from it. Those need `eas build` and a store review.
+# Skips with a notice until the Expo project is set up: `eas init` (adds extra.eas.projectId to
+# app.json) and an EXPO_TOKEN repository secret (expo.dev > Account settings > Access tokens).
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+# One update at a time, in merge order; never cancel one half way.
+concurrency:
+  group: phone-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Publish the update
+    if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # The commit CI passed on, not whatever main is now.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - name: Ready to publish?
+        id: ready
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          project=$(node -p "require('./app.json').expo.extra?.eas?.projectId ?? ''")
+          if [ -z "$project" ]; then
+            echo "::notice::No Expo project yet (run eas init). Skipping the phone update."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          if [ -z "$EXPO_TOKEN" ]; then
+            echo "::notice::No EXPO_TOKEN secret yet. Skipping the phone update."
+            echo "ok=false" >> "$GITHUB_OUTPUT"; exit 0
+          fi
+          echo "ok=true" >> "$GITHUB_OUTPUT"
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          # eas-cli and Metro need Node 22+ (the first run failed installing eas-cli on 20, Dec 5 2026).
+          node-version: 22
+          cache: npm
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm ci
+      - uses: expo/expo-github-action@v8
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      # The same public settings the store build has (eas.json `production` env): an update bundles
+      # its own copy of them.
+      - name: Production settings
+        if: steps.ready.outputs.ok == 'true'
+        run: node -e "for (const [k, v] of Object.entries(require('./eas.json').build.production.env)) console.log(k + '=' + v)" >> "$GITHUB_ENV"
+      - name: Publish
+        if: steps.ready.outputs.ok == 'true'
+        run: |
+          message=$(git log -1 --format=%s)
+          eas update --channel production --platform all --non-interactive --message "$message"
+          echo "Published to phones: $message" >> "$GITHUB_STEP_SUMMARY"
