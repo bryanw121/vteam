@@ -3,7 +3,7 @@
 -- with, never someone who silenced you, never a plain +1 on a paid game. A team player who leaves
 -- gives the spot back to the team.
 begin;
-select plan(17);
+select plan(22);
 
 do $$
 declare
@@ -62,12 +62,17 @@ begin
   perform set_config('t.after', ((select count(*) from public.event_attendees where event_id = g_paid and status = 'attending')
     + (select count(*) from public.event_guests where event_id = g_paid and status = 'attending'))::text, true);
 
-  -- ── Bo leaves: the spot goes back to Amy's team, open ──
+  -- ── Bo leaves 3 days out: Amy gets an open play credit for his spot, the pass covers one fewer ──
+  insert into public.event_attendees (event_id, user_id, status) values (g_paid, v_cy, 'waitlisted');
   perform tests.as_user(v_bo);
   delete from public.event_attendees where event_id = g_paid and user_id = v_bo;
   reset role;
-  perform set_config('t.spot_back', (select count(*)::text from public.event_guests where pass_hold_id = v_hold and first_name = 'Open spot'), true);
-  perform set_config('t.lead_told', (exists (select 1 from public.notifications where user_id = v_amy and notification_type = 'teammate_left'))::text, true);
+  perform set_config('t.lead_credit', tests.credits(v_amy, v_store)::text, true);
+  perform set_config('t.pass_spots', (select spots::text from public.event_payment_holds where id = v_hold), true);
+  perform set_config('t.no_spot_back', (select count(*)::text from public.event_guests where pass_hold_id = v_hold and first_name = 'Open spot'), true);
+  perform set_config('t.waitlist_up', tests.roster_status(g_paid, v_cy), true);
+  perform set_config('t.lead_told', (exists (select 1 from public.notifications where user_id = v_amy and notification_type = 'teammate_left' and body like '%credit%'))::text, true);
+  delete from public.event_attendees where event_id = g_paid and user_id = v_cy;
 
   -- ── Amy puts Bo back, then takes him off: the spot comes back and Bo is told ──
   select id into v_spot from public.event_guests where pass_hold_id = v_hold and first_name = 'Open spot' limit 1;
@@ -109,6 +114,20 @@ begin
       where user_id = v_amy and notification_type = 'team_spots_open' and title = '2 open spots on your team'), true);
     update public.events set event_date = now() + interval '2 hours' where id = g_soon;
     perform public.remind_payment_holds();
+    -- Inside 24 hours, a teammate who leaves gives the spot back (no credit).
+    declare v_open uuid;
+    begin
+      select id into v_open from public.event_guests where pass_hold_id = h_soon and first_name = 'Open spot' limit 1;
+      perform set_config('t.credits_before', tests.credits(v_amy, v_store)::text, true);
+      perform tests.as_user(v_amy);
+      perform public.set_team_spot_player(v_open, v_bo);
+      reset role;
+      perform tests.as_user(v_bo);
+      delete from public.event_attendees where event_id = g_soon and user_id = v_bo;
+      reset role;
+      perform set_config('t.late_spot_back', (select count(*)::text from public.event_guests where pass_hold_id = h_soon and first_name = 'Open spot'), true);
+      perform set_config('t.late_no_credit', (tests.credits(v_amy, v_store) - current_setting('t.credits_before')::int)::text, true);
+    end;
     perform set_config('t.reminded_again', (select count(*)::text from public.notifications
       where user_id = v_amy and notification_type = 'team_spots_open' and body like '%starts in a few hours%'), true);
   end;
@@ -127,8 +146,13 @@ select is(current_setting('t.paid_plain'), '22023', 'on a paid game a plain +1 j
 select is(current_setting('t.bo_team'), 'true', 'a team spot filled by a player makes them part of the team');
 select is(current_setting('t.bo_no_hold'), 'true', 'a team player never gets a payment hold of their own');
 select is(current_setting('t.after'), current_setting('t.before'), 'filling a spot with a player takes no extra spot');
-select is(current_setting('t.spot_back'), '2', 'a team player who leaves gives the spot back to the team');
-select is(current_setting('t.lead_told'), 'true', 'the pass holder hears when a teammate leaves');
+select is(current_setting('t.lead_credit'), '1', 'a teammate who leaves a paid team early gives the pass holder a credit');
+select is(current_setting('t.pass_spots'), '3', 'and the pass covers one spot fewer');
+select is(current_setting('t.no_spot_back'), '1', 'so no open spot comes back for it');
+select is(current_setting('t.waitlist_up'), 'attending', 'the waitlist moves into the spot');
+select is(current_setting('t.lead_told'), 'true', 'the pass holder hears about the credit');
+select is(current_setting('t.late_spot_back'), '2', 'inside 24 hours a teammate who leaves gives the spot back to the team');
+select is(current_setting('t.late_no_credit'), '0', 'with no credit');
 select is(current_setting('t.removed'), 'true', 'the pass holder can take a player off; they''re told');
 select is(current_setting('t.not_yours'), '42501', 'nobody else can take a player off');
 select is(current_setting('t.team_gone'), 'true', 'when the team leaves its players are out too, and told');
