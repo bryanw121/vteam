@@ -72,6 +72,30 @@ describe('App Store Connect (Dec 4 2026: app record 6843141800, team 82WZPXAN6U)
   })
 })
 
+// Dec 4 2026: label builds weren't uploaded anywhere, so each TestFlight build needed
+// Bryan at a terminal. The TestFlight workflow builds and uploads on its own.
+describe('TestFlight workflow', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const yaml = require('js-yaml') as { load: (s: string) => any }
+  const wf = yaml.load(read('.eas/workflows/testflight.yml'))
+  const jobs = Object.values(wf.jobs) as any[]
+
+  it('runs on merges to main', () => {
+    expect(wf.on.push.branches).toEqual(['main'])
+  })
+  it('builds iOS production only when the native code has no build yet', () => {
+    const build = jobs.find(j => j.type === 'build')
+    expect(build.params).toEqual({ platform: 'ios', profile: 'production' })
+    expect(build.if).toMatch(/!needs\.\w+\.outputs\.build_id/)
+  })
+  it('uploads that build with the production submit profile, and never to App Review', () => {
+    const submit = jobs.find(j => j.type === 'submit')
+    expect(submit.params.build_id).toMatch(/outputs\.build_id/)
+    expect(JSON.stringify(wf)).not.toMatch(/submit_for_review|submitForReview|release/i)
+    expect(eas.submit.production.ios.ascAppId).toMatch(/^\d+$/)
+  })
+})
+
 describe('EAS cloud builds', () => {
   // Dec 4 2026: the first App Store build failed in its last Xcode step because
   // @sentry/react-native uploads source maps with sentry-cli, and EAS has no Sentry org or

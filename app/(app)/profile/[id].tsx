@@ -5,7 +5,7 @@ import { RefreshControl } from '../../../components/RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { shared, theme } from '../../../constants'
+import { BREAKPOINTS, DESKTOP, shared, theme } from '../../../constants'
 import { ProfileAvatar } from '../../../components/ProfileAvatar'
 import { toast } from '../../../lib/toast'
 import { userProfileKey, useUserProfile } from '../../../hooks/useUserProfile'
@@ -26,6 +26,7 @@ import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { profileFullName } from '../../../utils'
 import { navigateBack } from '../../../lib/backNav'
 import { APP_NAME } from '../../../constants/copy'
+import { windowCentredColumn } from '../../../utils/desktopColumn'
 import { useIsNarrowWeb } from '../../../hooks/useIsNarrowWeb'
 
 export default function UserProfileDetail() {
@@ -34,6 +35,8 @@ export default function UserProfileDetail() {
   const insets = useSafeAreaInsets()
   // Wide web: one centred column, hero centred, like your own Profile (Dec 5 2026).
   const wide = Platform.OS === 'web' && !useIsNarrowWeb()
+  // Centred on the window, not beside the left rail (the layout shows the rail from BREAKPOINTS.leftRail).
+  const railShown = Platform.OS === 'web' && !useIsNarrowWeb(BREAKPOINTS.leftRail)
 
   const profileQuery = useUserProfile(id)
   // undefined = not loaded yet; null = no such player.
@@ -136,7 +139,7 @@ export default function UserProfileDetail() {
       ) : (
         <ScrollView
           style={shared.screen}
-          contentContainerStyle={[shared.scrollContent, wide && shared.profileColumnWide, { paddingBottom: insets.bottom + 32 }]}
+          contentContainerStyle={[shared.scrollContent, wide && windowCentredColumn(DESKTOP.profileColumn, railShown, theme.spacing.lg), { paddingBottom: insets.bottom + 32 }]}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={() => void handleRefresh()} tintColor={theme.colors.primary} />

@@ -51,6 +51,22 @@ const VIEWPORTS = {
 const CARD_SELECTOR = '[data-testid="external-session-card"], [data-testid="event-card"], [data-testid="external-program-card"]'
 const CRASH_TITLES = ['This screen hit a snag', 'Still not working']
 
+/**
+ * Sign-in methods the app offers (login and register: email, Google, and Sign in with Apple on
+ * iPhone, #491). Dec 4 2026: Apple was off in live's Auth settings, so the first TestFlight
+ * build answered every Apple sign-in with "Provider (issuer …) is not enabled".
+ */
+export const REQUIRED_SIGN_IN = ['email', 'google', 'apple']
+
+/** Auth's public /settings answer → which offered sign-in methods are off. Pure. */
+export function judgeSignIn(settings) {
+  const external = settings?.external ?? {}
+  const off = REQUIRED_SIGN_IN.filter(p => external[p] !== true)
+  return off.length
+    ? { ok: false, detail: `turned off in live's Auth settings: ${off.join(', ')} (Supabase → Authentication → Sign In / Providers)` }
+    : { ok: true, detail: REQUIRED_SIGN_IN.join(', ') + ' on' }
+}
+
 const short = sha => (sha ? String(sha).slice(0, 7) : '?')
 const minutes = ms => Math.round(ms / 60000)
 
@@ -183,6 +199,14 @@ async function httpChecks(site) {
     }
   } catch (e) {
     results.push({ name: 'Event link preview', ok: false, detail: String(e.message ?? e) })
+  }
+  // Every sign-in method the app offers is turned on in live's Auth settings.
+  try {
+    const { url, key } = PROJECTS.live
+    const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key }, signal: AbortSignal.timeout(20_000) })
+    results.push({ name: 'Sign-in methods', ...(res.ok ? judgeSignIn(await res.json()) : { ok: false, detail: `HTTP ${res.status}` }) })
+  } catch (e) {
+    results.push({ name: 'Sign-in methods', ok: false, detail: String(e.message ?? e) })
   }
   // A file a deploy removed must answer 404, not the app's page cached for a year (#359).
   try {
