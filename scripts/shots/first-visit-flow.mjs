@@ -73,6 +73,20 @@ async function measureOnce(browser, server) {
       }
       await route.fallback()
     })
+    // Splash vs first card, timed in the page: the splash must not leave before the games are there (Dec 4 2026).
+    await page.addInitScript(() => {
+      const w = /** @type {any} */ (window)
+      w.__vteamFirst = { card: null, splashGone: null, splashSeen: false }
+      const check = () => {
+        const f = w.__vteamFirst
+        if (f.card == null && document.querySelector('[data-testid="event-card"]')) f.card = performance.now()
+        const beta = Array.from(document.querySelectorAll('div, span')).some(el => el.childElementCount === 0 && el.textContent === 'BETA')
+        if (beta) f.splashSeen = true
+        else if (f.splashSeen && f.splashGone == null) f.splashGone = performance.now()
+        if (f.card == null || f.splashGone == null) requestAnimationFrame(check)
+      }
+      requestAnimationFrame(check)
+    })
     await page.goto(`${server.url}/`, { waitUntil: 'commit' })
     const card = page.getByTestId('event-card').filter({ visible: true }).first()
     await card.waitFor({ timeout: 60_000 })
@@ -84,7 +98,9 @@ async function measureOnce(browser, server) {
       .filter(e => e.name.endsWith('.js')).map(e => e.responseEnd))))
     const feed = requests.find(r => r.path.endsWith('/rpc/get_feed_span'))
     const appFirst = requests.find(r => !r.path.endsWith('/rpc/get_feed_span'))
-    return { feedReadyMs: feed?.done ?? null, scriptsMs, appStartMs: appFirst?.started ?? null, cardMs, paintMs }
+    const first = await page.evaluate(() => /** @type {any} */ (window).__vteamFirst)
+    const cardBeforeSplashGone = first.card != null && first.splashGone != null && first.card <= first.splashGone
+    return { feedReadyMs: feed?.done ?? null, scriptsMs, appStartMs: appFirst?.started ?? null, cardMs, paintMs, cardBeforeSplashGone }
   } finally {
     await context.close()
   }
@@ -94,7 +110,7 @@ async function measure(browser, server, n) {
   const samples = []
   for (let i = 0; i < n; i++) samples.push(await measureOnce(browser, server))
   const keys = ['feedReadyMs', 'scriptsMs', 'appStartMs', 'cardMs', 'paintMs']
-  return { ...Object.fromEntries(keys.map(k => [k, median(samples.map(s => s[k]))])), samples }
+  return { ...Object.fromEntries(keys.map(k => [k, median(samples.map(s => s[k]))])), cardBeforeSplashGone: samples.every(s => s.cardBeforeSplashGone), samples }
 }
 
 const server = await serveDist(dist)
@@ -108,6 +124,9 @@ try {
   if (!args.update) {
     if (budget.scriptsKB && measured.scriptsKB > budget.scriptsKB) {
       failures.push(`First-load scripts are ${measured.scriptsKB} KB raw, over the budget of ${budget.scriptsKB} KB. Run node scripts/entry-deps.mjs --dist <export> --report to see what grew.`)
+    }
+    if (!measured.cardBeforeSplashGone) {
+      failures.push('The splash left before the first event card was on the page. On a first visit to Events the splash waits for the feed (splashMayEnd in utils/splash.ts, lib/firstScreen.ts).')
     }
     if (budget.cardMs && measured.cardMs > budget.cardMs) {
       const again = await measure(browser, server, runs)

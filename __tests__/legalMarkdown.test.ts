@@ -38,6 +38,8 @@ describe('parseLegalMarkdown', () => {
       return spansText(b.spans)
     }).join(' ')
     expect(words(rendered)).toBe(words(md))
-    expect(blocks.some(b => b.type !== 'list' && b.type !== 'table' && b.spans.some(s => s.placeholder))).toBe(true)
+    // The published text has no placeholders left (legalPlaceholders.test.ts); the renderer's
+    // placeholder support is covered by the parseInline case above.
+    expect(blocks.some(b => b.type !== 'list' && b.type !== 'table' && b.spans.some(s => s.placeholder))).toBe(false)
   })
 })

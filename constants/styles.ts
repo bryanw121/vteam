@@ -1850,9 +1850,6 @@ export const shared = StyleSheet.create({
 
   // Desktop sidebar (#426, components/nav/Sidebar).
   /** Profile on wide web: trophies on the left, the menu on the right. */
-  profileColumns: { flexDirection: 'row', alignItems: 'flex-start', gap: spacing.lg },
-  profileSideColumn: { width: 340, flexShrink: 0 },
-  profileMainColumn: { flex: 1, minWidth: 0 },
   // ── Wide web frame (Dec 2 2026, after Facebook's desktop layout) ──
   topBar: {
     height: 64, flexDirection: 'row', alignItems: 'center', paddingHorizontal: spacing.md,

@@ -8,7 +8,7 @@ import { startOfToday } from '../../utils'
 import { enumerateMonths } from '../../utils/monthKeys'
 import { isFeedItemOver } from '../../utils/feedItems'
 import { MAX_FEED_MONTHS, feedMonthKey, feedState, resetFeed, withMonths } from './state'
-import { __resetFeedFetch, fetchFeedMonth } from './fetch'
+import { __resetFeedFetch, adoptFeedPrefetchAtLoad, fetchFeedMonth } from './fetch'
 import { seedFromSnapshot } from './startup'
 import type { EventWithDetails } from '../../types'
 
@@ -40,6 +40,7 @@ import type { EventWithDetails } from '../../types'
  */
 
 seedFromSnapshot()
+adoptFeedPrefetchAtLoad()
 
 /** Test-only. */
 export function __resetFeedState(): void {
