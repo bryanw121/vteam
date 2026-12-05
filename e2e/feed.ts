@@ -30,3 +30,10 @@ export async function expectInFeed(page: Page, target: Locator, timeout = 20_000
     return target.first().isVisible()
   }, { timeout }).toBe(true)
 }
+
+/** Clicks the first `title` in the Events feed once it is on screen, opening busy days first. */
+export async function clickInFeed(page: Page, title: string, timeout = 20_000): Promise<void> {
+  const target = page.getByTestId('events-feed').getByText(title).first()
+  await expectInFeed(page, target, timeout)
+  await target.click()
+}
