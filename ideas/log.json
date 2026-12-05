@@ -913,23 +913,26 @@
     "n": 1,
     "title": "Game, not event: every word a player reads, and a test that keeps it",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "Host form ('New event.', 'Publish event'), Notifications, Games I played, badges, empty states and delete account say 'game' (and Cheers, not RSVP/kudos), like the #483 buttons; a playerWords test (like noHardcodedCity) fails new player copy with 'event', 'RSVP' or 'kudos'. Also the host form's doubled 'Date & Time' label and weekday-less date."
+    "status": "approved",
+    "summary": "Host form ('New event.', 'Publish event'), Notifications, Games I played, badges, empty states and delete account say 'game' (and Cheers, not RSVP/kudos), like the #483 buttons; a playerWords test (like noHardcodedCity) fails new player copy with 'event', 'RSVP' or 'kudos'. Also the host form's doubled 'Date & Time' label and weekday-less date.",
+    "issue": 526
   },
   {
     "date": "2026-12-05",
     "n": 2,
     "title": "Austin's games at Austin's time, on every phone",
     "bucket": "refactor",
-    "status": "proposed",
-    "summary": "Health-check fix: times follow the phone's zone (LA phone: 7:00 PM game reads 5:00 PM; London: Tomorrow 1:00 AM; share text and push say Austin time; a travelling host saves the wrong hour). FEED_REGIONS get timeZone, utils/cityTime formats every game time in its city zone, event page adds 'your time' when it differs, three PRs; cityTimeZone test (61 files, only shrinks) and a Los Angeles/London browser flow."
+    "status": "approved",
+    "summary": "Health-check fix: times follow the phone's zone (LA phone: 7:00 PM game reads 5:00 PM; London: Tomorrow 1:00 AM; share text and push say Austin time; a travelling host saves the wrong hour). FEED_REGIONS get timeZone, utils/cityTime formats every game time in its city zone, event page adds 'your time' when it differs, three PRs; cityTimeZone test (61 files, only shrinks) and a Los Angeles/London browser flow.",
+    "issue": 527
   },
   {
     "date": "2026-12-05",
     "n": 3,
     "title": "Baselines that lock in: CI fails when a fix isn't banked",
     "bucket": "testing",
-    "status": "proposed",
-    "summary": "a11y baseline accepts 137 phone findings, today 5 (dark 0): 132 could come back unnoticed. Strict mode in CI makes slack in a11y, UI consistency, stability (at its halving threshold) and startup request counts a failure, with the file to commit; catch-up PR banks today's counts. Same pattern as Skelly's app-js-budget test."
+    "status": "approved",
+    "summary": "a11y baseline accepts 137 phone findings, today 5 (dark 0): 132 could come back unnoticed. Strict mode in CI makes slack in a11y, UI consistency, stability (at its halving threshold) and startup request counts a failure, with the file to commit; catch-up PR banks today's counts. Same pattern as Skelly's app-js-budget test.",
+    "issue": 528
   }
 ]
