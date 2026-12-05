@@ -102,6 +102,8 @@ export const shared = StyleSheet.create({
   authPageWide:    { flexGrow: 1, padding: spacing.xl, alignItems: 'center', justifyContent: 'center' },
   authWideRow:     { flexDirection: 'row', alignItems: 'center', gap: 56 },
   authBack: { alignSelf: 'flex-start' },
+  /** A guest's footer on an event's Discussion tab: the line and a Sign in button, centred. */
+  discussionSignIn: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   authForm:        { width: '100%', maxWidth: 400, gap: 14, paddingTop: spacing.sm },
   authFormWide:    { width: 400, gap: 14 },
   authBrandRow:    { flexDirection: 'row', alignItems: 'center', gap: 10 },
