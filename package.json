@@ -5,8 +5,8 @@
   "scripts": {
     "build:web": "EXPO_PUBLIC_BUILD_SHA=$(node scripts/build-version.mjs --print) expo export --platform web && node scripts/event-chunk.mjs --dist dist && node scripts/build-version.mjs --dist dist",
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "jest",

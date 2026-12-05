@@ -30,7 +30,25 @@ describe('permissions (guideline 5.1.1, Play permissions policy)', () => {
   it('asks for no microphone, camera or reminders: the app uses none of them', () => {
     expect(plugin('expo-image-picker')).toMatchObject({ microphonePermission: false, cameraPermission: false })
     expect(plugin('expo-calendar')).toMatchObject({ remindersPermission: false })
-    for (const p of ['RECORD_AUDIO', 'CAMERA']) expect(expo.android.blockedPermissions).toContain(`android.permission.${p}`)
+    for (const p of ['RECORD_AUDIO', 'CAMERA', 'WRITE_EXTERNAL_STORAGE']) expect(expo.android.blockedPermissions).toContain(`android.permission.${p}`)
+  })
+  it('Android: a permission nobody reviewed fails the build (Play rejects photo/media, background location, SMS)', () => {
+    const { execFileSync } = require('node:child_process')
+    const { mkdtempSync, writeFileSync } = require('node:fs')
+    const { tmpdir } = require('node:os')
+    const script = join(ROOT, 'scripts/android-permissions.mjs')
+    const src = readFileSync(script, 'utf8')
+    for (const p of ['READ_MEDIA_IMAGES', 'READ_MEDIA_VIDEO', 'ACCESS_BACKGROUND_LOCATION', 'READ_SMS', 'WRITE_EXTERNAL_STORAGE']) {
+      expect(src).not.toContain(`'android.permission.${p}'`)
+    }
+    const dir = mkdtempSync(join(tmpdir(), 'perm-'))
+    const run = (xml: string) => {
+      writeFileSync(join(dir, 'm.xml'), xml)
+      try { execFileSync('node', [script, join(dir, 'm.xml')], { stdio: 'pipe' }); return 'ok' } catch { return 'fail' }
+    }
+    const ok = '<uses-permission android:name="android.permission.INTERNET"/><uses-permission android:name="android.permission.CAMERA" tools:node="remove"/>'
+    expect(run(ok)).toBe('ok')
+    expect(run(ok + '<uses-permission android:name="android.permission.READ_MEDIA_IMAGES"/>')).toBe('fail')
   })
   it('every permission prompt says what VTeam uses it for', () => {
     expect(plugin('expo-image-picker').photosPermission).toMatch(/^Allow VTeam to use your photos for /)
