@@ -33,6 +33,13 @@ tags: [signed-in]
           timeout: 10000
           optional: true
       - runFlow: _dialogs.yaml
+      # iOS: Maestro's Enter didn't submit and the keyboard covered Sign in (Dec 5 2026),
+      # so press the keyboard's own Go key while it is up.
+      - runFlow:
+          when:
+            visible: "go"
+          commands:
+            - tapOn: "go"
       - runFlow:
           when:
             visible: "Not Now"
