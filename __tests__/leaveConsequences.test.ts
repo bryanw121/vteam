@@ -33,6 +33,12 @@ const kinds = (...args: Parameters<typeof leaveConsequences>) => leaveConsequenc
 const texts = (...args: Parameters<typeof leaveConsequences>) => leaveConsequences(...args).map(leaveConsequenceText)
 
 describe('leaveConsequences: capacity', () => {
+  it('on a team pass the spot goes back to the team, never "open for anyone" (Dec 5 2026)', () => {
+    const lines = leaveConsequences(event(), roster(), me({ teamOf: "Bryan's team" }), FAR)
+    expect(lines.map(l => l.kind)).not.toContain('open')
+    expect(leaveConsequenceText(lines[0])).toBe("Your spot goes back to Bryan's team. They can give it to someone else. To come back you'd join on your own.")
+  })
+
   it('full with a waitlist says how many wait and where you would rejoin', () => {
     const lines = texts(event(), roster({ count: 12, isFull: true, spotsLeft: 0, waitlistCount: 2 }), me(), FAR)
     expect(lines[0]).toBe("It's full, 2 people are waiting. If you change your mind you'd join the waitlist as #3.")

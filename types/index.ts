@@ -119,6 +119,10 @@ export const NOTIFICATION_TYPES = [
   'payment_hold',
   'refund_request',
   'refund_resolved',
+  'added_to_game',
+  'removed_from_game',
+  'teammate_left',
+  'team_spots_open',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -268,7 +272,12 @@ type EventAttendeeRow = Override<Tables<'event_attendees'>, {
  * `team_number` is 1-based (null = unassigned); `team_pinned` is true when the
  * host placed the player manually (skipped by randomize).
  */
-export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | keyof NoShowColumns>
+export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | 'added_by' | 'pass_hold_id' | keyof NoShowColumns> & {
+  /** Who brought them as a +1, when someone did (Dec 5 2026). Read only where a screen asks for it. */
+  added_by?: string | null
+  /** The Team pass whose spot they fill, if any. */
+  pass_hold_id?: string | null
+}
   & Partial<Pick<EventAttendeeRow, 'denial_reason'>>
   & Partial<NoShowColumns>
 
@@ -2062,7 +2071,7 @@ export type LeaveConsequencePart = { text: string; strong?: boolean }
  * utils/leaveConsequences.ts. Only the lines that apply are produced, in display order.
  */
 export type LeaveConsequence = {
-  kind: 'waitlist' | 'full' | 'open' | 'approval' | 'hostNotified' | 'paid' | 'points'
+  kind: 'waitlist' | 'full' | 'open' | 'team' | 'approval' | 'hostNotified' | 'paid' | 'points'
   icon: IoniconName
   parts: LeaveConsequencePart[]
 }
@@ -2076,7 +2085,12 @@ export type LeaveEventInfo = Pick<EventWithDetails, 'event_date' | 'max_attendee
 export type LeaveRosterInfo = Pick<AttendanceStatus, 'count' | 'isFull' | 'spotsLeft' | 'waitlistCount'>
 
 /** The viewer's side: hosts and co-hosts aren't told about their own dropout; `paid` is their "I've paid" flag. */
-export type LeaveViewerInfo = { isHostOrCohost: boolean; paid: boolean }
+export type LeaveViewerInfo = {
+  isHostOrCohost: boolean
+  paid: boolean
+  /** On someone's Team pass (Dec 5 2026): "Bryan's team". The spot goes back to it, not to the game. */
+  teamOf?: string | null
+}
 
 /** A reason chip on the leave sheet (`LEAVE_REASONS` in constants/copy.ts). */
 export type LeaveReason = 'something_came_up' | 'sick' | 'injured' | 'work'
@@ -3071,7 +3085,40 @@ export type PaymentHoldRow = {
   /** What they actually paid (a discount code can make it less than the price), #454. */
   paid_cents?: number | null
   paid_with?: 'squarespace' | 'credit' | null
+  /** How many spots the hold covers: 1, or a Team pass's size (Dec 5 2026). */
+  spots?: number
 }
+
+/** `event_team_passes`: a game's Team pass, beside its Individual pass (Dec 5 2026). Anyone may read. */
+export type TeamPassRow = {
+  event_id: string
+  store_id: string
+  product_id: string
+  variant_id: string | null
+  product_url: string
+  product_title: string | null
+  price_cents: number
+  /** Spots it covers, the buyer's own included (2–24). */
+  spots: number
+}
+
+/**
+ * One teammate spot on the viewer's Team pass: a name (an `event_guests` row, "Open spot" until
+ * named) or a VTeam player (their own attendee row, Dec 5 2026), whose `id` is their user id.
+ */
+export type TeamSpot = {
+  id: string
+  first_name: string
+  kind: 'name' | 'player'
+  /** A player spot's profile, for the avatar and full name. */
+  player?: ProfileBrief | null
+}
+
+/** A player the +1 / team spot picker offers (Dec 5 2026): a friend or a search result. */
+export type PickerPlayer = Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> & { friend?: boolean }
+
+/** Which pass the pass picker has chosen. */
+export type PassChoice = 'individual' | 'team'
 
 /** Leaving a paid game (#454): credit (24+ hours out), ask the host for money back, or just leave. */
 export type RefundChoice = 'credit' | 'refund' | 'none'
@@ -3082,6 +3129,10 @@ export type RefundOffer = {
   early: boolean
   /** Tagged Tournament: no credit, refunds go through the organizer. */
   tournament: boolean
+  /** Paid with a Team pass (Dec 5 2026). */
+  team: boolean
+  /** Spots paid for: the credits leaving early gives. */
+  spots: number
   /** What a money-back request is worth. */
   amountCents: number
   /** Pre-selected on the sheet. */
@@ -3139,6 +3190,26 @@ export type PayToJoinApi = {
   joinWithCredit: () => Promise<boolean>
   /** Leave a paid game: credit, ask for money back, or just leave. */
   leavePaid: (choice: RefundChoice, hostName: string) => Promise<boolean>
+  /** The game's Team pass, when it has one (Dec 5 2026). */
+  teamPass: TeamPassRow | null
+  /** The viewer's hold is a Team pass. */
+  isTeam: boolean
+  /** What the viewer's hold pays: the Team pass's price for a team hold, else the game's. */
+  priceCents: number | null
+  /** The viewer's teammate spots (a team hold only), in the order they were made. */
+  teamSpots: TeamSpot[]
+  /** Hold every spot of the Team pass, naming any teammates now (the rest stay open). */
+  joinTeam: (names: string[]) => Promise<boolean>
+  /** Name, rename or clear (empty) a teammate spot, before or after paying, until the start. */
+  renameSpot: (spotId: string, name: string) => Promise<boolean>
+  /** Fill a named or open spot with a VTeam player (Dec 5 2026). */
+  setSpotPlayer: (spotId: string, playerId: string) => Promise<boolean>
+  /** Take a player off the team: their spot goes back to open. */
+  removeSpotPlayer: (playerId: string) => Promise<boolean>
+  /** The pass picker (Individual or Team) Join opens on a game with a Team pass. */
+  passSheetOpen: boolean
+  openPassSheet: () => void
+  closePassSheet: () => void
 }
 
 /** `payment_stores` as the host reads it (never the key). */
@@ -3194,12 +3265,20 @@ export type UnmatchedPayment = {
 /** How players pay for a game, in the host form. */
 export type HostPayMode = 'free' | 'squarespace' | 'venmo'
 
+/** A Team pass the host links beside the game's product: the product and how many spots it covers. */
+export type HostTeamPass = HostPayLink & { spots: number }
+
 /** The host form's payment state (`useHostPayLink`). */
 export type HostPayApi = {
   mode: HostPayMode
   setMode: (mode: HostPayMode) => void
   link: HostPayLink | null
   pick: (link: HostPayLink) => void
+  /** The optional Team pass (Dec 5 2026). */
+  team: HostTeamPass | null
+  pickTeam: (link: HostPayLink) => void
+  setTeamSpots: (spots: number) => void
+  clearTeam: () => void
 }
 
 /** Cursor pagination (`utils/cursor.ts`, Dec 2 2026): where the next page starts. */

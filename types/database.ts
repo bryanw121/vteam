@@ -992,12 +992,14 @@ export type Database = {
       }
       event_attendees: {
         Row: {
+          added_by: string | null
           denial_reason: string | null
           event_id: string
           joined_at: string | null
           no_show: boolean
           no_show_marked_at: string | null
           no_show_marked_by: string | null
+          pass_hold_id: string | null
           status: string
           team_number: number | null
           team_pinned: boolean
@@ -1005,24 +1007,28 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          added_by?: string | null
           denial_reason?: string | null
           event_id: string
           joined_at?: string | null
           no_show?: boolean
           no_show_marked_at?: string | null
           no_show_marked_by?: string | null
+          pass_hold_id?: string | null
           status?: string
           team_number?: number | null
           team_pinned?: boolean
           user_id: string
         }
         Update: {
+          added_by?: string | null
           denial_reason?: string | null
           event_id?: string
           joined_at?: string | null
           no_show?: boolean
           no_show_marked_at?: string | null
           no_show_marked_by?: string | null
+          pass_hold_id?: string | null
           status?: string
           team_number?: number | null
           team_pinned?: boolean
@@ -1331,6 +1337,7 @@ export type Database = {
           id: string
           joined_at: string
           last_name: string
+          pass_hold_id: string | null
           status: string
           team_number: number | null
           team_pinned: boolean
@@ -1343,6 +1350,7 @@ export type Database = {
           id?: string
           joined_at?: string
           last_name: string
+          pass_hold_id?: string | null
           status?: string
           team_number?: number | null
           team_pinned?: boolean
@@ -1354,6 +1362,7 @@ export type Database = {
           id?: string
           joined_at?: string
           last_name?: string
+          pass_hold_id?: string | null
           status?: string
           team_number?: number | null
           team_pinned?: boolean
@@ -1373,6 +1382,13 @@ export type Database = {
             referencedRelation: "events"
             referencedColumns: ["id"]
           },
+          {
+            foreignKeyName: "event_guests_pass_hold_id_fkey"
+            columns: ["pass_hold_id"]
+            isOneToOne: false
+            referencedRelation: "event_payment_holds"
+            referencedColumns: ["id"]
+          },
         ]
       }
       event_payment_holds: {
@@ -1390,6 +1406,8 @@ export type Database = {
           paid_with: string | null
           released_at: string | null
           reminded_at: string | null
+          spots: number
+          spots_reminded: number
           user_id: string
         }
         ComputedFields: never
@@ -1407,6 +1425,8 @@ export type Database = {
           paid_with?: string | null
           released_at?: string | null
           reminded_at?: string | null
+          spots?: number
+          spots_reminded?: number
           user_id: string
         }
         Update: {
@@ -1423,6 +1443,8 @@ export type Database = {
           paid_with?: string | null
           released_at?: string | null
           reminded_at?: string | null
+          spots?: number
+          spots_reminded?: number
           user_id?: string
         }
         Relationships: [
@@ -1596,6 +1618,58 @@ export type Database = {
             columns: ["tag_id"]
             isOneToOne: false
             referencedRelation: "tags"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      event_team_passes: {
+        Row: {
+          event_id: string
+          price_cents: number
+          product_id: string
+          product_title: string
+          product_url: string
+          spots: number
+          store_id: string
+          updated_at: string
+          variant_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          price_cents: number
+          product_id: string
+          product_title: string
+          product_url: string
+          spots: number
+          store_id: string
+          updated_at?: string
+          variant_id?: string | null
+        }
+        Update: {
+          event_id?: string
+          price_cents?: number
+          product_id?: string
+          product_title?: string
+          product_url?: string
+          spots?: number
+          store_id?: string
+          updated_at?: string
+          variant_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_team_passes_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: true
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_team_passes_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "payment_stores"
             referencedColumns: ["id"]
           },
         ]
@@ -4384,7 +4458,15 @@ export type Database = {
           ok: boolean
         }[]
       }
+      add_player_plus_one: {
+        Args: { p_event_id: string; p_user_id: string }
+        Returns: string
+      }
       join_with_credit: { Args: { p_event_id: string }; Returns: string }
+      join_with_team_pass: {
+        Args: { p_event_id: string; p_names?: string[] }
+        Returns: number
+      }
       leave_paid_game: {
         Args: { p_choice: string; p_event_id: string }
         Returns: number
@@ -4614,6 +4696,19 @@ export type Database = {
         }
         Returns: undefined
       }
+      set_event_team_pass: {
+        Args: {
+          p_event_id: string
+          p_price_cents: number
+          p_product_id: string
+          p_product_title: string
+          p_product_url: string
+          p_spots: number
+          p_store_id: string
+          p_variant_id: string
+        }
+        Returns: undefined
+      }
       set_no_show: {
         Args: { p_event_id: string; p_user_id: string; p_value: boolean }
         Returns: undefined
@@ -4624,6 +4719,18 @@ export type Database = {
       }
       set_payment_store_refunds: {
         Args: { p_can_read: boolean; p_store_id: string }
+        Returns: undefined
+      }
+      remove_added_player: {
+        Args: { p_event_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      set_team_spot_player: {
+        Args: { p_guest_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      set_team_spot_name: {
+        Args: { p_guest_id: string; p_name: string }
         Returns: undefined
       }
       settle_unplayable_payment: {

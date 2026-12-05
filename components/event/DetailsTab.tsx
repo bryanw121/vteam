@@ -12,6 +12,7 @@ import { attendeeRowsWithProfiles } from '../../hooks/event/derive'
 import { friendsGoingFromAttendees } from '../../utils/friends'
 import { PaidToggle } from './PaidToggle'
 import { PayToJoinPanel } from './PayToJoinPanel'
+import { TeamPassCard } from './TeamPassCard'
 import { Button } from '../Button'
 import { NO_SHOW_MESSAGE_HOST, NO_SHOW_PLAYER_BODY, NO_SHOW_PLAYER_TITLE } from '../../constants/copy'
 import { ForecastRow } from './ForecastRow'
@@ -210,6 +211,7 @@ export function DetailsTab({
 
       {/* Pay to join (#448), not urgent: the price before joining, or Paid */}
       {showPay && !payUrgent && payCard}
+      {showPay && pay && <TeamPassCard pay={pay} eventDate={event.event_date} cancelled={!!event.cancelled_at} inGame={[...(data.userId ? [data.userId] : []), ...data.roster.attendingRows.map(r => r.user_id)]} />}
 
       {/* Pay the host: Venmo for non-owners of a paid game, and the "I've paid" switch */}
       {!squarespace && ((!isOwner && event.price != null && event.price > 0 && !!event.venmo_handle) || !!payments) && (

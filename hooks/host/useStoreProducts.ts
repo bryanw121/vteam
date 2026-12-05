@@ -32,3 +32,18 @@ export async function setEventPaymentLink(eventId: string, link: { storeId: stri
   } as Database['public']['Functions']['set_event_payment_link']['Args'])
   if (error) throw error
 }
+
+/** Link (or, with null, unlink) a game's Team pass (Dec 5 2026). Set after the game's own product. */
+export async function setEventTeamPass(eventId: string, team: { storeId: string; productId: string; variantId: string | null; productUrl: string; productTitle: string; priceCents: number; spots: number } | null): Promise<void> {
+  const { error } = await supabase.rpc('set_event_team_pass' as never, {
+    p_event_id: eventId,
+    p_store_id: team?.storeId ?? null,
+    p_product_id: team?.productId ?? null,
+    p_variant_id: team?.variantId ?? null,
+    p_product_url: team?.productUrl ?? null,
+    p_product_title: team?.productTitle ?? null,
+    p_price_cents: team?.priceCents ?? null,
+    p_spots: team?.spots ?? null,
+  } as never)
+  if (error) throw error
+}
