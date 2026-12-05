@@ -46,9 +46,11 @@ describe('build and updates', () => {
   it('iPhone only for now (no iPad review or screenshots)', () => {
     expect(expo.ios.supportsTablet).toBe(false)
   })
-  it('ships with over-the-air updates tied to the app version, on a channel per build', () => {
+  it('ships with over-the-air updates tied to the native code, on a channel per build', () => {
     expect(JSON.parse(read('package.json')).dependencies['expo-updates']).toBeDefined()
-    expect(expo.runtimeVersion).toEqual({ policy: 'appVersion' })
+    // fingerprint, not appVersion: a native change merged without a version bump gets a new runtime
+    // version, so its update reaches no installed build that lacks the native code (#503).
+    expect(expo.runtimeVersion).toEqual({ policy: 'fingerprint' })
     for (const profile of ['preview', 'production']) expect(eas.build[profile].channel).toBe(profile)
   })
   it('names no SDK version in app.json (the installed expo package decides)', () => {
@@ -100,14 +102,15 @@ describe('EAS builds carry the public Supabase settings', () => {
   // Dec 4 2026: the first TestFlight build crashed on launch. lib/env.ts throws when
   // EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY are missing, and a build started from GitHub has no
   // local .env, so the values were never inlined. They are public (the web app ships them), so
-  // every build profile sets them in eas.json: production on live, the rest on beta.
+  // every build profile sets them in eas.json: the store profiles (preview, production) on live,
+  // as __tests__/phoneUpdates.test.ts requires, the rest on beta.
   const refOf = (url: string) => /^https:\/\/([a-z0-9]+)\.supabase\.co$/.exec(url)?.[1]
   const keyRef = (jwt: string) => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString()).ref
   const beta = JSON.parse(read('constants/betaSite.json'))
   it.each(Object.keys(eas.build))('%s profile sets a matching Supabase URL and anon key', (name) => {
     const env = eas.build[name].env ?? {}
     const ref = refOf(env.EXPO_PUBLIC_SUPABASE_URL ?? '')
-    expect(ref).toBe(name === 'production' ? beta.liveSupabaseRef : beta.betaSupabaseRef)
+    expect(ref).toBe(name === 'production' || name === 'preview' ? beta.liveSupabaseRef : beta.betaSupabaseRef)
     expect(keyRef(env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? 'x.e30')).toBe(ref)
   })
 })

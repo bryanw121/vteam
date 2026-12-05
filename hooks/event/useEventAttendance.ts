@@ -7,8 +7,8 @@ import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { ATTENDEE_SELECT, EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE, GENERIC_ERROR_MESSAGE, GUEST_SELECT } from '../../constants'
 import type {
-  EventAttendee, EventAttendeeWithProfile, EventGuest, EventWithDetails, NotificationType, Profile, RemoveTarget,
-  SelfAttendanceAction, SetNoShowArgs, TablesInsert,
+  EventAttendee, EventAttendeeWithProfile, EventGuest, EventWithDetails, Profile, RemoveTarget,
+  SelfAttendanceAction, SetNoShowArgs,
 } from '../../types'
 import { eventKeys, patchQuery } from './keys'
 import { attendeeRowsWithProfiles } from './derive'
@@ -86,11 +86,6 @@ function patchGuests(id: string, fn: (rows: EventGuest[]) => EventGuest[]) {
   patchQuery<EventGuest[]>(eventKeys.guests(id), fn)
 }
 
-async function notify(row: TablesInsert<'notifications'> & { notification_type: NotificationType }) {
-  // Best effort, as before: the RSVP itself already succeeded.
-  await supabase.from('notifications').insert(row)
-}
-
 /**
  * Join / leave / waitlist / paid-request flows for the viewer, and the host's
  * roster actions. Viewer writes are optimistic: the cached event row flips
@@ -140,17 +135,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
         case 'rerequest': {
           if (action === 'rerequest') await deleteMine()
           const row = await insertMine('requested')
-          if (event?.created_by && event.created_by !== uid) {
-            await notify({
-              user_id: event.created_by,
-              notification_type: 'join_request',
-              title: 'New join request',
-              body: action === 'rerequest'
-                ? `Someone re-requested to join "${event.title}"`
-                : `Someone requested to join "${event.title}"`,
-              data: { event_id: id, requester_id: uid },
-            })
-          }
+          // The host hears about it from the server (notify_join_request_change trigger, #495).
           return row
         }
       }
@@ -232,23 +217,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
         .eq('event_id', id)
         .eq('user_id', vars.userId)
       if (error) throw error
-      await notify(vars.approve
-        ? {
-            user_id: vars.userId,
-            notification_type: 'request_approved',
-            title: 'Request approved',
-            body: `Your request to join "${event?.title}" was approved`,
-            data: { event_id: id },
-          }
-        : {
-            user_id: vars.userId,
-            notification_type: 'request_denied',
-            title: 'Request denied',
-            body: reason
-              ? `Your request to join "${event?.title}" was denied: ${reason}`
-              : `Your request to join "${event?.title}" was denied`,
-            data: { event_id: id, denial_reason: reason },
-          })
+      // The player hears back from the server (notify_join_request_change trigger, #495).
       return reason
     },
     {
