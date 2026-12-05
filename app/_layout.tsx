@@ -73,10 +73,11 @@ function automatedBrowser(): boolean {
   try { return localStorage.getItem('vteam.splashHold') !== 'on' } catch { return true }
 }
 
-function AppSplash({ opacity }: { opacity: Animated.Value }) {
+function AppSplash({ opacity, fontsLoaded }: { opacity: Animated.Value; fontsLoaded: boolean }) {
   return (
-    <Animated.View style={{ flex: 1, opacity }}>
-      <AppSplashContent />
+    <Animated.View style={[{ flex: 1, opacity }, Platform.OS !== 'web' && { backgroundColor: theme.colors.background }]}>
+      {/* iOS keeps the fallback font on text drawn before Outfit registers, so the wordmark waits for it (Dec 5 2026). */}
+      {fontsLoaded && <AppSplashContent />}
     </Animated.View>
   )
 }
@@ -245,7 +246,9 @@ function RootNavigator() {
       )}
       {/* Status bar text: dark on the light theme, light on the dark one (native; no-op on web) */}
       {Platform.OS !== 'web' && <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} />}
-      {hydrated && (
+      {/* Native: nothing with text mounts before Outfit is registered. iOS keeps drawing text that
+          rendered earlier in the fallback font, so the Events title stayed in it (Dec 5 2026). */}
+      {hydrated && fontsLoaded && (
         <Stack
           screenOptions={{
             headerStyle: { backgroundColor: theme.colors.background },
@@ -271,7 +274,7 @@ function RootNavigator() {
 
       {splashVisible && (
         <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-          <AppSplash opacity={splashOpacity} />
+          <AppSplash opacity={splashOpacity} fontsLoaded={fontsLoaded} />
         </View>
       )}
     </GestureRoot>
