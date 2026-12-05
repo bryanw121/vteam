@@ -1,6 +1,6 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useRouter } from 'expo-router'
+import { usePathname, useRouter } from 'expo-router'
 import type { ComponentProps } from 'react'
 import { Text } from '../ui/Text'
 import { clubInitials, nameColor } from '../../utils/nameTile'
@@ -9,17 +9,29 @@ import { routes } from '../../utils/routes'
 import { useSession } from '../../contexts/session'
 import { useMyClubsBrief } from '../../hooks/useMyClubsBrief'
 import type { Href } from 'expo-router'
+import { PROFILE_MENU_SECTIONS } from '../../constants/profileMenu'
+import type { SettingsSection } from '../../utils/routes'
 
-type Shortcut = { label: string; icon: ComponentProps<typeof Ionicons>['name']; ink: string; fill: string; href: Href; account: boolean }
+type Shortcut = { label: string; icon: ComponentProps<typeof Ionicons>['name']; ink: string; fill: string; href: Href; account: boolean; section?: SettingsSection }
 
 const SHORTCUTS: Shortcut[] = [
-  { label: 'Games I played', icon: 'time-outline', ink: theme.colors.primaryText, fill: theme.colors.navPill, href: routes.settings('history'), account: true },
-  { label: 'Friends', icon: 'people-outline', ink: theme.colors.success, fill: theme.colors.toastSuccessBg, href: routes.settings('friends'), account: true },
+  { label: 'Games I played', icon: 'time-outline', ink: theme.colors.primaryText, fill: theme.colors.navPill, href: routes.settings('history'), account: true, section: 'history' },
+  { label: 'Friends', icon: 'people-outline', ink: theme.colors.success, fill: theme.colors.toastSuccessBg, href: routes.settings('friends'), account: true, section: 'friends' },
   { label: 'Tournaments', icon: 'trophy-outline', ink: theme.colors.warning, fill: theme.colors.toastWarningBg, href: routes.tournaments(), account: false },
   { label: 'Leagues', icon: 'list-outline', ink: theme.colors.cool, fill: theme.colors.borderSoft, href: routes.leagues(), account: false },
-  { label: 'Cheers', icon: 'star-outline', ink: theme.colors.hot, fill: theme.colors.toastErrorBg, href: routes.settings('cheers'), account: true },
+  { label: 'Cheers', icon: 'star-outline', ink: theme.colors.hot, fill: theme.colors.toastErrorBg, href: routes.settings('cheers'), account: true, section: 'cheers' },
   { label: 'Book a court', icon: 'calendar-clear-outline', ink: theme.colors.subtextStrong, fill: theme.colors.borderSoft, href: routes.book(), account: false },
 ]
+
+/**
+ * The shortcuts to show: account ones only when signed in, and none that the page on screen
+ * already links to (Profile's menu has Games I played, Friends and Cheers; Dec 5 2026, Bryan:
+ * the rail and the menu listed them side by side).
+ */
+export function visibleShortcuts(pathname: string, isGuest: boolean): Shortcut[] {
+  const onProfile = pathname === '/profile'
+  return SHORTCUTS.filter(s => (!s.account || !isGuest) && !(onProfile && s.section && PROFILE_MENU_SECTIONS.includes(s.section)))
+}
 
 function RailRow({ label, onPress, testID, children }: { label: string; onPress: () => void; testID?: string; children: React.ReactNode }) {
   return (
@@ -42,9 +54,10 @@ function RailRow({ label, onPress, testID, children }: { label: string; onPress:
  */
 export function LeftRail() {
   const router = useRouter()
+  const pathname = usePathname()
   const { userId, isGuest } = useSession()
   const clubs = useMyClubsBrief(userId, !isGuest)
-  const shortcuts = SHORTCUTS.filter(s => !s.account || !isGuest)
+  const shortcuts = visibleShortcuts(pathname, isGuest)
   return (
     <ScrollView style={styles.leftRail} showsVerticalScrollIndicator={false} accessibilityRole="navigation" aria-label="Shortcuts">
       {shortcuts.map(s => (

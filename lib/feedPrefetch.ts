@@ -9,3 +9,7 @@ export function takeFeedPrefetch(_start: string, _end: string, _viewerId?: strin
 export function feedPrefetchTiming(): FeedPrefetchTiming | null {
   return null
 }
+
+export function hasFeedPrefetch(): boolean {
+  return false
+}
