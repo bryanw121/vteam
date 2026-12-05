@@ -49,7 +49,7 @@
   },
   "host-edit-squarespace": {
     "mobile": {
-      "tap-target-44": 1
+      "tap-target-44": 2
     }
   },
   "profile-edit-link": {
@@ -70,6 +70,11 @@
   "settings-notifications": {
     "mobile": {
       "tap-target-44": 7
+    }
+  },
+  "settings-payments": {
+    "mobile": {
+      "tap-target-44": 2
     }
   },
   "tournament-discussion": {
