@@ -9,12 +9,7 @@ tags: [signed-in]
 - runFlow: _ready.yaml
 - tapOn:
     id: header-sign-in
-- tapOn:
-    id: login-identifier
-- inputText: ${MAESTRO_E2E_USERNAME}
-- tapOn:
-    id: login-password
-- inputText: ${MAESTRO_E2E_PASSWORD}
+- runFlow: _sign-in-fields.yaml
 # The keyboard's Go submits (onSubmitEditing → handleLogin). hideKeyboard can't
 # dismiss this input on iOS ("Couldn't hide the keyboard", Dec 4 2026).
 - pressKey: Enter
@@ -33,6 +28,12 @@ tags: [signed-in]
           timeout: 10000
           optional: true
       - runFlow: _dialogs.yaml
+      # A box that got the wrong text: type both again (the loop then submits).
+      - runFlow:
+          when:
+            visible: "Incorrect username or password"
+          commands:
+            - runFlow: _sign-in-fields.yaml
       # iOS: Maestro's Enter didn't submit and the keyboard covered Sign in (Dec 5 2026),
       # so press the keyboard's own Go key while it is up.
       - runFlow:
