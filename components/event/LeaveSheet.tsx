@@ -37,6 +37,7 @@ const ICON_COLOR: Record<LeaveConsequence['kind'], string> = {
   waitlist: theme.colors.cool,
   full: theme.colors.cool,
   open: theme.colors.cool,
+  team: theme.colors.cool,
   approval: theme.colors.cool,
   hostNotified: theme.colors.warning,
   paid: theme.colors.success,

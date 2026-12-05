@@ -55,7 +55,12 @@ export function leaveConsequences(
   const line = (kind: LeaveConsequence['kind'], icon: LeaveConsequence['icon'], ...parts: LeaveConsequencePart[]) =>
     lines.push({ kind, icon, parts })
 
-  if (roster.isFull && roster.waitlistCount > 0) {
+  if (me.teamOf) {
+    // A team spot (Dec 5 2026) goes back to the team that paid for it, not to the game.
+    line('team', 'people',
+      { text: `Your spot goes back to ${me.teamOf}.`, strong: true },
+      { text: ' They can give it to someone else. To come back you\'d join on your own.' })
+  } else if (roster.isFull && roster.waitlistCount > 0) {
     const n = roster.waitlistCount
     line('waitlist', 'people',
       { text: `It's full, ${n} ${plural(n, 'person is', 'people are')} waiting.`, strong: true },

@@ -121,6 +121,7 @@ export const NOTIFICATION_TYPES = [
   'refund_resolved',
   'added_to_game',
   'removed_from_game',
+  'teammate_left',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -2069,7 +2070,7 @@ export type LeaveConsequencePart = { text: string; strong?: boolean }
  * utils/leaveConsequences.ts. Only the lines that apply are produced, in display order.
  */
 export type LeaveConsequence = {
-  kind: 'waitlist' | 'full' | 'open' | 'approval' | 'hostNotified' | 'paid' | 'points'
+  kind: 'waitlist' | 'full' | 'open' | 'team' | 'approval' | 'hostNotified' | 'paid' | 'points'
   icon: IoniconName
   parts: LeaveConsequencePart[]
 }
@@ -2083,7 +2084,12 @@ export type LeaveEventInfo = Pick<EventWithDetails, 'event_date' | 'max_attendee
 export type LeaveRosterInfo = Pick<AttendanceStatus, 'count' | 'isFull' | 'spotsLeft' | 'waitlistCount'>
 
 /** The viewer's side: hosts and co-hosts aren't told about their own dropout; `paid` is their "I've paid" flag. */
-export type LeaveViewerInfo = { isHostOrCohost: boolean; paid: boolean }
+export type LeaveViewerInfo = {
+  isHostOrCohost: boolean
+  paid: boolean
+  /** On someone's Team pass (Dec 5 2026): "Bryan's team". The spot goes back to it, not to the game. */
+  teamOf?: string | null
+}
 
 /** A reason chip on the leave sheet (`LEAVE_REASONS` in constants/copy.ts). */
 export type LeaveReason = 'something_came_up' | 'sick' | 'injured' | 'work'

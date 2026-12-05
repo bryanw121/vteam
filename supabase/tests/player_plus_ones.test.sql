@@ -3,7 +3,7 @@
 -- with, never someone who silenced you, never a plain +1 on a paid game. A team player who leaves
 -- gives the spot back to the team.
 begin;
-select plan(14);
+select plan(15);
 
 do $$
 declare
@@ -67,6 +67,7 @@ begin
   delete from public.event_attendees where event_id = g_paid and user_id = v_bo;
   reset role;
   perform set_config('t.spot_back', (select count(*)::text from public.event_guests where pass_hold_id = v_hold and first_name = 'Open spot'), true);
+  perform set_config('t.lead_told', (exists (select 1 from public.notifications where user_id = v_amy and notification_type = 'teammate_left'))::text, true);
 
   -- ── Amy puts Bo back, then takes him off: the spot comes back and Bo is told ──
   select id into v_spot from public.event_guests where pass_hold_id = v_hold and first_name = 'Open spot' limit 1;
@@ -103,6 +104,7 @@ select is(current_setting('t.bo_team'), 'true', 'a team spot filled by a player 
 select is(current_setting('t.bo_no_hold'), 'true', 'a team player never gets a payment hold of their own');
 select is(current_setting('t.after'), current_setting('t.before'), 'filling a spot with a player takes no extra spot');
 select is(current_setting('t.spot_back'), '2', 'a team player who leaves gives the spot back to the team');
+select is(current_setting('t.lead_told'), 'true', 'the pass holder hears when a teammate leaves');
 select is(current_setting('t.removed'), 'true', 'the pass holder can take a player off; they''re told');
 select is(current_setting('t.not_yours'), '42501', 'nobody else can take a player off');
 select is(current_setting('t.team_gone'), 'true', 'when the team leaves its players are out too, and told');

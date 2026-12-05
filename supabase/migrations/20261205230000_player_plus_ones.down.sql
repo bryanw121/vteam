@@ -132,7 +132,7 @@ begin
 end;
 $$;
 
-delete from public.notifications where notification_type in ('added_to_game', 'removed_from_game');
+delete from public.notifications where notification_type in ('added_to_game', 'removed_from_game', 'teammate_left');
 alter table public.notifications drop constraint if exists notifications_notification_type_check;
 alter table public.notifications add constraint notifications_notification_type_check check (
   notification_type = any (array[

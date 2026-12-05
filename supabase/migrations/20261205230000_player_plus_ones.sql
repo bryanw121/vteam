@@ -206,6 +206,16 @@ begin
      and exists (select 1 from public.events where id = OLD.event_id and event_date > now() and cancelled_at is null) then
     insert into public.event_guests (event_id, added_by, first_name, last_name, status, pass_hold_id)
     values (OLD.event_id, h.user_id, 'Open spot', '', 'attending', h.id);
+    -- They left on their own: the pass holder hears it, so they can give the spot to someone else.
+    if auth.uid() = OLD.user_id then
+      insert into public.notifications (user_id, notification_type, title, body, data)
+      select h.user_id, 'teammate_left',
+             coalesce((select nullif(btrim(first_name), '') from public.profiles where id = OLD.user_id), 'A teammate')
+               || ' left your team for ' || btrim(e.title),
+             'Their spot is still yours. Give it to someone else from Your team.',
+             jsonb_build_object('event_id', OLD.event_id, 'deep_link', '/event/' || OLD.event_id::text)
+        from public.events e where e.id = OLD.event_id;
+    end if;
   elsif OLD.status = 'attending' then
     -- The team gave up its spots (left, ran out of time, or the game was called off).
     insert into public.notifications (user_id, notification_type, title, body, data)
@@ -354,11 +364,11 @@ begin
 end;
 $$;
 
--- ── The two new notification types ──────────────────────────────────────────────────────────────
+-- ── The three new notification types ──────────────────────────────────────────────────────────────
 alter table public.notifications drop constraint if exists notifications_notification_type_check;
 alter table public.notifications add constraint notifications_notification_type_check check (
   notification_type = any (array[
-    'event_announcement', 'cheers_received', 'event_material_change', 'waitlist_promoted', 'event_cancelled', 'badge_earned', 'cohost_added', 'cheers_reminder', 'user_mentioned', 'join_request', 'request_approved', 'request_denied', 'tournament_team_invite', 'tournament_join_request', 'tournament_join_accepted', 'tournament_join_declined', 'tournament_free_agent_assigned', 'tournament_mention', 'chat_mention', 'event_reminder', 'late_dropout', 'friend_request', 'friend_accepted', 'bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold', 'refund_request', 'refund_resolved', 'added_to_game', 'removed_from_game'
+    'event_announcement', 'cheers_received', 'event_material_change', 'waitlist_promoted', 'event_cancelled', 'badge_earned', 'cohost_added', 'cheers_reminder', 'user_mentioned', 'join_request', 'request_approved', 'request_denied', 'tournament_team_invite', 'tournament_join_request', 'tournament_join_accepted', 'tournament_join_declined', 'tournament_free_agent_assigned', 'tournament_mention', 'chat_mention', 'event_reminder', 'late_dropout', 'friend_request', 'friend_accepted', 'bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold', 'refund_request', 'refund_resolved', 'added_to_game', 'removed_from_game', 'teammate_left'
   ])
 );
 

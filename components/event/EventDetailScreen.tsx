@@ -30,6 +30,7 @@ import { EventDialogs } from '../../components/event/EventDialogs'
 import { DragGhost } from '../../components/event/DragGhost'
 import { PayToJoinSheet } from '../../components/event/PayToJoinSheet'
 import { PassPickerSheet } from '../../components/event/PassPickerSheet'
+import { useMyTeamSpot } from '../../hooks/event/useMyTeamSpot'
 import { usePaymentLinked, usePayToJoin } from '../../hooks/event/usePayToJoin'
 import { canJoinWithCredit } from '../../utils/payRefund'
 import { heldFooter, showsJoinAtOnce } from '../../utils/payToJoin'
@@ -99,7 +100,11 @@ export default function EventDetail() {
   const offerPasses = !!pay.teamPass && !isHostOrCohost && !canJoinWithCredit(pay.creditSpots) && event?.requires_approval !== true
 
   const joinIntent = useJoinIntent({ eventId: id, userId, event, loading: data.isLoading, status: eventStatus, over: eventOver, requiresApproval: event?.requires_approval === true, attendance })
-  const leave = useLeaveFlow({ event, userId, status: eventStatus, isHostOrCohost, iPaid: payments.iPaid, hostName, attendance, sendDm, openDm, pay })
+  // On someone's Team pass (Dec 5 2026): leaving gives the spot back to that player's team.
+  const teamLeadId = useMyTeamSpot(id, userId, eventStatus.isAttending)
+  const teamLead = teamLeadId ? roster.rows.find(r => r.user_id === teamLeadId)?.profiles : null
+  const teamOf = teamLeadId ? (teamLead ? `${profileDisplayName(teamLead)}'s team` : 'the team that paid for it') : null
+  const leave = useLeaveFlow({ event, userId, status: eventStatus, isHostOrCohost, iPaid: payments.iPaid, hostName, attendance, sendDm, openDm, pay, teamOf })
   const recap = useEventRecap({ eventId: id, userId, event, rows: roster.rows, over: eventOver })
   const goBack = useEventBack()
   const deleteEvent = useDeleteEvent(id, userId)
