@@ -69,6 +69,15 @@
     ],
     "runtimeVersion": {
       "policy": "fingerprint"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "f125da98-4e0d-4778-a4a7-7e0f17b7e3c8"
+      }
+    },
+    "owner": "bryanw121",
+    "updates": {
+      "url": "https://u.expo.dev/f125da98-4e0d-4778-a4a7-7e0f17b7e3c8"
     }
   }
 }
