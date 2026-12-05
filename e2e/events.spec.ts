@@ -34,7 +34,7 @@ import {
   clearPlacesCache,
 } from './placesMock'
 import { E2E_BASE_URL as BASE_URL } from './env'
-import { expectInFeed, openFeedFilters } from './feed'
+import { clickInFeed, expectInFeed, openFeedFilters } from './feed'
 
 
 test.describe.configure({ mode: 'serial' })
@@ -61,7 +61,7 @@ test.describe('Events', () => {
   })
 
   test('feed lists upcoming events with filter chips', async ({ page }) => {
-    await expect(page.getByText(OPEN_PLAY_EVENT).first()).toBeVisible({ timeout: 20000 })
+    await expectInFeed(page, page.getByTestId('events-feed').getByText(OPEN_PLAY_EVENT))
     await openFeedFilters(page)
     await expect(page.getByTestId('filter-all').first()).toBeVisible()
     await expect(page.getByTestId('filter-tournament').first()).toBeVisible()
@@ -76,7 +76,7 @@ test.describe('Events', () => {
     await expect(cardTime).toBeVisible({ timeout: 20000 })
     await expect(cardTime).toHaveText(/\d{1,2}:\d{2}\s(AM|PM)/)
 
-    await page.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20000 })
     const heroTime = page.getByTestId('event-hero-time')
     await expect(heroTime).toBeVisible({ timeout: 20000 })
@@ -125,7 +125,7 @@ test.describe('Events', () => {
   // sibling components): drives every tab and asserts each renders its landmark,
   // so an extraction that breaks a tab's JSX or prop wiring fails CI.
   test('event detail — all four tabs render and switch', async ({ page }) => {
-    await page.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20000 })
 
     // Details is the default tab (When / Where tiles).
@@ -149,7 +149,7 @@ test.describe('Events', () => {
   })
 
   test('open an event, then join and leave it through the leave sheet', async ({ page }) => {
-    await page.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20000 })
 
     // By testID plus its label: while the join is still saving the button shows a spinner
@@ -207,7 +207,7 @@ test.describe('Events', () => {
     const guestFirst = 'E2eguest'
     const guestLast = `X${Date.now()}`
 
-    await page.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20000 })
 
     // Open the +1 modal from the sticky footer (Details tab is active by default).
@@ -257,7 +257,7 @@ test.describe('Events', () => {
   // detail output together. The fixture is restored to free before the test
   // finishes, and afterAll still deletes it if an assertion interrupts us.
   test('a decimal event price survives editing and renders with two places', async ({ page }) => {
-    await page.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20000 })
     const eventUrl = page.url()
 
@@ -295,7 +295,7 @@ test.describe('Events', () => {
   test('editing an event shows the new title on the detail page without a refresh', async ({ page }) => {
     const editedTitle = `${TITLE_PREFIX} Edited ${Date.now()}`
 
-    await page.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20000 })
     // Assert on the detail page's own hero title, not a bare getByText: the feed
     // stays mounted behind the pushed screen, so `getByText(title).first()`
@@ -350,7 +350,7 @@ test.describe('Events', () => {
 
     await expectInFeed(page, feed.getByText(OPEN_PLAY_EVENT))
 
-    await feed.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20_000 })
     const heroTitle = page.getByTestId('event-hero-title')
     await expect(heroTitle).toHaveText(OPEN_PLAY_EVENT, { timeout: 20_000 })
@@ -396,7 +396,7 @@ test.describe('Events', () => {
   test('a failed save keeps the host on the edit form and says nothing was saved', async ({ page }) => {
     const feed = page.getByTestId('events-feed')
     await expectInFeed(page, feed.getByText(OPEN_PLAY_EVENT))
-    await feed.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20_000 })
     await page.getByTestId('event-edit-button').first().click()
     await page.waitForURL(/\/host\?edit=/, { timeout: 20_000 })
@@ -439,7 +439,7 @@ test.describe('Events', () => {
   test('the venue picker writes a searched Google place onto the event', async ({ page }) => {
     const feed = page.getByTestId('events-feed')
     await expectInFeed(page, feed.getByText(OPEN_PLAY_EVENT))
-    await feed.getByText(OPEN_PLAY_EVENT).first().click()
+    await clickInFeed(page, OPEN_PLAY_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20_000 })
     const eventUrl = page.url()
 
@@ -509,7 +509,7 @@ test.describe('Events', () => {
   test('a street-address result is offered and saved with its city', async ({ page }) => {
     const feed = page.getByTestId('events-feed')
     await expectInFeed(page, feed.getByText(TOURNAMENT_EVENT))
-    await feed.getByText(TOURNAMENT_EVENT).first().click()
+    await clickInFeed(page, TOURNAMENT_EVENT)
     await page.waitForURL(/\/event\//, { timeout: 20_000 })
     const eventUrl = page.url()
 
