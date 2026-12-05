@@ -446,7 +446,7 @@ describe('useFeedRsvp', () => {
     expect(feed.events[0].event_attendees_attending).toEqual([{ count: 4 }])
   })
 
-  it('shows "Event just filled up" and marks the card waitlisted', async () => {
+  it('shows "Game just filled up" and marks the card waitlisted', async () => {
     await loadedFeed()
     mockResponses.event_attendees = { data: { status: 'waitlisted' }, error: null }
     // Hold the refetch so the patched cache state is observable.
@@ -456,7 +456,7 @@ describe('useFeedRsvp', () => {
     await act(async () => { await rsvp.rsvp({ eventId: 'a', action: 'join', userId: 'me' }) })
 
     expect(toast.show).toHaveBeenCalledWith(expect.objectContaining({ title: EVENT_JUST_FILLED_TITLE, message: EVENT_JUST_FILLED_BODY }))
-    expect(EVENT_JUST_FILLED_TITLE).toBe('Event just filled up')
+    expect(EVENT_JUST_FILLED_TITLE).toBe('Game just filled up')
     expect(feed.events[0].my_attendance).toEqual([{ user_id: 'me', status: 'waitlisted' }])
     expect(feed.events[0].event_attendees_attending).toEqual([{ count: 3 }])
   })

@@ -23,7 +23,7 @@ export function DescriptionSection({ form, setField }: Pick<HostDetailsSectionPr
         <TextInput
           value={form.description}
           onChangeText={v => setField('description', v)}
-          placeholder="What's this event about?"
+          placeholder="What's this game about?"
           placeholderTextColor={theme.colors.subtext}
           multiline
           numberOfLines={3}

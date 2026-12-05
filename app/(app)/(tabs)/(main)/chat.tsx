@@ -200,7 +200,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
   function confirmSilenceFromList(otherUserId: string, label: string) {
     silenceConfirm.ask({
       title: `Silence ${label}?`,
-      body: 'Their chat messages will be hidden. Events and club activity stay the same. Undo anytime under Profile → Silenced people.',
+      body: 'Their chat messages will be hidden. Games and club activity stay the same. Undo anytime under Profile → Silenced people.',
       confirmLabel: 'Silence',
       onConfirm: () => { void silenceUser(otherUserId) },
     })

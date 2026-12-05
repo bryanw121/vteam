@@ -111,7 +111,7 @@ export default function EventDetail() {
       onManageCohosts={isOwner ? cohostsApi.open : undefined}
     />
   )
-  const loadError = data.loadError?.message ?? (data.notFound ? 'Event not found' : null)
+  const loadError = data.loadError?.message ?? (data.notFound ? 'Game not found' : null)
   const openProfile = (profileId: string) => router.push(routes.profileOf(profileId))
   const placeholder = <View style={{ flex: 1 }} />
 

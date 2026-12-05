@@ -24,7 +24,7 @@ export function RepeatSection({ recurrence, onChange, eventCount }: HostRepeatSe
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={shared.hostFieldLabel}>Repeat</Text>
         <Switch
-          accessibilityLabel="Repeat this event"
+          accessibilityLabel="Repeat this game"
           value={recurrence.enabled}
           onValueChange={v => onChange(prev => ({ ...prev, enabled: v }))}
           trackColor={{ false: theme.colors.border, true: theme.colors.primary + '80' }}

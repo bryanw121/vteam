@@ -94,7 +94,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
 
   async function handleWebShare() {
     track(ANALYTICS_EVENTS.shareTapped, { surface: 'event', method: 'web_share' })
-    await navigator.share({ title: title ?? 'Event', text: eventShareMessage(title, eventDate), url: link })
+    await navigator.share({ title: title ?? 'Game', text: eventShareMessage(title, eventDate), url: link })
     setMenuOpen(false)
   }
 
@@ -105,7 +105,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
 
   const overflowOptions: AnchorMenuOption[] = [
     ...(onManageCohosts ? [{ key: 'cohosts', label: 'Manage co-hosts', onPress: onManageCohosts }] : []),
-    { key: 'delete', label: 'Delete event', destructive: true, onPress: onDelete },
+    { key: 'delete', label: 'Delete game', destructive: true, onPress: onDelete },
   ]
 
   // Over the coloured cover a transparent outline pill would be unreadable.
@@ -126,7 +126,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
             size="touch"
             fullWidth={false}
             style={secondaryStyle}
-            accessibilityLabel="Share this event"
+            accessibilityLabel="Share this game"
             testID="event-share-button"
             onPress={() => { void handleShare() }}
           />
@@ -156,14 +156,14 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
               size="touch"
               fullWidth={false}
               style={secondaryStyle}
-              accessibilityLabel="Edit this event"
+              accessibilityLabel="Edit this game"
               testID="event-edit-button"
               onPress={onEdit}
             />
             <View ref={overflowRef} collapsable={false}>
               <IconButton
                 icon="ellipsis-horizontal"
-                label="More event actions"
+                label="More game actions"
                 size={44}
                 busy={deleting}
                 onPress={openOverflow}

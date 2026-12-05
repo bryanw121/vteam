@@ -124,7 +124,7 @@ export default function HostEventScreen() {
       toast.show({ title: message, message: HOST_SAVE_FAILED_MESSAGE, variant: 'error', action: { label: 'Try again', onPress: () => void handleSubmit() } })
       return
     }
-    toast.show({ title: message, message: isEdit ? 'Your changes have been saved.' : 'Your event is now live for members to join.', variant: 'success' })
+    toast.show({ title: message, message: isEdit ? 'Your changes have been saved.' : 'Your game is live for players to join.', variant: 'success' })
     goBack()
   }
 
@@ -151,7 +151,7 @@ export default function HostEventScreen() {
       // reports its own failure and never undoes the game.
       if (editId) {
         if (bring.changedSinceSaved()) await bring.save([editId], true, form.surface)
-        showResult('saved', 'Event updated!')
+        showResult('saved', 'Game updated')
         return
       }
 
@@ -179,13 +179,13 @@ export default function HostEventScreen() {
         })
         if (templateError) {
           Sentry.captureException(templateError)
-          toast.error("Event saved, but the template wasn't", templateError)
+          toast.error("Game saved, but the template wasn't", templateError)
         } else {
           invalidate(queryKey('templates'))
         }
       }
 
-      showResult('saved', ids.length > 1 ? `${ids.length} events created!` : 'Event created!')
+      showResult('saved', ids.length > 1 ? `${ids.length} games created` : 'Game created')
       reset()
       bring.reset()
       pay.reset()
@@ -219,7 +219,7 @@ export default function HostEventScreen() {
       <>
         <Stack.Screen options={{ title: '' }} />
         <View style={[shared.screen, shared.centered]}>
-          <ScreenState error="Could not load this event. Check your connection and try again." onRetry={() => void loadEdit()} />
+          <ScreenState error="Couldn't load this game. Check your connection and try again." onRetry={() => void loadEdit()} />
         </View>
       </>
     )
@@ -256,7 +256,7 @@ export default function HostEventScreen() {
         {/* Header */}
         <View style={{ marginBottom: 20 }}>
           <Text style={{ fontFamily: theme.fonts.display, fontWeight: '700', fontSize: theme.font.size.xxl, letterSpacing: -1.1, color: theme.colors.text }}>
-            {isEdit ? 'Edit event.' : 'New event.'}
+            {isEdit ? 'Edit game.' : 'New game.'}
           </Text>
           <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.smd, color: theme.colors.subtext, marginTop: 3 }}>
             Fill in the basics — you can edit later.
@@ -307,7 +307,7 @@ export default function HostEventScreen() {
           onPress={handleSubmit}
           disabled={!saveForm.title || !userId}
           busy={loading}
-          label={isEdit ? 'Save changes' : (eventCount > 1 ? `Publish ${eventCount} events` : 'Publish event')}
+          label={isEdit ? 'Save changes' : (eventCount > 1 ? `Publish ${eventCount} games` : 'Publish game')}
         />
       </ScrollView>
     </>

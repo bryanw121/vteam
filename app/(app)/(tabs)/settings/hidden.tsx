@@ -35,7 +35,7 @@ export default function HiddenFeedScreen() {
         >
           <>
             <Text style={[shared.caption, styles.intro]}>
-              These don't show in your Events feed. Events you're going to or hosting always show.
+              These don't show in your Events feed. Games you're going to or hosting always show.
               To hide something, tap ⋯ on its card.
             </Text>
             {groups.length === 0 ? (

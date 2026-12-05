@@ -47,7 +47,7 @@ async function addToCalendar(title: string, startIso: string, durationMinutes: n
 
   const { status } = await Calendar.requestCalendarPermissionsAsync()
   if (status !== 'granted') {
-    toast.show({ title: 'Calendar access needed', message: 'Allow calendar access in Settings to add this event.', variant: 'warning' })
+    toast.show({ title: 'Calendar access needed', message: 'Allow calendar access in Settings to add this game.', variant: 'warning' })
     return
   }
 

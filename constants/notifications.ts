@@ -3,9 +3,9 @@ import type { NotificationPrefType, ReminderLeadMinutes } from '../types'
 
 /** User-facing labels for notification preferences (and optional inbox grouping). */
 export const NOTIFICATION_TYPE_LABELS: Record<NotificationPrefType, string> = {
-  event_announcement: 'Event announcements',
+  event_announcement: 'Game announcements',
   cheers_received: 'Cheers',
-  event_material_change: 'Event updates',
+  event_material_change: 'Game updates',
   waitlist_promoted: 'Waitlist',
   event_cancelled: 'Cancellations',
   badge_earned: 'Badge achievements',
@@ -15,7 +15,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationPrefType, string> = {
   join_request: 'Join requests',
   request_approved: 'Request approved',
   request_denied: 'Request denied',
-  event_reminder: 'Event reminders',
+  event_reminder: 'Game reminders',
   late_dropout: 'Late dropouts (hosts)',
   bring_item_uncovered: 'Gear still needed (hosts)',
   new_game: 'New game posted',
