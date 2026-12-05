@@ -68,7 +68,7 @@
       "@sentry/react-native"
     ],
     "runtimeVersion": {
-      "policy": "appVersion"
+      "policy": "fingerprint"
     }
   }
 }
