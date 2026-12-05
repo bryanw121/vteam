@@ -57,7 +57,7 @@ export default function PaymentsScreen() {
 
   return (
     <View style={shared.screen}>
-      <ScrollView contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: 32, gap: theme.spacing.md }]} keyboardShouldPersistTaps="handled">
+      <ScrollView contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: 32, gap: theme.spacing.md }]} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
         <ScreenState loading={isLoading} ready={!isLoading && !error} error={error ? PAY_SETTINGS_COPY.loadError : null} onRetry={() => void refetch({ force: true })}>
           <>
             {credits.length > 0 && (

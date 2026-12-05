@@ -114,7 +114,7 @@ export default function WelcomeScreen() {
           </Pressable>
         </View>
 
-        <ScrollView contentContainerStyle={shared.welcomeBody} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={shared.welcomeBody} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
           {stepName === 'position' && (
             <>
               <Text style={shared.welcomeTitle} accessibilityRole="header">{COPY.positionTitle}</Text>

@@ -52,7 +52,7 @@ export function AuthScreen({ heading, sub, tab, children }: AuthScreenProps) {
     <ScrollView
       style={shared.authPage}
       contentContainerStyle={[wide ? shared.authPageWide : shared.authPageNarrow, { paddingTop: insets.top + theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xl }]}
-      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
     >
       {!wide && (
         // Back, not ✕ (Dec 4 2026): this is a page you stepped into, so it reads as going back

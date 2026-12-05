@@ -142,7 +142,7 @@ export default function ScoreMatchScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <ScreenState loading={m.loading} error={!m.loading && !m.doc ? "This match isn't saved on this device." : null} ready={!!m.doc && !!m.state}>
         {m.doc && m.state && (
-          <ScrollView contentContainerStyle={{ paddingTop: insets.top + theme.spacing.xs, paddingHorizontal: theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xl }} keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={{ paddingTop: insets.top + theme.spacing.xs, paddingHorizontal: theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xl }} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
             <ScreenContainer>
               {header}
 
