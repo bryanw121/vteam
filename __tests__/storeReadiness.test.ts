@@ -95,3 +95,19 @@ describe('EAS project link', () => {
     expect(expo.updates?.url).toBe(`https://u.expo.dev/${expo.extra.eas.projectId}`)
   })
 })
+
+describe('EAS builds carry the public Supabase settings', () => {
+  // Dec 4 2026: the first TestFlight build crashed on launch. lib/env.ts throws when
+  // EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY are missing, and a build started from GitHub has no
+  // local .env, so the values were never inlined. They are public (the web app ships them), so
+  // every build profile sets them in eas.json: production on live, the rest on beta.
+  const refOf = (url: string) => /^https:\/\/([a-z0-9]+)\.supabase\.co$/.exec(url)?.[1]
+  const keyRef = (jwt: string) => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString()).ref
+  const beta = JSON.parse(read('constants/betaSite.json'))
+  it.each(Object.keys(eas.build))('%s profile sets a matching Supabase URL and anon key', (name) => {
+    const env = eas.build[name].env ?? {}
+    const ref = refOf(env.EXPO_PUBLIC_SUPABASE_URL ?? '')
+    expect(ref).toBe(name === 'production' ? beta.liveSupabaseRef : beta.betaSupabaseRef)
+    expect(keyRef(env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? 'x.e30')).toBe(ref)
+  })
+})
