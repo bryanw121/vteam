@@ -86,7 +86,7 @@ export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwn
             accessibilityRole="button"
             testID="poll-create-event"
           >
-            <Text style={shared.buttonLabelPrimary}>Create event for {o.label}</Text>
+            <Text style={shared.buttonLabelPrimary}>Create game for {o.label}</Text>
           </TouchableOpacity>
         ))
       ) : null}

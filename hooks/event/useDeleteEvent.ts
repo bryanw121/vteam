@@ -21,7 +21,7 @@ export function useDeleteEvent(eventId: string, userId: string | null) {
       },
       onError: e => {
         reportEventError(eventId, userId, 'confirmDelete', e)
-        toast.error("Couldn't delete the event", e)
+        toast.error("Couldn't delete the game", e)
       },
     },
   )

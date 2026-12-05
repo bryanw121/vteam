@@ -12,7 +12,7 @@ export function DeleteEventDialog({ visible, onCancel, onConfirm }: Props) {
   return (
     <ConfirmDialog
       visible={visible}
-      title="Delete event"
+      title="Delete game"
       body="Are you sure? This cannot be undone."
       confirmLabel="Delete"
       destructive

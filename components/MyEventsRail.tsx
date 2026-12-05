@@ -123,7 +123,7 @@ export const MyEventsRail = memo(function MyEventsRail({
           <Pressable
             testID="my-events-see-all"
             accessibilityRole="button"
-            accessibilityLabel={expanded ? 'Show fewer events you\'re signed up for' : 'See all events you\'re signed up for'}
+            accessibilityLabel={expanded ? 'Show fewer games you\'re signed up for' : 'See all games you\'re signed up for'}
             accessibilityState={{ expanded }}
             onPress={() => setExpanded(e => !e)}
             hitSlop={12}

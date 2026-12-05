@@ -85,7 +85,7 @@ export default function UserProfileDetail() {
 
     silenceConfirm.ask({
       title: `Silence ${displayName || 'this player'}?`,
-      body: 'Their chat messages will be hidden. Events and club activity stay the same.',
+      body: 'Their chat messages will be hidden. Games and club activity stay the same.',
       confirmLabel: 'Silence',
       onConfirm: () => {
         void silenceUser(id)

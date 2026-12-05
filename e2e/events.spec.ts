@@ -275,7 +275,7 @@ test.describe('Events', () => {
         await expect(priceInput).toHaveValue(price)
       }
       await page.getByText('Save changes', { exact: true }).click()
-      await expect(page.getByText('Event updated!')).toBeVisible({ timeout: 20000 })
+      await expect(page.getByText('Game updated')).toBeVisible({ timeout: 20000 })
       await page.waitForURL(eventUrl, { timeout: 20000 })
     }
 
@@ -314,7 +314,7 @@ test.describe('Events', () => {
       // A saved edit goes back on its own (router.back()), restoring the detail screen,
       // with the result as a toast (#389).
       // with its pre-edit React state intact. That restore is what used to be stale.
-      await expect(page.getByText('Event updated!')).toBeVisible({ timeout: 20000 })
+      await expect(page.getByText('Game updated')).toBeVisible({ timeout: 20000 })
       await page.waitForURL(eventUrl, { timeout: 20000 })
     }
 
@@ -365,7 +365,7 @@ test.describe('Events', () => {
       // Deliberately touch nothing but the title — the whole point is that a
       // non-tag edit must not rewrite the tag rows.
       await page.getByText('Save changes', { exact: true }).click()
-      await expect(page.getByText('Event updated!')).toBeVisible({ timeout: 20_000 })
+      await expect(page.getByText('Game updated')).toBeVisible({ timeout: 20_000 })
       await page.waitForURL(eventUrl, { timeout: 20_000 })
     }
 
@@ -479,7 +479,7 @@ test.describe('Events', () => {
     await expect(trigger).toContainText(MOCK_VENUE_NAME, { timeout: 15_000 })
 
     await page.getByText('Save changes', { exact: true }).click()
-    await expect(page.getByText('Event updated!')).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByText('Game updated')).toBeVisible({ timeout: 20_000 })
     await page.waitForURL(eventUrl, { timeout: 20_000 })
 
     await expect(page.getByTestId('event-location-name')).toHaveText(MOCK_VENUE_NAME, { timeout: 20_000 })
@@ -535,7 +535,7 @@ test.describe('Events', () => {
     await expect(search).toHaveCount(0, { timeout: 15_000 })
 
     await page.getByText('Save changes', { exact: true }).click()
-    await expect(page.getByText('Event updated!')).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByText('Game updated')).toBeVisible({ timeout: 20_000 })
     await page.waitForURL(eventUrl, { timeout: 20_000 })
 
     // City attached, state and country left off — a bare "1100 Congress Ave"

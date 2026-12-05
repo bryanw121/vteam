@@ -18,7 +18,7 @@ export const REPORT_CONTEXT_LABELS: Record<ReportContextKind, string> = {
   profile: 'Profile',
   dm: 'Direct message',
   message: 'Message',
-  event_comment: 'Event comment',
+  event_comment: 'Game comment',
   club_post: 'Club post',
 }
 

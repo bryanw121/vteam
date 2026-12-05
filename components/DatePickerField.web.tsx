@@ -8,6 +8,8 @@ type Props = {
   value: Date | null
   onChange: (date: Date) => void
   placeholder?: string
+  /** The field's label; null when the form already labels the section (the host form, #526). */
+  label?: string | null
 }
 
 function toDateInputValue(date: Date): string {
@@ -90,7 +92,7 @@ function openPicker(input: HTMLInputElement | null) {
   }
 }
 
-export function DatePickerField({ value: date, onChange, placeholder }: Props) {
+export function DatePickerField({ value: date, onChange, placeholder, label }: Props) {
   const dateInput = useRef<HTMLInputElement | null>(null)
   // When null, provide a default so controls can render; onChange fires immediately on interaction
   const effective = date ?? (() => {
@@ -139,7 +141,7 @@ export function DatePickerField({ value: date, onChange, placeholder }: Props) {
     <View style={shared.inputContainer}>
       {/* @ts-ignore — plain HTML on web */}
       <style>{css}</style>
-      <Text style={shared.label}>Date & Time</Text>
+      {label !== null && <Text style={shared.label}>{label ?? 'Date & time'}</Text>}
       {/* @ts-ignore */}
       <div style={{ display: 'flex', flexDirection: 'column', gap: theme.spacing.sm }}>
         {/* @ts-ignore */}

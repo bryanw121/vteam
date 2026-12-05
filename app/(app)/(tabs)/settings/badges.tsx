@@ -133,7 +133,7 @@ export default function BadgesScreen() {
         {/* ── All badges grid ── */}
         <View style={shared.card}>
           <View style={[shared.rowBetween, { marginBottom: theme.spacing.md }]}>
-            <Text style={shared.subheading}>Your Badges</Text>
+            <Text style={shared.subheading}>Your badges</Text>
             <Text style={[shared.caption, { color: theme.colors.subtext }]}>
               {earnedBadges.length} / {BADGE_DEFINITIONS.length}
             </Text>
@@ -248,10 +248,10 @@ function BadgeDetailPanel({ def, badge, onClose, bottomInset, animStyle }: Badge
   const isSingleTier = def.tiers.length === 1
 
   const statUnit: Record<string, string> = {
-    events_attended_past: 'events attended',
-    events_hosted_past:   'events hosted',
+    events_attended_past: 'games played',
+    events_hosted_past:   'games hosted',
     cheers_received_total:'cheers received',
-    cheers_given_events:  'events where you gave cheers',
+    cheers_given_events:  'games where you gave cheers',
     spike_cheers:         'spike cheers',
     serve_cheers:         'serve cheers',
     block_cheers:         'block cheers',

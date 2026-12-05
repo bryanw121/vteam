@@ -11,12 +11,12 @@ export function ClubEvents({ events }: ClubEventsProps) {
   return (
     <>
       <View style={shared.clubSectionHeader}>
-        <Text style={shared.subheading}>Upcoming Events</Text>
+        <Text style={shared.subheading}>Upcoming games</Text>
       </View>
       {events.length === 0 ? (
         <View style={[shared.card, shared.clubEmptyCard]}>
           <Ionicons name="calendar-outline" size={28} color={theme.colors.subtext} />
-          <Text style={shared.caption}>No upcoming events</Text>
+          <Text style={shared.caption}>No upcoming games</Text>
         </View>
       ) : (
         <View style={{ marginBottom: theme.spacing.md }}>

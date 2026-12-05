@@ -17,7 +17,7 @@ export function RemoveParticipantDialog({ target, armed, removing, onCancel, onC
     <ConfirmDialog
       visible={target !== null}
       title={target?.kind === 'guest' ? 'Remove guest?' : 'Remove attendee?'}
-      body="This person will be removed from the event. They can rejoin if there is space."
+      body="This person will be removed from the game. They can rejoin if there is space."
       confirmLabel="Remove"
       destructive
       loading={removing}

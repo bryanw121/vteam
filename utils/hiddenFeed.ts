@@ -66,7 +66,7 @@ export function hideOptions(event: EventWithDetails, currentUserId: string | nul
   const options: HideFeedOption[] = []
   const external = event._external
   options.push({
-    title: external ? 'Hide this session' : event._isTournament || event._program ? 'Hide this tournament' : 'Hide this event',
+    title: external ? 'Hide this session' : event._isTournament || event._program ? 'Hide this tournament' : 'Hide this game',
     entry: { kind: 'item', key: event.id, label: event.title, until: event.event_date },
   })
   if (external) {
@@ -79,7 +79,7 @@ export function hideOptions(event: EventWithDetails, currentUserId: string | nul
     const name = event.profiles ? profileDisplayName(event.profiles) : ''
     const label = name || 'This host'
     options.push({
-      title: name ? `Hide events from ${name}` : 'Hide events from this host',
+      title: name ? `Hide games from ${name}` : 'Hide games from this host',
       entry: { kind: 'host', key: event.created_by, label },
     })
   }
@@ -131,5 +131,5 @@ export const HIDDEN_FEED_GROUPS: { kind: HiddenFeedKind; title: string }[] = [
   { kind: 'type', title: 'Types' },
   { kind: 'venue', title: 'Venues' },
   { kind: 'host', title: 'Hosts' },
-  { kind: 'item', title: 'Single events' },
+  { kind: 'item', title: 'Single games' },
 ]

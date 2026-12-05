@@ -45,8 +45,8 @@ export default function ProfileHistoryScreen() {
 
   const events = active.items
   const emptyMessage = historyFilter === 'attended'
-    ? 'No past events attended.'
-    : 'No past hosted events.'
+    ? 'No games yet. Join one from Events.'
+    : 'No games hosted yet.'
 
   return (
     <View style={shared.screen}>
