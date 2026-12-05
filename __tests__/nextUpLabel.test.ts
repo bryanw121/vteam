@@ -1,11 +1,12 @@
 import { nextUpLabel } from '../components/events/NextUpCard'
+import { cityWall } from './helpers/clock'
 
-// A Wednesday, 10am local.
-const NOW = new Date(2026, 9, 21, 10, 0, 0)
+// A Wednesday, 10am in the city (#527: labels are the city's, whatever the phone's zone).
+const NOW = cityWall(2026, 10, 21, 10, 0)
 
-/** Local wall-clock time → the UTC ISO string the DB would return. */
+/** City wall-clock time (month 0-based, as before) → the UTC ISO string the DB would return. */
 function at(y: number, m: number, d: number, h: number): string {
-  return new Date(y, m, d, h, 0, 0).toISOString()
+  return cityWall(y, m + 1, d, h, 0).toISOString()
 }
 
 describe('nextUpLabel', () => {

@@ -1,5 +1,5 @@
 import { bucketFeed } from '../hooks/feed/fetch'
-import { localDate } from './helpers/clock'
+import { cityWall as localDate } from './helpers/clock'
 import type { EventCardPreviews, EventWithDetails } from '../types'
 
 jest.mock('../lib/supabase', () => ({ supabase: {} }))

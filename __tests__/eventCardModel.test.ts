@@ -1,6 +1,6 @@
 import { theme } from '../constants/theme'
 import { awaitingLabel, cardDateParts, eventCardModel, isAttendingRow } from '../utils/eventCardModel'
-import { localDate } from './helpers/clock'
+import { cityWall, localDate } from './helpers/clock'
 import type { EventWithDetails, Tag } from '../types'
 
 function tag(id: string, name: string, category: string, order: number): { tags: Tag } {
@@ -86,10 +86,10 @@ describe('eventCardModel (#360)', () => {
     expect(awaitingLabel(event({ requires_approval: true }), null, false)).toBeNull()
   })
 
-  it('writes the day, date and time in the device zone, across a DST change', () => {
-    expect(cardDateParts(localDate(2030, 1, 15, 19, 5).toISOString())).toEqual({ day: 'TUE', date: 15, time: '7:05 PM' })
-    expect(cardDateParts(localDate(2026, 11, 1, 0, 30).toISOString())).toEqual({ day: 'SUN', date: 1, time: '12:30 AM' })
-    expect(cardDateParts(localDate(2026, 3, 8, 12, 0).toISOString())).toEqual({ day: 'SUN', date: 8, time: '12:00 PM' })
+  it('writes the day, date and time in the city, not the phone (#527), across a DST change', () => {
+    expect(cardDateParts(cityWall(2030, 1, 15, 19, 5).toISOString())).toEqual({ day: 'TUE', date: 15, time: '7:05 PM' })
+    expect(cardDateParts(cityWall(2026, 11, 1, 0, 30).toISOString())).toEqual({ day: 'SUN', date: 1, time: '12:30 AM' })
+    expect(cardDateParts(cityWall(2026, 3, 8, 12, 0).toISOString())).toEqual({ day: 'SUN', date: 8, time: '12:00 PM' })
   })
 
   it('names the surface', () => {

@@ -19,7 +19,8 @@ export function formatEventDate(dateString: string, style: 'short' | 'long' = 's
     minute: '2-digit',
     hour12: true,
   }
-  return formatDateTime(date, options)
+  // In the game's city, not the phone's (#527).
+  return cityDateTime(date, options)
 }
 
 /**
@@ -127,6 +128,7 @@ export function startOfToday() {
 
 import { parseEventDate } from './eventDate'
 import { formatDate, formatDateTime } from './dateFormat'
+import { cityDateKey, cityDateTime } from './cityTime'
 
 export { parseEventDate }
 
@@ -153,9 +155,9 @@ export function dayLabel(dateKey: string, todayKey: string): string {
   return formatDate(new Date(dateKey + 'T00:00:00'), { weekday: 'short', month: 'short', day: 'numeric' })
 }
 
-/** Calendar key for an event, in the viewer's timezone. */
+/** Calendar key for an event: its day in the city it's in, not on the viewer's phone (#527). */
 export function eventLocalDateKey(iso: string): string {
-  return localDateKey(parseEventDate(iso))
+  return cityDateKey(parseEventDate(iso))
 }
 
 type EventAttendeesRelation = readonly (EventAttendee | EventAttendeeCountEmbed)[] | null | undefined

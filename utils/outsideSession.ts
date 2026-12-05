@@ -5,6 +5,7 @@
 import { sessionConfirmation } from './externalFreshness'
 import { signupHost } from './feedItems'
 import type { ExternalSession } from '../types'
+import { cityParts } from './cityTime'
 import { BOOKING_PLATFORMS, KNOWN_SIGNUP_NAMES } from '../constants/schelagg'
 
 /** How many other dates "Also on" lists. */
@@ -110,11 +111,10 @@ export function listedLine(session: Pick<ExternalSession, 'source_id' | 'verifie
 
 /**
  * The time a feed card shows: when it starts, "6:00pm", never a range (Nov 30 2026: "6:00pm to 12"
- * crowded the tile; the end is on the event page and in the session sheet). Device time, like
- * every other card.
+ * crowded the tile; the end is on the event page and in the session sheet). In the city, like
+ * every other card (#527: it was the phone's time).
  */
 export function cardStartTime(startsAt: string): string {
-  const s = new Date(startsAt)
-  const h = s.getHours()
-  return `${h % 12 || 12}:${String(s.getMinutes()).padStart(2, '0')}${h < 12 ? 'am' : 'pm'}`
+  const { hour, minute } = cityParts(new Date(startsAt))
+  return `${hour % 12 || 12}:${String(minute).padStart(2, '0')}${hour < 12 ? 'am' : 'pm'}`
 }

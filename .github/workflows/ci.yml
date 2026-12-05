@@ -371,6 +371,11 @@ jobs:
       - name: Sheet check (dialog on desktop, bottom sheet on phones)
         if: success() || failure()
         run: node scripts/shots/sheet-flow.mjs --dist dist-mock --out a11y-report/sheets
+      # Game times are the city's on every phone (#527: a browser in Los Angeles showed a 7 PM
+      # Austin game at 5 PM, in London as "Tomorrow 1 AM"); every other check runs at Chicago time.
+      - name: Time zone check (game times in the city's zone, not the browser's)
+        if: success() || failure()
+        run: node scripts/shots/timezone-flow.mjs --dist dist-mock --out a11y-report/timezone
       # Phone browsers: closing a sheet keeps its content until it has slid away, and closing one
       # or switching tabs doesn't rebuild the screen (Dec 1 2026: every close flickered).
       - name: Keep-mounted check (sheets close whole, screens stay put)

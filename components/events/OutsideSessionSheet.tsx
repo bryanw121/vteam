@@ -7,7 +7,6 @@ import { ShareLinkButton } from '../ShareLinkButton'
 import { shared, theme, SURFACE_LABELS } from '../../constants'
 import { EXTERNAL_ARROW, OUTSIDE_SESSION_COPY } from '../../constants/copy'
 import { routes } from '../../utils/routes'
-import { formatDate } from '../../utils/dateFormat'
 import { formatSessionTimeRange, signupHost } from '../../utils/feedItems'
 import { sessionShareText } from '../../utils/outsideShare'
 import { directionsQuery, listedLine, signupButtonLabel } from '../../utils/outsideSession'
@@ -17,6 +16,7 @@ import { openInMaps } from '../../lib/openInMaps'
 import { useOutsideSessionLink } from '../../hooks/useOutsideSessionLink'
 import { useToday } from '../../hooks/useToday'
 import type { ExternalSession, IoniconName, OutsideSessionSheetProps, SessionLinkNotice } from '../../types'
+import { cityDate } from '../../utils/cityTime'
 
 /** The venue-check dialog's copy, as on the card (the sheet's button runs the same check). */
 function noticeCopy(notice: SessionLinkNotice, host: string) {
@@ -50,7 +50,7 @@ export function SheetRow({ icon, iconColor, main, sub, mainColor, children, test
   )
 }
 
-const dateLabel = (iso: string) => formatDate(new Date(iso), { weekday: 'short', month: 'short', day: 'numeric' })
+const dateLabel = (iso: string) => cityDate(new Date(iso))
 
 /** The sheet's body for one session; keyed by id, so the venue check starts fresh per session. */
 function SessionDetails({ session, alsoOn, onPickOther, onHide }: {

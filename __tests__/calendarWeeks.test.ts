@@ -9,7 +9,7 @@ import {
 } from '../utils/calendarWeeks'
 import { localDateKey } from '../utils'
 import { theme } from '../constants/theme'
-import { DST_DAYS, localDate } from './helpers/clock'
+import { DST_DAYS, cityWall, localDate } from './helpers/clock'
 import type { EventWithDetails } from '../types'
 
 describe('getWeekStart / getWeekDays / offsetDate', () => {
@@ -63,14 +63,14 @@ describe('buildMarkedDates', () => {
   const event = (event_date: string) => ({ event_date }) as EventWithDetails
 
   it('dots each day with a game on the viewer’s local date and marks the selected day', () => {
-    const evening = localDate(2026, 11, 14, 19) // local 7 PM; the next day in UTC for US zones
+    const evening = cityWall(2026, 11, 14, 19) // local 7 PM; the next day in UTC for US zones
     const marks = buildMarkedDates([event(evening.toISOString())], '2026-11-15')
     expect(marks['2026-11-14']).toEqual({ marked: true, dotColor: theme.colors.primary })
     expect(marks['2026-11-15']).toEqual({ selected: true, selectedColor: theme.colors.primary, selectedDotColor: theme.colors.white })
   })
 
   it('a selected day with games keeps its dot', () => {
-    const noon = localDate(2026, 11, 14, 12)
+    const noon = cityWall(2026, 11, 14, 12)
     expect(buildMarkedDates([event(noon.toISOString())], '2026-11-14')['2026-11-14']).toMatchObject({ marked: true, selected: true })
   })
 })

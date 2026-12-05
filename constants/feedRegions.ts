@@ -8,9 +8,10 @@ import { APP_NAME } from './copy'
  * Imported by `api/where.ts`, so this file stays free of React Native imports.
  */
 export const FEED_REGIONS = [
-  { id: 'austin', name: 'Austin', center: [30.2672, -97.7431] },
-  { id: 'dallas', name: 'Dallas', center: [32.7767, -96.797] },
-  { id: 'houston', name: 'Houston', center: [29.7604, -95.3698] },
+  // timeZone (#527): every game time in this city is shown in it, whatever the viewer's phone is set to.
+  { id: 'austin', name: 'Austin', center: [30.2672, -97.7431], timeZone: 'America/Chicago' },
+  { id: 'dallas', name: 'Dallas', center: [32.7767, -96.797], timeZone: 'America/Chicago' },
+  { id: 'houston', name: 'Houston', center: [29.7604, -95.3698], timeZone: 'America/Chicago' },
 ] as const
 
 /** Region shown when nothing says where the viewer is. */
