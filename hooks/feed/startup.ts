@@ -5,6 +5,7 @@ import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { BREAKPOINTS } from '../../constants/layout'
 import { getQueryData, invalidate, setQueryData } from '../../lib/query'
 import { isSafeStart } from '../../lib/crashRecovery'
+import { markFeedReady } from '../../lib/firstScreen'
 import { addMonths, monthKeyFromIso } from '../../utils/monthKeys'
 import { readFeedSnapshot, SNAPSHOT_MONTHS, writeFeedSnapshot } from '../../utils/feedSnapshot'
 import { FEED_PREFIX, feedMonthKey, feedState, withMonths } from './state'
@@ -27,6 +28,7 @@ import type { AnalyticsProps, EventWithDetails } from '../../types'
  */
 let firstPaintTracked = false
 export function trackFirstPaint(source: 'snapshot' | 'prefetch' | 'fetch', startedAt?: number): void {
+  markFeedReady()
   if (firstPaintTracked) return
   firstPaintTracked = true
   const timing = source === 'prefetch' ? feedPrefetchTiming() : null
