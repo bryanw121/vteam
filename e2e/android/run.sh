@@ -63,7 +63,7 @@ if ! maestro test e2e/android/flows/_warmup.yaml --test-output-dir "$OUT/warmup"
   fail environment
 fi
 
-if ! maestro test e2e/android/flows -e EVENT_ID="$EVENT_ID" --format junit --output "$OUT/report.xml" --test-output-dir "$OUT"; then
+if ! maestro test e2e/android/flows --exclude-tags ios-only -e EVENT_ID="$EVENT_ID" --format junit --output "$OUT/report.xml" --test-output-dir "$OUT"; then
   note "### Android app: a flow failed"
   # Name the failed flows from the JUnit report.
   node -e '
