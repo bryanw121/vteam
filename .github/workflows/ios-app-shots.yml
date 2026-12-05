@@ -51,10 +51,13 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Expo SDK 58's prebuilt modules need the newest Xcode on the runner, not its default.
-      - name: Use the newest Xcode
+      # Expo SDK 58: Xcode 26, but not 26.3 (its Swift 6.2 rejects expo-modules-jsi with
+      # "sending 'slot' risks causing data races", Dec 5 2026). Newest 26.0-26.2 on the runner.
+      - name: Use Xcode 26.0-26.2
         run: |
-          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          ls -d /Applications/Xcode_*.app
+          X=$(ls -d /Applications/Xcode_26.[0-2]*.app 2>/dev/null | sort -V | tail -1)
+          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
           sudo xcode-select -s "$X"
           xcodebuild -version
       - name: Generate the native project
