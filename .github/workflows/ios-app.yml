@@ -44,6 +44,9 @@ jobs:
       E2E_RUN_TAG: ios-r${{ github.run_id }}-${{ github.run_attempt }}
       MAESTRO_E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
       MAESTRO_E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+      # The XCUITest driver takes minutes to start on a cold hosted simulator; Maestro's default
+      # (about two minutes) failed both tries on the first green build (Dec 5 2026).
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '480000'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
