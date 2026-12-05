@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GRACE_MINUTES, judgeDeploy, metaTags, renderSummary, seriousErrors } from './production-watch.mjs'
+import { GRACE_MINUTES, judgeDeploy, judgeSignIn, metaTags, renderSummary, seriousErrors } from './production-watch.mjs'
 
 const at = iso => Date.parse(iso)
 
@@ -106,4 +106,20 @@ test('renderSummary lists every check and counts failures', () => {
   assert.match(md, /\*\*1 check failed\*\*/)
   assert.match(md, /\| Live runs main \| \*\*FAIL\*\* \| a \\\| b \|/)
   assert.match(md, /\| Deploy \| waiting \|/)
+})
+
+// Dec 4 2026: Sign in with Apple was off in live's Auth settings ("Provider (issuer …) is not enabled").
+test('sign-in methods: Apple off fails and names it', () => {
+  const v = judgeSignIn({ external: { email: true, google: true, apple: false } })
+  assert.equal(v.ok, false)
+  assert.match(v.detail, /apple/)
+  assert.doesNotMatch(v.detail, /google/)
+})
+
+test('sign-in methods: all on passes', () => {
+  assert.equal(judgeSignIn({ external: { email: true, google: true, apple: true, github: false } }).ok, true)
+})
+
+test('sign-in methods: a missing answer fails', () => {
+  assert.equal(judgeSignIn(null).ok, false)
 })
