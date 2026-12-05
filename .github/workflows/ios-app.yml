@@ -54,6 +54,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      # Expo SDK 58 builds with the newest Xcode; the runner's default can be older (#498's first
+      # run failed in ExpoModulesJSI's build phase).
+      - name: Use the newest Xcode on the runner
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
       - run: npm ci
       - name: Generate the native project (and CocoaPods)
         run: npx expo prebuild --platform ios
@@ -64,10 +71,18 @@ jobs:
         run: |
           WS=$(ls -d ios/*.xcworkspace | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
-          set -o pipefail
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+          # The whole log goes to a file; on failure the job log and summary show its errors, not
+          # only its last lines (the failing script phase's own output was cut off before).
+          if ! xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
             -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
-            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO | tail -40
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1; then
+            ERR=$(grep -nE "error:|\*\* BUILD FAILED|PhaseScriptExecution|Command .* failed" xcodebuild.log | tail -40)
+            echo "$ERR"
+            grep -n -B30 "PhaseScriptExecution.*failed\|Command PhaseScriptExecution failed" xcodebuild.log | tail -60 || true
+            { echo '### iPhone build failed'; echo '```'; echo "$ERR"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          tail -5 xcodebuild.log
           echo "APP_PATH=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)" >> "$GITHUB_ENV"
       - name: Install Maestro
         run: |
@@ -109,6 +124,7 @@ jobs:
         with:
           name: ios-app-results
           path: |
+            xcodebuild.log
             test-results/ios/
             ~/.maestro/tests/
           retention-days: 7
