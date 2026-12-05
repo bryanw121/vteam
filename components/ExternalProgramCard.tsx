@@ -2,7 +2,8 @@ import { memo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { shared, theme, SURFACE_ACCENTS, COMPACT_TEXT_SCALE } from '../constants'
+import { shared, theme, COMPACT_TEXT_SCALE } from '../constants'
+import { venueColor } from '../utils/venueColor'
 import { TimePill } from './ui'
 import { openExternalUrl } from '../lib/openExternalUrl'
 import { track } from '../lib/analytics'
@@ -22,14 +23,14 @@ const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 
 /**
  * A league or tournament run outside vteam (Schelagg's programs feed). Not a vteam event: there's
- * no RSVP here, so the whole card links out to the organizer's sign-up page. Dashed like
- * ExternalSessionCard, so it reads as "elsewhere". Tournaments get a date block spanning every day
+ * no RSVP here, so the whole card links out to the organizer's sign-up page. Its date block takes the venue's colour
+ * (`venueColor`), like ExternalSessionCard. Tournaments get a date block spanning every day
  * they're on (Nov · 14–15 · Sat–Sun) and, in lists (`compact`), how soon it is. `compact` leagues
  * have no date block: their list is ordered by sign-up deadline.
  */
 function ExternalProgramCardInner({ program: p, compact = false, menuInset = false, freeAgentCount = null, onOpen }: ExternalProgramCardProps) {
   const today = useToday()
-  const accent = p.surface ? SURFACE_ACCENTS[p.surface] : theme.colors.subtext
+  const fill = venueColor(p.venue, p.org)
   const urgency = programUrgency(p, today)
   const price = programPrice(p)
   const deadline = programDeadline(p, today)
@@ -62,15 +63,15 @@ function ExternalProgramCardInner({ program: p, compact = false, menuInset = fal
       testID="external-program-card"
     >
       {badge ? (
-        <View style={shared.programDateBlock} testID="external-program-date">
-          <Text style={shared.programDateMonth} maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.month}</Text>
-          <Text style={shared.programDateDays} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.days}</Text>
-          {badge.weekdays ? <Text style={shared.programDateWeekdays} maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.weekdays}</Text> : null}
+        <View style={[shared.programDateBlock, { backgroundColor: fill, borderColor: fill }]} testID="external-program-date">
+          <Text style={[shared.programDateMonth, shared.onVenueFill]} maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.month}</Text>
+          <Text style={[shared.programDateDays, shared.onVenueFill]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.days}</Text>
+          {badge.weekdays ? <Text style={[shared.programDateWeekdays, shared.onVenueFill]} maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.weekdays}</Text> : null}
         </View>
       ) : !compact && (
-        <View style={[shared.externalDateBlock, { backgroundColor: accent + '22' }]}>
-          <Text style={[shared.externalDay, { color: accent }]}>{DAYS[start.getDay()]}</Text>
-          <Text style={[shared.externalDate, { color: accent }]}>{start.getDate()}</Text>
+        <View style={[shared.externalDateBlock, { backgroundColor: fill }]}>
+          <Text style={[shared.externalDay, shared.onVenueFill]}>{DAYS[start.getDay()]}</Text>
+          <Text style={[shared.externalDate, shared.onVenueFill]}>{start.getDate()}</Text>
         </View>
       )}
       <View style={shared.externalBody}>

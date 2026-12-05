@@ -17,6 +17,7 @@ import { OutsideShareButton } from './OutsideShareButton'
 import { routes } from '../utils/routes'
 import { sessionShareText } from '../utils/outsideShare'
 import { cardStartTime, signupButtonLabel } from '../utils/outsideSession'
+import { venueColor } from '../utils/venueColor'
 
 type Props = {
   session: ExternalSession
@@ -83,8 +84,8 @@ function findingLabel(finding: Exclude<SessionLinkDecision, { action: 'open' }>)
  * A session another Austin venue or group runs (synced by Schelagg). Not a
  * vteam event: nobody RSVPs here. With `onOpen` (the feed, search) the card
  * shows the venue's note and opens the session sheet (#348), whose button
- * leaves for the sign-up page; without it the whole card links out. Dashed
- * border keeps it visibly distinct from club events. Before opening,
+ * leaves for the sign-up page; without it the whole card links out. Its time
+ * tile takes the venue's colour (`venueColor`). Before opening,
  * useOutsideSessionLink asks Schelagg whether the venue still lists it
  * (≤1.5s), and asks first if it was cancelled, moved or dropped.
  */
@@ -119,8 +120,8 @@ function ExternalSessionCardInner({ session, menuInset = false, onOpen }: Props)
       accessibilityLabel={`${session.title} at ${session.venue}, ${timeRange}. ${finding ? `${finding}. ` : confirmation.note ? `${confirmation.note}. ` : ''}${signupLabel ?? ''}`}
       testID="external-session-card"
     >
-      <View style={[shared.externalDateBlock, { width: 64, backgroundColor: theme.colors.time }]} testID="external-session-time">
-        <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.timeInk }]} numberOfLines={1}>{startLabel}</Text>
+      <View style={[shared.externalDateBlock, { width: 64, backgroundColor: venueColor(session.venue) }]} testID="external-session-time">
+        <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.onPrimary }]} numberOfLines={1}>{startLabel}</Text>
       </View>
 
       <View style={[shared.externalBody, { paddingRight: 36 }]}>
