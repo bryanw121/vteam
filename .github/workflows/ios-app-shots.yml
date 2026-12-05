@@ -36,7 +36,7 @@ env:
 jobs:
   shots:
     name: Build and screenshot (simulator)
-    runs-on: macos-15
+    runs-on: macos-26
     timeout-minutes: 90
     env:
       E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
@@ -51,15 +51,22 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Expo SDK 58 builds with Xcode 26. A simulator build compiles expo-modules-jsi from source
-      # (EAS uses a prebuilt device copy), and Swift 6's data-race check rejects it ("sending 'slot'
-      # risks causing data races", Dec 5 2026, 26.2 and 26.3 alike), so the build relaxes it below.
-      - name: Use Xcode 26.0-26.2
+      # The same runner and Xcode as the iPhone flows job (ios-app.yml): Xcode 26.0-26.3 fail in
+      # expo-modules-jsi ("sending 'slot' risks causing data races", #498 and here on Dec 5 2026);
+      # 26.6 builds it. __tests__/iosWorkflows.test.ts keeps every iOS workflow on one choice.
+      - name: Use the Xcode the store build uses
+        env:
+          XCODES: '27.1 26.6'
         run: |
-          ls -d /Applications/Xcode_*.app
-          X=$(ls -d /Applications/Xcode_26.[0-2]*.app 2>/dev/null | sort -V | tail -1)
-          [ -n "$X" ] || X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
-          sudo xcode-select -s "$X"
+          for V in $XCODES; do
+            XC=$(ls -d /Applications/Xcode_${V}*.app 2>/dev/null | sort -V | tail -1)
+            [ -n "$XC" ] && break
+          done
+          if [ -z "$XC" ]; then
+            echo "::error::None of Xcode $XCODES is on this runner. Installed: $(ls /Applications | grep Xcode_ | tr '\n' ' ')"
+            exit 1
+          fi
+          sudo xcode-select -s "$XC"
           xcodebuild -version
       - name: Generate the native project
         run: npx expo prebuild --platform ios
