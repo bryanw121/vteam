@@ -116,8 +116,14 @@ export const ANALYTICS_EVENTS = {
   appearanceChanged: 'appearance_changed',
   /** Pay to join (#448): the viewer joined a game paid on Squarespace and their 10-minute hold began. */
   payHoldStarted: 'pay_hold_started',
-  /** They opened the store's product page. */
+  /** They opened the store's product page. props: { team } */
   payCheckoutOpened: 'pay_checkout_opened',
+  /** Team pass (Dec 5 2026): the pass picker opened. */
+  payPassPickerShown: 'pay_pass_picker_shown',
+  /** They held a Team pass's spots. props: { spots, named } */
+  payTeamHeld: 'pay_team_held',
+  /** They named or cleared a teammate spot. props: { cleared } */
+  payTeamSpotNamed: 'pay_team_spot_named',
   /** Their hold was marked paid while the screen was open. */
   payHoldPaid: 'pay_hold_paid',
   /** Their hold ran out and the spot went. */

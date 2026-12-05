@@ -21,6 +21,8 @@ export const IDS = {
     fridayNight: id('e1000000', 5), beginnerClinic: id('e1000000', 6), grassTriples: id('e1000000', 7), coedSixes: id('e1000000', 8),
     morningDrills: id('e1000000', 9), pastSand: id('e1000000', 10), pastIndoor: id('e1000000', 11), pastHosted: id('e1000000', 12),
     nextWeekSand: id('e1000000', 13), nextWeekIndoor: id('e1000000', 14),
+    // Team passes (Dec 5 2026): past the feed's month, so they stay out of the Events screens.
+    teamOpen: id('e1000000', 15), teamPaid: id('e1000000', 16),
   },
   // `shared`: not in the tables (as for a guest or a non-member); only get_public_tournament answers it (#282).
   tournament: { upcoming: id('d1000000', 1), past: id('d1000000', 2), open: id('d1000000', 3), shared: id('d1000000', 9) },
@@ -111,6 +113,8 @@ export function buildFixtures(now) {
     ev('morningDrills', { title: 'Setter Footwork Drills', club_id: C.eastside, location: 'Butler Park Sand Courts', event_date: t.naive(6, 8, 0), duration_minutes: 60, max_attendees: 6, surface: 'sand' }),
     ev('nextWeekSand', { title: 'Sand Doubles at Butler', club_id: C.eastside, location: 'Butler Park Sand Courts', event_date: t.naive(8, 16, 0), duration_minutes: 180, max_attendees: 16, surface: 'sand' }),
     ev('nextWeekIndoor', { title: 'Indoor Open Gym', created_by: P.jordanr, club_id: C.indoor, location: 'Dittmar Recreation Center', event_date: t.naive(9, 19, 30), max_attendees: 12, price: 5 }),
+    ev('teamOpen', { title: 'Saturday Team Day', created_by: P.jordanr, club_id: C.indoor, location: 'Vex Volleyball Gym', event_date: t.naive(40, 10, 0), duration_minutes: 240, max_attendees: 24, price: 12 }),
+    ev('teamPaid', { title: 'Sunday Team Day', created_by: P.jordanr, club_id: C.indoor, location: 'Vex Volleyball Gym', event_date: t.naive(41, 10, 0), duration_minutes: 240, max_attendees: 24, price: 12 }),
     ev('pastSand', { title: 'Sand Doubles at Butler', club_id: C.eastside, location: 'Butler Park Sand Courts', event_date: t.naive(-6, 16, 0), duration_minutes: 180, max_attendees: 16, surface: 'sand' }),
     ev('pastIndoor', { title: 'Indoor Open Gym', created_by: P.jordanr, club_id: C.indoor, location: 'Dittmar Recreation Center', event_date: t.naive(-5, 19, 30), max_attendees: 12, price: 5 }),
     ev('pastHosted', { title: 'Halloween Warm-up Scrimmage', club_id: C.eastside, location: 'Butler Park Sand Courts', event_date: t.naive(-2, 17, 0), max_attendees: 12, surface: 'sand' }),
@@ -119,7 +123,7 @@ export function buildFixtures(now) {
   const event_tags = [
     ['lunchPepper', 'openPlay'], ['fridayNight', 'openPlay'], ['fridayNight', 'league'], ['sundaySand', 'openPlay'], ['beginnerClinic', 'clinic'],
     ['tuesdayIndoor', 'openPlay'], ['queensOfCourt', 'tournament'], ['grassTriples', 'openPlay'], ['coedSixes', 'openPlay'], ['morningDrills', 'clinic'],
-    ['nextWeekSand', 'openPlay'], ['nextWeekIndoor', 'openPlay'], ['pastSand', 'openPlay'], ['pastIndoor', 'openPlay'], ['pastHosted', 'openPlay'],
+    ['nextWeekSand', 'openPlay'], ['nextWeekIndoor', 'openPlay'], ['teamOpen', 'openPlay'], ['teamPaid', 'openPlay'], ['pastSand', 'openPlay'], ['pastIndoor', 'openPlay'], ['pastHosted', 'openPlay'],
   ].map(([e, tag]) => ({ event_id: E[e], tag_id: T[tag] }))
 
   // Attendance: who's in, in join order. `n` attending from ALL (skipping the host), then waitlist.
@@ -141,6 +145,8 @@ export function buildFixtures(now) {
   roster('morningDrills', [ME, P.carlosm])
   roster('nextWeekSand', [ME, P.jordanr, P.priyap])
   roster('nextWeekIndoor', [P.jordanr])
+  roster('teamOpen', [P.jordanr, P.priyap, P.danielk, P.noahb, P.samn])
+  roster('teamPaid', [P.jordanr, ME, P.priyap])
   roster('pastSand', [ME, P.jordanr, P.priyap, P.marcusw, P.sofiag, P.liamo, P.emmat, P.zoeyl], { teams: true })
   roster('pastIndoor', [P.jordanr, ME, P.aishak, P.danielk, P.noahb, P.hannahs])
   // No-show flag (#151): Jordan marked Maya as a no-show at the last indoor gym (the event-details-noshow screen).
@@ -149,9 +155,11 @@ export function buildFixtures(now) {
 
   const event_guests = [
     { id: id('e2000000', 1), event_id: E.sundaySand, added_by: P.jordanr, first_name: 'Chris', last_name: 'Reyes', status: 'attending', joined_at: t.ago(60 * 20), team_number: 2, team_pinned: false },
+    // The viewer's Team pass on Sunday Team Day: one teammate named, two spots still open.
+    ...['Maya', 'Open spot', 'Open spot'].map((first_name, i) => ({ id: id('e2000000', 10 + i), event_id: E.teamPaid, added_by: ME, first_name, last_name: '', status: 'attending', joined_at: t.ago(60 * 2 - i), team_number: null, team_pinned: false, pass_hold_id: id('e7100000', 2) })),
   ]
   // "I've paid" (#6): the viewer marked the Friday game paid (the leave sheet's paid line, #171).
-  const event_payments = [{ event_id: E.fridayNight, user_id: ME, paid_at: t.ago(60 * 20) }]
+  const event_payments = [{ event_id: E.fridayNight, user_id: ME, paid_at: t.ago(60 * 20) }, { event_id: E.teamPaid, user_id: ME, paid_at: t.ago(115) }]
   const event_cohosts = [
     { event_id: E.sundaySand, user_id: P.priyap, added_by: ME, added_at: t.iso(-5) },
   ]
@@ -411,13 +419,17 @@ export function buildFixtures(now) {
   const event_payment_links = [
     { event_id: E.tuesdayIndoor, store_id: store, product_id: 'sqs-open-gym', variant_id: null, product_url: 'https://www.austinsandclub.com/shop/open-gym', product_title: 'Open gym drop-in', price_cents: 500, updated_at: t.ago(60 * 24) },
     { event_id: E.grassTriples, store_id: store, product_id: 'sqs-triples', variant_id: null, product_url: 'https://www.austinsandclub.com/shop/grass-triples', product_title: 'Grass triples', price_cents: 1200, updated_at: t.ago(60 * 24) },
+    ...[E.teamOpen, E.teamPaid].map(event_id => ({ event_id, store_id: store, product_id: 'sqs-day-pass', variant_id: null, product_url: 'https://www.austinsandclub.com/shop/day-pass', product_title: 'Individual Day Pass', price_cents: 1200, updated_at: t.ago(60 * 24) })),
   ]
+  // Team passes (Dec 5 2026): a 4-spot Team Day Pass beside the Individual one.
+  const event_team_passes = [E.teamOpen, E.teamPaid].map(event_id => ({ event_id, store_id: store, product_id: 'sqs-team-pass', variant_id: null, product_url: 'https://www.austinsandclub.com/shop/team-day-pass', product_title: 'Team Day Pass', price_cents: 4400, spots: 4, updated_at: t.ago(60 * 24) }))
   const payment_stores = [{ id: store, owner_id: ME, club_id: null, provider: 'squarespace', name: 'Austin Sand Club', domain: 'www.austinsandclub.com', defaults: {}, last_synced_at: t.ago(1), can_read_refunds: true, created_at: t.ago(60 * 24 * 10) },
     // A club's store, so Settings -> Payments shows whose games each store is for.
     { id: 'a7c1e9d2-4b3f-4e8a-9c21-6f5d3b2a1e07', owner_id: ME, club_id: C.eastside, provider: 'squarespace', name: 'Eastside Sand Social Shop', domain: 'eastsidesand.squarespace.com', defaults: {}, last_synced_at: t.ago(5), can_read_refunds: false, created_at: t.ago(60 * 24 * 3) }]
   const payment_order_items = [{ store_id: store, order_id: 'sqs-order-1', order_number: '1042', line_item_id: 'li-1', email: 'friend.of.jordan@example.com', amount_cents: 500, product_id: 'sqs-open-gym', status: 'unmatched', reason: 'no-hold', hold_id: null, created_at: t.ago(60 * 3) }]
   const event_payment_holds = [
     { id: id('e7100000', 1), event_id: E.tuesdayIndoor, user_id: ME, held_at: t.ago(2), expires_at: t.ago(-8), paid_at: null, order_id: null, line_item_id: null, alt_email: null, released_at: null, reminded_at: null },
+    { id: id('e7100000', 2), event_id: E.teamPaid, user_id: ME, held_at: t.ago(120), expires_at: t.ago(110), paid_at: t.ago(115), order_id: 'sqs-order-9', line_item_id: 'li-9', alt_email: null, released_at: null, reminded_at: null, paid_cents: 4400, paid_with: 'squarespace', spots: 4 },
   ]
 
   return {
@@ -428,7 +440,7 @@ export function buildFixtures(now) {
     tournament_matches, tournament_sets, tournament_comments, tournament_team_invitations: [], tournament_team_join_requests: [],
     conversations, conversation_members, messages, message_reactions,
     notifications, user_badges, user_settings, chat_silences, event_bring_items, event_bring_claims,
-    app_config: [], push_tokens: [], feedback_submissions: [], app_events: [], event_court_queues, event_payment_links, event_payment_holds, payment_stores, payment_order_items,
+    app_config: [], push_tokens: [], feedback_submissions: [], app_events: [], event_court_queues, event_payment_links, event_team_passes, event_payment_holds, payment_stores, payment_order_items,
   }
 }
 

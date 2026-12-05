@@ -23,7 +23,7 @@ export function useLeaveFlow(opts: {
   sendDm: (otherUserId: string, text: string) => Promise<boolean>
   openDm: (otherUserId: string) => Promise<unknown> | void
   /** Pay to join (#448/#454): a player who paid online leaves through leave_paid_game. */
-  pay?: Pick<PayToJoinApi, 'hold' | 'link' | 'leavePaid'>
+  pay?: Pick<PayToJoinApi, 'hold' | 'link' | 'leavePaid' | 'priceCents'>
 }) {
   const { event, userId, status, isHostOrCohost, iPaid, hostName, attendance, sendDm, openDm, pay } = opts
   const [sheet, setSheet] = useState<{ subtitle: string; lines: LeaveConsequence[]; showReason: boolean; refund: RefundOffer | null } | null>(null)
@@ -32,7 +32,7 @@ export function useLeaveFlow(opts: {
   function open() {
     if (!event) return
     const now = Date.now()
-    const refund = isHostOrCohost || !pay ? null : refundOffer(pay.hold, pay.link?.price_cents ?? null, event.event_date, isTournamentEvent(event), now)
+    const refund = isHostOrCohost || !pay ? null : refundOffer(pay.hold, pay.priceCents ?? pay.link?.price_cents ?? null, event.event_date, isTournamentEvent(event), now)
     // Paid online: the sheet's refund choice replaces the "You marked it paid" line.
     const lines = leaveConsequences({ ...event, hostName }, status, { isHostOrCohost, paid: iPaid && !refund }, now)
     const within24h = hostWillBeTold(event.event_date, now)

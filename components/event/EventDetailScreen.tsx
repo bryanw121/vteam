@@ -29,10 +29,14 @@ import { EventRecapCards } from '../../components/event/EventRecapCards'
 import { EventDialogs } from '../../components/event/EventDialogs'
 import { DragGhost } from '../../components/event/DragGhost'
 import { PayToJoinSheet } from '../../components/event/PayToJoinSheet'
+import { PassPickerSheet } from '../../components/event/PassPickerSheet'
 import { usePaymentLinked, usePayToJoin } from '../../hooks/event/usePayToJoin'
 import { canJoinWithCredit } from '../../utils/payRefund'
 import { heldFooter, showsJoinAtOnce } from '../../utils/payToJoin'
-import { REFUND_COPY } from '../../constants/payCopy'
+import { PAY_COPY, REFUND_COPY, TEAM_COPY } from '../../constants/payCopy'
+import { formatCents } from '../../utils/price'
+import { track } from '../../lib/analytics'
+import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { theme, SWIPE_NAVIGATION } from '../../constants'
 import { EVENT_TAB } from '../../utils/eventDetail'
 import { profileDisplayName } from '../../utils'
@@ -90,6 +94,9 @@ export default function EventDetail() {
   const [footerHeight, setFooterHeight] = useState(80)
   const pay = usePayToJoin({ eventId: id, isAttending: eventStatus.isAttending, title: event?.title ?? '' })
   const hostName = event?.profiles ? profileDisplayName(event.profiles) : 'the host'
+  // A game with a Team pass (Dec 5 2026): Join opens Individual | Team pass. Not for hosts, nor
+  // when an open play credit pays (a credit is one spot), nor on a game that needs approval.
+  const offerPasses = !!pay.teamPass && !isHostOrCohost && !canJoinWithCredit(pay.creditSpots) && event?.requires_approval !== true
 
   const joinIntent = useJoinIntent({ eventId: id, userId, event, loading: data.isLoading, status: eventStatus, over: eventOver, requiresApproval: event?.requires_approval === true, attendance })
   const leave = useLeaveFlow({ event, userId, status: eventStatus, isHostOrCohost, iPaid: payments.iPaid, hostName, attendance, sendDm, openDm, pay })
@@ -225,9 +232,12 @@ export default function EventDetail() {
                 creditJoinLabel={!isHostOrCohost && canJoinWithCredit(pay.creditSpots) ? REFUND_COPY.joinWithCredit : null}
                 onJoinWithCredit={() => { void pay.joinWithCredit() }}
                 payHeld={(() => {
-                  const f = !isHostOrCohost && eventStatus.isAttending ? heldFooter(pay.phase, pay.link?.price_cents ?? null, pay.msLeft) : null
-                  return f ? { ...f, onPress: pay.openSheet } : null
+                  const f = !isHostOrCohost && eventStatus.isAttending ? heldFooter(pay.phase, pay.priceCents, pay.msLeft) : null
+                  return f ? { ...f, onPress: pay.openSheet, giveUpLabel: pay.isTeam ? PAY_COPY.giveUpTeam : undefined } : null
                 })()}
+                onJoinPick={offerPasses ? () => { track(ANALYTICS_EVENTS.payPassPickerShown, {}); pay.openPassSheet() } : undefined}
+                joinPickLabel={offerPasses && pay.link ? TEAM_COPY.joinFrom(formatCents(Math.min(pay.link.price_cents, pay.teamPass?.price_cents ?? Infinity))) : null}
+                hideAddGuest={!!pay.teamPass && !isHostOrCohost}
               />
             )}
           </>
@@ -256,6 +266,7 @@ export default function EventDetail() {
       {headerActions}
 
       <PayToJoinSheet pay={pay} isAttending={eventStatus.isAttending} />
+      <PassPickerSheet pay={pay} spotsLeft={eventStatus.spotsLeft} onJoinIndividual={() => { void attendance.join() }} joining={attendance.joining} />
 
       <DragGhost drag={drag} attendees={roster.attendees} assignments={teams.assignments} />
     </View>

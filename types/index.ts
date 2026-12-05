@@ -3071,7 +3071,28 @@ export type PaymentHoldRow = {
   /** What they actually paid (a discount code can make it less than the price), #454. */
   paid_cents?: number | null
   paid_with?: 'squarespace' | 'credit' | null
+  /** How many spots the hold covers: 1, or a Team pass's size (Dec 5 2026). */
+  spots?: number
 }
+
+/** `event_team_passes`: a game's Team pass, beside its Individual pass (Dec 5 2026). Anyone may read. */
+export type TeamPassRow = {
+  event_id: string
+  store_id: string
+  product_id: string
+  variant_id: string | null
+  product_url: string
+  product_title: string | null
+  price_cents: number
+  /** Spots it covers, the buyer's own included (2–24). */
+  spots: number
+}
+
+/** One teammate spot on the viewer's Team pass (an `event_guests` row). "Open spot" until named. */
+export type TeamSpot = { id: string; first_name: string }
+
+/** Which pass the pass picker has chosen. */
+export type PassChoice = 'individual' | 'team'
 
 /** Leaving a paid game (#454): credit (24+ hours out), ask the host for money back, or just leave. */
 export type RefundChoice = 'credit' | 'refund' | 'none'
@@ -3082,6 +3103,8 @@ export type RefundOffer = {
   early: boolean
   /** Tagged Tournament: no credit, refunds go through the organizer. */
   tournament: boolean
+  /** Paid with a Team pass: no credit (a credit is one spot), the host refunds the whole pass. */
+  team: boolean
   /** What a money-back request is worth. */
   amountCents: number
   /** Pre-selected on the sheet. */
@@ -3139,6 +3162,22 @@ export type PayToJoinApi = {
   joinWithCredit: () => Promise<boolean>
   /** Leave a paid game: credit, ask for money back, or just leave. */
   leavePaid: (choice: RefundChoice, hostName: string) => Promise<boolean>
+  /** The game's Team pass, when it has one (Dec 5 2026). */
+  teamPass: TeamPassRow | null
+  /** The viewer's hold is a Team pass. */
+  isTeam: boolean
+  /** What the viewer's hold pays: the Team pass's price for a team hold, else the game's. */
+  priceCents: number | null
+  /** The viewer's teammate spots (a team hold only), in the order they were made. */
+  teamSpots: TeamSpot[]
+  /** Hold every spot of the Team pass, naming any teammates now (the rest stay open). */
+  joinTeam: (names: string[]) => Promise<boolean>
+  /** Name, rename or clear (empty) a teammate spot, before or after paying, until the start. */
+  renameSpot: (spotId: string, name: string) => Promise<boolean>
+  /** The pass picker (Individual or Team) Join opens on a game with a Team pass. */
+  passSheetOpen: boolean
+  openPassSheet: () => void
+  closePassSheet: () => void
 }
 
 /** `payment_stores` as the host reads it (never the key). */
@@ -3194,12 +3233,20 @@ export type UnmatchedPayment = {
 /** How players pay for a game, in the host form. */
 export type HostPayMode = 'free' | 'squarespace' | 'venmo'
 
+/** A Team pass the host links beside the game's product: the product and how many spots it covers. */
+export type HostTeamPass = HostPayLink & { spots: number }
+
 /** The host form's payment state (`useHostPayLink`). */
 export type HostPayApi = {
   mode: HostPayMode
   setMode: (mode: HostPayMode) => void
   link: HostPayLink | null
   pick: (link: HostPayLink) => void
+  /** The optional Team pass (Dec 5 2026). */
+  team: HostTeamPass | null
+  pickTeam: (link: HostPayLink) => void
+  setTeamSpots: (spots: number) => void
+  clearTeam: () => void
 }
 
 /** Cursor pagination (`utils/cursor.ts`, Dec 2 2026): where the next page starts. */

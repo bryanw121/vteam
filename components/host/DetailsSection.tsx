@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Text, TextInput } from '../ui/Text'
-import { Chip } from '../ui'
+import { Chip, IconButton } from '../ui'
 import { SURFACE_OPTIONS, shared, theme } from '../../constants'
 import { normalizePriceText, parsePrice, sanitizePriceInput } from '../../utils'
 import { Button } from '../Button'
@@ -41,6 +41,7 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
   const stores = storeList.data ?? []
   const storesLoading = storeList.isLoading
   const [picking, setPicking] = useState(false)
+  const [pickingTeam, setPickingTeam] = useState(false)
   return (
     <>
       {/* ── Price: Free | Squarespace | Venmo (#448) ── */}
@@ -82,6 +83,8 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
           )
         )}
 
+        {pay.mode === 'squarespace' && pay.link && <TeamPassBlock pay={pay} storeName={stores.find(st => st.id === pay.link?.storeId)?.name} onPick={() => setPickingTeam(true)} />}
+
         {pay.mode === 'venmo' && (
           <>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 12 }}>
@@ -122,7 +125,54 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
         )}
       </View>
       <PayProductSheet visible={picking} stores={stores} current={pay.link} onPick={pay.pick} onDismiss={() => setPicking(false)} />
+      <PayProductSheet
+        visible={pickingTeam}
+        stores={stores.filter(st => st.id === pay.link?.storeId)}
+        current={pay.team}
+        exclude={pay.link}
+        title={PAY_FORM_COPY.teamPickerTitle}
+        onPick={pay.pickTeam}
+        onDismiss={() => setPickingTeam(false)}
+      />
     </>
+  )
+}
+
+/**
+ * The optional Team pass (Dec 5 2026): a second product from the same store that pays for a
+ * whole team, and how many spots it covers.
+ */
+function TeamPassBlock({ pay, storeName, onPick }: { pay: HostDetailsSectionProps['pay']; storeName?: string; onPick: () => void }) {
+  const team = pay.team
+  return (
+    <View style={styles.team} testID="event-pay-team">
+      <Text style={shared.hostFieldLabel}>{PAY_FORM_COPY.teamHeading}</Text>
+      {team ? (
+        <>
+          <View style={styles.picked}>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.pickedTitle} numberOfLines={2}>{team.productTitle}</Text>
+              <Text style={shared.caption}>{`${formatCents(team.priceCents)} · ${storeName ?? 'Squarespace'}`}</Text>
+            </View>
+            <Button label={PAY_FORM_COPY.change} variant="ghost" size="sm" fullWidth={false} onPress={onPick} testID="event-pay-team-change" />
+            <Button label={PAY_FORM_COPY.remove} variant="ghost" size="sm" fullWidth={false} onPress={pay.clearTeam} testID="event-pay-team-remove" />
+          </View>
+          <View style={styles.spotsRow}>
+            <Text style={styles.pickedTitle}>{PAY_FORM_COPY.teamSpots}</Text>
+            <View style={styles.stepper}>
+              <IconButton icon="remove" label="One spot fewer" size={44} onPress={() => pay.setTeamSpots(team.spots - 1)} testID="event-pay-team-fewer" />
+              <Text style={styles.spots} testID="event-pay-team-spots">{team.spots}</Text>
+              <IconButton icon="add" label="One spot more" size={44} onPress={() => pay.setTeamSpots(team.spots + 1)} testID="event-pay-team-more" />
+            </View>
+          </View>
+        </>
+      ) : (
+        <>
+          <Text style={shared.caption}>{PAY_FORM_COPY.teamNote}</Text>
+          <Button testID="event-pay-team-add" label={PAY_FORM_COPY.addTeam} variant="secondary" icon="people-outline" onPress={onPick} />
+        </>
+      )}
+    </View>
   )
 }
 
@@ -154,4 +204,8 @@ export function SurfaceSection({ form, setField }: Pick<HostDetailsSectionProps,
 const styles = StyleSheet.create({
   picked: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginTop: 12 },
   pickedTitle: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
+  team: { gap: theme.spacing.sm, marginTop: 12, borderTopWidth: 1, borderTopColor: theme.colors.border, paddingTop: 12 },
+  spotsRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.sm },
+  stepper: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
+  spots: { minWidth: 28, textAlign: 'center', fontSize: theme.font.size.lg, fontWeight: theme.font.weight.bold, color: theme.colors.text, fontVariant: ['tabular-nums'] },
 })

@@ -5,7 +5,7 @@ import { Text, TextInput } from '../ui/Text'
 import { Spinner } from '../ui'
 import { Button } from '../Button'
 import { theme } from '../../constants'
-import { PAY_COPY, REFUND_COPY } from '../../constants/payCopy'
+import { PAY_COPY, REFUND_COPY, TEAM_COPY } from '../../constants/payCopy'
 import { canJoinWithCredit, creditLabel } from '../../utils/payRefund'
 import { copyText } from '../../lib/clipboard'
 import { toast } from '../../lib/toast'
@@ -28,13 +28,13 @@ type Props = { pay: PayToJoinApi; isAttending: boolean }
 export function PayToJoinPanel({ pay, isAttending }: Props) {
   const { link, state } = pay
   if (!link) return null
-  const price = formatCents(link.price_cents)
+  const price = formatCents(pay.priceCents ?? link.price_cents)
 
   if (state === 'paid') {
     return (
       <View testID="pay-paid" style={[styles.status, { backgroundColor: theme.colors.toastSuccessBg }]}>
         <Ionicons name="checkmark-circle" size={22} color={theme.colors.text} />
-        <Text style={styles.statusText}>{PAY_COPY.paid(price)}</Text>
+        <Text style={styles.statusText}>{pay.isTeam ? TEAM_COPY.paid(price) : PAY_COPY.paid(price)}</Text>
       </View>
     )
   }
@@ -55,6 +55,9 @@ export function PayToJoinPanel({ pay, isAttending }: Props) {
           </View>
         ) : (
           <Text testID="pay-price-note" style={styles.note}>{PAY_COPY.before(price)}</Text>
+        )}
+        {pay.teamPass && (
+          <Text testID="pay-team-note" style={styles.note}>{`${TEAM_COPY.team}: ${formatCents(pay.teamPass.price_cents)} for ${pay.teamPass.spots} spots.`}</Text>
         )}
       </View>
     )
@@ -139,7 +142,7 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
       <View style={[styles.status, { backgroundColor: theme.colors.toastWarningBg }]}>
         <Ionicons name="time-outline" size={20} color={theme.colors.text} />
         <Text style={styles.statusText}>
-          {checkingNow ? PAY_COPY.checking : PAY_COPY.held}
+          {checkingNow ? PAY_COPY.checking : pay.isTeam ? TEAM_COPY.held(pay.teamSpots.length + 1) : PAY_COPY.held}
         </Text>
         {checkingNow && <Spinner label={PAY_COPY.checking} />}
         {!checkingNow && (

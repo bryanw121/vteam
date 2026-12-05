@@ -12,12 +12,13 @@ import { ANALYTICS_EVENTS, STALE } from '../../constants'
 import { HOLD_RECHECK_FOR_MS, HOLD_RECHECK_MS, holdMsLeft, holdState, isFreshHold, needsHoldRecheck, payPhase } from '../../utils/payToJoin'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { eventKeys } from './keys'
-import { fetchPaymentLink } from './paymentLink'
-import type { PaymentHoldRow, PaymentLinkRow, PayToJoinApi, RefundChoice } from '../../types'
+import { fetchPaymentLink, fetchTeamPass } from './paymentLink'
+import { TEAM_COPY } from '../../constants/payCopy'
+import type { PaymentHoldRow, PayToJoinApi, RefundChoice, TeamSpot } from '../../types'
 
 const db = supabase
 
-export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, left_at, alt_email, paid_cents, paid_with'
+export const HOLD_COLUMNS = 'id, event_id, user_id, held_at, expires_at, paid_at, released_at, left_at, alt_email, paid_cents, paid_with, spots'
 
 export const payKeys = {
   link: (eventId: string) => queryKey('event', eventId, 'payLink'),
@@ -26,6 +27,16 @@ export const payKeys = {
   open: (userId: string) => queryKey('payHolds', userId),
   /** Credits the viewer has that one game takes (#454). */
   credit: (eventId: string, userId: string) => queryKey('event', eventId, 'payCredit', userId),
+  /** The game's Team pass (Dec 5 2026). */
+  team: (eventId: string) => queryKey('event', eventId, 'payTeam'),
+  /** The viewer's teammate spots on one hold. */
+  spots: (holdId: string) => queryKey('payTeamSpots', holdId),
+}
+
+async function fetchTeamSpots(holdId: string): Promise<TeamSpot[]> {
+  const { data, error } = await db.from('event_guests').select('id, first_name').eq('pass_hold_id', holdId).order('joined_at').order('id')
+  if (error) throw error
+  return (data as TeamSpot[] | null) ?? []
 }
 
 async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRow | null> {
@@ -54,6 +65,13 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   const linked = !!link.data
   const holdKey = userId && linked ? payKeys.hold(eventId, userId) : null
   const hold = useQuery(holdKey, () => fetchHold(eventId, userId as string), { staleMs: 5_000 })
+  const team = useQuery(linked ? payKeys.team(eventId) : null, () => fetchTeamPass(eventId), { staleMs: STALE.detail })
+  const isTeam = (hold.data?.spots ?? 1) > 1 && !hold.data?.released_at && !hold.data?.left_at
+  const spotsKey = isTeam && hold.data ? payKeys.spots(hold.data.id) : null
+  const spots = useQuery(spotsKey, () => fetchTeamSpots(hold.data?.id as string), { staleMs: STALE.detail })
+  const priceCents = isTeam && team.data ? team.data.price_cents : link.data?.price_cents ?? null
+  const productUrl = isTeam && team.data ? team.data.product_url : link.data?.product_url ?? null
+  const [passSheetOpen, setPassSheetOpen] = useState(false)
 
   // Open play credits this game takes (its store; none for a tournament, #454): linked games, signed-in players.
   const credit = useQuery(
@@ -147,12 +165,12 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   }, [state])
 
   const pay = useCallback(async () => {
-    if (!link.data) return
-    track(ANALYTICS_EVENTS.payCheckoutOpened, {})
+    if (!productUrl) return
+    track(ANALYTICS_EVENTS.payCheckoutOpened, { team: isTeam })
     if (holdId) { markCheckoutOpened(holdId); setCheckoutHold(holdId) }
-    await openCheckout(link.data.product_url)
+    await openCheckout(productUrl)
     await checkNow()
-  }, [link.data, checkNow, holdId])
+  }, [productUrl, checkNow, holdId, isTeam])
 
   // The 5- and 1-minute banners, on any screen, while the spot is held.
   useEffect(() => {
@@ -202,7 +220,34 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     return true
   }, [eventId, afterChange])
 
+  const joinTeam = useCallback(async (names: string[]) => {
+    const { error } = await supabase.rpc('join_with_team_pass' as never, { p_event_id: eventId, p_names: names } as never)
+    await afterChange()
+    if (error) { toast.error(TEAM_COPY.joinFailed, error); return false }
+    track(ANALYTICS_EVENTS.payTeamHeld, { spots: team.data?.spots ?? 0, named: names.filter(n => n.trim()).length })
+    setPassSheetOpen(false)
+    return true
+  }, [eventId, afterChange, team.data])
+
+  const renameSpot = useCallback(async (spotId: string, name: string) => {
+    const { error } = await supabase.rpc('set_team_spot_name' as never, { p_guest_id: spotId, p_name: name } as never)
+    if (error) { toast.error(TEAM_COPY.saveFailed, error); return false }
+    if (spotsKey) await spots.refetch({ force: true })
+    invalidate(eventKeys.root(eventId))
+    track(ANALYTICS_EVENTS.payTeamSpotNamed, { cleared: !name.trim() })
+    return true
+  }, [eventId, spotsKey, spots])
+
   return {
+    teamPass: team.data ?? null,
+    isTeam,
+    priceCents,
+    teamSpots: spots.data ?? [],
+    joinTeam,
+    renameSpot,
+    passSheetOpen,
+    openPassSheet: () => setPassSheetOpen(true),
+    closePassSheet: () => setPassSheetOpen(false),
     creditSpots: credit.data ?? null,
     joinWithCredit,
     leavePaid,

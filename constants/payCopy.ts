@@ -25,6 +25,40 @@ export const PAY_COPY = {
   /** Footer while the spot is held and not paid (Dec 3 2026): what's left to do, never "Leave event". */
   footerPay: (price: string, left: string) => `Pay ${price} · ${left}`,
   giveUp: 'Give up spot',
+  giveUpTeam: 'Give up spots',
+} as const
+
+/** Team passes (Dec 5 2026): pick a pass, hold the team's spots, name teammates any time before the start. */
+export const TEAM_COPY = {
+  pickTitle: 'Pick a pass',
+  individual: 'Individual',
+  individualNote: '1 spot: just you',
+  team: 'Team pass',
+  teamNote: (spots: number) => `${spots} spots: you + ${spots - 1}`,
+  savesSingles: (amount: string, spots: number) => `${amount} less than ${spots} singles`,
+  needs: (spots: number, left: number) => `Needs ${spots} spots · ${left} left`,
+  namesLabel: 'Teammates (optional)',
+  namesNote: 'Add names now or later. Every spot is held for your team either way.',
+  teammate: (n: number) => `Teammate ${n}`,
+  joinIndividual: (price: string) => `Join · ${price}`,
+  holdTeam: (spots: number, price: string) => `Hold ${spots} spots · ${price}`,
+  joinFrom: (price: string) => `Join · from ${price}`,
+  held: (spots: number) => `${spots} spots held`,
+  paid: (price: string) => `Paid ${price}. Your team is in.`,
+  yourTeam: 'Your team',
+  teamSize: (spots: number) => `Team pass · ${spots} spots`,
+  you: 'You',
+  open: 'Open spot',
+  tapToName: 'Tap a spot to name a teammate. You can change them until the game starts.',
+  locked: 'The game has started, so the team is set.',
+  renameTitle: 'Teammate',
+  renameLabel: 'Name',
+  renamePlaceholder: 'First name, or leave blank',
+  save: 'Save',
+  clear: 'Clear name',
+  saveFailed: "Couldn't save that name",
+  joinFailed: "Couldn't hold the spots",
+  leaveNote: (host: string) => `${host} refunds a team pass on Squarespace. Leaving gives up every spot.`,
 } as const
 
 /** Leaving a game paid on Squarespace, and credit (#454). */
