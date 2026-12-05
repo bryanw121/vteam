@@ -40,6 +40,9 @@ describe('permissions (guideline 5.1.1, Play permissions policy)', () => {
 })
 
 describe('build and updates', () => {
+  it('declares standard encryption only (HTTPS), so builds skip the export-compliance question', () => {
+    expect(expo.ios.config?.usesNonExemptEncryption).toBe(false)
+  })
   it('iPhone only for now (no iPad review or screenshots)', () => {
     expect(expo.ios.supportsTablet).toBe(false)
   })
@@ -66,5 +69,48 @@ describe('App Store Connect (Dec 4 2026: app record 6843141800, team 82WZPXAN6U)
   })
   it('the bundle id matches the App ID registered with Apple', () => {
     expect(expo.ios.bundleIdentifier).toBe('com.vteamvolleyball.app')
+  })
+})
+
+describe('EAS cloud builds', () => {
+  // Dec 4 2026: the first App Store build failed in its last Xcode step because
+  // @sentry/react-native uploads source maps with sentry-cli, and EAS has no Sentry org or
+  // auth token. Until one is set up (SENTRY_ORG / SENTRY_PROJECT / SENTRY_AUTH_TOKEN as EAS
+  // secrets), every build profile turns the upload off; crash reports still send.
+  it('no build profile depends on a Sentry upload it has no credentials for', () => {
+    for (const [name, profile] of Object.entries<{ env?: Record<string, string> }>(eas.build)) {
+      const env = profile.env ?? {}
+      const uploads = env.SENTRY_DISABLE_AUTO_UPLOAD !== 'true'
+      if (uploads) expect({ profile: name, org: env.SENTRY_ORG }).toEqual({ profile: name, org: expect.any(String) })
+    }
+  })
+})
+
+describe('EAS project link', () => {
+  // Dec 4 2026: a build started from GitHub (expo.dev "Build from GitHub") failed with
+  // "EAS project not configured": the project id was only on Bryan's machine, never in app.json.
+  // Without it cloud builds can't run, the app asks for no push token, and OTA updates have no URL.
+  const PROJECT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+  it('app.json names the EAS project, its owner and the matching update URL', () => {
+    expect(expo.extra?.eas?.projectId).toMatch(PROJECT_ID)
+    expect(expo.owner).toBe('bryanw121')
+    expect(expo.updates?.url).toBe(`https://u.expo.dev/${expo.extra.eas.projectId}`)
+  })
+})
+
+describe('EAS builds carry the public Supabase settings', () => {
+  // Dec 4 2026: the first TestFlight build crashed on launch. lib/env.ts throws when
+  // EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY are missing, and a build started from GitHub has no
+  // local .env, so the values were never inlined. They are public (the web app ships them), so
+  // every build profile sets them in eas.json: the store profiles (preview, production) on live,
+  // as __tests__/phoneUpdates.test.ts requires, the rest on beta.
+  const refOf = (url: string) => /^https:\/\/([a-z0-9]+)\.supabase\.co$/.exec(url)?.[1]
+  const keyRef = (jwt: string) => JSON.parse(Buffer.from(jwt.split('.')[1], 'base64').toString()).ref
+  const beta = JSON.parse(read('constants/betaSite.json'))
+  it.each(Object.keys(eas.build))('%s profile sets a matching Supabase URL and anon key', (name) => {
+    const env = eas.build[name].env ?? {}
+    const ref = refOf(env.EXPO_PUBLIC_SUPABASE_URL ?? '')
+    expect(ref).toBe(name === 'production' || name === 'preview' ? beta.liveSupabaseRef : beta.betaSupabaseRef)
+    expect(keyRef(env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? 'x.e30')).toBe(ref)
   })
 })
