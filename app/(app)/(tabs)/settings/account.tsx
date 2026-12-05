@@ -48,7 +48,7 @@ export default function AccountSettingsScreen() {
     <ScrollView
       style={shared.screen}
       contentContainerStyle={[shared.scrollContentSubpage, { flexGrow: 1 }]}
-      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
       refreshControl={
         <RefreshControl refreshing={refreshing} onRefresh={handleRefresh} tintColor={theme.colors.primary} />
       }

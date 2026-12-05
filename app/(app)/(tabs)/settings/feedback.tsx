@@ -99,6 +99,8 @@ export default function FeedbackScreen() {
     <View style={shared.screen}>
       <ScrollView
         contentContainerStyle={shared.scrollContentSubpage}
+        automaticallyAdjustKeyboardInsets
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl refreshing={refreshing} onRefresh={handleScrollRefresh} tintColor={theme.colors.primary} />
         }

@@ -131,7 +131,7 @@ export default function SearchScreen() {
           ) : null}
         </View>
 
-        <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
           {showRecent ? (
             <View testID="search-recent" style={{ marginTop: theme.spacing.md }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>

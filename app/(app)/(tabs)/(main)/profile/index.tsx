@@ -118,7 +118,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
         contentContainerStyle={[shared.scrollContent, wide && windowCentredColumn(DESKTOP.profileColumn, railShown, theme.spacing.lg), { paddingBottom: tabBarHeight + 32 }]}
         onScroll={handleScroll}
         scrollEventThrottle={100}
-        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.primary} />}
       >

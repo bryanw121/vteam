@@ -101,7 +101,7 @@ export default function CreateClubScreen() {
       <ScrollView
         style={shared.screen}
         contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: theme.spacing.xl * 2 }}
-        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
       >
         <Text style={[shared.body, { color: theme.colors.subtext, marginBottom: theme.spacing.md }]}>
           Anyone can browse clubs. Open clubs let players join with one tap; invite-only clubs are visible but joining is by invitation from an owner.
