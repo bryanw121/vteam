@@ -1,85 +1,77 @@
 {
   "admin-metrics": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "admin-metrics-events": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "admin-metrics-live": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "admin-metrics-people": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "admin-metrics-person": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
+  },
+  "admin-metrics-refunds": {
+    "mobile": {},
+    "desktop": {}
   },
   "admin-metrics-retention": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "chat-club": {
     "mobile": {},
     "desktop": {}
   },
   "chat-conversation": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
+  },
+  "chat-delete-dialog": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "chat-guest": {
+    "mobile": {},
+    "desktop": {}
   },
   "chat-list": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 2
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "club-create": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 2
-    }
+    "mobile": {},
+    "desktop": {}
+  },
+  "club-delete-dialog": {
+    "mobile": {},
+    "desktop": {}
   },
   "club-detail": {
     "mobile": {},
     "desktop": {}
   },
   "club-detail-guest": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "club-edit": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "club-leave-dialog": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "club-poll-composer": {
     "mobile": {},
     "desktop": {}
   },
@@ -112,32 +104,20 @@
     "desktop": {}
   },
   "event-guest": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "event-join-intent-sheet": {
     "mobile": {},
     "desktop": {}
   },
   "event-leave-sheet": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "event-paid-bottom": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "event-past-guest": {
     "mobile": {},
@@ -147,83 +127,81 @@
     "mobile": {},
     "desktop": {}
   },
+  "event-pay-before": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "event-pay-held": {
+    "mobile": {},
+    "desktop": {}
+  },
   "event-people": {
-    "mobile": {
-      "color-contrast": 2
-    },
+    "mobile": {},
     "desktop": {}
   },
   "event-people-balanced": {
-    "mobile": {
-      "color-contrast": 2
-    },
-    "desktop": {
-      "color-contrast": 2
-    }
+    "mobile": {},
+    "desktop": {}
+  },
+  "event-request": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "events-day-sheet": {
+    "mobile": {},
+    "desktop": {}
   },
   "events-feed": {
-    "mobile": {
-      "color-contrast": 18
-    },
-    "desktop": {
-      "color-contrast": 9
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "events-feed-guest": {
-    "mobile": {
-      "color-contrast": 17
-    },
-    "desktop": {
-      "color-contrast": 9
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "events-feed-link": {
-    "mobile": {
-      "color-contrast": 5
-    },
-    "desktop": {
-      "color-contrast": 9
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "events-feed-tournaments": {
-    "mobile": {
-      "color-contrast": 5
-    },
-    "desktop": {
-      "color-contrast": 6
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "events-session-sheet": {
-    "mobile": {
-      "color-contrast": 17
-    },
-    "desktop": {
-      "color-contrast": 9
-    }
+    "mobile": {},
+    "desktop": {}
+  },
+  "find-a-team": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "find-a-team-guest": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "find-a-team-sheet": {
+    "mobile": {},
+    "desktop": {}
   },
   "host-create": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
   },
   "host-create-bring": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
   },
   "host-edit": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
+  },
+  "host-edit-squarespace": {
+    "mobile": {},
+    "desktop": {}
   },
   "leagues": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
   },
   "login": {
     "mobile": {},
@@ -234,12 +212,8 @@
     "desktop": {}
   },
   "notifications": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 2
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "privacy": {
     "mobile": {},
@@ -261,6 +235,10 @@
     "mobile": {},
     "desktop": {}
   },
+  "profile-sign-out-dialog": {
+    "mobile": {},
+    "desktop": {}
+  },
   "register": {
     "mobile": {},
     "desktop": {}
@@ -273,24 +251,48 @@
     "mobile": {},
     "desktop": {}
   },
+  "reset-password-expired": {
+    "mobile": {},
+    "desktop": {}
+  },
   "scorekeeper": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
   },
   "scorekeeper-new": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
+  },
+  "scorekeeper-simple": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "scorekeeper-simple-play": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "search": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "search-empty": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "search-guest": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "settings-account": {
+    "mobile": {},
+    "desktop": {}
   },
   "settings-badge-link": {
     "mobile": {
-      "color-contrast": 14
+      "color-contrast": 1
     },
     "desktop": {
-      "color-contrast": 16
+      "color-contrast": 1
     }
   },
   "settings-badges": {
@@ -298,112 +300,80 @@
     "desktop": {}
   },
   "settings-cheers": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "settings-display": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "settings-experimental": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "settings-feedback": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "settings-feedback-errors": {
-    "mobile": {
-      "color-contrast": 4
-    },
-    "desktop": {
-      "color-contrast": 6
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "settings-hidden": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "settings-history": {
-    "mobile": {
-      "color-contrast": 5
-    },
-    "desktop": {
-      "color-contrast": 5
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "settings-hosted": {
-    "mobile": {
-      "color-contrast": 4
-    },
-    "desktop": {
-      "color-contrast": 4
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "settings-notifications": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
+  },
+  "settings-payments": {
+    "mobile": {},
+    "desktop": {}
   },
   "settings-silenced": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "terms": {
     "mobile": {},
     "desktop": {}
   },
   "tournament-create": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 2
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "tournament-discussion": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit-save": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-make-teams": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-make-teams-drawn": {
+    "mobile": {},
+    "desktop": {}
   },
   "tournament-overview": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "tournament-public-guest": {
     "mobile": {},
@@ -414,64 +384,47 @@
     "desktop": {}
   },
   "tournament-results": {
-    "mobile": {
-      "color-contrast": 1
-    },
-    "desktop": {
-      "color-contrast": 3
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "tournament-schedule": {
-    "mobile": {
-      "color-contrast": 6
-    },
-    "desktop": {
-      "color-contrast": 8
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "tournament-schedule-link": {
-    "mobile": {
-      "color-contrast": 8
-    },
-    "desktop": {
-      "color-contrast": 10
-    }
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-solo-overview": {
+    "mobile": {},
+    "desktop": {}
   },
   "tournament-teams": {
-    "mobile": {
-      "color-contrast": 6
-    },
-    "desktop": {
-      "color-contrast": 8
-    }
+    "mobile": {},
+    "desktop": {}
   },
   "tournaments-list": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
   },
   "tournaments-list-past": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
+  },
+  "tournaments-program-sheet": {
+    "mobile": {},
+    "desktop": {}
   },
   "welcome-city": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
   },
   "welcome-level": {
     "mobile": {},
-    "desktop": {
-      "color-contrast": 1
-    }
+    "desktop": {}
   },
   "welcome-position": {
-    "desktop": {
-      "color-contrast": 1
-    }
+    "mobile": {},
+    "desktop": {}
   }
 }

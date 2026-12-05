@@ -151,3 +151,35 @@ test('the committed baseline is well formed and names only known screens', () =>
     for (const rules of Object.values(sizes)) for (const n of Object.values(rules)) assert.ok(Number.isInteger(n) && n > 0, screen)
   }
 })
+
+// #528: in CI a baseline with room to spare fails, so a fix is banked by the PR that made it.
+test('strict: a count below the baseline fails until the smaller baseline is committed', () => {
+  const scans = [scan('events-feed', 'mobile', [v('color-contrast', 'serious', 3)])]
+  const d = diffBaseline(scans, BASELINE, { strict: true })
+  assert.equal(d.ok, false)
+  assert.equal(d.slack, true)
+  assert.deepEqual(d.failures, [])
+  const md = renderMarkdown(scans, d)
+  assert.match(md, /allows more than this build has/)
+  assert.match(md, /a11y-baseline\.next\.json/)
+  assert.match(md, /apply-baseline\.mjs/)
+})
+
+test('strict: an exact match passes, and a removed screen in the baseline fails', () => {
+  const exact = [
+    scan('events-feed', 'mobile', [v('color-contrast', 'serious', 16), v('document-title', 'serious', 1)]),
+    scan('events-feed', 'desktop', [v('color-contrast', 'serious', 22)]),
+    scan('settings-badges', 'mobile', [v('aria-required-attr', 'serious', 4)]),
+  ]
+  assert.equal(diffBaseline(exact, BASELINE, { strict: true, allScreens: ['events-feed', 'settings-badges'] }).ok, true)
+  const d = diffBaseline(exact.slice(0, 2), BASELINE, { strict: true, allScreens: ['events-feed'] })
+  assert.deepEqual(d.stale, ['settings-badges'])
+  assert.equal(d.ok, false)
+})
+
+test('the committed baseline matches baselineFrom of a scan that finds exactly it (no slack by construction)', () => {
+  const committed = JSON.parse(readFileSync(new URL('./a11y-baseline.json', import.meta.url), 'utf8'))
+  const scans = Object.entries(committed).flatMap(([screen, sizes]) => Object.entries(sizes).map(([size, rules]) =>
+    scan(screen, size, Object.entries(rules).map(([id, n]) => v(id, 'serious', n)))))
+  assert.equal(diffBaseline(scans, committed, { strict: true }).ok, true)
+})
