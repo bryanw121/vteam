@@ -51,6 +51,12 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      # Expo SDK 58's prebuilt modules need the newest Xcode on the runner, not its default.
+      - name: Use the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
       - name: Generate the native project
         run: npx expo prebuild --platform ios
       - name: Release build for the simulator
@@ -60,10 +66,14 @@ jobs:
         run: |
           WS=$(ls -d ios/*.xcworkspace | head -1)
           SCHEME=$(basename "$WS" .xcworkspace)
-          set -o pipefail
-          xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
-            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' \
-            -derivedDataPath build CODE_SIGNING_ALLOWED=NO | tail -40
+          # Simulator only, Apple silicon only (the runner's own arch): half the build.
+          if ! xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
+            -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            -derivedDataPath build CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1; then
+            grep -n -B3 -A12 -E 'error:|BUILD FAILED|Command PhaseScriptExecution failed' xcodebuild.log | tail -150
+            exit 1
+          fi
+          tail -5 xcodebuild.log
           echo "APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)" >> "$GITHUB_ENV"
       - name: Boot an iPhone simulator
         run: |
