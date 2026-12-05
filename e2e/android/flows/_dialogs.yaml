@@ -1,6 +1,7 @@
 # Shared: dismiss what Android puts over the app on a slow emulator (#361):
 # "System UI isn't responding" / "<app> isn't responding" (Wait keeps it running)
-# and the notification permission prompt.
+# and the notification permission prompt. On iOS, a leftover "Open in “VTeam”?"
+# link prompt is cancelled: it stays over the app across launches (Dec 4 2026).
 appId: com.vteamvolleyball.app
 ---
 - runFlow:
@@ -13,3 +14,8 @@ appId: com.vteamvolleyball.app
       visible: "Allow"
     commands:
       - tapOn: "Allow"
+- runFlow:
+    when:
+      visible: ".*Open in.*VTeam.*"
+    commands:
+      - tapOn: "Cancel"

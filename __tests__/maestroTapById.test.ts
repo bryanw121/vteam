@@ -11,7 +11,7 @@ import { join, resolve } from 'path'
 const FLOWS = resolve(__dirname, '..', 'e2e', 'android', 'flows')
 
 /** System dialog buttons a flow may tap by their words. */
-const SYSTEM_DIALOG_BUTTONS = new Set(['Wait', 'Allow', 'Open', 'Not Now'])
+const SYSTEM_DIALOG_BUTTONS = new Set(['Wait', 'Allow', 'Open', 'Cancel', 'Not Now'])
 
 /** Every text a flow taps or scrolls to by words: `tapOn: "X"`, `tapOn:\n  text: "X"`, `element: "X"`. */
 export function textTargets(yaml: string): string[] {
