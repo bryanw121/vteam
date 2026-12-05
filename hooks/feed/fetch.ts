@@ -13,6 +13,7 @@ import { hydratePreviewsWhenLanded } from './previews'
 import { scheduleSnapshot, trackFirstPaint } from './startup'
 import { fetchFeedSpanQueries } from './fallback'
 import type { EventCardPreviews, EventWithDetails, ExternalSession, FeedSpanRows } from '../../types'
+import { markFeedReady } from '../../lib/firstScreen'
 
 // Fetching the feed: one batched span per tick, through get_feed_span or the three-query fallback.
 
@@ -158,9 +159,14 @@ function flushQueue(): void {
       // Subscribe before resolving, so the cache writes these trigger are seen.
       if (!previews) hydratePreviewsWhenLanded(new Map(months.map(m => [feedMonthKey(m), buckets[m] ?? []])))
       batch.forEach(w => w.resolve(buckets[w.month] ?? []))
+      markFeedReady()
       scheduleSnapshot()
     },
-    e => batch.forEach(w => w.reject(e)),
+    e => {
+      // The feed can show its error now: the splash shouldn't wait on it (lib/firstScreen).
+      markFeedReady()
+      batch.forEach(w => w.reject(e))
+    },
   )
 }
 

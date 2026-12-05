@@ -11,7 +11,8 @@ import {
 } from '@expo-google-fonts/outfit'
 import { AppSplashContent } from '../components/splash/AppSplashContent'
 import { useReducedMotion } from '../hooks/useReducedMotion'
-import { SPLASH_FADE_MS, splashHoldMs } from '../utils/splash'
+import { landsOnFeed, SPLASH_FADE_MS, SPLASH_FEED_WAIT_MAX_MS, splashHoldMs, splashMayEnd } from '../utils/splash'
+import { useFeedReady } from '../lib/firstScreen'
 import { StatusBar } from 'expo-status-bar'
 import { Stack, usePathname, useRouter, useSegments } from 'expo-router'
 import Head from 'expo-router/head'
@@ -130,14 +131,25 @@ function RootNavigator() {
   // waits for fonts + session restore, and at least one full bounce of the ball
   // (splashHoldMs), so a fast start shows the animation instead of a flicker.
   const reducedMotion = useReducedMotion()
+  // A launch that opens on Events also waits for the feed's first rows (lib/firstScreen),
+  // so the games are there when the splash fades; capped at SPLASH_FEED_WAIT_MAX_MS.
+  const waitsForFeed = useRef(landsOnFeed(pathname)).current
+  const feedReady = useFeedReady()
+  const [feedWaitCapped, setFeedWaitCapped] = useState(false)
   useEffect(() => {
-    if (!ready || !splashVisible) return
+    if (!waitsForFeed || feedReady) return
+    const timer = setTimeout(() => setFeedWaitCapped(true), Math.max(0, SPLASH_FEED_WAIT_MAX_MS - splashElapsed()))
+    return () => clearTimeout(timer)
+  }, [waitsForFeed, feedReady])
+  const mayEnd = splashMayEnd({ appReady: ready, waitsForFeed, feedReady, elapsedMs: feedWaitCapped ? SPLASH_FEED_WAIT_MAX_MS : splashElapsed() })
+  useEffect(() => {
+    if (!mayEnd || !splashVisible) return
     const timer = setTimeout(() => {
       Animated.timing(splashOpacity, { toValue: 0, duration: SPLASH_FADE_MS, useNativeDriver: true })
         .start(() => setSplashVisible(false))
     }, splashHoldMs(splashElapsed(), reducedMotion || automatedBrowser()))
     return () => clearTimeout(timer)
-  }, [ready, splashVisible, splashOpacity, reducedMotion])
+  }, [mayEnd, splashVisible, splashOpacity, reducedMotion])
 
   // Per-user setup whenever someone signs in (cold start with a session included).
   useEffect(() => {
