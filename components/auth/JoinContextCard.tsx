@@ -5,13 +5,13 @@ import { Text } from '../ui/Text'
 import { shared, theme } from '../../constants'
 import { peekPendingAction } from '../../utils/pendingAction'
 import { eventDateMs } from '../../hooks/event/derive'
-import { formatDate, formatTime } from '../../utils/dateFormat'
+import { cityDate, cityTime } from '../../utils/cityTime'
 
 /** "Sun, Nov 15 · 9:00 AM" in the viewer's zone, like the join footer. */
 function whenLabel(startsAt: string): string {
   const start = new Date(eventDateMs(startsAt))
-  const day = formatDate(start, { weekday: 'short', month: 'short', day: 'numeric' })
-  const time = formatTime(start, { hour: 'numeric', minute: '2-digit', hour12: true })
+  const day = cityDate(start)
+  const time = cityTime(start, { hour: 'numeric', minute: '2-digit', hour12: true })
   return `${day} · ${time}`
 }
 

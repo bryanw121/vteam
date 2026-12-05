@@ -1,7 +1,7 @@
 import type { JoinIntentOutcome, JoinOffer, MentionUser, PendingActionTake, Profile } from '../types'
 import { profileDisplayName } from './index'
 import { shouldOfferJoin } from './pendingAction'
-import { formatDate, formatTime } from './dateFormat'
+import { cityDate, cityTime } from './cityTime'
 
 /**
  * Pure rules behind the event screen (#354): which tabs mount first, who can be
@@ -64,5 +64,5 @@ export function joinIntentOnReturn(
 /** "Sat 4:00 PM" for the join sheet, from the event's start in ms. */
 export function joinIntentWhen(startMs: number): string {
   const start = new Date(startMs)
-  return `${formatDate(start, { weekday: 'short' })} ${formatTime(start, { hour: 'numeric', minute: '2-digit', hour12: true })}`
+  return `${cityDate(start, { weekday: 'short' })} ${cityTime(start, { hour: 'numeric', minute: '2-digit', hour12: true })}`
 }

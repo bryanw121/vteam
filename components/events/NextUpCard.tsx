@@ -1,9 +1,9 @@
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { theme } from '../../constants'
-import { localDateKey, parseEventDate } from '../../utils'
+import { parseEventDate } from '../../utils'
 import type { NextUpCardProps } from '../../types'
-import { formatDate } from '../../utils/dateFormat'
+import { cityDate, cityDateKey, cityParts, cityToday, nextDateKey } from '../../utils/cityTime'
 
 const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
 
@@ -12,14 +12,15 @@ const WEEKDAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
  * TOMORROW, the weekday within the coming week, else a short date ("NOV 14").
  */
 export function nextUpLabel(eventDate: string, now: Date = new Date()): string {
+  // In the game's city, not the phone's (#527).
   const d = parseEventDate(eventDate)
-  const dayKey = localDateKey(d)
-  if (dayKey === localDateKey(now)) return d.getHours() >= 17 ? 'TONIGHT' : 'TODAY'
-  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-  if (dayKey === localDateKey(tomorrow)) return 'TOMORROW'
-  const weekOut = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 7)
-  if (d < weekOut) return WEEKDAYS[d.getDay()]
-  return formatDate(d, { month: 'short', day: 'numeric' }).toUpperCase()
+  const dayKey = cityDateKey(d)
+  const today = cityToday(now)
+  const p = cityParts(d)
+  if (dayKey === today) return p.hour >= 17 ? 'TONIGHT' : 'TODAY'
+  if (dayKey === nextDateKey(today)) return 'TOMORROW'
+  if (dayKey < nextDateKey(today, 7)) return WEEKDAYS[p.weekday]
+  return cityDate(d, { month: 'short', day: 'numeric' }).toUpperCase()
 }
 
 /** Desktop right-rail card for the next club event in the feed. */

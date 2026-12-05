@@ -1,7 +1,7 @@
 /** #217 part 2: the Events feed's section rules, without the screen. */
 import { buildFeedSections, isHostedOnVteam, matchesFeedType } from '../utils/feedSections'
 import { normalizeExternalSessions } from '../utils/feedItems'
-import { localDate } from './helpers/clock'
+import { cityWall as localDate } from './helpers/clock'
 import type { EventWithDetails, ExternalSession, FeedSectionOptions } from '../types'
 
 const at = (y: number, m: number, d: number, h = 18) => localDate(y, m, d, h).toISOString()

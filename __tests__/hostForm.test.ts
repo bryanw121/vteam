@@ -1,5 +1,5 @@
 /** #188 part 1: the host form's pure core, without the screen. */
-import { emptyForm, eventColumns, formWithTemplate, recentVenuesFrom, eventDates, formFromEvent, formFromParams, hostFormProblem, roundToNearest5 } from '../utils/hostForm'
+import { emptyForm, eventColumns, formWithTemplate, recentVenuesFrom, eventDates, formFromEvent, formFromParams, hostFormProblem, roundToNearest5, formStart } from '../utils/hostForm'
 import { localDate } from './helpers/clock'
 import type { CreateEventForm, EventEditSource, HostRecurrence } from '../types'
 
@@ -28,9 +28,10 @@ describe('formFromParams', () => {
   })
 
   it('takes a club poll’s winning time and question, trimmed and capped', () => {
-    const when = new Date(NOW.getTime() + 86_400_000).toISOString()
+    const when = new Date(Math.ceil((NOW.getTime() + 86_400_000) / 60_000) * 60_000).toISOString()
     const f = formFromParams(base, { date: when, title: `  ${'x'.repeat(120)} ` }, NOW.getTime())
-    expect(f.date.toISOString()).toBe(when)
+    // The form keeps the city's wall clock (#527); the instant it stands for is the poll's time.
+    expect(formStart(f).toISOString()).toBe(when)
     expect(f.title).toHaveLength(100)
     expect(formFromParams(base, { location: 'y'.repeat(250) }, NOW.getTime()).location).toHaveLength(200)
   })

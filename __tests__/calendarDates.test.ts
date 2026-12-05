@@ -1,4 +1,8 @@
 import { eventLocalDateKey, localDateKey, parseEventDate } from '../utils'
+import { cityTimeZone } from '../utils/cityTime'
+
+/** Game days are the city's (#527), whatever zone this run is in. */
+const CITY = cityTimeZone()
 
 /**
  * The timezone this run is actually executing in.
@@ -38,7 +42,7 @@ const EVERY_HOUR = Array.from(
 describe(`calendar date keys (running under TZ=${AMBIENT_TZ})`, () => {
   it('matches an independent Intl oracle at every hour of the day', () => {
     for (const iso of EVERY_HOUR) {
-      expect(eventLocalDateKey(iso)).toBe(expectedLocalDay(iso))
+      expect(eventLocalDateKey(iso)).toBe(expectedLocalDay(iso, CITY))
     }
   })
 
@@ -46,7 +50,7 @@ describe(`calendar date keys (running under TZ=${AMBIENT_TZ})`, () => {
     // US DST ends 2026-11-01. Both sides must still agree with the oracle,
     // whatever zone this run is in.
     for (const iso of ['2026-10-31T23:00:00Z', '2026-11-02T02:00:00Z', '2026-12-16T01:00:00Z']) {
-      expect(eventLocalDateKey(iso)).toBe(expectedLocalDay(iso))
+      expect(eventLocalDateKey(iso)).toBe(expectedLocalDay(iso, CITY))
     }
   })
 
@@ -61,18 +65,10 @@ describe(`calendar date keys (running under TZ=${AMBIENT_TZ})`, () => {
     }
   })
 
-  it('does not key off the raw UTC slice', () => {
-    // The regression itself. Guard only bites in zones where the two differ,
-    // so assert that precondition rather than assuming it.
-    const offsetHours = -new Date('2026-08-11T12:00:00Z').getTimezoneOffset() / 60
-    const evening = '2026-08-12T00:00:00Z' // 7pm Aug 11 in US Central
-    if (offsetHours < 0) {
-      expect(eventLocalDateKey(evening)).toBe('2026-08-11')
-      expect(eventLocalDateKey(evening)).not.toBe(evening.split('T')[0])
-    } else {
-      // Non-negative offsets don't roll backwards; still must match the oracle.
-      expect(eventLocalDateKey(evening)).toBe(expectedLocalDay(evening))
-    }
+  it('does not key off the raw UTC slice, and not off the phone either (#527)', () => {
+    // 7pm Aug 11 in Austin is the 12th in UTC and in Tokyo: the game is still on the 11th.
+    const evening = '2026-08-12T00:00:00Z'
+    expect(eventLocalDateKey(evening)).toBe('2026-08-11')
   })
 
   it('treats a timestamp with no zone suffix as UTC', () => {
@@ -82,7 +78,7 @@ describe(`calendar date keys (running under TZ=${AMBIENT_TZ})`, () => {
 
   it('does not shift a midday event', () => {
     const midday = '2026-08-12T15:00:00Z'
-    expect(eventLocalDateKey(midday)).toBe(expectedLocalDay(midday))
+    expect(eventLocalDateKey(midday)).toBe(expectedLocalDay(midday, CITY))
   })
 })
 

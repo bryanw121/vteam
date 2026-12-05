@@ -9,9 +9,15 @@ import { DEFAULT_DURATION_MINUTES, SURFACE_LABELS } from '../constants'
 import { isSurface, parsePrice } from './index'
 import { parsePrefillDate } from './clubPoll'
 import { generateEventDates } from './recurrence'
+import { parseEventDate } from './eventDate'
+import { fromCityWall, toCityWall } from './cityTime'
 import type { CreateEventForm, HostMoreOptions, EventEditSource, HostFormParams, HostRecurrence, LocationValue, TablesInsert, UserEventTemplate } from '../types'
 
-/** Now, rounded up to the next 5 minutes: the default start of a new game. */
+/**
+ * Now, rounded up to the next 5 minutes: the default start of a new game.
+ * The form's `date` is a city-wall Date (#527: its local fields are the game city's clock, so a
+ * travelling host's 7:00 PM is 7:00 PM at the court); `formStart` / `eventDates` give instants.
+ */
 export function roundToNearest5(now: Date = new Date()): Date {
   const d = new Date(now)
   d.setSeconds(0, 0)
@@ -26,7 +32,7 @@ export function emptyForm(now: Date = new Date()): CreateEventForm {
     location: '',
     locationLatitude: null,
     locationLongitude: null,
-    date: roundToNearest5(now),
+    date: roundToNearest5(toCityWall(now)),
     durationMinutes: DEFAULT_DURATION_MINUTES,
     maxAttendees: null,
     priceText: '',
@@ -51,7 +57,7 @@ export function formFromParams(base: CreateEventForm, params: HostFormParams, no
     maxAttendees: Number.isFinite(cap) && cap > 0 ? cap : null,
     location: typeof params.location === 'string' ? params.location.slice(0, 200) : '',
     surface: isSurface(params.surface) ? params.surface : null,
-    ...(date ? { date } : {}),
+    ...(date ? { date: toCityWall(date) } : {}),
     ...(title ? { title: title.slice(0, 100) } : {}),
   }
 }
@@ -64,7 +70,7 @@ export function formFromEvent(data: EventEditSource): CreateEventForm {
     location: data.location ?? '',
     locationLatitude: data.latitude ?? null,
     locationLongitude: data.longitude ?? null,
-    date: new Date(data.event_date),
+    date: toCityWall(parseEventDate(data.event_date)),
     durationMinutes: data.duration_minutes ?? DEFAULT_DURATION_MINUTES,
     maxAttendees: data.max_attendees,
     priceText: data.price != null ? Number(data.price).toFixed(2) : '',
@@ -74,9 +80,18 @@ export function formFromEvent(data: EventEditSource): CreateEventForm {
   }
 }
 
-/** Every start time a save creates: one for a single game, the series when Repeat is on (may be empty). */
+/** The instant the form's start stands for (the form keeps the city's wall clock). */
+export function formStart(form: CreateEventForm): Date {
+  return fromCityWall(form.date)
+}
+
+/**
+ * Every start time a save creates, as instants: one for a single game, the series when Repeat is
+ * on (may be empty). The series is stepped on the city's wall clock, so a weekly 7:00 PM game stays
+ * at 7:00 PM across a clock change.
+ */
 export function eventDates(form: CreateEventForm, recurrence: HostRecurrence): Date[] {
-  return generateEventDates(form.date, recurrence.enabled, recurrence.days, recurrence.cadence, recurrence.endDate)
+  return generateEventDates(form.date, recurrence.enabled, recurrence.days, recurrence.cadence, recurrence.endDate).map(d => fromCityWall(d))
 }
 
 /** Why the form can't be saved as it is, or null. */

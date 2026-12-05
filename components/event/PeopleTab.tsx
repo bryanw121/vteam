@@ -22,7 +22,7 @@ import { guestFullName } from '../../utils/guests'
 import { attendeesPaid, eventDateMs, noShowUserIds, noShowWindow } from '../../hooks/event/derive'
 import { eventScrollKey } from '../../utils/scrollMemory'
 import { savedTeams } from '../../utils/courtQueue'
-import { formatTime } from '../../utils/dateFormat'
+import { cityTime } from '../../utils/cityTime'
 
 type Props = {
   event: EventWithDetails
@@ -76,7 +76,7 @@ export function PeopleTab({
   const noShowWin = noShowWindow(event)
   const canFlagNoShows = isHostOrCohost && noShowWin.open
   const noShows = isHostOrCohost ? noShowUserIds(data.roster.attendingRows) : new Set<string>()
-  const pointsAt = formatTime(new Date(noShowWin.closesAt), { hour: 'numeric', minute: '2-digit' })
+  const pointsAt = cityTime(new Date(noShowWin.closesAt))
   const noShowAction = (profile: Profile) => canFlagNoShows
     ? { flagged: noShows.has(profile.id), until: pointsAt, onToggle: () => { void attendance.setNoShow(profile.id, !noShows.has(profile.id)) } }
     : undefined
