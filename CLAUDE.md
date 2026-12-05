@@ -5,6 +5,14 @@ A volleyball club app. Members find and join open play sessions and tournaments,
 
 ---
 
+## Tenet: scalable by design (cities first)
+vteam will run in more cities than Austin. Design every feature so adding a city is configuration and data, not code: a new city should need an entry in `constants/feedRegions.ts` (and Skelly feeds that carry it), never a change to screens, hooks, queries or the schema, and never an architecture change.
+- No city in code: city names, ids, time zones, coordinates and "around Austin" copy come from the viewer's city (`useFeedCity()` / `useFeedRegion()`, `constants/feedRegions.ts`), not literals. `__tests__/noHardcodedCity.test.ts` fails on a new one; its list of files still assuming Austin only shrinks.
+- Per-city data is keyed by region (`region` columns, `?region=` reads), never one table or constant per city.
+- Times show in the event's or city's zone (`EVENT_TIME_ZONE` today, a per-city zone as cities arrive), never the device's or a fixed Austin zone.
+- When a feature only exists in one city for now (Book a court), it says so from the city's data and hides elsewhere; it doesn't assume everyone is in Austin.
+- A design that would need rework for a second city is called out in its PR, with the extension path.
+
 ## Product Roadmap & User Stories
 
 ### ✅ Done / In Progress
