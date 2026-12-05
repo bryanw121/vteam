@@ -75,6 +75,31 @@ export function scaleTextStyle(
   return Object.keys(patch).length ? [style, patch] : style
 }
 
+/**
+ * Native only (Dec 4 2026): iOS clips glyphs that rise above a line box shorter than the font
+ * (week strip dates and "Events" were cut off on iPhone while the web drew them whole). A
+ * lineHeight under this share of the fontSize is raised to it.
+ */
+export const NATIVE_MIN_LINE_HEIGHT = 1.2
+
+/** The style with its lineHeight raised to `NATIVE_MIN_LINE_HEIGHT` × fontSize when it is lower. */
+export function withLineHeightFloor(style: StyleProp<TextStyle>): StyleProp<TextStyle> {
+  const flat = StyleSheet.flatten(style) as TextStyle | undefined
+  if (!flat || typeof flat.fontSize !== 'number' || typeof flat.lineHeight !== 'number') return style
+  const floor = round(flat.fontSize * NATIVE_MIN_LINE_HEIGHT)
+  return flat.lineHeight >= floor ? style : [style, { lineHeight: floor }]
+}
+
+/**
+ * Props for a Text cut to `numberOfLines` (Dec 4 2026, "I don't like the truncation"): on the
+ * phone apps it first shrinks to fit, down to 80%, so a short label ("Filter", "Events", "10")
+ * never ends in "…". The web ignores these props. A caller's own choice wins.
+ */
+export function fitInsteadOfTruncate(numberOfLines: number | undefined, adjusts: boolean | undefined, minScale: number | undefined) {
+  if (!numberOfLines || adjusts === false) return { adjustsFontSizeToFit: adjusts, minimumFontScale: minScale }
+  return { adjustsFontSizeToFit: true, minimumFontScale: minScale ?? 0.8 }
+}
+
 /** Outfit file per weight (theme.fonts): what a style without a fontFamily is drawn in (#385). */
 const F = theme.fonts
 export const FAMILY_BY_WEIGHT: Record<string, string> = {

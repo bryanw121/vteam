@@ -9,6 +9,8 @@ import { profileDisplayName } from '../../utils'
 import { EventCommentRow } from '../EventCommentRow'
 import { DiscussionComposer } from '../DiscussionComposer'
 import { Spinner } from '../ui/Spinner'
+import { Button } from '../Button'
+import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import type { ScrollViewInstance } from 'react-native'
 
 type Props = {
@@ -40,6 +42,7 @@ export function DiscussionTab({
   onComposerLayout,
 }: Props) {
   const { refreshing, refresh: onRefresh, userId } = data
+  const requireSignIn = useRequireSignIn()
   const {
     comments, loading: commentsLoading, post: onPost, remove: onDelete,
     replyTo: replyToComment, editing: editingComment, setReplyTo: onReply, setEditing: onEdit,
@@ -153,7 +156,12 @@ export function DiscussionTab({
           </View>
         </View>
       ) : (
-        <Text style={[shared.caption, { paddingTop: theme.spacing.sm, paddingBottom: theme.spacing.lg }]}>Sign in to join the discussion.</Text>
+        // Dec 4 2026: this was a bare caption against the left edge and under the home indicator
+        // on iPhone. Now a padded, safe-area-aware row whose button signs the guest in.
+        <View style={[shared.discussionSignIn, { paddingBottom: Math.max(bottomInset, theme.spacing.md) }]}>
+          <Text style={[shared.caption, { textAlign: 'center' }]}>Sign in to join the discussion.</Text>
+          <Button label="Sign in" size="touch" fullWidth={false} onPress={() => { requireSignIn() }} testID="discussion-sign-in" />
+        </View>
       )}
     </View>
   )

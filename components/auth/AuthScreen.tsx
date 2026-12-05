@@ -1,8 +1,8 @@
 import { ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-native'
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text } from '../ui/Text'
+import { BackButton } from '../ui/BackButton'
 import { VteamMark } from '../brand/VteamMark'
 import { shared, theme } from '../../constants'
 import { routes, toRoute } from '../../utils/routes'
@@ -16,7 +16,7 @@ const PANEL_MIN_WIDTH = 1000
 /**
  * The frame of every sign-in screen (Nov 2026 redesign): the app's own page,
  * not a gradient, so stepping in from a tab doesn't flash a different world.
- * Phones: ✕ (keep browsing) top-left, the mark, a heading and the form.
+ * Phones: Back (keep browsing) top-left, the mark, a heading and the form.
  * Wide web: a purple panel beside the form, and "Keep browsing" under it.
  */
 export function AuthScreen({ heading, sub, tab, children }: AuthScreenProps) {
@@ -55,15 +55,11 @@ export function AuthScreen({ heading, sub, tab, children }: AuthScreenProps) {
       keyboardShouldPersistTaps="handled"
     >
       {!wide && (
-        <TouchableOpacity
-          style={shared.authClose}
-          onPress={keepBrowsing}
-          accessibilityRole="button"
-          accessibilityLabel="Close and keep browsing"
-          testID="continue-as-guest"
-        >
-          <Ionicons name="close" size={22} color={theme.colors.text} />
-        </TouchableOpacity>
+        // Back, not ✕ (Dec 4 2026): this is a page you stepped into, so it reads as going back
+        // to where you were. It still returns to the page that asked you to sign in.
+        <View style={shared.authBack}>
+          <BackButton variant="pill" label="Back" onPress={keepBrowsing} testID="continue-as-guest" />
+        </View>
       )}
       {wide ? (
         <View style={shared.authWideRow}>

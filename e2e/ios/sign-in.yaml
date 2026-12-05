@@ -1,0 +1,30 @@
+# The iPhone screenshot run signs in once (username + password on beta), then
+# shots.sh opens the signed-in screens by link.
+appId: com.vteamvolleyball.app
+---
+- launchApp
+- extendedWaitUntil:
+    visible:
+      id: feed-filter-button
+    timeout: 120000
+- openLink: vteam://login
+- tapOn:
+    id: login-identifier
+- inputText: ${MAESTRO_E2E_USERNAME}
+- tapOn:
+    id: login-password
+- inputText: ${MAESTRO_E2E_PASSWORD}
+- hideKeyboard
+- tapOn:
+    id: login-submit
+- runFlow:
+    when:
+      visible:
+        id: welcome-skip
+    commands:
+      - tapOn:
+          id: welcome-skip
+- extendedWaitUntil:
+    visible:
+      id: feed-filter-button
+    timeout: 60000

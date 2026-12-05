@@ -3,7 +3,7 @@ import { Platform, Text as RNText, TextInput as RNTextInput } from 'react-native
 import type { TextInputProps, TextProps } from 'react-native'
 import { useTextScale } from '../../contexts/textScale'
 import { MAX_TEXT_SCALE } from '../../constants/textSize'
-import { resolvedFamily, scaleTextStyle, textScaleFor, withDefaultFamily } from '../../utils/textScale'
+import { fitInsteadOfTruncate, resolvedFamily, scaleTextStyle, textScaleFor, withDefaultFamily, withLineHeightFloor } from '../../utils/textScale'
 import type { TextInstance, TextInputInstance } from 'react-native'
 
 const PLATFORM = Platform.OS === 'web' ? 'web' : 'native'
@@ -28,15 +28,18 @@ const WEB_INPUT_MIN_FONT = 16
  *
  * A style without a `fontFamily` is drawn in Outfit, at the file for its weight (#385).
  */
-export const Text = forwardRef<TextInstance, TextProps>(function Text({ style, maxFontSizeMultiplier, children, ...rest }, ref) {
+export const Text = forwardRef<TextInstance, TextProps>(function Text({ style, maxFontSizeMultiplier, children, adjustsFontSizeToFit, minimumFontScale, ...rest }, ref) {
   const { appScale, osScale } = useTextScale()
   const parentFamily = useContext(InsideText)
   const { factor, maxFontSizeMultiplier: osCap } = textScaleFor(PLATFORM, appScale, osScale, maxFontSizeMultiplier ?? MAX_TEXT_SCALE)
+  const scaled = scaleTextStyle(withDefaultFamily(style, parentFamily), factor)
+  const fit = PLATFORM === 'native' ? fitInsteadOfTruncate(rest.numberOfLines, adjustsFontSizeToFit, minimumFontScale) : { adjustsFontSizeToFit, minimumFontScale }
   return (
     <RNText
       ref={ref}
       {...rest}
-      style={scaleTextStyle(withDefaultFamily(style, parentFamily), factor)}
+      {...fit}
+      style={PLATFORM === 'native' ? withLineHeightFloor(scaled) : scaled}
       maxFontSizeMultiplier={PLATFORM === 'native' ? osCap : undefined}
     >
       {!Children.toArray(children).some(isValidElement) ? children : <InsideText.Provider value={resolvedFamily(style, parentFamily)}>{children}</InsideText.Provider>}

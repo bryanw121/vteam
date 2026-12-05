@@ -101,10 +101,9 @@ export const shared = StyleSheet.create({
   authPageNarrow:  { flexGrow: 1, paddingHorizontal: spacing.lg, alignItems: 'center' },
   authPageWide:    { flexGrow: 1, padding: spacing.xl, alignItems: 'center', justifyContent: 'center' },
   authWideRow:     { flexDirection: 'row', alignItems: 'center', gap: 56 },
-  authClose: {
-    alignSelf: 'flex-start', width: 44, height: 44, borderRadius: radius.full,
-    backgroundColor: colors.card, alignItems: 'center', justifyContent: 'center',
-  },
+  authBack: { alignSelf: 'flex-start' },
+  /** A guest's footer on an event's Discussion tab: the line and a Sign in button, centred. */
+  discussionSignIn: { alignItems: 'center', gap: spacing.sm, paddingHorizontal: spacing.lg, paddingTop: spacing.sm },
   authForm:        { width: '100%', maxWidth: 400, gap: 14, paddingTop: spacing.sm },
   authFormWide:    { width: 400, gap: 14 },
   authBrandRow:    { flexDirection: 'row', alignItems: 'center', gap: 10 },
@@ -796,11 +795,17 @@ export const shared = StyleSheet.create({
     alignItems: 'center',
     minHeight: 44 + spacing.md + 4 + spacing.sm,
     justifyContent: 'space-between',
+    flexWrap: 'wrap',
+    rowGap: spacing.sm,
     paddingHorizontal: spacing.lg,
     paddingTop: spacing.md + 4,
     paddingBottom: spacing.sm,
   },
-  screenHeaderText:  { flexShrink: 1 },
+  // The title never shrinks (Dec 4 2026: "Eve…" beside Sign in and Host on an iPhone with large
+  // text); when the right slot doesn't fit beside it, the slot wraps under it (screenHeader wraps).
+  // Title and right slot each sit on a fixed 44-pt line: a wrapping row is as tall as its tallest
+  // item, so Chat's taller New button moved its title 2-3 px below Events and Clubs (Dec 5 2026).
+  screenHeaderText:  { flexShrink: 0, maxWidth: '100%', minHeight: 44, justifyContent: 'center' },
   // ScreenHeader `compact` (Settings): Back pill | centred title | right slot, one row.
   screenHeaderCompact: {
     flexDirection: 'row',
@@ -844,7 +849,7 @@ export const shared = StyleSheet.create({
     color: colors.text,
     marginTop: 2,
   },
-  screenHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  screenHeaderRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, height: 44 },
   // BackButton (#377): a 44-pt target on every surface (hitSlop does nothing on the web). Fixed
   // height: the chevron's icon font loads late on web and used to grow the row, moving the screen (#288).
   backRow:           { flexDirection: 'row', alignItems: 'center', gap: 2, alignSelf: 'flex-start', height: 44, minWidth: 44, paddingRight: spacing.sm },
@@ -1845,7 +1850,8 @@ export const shared = StyleSheet.create({
   navTabTarget: { flex: 1 },
   navTab: { alignItems: 'center', gap: 3, paddingVertical: 6, borderRadius: 14 },
   navTabIcon: { position: 'relative' },
-  navTabLabel: { fontSize: font.size.xs, fontFamily: fonts.body, color: colors.navInk, letterSpacing: 0.3 },
+  // No letterSpacing: on iOS a spaced single-line label measures short and ends in "…" (Dec 4 2026).
+  navTabLabel: { fontSize: font.size.xs, fontFamily: fonts.body, color: colors.navInk },
   navTabLabelActive: { fontFamily: fonts.bodySemiBold, color: colors.primaryText },
 
   // Desktop sidebar (#426, components/nav/Sidebar).

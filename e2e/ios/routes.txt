@@ -1,0 +1,24 @@
+# Screens the iPhone screenshot run opens, one per line: <name> <path>. $EVENT_ID is the
+# run's fixture event. Signed-in screens are opened after sign-in only (prefix "@").
+events /
+events-tournament /?type=tournament
+clubs /clubs
+tournaments /tournaments
+leagues /leagues
+search /search
+login /login
+register /register
+event /event/$EVENT_ID
+event-people /event/$EVENT_ID?tab=people
+event-discussion /event/$EVENT_ID?tab=discussion
+scorekeeper /scorekeeper
+@profile /profile
+@chat /chat
+@notifications /notifications
+@host /host
+@settings-account /settings/account
+@settings-notifications /settings/notifications
+@settings-display /settings/display
+@settings-friends /settings/friends
+@settings-history /settings/history
+@event-signed-in /event/$EVENT_ID
