@@ -351,6 +351,21 @@ export const FEED_FILTER_COPY = {
   signedUpTitle: "You're signed up",
 } as const
 
+/** Events feed day picker (Dec 4 2026): the "Any day" pill and its calendar sheet. */
+export const FEED_DAY_COPY = {
+  any: 'Any day',
+  sheetTitle: 'Pick a day',
+  /** The key under the calendar: the lavender band, and the dot. */
+  windowKey: 'Next month',
+  gamesKey: 'Games',
+  clear: 'Show any day',
+  notShown: 'not shown yet',
+  noGames: 'no games',
+  games: 'games',
+  /** Screen-reader text for the striped block at the end of the feed. */
+  windowEnd: (lastDay: string) => `That's everything we show, through ${lastDay}`,
+} as const
+
 /** Events feed "When" time-of-week filter (#419). */
 export const FEED_WHEN_COPY = {
   heading: 'When',

@@ -205,3 +205,10 @@ const TEAM_TINT_ALPHA = { avatar: '18', zone: '14', zoneLine: '60' } as const
 export function teamTint(color: string, use: keyof typeof TEAM_TINT_ALPHA): string {
   return color + TEAM_TINT_ALPHA[use]
 }
+
+/**
+ * How far ahead the Events feed and its calendars go, today included (Dec 4 2026). Outside
+ * sessions from Skelly run about a month out, so a longer window would show mostly empty days.
+ * Days past it are drawn struck through (`Hatch`) and can't be picked; `utils/feedWindow.ts`.
+ */
+export const FEED_WINDOW_DAYS = 31

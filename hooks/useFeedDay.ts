@@ -7,6 +7,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SectionList, ViewInstance } from 'react-native'
 import { useUrlParam } from './useUrlParam'
 import { feedDay } from '../utils/urlState'
+import { feedWindowEnd } from '../utils/feedWindow'
 import { VIEW } from '../utils/urlViews'
 import { getWeekStart, idxForMonth, idxForWeek } from '../utils/calendarWeeks'
 import type { EventWithDetails, FeedDaySection } from '../types'
@@ -21,7 +22,11 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
 }) {
   // The view is in the URL (`/?day=2026-11-14`, utils/urlViews) so a copied link opens it.
   const [linkDay, setUrlDay] = useUrlParam('day', VIEW.feed.day, { tab: 'events' })
-  const [selectedDate, setSelectedDate] = useState<string>(() => feedDay(linkDay, today) ?? today)
+  // A linked day past the feed window (utils/feedWindow) opens on today: the feed has nothing there.
+  const [selectedDate, setSelectedDate] = useState<string>(() => {
+    const day = feedDay(linkDay, today) ?? today
+    return day > feedWindowEnd(today) ? today : day
+  })
   const [curWeekPage, setCurWeekPage] = useState(() => idxForWeek(getWeekStart(new Date(selectedDate + 'T00:00:00'))))
   const [curMonthPage, setCurMonthPage] = useState(() => idxForMonth(selectedDate.substring(0, 7)))
 
