@@ -1,5 +1,5 @@
 import React from 'react'
-import { StyleSheet, Text } from 'react-native'
+import { RefreshControl, StyleSheet, Text } from 'react-native'
 import { render, screen } from '@testing-library/react-native'
 
 import { CollapsingFeed } from '../components/events/CollapsingFeed'
@@ -19,7 +19,7 @@ describe('CollapsingFeed', () => {
         header={<Text>Header</Text>}
         feedHeaderRef={feedHeaderRef}
         sectionListRef={{ current: null }}
-        refreshControl={<></> as unknown as React.ReactElement}
+        refreshControl={<RefreshControl refreshing={false} />}
         bottomInset={0}
         listProps={{ sections: [], renderItem: () => null }}
       />,
