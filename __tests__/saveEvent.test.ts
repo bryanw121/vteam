@@ -12,11 +12,14 @@ jest.mock('../lib/supabase', () => ({ supabase: { rpc: (...a: unknown[]) => mock
 
 import { saveEvent, saveEventArgs } from '../hooks/host/useSaveEvent'
 import { emptyForm } from '../utils/hostForm'
-import { localDate } from './helpers/clock'
+import { cityWall, localDate } from './helpers/clock'
 import type { HostRecurrence, SaveEventInput } from '../types'
 
 const read = (p: string) => readFileSync(join(__dirname, '..', p), 'utf8')
+// The form's start is the city's wall clock (#527): 6 PM on the picker is 6 PM in Austin, whatever
+// zone the phone is in (this suite also runs in UTC, Tokyo and Los Angeles).
 const start = localDate(2026, 11, 17, 18)
+const startInstant = cityWall(2026, 11, 17, 18)
 const form = { ...emptyForm(start), title: 'Tuesday 6s', date: start, priceText: '5', venmoHandle: 'ana', maxAttendees: 12 }
 const single: HostRecurrence = { enabled: false, days: [], cadence: 'weekly', endDate: localDate(2026, 12, 31) }
 const input = (f: Partial<SaveEventInput> = {}): SaveEventInput => ({ editId: null, form, recurrence: single, tagIds: ['t1'], clubId: 'c1', ...f })
@@ -25,7 +28,7 @@ describe('saveEventArgs', () => {
   it('a create sends one date, the columns, tags and club', () => {
     const args = saveEventArgs(input())
     expect(args.p_edit_id).toBeNull()
-    expect(args.p_dates).toEqual([start.toISOString()])
+    expect(args.p_dates).toEqual([startInstant.toISOString()])
     expect(args.p_tag_ids).toEqual(['t1'])
     expect(args.p_event).toMatchObject({ title: 'Tuesday 6s', price: 5, venmo_handle: 'ana', max_attendees: 12, club_id: 'c1' })
     expect(args.p_event).not.toHaveProperty('created_by')
@@ -35,13 +38,13 @@ describe('saveEventArgs', () => {
     const weekly = { ...single, enabled: true, days: [start.getDay()], endDate: localDate(2026, 12, 8, 23) }
     const args = saveEventArgs(input({ recurrence: weekly }))
     expect(args.p_dates.length).toBe(4)
-    expect(args.p_dates[0]).toBe(start.toISOString())
+    expect(args.p_dates[0]).toBe(startInstant.toISOString())
   })
 
   it('an edit sends the one start time, whatever Repeat says', () => {
     const args = saveEventArgs(input({ editId: 'e1', recurrence: { ...single, enabled: true, days: [1, 3] } }))
     expect(args.p_edit_id).toBe('e1')
-    expect(args.p_dates).toEqual([start.toISOString()])
+    expect(args.p_dates).toEqual([startInstant.toISOString()])
   })
 })
 

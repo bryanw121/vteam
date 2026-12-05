@@ -1,6 +1,7 @@
 import { theme } from '../constants/theme'
 import { SURFACE_LABELS } from '../constants/events'
 import { eventAttendeeDisplayCount, surfaceOf } from './index'
+import { cityParts } from './cityTime'
 import type { EventCardModel, EventWithDetails, Tag } from '../types'
 
 /**
@@ -39,14 +40,13 @@ export function isTournamentTag(tags: Tag[]): boolean {
   return tags.some(t => t.name.toLowerCase().includes('tournament'))
 }
 
-/** Day, date and "7:00 PM" in the device's time zone (a bare timestamp is UTC). */
+/** Day, date and "7:00 PM" in the game's city, not the phone's (#527; a bare timestamp is UTC). */
 export function cardDateParts(dateString: string): { day: string; date: number; time: string } {
   const normalized = /[Z+]/.test(dateString) ? dateString : dateString + 'Z'
-  const d = new Date(normalized)
-  const day = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][d.getDay()]
-  const hours = d.getHours()
-  const time = `${hours % 12 || 12}:${String(d.getMinutes()).padStart(2, '0')} ${hours < 12 ? 'AM' : 'PM'}`
-  return { day, date: d.getDate(), time }
+  const p = cityParts(new Date(normalized))
+  const day = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT'][p.weekday]
+  const time = `${p.hour % 12 || 12}:${String(p.minute).padStart(2, '0')} ${p.hour < 12 ? 'AM' : 'PM'}`
+  return { day, date: p.day, time }
 }
 
 function tagsOf(event: EventWithDetails, category: string): Tag[] {

@@ -8,7 +8,8 @@ import { EVENT_TIME_ZONE } from '../constants/time'
 import { SHARE_TIME_ZONE } from '../constants/share'
 import { REMINDER_TIME_ZONE } from '../constants/notifications'
 import { AUSTIN_TZ } from '../utils/courts'
-import { DST_DAYS, localDate, nextLocalMidnight, travelTo } from './helpers/clock'
+import { DST_DAYS, cityWall, travelTo } from './helpers/clock'
+import { cityParts } from '../utils/cityTime'
 
 afterEach(() => {
   jest.useRealTimers()
@@ -16,8 +17,8 @@ afterEach(() => {
 })
 
 describe('useToday', () => {
-  it('rolls over at local midnight', () => {
-    travelTo(localDate(2026, 11, 12, 23, 58))
+  it("rolls over at the city's midnight (#527), whatever the phone's zone", () => {
+    travelTo(cityWall(2026, 11, 12, 23, 58))
     const { result } = renderHook(() => useToday())
     expect(result.current).toBe('2026-11-12')
     act(() => { jest.advanceTimersByTime(2 * 60_000 + 1_000) })
@@ -30,26 +31,30 @@ describe('useToday', () => {
       listeners.push(fn)
       return { remove: () => {} }
     }) as typeof AppState.addEventListener)
-    travelTo(localDate(2026, 11, 12, 22, 0))
+    travelTo(cityWall(2026, 11, 12, 22, 0))
     const { result } = renderHook(() => useToday())
     // The phone slept: the clock jumps to the next morning without timers firing.
-    jest.setSystemTime(localDate(2026, 11, 13, 7, 30))
+    jest.setSystemTime(cityWall(2026, 11, 13, 7, 30))
     act(() => { listeners.forEach(fn => fn('active')) })
     expect(result.current).toBe('2026-11-13')
   })
 })
 
 describe('msUntilNextLocalMidnight', () => {
-  it('is the time left in the local day', () => {
-    expect(msUntilNextLocalMidnight(localDate(2026, 11, 12, 23, 0))).toBe(60 * 60_000 + 1_000)
+  it("is the time left in the city's day", () => {
+    expect(msUntilNextLocalMidnight(cityWall(2026, 11, 12, 23, 0))).toBe(60 * 60_000 + 1_000)
   })
 
-  it('follows the local calendar on the fall-back day', () => {
-    const [y, m, d] = DST_DAYS.fallBack.split('-').map(Number)
-    const morning = localDate(y, m, d, 8, 0)
-    const fired = new Date(morning.getTime() + msUntilNextLocalMidnight(morning))
-    expect(fired.getDate()).toBe(nextLocalMidnight(morning).getDate())
-    expect(fired.getHours()).toBe(0)
+  it("follows the city's calendar on the fall-back and spring-forward days", () => {
+    for (const day of [DST_DAYS.fallBack, DST_DAYS.springForward]) {
+      const [y, m, d] = day.split('-').map(Number)
+      for (const h of [0, 1, 8, 23]) {
+        const at = cityWall(y, m, d, h, 30)
+        const fired = cityParts(at.getTime() + msUntilNextLocalMidnight(at))
+        expect(fired.day).toBe(d + 1)
+        expect(fired.hour).toBe(0)
+      }
+    }
   })
 })
 

@@ -8,14 +8,14 @@
 import { supabase } from '../../lib/supabase'
 import { queryKey, useMutation } from '../../lib/query'
 import { Sentry } from '../../lib/sentry'
-import { eventColumns, eventDates } from '../../utils/hostForm'
+import { eventColumns, eventDates, formStart } from '../../utils/hostForm'
 import { cleanDate } from '../../utils'
 import type { SaveEventInput } from '../../types'
 import type { Database } from '../../types/database'
 
 /** The RPC's arguments for a save: pure, so tests check create, recurring create and edit. */
 export function saveEventArgs(input: SaveEventInput) {
-  const dates = input.editId ? [input.form.date] : eventDates(input.form, input.recurrence)
+  const dates = input.editId ? [formStart(input.form)] : eventDates(input.form, input.recurrence)
   return {
     p_edit_id: input.editId ?? null,
     p_event: eventColumns(input.form, input.clubId),

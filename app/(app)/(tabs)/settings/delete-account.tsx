@@ -43,7 +43,7 @@ export default function DeleteAccountScreen() {
     <ScrollView
       style={shared.screen}
       contentContainerStyle={[shared.scrollContentSubpage, { gap: theme.spacing.md, paddingBottom: tabBarHeight + theme.spacing.xl }]}
-      keyboardShouldPersistTaps="handled"
+      automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
     >
       <View style={[shared.card, { gap: theme.spacing.sm }]}>
         <View style={[shared.row, { gap: theme.spacing.sm }]}>

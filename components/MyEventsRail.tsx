@@ -7,7 +7,7 @@ import { parseEventDate } from '../utils'
 import { isTournamentTag } from '../utils/eventCardModel'
 import { MY_EVENTS_RAIL_CAP } from '../hooks/useMyUpcomingEvents'
 import { MyEventStatus, MyUpcomingEvent } from '../types'
-import { formatDate, formatTime } from '../utils/dateFormat'
+import { cityDate, cityDateKey, cityTime, cityToday, nextDateKey } from '../utils/cityTime'
 
 /**
  * "You're signed up" — a pinned rail of the events the viewer is committed to,
@@ -36,30 +36,21 @@ function statusStyle(status: MyEventStatus, waitlistPosition: number | null): St
 
 /** "Tonight · 7:00 PM" / "Tomorrow · 7:00 PM" / "Sat, Aug 16 · 7:00 PM" / "Now · ends 9:00 PM". */
 export function railTimeLabel(iso: string, durationMinutes: number, nowMs: number): string {
+  // In the game's city, not the phone's (#527).
   const start = parseEventDate(iso)
   const startMs = start.getTime()
-  const time = formatTime(start, { hour: 'numeric', minute: '2-digit' })
+  const time = cityTime(start)
 
   if (startMs <= nowMs) {
     const end = new Date(startMs + (durationMinutes ?? 0) * 60_000)
-    return `Now · ends ${formatTime(end, { hour: 'numeric', minute: '2-digit' })}`
+    return `Now · ends ${cityTime(end)}`
   }
 
-  const now = new Date(nowMs)
-  const sameDay =
-    start.getFullYear() === now.getFullYear() &&
-    start.getMonth() === now.getMonth() &&
-    start.getDate() === now.getDate()
-  if (sameDay) return `Tonight · ${time}`
-
-  const tomorrow = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1)
-  const isTomorrow =
-    start.getFullYear() === tomorrow.getFullYear() &&
-    start.getMonth() === tomorrow.getMonth() &&
-    start.getDate() === tomorrow.getDate()
-  if (isTomorrow) return `Tomorrow · ${time}`
-
-  return `${formatDate(start, { weekday: 'short', month: 'short', day: 'numeric' })} · ${time}`
+  const day = cityDateKey(start)
+  const today = cityToday(nowMs)
+  if (day === today) return `Tonight · ${time}`
+  if (day === nextDateKey(today)) return `Tomorrow · ${time}`
+  return `${cityDate(start)} · ${time}`
 }
 
 type CardProps = {

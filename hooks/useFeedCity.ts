@@ -8,6 +8,7 @@ import { deviceNearestRegion, pickedFeedRegion, pickedFeedRegionHow, setDeviceNe
 import { deviceRegion } from '../lib/deviceLocation'
 import { queryKey, useQuery } from '../lib/query'
 import { feedRegionName, isFeedRegion, regionSlug, resolveFeedRegion } from '../utils/feedRegion'
+import { regionTimeZone, setCityTimeZone } from '../utils/cityTime'
 import type { DeviceRegionResult, FeedCity, FeedRegionId } from '../types/feedRegion'
 import { useUserSettings } from './useUserSettings'
 
@@ -76,6 +77,9 @@ export function useFeedCity(): FeedCity {
   const where = useQuery(WHERE_KEY, fetchNearestRegion, { staleMs: STALE.where, enabled: !settled })
   const located = where.data ?? null
   const { region, source } = resolveFeedRegion({ picked, homeCity, located })
+  // Game times show in this city's zone (#527). Set during render, not in an effect, so the
+  // cards this render draws already use it; idempotent, so a re-render is free.
+  setCityTimeZone(regionTimeZone(region))
 
   const pick = useCallback((next: FeedRegionId, how: 'list' | 'device') => {
     setPickedFeedRegion(next, how)

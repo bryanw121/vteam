@@ -1,3 +1,4 @@
+import { cityWall } from './helpers/clock'
 import { formatSessionTimeRange, isFeedItemOver, normalizeExternalSessions, normalizeTournaments, signupHost } from '../utils/feedItems'
 import type { ExternalSession } from '../types'
 
@@ -59,7 +60,7 @@ describe('normalizeTournaments', () => {
 })
 
 describe('formatSessionTimeRange', () => {
-  const at = (h: number, m = 0) => new Date(2026, 9, 30, h, m).toISOString()
+  const at = (h: number, m = 0) => cityWall(2026, 10, 30, h, m).toISOString()
   it('drops the first meridiem when both ends share it', () => {
     expect(formatSessionTimeRange(at(19, 30), at(21))).toBe('7:30–9pm')
   })

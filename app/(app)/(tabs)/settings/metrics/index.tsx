@@ -37,7 +37,7 @@ export default function AdminMetricsScreen() {
     <View style={shared.screen}>
       <ScrollView
         contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: tabBarHeight + theme.spacing.xl }]}
-        keyboardShouldPersistTaps="handled"
+        automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
       >
         <ScreenContainer>
           {!checked ? (

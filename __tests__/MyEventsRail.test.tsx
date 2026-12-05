@@ -1,3 +1,4 @@
+import { cityWall } from './helpers/clock'
 import React from 'react'
 import { render, screen, fireEvent } from '@testing-library/react-native'
 import { MyEventsRail, railTimeLabel } from '../components/MyEventsRail'
@@ -121,10 +122,10 @@ describe('MyEventsRail', () => {
 })
 
 describe('railTimeLabel', () => {
-  // The rail speaks the device's clock, so build times in the device's zone:
-  // these hold whatever TZ the suite runs in. "Now" is Thu Aug 20, 1 PM local.
-  const local = (d: number, h: number, m = 0) => new Date(2026, 7, d, h, m).toISOString()
-  const LOCAL_NOW = new Date(2026, 7, 20, 13, 0).getTime()
+  // The rail speaks the city's clock (#527), so build times in the city's zone:
+  // these hold whatever TZ the suite runs in. "Now" is Thu Aug 20, 1 PM in Austin.
+  const local = (d: number, h: number, m = 0) => cityWall(2026, 8, d, h, m).toISOString()
+  const LOCAL_NOW = cityWall(2026, 8, 20, 13, 0).getTime()
 
   it('says Tonight for an event later today', () => {
     expect(railTimeLabel(local(20, 22), 120, LOCAL_NOW)).toBe('Tonight · 10:00 PM')

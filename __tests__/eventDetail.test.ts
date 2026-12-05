@@ -1,5 +1,5 @@
 import { EVENT_TAB, initialMountedTabs, joinIntentOnReturn, joinIntentWhen, mentionTargets, usesDocScroll } from '../utils/eventDetail'
-import { localDate } from './helpers/clock'
+import { cityWall, localDate } from './helpers/clock'
 import type { AttendanceStatus, Profile } from '../types'
 
 const p = (id: string, username: string, first: string | null = null): Profile =>
@@ -65,6 +65,6 @@ describe('joinIntentOnReturn', () => {
 
 describe('joinIntentWhen', () => {
   it('reads as weekday and time', () => {
-    expect(joinIntentWhen(localDate(2026, 11, 28, 16, 0).getTime())).toBe('Sat 4:00 PM')
+    expect(joinIntentWhen(cityWall(2026, 11, 28, 16, 0).getTime())).toBe('Sat 4:00 PM')
   })
 })

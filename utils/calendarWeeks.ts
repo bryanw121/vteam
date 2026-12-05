@@ -5,12 +5,13 @@
  */
 import { theme } from '../constants/theme'
 import { addMonths } from './monthKeys'
-import { eventLocalDateKey, localDateKey } from './index'
+import { eventLocalDateKey } from './index'
+import { cityToday } from './cityTime'
 import type { EventWithDetails, MarkedDates } from '../types'
 
 // Anchors for the week/month pager indexes only. "Today" itself comes from
 // useToday() so it rolls over at midnight in an app left open (#195).
-export const LOAD_DAY = localDateKey(new Date())
+export const LOAD_DAY = cityToday()
 
 export const REF_WEEK  = getWeekStart(new Date())
 export const REF_MONTH = LOAD_DAY.substring(0, 7)

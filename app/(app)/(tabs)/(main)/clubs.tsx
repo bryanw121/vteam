@@ -228,6 +228,7 @@ export default function ClubsScreen() {
         <DocScrollView
           docScroll
           memoryKey="tab:clubs"
+          automaticallyAdjustKeyboardInsets
           style={shared.screen}
           contentContainerStyle={{ paddingBottom: tabBarHeight + 32 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={theme.colors.primary} />}

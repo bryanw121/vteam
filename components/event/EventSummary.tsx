@@ -15,7 +15,7 @@ import { profilePrefetchProps } from '../../hooks/useUserProfile'
 import { shared, theme, LOCATIONS } from '../../constants'
 import { SURFACE_ACCENTS, SURFACE_LABELS } from '../../constants/events'
 import { formatDuration, formatPrice, isSurface, profileAvatarSmallUri } from '../../utils'
-import { formatDate, formatTime } from '../../utils/dateFormat'
+import { cityDate, cityTime, deviceTimeIfDifferent } from '../../utils/cityTime'
 import { pointsForEvent } from '../../utils/recap'
 import type { IoniconName, EventFactChipsProps, EventHostNoteProps, EventWhenWhereProps, EventWhoIsInProps } from '../../types'
 
@@ -41,9 +41,11 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
   const start = new Date(eventDateMs(event.event_date))
   const minutes = event.duration_minutes ?? 120
   const end = new Date(start.getTime() + minutes * 60_000)
-  const day = formatDate(start, { weekday: 'short', month: 'short', day: 'numeric' })
-  const time = formatTime(start, { hour: 'numeric', minute: '2-digit', hour12: true })
-  const endTime = formatTime(end, { hour: 'numeric', minute: '2-digit', hour12: true })
+  // In the game's city (#527); the viewer's own clock only as a line under it, when it differs.
+  const day = cityDate(start)
+  const time = cityTime(start, { hour: 'numeric', minute: '2-digit', hour12: true })
+  const endTime = cityTime(end, { hour: 'numeric', minute: '2-digit', hour12: true })
+  const yourTime = deviceTimeIfDifferent(start)
   const venue = LOCATIONS.find(l => l.label === event.location || l.id === event.location)
   const place = venue?.label ?? event.location
   const mapsQuery = venue?.address ? `${venue.label} ${venue.address}` : venue?.address ?? event.location ?? ''
@@ -55,6 +57,7 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
         <Text style={shared.evTileMain}>{day}</Text>
         <TimePill label={time} testID="event-hero-time" />
         <Text style={shared.evTileSub} numberOfLines={1}>until {endTime} · {formatDuration(minutes)}</Text>
+        {yourTime && <Text style={shared.evTileSub} numberOfLines={1} testID="event-your-time">{yourTime} your time</Text>}
         <TouchableOpacity onPress={onAddToCalendar} accessibilityRole="button" accessibilityLabel="Add to calendar" hitSlop={8} style={shared.evTileLink}>
           <Ionicons name="add-circle" size={16} color={theme.colors.primaryText} />
           <Text style={shared.evTileLinkText}>Calendar</Text>

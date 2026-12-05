@@ -1,5 +1,6 @@
 import type { EventWithDetails, ExternalProgram, ExternalSession, Tag } from '../types'
 import { parseEventDate } from './eventDate'
+import { cityClock, cityParts } from './cityTime'
 
 /**
  * The Events feed renders one list of `EventWithDetails`. Tournaments and
@@ -83,7 +84,9 @@ export function normalizeExternalSessions(rows: ExternalSession[] | null): Event
 export function normalizeProgramTournaments(rows: readonly ExternalProgram[]): EventWithDetails[] {
   return rows.filter(p => p.kind === 'tournament' && p.starts_on).map(p => {
     const [y, m, d] = p.starts_on!.split('-').map(Number)
-    const at = new Date(y, m - 1, d, 12).toISOString()
+    // Midday on that date in the city, not on the phone (#527: device-local noon in Tokyo was the
+    // day before in Austin). 18:00 UTC is midday from UTC-12 to UTC+5, every US city included.
+    const at = new Date(Date.UTC(y, m - 1, d, 18)).toISOString()
     return {
       id:               `program:${p.id}`,
       created_by:       '',
@@ -107,20 +110,13 @@ export function normalizeProgramTournaments(rows: readonly ExternalProgram[]): E
   })
 }
 
-function clock(d: Date, withMeridiem: boolean): string {
-  const h = d.getHours() % 12 || 12
-  const m = d.getMinutes()
-  const base = m ? `${h}:${String(m).padStart(2, '0')}` : `${h}`
-  return withMeridiem ? `${base}${d.getHours() < 12 ? 'am' : 'pm'}` : base
-}
-
-/** "7:30–9pm", "11am–1pm", or "7pm" without an end. Local time. */
+/** "7:30–9pm", "11am–1pm", or "7pm" without an end. In the city, not on the phone (#527). */
 export function formatSessionTimeRange(startsAt: string, endsAt: string | null): string {
   const start = new Date(startsAt)
-  if (!endsAt) return clock(start, true)
+  if (!endsAt) return cityClock(start, true)
   const end = new Date(endsAt)
-  const sameMeridiem = (start.getHours() < 12) === (end.getHours() < 12)
-  return `${clock(start, !sameMeridiem)}–${clock(end, true)}`
+  const sameMeridiem = (cityParts(start).hour < 12) === (cityParts(end).hour < 12)
+  return `${cityClock(start, !sameMeridiem)}–${cityClock(end, true)}`
 }
 
 /** Hostname for the "Sign up on …" fallback label: "reclub.co". */
