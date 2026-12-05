@@ -72,3 +72,11 @@ it('the app is linked to its Expo project, and app.json lists nothing twice', ()
     expect(plain).toEqual([...new Set(plain)])
   }
 })
+
+it('the phone update job runs on a Node that eas-cli and Metro accept', () => {
+  // eas-cli 28 and Metro 0.87 need Node 22+; the first run on Node 20 failed installing eas-cli.
+  const yml = readFileSync(join(__dirname, '..', '.github', 'workflows', 'phone-update.yml'), 'utf8')
+  const versions = [...yml.matchAll(/node-version:\s*'?(\d+)/g)].map((m) => Number(m[1]))
+  expect(versions.length).toBeGreaterThan(0)
+  for (const v of versions) expect(v).toBeGreaterThanOrEqual(22)
+})
