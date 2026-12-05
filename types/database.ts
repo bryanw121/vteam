@@ -992,12 +992,14 @@ export type Database = {
       }
       event_attendees: {
         Row: {
+          added_by: string | null
           denial_reason: string | null
           event_id: string
           joined_at: string | null
           no_show: boolean
           no_show_marked_at: string | null
           no_show_marked_by: string | null
+          pass_hold_id: string | null
           status: string
           team_number: number | null
           team_pinned: boolean
@@ -1005,24 +1007,28 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          added_by?: string | null
           denial_reason?: string | null
           event_id: string
           joined_at?: string | null
           no_show?: boolean
           no_show_marked_at?: string | null
           no_show_marked_by?: string | null
+          pass_hold_id?: string | null
           status?: string
           team_number?: number | null
           team_pinned?: boolean
           user_id: string
         }
         Update: {
+          added_by?: string | null
           denial_reason?: string | null
           event_id?: string
           joined_at?: string | null
           no_show?: boolean
           no_show_marked_at?: string | null
           no_show_marked_by?: string | null
+          pass_hold_id?: string | null
           status?: string
           team_number?: number | null
           team_pinned?: boolean
@@ -4449,6 +4455,10 @@ export type Database = {
           ok: boolean
         }[]
       }
+      add_player_plus_one: {
+        Args: { p_event_id: string; p_user_id: string }
+        Returns: string
+      }
       join_with_credit: { Args: { p_event_id: string }; Returns: string }
       join_with_team_pass: {
         Args: { p_event_id: string; p_names?: string[] }
@@ -4706,6 +4716,14 @@ export type Database = {
       }
       set_payment_store_refunds: {
         Args: { p_can_read: boolean; p_store_id: string }
+        Returns: undefined
+      }
+      remove_added_player: {
+        Args: { p_event_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      set_team_spot_player: {
+        Args: { p_guest_id: string; p_user_id: string }
         Returns: undefined
       }
       set_team_spot_name: {

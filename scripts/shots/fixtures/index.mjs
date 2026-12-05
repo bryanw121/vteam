@@ -147,6 +147,7 @@ export function buildFixtures(now) {
   roster('nextWeekIndoor', [P.jordanr])
   roster('teamOpen', [P.jordanr, P.priyap, P.danielk, P.noahb, P.samn])
   roster('teamPaid', [P.jordanr, ME, P.priyap])
+  Object.assign(event_attendees.find(a => a.event_id === E.teamPaid && a.user_id === P.priyap), { added_by: ME, pass_hold_id: id('e7100000', 2) })
   roster('pastSand', [ME, P.jordanr, P.priyap, P.marcusw, P.sofiag, P.liamo, P.emmat, P.zoeyl], { teams: true })
   roster('pastIndoor', [P.jordanr, ME, P.aishak, P.danielk, P.noahb, P.hannahs])
   // No-show flag (#151): Jordan marked Maya as a no-show at the last indoor gym (the event-details-noshow screen).
@@ -155,8 +156,8 @@ export function buildFixtures(now) {
 
   const event_guests = [
     { id: id('e2000000', 1), event_id: E.sundaySand, added_by: P.jordanr, first_name: 'Chris', last_name: 'Reyes', status: 'attending', joined_at: t.ago(60 * 20), team_number: 2, team_pinned: false },
-    // The viewer's Team pass on Sunday Team Day: one teammate named, two spots still open.
-    ...['Maya', 'Open spot', 'Open spot'].map((first_name, i) => ({ id: id('e2000000', 10 + i), event_id: E.teamPaid, added_by: ME, first_name, last_name: '', status: 'attending', joined_at: t.ago(60 * 2 - i), team_number: null, team_pinned: false, pass_hold_id: id('e7100000', 2) })),
+    // The viewer's Team pass on Sunday Team Day: Priya (on VTeam) fills one spot, Maya is a name, one spot is open.
+    ...['Maya', 'Open spot'].map((first_name, i) => ({ id: id('e2000000', 10 + i), event_id: E.teamPaid, added_by: ME, first_name, last_name: '', status: 'attending', joined_at: t.ago(60 * 2 - i), team_number: null, team_pinned: false, pass_hold_id: id('e7100000', 2) })),
   ]
   // "I've paid" (#6): the viewer marked the Friday game paid (the leave sheet's paid line, #171).
   const event_payments = [{ event_id: E.fridayNight, user_id: ME, paid_at: t.ago(60 * 20) }, { event_id: E.teamPaid, user_id: ME, paid_at: t.ago(115) }]

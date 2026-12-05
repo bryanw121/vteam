@@ -124,6 +124,10 @@ export const ANALYTICS_EVENTS = {
   payTeamHeld: 'pay_team_held',
   /** They named or cleared a teammate spot. props: { cleared } */
   payTeamSpotNamed: 'pay_team_spot_named',
+  /** A +1 who's on VTeam was added (Dec 5 2026). props: { status } */
+  plusOnePlayerAdded: 'plus_one_player_added',
+  /** A team spot was filled with a VTeam player. */
+  payTeamSpotPlayer: 'pay_team_spot_player',
   /** Their hold was marked paid while the screen was open. */
   payHoldPaid: 'pay_hold_paid',
   /** Their hold ran out and the spot went. */

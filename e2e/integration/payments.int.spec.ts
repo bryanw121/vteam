@@ -129,3 +129,12 @@ test('team passes (Dec 5 2026): public to read, linked only by the host, and onl
   await refused('a guest holds no team', () => guest.rpc('join_with_team_pass', { p_event_id: eventId, p_names: [] } as never))
   await refused('nobody renames a spot that is not theirs', () => me.db.rpc('set_team_spot_name', { p_guest_id: NO_STORE, p_name: 'Sam' } as never))
 })
+
+test('plus ones on VTeam (Dec 5 2026): only friends or past teammates, never a stranger or someone else\'s spot', async () => {
+  await refused('a stranger as a +1', () => me.db.rpc('add_player_plus_one', { p_event_id: eventId, p_user_id: NO_STORE } as never))
+  await refused('a guest adds nobody', () => guest.rpc('add_player_plus_one', { p_event_id: eventId, p_user_id: NO_STORE } as never))
+  await refused('a team spot that is not mine', () => me.db.rpc('set_team_spot_player', { p_guest_id: NO_STORE, p_user_id: NO_STORE } as never))
+  await refused('taking off a player I did not add', () => me.db.rpc('remove_added_player', { p_event_id: eventId, p_user_id: NO_STORE } as never))
+  // Nobody marks themselves as someone's +1 (that's how a team spot skips paying).
+  await refused('marking a join as added by someone', () => me.db.from('event_attendees').insert({ event_id: eventId, user_id: me.id, added_by: NO_STORE } as never))
+})

@@ -1,3 +1,5 @@
+import { APP_NAME } from './copy'
+
 // Its own file so the words load with the event screen, not in every visitor's first download.
 /** Pay to join with Squarespace (#448). Short on purpose: players read this while paying. */
 export const PAY_COPY = {
@@ -49,7 +51,7 @@ export const TEAM_COPY = {
   teamSize: (spots: number) => `Team pass · ${spots} spots`,
   you: 'You',
   open: 'Open spot',
-  tapToName: 'Tap a spot to name a teammate. You can change them until the game starts.',
+  tapToName: `Tap a spot to add a player on ${APP_NAME} or just a name. You can change them until the game starts.`,
   locked: 'The game has started, so the team is set.',
   renameTitle: 'Teammate',
   renameLabel: 'Name',
@@ -82,3 +84,21 @@ export const REFUND_COPY = {
   joinFailed: "Couldn't join",
 } as const
 
+
+/** Plus ones who are on VTeam (Dec 5 2026): a +1 or a team spot filled by a real player. */
+export const PLUS_ONE_COPY = {
+  onVteam: `On ${APP_NAME}`,
+  onVteamNote: 'They get the game, reminders and points.',
+  search: 'Search players',
+  friends: 'Friends',
+  notOnVteam: `Not on ${APP_NAME}?`,
+  justName: 'Just a name',
+  added: "Added. They're in and we told them.",
+  addedWaitlist: "Added. The game is full, so they're on the waitlist.",
+  addFailed: "Couldn't add them",
+  addPlayer: 'Add',
+  remove: 'Take off the team',
+  removeFailed: "Couldn't take them off",
+  noResults: 'No players found.',
+  paidGame: 'On a paid game, friends join and pay themselves.',
+} as const

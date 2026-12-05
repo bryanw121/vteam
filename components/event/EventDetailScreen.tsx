@@ -260,6 +260,8 @@ export default function EventDetail() {
         leave={leave}
         onPlayerSetup={() => router.push(routes.welcome(routes.event(id)))}
         onConfirmDelete={() => { void deleteEvent.mutate(undefined) }}
+        paidOnline={payLinked}
+        inGame={[...(userId ? [userId] : []), ...roster.attendingRows.map(r => r.user_id)]}
       />
 
       {/* Back / Share / Edit float over the cover (rendered last so they sit on top) */}

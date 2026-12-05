@@ -13,8 +13,9 @@ import { HOLD_RECHECK_FOR_MS, HOLD_RECHECK_MS, holdMsLeft, holdState, isFreshHol
 import { REFUND_COPY } from '../../constants/payCopy'
 import { eventKeys } from './keys'
 import { fetchPaymentLink, fetchTeamPass } from './paymentLink'
-import { TEAM_COPY } from '../../constants/payCopy'
-import type { PaymentHoldRow, PayToJoinApi, RefundChoice, TeamSpot } from '../../types'
+import { PLUS_ONE_COPY, TEAM_COPY } from '../../constants/payCopy'
+import { PROFILE_BRIEF } from '../../constants/selects'
+import type { PaymentHoldRow, PayToJoinApi, ProfileBrief, RefundChoice, TeamSpot } from '../../types'
 
 const db = supabase
 
@@ -33,10 +34,19 @@ export const payKeys = {
   spots: (holdId: string) => queryKey('payTeamSpots', holdId),
 }
 
+/** The team's spots: VTeam players first (in the order they joined), then names and open spots. */
 async function fetchTeamSpots(holdId: string): Promise<TeamSpot[]> {
-  const { data, error } = await db.from('event_guests').select('id, first_name').eq('pass_hold_id', holdId).order('joined_at').order('id')
-  if (error) throw error
-  return (data as TeamSpot[] | null) ?? []
+  const [names, players] = await Promise.all([
+    db.from('event_guests').select('id, first_name').eq('pass_hold_id', holdId).order('joined_at').order('id'),
+    db.from('event_attendees').select(`user_id, joined_at, profiles!event_attendees_user_id_fkey(${PROFILE_BRIEF})`).eq('pass_hold_id', holdId).order('joined_at'),
+  ])
+  if (names.error) throw names.error
+  if (players.error) throw players.error
+  const playerRows = (players.data ?? []) as unknown as { user_id: string; profiles: ProfileBrief | null }[]
+  return [
+    ...playerRows.map(p => ({ id: p.user_id, first_name: p.profiles?.first_name ?? p.profiles?.username ?? 'Player', kind: 'player' as const, player: p.profiles })),
+    ...((names.data ?? []) as { id: string; first_name: string }[]).map(g => ({ ...g, kind: 'name' as const })),
+  ]
 }
 
 async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRow | null> {
@@ -238,7 +248,27 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     return true
   }, [eventId, spotsKey, spots])
 
+  const setSpotPlayer = useCallback(async (spotId: string, playerId: string) => {
+    const { error } = await supabase.rpc('set_team_spot_player', { p_guest_id: spotId, p_user_id: playerId })
+    if (error) { toast.error(PLUS_ONE_COPY.addFailed, error); return false }
+    if (spotsKey) await spots.refetch({ force: true })
+    invalidate(eventKeys.root(eventId))
+    track(ANALYTICS_EVENTS.payTeamSpotPlayer, {})
+    toast.show({ variant: 'success', message: PLUS_ONE_COPY.added })
+    return true
+  }, [eventId, spotsKey, spots])
+
+  const removeSpotPlayer = useCallback(async (playerId: string) => {
+    const { error } = await supabase.rpc('remove_added_player', { p_event_id: eventId, p_user_id: playerId })
+    if (error) { toast.error(PLUS_ONE_COPY.removeFailed, error); return false }
+    if (spotsKey) await spots.refetch({ force: true })
+    invalidate(eventKeys.root(eventId))
+    return true
+  }, [eventId, spotsKey, spots])
+
   return {
+    setSpotPlayer,
+    removeSpotPlayer,
     teamPass: team.data ?? null,
     isTeam,
     priceCents,

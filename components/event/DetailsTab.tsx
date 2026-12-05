@@ -211,7 +211,7 @@ export function DetailsTab({
 
       {/* Pay to join (#448), not urgent: the price before joining, or Paid */}
       {showPay && !payUrgent && payCard}
-      {showPay && pay && <TeamPassCard pay={pay} eventDate={event.event_date} cancelled={!!event.cancelled_at} />}
+      {showPay && pay && <TeamPassCard pay={pay} eventDate={event.event_date} cancelled={!!event.cancelled_at} inGame={[...(data.userId ? [data.userId] : []), ...data.roster.attendingRows.map(r => r.user_id)]} />}
 
       {/* Pay the host: Venmo for non-owners of a paid game, and the "I've paid" switch */}
       {!squarespace && ((!isOwner && event.price != null && event.price > 0 && !!event.venmo_handle) || !!payments) && (

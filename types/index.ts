@@ -119,6 +119,8 @@ export const NOTIFICATION_TYPES = [
   'payment_hold',
   'refund_request',
   'refund_resolved',
+  'added_to_game',
+  'removed_from_game',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -268,7 +270,12 @@ type EventAttendeeRow = Override<Tables<'event_attendees'>, {
  * `team_number` is 1-based (null = unassigned); `team_pinned` is true when the
  * host placed the player manually (skipped by randomize).
  */
-export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | keyof NoShowColumns>
+export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | 'added_by' | 'pass_hold_id' | keyof NoShowColumns> & {
+  /** Who brought them as a +1, when someone did (Dec 5 2026). Read only where a screen asks for it. */
+  added_by?: string | null
+  /** The Team pass whose spot they fill, if any. */
+  pass_hold_id?: string | null
+}
   & Partial<Pick<EventAttendeeRow, 'denial_reason'>>
   & Partial<NoShowColumns>
 
@@ -3088,8 +3095,20 @@ export type TeamPassRow = {
   spots: number
 }
 
-/** One teammate spot on the viewer's Team pass (an `event_guests` row). "Open spot" until named. */
-export type TeamSpot = { id: string; first_name: string }
+/**
+ * One teammate spot on the viewer's Team pass: a name (an `event_guests` row, "Open spot" until
+ * named) or a VTeam player (their own attendee row, Dec 5 2026), whose `id` is their user id.
+ */
+export type TeamSpot = {
+  id: string
+  first_name: string
+  kind: 'name' | 'player'
+  /** A player spot's profile, for the avatar and full name. */
+  player?: ProfileBrief | null
+}
+
+/** A player the +1 / team spot picker offers (Dec 5 2026): a friend or a search result. */
+export type PickerPlayer = Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> & { friend?: boolean }
 
 /** Which pass the pass picker has chosen. */
 export type PassChoice = 'individual' | 'team'
@@ -3174,6 +3193,10 @@ export type PayToJoinApi = {
   joinTeam: (names: string[]) => Promise<boolean>
   /** Name, rename or clear (empty) a teammate spot, before or after paying, until the start. */
   renameSpot: (spotId: string, name: string) => Promise<boolean>
+  /** Fill a named or open spot with a VTeam player (Dec 5 2026). */
+  setSpotPlayer: (spotId: string, playerId: string) => Promise<boolean>
+  /** Take a player off the team: their spot goes back to open. */
+  removeSpotPlayer: (playerId: string) => Promise<boolean>
   /** The pass picker (Individual or Team) Join opens on a game with a Team pass. */
   passSheetOpen: boolean
   openPassSheet: () => void

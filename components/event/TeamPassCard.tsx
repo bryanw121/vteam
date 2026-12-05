@@ -5,17 +5,25 @@ import { Text, TextInput } from '../ui/Text'
 import { BottomSheet } from '../ui'
 import { Button } from '../Button'
 import { shared, theme } from '../../constants'
-import { TEAM_COPY } from '../../constants/payCopy'
+import { PLUS_ONE_COPY, TEAM_COPY } from '../../constants/payCopy'
+import { PlayerPicker } from './PlayerPicker'
+import { ProfileAvatar } from '../ProfileAvatar'
 import { canEditTeam, isOpenSpot } from '../../utils/teamPass'
 import type { PayToJoinApi, TeamSpot } from '../../types'
 
-type Props = { pay: PayToJoinApi; eventDate: string; cancelled: boolean }
+type Props = {
+  pay: PayToJoinApi
+  eventDate: string
+  cancelled: boolean
+  /** Players attending the game (and the viewer): not offered for a spot. */
+  inGame: string[]
+}
 
 /**
  * Your team (Dec 5 2026): the spots a Team pass holds, the viewer's own first. Each teammate spot
  * can be named, renamed or cleared (it stays held) until the game starts, paid or not.
  */
-export function TeamPassCard({ pay, eventDate, cancelled }: Props) {
+export function TeamPassCard({ pay, eventDate, cancelled, inGame }: Props) {
   const [editing, setEditing] = useState<TeamSpot | null>(null)
   if (!pay.isTeam || !pay.hold) return null
   const editable = canEditTeam(eventDate, Date.now(), cancelled)
@@ -39,7 +47,7 @@ export function TeamPassCard({ pay, eventDate, cancelled }: Props) {
           <Text style={styles.name}>{TEAM_COPY.you}</Text>
         </View>
         {pay.teamSpots.map((spot, i) => {
-          const open = isOpenSpot(spot.first_name)
+          const open = spot.kind === 'name' && isOpenSpot(spot.first_name)
           return (
             <Pressable
               key={spot.id}
@@ -52,8 +60,11 @@ export function TeamPassCard({ pay, eventDate, cancelled }: Props) {
               onPress={() => setEditing(spot)}
               style={styles.row}
             >
-              <Ionicons name={open ? 'person-add-outline' : 'person-circle-outline'} size={24} color={open ? theme.colors.subtext : theme.colors.text} aria-hidden />
+              {spot.kind === 'player'
+                ? <ProfileAvatar uri={spot.player?.avatar_url ?? null} border={null} size={24} />
+                : <Ionicons name={open ? 'person-add-outline' : 'person-circle-outline'} size={24} color={open ? theme.colors.subtext : theme.colors.text} aria-hidden />}
               <Text style={[styles.name, open && styles.open]} numberOfLines={1}>{open ? TEAM_COPY.open : spot.first_name}</Text>
+              {spot.kind === 'player' && <Text style={styles.tag}>{PLUS_ONE_COPY.onVteam}</Text>}
               {editable && <Ionicons name="create-outline" size={18} color={theme.colors.subtext} aria-hidden />}
             </Pressable>
           )
@@ -61,40 +72,77 @@ export function TeamPassCard({ pay, eventDate, cancelled }: Props) {
       </View>
       <Text style={styles.note}>{editable ? TEAM_COPY.tapToName : TEAM_COPY.locked}</Text>
 
-      <RenameSheet spot={editing} onDismiss={() => setEditing(null)} onSave={async name => {
-        if (!editing) return
-        if (await pay.renameSpot(editing.id, name)) setEditing(null)
-      }} />
+      <SpotSheet
+        spot={editing}
+        inGame={inGame}
+        onDismiss={() => setEditing(null)}
+        onSave={async name => {
+          if (!editing) return
+          if (await pay.renameSpot(editing.id, name)) setEditing(null)
+        }}
+        onPickPlayer={async playerId => {
+          if (!editing) return
+          if (await pay.setSpotPlayer(editing.id, playerId)) setEditing(null)
+        }}
+        onRemovePlayer={async () => {
+          if (!editing) return
+          if (await pay.removeSpotPlayer(editing.id)) setEditing(null)
+        }}
+      />
     </View>
   )
 }
 
-function RenameSheet({ spot, onDismiss, onSave }: { spot: TeamSpot | null; onDismiss: () => void; onSave: (name: string) => Promise<void> }) {
+/** A team spot: a VTeam player (or take them off), or just a name. */
+function SpotSheet({ spot, inGame, onDismiss, onSave, onPickPlayer, onRemovePlayer }: {
+  spot: TeamSpot | null
+  inGame: string[]
+  onDismiss: () => void
+  onSave: (name: string) => Promise<void>
+  onPickPlayer: (playerId: string) => Promise<void>
+  onRemovePlayer: () => Promise<void>
+}) {
   const [name, setName] = useState('')
   const [saving, setSaving] = useState(false)
   const [forId, setForId] = useState<string | null>(null)
   if (spot && spot.id !== forId) {
     setForId(spot.id)
-    setName(isOpenSpot(spot.first_name) ? '' : spot.first_name)
+    setName(spot.kind === 'name' && !isOpenSpot(spot.first_name) ? spot.first_name : '')
   }
   const save = async (value: string) => {
     setSaving(true)
     await onSave(value)
     setSaving(false)
   }
+  const run = async (fn: () => Promise<void>) => {
+    setSaving(true)
+    await fn()
+    setSaving(false)
+  }
+  if (spot?.kind === 'player') {
+    return (
+      <BottomSheet visible onDismiss={onDismiss} title={spot.first_name}>
+        <View style={{ gap: theme.spacing.sm }}>
+          <Text style={styles.note}>{PLUS_ONE_COPY.onVteamNote}</Text>
+          <Button testID="team-spot-remove-player" label={PLUS_ONE_COPY.remove} variant="secondary" loading={saving} onPress={() => { void run(onRemovePlayer) }} />
+        </View>
+      </BottomSheet>
+    )
+  }
   return (
     <BottomSheet visible={!!spot} onDismiss={onDismiss} title={TEAM_COPY.renameTitle}>
       <View style={{ gap: theme.spacing.sm }}>
-        <Text style={styles.label}>{TEAM_COPY.renameLabel}</Text>
+        <PlayerPicker exclude={inGame} busy={saving} onPick={p => { void run(() => onPickPlayer(p.id)) }} />
+        <Text style={[styles.label, { marginTop: theme.spacing.sm }]}>{PLUS_ONE_COPY.notOnVteam}</Text>
         <TextInput
           testID="team-spot-name"
           value={name}
           onChangeText={setName}
-          placeholder={TEAM_COPY.renamePlaceholder}
+          placeholder={PLUS_ONE_COPY.justName}
           placeholderTextColor={theme.colors.subtext}
           maxLength={40}
           autoCapitalize="words"
-          autoFocus
+          accessibilityLabel={PLUS_ONE_COPY.justName}
           onSubmitEditing={() => { void save(name) }}
           style={styles.input}
         />
@@ -116,5 +164,6 @@ const styles = StyleSheet.create({
   name: { flex: 1, fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
   open: { color: theme.colors.subtext, fontWeight: theme.font.weight.regular },
   label: { fontSize: theme.font.size.sm, color: theme.colors.subtext },
+  tag: { fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText },
   input: { minHeight: 44, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, paddingHorizontal: 12, fontSize: theme.font.size.base, color: theme.colors.text, backgroundColor: theme.colors.background },
 })

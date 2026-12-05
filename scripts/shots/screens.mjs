@@ -97,6 +97,7 @@ export const SCREENS = {
   // Team passes (Dec 5 2026): Join on a game with a Team pass opens Individual | Team pass; a paid team's spots on Details.
   'event-pass-picker': { route: `/event/${E.teamOpen}`, ready: 'Vex Volleyball Gym', actions: [{ tap: 'join-event' }, { wait: 300 }, { tap: 'pass-team' }, { wait: 300 }], sources: [...EVENT_DETAIL, 'components/event/PassPickerSheet.tsx', 'utils/teamPass.ts'] },
   'event-team-card': { route: `/event/${E.teamPaid}`, ready: 'Your team', actions: [{ scroll: 900 }, { wait: 300 }], sources: [...EVENT_DETAIL, 'components/event/TeamPassCard.tsx', 'utils/teamPass.ts'] },
+  'event-team-spot-sheet': { route: `/event/${E.teamPaid}`, ready: 'Your team', actions: [{ scroll: 900 }, { tap: 'team-spot-3' }, { wait: 400 }], sources: [...EVENT_DETAIL, 'components/event/TeamPassCard.tsx', 'components/event/PlayerPicker.tsx'] },
   // The leave sheet (#171) on a full, paid game that starts tonight: every line, plus the reason chips.
   'event-leave-sheet': { route: `/event/${E.fridayNight}`, ready: 'Austin Sports Center', actions: [{ tap: 'leave-event' }, { wait: 400 }], sources: [...EVENT_DETAIL, 'components/ui/BottomSheet.tsx', 'components/ui/ConfirmDialog.tsx', 'components/ui/Chip.tsx', 'utils/leaveConsequences.ts', 'constants/copy.ts'] },
   'event-guest': { route: `/event/${E.fridayNight}`, signedIn: false, ready: 'Austin Sports Center', sources: EVENT_DETAIL },
