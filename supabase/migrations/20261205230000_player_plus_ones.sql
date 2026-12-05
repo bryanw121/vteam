@@ -364,11 +364,78 @@ begin
 end;
 $$;
 
--- ── The three new notification types ──────────────────────────────────────────────────────────────
+-- ── A team pass with open spots: remind the pass holder 24 hours and 3 hours before ───────────
+-- Open spots stay the team's to the end (Bryan, Dec 5 2026): nothing is given away, the pass
+-- holder is nudged to fill them. 0: not reminded, 1: the 24-hour one sent, 2: the 3-hour one too.
+alter table public.event_payment_holds add column spots_reminded smallint not null default 0;
+
+create or replace function public.remind_open_team_spots()
+returns integer
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare n integer;
+begin
+  with due as (
+    select h.id, h.user_id, h.event_id, e.title, e.event_date,
+           (select count(*) from public.event_guests g where g.pass_hold_id = h.id and g.first_name = 'Open spot') as open_spots,
+           case when e.event_date <= now() + interval '3 hours' then 2 else 1 end as stage
+      from public.event_payment_holds h join public.events e on e.id = h.event_id
+     where h.paid_at is not null and h.spots > 1 and e.cancelled_at is null
+       and e.event_date > now() and e.event_date <= now() + interval '24 hours'
+       and h.spots_reminded < case when e.event_date <= now() + interval '3 hours' then 2 else 1 end
+  ), marked as (
+    update public.event_payment_holds h set spots_reminded = d.stage
+      from due d where h.id = d.id
+    returning h.id
+  )
+  insert into public.notifications (user_id, notification_type, title, body, data)
+  select d.user_id, 'team_spots_open',
+         d.open_spots || case when d.open_spots = 1 then ' open spot' else ' open spots' end || ' on your team',
+         btrim(d.title) || case when d.stage = 2 then ' starts in a few hours.' else ' is tomorrow.' end
+           || ' Add teammates from Your team before it starts.',
+         jsonb_build_object('event_id', d.event_id, 'deep_link', '/event/' || d.event_id::text)
+    from due d
+   where d.open_spots > 0 and d.id in (select id from marked);
+  get diagnostics n = row_count;
+  return n;
+end;
+$$;
+revoke all on function public.remind_open_team_spots() from public, anon, authenticated;
+
+-- The payment-holds job (every minute) already runs this; it now checks team spots too.
+create or replace function public.remind_payment_holds()
+returns integer
+language plpgsql
+security definer
+set search_path to 'public'
+as $$
+declare n integer;
+begin
+  with due as (
+    update public.event_payment_holds h set reminded_at = now()
+     where h.paid_at is null and h.released_at is null and h.reminded_at is null
+       and h.expires_at > now() and h.expires_at <= now() + interval '5 minutes'
+    returning h.user_id, h.event_id, h.expires_at
+  )
+  insert into public.notifications (user_id, notification_type, title, body, data)
+  select d.user_id, 'payment_hold',
+         greatest(1, ceil(extract(epoch from d.expires_at - now()) / 60))::int || ' min left to pay',
+         btrim(e.title) || ': pay on Squarespace to get in.',
+         jsonb_build_object('event_id', d.event_id, 'deep_link', '/event/' || d.event_id::text)
+    from due d join public.events e on e.id = d.event_id;
+  get diagnostics n = row_count;
+  perform public.remind_open_team_spots();
+  return n;
+end;
+$$;
+
+-- ── The four new notification types ──────────────────────────────────────────────────────────────
 alter table public.notifications drop constraint if exists notifications_notification_type_check;
 alter table public.notifications add constraint notifications_notification_type_check check (
   notification_type = any (array[
-    'event_announcement', 'cheers_received', 'event_material_change', 'waitlist_promoted', 'event_cancelled', 'badge_earned', 'cohost_added', 'cheers_reminder', 'user_mentioned', 'join_request', 'request_approved', 'request_denied', 'tournament_team_invite', 'tournament_join_request', 'tournament_join_accepted', 'tournament_join_declined', 'tournament_free_agent_assigned', 'tournament_mention', 'chat_mention', 'event_reminder', 'late_dropout', 'friend_request', 'friend_accepted', 'bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold', 'refund_request', 'refund_resolved', 'added_to_game', 'removed_from_game', 'teammate_left'
+    'event_announcement', 'cheers_received', 'event_material_change', 'waitlist_promoted', 'event_cancelled', 'badge_earned', 'cohost_added', 'cheers_reminder', 'user_mentioned', 'join_request', 'request_approved', 'request_denied', 'tournament_team_invite', 'tournament_join_request', 'tournament_join_accepted', 'tournament_join_declined', 'tournament_free_agent_assigned', 'tournament_mention', 'chat_mention', 'event_reminder', 'late_dropout', 'friend_request', 'friend_accepted', 'bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold', 'refund_request', 'refund_resolved', 'added_to_game', 'removed_from_game', 'teammate_left', 'team_spots_open'
   ])
 );
 

@@ -132,7 +132,34 @@ begin
 end;
 $$;
 
-delete from public.notifications where notification_type in ('added_to_game', 'removed_from_game', 'teammate_left');
+CREATE OR REPLACE FUNCTION public.remind_payment_holds()
+ RETURNS integer
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO 'public'
+AS $function$
+declare n integer;
+begin
+  with due as (
+    update public.event_payment_holds h set reminded_at = now()
+     where h.paid_at is null and h.released_at is null and h.reminded_at is null
+       and h.expires_at > now() and h.expires_at <= now() + interval '5 minutes'
+    returning h.user_id, h.event_id, h.expires_at
+  )
+  insert into public.notifications (user_id, notification_type, title, body, data)
+  select d.user_id, 'payment_hold',
+         greatest(1, ceil(extract(epoch from d.expires_at - now()) / 60))::int || ' min left to pay',
+         btrim(e.title) || ': pay on Squarespace to get in.',
+         jsonb_build_object('event_id', d.event_id, 'deep_link', '/event/' || d.event_id::text)
+    from due d join public.events e on e.id = d.event_id;
+  get diagnostics n = row_count;
+  return n;
+end;
+$function$;
+drop function if exists public.remind_open_team_spots();
+alter table public.event_payment_holds drop column if exists spots_reminded;
+
+delete from public.notifications where notification_type in ('added_to_game', 'removed_from_game', 'teammate_left', 'team_spots_open');
 alter table public.notifications drop constraint if exists notifications_notification_type_check;
 alter table public.notifications add constraint notifications_notification_type_check check (
   notification_type = any (array[

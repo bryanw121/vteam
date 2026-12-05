@@ -3,7 +3,7 @@
 -- with, never someone who silenced you, never a plain +1 on a paid game. A team player who leaves
 -- gives the spot back to the team.
 begin;
-select plan(15);
+select plan(17);
 
 do $$
 declare
@@ -90,9 +90,33 @@ begin
   reset role;
   perform set_config('t.team_gone', (tests.roster_status(g_paid, v_bo) = 'out'
     and (select count(*) from public.notifications where user_id = v_bo and notification_type = 'removed_from_game') = 2)::text, true);
+
+  -- ── Open team spots near the start: the pass holder is reminded, once per window ──
+  declare g_soon uuid; h_soon uuid;
+  begin
+    g_soon := tests.paid_game(v_host, v_store, now() + interval '20 hours', 1200, 12);
+    perform tests.as_user(v_host);
+    perform public.set_event_team_pass(g_soon, v_store, 'team-4', null, 'https://example.com/team', 'Team Day Pass', 4400, 4);
+    reset role;
+    perform tests.as_user(v_amy);
+    perform public.join_with_team_pass(g_soon, array['Sam']);
+    reset role;
+    select id into h_soon from public.event_payment_holds where event_id = g_soon and user_id = v_amy;
+    perform public.record_payment_matches(v_store, jsonb_build_array(jsonb_build_object('holdId', h_soon, 'orderId', 'pp-soon', 'lineItemId', 'pp-soon-1', 'amountCents', 4400)), '[]');
+    perform public.remind_payment_holds();
+    perform public.remind_payment_holds();
+    perform set_config('t.reminded_once', (select count(*)::text from public.notifications
+      where user_id = v_amy and notification_type = 'team_spots_open' and title = '2 open spots on your team'), true);
+    update public.events set event_date = now() + interval '2 hours' where id = g_soon;
+    perform public.remind_payment_holds();
+    perform set_config('t.reminded_again', (select count(*)::text from public.notifications
+      where user_id = v_amy and notification_type = 'team_spots_open' and body like '%starts in a few hours%'), true);
+  end;
 end;
 $$;
 
+select is(current_setting('t.reminded_once'), '1', 'a day out, open team spots get one reminder');
+select is(current_setting('t.reminded_again'), '1', 'and one more a few hours before');
 select is(current_setting('t.bo_status'), 'attending', 'a friend added as a +1 is in right away');
 select is(current_setting('t.bo_added_by'), 'true', 'and the game knows who added them');
 select is(current_setting('t.bo_told'), 'true', 'and they''re told');

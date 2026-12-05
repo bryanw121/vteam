@@ -1407,6 +1407,7 @@ export type Database = {
           released_at: string | null
           reminded_at: string | null
           spots: number
+          spots_reminded: number
           user_id: string
         }
         ComputedFields: never
@@ -1425,6 +1426,7 @@ export type Database = {
           released_at?: string | null
           reminded_at?: string | null
           spots?: number
+          spots_reminded?: number
           user_id: string
         }
         Update: {
@@ -1442,6 +1444,7 @@ export type Database = {
           released_at?: string | null
           reminded_at?: string | null
           spots?: number
+          spots_reminded?: number
           user_id?: string
         }
         Relationships: [

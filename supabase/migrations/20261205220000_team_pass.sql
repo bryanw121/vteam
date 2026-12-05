@@ -8,8 +8,9 @@
 --
 -- Rules kept from the Individual pass: a game never goes over its limit (a team pass needs every
 -- spot free, and a late payment that no longer fits is refunded); nobody pays and then lands on the
--- waitlist; unpaid spots are released when the 10-minute hold runs out. A team pass is never turned
--- into an open play credit (a credit is one spot): leaving or a cancelled game is a refund request.
+-- waitlist; unpaid spots are released when the 10-minute hold runs out. Leaving works as for one
+-- spot (Bryan, Dec 5 2026): 24+ hours out, open play credits for every spot or money back; inside
+-- 24 hours, just leave or ask the host. A cancelled game gives a credit per spot.
 
 -- ── The Team pass a game offers ─────────────────────────────────────────────────────────────────
 create table public.event_team_passes (
@@ -293,7 +294,7 @@ begin
 end;
 $$;
 
--- ── Leaving a team pass: a refund request (never a one-spot credit), and the spots open up ─────
+-- ── Leaving a team pass: the same choices as one spot, a credit for every spot; spots open up ──
 create or replace function public.leave_paid_game(p_event_id uuid, p_choice text)
 returns integer
 language plpgsql
@@ -309,7 +310,6 @@ declare
   v_early boolean;
   v_order_number text;
   v_tournament boolean := public.event_is_tournament(p_event_id);
-  v_refund_only boolean;
   next_up uuid;
   i integer;
 begin
@@ -324,20 +324,19 @@ begin
 
   v_amount := coalesce(h.paid_cents, l.price_cents);
   v_early := e.event_date - now() >= make_interval(hours => public.payment_refund_cutoff_hours());
-  v_refund_only := v_tournament or h.spots > 1;
 
   if p_choice = 'credit' then
     if v_tournament then raise exception 'tournament refunds go through the organizer' using errcode = '22023'; end if;
-    if h.spots > 1 then raise exception 'a team pass is refunded, not turned into credit' using errcode = '22023'; end if;
     if not v_early then raise exception 'too late for credit' using errcode = '22023'; end if;
+    -- A team pass leaves a credit for every spot it paid for.
     insert into public.payment_credits (user_id, store_id, spots, reason, event_id)
-    values (me, l.store_id, 1, 'left_early', p_event_id);
+    values (me, l.store_id, greatest(h.spots, 1), 'left_early', p_event_id);
   elsif p_choice = 'refund' then
     perform public.enforce_rate_limit('payrefund:' || me::text, 10, 86400);
     select order_number into v_order_number from public.payment_order_items
      where hold_id = h.id order by created_at limit 1;
     insert into public.payment_refund_requests (event_id, event_title, user_id, store_id, amount_cents, tournament, order_id, order_number, late)
-    values (p_event_id, btrim(e.title), me, l.store_id, v_amount, v_tournament, h.order_id, v_order_number, not v_early and not v_refund_only);
+    values (p_event_id, btrim(e.title), me, l.store_id, v_amount, v_tournament, h.order_id, v_order_number, not v_early and not v_tournament);
     insert into public.notifications (user_id, notification_type, title, body, data)
     values (e.created_by, 'refund_request', 'Refund request',
             coalesce((select nullif(btrim(first_name), '') from public.profiles where id = me), 'A player')
@@ -362,11 +361,11 @@ begin
       update public.event_attendees set status = 'attending' where event_id = p_event_id and user_id = next_up;
     end loop;
   end if;
-  return case when p_choice = 'credit' then 1 else 0 end;
+  return case when p_choice = 'credit' then greatest(h.spots, 1) else 0 end;
 end;
 $$;
 
--- ── A payment that can't be played: a team pass is always a refund request ─────────────────────
+-- ── A payment that can't be played: a team pass settles like one spot, a credit per spot ──────
 create or replace function public.settle_unplayable_payment(p_hold_id uuid, p_reason text)
 returns void
 language plpgsql
@@ -385,7 +384,7 @@ begin
   select id, title, created_by into e from public.events where id = h.event_id;
   v_tournament := public.event_is_tournament(h.event_id);
   v_amount := coalesce(h.paid_cents, v_price, 0);
-  v_refund := v_tournament or p_reason = 'game_full' or h.spots > 1;
+  v_refund := v_tournament or p_reason = 'game_full';
   v_name := coalesce((select nullif(btrim(first_name), '') from public.profiles where id = h.user_id), 'A player');
 
   if v_store is not null then
@@ -401,7 +400,7 @@ begin
               jsonb_build_object('event_id', h.event_id, 'deep_link', '/settings/payments'));
     else
       insert into public.payment_credits (user_id, store_id, spots, reason, event_id)
-      values (h.user_id, v_store, 1, p_reason, h.event_id);
+      values (h.user_id, v_store, greatest(h.spots, 1), p_reason, h.event_id);
     end if;
   end if;
 
@@ -414,7 +413,8 @@ begin
                  case when h.spots > 1 then 'Your payment came through after the game no longer had room for your team. The host will refund you on Squarespace.'
                       else 'Your payment came through after the last spot went. The host will refund you on Squarespace.' end
                when v_tournament then 'The organizer will sort out your refund.'
-               when h.spots > 1 then 'The host will refund your team pass on Squarespace.'
+               when h.spots > 1 and p_reason = 'cancelled' then 'You have ' || h.spots || ' open play credits for your next games there.'
+               when h.spots > 1 then 'You had left ' || btrim(e.title) || ', so you have ' || h.spots || ' open play credits for your next games there.'
                when p_reason = 'cancelled' then 'You have an open play credit for your next game there.'
                else 'You had left ' || btrim(e.title) || ', so you have an open play credit for your next game there.' end,
           jsonb_build_object('event_id', h.event_id, 'deep_link', '/event/' || h.event_id::text));

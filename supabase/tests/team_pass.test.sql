@@ -1,6 +1,6 @@
 -- Team passes (Dec 5 2026): a player holds every spot of a Team pass at once, pays once, can rename
 -- teammate spots until the game starts, and gives them all up together. The game never goes over
--- its limit, and a team pass is refunded, never turned into a one-spot credit.
+-- its limit, and leaving early gives an open play credit for every spot (or money back).
 begin;
 select plan(20);
 
@@ -102,15 +102,10 @@ begin
   perform set_config('t.bo_waits', tests.roster_status(g, v_bo), true);
   update public.event_payment_holds set paid_at = now() where event_id = g and paid_at is null;   -- the fillers paid
   perform tests.as_user(v_amy);
-  begin
-    perform public.leave_paid_game(g, 'credit');
-    v_err := 'none';
-  exception when others then v_err := sqlstate;
-  end;
-  perform set_config('t.no_credit', v_err, true);
-  perform public.leave_paid_game(g, 'refund');
+  perform public.leave_paid_game(g, 'credit');
   reset role;
-  perform set_config('t.refund_amount', (select amount_cents::text from public.payment_refund_requests where event_id = g and user_id = v_amy), true);
+  perform set_config('t.credit_spots', tests.credits(v_amy, v_store)::text, true);
+  perform set_config('t.no_refund', (not exists (select 1 from public.payment_refund_requests where event_id = g and user_id = v_amy))::text, true);
   perform set_config('t.team_gone', (pg_temp.guests(g) = 0 and tests.roster_status(g, v_amy) = 'out')::text, true);
   perform set_config('t.moved_up', (tests.roster_status(g, v_bo) = 'attending' and tests.roster_status(g, v_cy) = 'attending')::text, true);
 
@@ -166,8 +161,8 @@ select is(current_setting('t.renamed'), 'Sam', 'a spot can be renamed after payi
 select is(current_setting('t.not_yours'), '42501', 'only the pass holder renames its spots');
 select is(current_setting('t.cleared'), 'Open spot', 'clearing a name leaves the spot open, still held');
 select is(current_setting('t.no_delete'), '42501', 'a team spot can''t be removed by hand');
-select is(current_setting('t.no_credit'), '22023', 'a team pass is never turned into a one-spot credit');
-select is(current_setting('t.refund_amount'), '6600', 'leaving asks the host to refund the whole pass');
+select is(current_setting('t.credit_spots'), '6', 'leaving a team pass early gives an open play credit for every spot');
+select is(current_setting('t.no_refund'), 'true', 'taking the credits asks for no refund');
 select ok(current_setting('t.team_gone')::boolean and current_setting('t.moved_up')::boolean and current_setting('t.bo_waits') = 'waitlisted',
   'leaving frees every spot and the waitlist moves up into them');
 select ok(current_setting('t.released')::boolean and current_setting('t.late_back')::boolean,

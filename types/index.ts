@@ -122,6 +122,7 @@ export const NOTIFICATION_TYPES = [
   'added_to_game',
   'removed_from_game',
   'teammate_left',
+  'team_spots_open',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -3128,8 +3129,10 @@ export type RefundOffer = {
   early: boolean
   /** Tagged Tournament: no credit, refunds go through the organizer. */
   tournament: boolean
-  /** Paid with a Team pass: no credit (a credit is one spot), the host refunds the whole pass. */
+  /** Paid with a Team pass (Dec 5 2026). */
   team: boolean
+  /** Spots paid for: the credits leaving early gives. */
+  spots: number
   /** What a money-back request is worth. */
   amountCents: number
   /** Pre-selected on the sheet. */

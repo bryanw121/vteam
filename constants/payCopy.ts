@@ -60,13 +60,13 @@ export const TEAM_COPY = {
   clear: 'Clear name',
   saveFailed: "Couldn't save that name",
   joinFailed: "Couldn't hold the spots",
-  leaveNote: (host: string) => `${host} refunds a team pass on Squarespace. Leaving gives up every spot.`,
 } as const
 
 /** Leaving a game paid on Squarespace, and credit (#454). */
 export const REFUND_COPY = {
   refundedBadge: 'Refunded',
   credit: 'Get an open play credit back',
+  teamCredit: (spots: number) => `Get ${spots} open play credits back`,
   creditNote: (host: string) => `Use it on any open play game with ${host}, whatever it costs then. It doesn't expire.`,
   askMoney: 'Ask for my money back',
   askMoneyNote: (host: string) => `${host} refunds it on Squarespace.`,
@@ -75,6 +75,7 @@ export const REFUND_COPY = {
   justLeave: 'Just leave',
   askLate: (host: string) => `Ask ${host} for a refund`,
   leftCredit: 'Left. You have an open play credit for your next game.',
+  leftCredits: (n: number) => `Left. You have ${n} open play credits for your next games.`,
   leftAsked: (host: string) => `Left. ${host} will see your refund request.`,
   leaveFailed: "Couldn't leave",
   joinWithCredit: 'Join · use open play credit',

@@ -224,7 +224,9 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     const { data, error } = await supabase.rpc('leave_paid_game' as never, { p_event_id: eventId, p_choice: choice } as never)
     if (error) { toast.error(REFUND_COPY.leaveFailed, error); return false }
     await afterChange()
-    if (choice === 'credit' && (data as unknown as number) === 1) toast.show({ variant: 'success', message: REFUND_COPY.leftCredit })
+    const credits = data as unknown as number
+    if (choice === 'credit' && credits === 1) toast.show({ variant: 'success', message: REFUND_COPY.leftCredit })
+    else if (choice === 'credit' && credits > 1) toast.show({ variant: 'success', message: REFUND_COPY.leftCredits(credits) })
     else if (choice === 'refund') toast.show({ variant: 'info', message: REFUND_COPY.leftAsked(hostName) })
     track(ANALYTICS_EVENTS.payLeft, { choice })
     return true
