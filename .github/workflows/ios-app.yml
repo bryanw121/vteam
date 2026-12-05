@@ -1,0 +1,143 @@
+name: iPhone app
+
+# The installed iPhone app, end to end (#493): a Release build for the simulator (JS bundled in, no
+# dev server, no signing), driven by the same Maestro flows as Android (e2e/android/flows): guest
+# tabs, a vteam:// event link and guest Join, the intro tour, username sign-in, Profile and the
+# scorekeeper. Runs against the "vteam beta" database (never live). Nightly, on demand, and on PRs
+# that touch native config or iOS-only code, so the store build is checked before TestFlight.
+
+on:
+  schedule:
+    - cron: '17 9 * * *' # 09:17 UTC, nightly (after the Android run)
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - app.json
+      - eas.json
+      - package.json
+      - '**/*.native.ts'
+      - '**/*.native.tsx'
+      - '**/*.ios.ts'
+      - '**/*.ios.tsx'
+      - e2e/android/flows/**
+      - e2e/ios/**
+      - .github/workflows/ios-app.yml
+
+concurrency:
+  group: ios-app-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  EXPO_PUBLIC_SUPABASE_URL: https://uifolvbwtrbcmfrvelnl.supabase.co
+  EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpZm9sdmJ3dHJiY21mcnZlbG5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTY2OTUsImV4cCI6MjEwODUzMjY5NX0.8CcvfSOI3LNZ8KQ9OadOyN2dVy8lYiBeSVFzfC5ihh8
+  EXPO_PUBLIC_APP_ENV: e2e
+
+jobs:
+  app:
+    name: Build and run the flows (simulator)
+    runs-on: macos-26
+    timeout-minutes: 90
+    env:
+      E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
+      E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+      E2E_RUN_TAG: ios-r${{ github.run_id }}-${{ github.run_attempt }}
+      MAESTRO_E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
+      MAESTRO_E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
+      # The XCUITest driver takes minutes to start on a cold hosted simulator; Maestro's default
+      # (about two minutes) failed both tries on the first green build (Dec 5 2026).
+      MAESTRO_DRIVER_STARTUP_TIMEOUT: '480000'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      # Build with the Xcode EAS uses for SDK 58 (its sdk-58 image: Xcode 27.1) when the runner has
+      # it, else the newest 26.x from 26.6 (GitHub's macOS 26 image had no Xcode 27 in Dec 2026).
+      # Xcode 26.3 fails in expo-modules-jsi (Swift's data race check, #498). Bump with the SDK.
+      - name: Use the Xcode the store build uses
+        env:
+          XCODES: '27.1 26.6'
+        run: |
+          for V in $XCODES; do
+            XC=$(ls -d /Applications/Xcode_${V}*.app 2>/dev/null | sort -V | tail -1)
+            [ -n "$XC" ] && break
+          done
+          if [ -z "$XC" ]; then
+            echo "::error::None of Xcode $XCODES is on this runner. Installed: $(ls /Applications | grep Xcode_ | tr '\n' ' ')"
+            exit 1
+          fi
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - run: npm ci
+      - name: Generate the native project (and CocoaPods)
+        run: npx expo prebuild --platform ios
+      - name: Release build for the simulator
+        env:
+          SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+          NODE_ENV: production
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          # The whole log goes to a file; on failure the job log and summary show its errors, not
+          # only its last lines (the failing script phase's own output was cut off before).
+          if ! xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1; then
+            ERR=$(grep -nE "error:|\*\* BUILD FAILED|PhaseScriptExecution|Command .* failed" xcodebuild.log | tail -40)
+            echo "$ERR"
+            grep -n -B30 "PhaseScriptExecution.*failed\|Command PhaseScriptExecution failed" xcodebuild.log | tail -60 || true
+            { echo '### iPhone build failed'; echo '```'; echo "$ERR"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          tail -5 xcodebuild.log
+          echo "APP_PATH=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)" >> "$GITHUB_ENV"
+      - name: Install Maestro
+        run: |
+          curl -fsSL "https://get.maestro.mobile.dev" | bash
+          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+      - name: Create the event fixture (beta)
+        run: node e2e/android/fixture.mjs create >> "$GITHUB_ENV"
+      - name: Run the flows
+        id: flows
+        continue-on-error: true
+        run: bash e2e/ios/run.sh "$APP_PATH"
+      # An environment failure died before any test ran: one more try. A flow failure is never retried.
+      - name: Run the flows again (environment failure only)
+        id: retry
+        if: steps.flows.outcome == 'failure' && steps.flows.outputs.failure == 'environment'
+        continue-on-error: true
+        run: |
+          xcrun simctl shutdown all || true
+          bash e2e/ios/run.sh "$APP_PATH"
+      - name: Result
+        if: always()
+        env:
+          FIRST: ${{ steps.flows.outcome }}
+          FIRST_KIND: ${{ steps.flows.outputs.failure }}
+          RETRY: ${{ steps.retry.outcome }}
+        run: |
+          if [ "$FIRST" = "success" ]; then exit 0; fi
+          if [ "$FIRST_KIND" = "environment" ] && [ "$RETRY" = "success" ]; then
+            echo "::warning::The first simulator never reached Events (environment); the retry passed."
+            exit 0
+          fi
+          echo "::error::iPhone flows failed (${FIRST_KIND:-unknown}${RETRY:+, retry: $RETRY}). See the job summary."
+          exit 1
+      - name: Delete the event fixture
+        if: always()
+        run: node e2e/android/fixture.mjs delete || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-app-results
+          path: |
+            xcodebuild.log
+            test-results/ios/
+            ~/.maestro/tests/
+          retention-days: 7
