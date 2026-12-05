@@ -2,8 +2,6 @@ import { ScrollView, TouchableOpacity, View } from 'react-native'
 import { Text } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import { useCallback, useState } from 'react'
-import { supabase } from '../../../../lib/supabase'
-import { forgetWebPushToken } from '../../../../utils/pushNotifications'
 import { Button } from '../../../../components/Button'
 import { Spinner } from '../../../../components/ui'
 import { useSession } from '../../../../contexts/session'
@@ -12,7 +10,6 @@ import { obfuscateEmail, sendPasswordReset } from '../../../../lib/passwordReset
 import { shared, theme } from '../../../../constants'
 import { useRouter } from 'expo-router'
 import { routes } from '../../../../utils/routes'
-import { toast } from '../../../../lib/toast'
 
 export default function AccountSettingsScreen() {
   const router = useRouter()
@@ -46,12 +43,6 @@ export default function AccountSettingsScreen() {
       }
     })()
   }, [refetch])
-
-  async function handleSignOut() {
-    await forgetWebPushToken()
-    const { error } = await supabase.auth.signOut()
-    if (error) toast.error("Couldn't sign out", error)
-  }
 
   return (
     <ScrollView
@@ -96,10 +87,6 @@ export default function AccountSettingsScreen() {
           )}
         </View>
         {resetError && <Text style={[shared.errorText, { marginTop: theme.spacing.sm }]}>{resetError}</Text>}
-      </View>
-
-      <View style={[shared.card, { marginTop: theme.spacing.md }]}>
-        <Button label="Sign out" onPress={handleSignOut} variant="danger" />
       </View>
 
       <View style={[shared.card, { marginTop: theme.spacing.md, gap: theme.spacing.sm }]}>
