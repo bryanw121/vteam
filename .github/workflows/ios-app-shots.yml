@@ -51,8 +51,9 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      # Expo SDK 58: Xcode 26, but not 26.3 (its Swift 6.2 rejects expo-modules-jsi with
-      # "sending 'slot' risks causing data races", Dec 5 2026). Newest 26.0-26.2 on the runner.
+      # Expo SDK 58 builds with Xcode 26. A simulator build compiles expo-modules-jsi from source
+      # (EAS uses a prebuilt device copy), and Swift 6's data-race check rejects it ("sending 'slot'
+      # risks causing data races", Dec 5 2026, 26.2 and 26.3 alike), so the build relaxes it below.
       - name: Use Xcode 26.0-26.2
         run: |
           ls -d /Applications/Xcode_*.app
@@ -72,6 +73,7 @@ jobs:
           # Simulator only, Apple silicon only (the runner's own arch): half the build.
           if ! xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release \
             -sdk iphonesimulator -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES \
+            SWIFT_STRICT_CONCURRENCY=minimal OTHER_SWIFT_FLAGS='$(inherited) -Xfrontend -strict-concurrency=minimal' \
             -derivedDataPath build CODE_SIGNING_ALLOWED=NO > xcodebuild.log 2>&1; then
             grep -n -B3 -A12 -E 'error:|BUILD FAILED|Command PhaseScriptExecution failed' xcodebuild.log | tail -150
             exit 1
