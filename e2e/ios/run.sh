@@ -13,6 +13,13 @@ note() { echo "$1" | tee -a "$SUMMARY"; }
 fail() {
   echo "failure=$1" >> "${GITHUB_OUTPUT:-/dev/null}"
   xcrun simctl io booted screenshot "$OUT/last-screen.png" >/dev/null 2>&1 || true
+  # The screen as text in the job log too (the summary and screenshot need the job page).
+  if [ -n "${UDID:-}" ]; then
+    echo "::group::Screen when it failed"
+    maestro --device "$UDID" hierarchy 2>/dev/null | node e2e/ios/describe-screen.js | tee "$OUT/screen.md"
+    echo "::endgroup::"
+    cat "$OUT/screen.md" >> "$SUMMARY" 2>/dev/null || true
+  fi
   xcrun simctl spawn booted log show --last 3m --predicate 'process == "VTeam"' --style compact 2>/dev/null | tail -40 > "$OUT/app-log.txt" || true
   { echo '<details><summary>Last app log lines</summary>'; echo; echo '```'; cat "$OUT/app-log.txt"; echo '```'; echo '</details>'; } >> "$SUMMARY"
   exit 1

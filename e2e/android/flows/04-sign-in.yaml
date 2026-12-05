@@ -18,13 +18,40 @@ tags: [signed-in]
 # The keyboard's Go submits (onSubmitEditing → handleLogin). hideKeyboard can't
 # dismiss this input on iOS ("Couldn't hide the keyboard", Dec 4 2026).
 - pressKey: Enter
-- runFlow:
-    when:
-      visible:
-        id: welcome-skip
+# Until Events shows (about 90 s): iOS may offer to save the password, a new
+# account gets player setup, and if Go didn't submit, tap Sign in (Dec 4 2026:
+# on the iPhone simulator Events never showed after Go).
+- repeat:
+    while:
+      notVisible:
+        id: feed-filter-button
+    times: 9
     commands:
-      - tapOn:
-          id: welcome-skip
+      - extendedWaitUntil:
+          visible:
+            id: feed-filter-button
+          timeout: 10000
+          optional: true
+      - runFlow: _dialogs.yaml
+      - runFlow:
+          when:
+            visible: "Not Now"
+          commands:
+            - tapOn: "Not Now"
+      - runFlow:
+          when:
+            visible:
+              id: welcome-skip
+          commands:
+            - tapOn:
+                id: welcome-skip
+      - runFlow:
+          when:
+            visible:
+              id: login-submit
+          commands:
+            - tapOn:
+                id: login-submit
 - runFlow: _ready.yaml
 - tapOn:
     id: tab-profile

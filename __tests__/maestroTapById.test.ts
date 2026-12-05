@@ -7,11 +7,11 @@ import { join, resolve } from 'path'
 // not "Me"), so the same flows failed on the iPhone simulator. Flows tap the
 // app's own controls by testID; words are only for system dialogs the app
 // doesn't draw (Android's "isn't responding", permission prompts, iOS's
-// "Open in VTeam?").
+// "Open in VTeam?" and "Save password?").
 const FLOWS = resolve(__dirname, '..', 'e2e', 'android', 'flows')
 
 /** System dialog buttons a flow may tap by their words. */
-const SYSTEM_DIALOG_BUTTONS = new Set(['Wait', 'Allow', 'Open'])
+const SYSTEM_DIALOG_BUTTONS = new Set(['Wait', 'Allow', 'Open', 'Not Now'])
 
 /** Every text a flow taps or scrolls to by words: `tapOn: "X"`, `tapOn:\n  text: "X"`, `element: "X"`. */
 export function textTargets(yaml: string): string[] {
