@@ -6,7 +6,7 @@
  * the whole page instead), which keeps this code out of the web's first-load scripts.
  */
 import React, { cloneElement, useEffect } from 'react'
-import { Animated, StyleSheet } from 'react-native'
+import { Animated, StyleSheet, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { TIGHT_TEXT_SCALE, TOUR_TARGETS, theme } from '../../constants'
 import { useCollapsingHeader } from '../../hooks/feed/useCollapsingHeader'
@@ -28,7 +28,9 @@ export function CollapsingFeed({ header: headerContent, feedHeaderRef, sectionLi
   useEffect(() => { if (tourWantsStrip) header.reveal() }, [tourWantsStrip, header.reveal]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <>
+    // Clipped: a hidden header would otherwise still show above the feed, in the iPhone's status-bar
+    // band (the tabs layout pads the top by the safe area; iOS draws outside a view by default).
+    <View style={styles.frame} testID="events-collapsing-frame">
       <Animated.SectionList
         {...listProps}
         ref={sectionListRef}
@@ -50,7 +52,7 @@ export function CollapsingFeed({ header: headerContent, feedHeaderRef, sectionLi
           Events<Text style={styles.barDot}>.</Text>
         </Text>
       </Animated.View>
-    </>
+    </View>
   )
 }
 
@@ -58,6 +60,7 @@ export function CollapsingFeed({ header: headerContent, feedHeaderRef, sectionLi
 const HEADER_ELEVATION = headerElevation(FEED_CARD_ELEVATIONS)
 
 const styles = StyleSheet.create({
+  frame: { flex: 1, overflow: 'hidden' },
   list: { flex: 1 },
   header: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, elevation: HEADER_ELEVATION, backgroundColor: theme.colors.background },
   bar: {
