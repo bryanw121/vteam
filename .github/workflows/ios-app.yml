@@ -54,16 +54,19 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      # Build with the Xcode EAS uses for SDK 58 (its sdk-58 image: Xcode 27.1), so this check
-      # builds what the store build builds. Xcode 26 fails in expo-modules-jsi (Swift's data race
-      # check, #498). Bump XCODE with the SDK.
+      # Build with the Xcode EAS uses for SDK 58 (its sdk-58 image: Xcode 27.1) when the runner has
+      # it, else the newest 26.x from 26.6 (GitHub's macOS 26 image had no Xcode 27 in Dec 2026).
+      # Xcode 26.3 fails in expo-modules-jsi (Swift's data race check, #498). Bump with the SDK.
       - name: Use the Xcode the store build uses
         env:
-          XCODE: '27.1'
+          XCODES: '27.1 26.6'
         run: |
-          XC=$(ls -d /Applications/Xcode_${XCODE}*.app 2>/dev/null | sort -V | tail -1)
+          for V in $XCODES; do
+            XC=$(ls -d /Applications/Xcode_${V}*.app 2>/dev/null | sort -V | tail -1)
+            [ -n "$XC" ] && break
+          done
           if [ -z "$XC" ]; then
-            echo "::error::Xcode $XCODE isn't on this runner. Installed: $(ls /Applications | grep Xcode_ | tr '\n' ' ')"
+            echo "::error::None of Xcode $XCODES is on this runner. Installed: $(ls /Applications | grep Xcode_ | tr '\n' ' ')"
             exit 1
           fi
           sudo xcode-select -s "$XC"
