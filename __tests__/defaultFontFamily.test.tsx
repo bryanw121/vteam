@@ -23,6 +23,20 @@ describe('default font family (#385)', () => {
     expect(withDefaultFamily(style)).toBe(style)
   })
 
+  // Dec 4 2026: on iPhone each Outfit file is its own one-face family, so a heavier fontWeight
+  // on a lighter file drew the lighter file (web faked the bold). The heavier file is used instead.
+  it('a weight heavier than the named file gets the heavier file', () => {
+    expect(family(withDefaultFamily({ fontFamily: theme.fonts.body, fontWeight: '700' }))).toBe(theme.fonts.bodyBold)
+    expect(family(withDefaultFamily({ fontFamily: theme.fonts.bodySemiBold, fontWeight: '800' }))).toBe(theme.fonts.display)
+    expect(family(withDefaultFamily({ fontFamily: theme.fonts.body, fontWeight: 'bold' }))).toBe(theme.fonts.bodyBold)
+    expect(family(withDefaultFamily({ fontFamily: theme.fonts.body, fontWeight: '500' }))).toBe(theme.fonts.bodyMedium)
+  })
+
+  it('a lighter weight on a heavier file draws that file (same on web and iPhone)', () => {
+    const style = { fontFamily: theme.fonts.display, fontWeight: '700' as const }
+    expect(withDefaultFamily(style)).toBe(style)
+  })
+
   it('every weight maps to a theme font', () => {
     for (const f of Object.values(FAMILY_BY_WEIGHT)) expect(Object.values(theme.fonts)).toContain(f)
   })
@@ -38,5 +52,10 @@ describe('default font family (#385)', () => {
     expect(family(getByText('plain').props.style)).toBe(theme.fonts.body)
     expect(family(getByText('bold').props.style)).toBeUndefined()
     expect(family(getByTestId('input').props.style)).toBe(theme.fonts.body)
+  })
+
+  it('a bold word inside a regular sentence gets the bold file', () => {
+    const { getByText } = render(<Text>Ana and <Text style={{ fontWeight: '700' }}>2 friends</Text> going</Text>)
+    expect(family(getByText('2 friends').props.style)).toBe(theme.fonts.bodyBold)
   })
 })

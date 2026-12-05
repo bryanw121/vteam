@@ -1,10 +1,10 @@
-import type { ComponentProps } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Text } from '../ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { APP_NAME, shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import type { SettingsSection } from '../../utils/routes'
-import { ADS_LAUNCHED } from '../../constants/ads'
+import { ADMIN_GROUP, MENU_GROUPS } from '../../constants/profileMenu'
+import type { MenuRow, Tone } from '../../types/profileMenu'
 import { useConfirmDialog } from '../ui'
 import { useSignOut } from '../../hooks/useSignOut'
 
@@ -26,54 +26,6 @@ type Props = {
   creditCount?: number
 }
 
-type IconName = ComponentProps<typeof Ionicons>['name']
-
-/** Icon colour per row, so the groups read at a glance (hue tokens that hold up in dark). */
-type Tone = 'primary' | 'cool' | 'hot' | 'warning' | 'sub'
-
-/** A row opens a settings screen (`section`) or runs one of the callbacks (`action`). */
-type MenuRow = { title: string; icon: IconName; tone: Tone } & (
-  | { section: SettingsSection }
-  | { action: 'tour' | 'terms' | 'privacy' }
-)
-
-type MenuGroup = { title: string; rows: readonly MenuRow[] }
-
-/** The Profile tab's shortcuts: what you did first, then settings, then help. */
-const MENU_GROUPS: readonly MenuGroup[] = [
-  {
-    title: 'Your games',
-    rows: [
-      { title: 'Games I played', icon: 'time-outline', tone: 'primary', section: 'history' },
-      { title: 'Friends', icon: 'people-outline', tone: 'cool', section: 'friends' },
-      { title: 'Cheers', icon: 'star-outline', tone: 'hot', section: 'cheers' },
-      { title: 'Badges', icon: 'ribbon-outline', tone: 'warning', section: 'badges' },
-    ],
-  },
-  {
-    title: 'Settings',
-    rows: [
-      { title: 'Notifications', icon: 'notifications-outline', tone: 'primary', section: 'notifications' },
-      { title: 'Display', icon: 'contrast-outline', tone: 'primary', section: 'display' },
-      { title: 'Hidden in feed', icon: 'funnel-outline', tone: 'primary', section: 'hidden' },
-      { title: 'Silenced people', icon: 'eye-off-outline', tone: 'primary', section: 'silenced' },
-      { title: 'Payments', icon: 'card-outline', tone: 'cool', section: 'payments' },
-      { title: 'Account settings', icon: 'settings-outline', tone: 'primary', section: 'account' },
-      ...(ADS_LAUNCHED ? [{ title: 'Go ad-free', icon: 'sparkles-outline', tone: 'warning', section: 'ad-free' } as const] : []),
-      { title: 'Experiments', icon: 'flask-outline', tone: 'cool', section: 'experimental' },
-    ],
-  },
-  {
-    title: 'Help',
-    rows: [
-      { title: 'Take the tour', icon: 'compass-outline', tone: 'sub', action: 'tour' },
-      { title: 'Help & feedback', icon: 'chatbubble-ellipses-outline', tone: 'sub', section: 'feedback' },
-      { title: 'Terms and Conditions', icon: 'document-text-outline', tone: 'sub', action: 'terms' },
-      { title: 'Privacy Policy', icon: 'shield-checkmark-outline', tone: 'sub', action: 'privacy' },
-    ],
-  },
-]
-
 const TONE_COLOR: Record<Tone, string> = {
   primary: theme.colors.primaryText,
   cool: theme.colors.cool,
@@ -82,11 +34,6 @@ const TONE_COLOR: Record<Tone, string> = {
   sub: theme.colors.subtext,
 }
 
-/** Only for accounts in app_admins. */
-const ADMIN_GROUP: MenuGroup = {
-  title: 'Admin',
-  rows: [{ title: 'Admin metrics', icon: 'stats-chart-outline', tone: 'sub', section: 'metrics' }],
-}
 
 const rowKey = (row: MenuRow) => ('section' in row ? row.section : row.action)
 
