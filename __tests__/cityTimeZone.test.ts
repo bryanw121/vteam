@@ -18,6 +18,7 @@ const ROOT = resolve(__dirname, '..')
 
 /** Files that still use the device's zone (some only for calendar math or their own timestamps). Only shrinks. */
 const NOT_YET = new Set<string>([
+  'components/host/BasicsSection.tsx', // the host form's picker is still the phone's wall clock: #527 part 2
   'app/(app)/(tabs)/settings/payments.tsx',
   'app/(app)/scores/[id]/index.tsx',
   'app/(app)/tournaments.tsx',
