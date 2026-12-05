@@ -78,10 +78,10 @@ export const REFUND_COPY = {
   leftCredits: (n: number) => `Left. You have ${n} open play credits for your next games.`,
   leftAsked: (host: string) => `Left. ${host} will see your refund request.`,
   leaveFailed: "Couldn't leave",
-  joinWithCredit: 'Join · use open play credit',
-  useCredit: 'Use open play credit',
+  joinWithCredit: 'Join · use 1 credit',
+  useCredit: 'Use 1 credit',
   joinedWithCredit: "You're in. Used an open play credit.",
-  creditHere: (credits: string) => `You have ${credits} here. Join uses one, nothing to pay.`,
+  creditHere: (n: number) => `You have ${n} open play ${n === 1 ? 'credit' : 'credits'}.`,
   joinFailed: "Couldn't join",
 } as const
 

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { canEditTeam, clampTeamSpots, isOpenSpot, spotsLeft, teamFits, teammateNames, teamSavingsCents } from '../utils/teamPass'
+import { canEditTeam, isOpenSpot, spotsLeft, teamFits, teammateNames, teamSavingsCents } from '../utils/teamPass'
+import { clampTeamSpots } from '../utils/teamPassSpots'
 
 // Team passes (Dec 5 2026, flow B of "Paying for plus ones"): the pure rules the pass picker,
 // the team card and the host form share. The server holds the same limits.

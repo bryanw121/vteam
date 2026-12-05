@@ -1,20 +1,11 @@
 import type { TeamPassRow } from '../types'
 
 /**
- * Team passes (Dec 5 2026, flow B of "Paying for plus ones"): pure rules shared by the pass
- * picker, the held panel and the host form. The server holds the same limits
+ * Team passes (Dec 5 2026, flow B of "Paying for plus ones"): pure rules for the pass picker
+ * and the held panel (the host form's limits are in utils/teamPassSpots, so this file stays in the
+ * event chunk and out of the first load). The server holds the same limits
  * (`join_with_team_pass`, `set_event_team_pass`).
  */
-
-/** A team pass covers 2–24 spots; 6 (a volleyball side) when the host hasn't said. */
-export const MIN_TEAM_SPOTS = 2
-export const MAX_TEAM_SPOTS = 24
-export const DEFAULT_TEAM_SPOTS = 6
-
-export function clampTeamSpots(n: number): number {
-  if (!Number.isFinite(n)) return DEFAULT_TEAM_SPOTS
-  return Math.min(MAX_TEAM_SPOTS, Math.max(MIN_TEAM_SPOTS, Math.round(n)))
-}
 
 /** Spots left in a game, or null when it has no limit. */
 export function spotsLeft(max: number | null | undefined, taken: number): number | null {

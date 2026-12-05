@@ -6,7 +6,7 @@ import { Spinner } from '../ui'
 import { Button } from '../Button'
 import { theme } from '../../constants'
 import { PAY_COPY, REFUND_COPY, TEAM_COPY } from '../../constants/payCopy'
-import { canJoinWithCredit, creditLabel } from '../../utils/payRefund'
+import { canJoinWithCredit } from '../../utils/payRefund'
 import { copyText } from '../../lib/clipboard'
 import { toast } from '../../lib/toast'
 import { hitV, TAP_MIN } from '../../utils/hitArea'
@@ -51,7 +51,7 @@ export function PayToJoinPanel({ pay, isAttending }: Props) {
         {canJoinWithCredit(pay.creditSpots) ? (
           <View testID="pay-credit-note" style={[styles.status, { backgroundColor: theme.colors.toastSuccessBg }]}>
             <Ionicons name="ticket-outline" size={20} color={theme.colors.text} />
-            <Text style={styles.statusText}>{REFUND_COPY.creditHere(creditLabel(pay.creditSpots ?? 1))}</Text>
+            <Text style={styles.statusText}>{REFUND_COPY.creditHere(pay.creditSpots ?? 1)}</Text>
           </View>
         ) : (
           <Text testID="pay-price-note" style={styles.note}>{PAY_COPY.before(price)}</Text>

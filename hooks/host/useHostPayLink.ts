@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { fetchPaymentLink, fetchTeamPass } from '../event/paymentLink'
 import { setEventPaymentLink, setEventTeamPass } from './useStoreProducts'
 import { formatPriceAmount } from '../../utils'
-import { DEFAULT_TEAM_SPOTS, clampTeamSpots } from '../../utils/teamPass'
+import { DEFAULT_TEAM_SPOTS, clampTeamSpots } from '../../utils/teamPassSpots'
 import type { HostPayLink, HostPayMode, HostTeamPass } from '../../types'
 
 /**
