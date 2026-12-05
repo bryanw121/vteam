@@ -27,7 +27,7 @@ Oct 27, 2026
 
 By creating an account or using ${APP_NAME}, you agree to these Terms and to our Privacy Policy. If you don't agree, don't use ${APP_NAME}. ${APP_NAME} (the mobile apps and vteamvolleyball.com) is operated from Austin, Texas ("we", "us").
 
-**Effective date:** \[fill in on publish\]
+**Effective date:** Oct 27, 2026
 
 ## Eligibility and accounts
 
@@ -96,7 +96,7 @@ We may update these Terms. We'll change the effective date and, for material cha
 
 ## Contact
 
-**support@vteamvolleyball.com** \[set up this address before publishing\]
+**support@vteamvolleyball.com**
 `
 
 export const PRIVACY_MARKDOWN = String.raw`# ${APP_NAME} Privacy Policy
@@ -109,7 +109,7 @@ This Privacy Policy describes how ${APP_NAME} generally collects, uses and share
 
 ${APP_NAME} is operated from Austin, Texas ("we", "us"). ${APP_NAME} is in beta, and our practices may change as the Service changes. This policy is a description of our practices, not a contract, and does not create rights for any third party. Your use of ${APP_NAME} is also governed by our Terms and Conditions, which control if the two conflict.
 
-**Effective date:** \[fill in on publish\]
+**Effective date:** Oct 27, 2026
 
 ## Information we collect
 
@@ -194,7 +194,7 @@ We may update this policy from time to time. We'll post the updated version with
 
 ## Contact
 
-Questions or requests: **privacy@vteamvolleyball.com** \[set up this address before publishing\].
+Questions or requests: **privacy@vteamvolleyball.com**.
 `
 
 /** Public page Google Play links to: how to delete an account, in the app or by email (/delete-account). */
@@ -211,7 +211,7 @@ Your account is deleted right away.
 
 ## By email
 
-If you can't sign in, email **privacy@vteamvolleyball.com** \[set up this address before publishing\] from the address on your account and ask us to delete it. We'll confirm by email when it's done.
+If you can't sign in, email **privacy@vteamvolleyball.com** from the address on your account and ask us to delete it. We'll confirm by email when it's done.
 
 ## What happens to your data
 

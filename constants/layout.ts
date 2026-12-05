@@ -23,6 +23,8 @@ export const DESKTOP = {
   feedColumn: 680,
   /** Other pages' content (Profile, Clubs, Chat, Settings): centred, never wider. */
   page: 1040,
+  /** Profile (yours and other players'): one centred column, like the phone (Bryan, Dec 5 2026). */
+  profileColumn: 640,
 } as const
 
 /** Desktop Events feed: a busy day shows this many games, then "Show N more". */
