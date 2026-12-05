@@ -52,3 +52,31 @@ it('publishes to phones only after CI passed on that commit, and never native co
   expect(JSON.parse(read('app.json')).expo.runtimeVersion).toEqual({ policy: 'fingerprint' })
   expect(read('.github/workflows/ci.yml')).toMatch(/^name: CI$/m)
 })
+
+it('the app is linked to its Expo project, and app.json lists nothing twice', () => {
+  // eas init writes the resolved config back into app.json, plugin output included (#509 doubled
+  // the blocked permissions and copied in the calendar plugin's own ones).
+  const expo = JSON.parse(readFileSync(join(__dirname, '..', 'app.json'), 'utf8')).expo
+  const projectId = expo.extra?.eas?.projectId
+  expect(projectId).toMatch(/^[0-9a-f-]{36}$/)
+  expect(expo.updates?.url).toBe(`https://u.expo.dev/${projectId}`)
+  expect(expo.android.permissions).toBeUndefined()
+  const lists: unknown[][] = []
+  const walk = (v: unknown) => {
+    if (Array.isArray(v)) { lists.push(v); v.forEach(walk) }
+    else if (v && typeof v === 'object') Object.values(v).forEach(walk)
+  }
+  walk(expo)
+  for (const list of lists) {
+    const plain = list.filter((x) => typeof x === 'string')
+    expect(plain).toEqual([...new Set(plain)])
+  }
+})
+
+it('the phone update job runs on a Node that eas-cli and Metro accept', () => {
+  // eas-cli 28 and Metro 0.87 need Node 22+; the first run on Node 20 failed installing eas-cli.
+  const yml = readFileSync(join(__dirname, '..', '.github', 'workflows', 'phone-update.yml'), 'utf8')
+  const versions = [...yml.matchAll(/node-version:\s*'?(\d+)/g)].map((m) => Number(m[1]))
+  expect(versions.length).toBeGreaterThan(0)
+  for (const v of versions) expect(v).toBeGreaterThanOrEqual(22)
+})
