@@ -4,8 +4,8 @@
  * web (doc-scroll mode), a ScrollView for an empty feed, a SectionList
  * otherwise. Moved as is from the screen.
  */
-import React, { cloneElement, memo, useEffect, useRef } from 'react'
-import { Animated, Platform, ScrollView, SectionList, StyleSheet, TouchableOpacity, View } from 'react-native'
+import React, { memo, useRef } from 'react'
+import { Platform, ScrollView, SectionList, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { DocPullToRefresh } from '../RefreshControl'
@@ -20,11 +20,9 @@ import { EventsHeader } from './EventsHeader'
 import { FeedItemShell, HiddenCountRow } from './FeedHiding'
 import { UpcomingDaysStrip, weekNavStyles } from './CalendarPagers'
 import { myStatusFor } from '../../hooks/useMyUpcomingEvents'
-import { TIGHT_TEXT_SCALE, TOUR_TARGETS, shared, theme } from '../../constants'
+import { TOUR_TARGETS, shared, theme } from '../../constants'
 import { dayLabel } from '../../utils'
-import { useCollapsingHeader } from '../../hooks/feed/useCollapsingHeader'
-import { FEED_CARD_ELEVATIONS, headerElevation } from '../../utils/collapsingHeader'
-import { useTourWants } from '../../contexts/tour'
+import { CollapsingFeed } from './CollapsingFeed'
 import { WEEK_CENTER } from '../../utils/calendarWeeks'
 import type { EventWithDetails, EventsFeedMobileProps, FeedCardContext, FeedDaySection } from '../../types'
 
@@ -91,14 +89,6 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
   // Phones (the app): the header collapses with the feed, Instagram and Apple style (Dec 5 2026).
   // Narrow web scrolls the whole page instead (doc-scroll), so the header leaves with it there.
   const collapsing = Platform.OS !== 'web' && !p.docScrollActive && sections.length > 0
-  const header = useCollapsingHeader()
-  const { feedHeaderRef } = p
-  useEffect(() => {
-    feedHeaderRef.current = collapsing ? { inset: header.height, reveal: header.reveal } : { inset: 0, reveal: null }
-  }, [collapsing, header.height, header.reveal, feedHeaderRef])
-  // A tour step pointing at the day strip needs it on screen.
-  const tourWantsStrip = useTourWants(TOUR_TARGETS.calendar)
-  useEffect(() => { if (tourWantsStrip && collapsing) header.reveal() }, [tourWantsStrip, collapsing, header.reveal]) // eslint-disable-line react-hooks/exhaustive-deps
   const emptyOrLoading = sections.length === 0 ? p.feedEmpty : null
   const footerSpinner = p.loading && sections.length > 0
     ? <Spinner style={{ marginVertical: theme.spacing.lg }} color={theme.colors.primaryText} />
@@ -187,47 +177,33 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
       </ScrollView>
     )
   } else if (collapsing) {
+    // The header rides over the list and slides away with the scroll (CollapsingFeed, native only).
     feed = (
-      <>
-        <Animated.SectionList
-          ref={p.sectionListRef}
-          style={{ flex: 1 }}
-          contentContainerStyle={{ paddingTop: header.height, paddingBottom: p.tabBarHeight + 32 }}
-          scrollIndicatorInsets={{ top: header.height }}
-          sections={sections}
-          keyExtractor={item => item.id}
-          ListHeaderComponent={railRow}
-          renderItem={({ item }) => <FeedEvent item={item} cards={cards} />}
-          extraData={cards}
-          renderSectionHeader={({ section }) => renderSectionHeader(section)}
-          renderSectionFooter={({ section }) => renderSectionFooter(section)}
-          stickySectionHeadersEnabled={false}
-          initialNumToRender={6}
-          maxToRenderPerBatch={8}
-          windowSize={7}
-          removeClippedSubviews={Platform.OS === 'android'}
-          onEndReached={() => { p.onNearBottom() }}
-          onEndReachedThreshold={0.5}
-          {...header.listProps}
-          ListFooterComponent={footerSpinner ?? (p.feedEnd ? <View style={PAD}>{p.feedEnd}</View> : undefined)}
-          refreshControl={cloneElement(refreshControl, { progressViewOffset: header.height })}
-          testID="events-feed-list"
-        />
-        {/* The header rides over the list and slides up with the scroll (useCollapsingHeader). */}
-        <Animated.View
-          onLayout={header.onHeaderLayout}
-          style={[styles.collapsingHeader, { transform: [{ translateY: header.translateY }] }]}
-          testID="events-collapsing-header"
-        >
-          {headerBlock}
-        </Animated.View>
-        {/* While it is away, a slim bar keeps the page's name at the top (Apple's collapsed title). */}
-        <Animated.View pointerEvents="none" style={[styles.collapsedBar, { height: header.barHeight, opacity: header.barOpacity }]}>
-          <Text style={styles.collapsedTitle} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-            Events<Text style={styles.collapsedDot}>.</Text>
-          </Text>
-        </Animated.View>
-      </>
+      <CollapsingFeed
+        header={headerBlock}
+        feedHeaderRef={p.feedHeaderRef}
+        sectionListRef={p.sectionListRef}
+        refreshControl={refreshControl}
+        bottomInset={p.tabBarHeight + 32}
+        listProps={{
+          sections,
+          keyExtractor: item => item.id,
+          ListHeaderComponent: railRow,
+          renderItem: ({ item }) => <FeedEvent item={item} cards={cards} />,
+          extraData: cards,
+          renderSectionHeader: ({ section }) => renderSectionHeader(section),
+          renderSectionFooter: ({ section }) => renderSectionFooter(section),
+          stickySectionHeadersEnabled: false,
+          initialNumToRender: 6,
+          maxToRenderPerBatch: 8,
+          windowSize: 7,
+          removeClippedSubviews: Platform.OS === 'android',
+          onEndReached: () => { p.onNearBottom() },
+          onEndReachedThreshold: 0.5,
+          ListFooterComponent: footerSpinner ?? (p.feedEnd ? <View style={PAD}>{p.feedEnd}</View> : undefined),
+          testID: 'events-feed-list',
+        }}
+      />
     )
   } else {
     feed = (
@@ -281,17 +257,7 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
   )
 })
 
-/** Above the feed cards' Android elevation (`headerElevation`). */
-const HEADER_ELEVATION = headerElevation(FEED_CARD_ELEVATIONS)
-
 const styles = StyleSheet.create({
-  collapsingHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, elevation: HEADER_ELEVATION, backgroundColor: theme.colors.background },
-  collapsedBar: {
-    position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2, elevation: HEADER_ELEVATION + 1,
-    alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.background,
-  },
-  collapsedTitle: { fontFamily: theme.fonts.display, fontSize: theme.font.heading.sm, color: theme.colors.text },
-  collapsedDot: { color: theme.colors.primaryText },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'baseline',

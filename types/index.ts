@@ -11,7 +11,7 @@ import type { Database, Json, Tables, TablesInsert, TablesUpdate } from './datab
 import type { TabKey } from '../constants/navigation'
 import type { RecurrenceCadence } from '../constants/events'
 import type { ReactElement, ReactNode } from 'react'
-import type { ActivityIndicatorProps, LayoutChangeEvent, RefreshControlProps, SectionList, ViewInstance } from 'react-native'
+import type { ActivityIndicatorProps, LayoutChangeEvent, RefreshControlProps, SectionList, SectionListProps, ViewInstance } from 'react-native'
 import type { BracketMatchInsert, SetScore, TiebreakerKey } from './tournament'
 
 /** The client's database type. Kept as an alias so callers don't care how it's assembled. */
@@ -1090,6 +1090,18 @@ export type EventsFeedMobileProps = EventsFeedLayoutBase & {
 
 /** What the collapsing Events header (phones) tells the day picker: its height over the list, and how to show it again. */
 export type FeedHeaderHandle = { inset: number; reveal: (() => void) | null }
+
+/** `CollapsingFeed` (phones): the Events feed list with the header riding over it. */
+export type CollapsingFeedProps = {
+  header: ReactNode
+  feedHeaderRef: { current: FeedHeaderHandle }
+  sectionListRef: { current: SectionList<EventWithDetails, FeedDaySection> | null }
+  refreshControl: ReactElement<RefreshControlProps>
+  /** Space under the last card (the tab bar). */
+  bottomInset: number
+  /** Everything else the feed's SectionList takes. */
+  listProps: SectionListProps<EventWithDetails, FeedDaySection>
+}
 
 /** `useFeedHiding()`: hiding on the Events feed (#217). */
 export type FeedHiding = {

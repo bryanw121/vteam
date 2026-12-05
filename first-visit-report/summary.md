@@ -5,10 +5,10 @@
 | | |
 | --- | --- |
 | scriptsKB | 2454 |
-| feedReadyMs | 621 |
-| scriptsMs | 1098 |
-| appStartMs | 2050 |
-| cardMs | 2713 |
-| paintMs | 2963 |
+| feedReadyMs | 611 |
+| scriptsMs | 1092 |
+| appStartMs | 2190 |
+| cardMs | 2820 |
+| paintMs | 3150 |
 
 **Passed.**
