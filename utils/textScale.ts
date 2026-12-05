@@ -85,14 +85,49 @@ export const FAMILY_BY_WEIGHT: Record<string, string> = {
   '800': F.display, '900': F.display,
 }
 
+/** How heavy each Outfit file is. */
+const FACE_WEIGHT: Record<string, number> = {
+  [F.body]: 400, [F.bodyMedium]: 500, [F.bodySemiBold]: 600, [F.displayMedium]: 600,
+  [F.bodyBold]: 700, [F.displaySemiBold]: 700, [F.display]: 800,
+}
+
+function weightOf(w: TextStyle['fontWeight']): number | null {
+  if (w == null) return null
+  if (w === 'normal') return 400
+  if (w === 'bold') return 700
+  const n = Number(w)
+  return Number.isFinite(n) ? n : null
+}
+
 /**
- * The style with an Outfit `fontFamily` when it names none (#385): the app's text is
- * Outfit everywhere, and a style that only sets a size or weight used to fall back to
- * the system font. The weight picks the file; a style that names a family is left alone.
+ * The Outfit file a style is drawn in (#385, Dec 4 2026).
+ *
+ * - No `fontFamily` and no inherited one: the file for its weight (a style that only set a
+ *   size or weight used to fall back to the system font).
+ * - A `fontWeight` heavier than the named (or inherited) Outfit file: the file for that
+ *   weight. Each file is registered as its own one-face family, so iOS draws the named file
+ *   exactly as it is while browsers fake the extra weight: `fonts.body` + `'700'` was bold on
+ *   the web and regular in the iPhone app, and so was a bold word inside a regular sentence.
+ * - Anything else is left alone (a lighter weight on a heavier file draws the file on both).
+ *
+ * `inherited` is the enclosing Text's file, for nested text; nested text without a heavier
+ * weight keeps inheriting it.
  */
-export function withDefaultFamily(style: StyleProp<TextStyle>): StyleProp<TextStyle> {
+export function withDefaultFamily(style: StyleProp<TextStyle>, inherited: string | null = null): StyleProp<TextStyle> {
   const flat = StyleSheet.flatten(style) as TextStyle | undefined
-  if (flat?.fontFamily) return style
-  const family = FAMILY_BY_WEIGHT[String(flat?.fontWeight ?? '400')] ?? FAMILY_BY_WEIGHT['400']
+  const named = flat?.fontFamily ?? null
+  const weight = weightOf(flat?.fontWeight)
+  const current = named ?? inherited
+  let family: string | null = null
+  if (!current) family = FAMILY_BY_WEIGHT[String(weight ?? 400)] ?? FAMILY_BY_WEIGHT['400']
+  else if (weight !== null && FACE_WEIGHT[current] !== undefined && weight > FACE_WEIGHT[current]) {
+    family = FAMILY_BY_WEIGHT[String(weight)] ?? FAMILY_BY_WEIGHT[weight >= 800 ? '800' : '700']
+  }
+  if (!family || family === named) return style
   return style ? [style, { fontFamily: family }] : { fontFamily: family }
+}
+
+/** The file a Text resolves to, so its nested Text can tell when a weight needs a heavier one. */
+export function resolvedFamily(style: StyleProp<TextStyle>, inherited: string | null = null): string | null {
+  return (StyleSheet.flatten(withDefaultFamily(style, inherited)) as TextStyle | undefined)?.fontFamily ?? inherited
 }
