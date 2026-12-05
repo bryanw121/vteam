@@ -60,7 +60,7 @@ describe('roster menu entry', () => {
     const actions = memberRowActions({ id: 'amy' }, ctx, remove, { flagged: false, until: '9:00 PM', onToggle })
     expect(actions.map(a => a.key)).toEqual(['message', 'profile', 'no-show', 'remove'])
     const item = actions[2]
-    expect(item).toMatchObject({ label: 'Mark as no-show', subtitle: 'No points for this event. You can undo until 9:00 PM.', caution: true })
+    expect(item).toMatchObject({ label: 'Mark as no-show', subtitle: 'No points for this game. You can undo until 9:00 PM.', caution: true })
     expect(item.destructive).toBeUndefined()
     item.onPress()
     expect(onToggle).toHaveBeenCalled()

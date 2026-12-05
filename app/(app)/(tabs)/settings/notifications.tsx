@@ -98,7 +98,7 @@ export default function NotificationSettingsScreen() {
             <View style={[shared.card, { marginTop: theme.spacing.md }]} testID="settings-reminders">
               <Text style={[shared.labelStrong, { marginBottom: theme.spacing.sm }]}>Reminders</Text>
               <Row
-                label="Before events I'm going to"
+                label="Before games I'm going to"
                 subtitle="In your inbox, and as a push on your phone"
                 value={remindersOn}
                 icon="alarm-outline"

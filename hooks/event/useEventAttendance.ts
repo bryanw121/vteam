@@ -263,7 +263,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
   function approveFromWaitlist(waitlistUserId: string) {
     const attendingCount = roster.attendingRows.length
     if (event?.max_attendees && attendingCount >= event.max_attendees) {
-      toast.show({ title: 'Event full', message: 'The event is still full. Remove an attendee first or increase the capacity.', variant: 'warning' })
+      toast.show({ title: 'Game full', message: 'The game is still full. Remove a player first or raise the player limit.', variant: 'warning' })
       return Promise.resolve(undefined)
     }
     return promote.mutate(waitlistUserId)

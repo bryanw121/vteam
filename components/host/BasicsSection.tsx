@@ -7,6 +7,7 @@ import { LocationPickerField } from '../LocationPickerField'
 import { BottomSheet } from '../ui/BottomSheet'
 import { DURATION_OPTIONS, shared, theme } from '../../constants'
 import type { HostBasicsSectionProps } from '../../types'
+import { formatDate } from '../../utils/dateFormat'
 
 /** Title, location, date & time, duration. */
 export function BasicsSection({ form, setField, userId, recentVenues, onChangeDate, titlePlaceholder }: HostBasicsSectionProps) {
@@ -43,8 +44,10 @@ export function BasicsSection({ form, setField, userId, recentVenues, onChangeDa
 
       {/* ── Date + Time (DatePickerField handles both) ── */}
       <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>Date & Time</Text>
-        <DatePickerField value={form.date} onChange={onChangeDate} />
+        <Text style={shared.hostFieldLabel}>Date & time</Text>
+        <DatePickerField value={form.date} onChange={onChangeDate} label={null} />
+        {/* Every date in the app says its day (the picker's own field can't): "Sat, Dec 5". */}
+        {form.date && <Text style={shared.caption} testID="host-date-weekday">{formatDate(form.date, { weekday: 'short', month: 'short', day: 'numeric' })}</Text>}
       </View>
 
       {/* ── Duration ── */}

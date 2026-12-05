@@ -53,7 +53,7 @@ export function useHostBringList(editId: string | null, userId: string | null) {
       touchedRef.current = false
     } catch (e) {
       Sentry.captureException(e)
-      toast.error("Event saved, but What to bring wasn't", e)
+      toast.error("Game saved, but What to bring wasn't", e)
     }
   }, [drafts])
 

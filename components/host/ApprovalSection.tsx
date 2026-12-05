@@ -18,14 +18,14 @@ export function ApprovalSection({ value, onChange }: HostApprovalSectionProps) {
           <Text style={shared.caption}>
             {value
               ? 'Players request a spot and you approve each one.'
-              : 'Anyone can join instantly until the event is full.'}
+              : 'Anyone can join instantly until the game is full.'}
           </Text>
         </View>
         <Switch
           testID="event-requires-approval-switch"
           value={value}
           onValueChange={onChange}
-          accessibilityLabel="Require approval to join this event"
+          accessibilityLabel="Require approval to join this game"
           trackColor={{ false: theme.colors.border, true: theme.colors.primary + '80' }}
           thumbColor={value ? theme.colors.primary : theme.colors.subtext}
         />

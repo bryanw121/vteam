@@ -135,7 +135,7 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
           <Text style={shared.subheading}>Skill level</Text>
           {skillLevel !== null && <ClearLink onPress={() => setSkillLevel(null)} />}
         </View>
-        <Text style={[shared.caption, shared.mt_xs]}>Shown to hosts when you join events so they can balance teams.</Text>
+        <Text style={[shared.caption, shared.mt_xs]}>Shown to hosts when you join games so they can balance teams.</Text>
         <View role="radiogroup" aria-label="Skill level" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm, marginTop: theme.spacing.sm }}>
           {VOLLEYBALL_SKILL_LEVEL_OPTIONS.map(opt => {
             const active = skillLevel === opt.value

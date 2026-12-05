@@ -69,7 +69,7 @@ export default function ProfileCheersScreen() {
           <View style={[shared.card, { alignItems: 'center', gap: theme.spacing.sm, paddingVertical: theme.spacing.xl }]}>
             <Ionicons name="star-outline" size={36} color={theme.colors.subtext} />
             <Text style={[shared.caption, { textAlign: 'center' }]}>
-              No cheers received yet.{'\n'}Attend events and play great to earn some.
+              No cheers received yet.{'\n'}Play games and play great to earn some.
             </Text>
           </View>
         ) : (

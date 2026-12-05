@@ -12,7 +12,7 @@
  */
 import { readFileSync, readdirSync, statSync } from 'fs'
 import { join, relative, resolve } from 'path'
-import { EVENT_FOOTER_COPY } from '../constants/copy'
+import { EVENT_FOOTER_COPY, SETTINGS_SCREENS } from '../constants/copy'
 
 const ROOT = resolve(__dirname, '..')
 
@@ -49,7 +49,7 @@ export function titleCaseWords(label: string): string[] {
 }
 
 const LABEL = /<(Button|OrgButton|Chip)\b[^>]*?\slabel="([^"]+)"/gs
-const TITLE = /<(BottomSheet|ConfirmDialog)\b[^>]*?\stitle="([^"]+)"/gs
+const TITLE = /<(BottomSheet|ConfirmDialog|ScreenHeader)\b[^>]*?\stitle="([^"]+)"/gs
 
 function offenders(): string[] {
   const out: string[] = []
@@ -76,6 +76,12 @@ describe('button labels are sentence case', () => {
 
   it('every literal button, chip and sheet title in app/ and components/', () => {
     expect(offenders()).toEqual([])
+  })
+
+  // Screen titles too (#526: "Your Badges", "Upcoming Events"): ScreenHeader titles above, and the settings pages' titles.
+  it('settings screen titles', () => {
+    const bad = Object.values(SETTINGS_SCREENS).map(s => s.title).filter(t => titleCaseWords(t).length)
+    expect(bad).toEqual([])
   })
 
   it("the event footer's words", () => {

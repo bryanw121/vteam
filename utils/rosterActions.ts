@@ -52,7 +52,7 @@ export function memberRowActions(
       ? { key: 'no-show', label: NO_SHOW_UNDO_LABEL, subtitle: NO_SHOW_UNDO_SUBTITLE(noShow.until), onPress: noShow.onToggle }
       : { key: 'no-show', label: NO_SHOW_MARK_LABEL, subtitle: NO_SHOW_MARK_SUBTITLE(noShow.until), caution: true, onPress: noShow.onToggle })
   }
-  if (onRemove) out.push({ key: 'remove', label: 'Remove from event', destructive: true, onPress: onRemove })
+  if (onRemove) out.push({ key: 'remove', label: 'Remove from game', destructive: true, onPress: onRemove })
   return out
 }
 
