@@ -16,7 +16,8 @@ import { EditProfileForm } from '../../../../../components/profile/EditProfileFo
 import { TrophyCase } from '../../../../../components/profile/TrophyCase'
 import { useUserTrophies } from '../../../../../hooks/useUserTrophies'
 import { useAvatarUploader } from '../../../../../components/profile/useAvatarUploader'
-import { BREAKPOINTS, PROFILE_TAB_INDEX, shared, theme } from '../../../../../constants'
+import { BREAKPOINTS, DESKTOP, PROFILE_TAB_INDEX, shared, theme } from '../../../../../constants'
+import { windowCentredColumn } from '../../../../../utils/desktopColumn'
 import { useIsNarrowWeb } from '../../../../../hooks/useIsNarrowWeb'
 import { useSession } from '../../../../../contexts/session'
 import { useTabsActive, useTabsShell } from '../../../../../contexts/tabs'
@@ -67,6 +68,8 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
   const { setTabBarHidden, tabBarHeight, docScrollActive } = useTabsShell()
   // Wide web: one centred column, hero centred (Dec 5 2026, Bryan: the trophies-beside-menu split looked uneven).
   const wide = Platform.OS === 'web' && !useIsNarrowWeb(BREAKPOINTS.sidebar)
+  // Centred on the window, not beside the left rail (the layout shows the rail from BREAKPOINTS.leftRail).
+  const railShown = Platform.OS === 'web' && !useIsNarrowWeb(BREAKPOINTS.leftRail)
   const lastScrollY = useRef(0)
   // The editor is in the URL (`/profile?edit=1`) so a refresh keeps it open and nudges can link to it.
   const [editing, setEditing] = useUrlParam('edit', VIEW.profile.edit, { tab: 'profile' })
@@ -112,7 +115,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
       <DocScrollView
         docScroll={docScrollActive}
         memoryKey={`tab:profile:${section}`}
-        contentContainerStyle={[shared.scrollContent, wide && shared.profileColumnWide, { paddingBottom: tabBarHeight + 32 }]}
+        contentContainerStyle={[shared.scrollContent, wide && windowCentredColumn(DESKTOP.profileColumn, railShown, theme.spacing.lg), { paddingBottom: tabBarHeight + 32 }]}
         onScroll={handleScroll}
         scrollEventThrottle={100}
         keyboardShouldPersistTaps="handled"
