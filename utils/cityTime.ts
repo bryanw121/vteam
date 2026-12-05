@@ -112,3 +112,29 @@ export function deviceTimeIfDifferent(instant: Date | number, tz: string = zone,
   if (offsetMinutes(instant, tz) === offsetMinutes(instant, device)) return null
   return formatTime(instant, { hour: 'numeric', minute: '2-digit', timeZone: device })
 }
+
+/**
+ * Pickers edit a wall clock (react-native-web's inputs and the native picker read and set a
+ * Date's local fields), so the host form keeps its start as a "city wall" Date: its local fields
+ * are the city's wall-clock time (#527 part 2: a host in Pacific time who typed 7:00 PM saved a
+ * 9:00 PM Austin game). Convert at the edges only: `toCityWall` when the form is filled from an
+ * instant, `fromCityWall` for what a save writes. Never compare a wall Date with a real instant.
+ */
+export function toCityWall(instant: Date | number, tz: string = zone): Date {
+  const p = cityParts(instant, tz)
+  const seconds = new Date(instant).getUTCSeconds()
+  return new Date(p.year, p.month - 1, p.day, p.hour, p.minute, seconds)
+}
+
+/** The instant a city-wall Date stands for. */
+export function fromCityWall(wall: Date, tz: string = zone): Date {
+  return cityWallInstant(wall.getFullYear(), wall.getMonth() + 1, wall.getDate(), wall.getHours(), wall.getMinutes(), tz, wall.getSeconds())
+}
+
+/** The instant whose wall clock in `tz` reads y-m-d h:min (month 1–12). */
+export function cityWallInstant(y: number, month: number, d: number, h = 0, min = 0, tz: string = zone, sec = 0): Date {
+  const guess = Date.UTC(y, month - 1, d, h, min, sec)
+  const first = guess - offsetMinutes(guess, tz) * 60_000
+  // Again from the first answer, for a guess on the other side of a clock change.
+  return new Date(guess - offsetMinutes(first, tz) * 60_000)
+}

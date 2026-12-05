@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync, statSync } from 'fs'
 import { join, resolve } from 'path'
-import { cityClock, cityDate, cityDateKey, cityParts, cityTime, cityTimeZone, cityToday, deviceTimeIfDifferent, nextDateKey, regionTimeZone, setCityTimeZone } from '../utils/cityTime'
+import { cityClock, cityDate, cityDateKey, cityParts, cityTime, cityTimeZone, cityToday, deviceTimeIfDifferent, fromCityWall, nextDateKey, regionTimeZone, setCityTimeZone, toCityWall } from '../utils/cityTime'
+import { emptyForm, eventDates, formStart } from '../utils/hostForm'
 import { FEED_REGIONS } from '../constants/feedRegions'
 import { cityWall } from './helpers/clock'
 
@@ -18,7 +19,6 @@ const ROOT = resolve(__dirname, '..')
 
 /** Files that still use the device's zone (some only for calendar math or their own timestamps). Only shrinks. */
 const NOT_YET = new Set<string>([
-  'components/host/BasicsSection.tsx', // the host form's picker is still the phone's wall clock: #527 part 2
   'app/(app)/(tabs)/settings/payments.tsx',
   'app/(app)/scores/[id]/index.tsx',
   'app/(app)/tournaments.tsx',
@@ -150,5 +150,22 @@ describe('utils/cityTime', () => {
     expect(nextDateKey('2026-12-31')).toBe('2027-01-01')
     expect(nextDateKey('2026-02-28', 1)).toBe('2026-03-01')
     expect(nextDateKey('2026-12-05', 7)).toBe('2026-12-12')
+  })
+
+  it('the host form keeps the city\'s wall clock: 7:00 PM typed on any phone is 7:00 PM at the court (part 2)', () => {
+    const wall = new Date(2026, 11, 12, 19, 0) // what the picker holds after the host picks Sat 7:00 PM
+    expect(fromCityWall(wall).toISOString()).toBe(cityWall(2026, 12, 12, 19, 0).toISOString())
+    expect(toCityWall(cityWall(2026, 12, 12, 19, 0)).getHours()).toBe(19)
+    // Round trip across both clock changes.
+    for (const at of [cityWall(2026, 3, 8, 3, 30), cityWall(2026, 11, 1, 0, 30), cityWall(2026, 11, 1, 3, 0)]) {
+      expect(fromCityWall(toCityWall(at)).getTime()).toBe(at.getTime())
+    }
+  })
+
+  it('a weekly series stays at 7:00 PM in the city across the fall-back change', () => {
+    const form = { ...emptyForm(cityWall(2026, 10, 20, 9, 0)), date: toCityWall(cityWall(2026, 10, 27, 19, 0)) }
+    const dates = eventDates(form, { enabled: true, days: [2], cadence: 'weekly', endDate: new Date(2026, 10, 10, 23, 0) })
+    expect(dates.map(d => cityTime(d))).toEqual(['7:00 PM', '7:00 PM', '7:00 PM'])
+    expect(formStart(form).toISOString()).toBe(cityWall(2026, 10, 27, 19, 0).toISOString())
   })
 })
