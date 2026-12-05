@@ -146,6 +146,7 @@ export const SCREENS = {
     route: '/profile', ready: 'Maya',
     sources: ['app/(app)/(tabs)/(main)/profile/**', 'components/profile/**', 'components/ProfileAvatar.tsx', 'components/BadgeIcon.tsx', 'hooks/useMyProfile.ts', 'hooks/useAdminMetrics.ts', 'hooks/useBadges.ts', 'constants/badges.ts', 'constants/badgeArtwork.ts', 'assets/badges/**'],
   },
+  'profile-sign-out-dialog': { route: '/profile', ready: 'Maya', actions: [{ tap: 'profile-sign-out' }, { wait: 400 }], sources: ['components/profile/ProfileMenu.tsx', 'hooks/useSignOut.ts', 'components/ui/ConfirmDialog.tsx'] },
   'profile-edit-link': { route: '/profile?edit=1', ready: 'First Name', sources: ['app/(app)/(tabs)/(main)/profile/**', 'components/profile/EditProfileForm.tsx', 'hooks/useUrlParam.ts'] },
   'profile-own-guest': { route: '/profile', signedIn: false, sources: ['app/(app)/(tabs)/(main)/profile/**', 'components/SignInPrompt.tsx'] },
   'chat-guest': { route: '/chat', signedIn: false, ready: 'Chat with your club', sources: ['app/(app)/(tabs)/(main)/chat.tsx', 'components/SignInPrompt.tsx'] },

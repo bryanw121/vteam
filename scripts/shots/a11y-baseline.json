@@ -285,14 +285,6 @@
       "color-contrast": 1
     }
   },
-  "settings-account": {
-    "mobile": {
-      "color-contrast": 2
-    },
-    "desktop": {
-      "color-contrast": 2
-    }
-  },
   "settings-badge-link": {
     "mobile": {
       "color-contrast": 14
