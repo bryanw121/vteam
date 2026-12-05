@@ -83,3 +83,15 @@ describe('EAS cloud builds', () => {
     }
   })
 })
+
+describe('EAS project link', () => {
+  // Dec 4 2026: a build started from GitHub (expo.dev "Build from GitHub") failed with
+  // "EAS project not configured": the project id was only on Bryan's machine, never in app.json.
+  // Without it cloud builds can't run, the app asks for no push token, and OTA updates have no URL.
+  const PROJECT_ID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+  it('app.json names the EAS project, its owner and the matching update URL', () => {
+    expect(expo.extra?.eas?.projectId).toMatch(PROJECT_ID)
+    expect(expo.owner).toBe('bryanw121')
+    expect(expo.updates?.url).toBe(`https://u.expo.dev/${expo.extra.eas.projectId}`)
+  })
+})
