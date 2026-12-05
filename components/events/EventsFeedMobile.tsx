@@ -4,8 +4,8 @@
  * web (doc-scroll mode), a ScrollView for an empty feed, a SectionList
  * otherwise. Moved as is from the screen.
  */
-import React, { memo, useRef } from 'react'
-import { Platform, ScrollView, SectionList, StyleSheet, TouchableOpacity, View } from 'react-native'
+import React, { cloneElement, memo, useEffect, useRef } from 'react'
+import { Animated, Platform, ScrollView, SectionList, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { DocPullToRefresh } from '../RefreshControl'
@@ -22,6 +22,8 @@ import { UpcomingDaysStrip, weekNavStyles } from './CalendarPagers'
 import { myStatusFor } from '../../hooks/useMyUpcomingEvents'
 import { TIGHT_TEXT_SCALE, TOUR_TARGETS, shared, theme } from '../../constants'
 import { dayLabel } from '../../utils'
+import { useCollapsingHeader } from '../../hooks/feed/useCollapsingHeader'
+import { useTourWants } from '../../contexts/tour'
 import { WEEK_CENTER } from '../../utils/calendarWeeks'
 import type { EventWithDetails, EventsFeedMobileProps, FeedCardContext, FeedDaySection } from '../../types'
 
@@ -85,6 +87,17 @@ function FeedEvent({ item, cards }: { item: EventWithDetails; cards: FeedCardCon
 export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobileProps) {
   const { sections, cards, sectionYRef, refreshControl } = p
   const lastScrollY = useRef(0)
+  // Phones (the app): the header collapses with the feed, Instagram and Apple style (Dec 5 2026).
+  // Narrow web scrolls the whole page instead (doc-scroll), so the header leaves with it there.
+  const collapsing = Platform.OS !== 'web' && !p.docScrollActive && sections.length > 0
+  const header = useCollapsingHeader()
+  const { feedHeaderRef } = p
+  useEffect(() => {
+    feedHeaderRef.current = collapsing ? { inset: header.height, reveal: header.reveal } : { inset: 0, reveal: null }
+  }, [collapsing, header.height, header.reveal, feedHeaderRef])
+  // A tour step pointing at the day strip needs it on screen.
+  const tourWantsStrip = useTourWants(TOUR_TARGETS.calendar)
+  useEffect(() => { if (tourWantsStrip && collapsing) header.reveal() }, [tourWantsStrip, collapsing, header.reveal]) // eslint-disable-line react-hooks/exhaustive-deps
   const emptyOrLoading = sections.length === 0 ? p.feedEmpty : null
   const footerSpinner = p.loading && sections.length > 0
     ? <Spinner style={{ marginVertical: theme.spacing.lg }} color={theme.colors.primaryText} />
@@ -111,6 +124,31 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
   )
 
   const railRow = <View style={PAD}>{p.rail}</View>
+
+  const headerBlock = (
+    <View
+      onTouchStart={p.onHeaderTouchStart}
+      onTouchEnd={p.onHeaderTouchEnd}
+      onTouchCancel={p.onHeaderTouchEnd}
+    >
+      <EventsHeader wide={false} right={p.headerRight} onSearch={p.onSearch} />
+
+      {p.filterChips}
+
+      {/* Compact two-week days strip (hidden under Tournament filter unless tour targets it) */}
+      {p.showCalendar && (
+        <TourTarget id={TOUR_TARGETS.calendar}>
+          <UpcomingDaysStrip
+            today={p.today}
+            lastDay={p.windowEnd}
+            selectedDate={p.selectedDate}
+            markedDates={p.markedDates}
+            onSelectDate={p.onSelectDate}
+          />
+        </TourTarget>
+      )}
+    </View>
+  )
 
   let feed: React.ReactNode
   if (p.docScrollActive) {
@@ -146,6 +184,49 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
         {railRow}
         {emptyOrLoading}
       </ScrollView>
+    )
+  } else if (collapsing) {
+    feed = (
+      <>
+        <Animated.SectionList
+          ref={p.sectionListRef}
+          style={{ flex: 1 }}
+          contentContainerStyle={{ paddingTop: header.height, paddingBottom: p.tabBarHeight + 32 }}
+          scrollIndicatorInsets={{ top: header.height }}
+          sections={sections}
+          keyExtractor={item => item.id}
+          ListHeaderComponent={railRow}
+          renderItem={({ item }) => <FeedEvent item={item} cards={cards} />}
+          extraData={cards}
+          renderSectionHeader={({ section }) => renderSectionHeader(section)}
+          renderSectionFooter={({ section }) => renderSectionFooter(section)}
+          stickySectionHeadersEnabled={false}
+          initialNumToRender={6}
+          maxToRenderPerBatch={8}
+          windowSize={7}
+          removeClippedSubviews={Platform.OS === 'android'}
+          onEndReached={() => { p.onNearBottom() }}
+          onEndReachedThreshold={0.5}
+          {...header.listProps}
+          ListFooterComponent={footerSpinner ?? (p.feedEnd ? <View style={PAD}>{p.feedEnd}</View> : undefined)}
+          refreshControl={cloneElement(refreshControl, { progressViewOffset: header.height })}
+          testID="events-feed-list"
+        />
+        {/* The header rides over the list and slides up with the scroll (useCollapsingHeader). */}
+        <Animated.View
+          onLayout={header.onHeaderLayout}
+          style={[styles.collapsingHeader, { transform: [{ translateY: header.translateY }] }]}
+          testID="events-collapsing-header"
+        >
+          {headerBlock}
+        </Animated.View>
+        {/* While it is away, a slim bar keeps the page's name at the top (Apple's collapsed title). */}
+        <Animated.View pointerEvents="none" style={[styles.collapsedBar, { height: header.barHeight, opacity: header.barOpacity }]}>
+          <Text style={styles.collapsedTitle} maxFontSizeMultiplier={TIGHT_TEXT_SCALE} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+            Events<Text style={styles.collapsedDot}>.</Text>
+          </Text>
+        </Animated.View>
+      </>
     )
   } else {
     feed = (
@@ -190,28 +271,7 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
   return (
     // Doc-scroll mode: auto height so the feed extends the document (body scrolls)
     <View ref={p.screenRootRef} style={p.docScrollActive ? [shared.screen, { flex: undefined }] : shared.screen}>
-      <View
-        onTouchStart={p.onHeaderTouchStart}
-        onTouchEnd={p.onHeaderTouchEnd}
-        onTouchCancel={p.onHeaderTouchEnd}
-      >
-        <EventsHeader wide={false} right={p.headerRight} onSearch={p.onSearch} />
-
-        {p.filterChips}
-
-        {/* Compact two-week days strip (hidden under Tournament filter unless tour targets it) */}
-        {p.showCalendar && (
-          <TourTarget id={TOUR_TARGETS.calendar}>
-            <UpcomingDaysStrip
-              today={p.today}
-              lastDay={p.windowEnd}
-              selectedDate={p.selectedDate}
-              markedDates={p.markedDates}
-              onSelectDate={p.onSelectDate}
-            />
-          </TourTarget>
-        )}
-      </View>
+      {collapsing ? null : headerBlock}
 
       {feed}
 
@@ -221,6 +281,13 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
 })
 
 const styles = StyleSheet.create({
+  collapsingHeader: { position: 'absolute', top: 0, left: 0, right: 0, zIndex: 1, backgroundColor: theme.colors.background },
+  collapsedBar: {
+    position: 'absolute', top: 0, left: 0, right: 0, zIndex: 2,
+    alignItems: 'center', justifyContent: 'center', backgroundColor: theme.colors.background,
+  },
+  collapsedTitle: { fontFamily: theme.fonts.display, fontSize: theme.font.heading.sm, color: theme.colors.text },
+  collapsedDot: { color: theme.colors.primaryText },
   sectionHeader: {
     flexDirection: 'row',
     alignItems: 'baseline',

@@ -1084,7 +1084,12 @@ export type EventsFeedMobileProps = EventsFeedLayoutBase & {
   sectionListRef: { current: SectionList<EventWithDetails, FeedDaySection> | null }
   /** Each day's y offset in the feed, for scrolling to a picked day. */
   sectionYRef: { current: Record<string, number> }
+  /** Phones: the collapsing header registers its height and reveal here, for scrolling to a picked day. */
+  feedHeaderRef: { current: FeedHeaderHandle }
 }
+
+/** What the collapsing Events header (phones) tells the day picker: its height over the list, and how to show it again. */
+export type FeedHeaderHandle = { inset: number; reveal: (() => void) | null }
 
 /** `useFeedHiding()`: hiding on the Events feed (#217). */
 export type FeedHiding = {
