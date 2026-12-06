@@ -24,6 +24,10 @@ type Props = {
   leave: LeaveFlowApi
   onPlayerSetup: () => void
   onConfirmDelete: () => void
+  /** The game is paid on Squarespace: a +1 on VTeam joins and pays themselves (Dec 5 2026). */
+  paidOnline: boolean
+  /** Players attending the game (and the viewer). */
+  inGame: string[]
 }
 
 /**
@@ -80,6 +84,8 @@ export function EventDialogs(p: Props) {
         adding={p.attendance.addingGuest}
         onDismiss={p.onCloseDialog}
         onSubmit={p.attendance.addGuest}
+        onAddPlayer={p.paidOnline || p.event?.requires_approval ? null : p.attendance.addPlayer}
+        inGame={p.inGame}
       />
       <CohostsDialog cohosts={p.cohosts} />
       <DenyRequestDialog

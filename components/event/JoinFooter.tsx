@@ -32,7 +32,12 @@ type Props = {
   creditJoinLabel?: string | null
   onJoinWithCredit?: () => void
   /** A held spot not paid yet (Dec 3 2026): "Pay $12 · 9:41" (or "Payment pending") and "Give up spot" instead of "Leave event". */
-  payHeld?: { label: string; pending: boolean; onPress: () => void } | null
+  payHeld?: { label: string; pending: boolean; onPress: () => void; giveUpLabel?: string } | null
+  /** A game with a Team pass (Dec 5 2026): Join opens the pass picker instead of joining. */
+  onJoinPick?: () => void
+  joinPickLabel?: string | null
+  /** No free +1 where a Team pass is how a group pays. */
+  hideAddGuest?: boolean
 }
 
 /**
@@ -40,7 +45,7 @@ type Props = {
  * viewer's state (join / leave / waitlist / request / denied, decided by
  * `resolveJoinAction`), plus the +1 button for attendees and hosts.
  */
-export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null, creditJoinLabel = null, onJoinWithCredit, payHeld = null }: Props) {
+export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null, creditJoinLabel = null, onJoinWithCredit, payHeld = null, onJoinPick, joinPickLabel = null, hideAddGuest = false }: Props) {
   const { joining } = attendance
   const action = resolveJoinAction({ ...eventStatus, requiresApproval })
   const signingUp = action === 'join' || action === 'request' || action === 'waitlist' || action === 'rerequest'
@@ -65,7 +70,7 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
           {action === 'leave' && payHeld ? (
             <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
               <Button label={payHeld.label} onPress={payHeld.onPress} style={[shared.evFooterButton, { flex: 1.6 }]} variant={payHeld.pending ? 'secondary' : 'primary'} testID="pay-held-button" />
-              <Button label={PAY_COPY.giveUp} onPress={onLeave} loading={joining} style={[shared.evFooterButton, { flex: 1 }]} variant="secondary" testID="give-up-spot" />
+              <Button label={payHeld.giveUpLabel ?? PAY_COPY.giveUp} onPress={onLeave} loading={joining} style={[shared.evFooterButton, { flex: 1 }]} variant="secondary" testID="give-up-spot" />
             </View>
           ) : action === 'leave' ? (
             <Button label={EVENT_FOOTER_COPY.leave} onPress={onLeave} loading={joining} style={shared.evFooterButton} variant="secondary" testID="leave-event" />
@@ -97,15 +102,19 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
             </View>
           ) : (
             <Button
-              label={creditJoinLabel ?? (payPriceCents ? `Join · ${formatCents(payPriceCents)}` : EVENT_FOOTER_COPY.join)}
+              label={creditJoinLabel ?? joinPickLabel ?? (payPriceCents ? `Join · ${formatCents(payPriceCents)}` : EVENT_FOOTER_COPY.join)}
               testID="join-event"
-              onPress={() => { if (creditJoinLabel && onJoinWithCredit) onJoinWithCredit(); else void attendance.join() }}
+              onPress={() => {
+                if (creditJoinLabel && onJoinWithCredit) onJoinWithCredit()
+                else if (onJoinPick) onJoinPick()
+                else void attendance.join()
+              }}
               loading={joining}
               style={shared.evFooterButton}
             />
           )}
         </View>
-        {(eventStatus.isAttending || eventStatus.isOwner) && !payHeld && (
+        {(eventStatus.isAttending || eventStatus.isOwner) && !payHeld && !hideAddGuest && (
           <TouchableOpacity
             onPress={onAddGuest}
             hitSlop={8}

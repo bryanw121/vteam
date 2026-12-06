@@ -81,6 +81,7 @@ export const RLS_MATRIX: Record<TableName, RlsExpectation> = {
   event_payments: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'user_id', ownRowsOnly: false, noInsertAsOther: true } },
   event_reminder_log: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only (server jobs)' },
   event_tags: { anonSelect: 'all', anonInsert: 'none', why: 'feed filters by tag for guests' },
+  event_team_passes: { anonSelect: 'all', anonInsert: 'none', why: 'team passes (Dec 5 2026): guests see a game\'s team pass price; written only by set_event_team_pass() (host / co-host)' },
   events: { anonSelect: 'all', anonInsert: 'none', owner: { column: 'created_by', ownRowsOnly: false, noInsertAsOther: true }, why: 'guest browsing' },
   external_sessions: { anonSelect: 'all', anonInsert: 'none', why: 'venue sessions in the guest feed (Schelagg ingest writes)' },
   external_programs: { anonSelect: 'all', anonInsert: 'none', why: 'outside leagues and tournaments in the guest feed (Schelagg programs ingest writes)' },
