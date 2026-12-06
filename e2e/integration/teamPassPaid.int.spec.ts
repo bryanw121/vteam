@@ -131,3 +131,13 @@ test('Amy takes a credit for the spot: her team covers 3, and she can use it', a
   // The credit counts toward another open play game on the same store.
   expect(await ok('credit for this game', () => amy.db.rpc('my_credit_for_event', { p_event_id: eventId }))).toBeGreaterThanOrEqual(1)
 })
+
+test('the credit expires in a year; Amy sees it, and only the host sees the store\'s list (Dec 5 2026)', async () => {
+  test.skip(!server || !bo, 'needs BETA_SERVICE_KEY and e2efriend on beta')
+  const mine = await ok('my credits', () => amy.db.rpc('my_payment_credits'))
+  const here = (mine as { store_id: string; spots: number; expiries: { expires_at: string; credits: number }[] }[]).find(c => c.store_id === storeId)
+  expect(here?.spots).toBe(1)
+  const days = (Date.parse(here!.expiries[0].expires_at) - Date.now()) / 86_400_000
+  expect(days).toBeGreaterThan(360)
+  expect(await refused("Amy reads the store's credits", () => amy.db.rpc('store_open_credits', { p_store_id: storeId }))).toBe('42501')
+})
