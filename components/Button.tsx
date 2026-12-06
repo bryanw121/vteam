@@ -61,6 +61,7 @@ export function Button({
       onPress={onPress}
       disabled={inactive}
       testID={testID}
+      accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={inactive ? { disabled: true, busy: !!loading } : undefined}
     >
