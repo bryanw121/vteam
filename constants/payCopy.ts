@@ -72,7 +72,7 @@ export const REFUND_COPY = {
   refundedBadge: 'Refunded',
   credit: 'Get an open play credit back',
   teamCredit: (spots: number) => `Get ${spots} open play credits back`,
-  creditNote: (host: string) => `Use it on any open play game with ${host}, whatever it costs then. It doesn't expire.`,
+  creditNote: (host: string) => `Use it on any open play game with ${host} within a year, whatever it costs then.`,
   askMoney: 'Ask for my money back',
   askMoneyNote: (host: string) => `${host} refunds it on Squarespace.`,
   lateNote: "It starts within 24 hours, so this spot isn't refunded.",
@@ -87,6 +87,7 @@ export const REFUND_COPY = {
   useCredit: 'Use 1 credit',
   joinedWithCredit: "You're in. Used an open play credit.",
   creditHere: (n: number) => `You have ${n} open play ${n === 1 ? 'credit' : 'credits'}.`,
+  creditExpiresSoon: (n: number, date: string) => `${n} ${n === 1 ? 'expires' : 'expire'} ${date}.`,
   joinFailed: "Couldn't join",
 } as const
 

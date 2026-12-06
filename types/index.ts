@@ -123,6 +123,8 @@ export const NOTIFICATION_TYPES = [
   'removed_from_game',
   'teammate_left',
   'team_spots_open',
+  'credit_expiring',
+  'credit_expired',
 ] as const
 
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number]
@@ -3156,7 +3158,13 @@ export type RefundRequest = {
 }
 
 /** `my_payment_credits()`: credit left per store. */
-export type PaymentCredit = { store_id: string; store_name: string; spots: number }
+/** Open play credits at one store; `expiries`: how many expire when, soonest first (Dec 5 2026). */
+export type PaymentCredit = { store_id: string; store_name: string; spots: number; expiries?: { expires_at: string; credits: number }[] | null }
+
+/** One player's open credits at the host's store (`store_open_credits`, Dec 5 2026). */
+export type StoreCreditHolder = { user_id: string; name: string; credits: number; value_cents: number; next_expires_at: string; expiring_soon: number }
+/** Every open credit at a store: one source with the players' own balances. */
+export type StoreOpenCredits = { price_cents: number | null; players: StoreCreditHolder[] }
 
 /** none: no hold; held: time left; checking: ran out, the server hasn't decided yet; paid; released. */
 export type PayHoldState = 'none' | 'held' | 'checking' | 'paid' | 'released'
@@ -3186,6 +3194,8 @@ export type PayToJoinApi = {
   setAltEmail: (email: string) => Promise<boolean>
   /** Open play credits the viewer has that this game takes (its store, #454); 0 for a tournament; null when not read. */
   creditSpots: number | null
+  /** The credits here that expire first (Dec 5 2026), or null. */
+  creditSoonest: { expires_at: string; credits: number } | null
   /** Join and pay with an open play credit in one step. */
   joinWithCredit: () => Promise<boolean>
   /** Leave a paid game: credit, ask for money back, or just leave. */
