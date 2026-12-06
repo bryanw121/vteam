@@ -240,7 +240,7 @@ export default function EventsScreen() {
   // The picked day, the calendar pages, and scrolling the feed to a day.
   const {
     selectedDate, curWeekPage, curMonthPage, selectDate,
-    goPrevWeek, goNextWeek, goToday, goPrevMonth, goNextMonth, sectionListRef, sectionYRef,
+    goPrevWeek, goNextWeek, goToday, goPrevMonth, goNextMonth, sectionListRef, sectionYRef, feedHeaderRef,
   } = useFeedDay({ today, sections, docScrollActive, feedContentRef, desktopScrollRef })
 
   // The month(s) the week strip is showing: a week can straddle two months.
@@ -483,6 +483,7 @@ export default function EventsScreen() {
       feedContentRef={feedContentRef}
       sectionListRef={sectionListRef}
       sectionYRef={sectionYRef}
+      feedHeaderRef={feedHeaderRef}
     />
   )
 }
