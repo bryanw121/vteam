@@ -48,6 +48,7 @@ export const ANALYTICS_EVENTS = {
   webPushBlocked: 'web_push_blocked',
   /** The "Get a reminder?" line under You're going (#189). props: { action: shown | enable | install | dismiss, state } */
   webPushNudge: 'web_push_nudge',
+  pushAsk: 'push_ask',
   /** A guest tapped Join / Join waitlist / Request and was sent to sign up (#229). props: { action } */
   joinIntentSaved: 'join_intent_saved',
   /** Back on the game after signing in. props: { outcome: joined | not_now | skipped | expired, offer? } */
@@ -114,6 +115,8 @@ export const ANALYTICS_EVENTS = {
   courtQueueEnded: 'court_queue_ended',
   /** Settings → Display → Appearance. props: { to (system | light | dark), applied (unchanged | reloading | next-launch) } */
   appearanceChanged: 'appearance_changed',
+  /** Native, Match device: the phone switched light/dark and the app restarted in it. props: { to } */
+  appearanceFollowed: 'appearance_followed',
   /** Pay to join (#448): the viewer joined a game paid on Squarespace and their 10-minute hold began. */
   payHoldStarted: 'pay_hold_started',
   /** They opened the store's product page. props: { team } */
