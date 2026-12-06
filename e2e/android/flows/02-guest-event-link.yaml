@@ -27,9 +27,19 @@ tags: [guest]
 # Wait for the game's title by its text: on the iPhone simulator XCUITest sometimes leaves the
 # title's identifier (event-hero-title) out of the tree while the text is on screen (Dec 5 2026:
 # 2 of 3 runs failed with the page fully drawn), so the id wait timed out on a working page.
-- extendedWaitUntil:
-    visible: ".*Android open play.*"
-    timeout: 30000
+# The iOS prompt can also come after the wait above gave up (Dec 6 2026: it showed over a
+# blank screen a minute in), so each try taps Open first if the prompt is there.
+- retry:
+    maxRetries: 2
+    commands:
+      - runFlow:
+          when:
+            visible: ".*Open in.*VTeam.*"
+          commands:
+            - tapOn: "Open"
+      - extendedWaitUntil:
+          visible: ".*Android open play.*"
+          timeout: 30000
 - takeScreenshot: guest-event
 - tapOn:
     id: join-event
