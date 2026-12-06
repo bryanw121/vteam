@@ -134,7 +134,10 @@ describe('EAS builds carry the public Supabase settings', () => {
   it.each(Object.keys(eas.build))('%s profile sets a matching Supabase URL and anon key', (name) => {
     const env = eas.build[name].env ?? {}
     const ref = refOf(env.EXPO_PUBLIC_SUPABASE_URL ?? '')
-    expect(ref).toBe(name === 'production' || name === 'preview' ? beta.liveSupabaseRef : beta.betaSupabaseRef)
+    // A profile on a store channel (production, preview, and simulator-live, which takes the store's
+    // updates) runs live's code, so it must point at live; the rest point at beta.
+    const live = name === 'production' || name === 'preview' || ['production', 'preview'].includes(eas.build[name].channel)
+    expect(ref).toBe(live ? beta.liveSupabaseRef : beta.betaSupabaseRef)
     expect(keyRef(env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? 'x.e30')).toBe(ref)
   })
 })

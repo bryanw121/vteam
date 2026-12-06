@@ -36,3 +36,13 @@ it('flows both phones run never wait on an id the iPhone tree drops', () => {
     for (const id of IOS_UNRELIABLE_IDS) expect(`${f}: ${src.includes(`id: ${id}`) ? id : ''}`).toBe(`${f}: `)
   }
 })
+
+it('a flow that opens a link taps a late iOS "Open in VTeam?" prompt inside a retry', () => {
+  // Dec 6 2026: the prompt came a minute after openLink, past the one-time wait for it.
+  for (const f of readdirSync(FLOWS).filter(n => /^\d.*\.yaml$/.test(n))) {
+    const src = readFileSync(join(FLOWS, f), 'utf8')
+    if (!/^\s*- openLink:/m.test(src)) continue
+    const retry = src.slice(src.indexOf('- retry:'))
+    expect(`${f}: ${src.includes('- retry:') && /Open in.*VTeam[\s\S]*tapOn: "Open"/.test(retry)}`).toBe(`${f}: true`)
+  }
+})

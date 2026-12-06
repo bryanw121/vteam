@@ -118,6 +118,10 @@ export const SCREENS = {
   'clubs-list': { route: '/clubs', ready: 'Eastside Sand Social', sources: ['app/(app)/(tabs)/(main)/clubs.tsx', 'components/MajorCityAutocomplete.tsx'] },
   'club-detail': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', sources: ['app/(app)/club/[id].tsx', 'hooks/useClub.ts', 'components/club/Club*.tsx', 'hooks/club/**', 'utils/clubForm.ts', 'components/ClubPostCard.tsx', 'components/EventCard.tsx', 'components/club/PollBlock.tsx', 'utils/clubPoll.ts'] },
   'club-poll-composer': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', actions: [{ tap: 'club-new-poll' }], sources: ['components/club/PollComposerSheet.tsx', 'hooks/useClubPollActions.ts'] },
+  // Club colors (Dec 5 2026): the owner's editor, scrolled to it.
+  'club-style': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', fullPage: true, actions: [{ tap: 'club-edit' }, { wait: 300 }, { scroll: 950 }, { wait: 300 }], sources: ['components/club/ClubStyleEditor.tsx', 'components/club/ClubPaint.tsx', 'utils/clubStyle.ts', 'utils/clubPalette.ts', 'lib/imagePixels.web.ts', 'hooks/club/useClubStyle.ts'] },
+  // A game from a club with colors, in the feed.
+  'events-feed-club': { route: '/?surface=sand', ready: 'Sand Doubles at Butler', fullPage: true, sources: ['components/EventCard.tsx', 'components/club/ClubPaint.tsx', 'utils/clubStyle.ts'] },
   'club-edit': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', actions: [{ tap: 'club-edit' }, { wait: 300 }], sources: ['components/club/ClubEditForm.tsx', 'hooks/club/useClubEdit.ts', 'utils/clubForm.ts'] },
   'club-delete-dialog': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', actions: [{ tap: 'club-delete' }, { wait: 400 }], sources: ['hooks/club/useDeleteClub.ts', 'components/ui/ConfirmDialog.tsx'] },
   'club-leave-dialog': { route: `/club/${IDS.club.indoor}`, ready: 'Austin Indoor League', actions: [{ tap: 'club-leave' }, { wait: 400 }], sources: ['app/(app)/club/[id].tsx', 'components/ui/useConfirmDialog.tsx', 'components/ui/ConfirmDialog.tsx'] },
@@ -188,6 +192,7 @@ export const SCREENS = {
   'admin-metrics-live': { route: '/settings/metrics?tab=live', ready: 'By platform', sources: METRICS },
   'admin-metrics-people': { route: '/settings/metrics?tab=people', ready: 'Sessions 30d', sources: METRICS },
   'admin-metrics-retention': { route: '/settings/metrics?tab=retention', ready: 'Guests who signed up', sources: METRICS },
+  'admin-metrics-search': { route: '/settings/metrics?tab=search', ready: 'Top searches', sources: METRICS },
   'admin-metrics-refunds': { route: '/settings/metrics?tab=refunds', ready: 'When they asked', sources: METRICS },
   'admin-metrics-person': { route: `/settings/metrics/${P.jordanr}`, ready: 'Recent sessions', sources: METRICS },
 

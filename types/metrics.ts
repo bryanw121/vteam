@@ -4,7 +4,7 @@
  * `Json`, so hooks cast to these.
  */
 
-export type MetricsTab = 'overview' | 'live' | 'people' | 'retention' | 'refunds' | 'reports'
+export type MetricsTab = 'overview' | 'live' | 'people' | 'retention' | 'search' | 'refunds' | 'reports'
 
 export type MetricsRangeDays = 7 | 30 | 90
 
@@ -237,4 +237,14 @@ export type RefundMetrics = {
   by_when: { bucket: RefundTiming; n: number }[]
   top_askers: RefundAsker[]
   top_refunders: RefundHost[]
+}
+
+/** One search term (#574): only terms searched on `min_devices`+ devices are ever returned. */
+export type SearchTermRow = { term: string; searches: number; devices: number; empty: number }
+export type SearchTermsMetrics = {
+  min_devices: number
+  /** Every search with words in the range, including terms too rare to show. */
+  searches: number
+  terms: SearchTermRow[]
+  no_results: SearchTermRow[]
 }

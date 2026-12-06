@@ -5,6 +5,8 @@ import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { shared, theme, CLUB_AVATAR_SIZE, CLUB_COVER_HEIGHT } from '../../constants'
 import type { ClubHeroProps } from '../../types'
+import { ClubPaint } from './ClubPaint'
+import { clubStyleOf } from '../../utils/clubStyle'
 
 const OVERLAP = CLUB_AVATAR_SIZE / 2
 const noPointer = { pointerEvents: 'none' } as object
@@ -12,11 +14,15 @@ const noPointer = { pointerEvents: 'none' } as object
 /** Cover photo, floating back / edit / delete, and the avatar overlapping the cover (owners can change both photos). */
 export function ClubHero({ club, coverUri, avatarUri, topInset, owner, editing, uploading, onBack, onEdit, onCancelEdit, onDelete, onPickImage }: ClubHeroProps) {
   const initial = club.name.charAt(0).toUpperCase()
+  // The club's colors (Dec 5 2026) when there's no cover photo.
+  const style = clubStyleOf(club)
   return (
     <View style={{ height: CLUB_COVER_HEIGHT + OVERLAP, marginBottom: theme.spacing.sm }}>
       <View style={{ height: CLUB_COVER_HEIGHT }}>
         {coverUri ? (
           <Image source={{ uri: coverUri }} style={[StyleSheet.absoluteFill, noPointer]} resizeMode="cover" />
+        ) : style ? (
+          <ClubPaint colors={style.colors} layout={style.layout} />
         ) : (
           <LinearGradient colors={theme.gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, noPointer]} />
         )}

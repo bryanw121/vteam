@@ -6,7 +6,7 @@ import type { QueryResult } from '../lib/query'
 import { STALE } from '../constants/cache'
 import { useSession } from '../contexts/session'
 import type {
-  AdminReport, AdminUserActivity, AdminUserSort, ReportAction, AdminUsersPage, MetricsEvents, MetricsOverview, OnlineNow, RetentionReport, TrafficSeries,
+  AdminReport, AdminUserActivity, AdminUserSort, ReportAction, AdminUsersPage, MetricsEvents, MetricsOverview, OnlineNow, RetentionReport, SearchTermsMetrics, TrafficSeries,
 } from '../types'
 
 /**
@@ -60,6 +60,16 @@ export function useMetricsEvents(range: { from: string; to: string }, opts?: { e
   return useQuery<MetricsEvents>(
     userId ? queryKey('admin', userId, 'events', range.from, range.to) : null,
     () => rpcJson(supabase.rpc('admin_metrics_events', { p_from: range.from, p_to: range.to })),
+    { staleMs: STALE.metrics, enabled: opts?.enabled ?? true, keepPreviousData: true },
+  )
+}
+
+/** Search terms searched on 3+ devices in the range, and those that most often found nothing (#574). */
+export function useSearchTerms(range: { from: string; to: string }, opts?: { enabled?: boolean }): QueryResult<SearchTermsMetrics> {
+  const { userId } = useSession()
+  return useQuery<SearchTermsMetrics>(
+    userId ? queryKey('admin', userId, 'search', range.from, range.to) : null,
+    () => rpcJson(supabase.rpc('admin_search_terms', { p_from: range.from, p_to: range.to })),
     { staleMs: STALE.metrics, enabled: opts?.enabled ?? true, keepPreviousData: true },
   )
 }
