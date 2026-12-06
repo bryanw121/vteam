@@ -102,6 +102,7 @@ export const NOTIFICATION_PREF_TYPES = [
   'new_game',
   'club_poll',
   'tournament_updated',
+  'event_discussion',
 ] as const
 
 /** Must match the `notifications_notification_type_check` constraint in Supabase exactly. */
