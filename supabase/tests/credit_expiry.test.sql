@@ -30,7 +30,7 @@ begin
   reset role;
   select id into v_first from public.payment_credits where user_id = v_amy and event_id = g1 and spots = 1;
   select id into v_second from public.payment_credits where user_id = v_amy and event_id = g2 and spots = 1;
-  perform set_config('t.lifetime', ((select expires_at - created_at from public.payment_credits where id = v_first) = interval '1 year')::text, true);
+  perform set_config('t.lifetime', ((select expires_at = created_at + interval '1 year' from public.payment_credits where id = v_first))::text, true);
   perform set_config('t.value', (select value_cents::text from public.payment_credits where id = v_first), true);
 
   -- Bo has two credits too (the host gave them).
