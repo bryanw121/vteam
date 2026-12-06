@@ -208,6 +208,20 @@ export function track(name: AnalyticsEventName, props: AnalyticsProps = {}): voi
   } catch { /* never break the app for metrics */ }
 }
 
+/**
+ * A search someone stopped on (#574): the words, kept apart from usage events and without a name
+ * (note_search_term: no user or session, only this device's random id so devices can be counted;
+ * emails, phone numbers and links are dropped on the server). Off whenever analytics is. Never throws.
+ */
+export function noteSearchTerm(term: string, opts: { scope: string; region: string | null; results: number }): void {
+  try {
+    if (isDisabled() || term.trim().length < 2) return
+    void loadAnonId().then(device =>
+      supabase.rpc('note_search_term', { p_term: term, p_scope: opts.scope, p_region: opts.region ?? '', p_results: opts.results, p_device: device }),
+    ).catch(() => {})
+  } catch { /* never break the app for metrics */ }
+}
+
 /** PostgREST / Postgres "no such table" (the migration isn't applied yet). */
 function isMissingTable(error: { code?: string; message?: string }): boolean {
   return error.code === 'PGRST205' || error.code === '42P01'

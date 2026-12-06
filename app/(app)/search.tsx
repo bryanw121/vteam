@@ -14,7 +14,8 @@ import { useRecentSearches } from '../../hooks/useRecentSearches'
 import { useFeedRegion } from '../../hooks/useFeedCity'
 import { useUrlParam } from '../../hooks/useUrlParam'
 import { useOutsideSessionSheet } from '../../hooks/useOutsideSessionSheet'
-import { track } from '../../lib/analytics'
+import { noteSearchTerm, track } from '../../lib/analytics'
+import { SEARCH_TERM_SETTLE_MS } from '../../constants/analytics'
 import { profileDisplayName } from '../../utils'
 import { routes } from '../../utils/routes'
 import { hitSquare } from '../../utils/hitArea'
@@ -58,8 +59,13 @@ export default function SearchScreen() {
     const key = `${scope}:${search.q.toLowerCase()}`
     if (counted.current === key) return
     counted.current = key
-    track(ANALYTICS_EVENTS.searchSubmitted, { len: search.q.length, scope, results: searchResultCount(results) })
-  }, [results, search.enabled, search.q, scope])
+    const count = searchResultCount(results)
+    track(ANALYTICS_EVENTS.searchSubmitted, { len: search.q.length, scope, results: count })
+    // The words only once they've been still for a moment, so half-typed words aren't kept (#574).
+    const q = search.q
+    const t = setTimeout(() => noteSearchTerm(q, { scope, region, results: count }), SEARCH_TERM_SETTLE_MS)
+    return () => clearTimeout(t)
+  }, [results, search.enabled, search.q, scope]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Desktop web: `/` focuses the box, Esc clears it.
   useEffect(() => {

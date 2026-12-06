@@ -13,6 +13,7 @@ const TABS: { id: MetricsTab; label: string }[] = [
   { id: 'live', label: 'Live' },
   { id: 'people', label: 'People' },
   { id: 'retention', label: 'Retention' },
+  { id: 'search', label: 'Search' },
   { id: 'refunds', label: 'Refunds' },
   { id: 'reports', label: 'Reports' },
 ]
