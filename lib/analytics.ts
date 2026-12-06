@@ -132,7 +132,8 @@ function webStorage(): Storage | null {
   try { return typeof window !== 'undefined' ? window.localStorage : null } catch { return null }
 }
 
-function isDisabled(): boolean {
+/** Whether analytics is off (Jest, automated browsers without the opt-in). */
+export function isDisabled(): boolean {
   if (disabled !== null) return disabled
   let off = false
   try { off = typeof process !== 'undefined' && !!process.env?.JEST_WORKER_ID } catch { /* no process */ }
@@ -154,7 +155,7 @@ function randomId(): string {
 }
 
 /** The random per-device id (created on first use, kept in local storage). */
-function loadAnonId(): Promise<string> {
+export function loadAnonId(): Promise<string> {
   if (anonId) return Promise.resolve(anonId)
   if (!anonIdLoading) {
     anonIdLoading = (async () => {
@@ -205,20 +206,6 @@ export function track(name: AnalyticsEventName, props: AnalyticsProps = {}): voi
     if (buffer.length > MAX_BUFFER) buffer.splice(0, buffer.length - MAX_BUFFER)
     listen()
     schedule()
-  } catch { /* never break the app for metrics */ }
-}
-
-/**
- * A search someone stopped on (#574): the words, kept apart from usage events and without a name
- * (note_search_term: no user or session, only this device's random id so devices can be counted;
- * emails, phone numbers and links are dropped on the server). Off whenever analytics is. Never throws.
- */
-export function noteSearchTerm(term: string, opts: { scope: string; region: string | null; results: number }): void {
-  try {
-    if (isDisabled() || term.trim().length < 2) return
-    void loadAnonId().then(device =>
-      supabase.rpc('note_search_term', { p_term: term, p_scope: opts.scope, p_region: opts.region ?? '', p_results: opts.results, p_device: device }),
-    ).catch(() => {})
   } catch { /* never break the app for metrics */ }
 }
 
