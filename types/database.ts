@@ -815,6 +815,8 @@ export type Database = {
       clubs: {
         Row: {
           avatar_url: string | null
+          color_layout: string
+          colors: string[] | null
           cover_url: string | null
           created_at: string
           created_by: string
@@ -832,6 +834,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          color_layout?: string
+          colors?: string[] | null
           cover_url?: string | null
           created_at?: string
           created_by: string
@@ -848,6 +852,8 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          color_layout?: string
+          colors?: string[] | null
           cover_url?: string | null
           created_at?: string
           created_by?: string
