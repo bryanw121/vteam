@@ -147,7 +147,8 @@ describe('shared conversations query', () => {
     expect(conversationRpcCalls()).toBe(1)
     expect(list.result.current.conversations).toHaveLength(1)
     expect(badge.result.current.data).toHaveLength(1)
-    // Both share one topic with identical bindings.
+    // They share one topic per binding set: messages on the private user: topic, read marks on conversations:.
+    expect(mockSubscribers.get('user:me')).toHaveLength(3)
     expect(mockSubscribers.get('conversations:me')).toHaveLength(3)
     list2.unmount()
   })
@@ -157,6 +158,7 @@ describe('shared conversations query', () => {
     await flush()
     expect(conversationRpcCalls()).toBe(0)
     expect(mockSubscribers.get('conversations:me') ?? []).toHaveLength(0)
+    expect(mockSubscribers.get('user:me') ?? []).toHaveLength(0)
   })
 
   it('patches the list from a message payload, once, with no refetch', async () => {
@@ -164,7 +166,7 @@ describe('shared conversations query', () => {
     renderHook(() => useConversationsQuery(true))
     await flush()
     act(() => {
-      emit('conversations:me', 'messages', 'INSERT', {
+      emit('user:me', 'messages', 'INSERT', {
         new: { id: 'm2', conversation_id: 'c1', sender_id: 'them', content: 'new!', image_url: null, reply_to_id: null, created_at: '2026-10-24T20:00:00.000Z', deleted_at: null, edited_at: null },
       })
     })
@@ -205,7 +207,7 @@ describe('shared conversations query', () => {
     renderHook(() => useConversationsQuery(true))
     await flush()
     act(() => {
-      emit('conversations:me', 'messages', 'INSERT', {
+      emit('user:me', 'messages', 'INSERT', {
         new: { id: 'x', conversation_id: 'brand-new', sender_id: 'them', content: 'hey', image_url: null, reply_to_id: null, created_at: '2026-10-24T20:00:00.000Z', deleted_at: null, edited_at: null },
       })
     })
@@ -320,7 +322,7 @@ describe('useMessages', () => {
     await flush()
     const selectsBefore = messagesSelects().length
     act(() => {
-      emit('reactions:c1', 'message_reactions', 'INSERT', { new: { message_id: 'm1', user_id: 'them', emoji: '🔥', created_at: 'x' } })
+      emit('chat:c1', 'message_reactions', 'INSERT', { new: { message_id: 'm1', user_id: 'them', emoji: '🔥', created_at: 'x' } })
     })
     expect(room.result.current.messages.find(m => m.id === 'm1')?.message_reactions).toHaveLength(1)
     expect(messagesSelects().length).toBe(selectsBefore)
@@ -533,7 +535,7 @@ describe('chat tab badge (#146)', () => {
   it('a new message elsewhere adds 1 live; in the open room it never counts', async () => {
     const badge = await startBadge()
     act(() => {
-      emit('conversations:me', 'messages', 'INSERT', {
+      emit('user:me', 'messages', 'INSERT', {
         new: { id: 'n1', conversation_id: 'c2', sender_id: 'them', content: 'yo', image_url: null, reply_to_id: null, created_at: '2026-10-24T20:00:00.000Z', deleted_at: null, edited_at: null },
       })
     })
@@ -544,7 +546,7 @@ describe('chat tab badge (#146)', () => {
     act(() => { jest.advanceTimersByTime(MARK_READ_DEBOUNCE_MS) })
     await releaseReads()
     act(() => {
-      emit('conversations:me', 'messages', 'INSERT', {
+      emit('user:me', 'messages', 'INSERT', {
         new: { id: 'n2', conversation_id: 'c1', sender_id: 'them', content: 'here', image_url: null, reply_to_id: null, created_at: '2026-10-24T20:01:00.000Z', deleted_at: null, edited_at: null },
       })
     })
@@ -557,7 +559,7 @@ describe('chat tab badge (#146)', () => {
     const badge = await startBadge()
     expect(badge.result.current).toBe(2) // c1 only
     act(() => {
-      emit('conversations:me', 'messages', 'INSERT', {
+      emit('user:me', 'messages', 'INSERT', {
         new: { id: 'n1', conversation_id: 'c2', sender_id: 'u-c2', content: 'hi', image_url: null, reply_to_id: null, created_at: '2026-10-24T20:00:00.000Z', deleted_at: null, edited_at: null },
       })
     })
@@ -577,7 +579,7 @@ describe('chat tab badge (#146)', () => {
     // Meanwhile something recounts (a message in a conversation not in the list,
     // a reconnect, a focus refetch). The server hasn't saved the read yet.
     act(() => {
-      emit('conversations:me', 'messages', 'INSERT', {
+      emit('user:me', 'messages', 'INSERT', {
         new: { id: 'x', conversation_id: 'brand-new', sender_id: 'them', content: 'hey', image_url: null, reply_to_id: null, created_at: '2026-10-24T20:00:00.000Z', deleted_at: null, edited_at: null },
       })
     })
