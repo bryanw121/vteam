@@ -62,13 +62,17 @@ export function startStaleBuildWatch(): () => void {
   if (stopWatch) return stopWatch
   const mod = updates()
   if (!mod) return () => {}
-  let awayAt: number | null = AppState.currentState === 'active' ? null : Date.now()
+  // Only a real trip to the background counts: not the state the app starts in (Android can
+  // report it as unknown before the first change), and not 'inactive' (iOS Control Center,
+  // a system dialog). The latest trip is the one measured.
+  let awayAt: number | null = null
   let checking = false
   const onChange = (state: AppStateStatus) => {
-    if (state !== 'active') {
-      if (awayAt === null) awayAt = Date.now()
+    if (state === 'background') {
+      awayAt = Date.now()
       return
     }
+    if (state !== 'active') return
     const awayMs = awayAt === null ? 0 : Date.now() - awayAt
     awayAt = null
     if (checking || awayMs <= 0) return

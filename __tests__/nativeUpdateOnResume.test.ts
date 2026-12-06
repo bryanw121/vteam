@@ -88,6 +88,31 @@ describe('native: a newer update is applied when the app comes back', () => {
     stop()
   })
 
+  it('measures only the latest trip to the background, never time since launch', async () => {
+    const stop = load().startStaleBuildWatch()
+    // 20 minutes in use, a system dialog (inactive), then a 1-minute trip away
+    jest.setSystemTime(Date.now() + 20 * MIN)
+    mockListener!('inactive')
+    mockListener!('active')
+    await awayFor(1 * MIN)
+    expect(mockUpdates.checkForUpdateAsync).not.toHaveBeenCalled()
+    // an earlier long trip doesn't carry over to the next short one
+    await awayFor(11 * MIN)
+    expect(mockUpdates.reloadAsync).toHaveBeenCalledTimes(1)
+    mockUpdates.checkForUpdateAsync.mockClear()
+    await awayFor(1 * MIN)
+    expect(mockUpdates.checkForUpdateAsync).not.toHaveBeenCalled()
+    stop()
+  })
+
+  it('the state the app starts in is not a trip away (Android reports it as unknown)', async () => {
+    const stop = load().startStaleBuildWatch()
+    jest.setSystemTime(Date.now() + 20 * MIN)
+    await awayFor(1 * MIN)
+    expect(mockUpdates.checkForUpdateAsync).not.toHaveBeenCalled()
+    stop()
+  })
+
   it('a failed check is quiet', async () => {
     mockUpdates.checkForUpdateAsync.mockRejectedValue(new Error('offline'))
     const stop = load().startStaleBuildWatch()
