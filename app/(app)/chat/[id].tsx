@@ -88,6 +88,10 @@ export default function ChatRoomScreen() {
   const otherName = convRow?.type === 'dm'
     ? chatPeerName({ first_name: convRow.other_user_first_name, last_name: convRow.other_user_last_name, username: convRow.other_user_username ?? '' })
     : ''
+  // The header's picture and name open the other player's profile, or the club (#575).
+  const titleTarget = convRow?.type === 'dm' && convRow.other_user_id && convRow.other_user_id !== myId
+    ? routes.profileOf(convRow.other_user_id)
+    : convRow?.type === 'club' && convRow.club_id ? routes.club(convRow.club_id) : null
   const headerTitle = convRow ? (isClub ? (convRow.club_name ?? 'Club Chat') : otherName) : '…'
   const headerAvatar = profileAvatarSmallUri(isDm ? convRow?.other_user_avatar_url : convRow?.club_avatar_url)
 
@@ -139,7 +143,7 @@ export default function ChatRoomScreen() {
         showAvatar={isClub}
         contentSuppressed={senderSilenced}
         replyContentSuppressed={replySilenced}
-        onViewPeerProfilePress={isClub ? (uid => router.push(routes.profileOf(uid))) : undefined}
+        onViewPeerProfilePress={uid => router.push(routes.profileOf(uid))}
         onSilencePeerPress={isClub ? confirmSilenceUser : undefined}
         onLongPress={(message, pos) => setPicker({ message, pos })}
         onReplyPress={msg => setReplyTo(msg)}
@@ -167,6 +171,8 @@ export default function ChatRoomScreen() {
         isClub={isClub}
         onBack={() => (navigateBack(router, routes.chat()))}
         onOpenMenu={dmHeaderMenuOptions.length > 0 ? setHeaderMenuAnchor : undefined}
+        onOpenTitle={titleTarget ? () => router.push(titleTarget) : undefined}
+        openTitleLabel={isClub ? `Open ${headerTitle}` : `Open ${headerTitle}'s profile`}
       />
 
       <KeyboardAvoidingView

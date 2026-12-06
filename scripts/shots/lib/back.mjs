@@ -14,6 +14,8 @@ export const BACK_CASES = IDS => [
   { name: 'chat → conversation', from: '/chat', child: '[data-testid="conversation-row"]', mark: '[data-testid="conversation-row"]' },
   { name: 'tournaments → tournament', from: '/tournaments', child: '[data-testid^="tournament-row-"]', mark: '[data-testid^="tournament-row-"]' },
   { name: 'club → event', from: `/club/${IDS.club.eastside}`, child: '[data-testid="event-card"]', mark: '[data-testid="club-leave"], [data-testid="club-join"], [data-testid="club-new-post"]' },
+  // #575: the chat header's name opens the other player; Back returns to the chat.
+  { name: 'chat → player profile', from: `/chat/${IDS.conversation.jordan}`, child: '[data-testid="dm-header-profile"]', mark: '[data-testid="dm-header-profile"]' },
   { name: 'event → player profile', from: `/event/${IDS.event.fridayNight}?tab=people`, child: '[data-testid^="roster-player-"]', mark: '[data-testid="event-hero-title"]' },
 ]
 
