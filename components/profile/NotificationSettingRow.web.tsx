@@ -1,0 +1,50 @@
+import React from 'react'
+import { Pressable, View } from 'react-native'
+import Ionicons from '@expo/vector-icons/Ionicons'
+import { Text } from '../ui/Text'
+import { shared, theme } from '../../constants'
+import type { NotificationSettingRowProps } from '../../types'
+
+const TRACK_W = 44
+const TRACK_H = 26
+const KNOB = 20
+
+/**
+ * The web side of NotificationSettingRow: the whole row is the switch (role="switch"), so a tap
+ * anywhere on it toggles, and the target is the row (56 pt), not react-native-web's 40×20 switch,
+ * which failed the 44-pt tap rule (Dec 6 2026, UI consistency `tap-target-44`). The track drawn on
+ * the right is a picture of the state, the same purple-and-white as the native switch.
+ */
+export function NotificationSettingRow({ label, subtitle, value, disabled, onValueChange, testID, icon, iconColor = theme.colors.primaryText }: NotificationSettingRowProps) {
+  return (
+    <Pressable
+      style={[shared.settingRow, disabled ? { opacity: 0.5 } : null]}
+      onPress={() => { if (!disabled) onValueChange(!value) }}
+      role="switch"
+      aria-checked={value}
+      aria-disabled={disabled || undefined}
+      aria-label={label}
+      testID={testID}
+    >
+      {icon ? (
+        <View style={[shared.settingRowIcon, { backgroundColor: iconColor + '1F' }]}>
+          <Ionicons name={icon} size={18} color={iconColor} />
+        </View>
+      ) : null}
+      <View style={{ flex: 1 }}>
+        <Text style={shared.settingRowLabel}>{label}</Text>
+        {subtitle ? <Text style={[shared.captionStrong, { marginTop: 2 }]}>{subtitle}</Text> : null}
+      </View>
+      <View
+        aria-hidden
+        style={{
+          width: TRACK_W, height: TRACK_H, borderRadius: TRACK_H / 2, padding: (TRACK_H - KNOB) / 2,
+          backgroundColor: value ? theme.colors.primary : theme.colors.border,
+          alignItems: value ? 'flex-end' : 'flex-start',
+        }}
+      >
+        <View style={{ width: KNOB, height: KNOB, borderRadius: KNOB / 2, backgroundColor: theme.colors.white }} />
+      </View>
+    </Pressable>
+  )
+}

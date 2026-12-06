@@ -400,7 +400,7 @@ export function buildFixtures(now) {
     { item_id: id('e3000000', 1), event_id: E.sundaySand, user_id: P.priyap, quantity: 1, created_at: t.iso(-1) },
     { item_id: id('e3000000', 2), event_id: E.sundaySand, user_id: P.jordanr, quantity: 1, created_at: t.iso(-1) },
   ]
-  const user_settings = [{ user_id: ME, home_city_id: IDS.city.austin, seen_banners: [], reminder_lead_minutes: 120, hidden_feed, updated_at: t.iso(-3) }]
+  const user_settings = [{ user_id: ME, home_city_id: IDS.city.austin, seen_banners: [], reminder_lead_minutes: 120, reminder_leads: [1440, 120], hidden_feed, updated_at: t.iso(-3) }]
   const chat_silences = [{ user_id: ME, silenced_user_id: P.hannahs, created_at: t.iso(-8) }]
 
   // Court queue for open play (#333): Sundays' two teams, Purple on a two-game streak.
