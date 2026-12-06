@@ -11,7 +11,7 @@ import type { ViewInstance } from 'react-native'
  * The chat room's compact header (#318): back, the club's or player's picture and
  * name, and (DMs with another player) the options menu, anchored to its button.
  */
-export function ChatRoomHeader({ title, avatarUri, isClub, onBack, onOpenMenu }: ChatRoomHeaderProps) {
+export function ChatRoomHeader({ title, avatarUri, isClub, onBack, onOpenMenu, onOpenTitle, openTitleLabel }: ChatRoomHeaderProps) {
   const insets = useSafeAreaInsets()
   const menuRef = useRef<ViewInstance>(null)
   return (
@@ -19,14 +19,25 @@ export function ChatRoomHeader({ title, avatarUri, isClub, onBack, onOpenMenu }:
       <TouchableOpacity onPress={onBack} style={shared.chatRoomBack} accessibilityRole="button" accessibilityLabel="Back to chats">
         <Ionicons name="chevron-back" size={24} color={theme.colors.primaryText} />
       </TouchableOpacity>
-      <View style={[shared.chatRoomAvatar, isClub && shared.chatRoomAvatarClub]}>
-        {avatarUri ? (
-          <Image source={{ uri: avatarUri }} style={shared.chatRoomAvatarImage} accessibilityIgnoresInvertColors />
-        ) : (
-          <Ionicons name={isClub ? 'people' : 'person'} size={18} color={theme.colors.subtext} />
-        )}
-      </View>
-      <Text style={shared.chatRoomTitle} numberOfLines={1} accessibilityRole="header">{title}</Text>
+      {/* The picture and name are one link to the person or club (#575). */}
+      <TouchableOpacity
+        disabled={!onOpenTitle}
+        onPress={onOpenTitle}
+        style={shared.chatRoomTitleLink}
+        role={onOpenTitle ? 'link' : undefined}
+        accessibilityRole={onOpenTitle ? 'link' : undefined}
+        accessibilityLabel={onOpenTitle ? openTitleLabel : undefined}
+        testID="dm-header-profile"
+      >
+        <View style={[shared.chatRoomAvatar, isClub && shared.chatRoomAvatarClub]}>
+          {avatarUri ? (
+            <Image source={{ uri: avatarUri }} style={shared.chatRoomAvatarImage} accessibilityIgnoresInvertColors />
+          ) : (
+            <Ionicons name={isClub ? 'people' : 'person'} size={18} color={theme.colors.subtext} />
+          )}
+        </View>
+        <Text style={shared.chatRoomTitle} numberOfLines={1} accessibilityRole="header">{title}</Text>
+      </TouchableOpacity>
       {onOpenMenu ? (
         <View ref={menuRef} collapsable={false}>
           <TouchableOpacity

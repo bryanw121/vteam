@@ -13,13 +13,17 @@ import { formatCents } from './price'
 export const PAY_HOLD_MINUTES = 10
 export const PAY_RELEASE_GRACE_MS = 2 * 60_000
 
-export function holdState(hold: PaymentHoldRow | null | undefined, now: number): PayHoldState {
+/**
+ * `deadline` is where this device's countdown ends (`holdDeadline`), so "Confirming your payment"
+ * shows when the countdown reaches 0:00, not a few seconds before or after on a phone whose clock is off.
+ */
+export function holdState(hold: PaymentHoldRow | null | undefined, now: number, deadline?: number | null): PayHoldState {
   if (!hold) return 'none'
   if (hold.paid_at) return 'paid'
   // Left the game before paying: nothing to pay for (Dec 3 2026: the sheet offered Pay after leaving).
   if (hold.left_at) return 'none'
   if (hold.released_at) return 'released'
-  return Date.parse(hold.expires_at) > now ? 'held' : 'checking'
+  return (deadline ?? Date.parse(hold.expires_at)) > now ? 'held' : 'checking'
 }
 
 /**
@@ -37,6 +41,50 @@ export function payPhase(state: PayHoldState, checkoutOpened: boolean): PayPhase
 /** Milliseconds left on a hold, never below 0. */
 export function holdMsLeft(hold: PaymentHoldRow | null | undefined, now: number): number {
   return hold ? Math.max(0, Date.parse(hold.expires_at) - now) : 0
+}
+
+/** A hold's length on the server's own clock (expires − held): `PAY_HOLD_MINUTES`. */
+export function holdLengthMs(hold: Pick<PaymentHoldRow, 'held_at' | 'expires_at'>): number {
+  const len = Date.parse(hold.expires_at) - Date.parse(hold.held_at)
+  return Number.isFinite(len) && len > 0 ? len : PAY_HOLD_MINUTES * 60_000
+}
+
+/**
+ * A hold whose start is this close to the device's clock (either way) counts as just made. Within
+ * it, a phone clock a few seconds off and the time the read took can't be told apart, so the
+ * countdown starts full.
+ */
+export const HOLD_FRESH_MS = 15_000
+
+/**
+ * Where a hold's countdown ends on this device's clock (Dec 6 2026). `expires_at` is the server's
+ * clock, and a phone's can be seconds off: a hold just made showed 10:12 (phone behind) or 9:48
+ * (ahead). Worked out once, when this device first sees the hold (`seenAt`), and kept for that hold
+ * (`lib/payHoldDeadline`) so rereads and reloads don't move it. A hold just made counts its full
+ * length from when it appeared, so the countdown starts at exactly 10:00 (the server waits
+ * `PAY_RELEASE_GRACE_MS` past its own time, which covers the few seconds); an older one ends at the
+ * server's time, and never more than its length from now.
+ */
+export function holdDeadline(hold: Pick<PaymentHoldRow, 'held_at' | 'expires_at'>, seenAt: number): number {
+  const len = holdLengthMs(hold)
+  if (Math.abs(seenAt - Date.parse(hold.held_at)) < HOLD_FRESH_MS) return seenAt + len
+  return Math.min(Date.parse(hold.expires_at), seenAt + len)
+}
+
+/** Milliseconds the countdown shows: from the device deadline, never below 0 or above the hold's length. */
+export function countdownMsLeft(deadline: number | null, now: number, lengthMs: number): number {
+  return deadline == null ? 0 : Math.min(lengthMs, Math.max(0, deadline - now))
+}
+
+/**
+ * When to redraw the countdown next: just after its shown second changes (it rounds up), so it
+ * steps 10:00, 9:59, 9:58… on the second. A plain one-second interval started at any moment
+ * drifted against it and now and then showed a second twice or skipped one.
+ */
+export function nextCountdownTick(msLeft: number): number {
+  if (msLeft <= 0) return 1000
+  const toNext = msLeft % 1000
+  return (toNext > 0 ? toNext : 1000) + 15
 }
 
 /** "7:42", "0:09". */

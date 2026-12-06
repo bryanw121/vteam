@@ -54,11 +54,6 @@ export function clubMediaColumn(kind: ClubMediaKind): 'avatar_url' | 'cover_url'
   return kind === 'avatar' ? 'avatar_url' : 'cover_url'
 }
 
-/** A stored path we own (older rows hold a full https URL, which is never deleted). */
-export function isClubStoragePath(path: string | null | undefined): path is string {
-  return !!path && !/^https?:\/\//i.test(path)
-}
-
 /** The club page's cached detail after the viewer joins or leaves (optimistic). */
 export function withMembership(
   data: ClubDetailData,

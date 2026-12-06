@@ -224,8 +224,9 @@ test.describe('Chat', () => {
     // name that has since changed. The username is the stable identifier, and
     // it's what the sibling search test asserts on.
     await page.getByText('@e2ebuddy').first().click({ force: true })
-    await page.waitForTimeout(1500)
-    expect(page.url()).toBe(CONVO_URL)
+    // Opening the DM is a round trip to beta (find_or_create_dm): wait for the address, not 1.5 s
+    // (Dec 6 2026: still on /chat after a fixed sleep, both tries, on a slow beta).
+    await expect(page).toHaveURL(CONVO_URL, { timeout: SEARCH_RESULT_TIMEOUT_MS })
   })
 
   // ── 2. Conversation view ───────────────────────────────────────────────────
@@ -237,13 +238,21 @@ test.describe('Chat', () => {
     await expect(input).toBeVisible()
   })
 
+  test('tapping the name in the header opens their profile, and Back returns to the chat (#575)', async ({ page }) => {
+    await gotoConversation(page)
+    const chatUrl = page.url()
+    await page.getByTestId('dm-header-profile').click()
+    await expect(page).toHaveURL(/\/profile\/[0-9a-f-]{36}/)
+    await page.getByRole('button', { name: /back/i }).first().click()
+    await expect(page).toHaveURL(chatUrl)
+  })
+
   test('back arrow returns to chat list', async ({ page }) => {
     await gotoConversation(page)
     await page.waitForTimeout(2000)
     // Click the back arrow (leftmost interactive element near the top)
     await page.goBack()
-    await page.waitForTimeout(1000)
-    expect(page.url()).toBe(`${BASE_URL}/chat`)
+    await expect(page).toHaveURL(`${BASE_URL}/chat`)
   })
 
   test('reply quotes show on messages with reply_to_id', async ({ page }) => {
