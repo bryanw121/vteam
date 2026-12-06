@@ -12,6 +12,8 @@ import { eventPrefetchProps } from '../hooks/event/prefetch'
 import { useEventCardActions } from '../hooks/useEventCardActions'
 import { eventCardModel } from '../utils/eventCardModel'
 import type { EventCardProps, RowEventCardProps } from '../types'
+import { ClubPaint } from './club/ClubPaint'
+import { clubStyleOf } from '../utils/clubStyle'
 
 /**
  * The two event cards (#360, #423). What they say comes from `eventCardModel`
@@ -36,6 +38,7 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
   const m = useMemo(() => eventCardModel(event, currentUserId), [event, currentUserId])
   const { open, rsvp, rsvpLoading } = useEventCardActions(event, { from, onRsvp, rsvpPending })
   const place = [event.location, m.surfaceLabel].filter(Boolean).join(' · ')
+  const club = clubStyleOf(event.clubs)
 
   return (
     <TouchableOpacity
@@ -46,7 +49,8 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
       style={shared.ecHero}
     >
       {/* Cover (Party invite, #423): 112-pt colour block carrying only the hosted badge and title. */}
-      <View style={[shared.ecCover, { backgroundColor: m.isTournament ? theme.colors.coverTournament : theme.colors.coverOpen }]}>
+      <View style={[shared.ecCover, { backgroundColor: club ? club.colors[0] : m.isTournament ? theme.colors.coverTournament : theme.colors.coverOpen }]}>
+        {club ? <ClubPaint colors={club.colors} layout={club.layout} /> : null}
         <View pointerEvents="none" style={shared.ecCoverRing} />
         <View pointerEvents="none" style={shared.ecCoverDot} />
         {hosted && (
@@ -54,6 +58,9 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
             <HostedBadge onCover />
           </View>
         )}
+        {club && event.clubs ? (
+          <Text style={shared.ecCoverClub} numberOfLines={1} testID="event-card-club">{`${event.clubs.name} · ${m.isTournament ? 'Tournament' : 'Open play'}`}</Text>
+        ) : null}
         <Text style={shared.ecHeroTitle} numberOfLines={2}>{event.title}</Text>
       </View>
 
@@ -95,7 +102,9 @@ export const EventCard = memo(EventCardInner) as typeof EventCardInner
 function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hideDate = false, hosted = false }: RowEventCardProps) {
   const m = useMemo(() => eventCardModel(event, currentUserId), [event, currentUserId])
   const { open, rsvp, rsvpLoading } = useEventCardActions(event, { from, onRsvp, rsvpPending })
-  const tint = m.isTournament ? theme.colors.warm + '22' : theme.colors.primary + '18'
+  const club = clubStyleOf(event.clubs)
+  const tint = club ? club.colors[0] : m.isTournament ? theme.colors.warm + '22' : theme.colors.primary + '18'
+  const dateInk = club ? theme.colors.white : m.accent
 
   return (
     <TouchableOpacity
@@ -105,14 +114,16 @@ function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, fr
       onPress={open}
       style={[shared.ecRow, hosted && shared.ecHosted]}
     >
+      {club ? <View pointerEvents="none" style={shared.ecRowClubStripe} testID="event-card-club-stripe"><ClubPaint colors={club.colors} layout={club.layout === 'solid' ? 'solid' : 'bands'} /></View> : null}
       <View pointerEvents="none" style={shared.ecRowWatermark}>
         <Text style={shared.ecRowWatermarkText}>{m.isTournament ? '🏆' : '🏐'}</Text>
       </View>
 
       {!hideDate && (
-        <View style={[shared.ecRowDate, { backgroundColor: tint }]}>
-          <Text style={[shared.ecRowDateDay, { color: m.accent }]}>{m.day}</Text>
-          <Text style={[shared.ecRowDateNum, { color: m.accent }]}>{m.date}</Text>
+        <View style={[shared.ecRowDate, { backgroundColor: tint, overflow: 'hidden' }]}>
+          {club ? <ClubPaint colors={club.colors} layout={club.layout} /> : null}
+          <Text style={[shared.ecRowDateDay, { color: dateInk }]}>{m.day}</Text>
+          <Text style={[shared.ecRowDateNum, { color: dateInk }]}>{m.date}</Text>
         </View>
       )}
 
@@ -123,6 +134,7 @@ function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, fr
         </View>
 
         <Text numberOfLines={1} style={shared.ecRowTitle}>{event.title}</Text>
+        {club && event.clubs ? <Text numberOfLines={1} style={shared.ecRowClub} testID="event-card-club">{event.clubs.name}</Text> : null}
 
         {event.location && (
           <View style={shared.ecRowLocation}>

@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react'
-import { TouchableOpacity, View } from 'react-native'
+import { Pressable, StyleSheet, TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -21,11 +21,14 @@ import { clubDetailKey, clubPostsKey, useClubDetail, useClubPosts } from '../../
 import { useClubGameAlerts, useClubMembership } from '../../../hooks/club/useClubMembership'
 import { useClubEdit } from '../../../hooks/club/useClubEdit'
 import { useClubMedia } from '../../../hooks/club/useClubMedia'
+import { useClubStyle } from '../../../hooks/club/useClubStyle'
+import { ClubStyleEditor } from '../../../components/club/ClubStyleEditor'
 import { useDeleteClub } from '../../../hooks/club/useDeleteClub'
 import { memberNameLookup } from '../../../utils/clubForm'
 import { profileDisplayName } from '../../../utils'
 import { routes } from '../../../utils/routes'
 import { shared, theme } from '../../../constants'
+import { ReportSheet } from '../../../components/ReportSheet'
 import { navigateBack } from '../../../lib/backNav'
 
 /**
@@ -69,6 +72,8 @@ export default function ClubDetailScreen() {
   const alerts = useClubGameAlerts(id, club?.name)
   const edit = useClubEdit(club, clubChanged)
   const media = useClubMedia(club, clubChanged)
+  const style = useClubStyle(club?.id ?? null, clubChanged)
+  const [reportOpen, setReportOpen] = useState(false)
   const deletion = useDeleteClub(id, goBack)
   const refetchPosts = () => { void postsQuery.refetch({ force: true }) }
 
@@ -163,7 +168,10 @@ export default function ClubDetailScreen() {
           )}
 
           {edit.editing ? (
-            <ClubEditForm form={edit.form} errors={edit.errors} saving={edit.saving} userId={userId} nameRef={edit.nameRef} onChange={edit.change} onSave={() => void edit.save()} />
+            <>
+              <ClubEditForm form={edit.form} errors={edit.errors} saving={edit.saving} userId={userId} nameRef={edit.nameRef} onChange={edit.change} onSave={() => void edit.save()} />
+              <ClubStyleEditor club={club} avatarUri={media.avatarUri} saving={style.saving} onSave={(colors, layout) => void style.save(colors, layout)} />
+            </>
           ) : (
             <>
               {club.location_name ? <ClubLocationCard club={club} /> : null}
@@ -191,6 +199,13 @@ export default function ClubDetailScreen() {
 
           <ClubEvents events={detail.data?.upcomingEvents ?? []} />
           <ClubMembersList members={club.club_members} />
+          {/* Report club (Dec 5 2026): its picture, colors or name; reports its owner with a copy of them. */}
+          {userId && !owner && (
+            <Pressable onPress={() => setReportOpen(true)} accessibilityRole="button" testID="club-report" style={styles.report}>
+              <Ionicons name="flag-outline" size={16} color={theme.colors.error} />
+              <Text style={styles.reportText}>Report club</Text>
+            </Pressable>
+          )}
         </DocScrollView>
       )}
 
@@ -206,6 +221,14 @@ export default function ClubDetailScreen() {
         testIDPrefix="club-delete-dialog"
       />
       {leaveConfirm.dialog}
+      {club && !owner ? (
+        <ReportSheet visible={reportOpen} onDismiss={() => setReportOpen(false)} target={{ id: club.created_by, name: club.name }} kind="club" contextId={club.id} />
+      ) : null}
     </View>
   )
 }
+
+const styles = StyleSheet.create({
+  report: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, alignSelf: 'center', minHeight: 44, paddingHorizontal: theme.spacing.md, marginTop: theme.spacing.md },
+  reportText: { fontSize: theme.font.size.smd, fontWeight: theme.font.weight.semibold, color: theme.colors.error },
+})
