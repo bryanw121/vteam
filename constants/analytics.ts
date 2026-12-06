@@ -150,3 +150,34 @@ export const ANALYTICS_EVENTS = {
   /** A host answered a refund request. props: { action: refunded | credited | declined } */
   payRefundResolved: 'pay_refund_resolved',
 } as const
+
+/**
+ * Events the app sends by itself (on open, in the background, when a screen shows), so they say
+ * nothing about whether someone used vteam. Admin metrics count a guest as a person only if they
+ * stayed a minute or sent an event outside this list (Dec 6 2026: page loads alone made monthly
+ * active 108 with ~36 real people). Keep equal to `metrics_passive_events()` in the newest
+ * migration that defines it (`__tests__/metricsPassiveEvents.test.ts`). A new event that fires
+ * without a tap goes here.
+ */
+export const PASSIVE_EVENTS: readonly string[] = [
+  ANALYTICS_EVENTS.appCrash,
+  ANALYTICS_EVENTS.appUpdatedInTab,
+  ANALYTICS_EVENTS.appearanceFollowed,
+  ANALYTICS_EVENTS.bannerShown,
+  ANALYTICS_EVENTS.eventFirstPaint,
+  ANALYTICS_EVENTS.feedFirstPaint,
+  ANALYTICS_EVENTS.payHoldPaid,
+  ANALYTICS_EVENTS.payHoldReleased,
+  ANALYTICS_EVENTS.payReminderShown,
+  ANALYTICS_EVENTS.playerSetupShown,
+  ANALYTICS_EVENTS.recapShown,
+  ANALYTICS_EVENTS.screenLoadFailed,
+  ANALYTICS_EVENTS.screenView,
+  ANALYTICS_EVENTS.serverUnreachable,
+  ANALYTICS_EVENTS.sessionStart,
+  ANALYTICS_EVENTS.startupTiming,
+  ANALYTICS_EVENTS.tourStarted,
+  ANALYTICS_EVENTS.tourStepMissing,
+  ANALYTICS_EVENTS.tourStepViewed,
+  ANALYTICS_EVENTS.webPushState,
+]

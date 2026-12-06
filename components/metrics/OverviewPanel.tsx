@@ -5,7 +5,7 @@ import { Chip, ScreenState } from '../ui'
 import { theme } from '../../constants'
 import { useMetricsEvents, useMetricsOverview } from '../../hooks/useAdminMetrics'
 import {
-  clockTime, feedFilterLabel, formatDelta, formatSeconds, metricsRange, outsideKindsLine, percentOf, platformShares, screenLabel, shortDay, weekdayDay,
+  clockTime, feedFilterLabel, formatDelta, formatSeconds, metricsRange, outsideKindsLine, percentOf, platformShares, quickVisitsLine, screenLabel, shortDay, weekdayDay,
 } from '../../utils/metrics'
 import type { MetricsEvents, MetricsOverview, MetricsPlatform, MetricsRangeDays } from '../../types'
 import { CountRows, FunnelBars, MetricCard, StatCard } from './MetricBits'
@@ -82,7 +82,7 @@ function Overview({ data, events, days, onOpenLive }: { data: MetricsOverview; e
       <View style={s.grid2}>
         <StatCard label="Daily active (avg)" value={data.dau_avg === null ? '–' : String(data.dau_avg)} sub={dauDelta} subTone={deltaTone(data.dau_avg, data.dau_avg_prev)} testID="metrics-dau" />
         <StatCard label="Weekly active" value={String(data.wau)} sub={wauDelta} subTone={deltaTone(data.wau, data.wau_prev)} />
-        <StatCard label="Monthly active" value={String(data.mau)} sub={`of ${data.accounts} accounts`} />
+        <StatCard label="Monthly active" value={String(data.mau)} sub={quickVisitsLine(data.accounts, data.quick_visitors)} testID="metrics-mau" />
         <StatCard label="Stickiness" value={stickiness === null ? '–' : `${stickiness}%`} sub="daily ÷ monthly" />
         <StatCard label="New sign-ups" value={String(data.signups)} sub={`${data.signups_from_guests} started as guests`} />
         <StatCard label="Median session" value={formatSeconds(data.median_session_s)} sub={perPersonDay === null ? null : `${perPersonDay} sessions / person / day`} />

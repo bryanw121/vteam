@@ -80,7 +80,7 @@ export function LivePanel({ active, onOpenPerson }: Props) {
             <MetricCard title={`Visits in ${span.phrase}`} testID="metrics-visits">
               <Text style={s.big}>{series.totals.visits.toLocaleString('en-US')}</Text>
               <Text style={[s.label, { color: theme.colors.subtextStrong }]}>
-                {`${series.totals.visitors.toLocaleString('en-US')} ${series.totals.visitors === 1 ? 'person' : 'people'}: ${series.totals.signed_in_visitors.toLocaleString('en-US')} signed in, ${series.totals.guest_visitors.toLocaleString('en-US')} ${series.totals.guest_visitors === 1 ? 'guest' : 'guests'} · ${series.totals.screen_views.toLocaleString('en-US')} screens opened`}
+                {`${series.totals.visitors.toLocaleString('en-US')} ${series.totals.visitors === 1 ? 'person' : 'people'}: ${series.totals.signed_in_visitors.toLocaleString('en-US')} signed in, ${series.totals.guest_visitors.toLocaleString('en-US')} ${series.totals.guest_visitors === 1 ? 'guest' : 'guests'} · ${series.totals.screen_views.toLocaleString('en-US')} screens opened${series.totals.quick_visitors ? ` · ${series.totals.quick_visitors.toLocaleString('en-US')} quick ${series.totals.quick_visitors === 1 ? 'visit' : 'visits'} not counted` : ''}`}
               </Text>
               {series.totals.visits > 0 ? (
                 <MetricBarChart
