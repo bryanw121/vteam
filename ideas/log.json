@@ -964,7 +964,37 @@
     "n": 4,
     "title": "Game photos: everyone who played adds the day's pictures to the game",
     "bucket": "competitor-gap",
+    "status": "tabled",
+    "summary": "Meetup/Heylo-style event albums: attendees and the host add up to 10 photos for a week after a game; private bucket with signed URLs, reports, one folded notification.",
+    "reason": "Not yet (Bryan, Dec 6, on the same idea in 2026-12-06-b.md): photos would lead to requests for video uploads, and he doesn't want to store user uploads."
+  },
+  {
+    "date": "2026-12-06",
+    "n": 5,
+    "title": "One switch everywhere: the whole row toggles, one purple look, no teal",
+    "bucket": "end-user-experience",
     "status": "proposed",
-    "summary": "Meetup/Heylo-style event albums: attendees and the host add up to 10 photos for a week after a game; private bucket with signed URLs, reports, one folded notification."
+    "summary": "Health-check fix: 10 Switches in 10 files drawn 4 ways (poll composer thumb is RNW default teal #009688; host form 40x20 targets with untappable labels). Shared components/ui/SwitchRow (row tappable, 44-52 pt, switchTrack tokens), all 10 moved, noRawSwitch test, switch-colour rule in ui-consistency; baseline shrinks by 6.",
+    "file": "2026-12-06-b.md"
+  },
+  {
+    "date": "2026-12-06",
+    "n": 6,
+    "title": "Game photos: everyone who played adds photos to the game",
+    "bucket": "competitor-gap",
+    "status": "tabled",
+    "summary": "Meetup/Heylo/GroupMe event albums adapted: attendees of an ended game add up to 6 photos each (14 days) on Details under Your game; 3-up grid, swipe viewer, ?photo= links, host delete, report via user_reports event_photo. event_photos table, add_event_photo RPC, event-photos bucket (2 MB jpeg), anon read for public games.",
+    "reason": "Not yet: photos would lead to requests for video uploads, and Bryan doesn't want to store user uploads.",
+    "file": "2026-12-06-b.md"
+  },
+  {
+    "date": "2026-12-06",
+    "n": 7,
+    "title": "Live schema ready asks the ledger: stop polling the 290 ms fingerprint",
+    "bucket": "testing",
+    "status": "approved",
+    "summary": "schema_fingerprint() is 64% (157 of 247 s) of anon/authenticated DB time on live since Nov 13; 299 calls/24h from CI+Vercel at p50 289 ms. ready() polls applied_migration_names (1.2 ms) instead and fetches fingerprints once only when not ready; optional 10-min cache table behind the anon-callable function.",
+    "note": "Approved Dec 6 narrowed to the cheap protective part: ledger polling in ready() + cached schema_fingerprint().",
+    "file": "2026-12-06-b.md"
   }
 ]
