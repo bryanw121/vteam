@@ -15,6 +15,7 @@ import {
 
 const USER = '11111111-1111-4111-8111-111111111111'
 const NOTIFICATION = '22222222-2222-4222-8222-222222222222'
+const DB_SECRET = 'd'.repeat(64)
 
 const webhook = (record: Record<string, unknown> = {}) => ({
   type: 'INSERT',
@@ -47,8 +48,10 @@ function setup(opts: {
   legacyPrefs?: unknown
   results?: Record<string, ScriptedResult>
   respond?: (call: FetchCall, index: number) => Response | Promise<Response>
+  dbSecret?: string | null
 } = {}) {
   const db = fakeSupabase({
+    rpc: { push_webhook_secret: { data: opts.dbSecret === undefined ? DB_SECRET : opts.dbSecret } },
     results: {
       'user_settings.select': { data: opts.prefs === undefined ? null : { notification_prefs: opts.prefs } },
       'profiles.select': { data: { notification_prefs: opts.legacyPrefs ?? { push: {}, in_app: {} } } },
@@ -76,6 +79,20 @@ Deno.test('401 without auth, or with the wrong bearer or secret', async () => {
   assert.equal((await send(webhook(), { 'x-webhook-secret': 'nope' })).status, 401)
   assert.equal(db.calls.length, 0)
   assert.equal(net.calls.length, 0)
+})
+
+// #541: live's webhook sent a key the function no longer had, and every push answered 401.
+// The trigger now sends the database's own secret, which the function reads back.
+Deno.test('accepts the database secret the trigger sends (push_webhook_secret)', async () => {
+  const { send, db } = setup()
+  assert.equal((await send(webhook(), { 'x-webhook-secret': DB_SECRET })).status, 200)
+  assert.deepEqual(db.rpcCalls.map((c) => c.fn), ['push_webhook_secret'])
+})
+
+Deno.test('refuses a wrong or missing database secret, and a short one', async () => {
+  assert.equal((await setup().send(webhook(), { 'x-webhook-secret': DB_SECRET.slice(1) })).status, 401)
+  assert.equal((await setup({ dbSecret: null }).send(webhook(), { 'x-webhook-secret': DB_SECRET })).status, 401)
+  assert.equal((await setup({ dbSecret: 'short' }).send(webhook(), { 'x-webhook-secret': 'short' })).status, 401)
 })
 
 Deno.test('accepts the x-webhook-secret header', async () => {
