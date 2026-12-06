@@ -54,11 +54,6 @@ const PROJECTS = {
 const ALLOWED = {
   // Sends kudos reminder notifications to real attendees; beta must never notify anyone.
   'cron:kudos-reminders': 'live',
-  // The old dashboard webhook (live only). #541 replaces it with migration triggers on both
-  // (they send nothing without the `project_url` Vault secret, which beta doesn't have) and drops
-  // it from live; this entry only lets the check pass until that migration is on live. Remove it
-  // after 20261206030000_push_webhooks.sql is applied there.
-  'trigger:public.notifications.send_notification_push': 'live',
 }
 
 /**
