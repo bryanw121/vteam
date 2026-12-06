@@ -1036,6 +1036,13 @@ export type Database = {
         }
         Relationships: [
           {
+            foreignKeyName: "event_attendees_added_by_fkey"
+            columns: ["added_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
             foreignKeyName: "event_attendees_event_id_fkey"
             columns: ["event_id"]
             isOneToOne: false
@@ -1047,6 +1054,13 @@ export type Database = {
             columns: ["no_show_marked_by"]
             isOneToOne: false
             referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_attendees_pass_hold_id_fkey"
+            columns: ["pass_hold_id"]
+            isOneToOne: false
+            referencedRelation: "event_payment_holds"
             referencedColumns: ["id"]
           },
           {
@@ -4131,6 +4145,10 @@ export type Database = {
       account_deletion_plan: { Args: { p_user: string }; Returns: Json }
       account_is_being_deleted: { Args: { p_user: string }; Returns: boolean }
       ad_free_offer: { Args: Record<PropertyKey, never>; Returns: Json }
+      add_player_plus_one: {
+        Args: { p_event_id: string; p_user_id: string }
+        Returns: string
+      }
       admin_metrics_events: {
         Args: { p_from?: string; p_to?: string }
         Returns: Json
@@ -4257,6 +4275,10 @@ export type Database = {
         }[]
       }
       build_public_tournament: { Args: { p_id: string }; Returns: Json }
+      can_add_player: {
+        Args: { p_me: string; p_target: string }
+        Returns: boolean
+      }
       can_read_chat_image: { Args: { p_name: string }; Returns: boolean }
       can_use_payment_store: { Args: { p_store_id: string }; Returns: boolean }
       cancel_friend_request: { Args: { p_user_id: string }; Returns: string }
@@ -4458,10 +4480,6 @@ export type Database = {
           ok: boolean
         }[]
       }
-      add_player_plus_one: {
-        Args: { p_event_id: string; p_user_id: string }
-        Returns: string
-      }
       join_with_credit: { Args: { p_event_id: string }; Returns: string }
       join_with_team_pass: {
         Args: { p_event_id: string; p_names?: string[] }
@@ -4526,6 +4544,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      notify_added_player: {
+        Args: {
+          p_by: string
+          p_event_id: string
+          p_status: string
+          p_team: boolean
+          p_user_id: string
+        }
+        Returns: undefined
+      }
       payment_cron_secret: { Args: Record<PropertyKey, never>; Returns: string }
       payment_hold_minutes: {
         Args: Record<PropertyKey, never>
@@ -4562,9 +4590,17 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      remind_open_team_spots: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       remind_payment_holds: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      remove_added_player: {
+        Args: { p_event_id: string; p_user_id: string }
+        Returns: undefined
       }
       remove_friend: { Args: { p_user_id: string }; Returns: string }
       remove_payment_store: { Args: { p_store_id: string }; Returns: undefined }
@@ -4721,16 +4757,12 @@ export type Database = {
         Args: { p_can_read: boolean; p_store_id: string }
         Returns: undefined
       }
-      remove_added_player: {
-        Args: { p_event_id: string; p_user_id: string }
+      set_team_spot_name: {
+        Args: { p_guest_id: string; p_name: string }
         Returns: undefined
       }
       set_team_spot_player: {
         Args: { p_guest_id: string; p_user_id: string }
-        Returns: undefined
-      }
-      set_team_spot_name: {
-        Args: { p_guest_id: string; p_name: string }
         Returns: undefined
       }
       settle_unplayable_payment: {
