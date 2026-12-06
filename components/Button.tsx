@@ -1,9 +1,13 @@
-import { TouchableOpacity, StyleProp, ViewStyle } from 'react-native'
+import { TouchableOpacity, View, StyleProp, ViewStyle } from 'react-native'
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { shared, theme } from '../constants'
 import type { IoniconName } from '../types'
 import { Spinner } from './ui/Spinner'
+import { hitV } from '../utils/hitArea'
+
+/** A size="sm" button is drawn 36 pt tall; its touchable reaches 44 (#542, hitV). */
+const SM_DRAWN = 36
 
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost'
 type Size = 'sm' | 'md' | 'touch'
@@ -45,19 +49,32 @@ export function Button({
   const contentColor = tinted ? theme.colors.primaryText : theme.colors.onPrimary
   const iconSize = size === 'sm' ? 14 : 16
   const compact = size === 'sm' || size === 'touch'
+  const content = loading
+    ? <Spinner color={tinted ? theme.colors.primaryText : theme.colors.white} />
+    : (
+      <>
+        {icon && <Ionicons name={icon} size={iconSize} color={contentColor} />}
+        <Text style={[labelStyle, compact && shared.buttonLabelSm]}>{label}</Text>
+      </>
+    )
+
+  const drawn = [
+    shared.buttonBase,
+    buttonStyle,
+    size === 'sm' && shared.buttonSm,
+    size === 'touch' && shared.buttonTouch,
+    !!icon && !loading && shared.buttonWithIcon,
+    inactive && shared.buttonDisabled,
+  ]
+  // sm (#542): the pill is drawn 36 pt tall on a child, and the touchable around it reaches
+  // 44 pt (hitV: padding given back as negative margin, so the look and layout don't change).
+  const hit = size === 'sm'
 
   return (
     <TouchableOpacity
-      style={[
-        shared.buttonBase,
-        buttonStyle,
-        size === 'sm' && shared.buttonSm,
-        size === 'touch' && shared.buttonTouch,
-        !fullWidth && shared.buttonAuto,
-        !!icon && !loading && shared.buttonWithIcon,
-        inactive && shared.buttonDisabled,
-        style,
-      ]}
+      style={hit
+        ? [hitV(SM_DRAWN), !fullWidth && shared.buttonAuto, style]
+        : [...drawn, !fullWidth && shared.buttonAuto, style]}
       onPress={onPress}
       disabled={inactive}
       testID={testID}
@@ -65,15 +82,7 @@ export function Button({
       accessibilityLabel={accessibilityLabel}
       accessibilityState={inactive ? { disabled: true, busy: !!loading } : undefined}
     >
-      {loading
-        ? <Spinner color={tinted ? theme.colors.primaryText : theme.colors.white} />
-        : (
-          <>
-            {icon && <Ionicons name={icon} size={iconSize} color={contentColor} />}
-            <Text style={[labelStyle, compact && shared.buttonLabelSm]}>{label}</Text>
-          </>
-        )
-      }
+      {hit ? <View style={drawn}>{content}</View> : content}
     </TouchableOpacity>
   )
 }
