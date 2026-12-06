@@ -1,0 +1,1123 @@
+# vteam user acceptance test catalog
+#
+# One entry per thing a person does with vteam. Reused every release: run it with
+# `node scripts/uat/run.mjs` (see docs/uat/README.md), record manual results in
+# docs/uat/runs/<date>.json, and the runner writes the report.
+#
+# Fields
+#   id        AREA-NN, never reused or renumbered (retire a case with `retired: <why>`)
+#   title     what the person does, in their words
+#   persona   guest | player | host | owner (club owner) | organizer (tournament) | admin | scorekeeper
+#   platforms any of: ios (iPhone app), android (Android app), mweb (phone browser), dweb (desktop browser)
+#   priority  P0 = launch blocker if it fails, P1 = fix before marketing push, P2 = polish
+#   steps     what to do (manual walk); keep it short and concrete
+#   expect    what must be true; a case passes only when every line holds
+#   auto      automated checks that cover it: <layer>:<file>
+#             layers: jest (__tests__/), e2e (e2e/*.spec.ts), int (e2e/integration/),
+#             rls (e2e/rls*.spec.ts), pgtap (supabase/tests/), maestro (e2e/android/flows/),
+#             ios (e2e/ios/), shots (scripts/shots/), workflow (.github/workflows/)
+#   manual    platforms that still need a person (or Claude in a browser) to walk it;
+#             leave out when automation fully covers it
+#
+# __tests__/uatCatalog.test.ts keeps this honest: every screen in app/ has a case, every
+# `auto` reference exists, ids are unique.
+
+cases:
+  # ── First open, sign up, sign in ────────────────────────────────────────────────
+  - id: AUTH-01
+    title: First open shows the loading screen with the vteam logo, then Events
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Open the app (or the site) fresh]
+    expect:
+      - Splash shows the bouncing ball, the V mark, "vteam" and BETA
+      - Events feed is on screen when the splash ends (spinner only as a fallback)
+      - Text is drawn in Outfit, never the system font (native)
+    auto: [jest:splashHold.test.ts, jest:nativeFontsGate.test.ts, shots:first-visit-flow.mjs, maestro:01-guest-tabs.yaml, workflow:ios-app-shots.yml]
+    route: /
+    manual: [ios, android]
+
+  - id: AUTH-02
+    title: Sign up with a username and password
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Tap Sign in, switch to Sign up, fill email, username, password, submit]
+    expect:
+      - Account is created and the player setup (position, level, city) opens once
+      - The agreement line links to Terms and Privacy and the form survives a round trip
+      - Errors (taken username, weak password) say what to fix, never a raw database message
+    auto: [e2e:legal.guest.spec.ts, jest:authErrors.test.ts, jest:playerSetup.test.ts]
+    route: /register
+    manual: [ios, android, mweb]
+
+  - id: AUTH-03
+    title: Sign in with email or username
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Sign in with the username, sign out, sign in with the email]
+    expect:
+      - Both work; a wrong password or unknown username shows the same generic error
+      - No email address is ever shown to a signed-out person
+    auto: [e2e:login.guest.spec.ts, jest:usernameLogin.test.ts, maestro:04-sign-in.yaml, ios:sign-in.yaml]
+    route: /login
+    manual: [ios]
+
+  - id: AUTH-04
+    title: Sign in with Apple (iPhone)
+    persona: guest
+    platforms: [ios]
+    priority: P0
+    steps: [On the iPhone app tap Sign in with Apple, finish with Face ID]
+    expect:
+      - Apple's own button is shown wherever Google sign-in is offered
+      - A new Apple account lands in player setup; a returning one on Events
+    auto: [jest:storeReadiness.test.ts]
+    manual: [ios]
+
+  - id: AUTH-05
+    title: Sign in with Google
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Tap Continue with Google, pick an account]
+    expect: [Returns to vteam signed in, on the page they started from]
+    auto: []
+    manual: [ios, android, mweb, dweb]
+    note: Live only; the beta site has no Google sign-in.
+
+  - id: AUTH-06
+    title: Forgot password and email sign-in code
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Login → Forgot?, request a reset; Login → Email me a sign-in code instead]
+    expect:
+      - The reset email arrives and /reset-password sets a new password
+      - An address with no account gets the same "code sent" answer
+    auto: [e2e:shareableLinks.guest.spec.ts, jest:recoveryLink.test.ts]
+    route: /reset-password
+    manual: [ios, mweb]
+    note: Live only (beta sends no auth email).
+
+  - id: AUTH-07
+    title: Player setup after sign-up (position, level, city)
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Finish sign-up, pick a position, level and city, continue]
+    expect: [Opens once, never again; picks show on the profile; Skip works]
+    auto: [jest:playerSetup.test.ts]
+    route: /welcome
+    manual: [mweb]
+
+  - id: AUTH-08
+    title: Sign out
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Profile → Sign out]
+    expect:
+      - Back to guest browsing; Chat and Profile ask to sign in
+      - Nothing of the previous account shows (saved screens, recent searches)
+    auto: [jest:signOutOnePath.test.ts, jest:useCacheUserScope.test.tsx]
+    manual: [ios, mweb]
+
+  - id: AUTH-09
+    title: Guest is asked to sign in for account-only actions and comes back
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [As a guest open Chat, Profile, a settings link and Host; sign in from one]
+    expect: [Each asks to sign in; after signing in the same page opens; Back from login keeps browsing]
+    auto: [e2e:guest.spec.ts, e2e:shareableLinks.guest.spec.ts, jest:authGate.test.ts, maestro:01-guest-tabs.yaml]
+    manual: [mweb]
+
+  # ── Events feed ─────────────────────────────────────────────────────────────────
+  - id: FEED-01
+    title: Browse upcoming games around my city
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Open Events, scroll a month ahead]
+    expect:
+      - vteam games first each day and marked as hosted on vteam
+      - Outside sessions (Skelly) show with venue, time pill and note
+      - The feed ends a month ahead with the striped end; no truncated text
+      - Desktop shows day sections with sticky headers and two cards per row
+    auto: [e2e:events.spec.ts, e2e:guest.spec.ts, jest:feedItems.test.ts, jest:feedWindow.test.ts, jest:noTruncation.test.tsx, shots:startup-budget.mjs]
+    route: /
+    manual: [ios, android, mweb, dweb]
+
+  - id: FEED-02
+    title: Filter by type, surface and time of week
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Open Filter, pick Tournament, Sand, Weekends; clear]
+    expect: [Feed narrows; the address carries the filters; clearing restores the feed]
+    auto: [e2e:events.spec.ts, e2e:shareableLinks.guest.spec.ts, jest:feedFilters.test.ts]
+    manual: [mweb]
+
+  - id: FEED-03
+    title: Pick a day from the calendar
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Tap Any day, pick a date with a dot; on desktop click the right-rail calendar]
+    expect: [Feed scrolls to that day; days past a month are striped and can't be picked; ✕ clears]
+    auto: [jest:feedDayPicker.test.tsx, jest:feedDays.test.ts, e2e:guest.spec.ts]
+    manual: [ios, dweb]
+
+  - id: FEED-04
+    title: Change the city (and Use my location)
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Tap "Games around <city> · Change", pick Dallas, reload; then Use my location]
+    expect: [Outside games switch to the picked city and the pick survives a reload; location asks once]
+    auto: [shots:feed-city-flow.mjs, jest:feedRegion.test.ts, jest:noHardcodedCity.test.ts]
+    manual: [mweb, dweb]
+
+  - id: FEED-05
+    title: Open an outside session sheet and go to its sign-up
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Tap an outside session card]
+    expect:
+      - Sheet shows time, venue with Directions, price, note, Also on, Share, Hide
+      - Sign-up button names a site players know and opens it
+    auto: [e2e:outsideSession.guest.spec.ts, int:outsideSessions.int.spec.ts, jest:outsideSession.test.tsx]
+    manual: [ios, android]
+
+  - id: FEED-06
+    title: Hide an item, venue, host or type from the feed, then unhide
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [⋯ on a card → Hide this venue; Show under the day; Settings → Hidden in feed → Unhide]
+    expect: [Hidden items disappear with "N hidden · Show"; Undo restores; games I'm in always show]
+    auto: [jest:hiddenFeed.test.ts, jest:useFeedHiding.test.tsx, int:account.int.spec.ts]
+    route: /settings/hidden
+    manual: [mweb]
+
+  - id: FEED-07
+    title: Pull to refresh the feed
+    persona: guest
+    platforms: [ios, android, mweb]
+    priority: P2
+    steps: [Pull down at the top of Events]
+    expect: [Feed refetches; a short pull springs back; mid-scroll pull just scrolls]
+    auto: [e2e:pull-to-refresh.guest.spec.ts, workflow:mobile-browsers.yml, shots:pull-refresh-flow.mjs]
+
+  - id: FEED-08
+    title: Search games, hosts and clubs
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Tap search, type a venue with a typo, then a club name]
+    expect: [Results after a short pause; typos still match; recent searches kept per account]
+    auto: [jest:search.test.ts, int:events.int.spec.ts, rls:rls.spec.ts]
+    route: /search
+    manual: [ios, mweb]
+
+  - id: FEED-09
+    title: Book a court (Austin)
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Host → Book a court; pick a day and surface; open a venue]
+    expect: [Venues and times show; falls back when the live source is down; hidden outside Austin]
+    auto: [e2e:book.guest.spec.ts, jest:courts.test.ts]
+    route: /book
+    manual: [mweb]
+
+  - id: FEED-10
+    title: Weather on outdoor games
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Open a sand or grass game within 7 days]
+    expect: [Hourly forecast row on the event page; nothing drawn when there is no forecast]
+    auto: [e2e:weather.spec.ts, jest:forecast.test.ts]
+
+  - id: FEED-11
+    title: Intro tour
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Start the tour from the banner; Next through; restart from Profile; skip]
+    expect: [No step skipped under any filter; banner shows once]
+    auto: [e2e:tour.guest.spec.ts, maestro:03-intro-tour.yaml, jest:tourProvider.test.tsx]
+
+  # ── Event page, joining ─────────────────────────────────────────────────────────
+  - id: EVT-01
+    title: Open a game and read its details
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Open a vteam game from the feed]
+    expect:
+      - Cover with title, fact chips (points, price, surface, tags), When, Where with Directions, Who's in
+      - Details, People and Discussion tabs switch and keep their scroll
+      - Times in the city's zone, with "your time" only when the phone differs
+    auto: [e2e:events.spec.ts, e2e:timezone.guest.spec.ts, jest:eventDetail.test.ts, shots:stability-flow.mjs]
+    route: /event/[id]
+    manual: [ios, android, mweb, dweb]
+
+  - id: EVT-02
+    title: Join a free game and leave it
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Join on an open game; check You're going; Leave game → confirm]
+    expect:
+      - Join shows me in at once and in "You're going"
+      - Leave asks first, says the consequence, and removes me
+    auto: [e2e:events.spec.ts, int:events.int.spec.ts, jest:joinAction.test.tsx, jest:LeaveSheet.test.tsx]
+    manual: [ios, android]
+
+  - id: EVT-03
+    title: Guest taps Join, signs up, and finishes joining
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [As a guest tap Join on a game; sign up from the register page; return]
+    expect: [Register shows the game; back on the game the join sheet offers Join (never joins without the tap)]
+    auto: [maestro:02-guest-event-link.yaml, jest:pendingAction.test.ts]
+    manual: [mweb, ios]
+
+  - id: EVT-04
+    title: Full game puts me on the waitlist; host moves me up
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Join a full game; host adds a spot or promotes]
+    expect: [I'm waitlisted with my place; promotion notifies me and moves me in]
+    auto: [int:twoPeople.int.spec.ts, pgtap:capacity.test.sql]
+
+  - id: EVT-05
+    title: Request to join an approval game; host approves or denies
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Request on an approval game; host approves; another request denied with a reason]
+    expect: [Only host/co-hosts can answer; the requester sees the denial reason, nobody else]
+    auto: [int:twoPeople.int.spec.ts, pgtap:join_request_notifications.test.sql]
+
+  - id: EVT-06
+    title: Bring a +1 guest
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [+1 guest on a game I'm in; remove it]
+    expect: [Guest counts toward the limit; guests' names hidden from signed-out visitors]
+    auto: [e2e:events.spec.ts, jest:minusOne.test.ts, rls:rls.spec.ts]
+
+  - id: EVT-07
+    title: Pay to join a Squarespace-linked game
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Join · $N on a linked game; Pay on Squarespace with the shown email; come back]
+    expect:
+      - Never shown as in before payment; footer shows Pay $N with a 10-minute timer, then Payment pending
+      - After paying the player is in; a game never goes over its limit; a late payment is refunded
+    auto: [int:payments.int.spec.ts, pgtap:payment_hard_stop.test.sql, pgtap:payment_sync.test.sql, jest:payToJoin.test.ts, jest:squarespaceMatch.test.ts]
+    manual: [mweb, ios]
+    note: Needs a real Squarespace checkout as a non-host player (retro learning, Dec 3).
+
+  - id: EVT-08
+    title: Leave a paid game (credit or refund)
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Leave a paid open play 24h+ ahead; leave a tournament]
+    expect: [Open play gives an open play credit; tournaments/leagues point to the organizer]
+    auto: [pgtap:payment_credit.test.sql, pgtap:payment_refund_sync.test.sql, jest:leaveConsequences.test.ts, jest:payRefund.test.ts]
+    manual: [mweb]
+
+  - id: EVT-09
+    title: Discussion on a game
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Discussion tab → post a comment, delete it]
+    expect: [Comment appears for others; rate limited past 20 a minute]
+    auto: [int:events.int.spec.ts, jest:commentPages.test.ts]
+
+  - id: EVT-10
+    title: What to bring
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Claim an item on Details; let it go; leave the game]
+    expect: [Counts update; leaving releases claims; guests see counts only]
+    auto: [e2e:bringList.spec.ts, jest:bringList.test.ts]
+
+  - id: EVT-11
+    title: Share a game and get a link preview
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Share on a game; paste the link in iMessage/Messenger]
+    expect: [https link to vteamvolleyball.com; preview shows title, time and picture; link opens the game]
+    auto: [jest:eventShare.test.ts, jest:eventPage.test.ts, shots:event-link-flow.mjs, workflow:production-watch.yml]
+    manual: [ios]
+
+  - id: EVT-12
+    title: Add to calendar and directions
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Calendar on When; Directions on Where]
+    expect: [Calendar entry with the right time; maps opens the venue]
+    auto: [jest:calendarDates.test.ts]
+    manual: [ios, android]
+
+  - id: EVT-13
+    title: Game recap after it ends
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Open a finished game I attended; Share your game]
+    expect: [No Join/Leave; Your game card with points (pending for 2h) and cheers; share picture works]
+    auto: [jest:recap.test.ts]
+
+  - id: EVT-14
+    title: Give cheers (kudos) after a game
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [After a game give up to 5 cheers to players]
+    expect: [Count shows on their profile; signed-out visitors can't see who gave it]
+    auto: [e2e:profile.spec.ts, jest:profileCheers.test.ts, rls:rls.spec.ts]
+    route: /settings/cheers
+
+  - id: EVT-15
+    title: Friends going on cards
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [With a friend in a game, look at its card]
+    expect: ['"Ana and 2 friends going" on the card and the event page']
+    auto: [jest:friendsGoing.test.tsx, int:account.int.spec.ts]
+
+  # ── Hosting ─────────────────────────────────────────────────────────────────────
+  - id: HOST-01
+    title: Host a game
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Host → Open play; title, location (search a place), date, duration, max players, price; Save]
+    expect:
+      - Saved in one go; opens the new game; it's in the feed first on its day
+      - A blank title saves as the type's name; a failed save keeps the form and says nothing saved
+    auto: [e2e:events.spec.ts, int:events.int.spec.ts, jest:hostForm.test.ts, jest:useHostForm.test.tsx, jest:saveEvent.test.ts]
+    route: /host
+    manual: [ios, android, mweb]
+
+  - id: HOST-02
+    title: Repeat a game weekly and save as a template
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [More options → Repeat weekly x4; Save as template; host again from the template]
+    expect: [Four games created; template fills the form]
+    auto: [jest:recurrence.test.ts, int:account.int.spec.ts]
+    manual: [mweb]
+
+  - id: HOST-03
+    title: Edit a game
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Edit on my game; change title, spots and price; Save]
+    expect: [Changes show without a refresh; more spots promote the waitlist; players notified once]
+    auto: [e2e:events.spec.ts, int:events.int.spec.ts]
+
+  - id: HOST-04
+    title: Cancel a game
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Edit → Cancel game → confirm]
+    expect: [Asks first; attendees notified; game marked cancelled]
+    auto: [int:events.int.spec.ts]
+    manual: [mweb]
+
+  - id: HOST-05
+    title: Co-hosts, teams and the court queue
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Add a co-host; make teams on People; Start court queue; record winners]
+    expect: [Co-host can manage; queue rotates by the rule and is live for players]
+    auto: [jest:courtQueue.test.ts, jest:courtQueueCard.test.tsx, rls:rls.spec.ts]
+    manual: [mweb]
+
+  - id: HOST-06
+    title: Mark a no-show
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [During/after the game ⋯ → Mark as no-show; Undo]
+    expect: [Badge for hosts only; flagged player sees a note; no points for them]
+    auto: [e2e:noShow.spec.ts, jest:noShow.test.ts]
+
+  - id: HOST-07
+    title: Connect a Squarespace store and link a game
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Settings → Payments → connect with an API key; host a game with Squarespace price and a product]
+    expect: [Bad key refused at once; products listed; every Repeat date linked; Paid shows on People]
+    auto: [int:payments.int.spec.ts, jest:payProducts.test.ts, jest:squarespaceKeySteps.test.ts, jest:paymentStoreFor.test.ts]
+    route: /settings/payments
+    manual: [mweb]
+
+  - id: HOST-08
+    title: Games I hosted and Games I played
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Profile → Hosted; Profile → History, load more]
+    expect: [Lists page in 20s with Load more; filter hosted/played]
+    auto: [jest:pagination.test.ts]
+    route: /settings/history
+    manual: [mweb]
+
+  - id: HOST-09
+    title: Hosted games list
+    persona: host
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Profile → Games I host]
+    expect: [Upcoming and past games I host, each opens]
+    auto: []
+    route: /settings/hosted
+    manual: [mweb]
+
+  # ── Clubs ───────────────────────────────────────────────────────────────────────
+  - id: CLUB-01
+    title: Find and join a club
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Clubs → Find a club; open one; Join]
+    expect: [My city's clubs first; joined club shows under Your clubs and in the left rail (desktop)]
+    auto: [e2e:surfaces.spec.ts, jest:useClubMembership.test.tsx]
+    route: /clubs
+    manual: [ios, mweb]
+
+  - id: CLUB-02
+    title: Create a club
+    persona: owner
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Clubs → New club; name, location, picture; Create]
+    expect: [I'm the owner; club chat exists]
+    auto: [int:clubs.int.spec.ts, jest:clubForm.test.ts]
+    route: /club/create
+    manual: [mweb]
+
+  - id: CLUB-03
+    title: Club page, updates, comments and likes
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Open a club; post an update (owner); comment and like (member)]
+    expect: [Updates in order; counts update; guests can read the page]
+    auto: [int:clubs.int.spec.ts, jest:useClub.test.ts]
+    route: /club/[id]
+    manual: [mweb]
+
+  - id: CLUB-04
+    title: Club poll to pick a time, then create the game
+    persona: owner
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [New poll with dates; members vote; after close → Create event for <time>]
+    expect: [Votes replace; the host form opens prefilled; card shows Game posted →]
+    auto: [int:clubs.int.spec.ts, jest:clubPoll.test.ts]
+    manual: [mweb]
+
+  - id: CLUB-05
+    title: New game alerts from a club
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Bell on a club page; a game is hosted there]
+    expect: [One alert within ~70 min, at most 3 a day]
+    auto: [int:clubs.int.spec.ts, jest:gameAlerts.test.ts]
+
+  # ── Tournaments and leagues ─────────────────────────────────────────────────────
+  - id: TRN-01
+    title: Browse tournaments and leagues (vteam and outside)
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Open /tournaments (Upcoming, Past) and /leagues; filter by host; open one]
+    expect: [Club tournaments first; Around <city> and Elsewhere in the state; program sheet with Sign up]
+    auto: [workflow:production-watch.yml, jest:externalPrograms.test.ts]
+    route: /tournaments
+    manual: [ios, mweb, dweb]
+
+  - id: TRN-02
+    title: Leagues list
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Filter sheet → Leagues]
+    expect: [Leagues by deadline; host chips filter]
+    auto: [workflow:production-watch.yml]
+    route: /leagues
+    manual: [mweb]
+
+  - id: TRN-03
+    title: Create a tournament (five-step wizard)
+    persona: organizer
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Create tournament; basics (no club), registration, format, rules per phase, preview; Publish]
+    expect: [Saved in one call; public when no club; draft stays hidden]
+    auto: [e2e:tournament-flow.spec.ts, int:tournaments.int.spec.ts, jest:tournamentDraft.test.ts, jest:tournamentPhases.test.ts]
+    route: /tournament/create
+    manual: [mweb]
+
+  - id: TRN-04
+    title: Register a team, invite players, answer join requests
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Register team; invite a friend; friend accepts; another asks to join; captain approves]
+    expect: [Only captain/organizer can approve; registration after the deadline refused]
+    auto: [e2e:tournament-flow.spec.ts, int:tournaments.int.spec.ts, int:twoPeople.int.spec.ts]
+    route: /tournament/[id]
+    manual: [mweb]
+
+  - id: TRN-05
+    title: Solo sign-up and Make teams
+    persona: organizer
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Solo tournament; players sign up solo; Make teams → keep together, Balanced, Shuffle, Post teams]
+    expect: [Pinned players stay together; posted teams replace sign-ups]
+    auto: [jest:soloTeams.test.ts, rls:rls.spec.ts]
+    route: /tournament/make-teams/[id]
+    manual: [mweb]
+
+  - id: TRN-06
+    title: Schedule, record results, finish with trophies
+    persona: organizer
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Generate pools and bracket; record scores; record the final]
+    expect: [Standings and bracket update; finishing sets the podium and trophies on profiles; listed under Past]
+    auto: [e2e:tournament-flow.spec.ts, int:tournaments.int.spec.ts, jest:tournamentBracket.test.ts, jest:tournamentStandings.test.ts]
+
+  - id: TRN-07
+    title: Edit a tournament and hand over hosting
+    persona: organizer
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Pencil → change details → pick next host → Save and tell N players]
+    expect: [Everyone signed up gets one notification naming the change; new host can edit]
+    auto: [e2e:tournament-flow.spec.ts]
+    route: /tournament/edit/[id]
+
+  - id: TRN-08
+    title: Public tournament page for guests and non-members
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Open a club tournament link signed out]
+    expect: [Read-only teams, pools and scores; names only; Sign in / View club note]
+    auto: [int:tournaments.int.spec.ts, jest:publicTournament.test.ts, rls:rls.spec.ts]
+
+  - id: TRN-09
+    title: Find a team for an outside tournament or league
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Find a team strip → list myself; another player Messages me]
+    expect: [Guests see counts only; signed-in players see the list and can message]
+    auto: [jest:freeAgents.test.ts, rls:rls.spec.ts]
+    route: /find-a-team/[programId]
+    manual: [mweb]
+
+  - id: TRN-10
+    title: Live scores and brackets from the Google Sheet app
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Scores & brackets on a Texas AO card; Live, Pools, Brackets, Teams]
+    expect: [Refreshes gently; team pages list games and ref duties]
+    auto: [jest:sheetScores.test.ts]
+    route: /scores/[id]
+    manual: [mweb]
+
+  - id: TRN-11
+    title: Scorekeep a Sheet tournament match
+    persona: scorekeeper
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [I'm a scorekeeper → PIN → start a match → score]
+    expect: [Saves ~every 0.7 s; conflict shows Use theirs / Keep mine]
+    auto: [jest:sheetScoring.test.ts]
+    route: /scores/[id]/keep
+
+  # ── Chat ────────────────────────────────────────────────────────────────────────
+  - id: CHAT-01
+    title: Message a player
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Chat → New → search a player → send; the other replies]
+    expect: [Opens at the newest; message appears live; unread count matches the tab badge]
+    auto: [e2e:chat.spec.ts, int:chat.int.spec.ts, int:twoPeople.int.spec.ts, shots:chat-unread-flow.mjs]
+    route: /chat
+    manual: [ios, android]
+
+  - id: CHAT-02
+    title: Reply, react, edit, delete, send a photo
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Long-press (or right-click) a message → Reply, emoji, Edit, Delete; attach a photo]
+    expect: [Each works and survives a reload; photos visible only to the conversation]
+    auto: [e2e:chat.spec.ts, int:chat.int.spec.ts]
+    route: /chat/[id]
+    manual: [ios, android]
+
+  - id: CHAT-03
+    title: Club chat
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Open a club chat tile; send]
+    expect: [All members see it; unread count on the tile]
+    auto: [int:clubs.int.spec.ts]
+    manual: [mweb]
+
+  - id: CHAT-04
+    title: Silence, report a player
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [DM header ⋯ → Report player (also silence); Settings → Silenced → lift]
+    expect: [Report saved; silenced player's messages hidden; lifting restores]
+    auto: [int:chat.int.spec.ts, int:account.int.spec.ts, jest:reports.test.tsx]
+    route: /settings/silenced
+    manual: [mweb]
+
+  # ── Profile, friends, settings ──────────────────────────────────────────────────
+  - id: PROF-01
+    title: My profile (points, cheers, trophies, badges)
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Open Profile; edit name, bio, position, photo]
+    expect: [Counts match their detail screens; edits save; photo uploads]
+    auto: [e2e:profile.spec.ts, jest:profileComponents.test.ts, jest:avatarSync.test.ts]
+    route: /profile
+    manual: [ios, android, mweb]
+
+  - id: PROF-02
+    title: Another player's profile, add friend
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Open a player from a roster; Add friend; they accept; best friend; remove]
+    expect: [Request/accept/remove work; declines never shown to the sender]
+    auto: [e2e:surfaces.spec.ts, int:twoPeople.int.spec.ts, jest:friends.test.ts]
+    route: /profile/[id]
+    manual: [mweb]
+
+  - id: PROF-03
+    title: Friends list
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Settings → Friends; answer a request]
+    expect: [Requests and friends listed; best friends at most 10]
+    auto: [jest:friends.test.ts]
+    route: /settings/friends
+
+  - id: PROF-04
+    title: Badges
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Profile → Badges; open one; pin it]
+    expect: [Artwork loads for every tier; server awards new badges]
+    auto: [e2e:profile.spec.ts, shots:badge-artwork-flow.mjs, pgtap:badges.test.sql]
+    route: /settings/badges
+
+  - id: PROF-05
+    title: Points are awarded after a game
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Attend a game; 2 hours after the end check points]
+    expect: [+2 open play, +5 tournament; hosts earn for their own games; none for no-shows or leavers]
+    auto: [pgtap:points.test.sql, e2e:profile.spec.ts]
+
+  - id: PROF-06
+    title: Account settings
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Settings → Account; change username, email, password, home city]
+    expect: [Each saves; username unique]
+    auto: [rls:rls.spec.ts]
+    route: /settings/account
+    manual: [mweb]
+
+  - id: PROF-07
+    title: Notifications settings, reminders and push
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Settings → Notifications; turn push on; set reminders to 2 hours; game alert filters]
+    expect:
+      - Phone asks for permission once; a test notification (e.g. a friend request) arrives and opens its page
+      - Web push works in desktop Chrome and an installed iPhone Home Screen app
+    auto: [e2e:reminders.spec.ts, jest:notificationSettings.test.tsx, jest:webPush.test.tsx, jest:pushTaps.test.ts, pgtap:reminders.test.sql]
+    route: /settings/notifications
+    manual: [ios, android, dweb]
+
+  - id: PROF-08
+    title: Inbox
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Bell → notifications; tap one; Read all; Load more]
+    expect: [Opens the right page; unread badge updates everywhere; cheers fold]
+    auto: [int:account.int.spec.ts, jest:inbox.test.ts, jest:notificationGroups.test.ts]
+    route: /notifications
+    manual: [mweb]
+
+  - id: PROF-09
+    title: Display (appearance and text size)
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Settings → Display; Dark; Extra large text]
+    expect: [Dark readable everywhere (no invisible text/icons); Extra large fits a 320px screen with no cut-off labels]
+    auto: [e2e:textSize.spec.ts, jest:themeContrast.test.ts, jest:colorScheme.test.ts, workflow:ios-app-shots.yml]
+    route: /settings/display
+    manual: [ios, android]
+
+  - id: PROF-10
+    title: Send feedback or a bug
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Profile → Feedback; Bug; send]
+    expect: [Saved and emailed to support; 5 an hour]
+    auto: [e2e:surfaces.spec.ts, jest:feedbackForm.test.ts, jest:feedbackEmail.test.ts]
+    route: /settings/feedback
+    manual: [mweb]
+
+  - id: PROF-11
+    title: Delete my account
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Settings → Account → Delete account; read the plan; re-auth; type DELETE]
+    expect:
+      - Plan lists clubs, tournaments and games and what happens to each
+      - Account gone; owned things handed over or deleted as shown; public /delete-account page explains email deletion
+    auto: [int:account.int.spec.ts, jest:accountDeletion.test.tsx, rls:rls.spec.ts]
+    route: /settings/delete-account
+    manual: [mweb, ios]
+    note: Walk on a throwaway account only.
+
+  - id: PROF-12
+    title: Experimental features list
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Profile → Experimental features]
+    expect: [One card per experiment; Scorekeeper opens]
+    auto: []
+    route: /settings/experimental
+    manual: [mweb]
+
+  - id: PROF-13
+    title: Settings home
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Open each Profile menu row and come Back]
+    expect: [Every row opens its page; Back returns to Profile]
+    auto: [shots:back-flow.mjs, jest:settingsHeaders.test.ts]
+    route: /settings
+
+  - id: PROF-14
+    title: Ad-free page stays hidden
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Open /settings/ad-free directly; look for any ad wording]
+    expect: [Redirects to Profile; no ads or ad-free wording anywhere]
+    auto: [e2e:profile.spec.ts, jest:adsHidden.test.ts]
+    route: /settings/ad-free
+
+  # ── Scorekeeper ─────────────────────────────────────────────────────────────────
+  - id: SCORE-01
+    title: Simple score (signed in; Scorekeeper is account-only)
+    persona: scorekeeper
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Scorekeeper → Simple; score a set; −1; sideways view]
+    expect: [Board survives closing the app; sideways fills the screen]
+    auto: [jest:simpleScore.test.ts, shots:scorekeeper-flow.mjs]
+    route: /scorekeeper
+    manual: [ios]
+
+  - id: SCORE-02
+    title: Official (NAGVA) scoresheet
+    persona: scorekeeper
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Official → New match; team numbers; who serves; score with subs, time-out; scoresheet; PDF]
+    expect: [Rotation and marks follow USAV rules; PDF downloads/opens; match restores after close]
+    auto: [jest:scoresheet.engine.test.ts, jest:scoresheet.official.test.ts, shots:scorekeeper-flow.mjs, maestro:04-sign-in.yaml]
+    route: /scorekeeper/new
+    manual: [ios]
+
+  - id: SCORE-03
+    title: Example match and Copy to paper
+    persona: scorekeeper
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Open the example; tour; Copy to paper steps]
+    expect: [Tour walks the form; ticks resume]
+    auto: [jest:scoresheet.example.test.ts, jest:scoresheet.copy.test.ts]
+    route: /scorekeeper/[id]
+
+  - id: SCORE-04
+    title: Scoresheet screen
+    persona: scorekeeper
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Open a match's scoresheet; pinch zoom]
+    expect: [Form readable; zoom 1–4x]
+    auto: [jest:scoresheet.sheetView.test.ts]
+    route: /scorekeeper/[id]/sheet
+
+  - id: SCORE-05
+    title: Copy to paper screen
+    persona: scorekeeper
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [From the sheet → Copy to paper]
+    expect: [Steps in the paper form's order]
+    auto: [jest:scoresheet.copy.test.ts]
+    route: /scorekeeper/[id]/copy
+
+  - id: SCORE-06
+    title: Old simple-score link
+    persona: scorekeeper
+    platforms: [mweb, dweb]
+    priority: P2
+    steps: [Open /scorekeeper/simple]
+    expect: [Redirects to the Simple tab]
+    auto: [jest:simpleScore.test.ts]
+    route: /scorekeeper/simple
+
+  # ── Admin ───────────────────────────────────────────────────────────────────────
+  - id: ADM-01
+    title: Admin metrics (overview, live, people, devices, refunds)
+    persona: admin
+    platforms: [ios, mweb, dweb]
+    priority: P1
+    steps: [Profile → Admin metrics; switch tabs and spans; open a person]
+    expect: [Numbers load; axes labelled; non-admins get nothing]
+    auto: [jest:metrics.test.ts, jest:metricsEvents.test.tsx, rls:rls.spec.ts]
+    route: /settings/metrics
+    manual: [dweb]
+
+  - id: ADM-02
+    title: A person's activity
+    persona: admin
+    platforms: [mweb, dweb]
+    priority: P2
+    steps: [Metrics → People → a person]
+    expect: [Their activity by screen type, never ids]
+    auto: [rls:rls.spec.ts]
+    route: /settings/metrics/[id]
+    manual: [dweb]
+
+  - id: ADM-03
+    title: Review reports (Dismiss, Warn, Suspend)
+    persona: admin
+    platforms: [mweb, dweb]
+    priority: P1
+    steps: [Metrics → Reports; open the oldest; Warn]
+    expect: [Due-in timer; Warn notifies both sides without names]
+    auto: [jest:reports.test.tsx]
+    manual: [dweb]
+
+  # ── Legal, public pages ─────────────────────────────────────────────────────────
+  - id: LEGAL-01
+    title: Terms and Privacy
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Open /terms and /privacy signed out]
+    expect: [Open directly; no unfilled placeholders; no personal name]
+    auto: [e2e:legal.guest.spec.ts, jest:legalPlaceholders.test.ts, jest:legalMarkdown.test.ts]
+    route: /terms
+
+  - id: LEGAL-02
+    title: Privacy policy page
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [Open /privacy]
+    expect: [Describes location and usage data]
+    auto: [e2e:legal.guest.spec.ts]
+    route: /privacy
+
+  - id: LEGAL-03
+    title: Public account deletion page (for Google Play)
+    persona: guest
+    platforms: [mweb, dweb]
+    priority: P0
+    steps: [Open /delete-account signed out]
+    expect: [Explains in-app and email deletion]
+    auto: [e2e:legal.guest.spec.ts]
+    route: /delete-account
+    manual: [dweb]
+
+  # ── Cross-cutting quality ───────────────────────────────────────────────────────
+  - id: QA-01
+    title: Back always goes where I came from
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [From every Profile row and main trips press Back; reload a deep page then Back]
+    expect: [Lands on the parent, never Events by mistake]
+    auto: [shots:back-flow.mjs, jest:noDirectBack.test.ts]
+
+  - id: QA-02
+    title: No blank screens or flicker between screens
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Tap quickly between tabs, a game, a club, a profile]
+    expect: [Something drawn every frame; no route file names flash]
+    auto: [shots:stability-flow.mjs, jest:routePrefetch.test.ts, workflow:stability-nightly.yml]
+    manual: [ios, android]
+
+  - id: QA-03
+    title: When the server is down
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Turn on airplane mode; use the app; turn it off]
+    expect: [Bar says Can't reach vteam with Retry; saved screens still show; recovers on its own]
+    auto: [shots:outage-flow.mjs, jest:serverHealth.test.tsx]
+    manual: [ios]
+
+  - id: QA-04
+    title: A screen crash recovers
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [(Automated) poison saved data]
+    expect: [Try again / Go to Events; repeat crash offers Reload and Report]
+    auto: [shots:crash-recovery-flow.mjs, jest:crashRecovery.test.ts]
+
+  - id: QA-05
+    title: Accessibility (screen reader names, contrast, tap targets)
+    persona: player
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [VoiceOver through Events and a game]
+    expect: [Every control has a name; tap targets 44pt; no new axe findings]
+    auto: [shots:a11y.mjs, jest:tapTargets.test.tsx, jest:spinnerLabel.test.ts, shots:ui-consistency-flow.mjs]
+    manual: [ios]
+
+  - id: QA-06
+    title: Speed (Events within budget)
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P1
+    steps: [Cold open Events on a phone; reopen]
+    expect: [Games on screen when the splash ends; returning visitor paints from the device]
+    auto: [shots:startup-budget.mjs, shots:first-visit-flow.mjs, shots:cold-open-flow.mjs, jest:eventLoadSpeed.test.tsx]
+    manual: [ios, mweb]
+
+  - id: QA-07
+    title: A deploy while a tab is open
+    persona: player
+    platforms: [mweb, dweb]
+    priority: P2
+    steps: [(Automated) chunks disappear mid-visit]
+    expect: [Reloads into the new build once; no crash screen]
+    auto: [shots:deploy-skew-flow.mjs, jest:staleBuild.test.ts]
+
+  - id: QA-08
+    title: Phone app updates over the air
+    persona: player
+    platforms: [ios, android]
+    priority: P0
+    steps: [Merge a JS-only change; reopen the TestFlight build twice]
+    expect: [New version runs without a store update]
+    auto: [jest:phoneUpdates.test.ts, workflow:phone-update.yml]
+    manual: [ios]
+
+  - id: QA-09
+    title: Deep links open the app
+    persona: player
+    platforms: [ios, android]
+    priority: P1
+    steps: [Tap a vteamvolleyball.com game link and a push notification]
+    expect: [Opens the game in the app]
+    auto: [maestro:02-guest-event-link.yaml, jest:pushTaps.test.ts]
+    manual: [ios]
+
+  - id: QA-10
+    title: Store readiness (permissions, iPhone only, store listing)
+    persona: guest
+    platforms: [ios, android]
+    priority: P0
+    steps: [Check permission prompts, app name "VTeam Volleyball", screenshots, privacy labels]
+    expect: [No mic/camera prompts; every prompt says why; listing copy reads human]
+    auto: [jest:storeReadiness.test.ts, jest:appName.test.ts]
+    manual: [ios, android]
+
+  - id: QA-11
+    title: Production is healthy
+    persona: admin
+    platforms: [dweb]
+    priority: P0
+    steps: [(Automated) production watch, job health, server health, feed freshness, schema drift]
+    expect: [All green on live]
+    auto: [workflow:production-watch.yml, workflow:job-health.yml, workflow:server-health.yml, workflow:feed-freshness.yml, workflow:schema-drift.yml]
+
+  - id: QA-12
+    title: Data privacy (RLS)
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P0
+    steps: [(Automated) guest and player reads/writes against every table]
+    expect: [Guests read only public data; nobody writes as someone else]
+    auto: [rls:rls.spec.ts, rls:rls.matrix.spec.ts, jest:rlsMatrix.test.ts, pgtap:client_writes.test.sql]
+
+  - id: QA-13
+    title: Component lab (test-only page)
+    persona: admin
+    platforms: [mweb, dweb]
+    priority: P2
+    steps: [Open /ui-lab on a real build]
+    expect: [Redirects to Events on every real build]
+    auto: [shots:sheet-flow.mjs]
+    route: /ui-lab
