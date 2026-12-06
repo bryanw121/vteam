@@ -21,6 +21,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationPrefType, string> = {
   new_game: 'New game posted',
   club_poll: 'Club polls',
   tournament_updated: 'Tournament changes',
+  event_discussion: 'Game discussions',
   friend_request: 'Friend requests',
   friend_accepted: 'Friend request accepted',
 }

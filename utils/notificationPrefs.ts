@@ -1,6 +1,17 @@
 import { NOTIFICATION_PREF_TYPES, type NotificationGroup, type NotificationPrefs, type NotificationPrefType, type NotificationType } from '../types'
 
-/** Merged view: explicit false in stored prefs turns a type off; missing keys count as enabled. */
+/**
+ * Types added to a Settings group after players had already set it (Dec 6 2026). "On" is stored as
+ * a missing key, so a new type would read as on for someone who had switched its group off; until
+ * it has its own key, it follows an older type in the same group. The migration that adds a type
+ * copies the same choice into `user_settings` for the server and push. `__tests__/notificationGroups.test.ts`
+ * fails on a type that joins a group without an entry here.
+ */
+export const PREF_FOLLOWS: Partial<Record<NotificationType, NotificationType>> = {
+  event_discussion: 'event_announcement',
+}
+
+/** Merged view: explicit false in stored prefs turns a type off; missing keys count as enabled (or follow `PREF_FOLLOWS`). */
 export function isNotificationTypeEnabled(
   prefs: NotificationPrefs | null | undefined,
   channel: keyof NotificationPrefs,
@@ -8,6 +19,7 @@ export function isNotificationTypeEnabled(
 ): boolean {
   const v = prefs?.[channel]?.[type]
   if (v === false) return false
+  if (v === undefined && PREF_FOLLOWS[type]) return isNotificationTypeEnabled(prefs, channel, PREF_FOLLOWS[type]!)
   return true
 }
 
@@ -27,7 +39,10 @@ export function patchNotificationPrefs(
     push: { ...current?.push },
   }
   const slice = { ...base[channel] }
-  if (enabled) {
+  if (enabled && PREF_FOLLOWS[type]) {
+    // A missing key would follow its older type again, so "on" is written out.
+    slice[type] = true
+  } else if (enabled) {
     delete slice[type]
   } else {
     slice[type] = false

@@ -2,7 +2,8 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { ALWAYS_ON_TYPES, NOTIFICATION_GROUPS } from '../constants/notificationGroups'
 import { NOTIFICATION_PREF_TYPES } from '../types'
-import { isGroupOn, isPushOn, patchGroup, patchPushOn } from '../utils/notificationPrefs'
+import { PREF_FOLLOWS, isGroupOn, isNotificationTypeEnabled, isPushOn, patchGroup, patchNotificationPrefs, patchPushOn } from '../utils/notificationPrefs'
+import type { NotificationPrefType } from '../types'
 
 /**
  * Settings → Notifications (Layout A, Dec 5 2026). The page had grown to about 45 switches: every
@@ -13,6 +14,28 @@ describe('notification groups', () => {
     const placed = [...NOTIFICATION_GROUPS.flatMap(g => g.types), ...ALWAYS_ON_TYPES]
     expect([...placed].sort()).toEqual([...NOTIFICATION_PREF_TYPES].sort())
     expect(new Set(placed).size).toBe(placed.length)
+  })
+
+  // Dec 6 2026: game discussions joined My games, and anyone who had switched My games off would
+  // have started getting them ("on" is a missing key). A type added to a group after Layout A
+  // shipped follows an older type in it until it has its own key (PREF_FOLLOWS).
+  it('a type added to a group later follows an older type in the same group', () => {
+    const LAYOUT_A_TYPES: readonly string[] = ['event_announcement', 'cheers_received', 'event_material_change', 'waitlist_promoted', 'event_cancelled', 'badge_earned', 'cohost_added', 'cheers_reminder', 'user_mentioned', 'join_request', 'request_approved', 'request_denied', 'friend_request', 'friend_accepted', 'event_reminder', 'late_dropout', 'bring_item_uncovered', 'new_game', 'club_poll', 'tournament_updated']
+    for (const group of NOTIFICATION_GROUPS) {
+      for (const t of group.types.filter(t => !LAYOUT_A_TYPES.includes(t))) {
+        const follows = PREF_FOLLOWS[t]
+        expect(follows && group.types.includes(follows as NotificationPrefType) && LAYOUT_A_TYPES.includes(follows)).toBe(true)
+      }
+    }
+  })
+
+  it('a followed type copies the older choice until set, then keeps its own', () => {
+    const off = { in_app: { event_announcement: false }, push: {} }
+    expect(isNotificationTypeEnabled(off, 'in_app', 'event_discussion')).toBe(false)
+    expect(isNotificationTypeEnabled(off, 'push', 'event_discussion')).toBe(true)
+    const turnedOn = patchNotificationPrefs(off, 'in_app', 'event_discussion', true)
+    expect(isNotificationTypeEnabled(turnedOn, 'in_app', 'event_discussion')).toBe(true)
+    expect(isNotificationTypeEnabled(turnedOn, 'in_app', 'event_announcement')).toBe(false)
   })
 
   it('stays at seven groups', () => {
@@ -34,7 +57,7 @@ describe('notification groups', () => {
       expect(off.push[t]).toBe(false)
     }
     expect(isGroupOn(off, myGames)).toBe(false)
-    expect(patchGroup(off, myGames, true)).toEqual({ in_app: {}, push: {} })
+    expect(patchGroup(off, myGames, true)).toEqual({ in_app: { event_discussion: true }, push: { event_discussion: true } })
   })
 
   it('a group stays on while any part of it still reaches you', () => {
