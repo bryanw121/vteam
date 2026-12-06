@@ -54,11 +54,34 @@ export function parseNotificationWebhook(body: unknown): NotificationRecord | nu
   }
 }
 
-/** Same rule as public.notification_pref_enabled: only an explicit false turns push off. */
+const isOff = (v: unknown) => v === false || v === 'false'
+
+/**
+ * Same rule as public.notification_pref_enabled: only an explicit false turns push off.
+ * `push.all = false` is the "Push on this phone" switch (Dec 5 2026): nothing is pushed,
+ * the inbox still gets everything.
+ */
 export function pushEnabled(prefs: NotificationPrefsJson, type: string): boolean {
-  const v = prefs?.push?.[type]
-  if (v === false || v === 'false') return false
-  return true
+  if (isOff(prefs?.push?.[PUSH_ALL])) return false
+  return !isOff(prefs?.push?.[type])
+}
+
+/** The master push switch's key in notification_prefs.push. */
+export const PUSH_ALL = 'all'
+/** The Messages switch's key: chat pushes (send-chat-push), not an inbox row type. */
+export const CHAT_MESSAGE = 'chat_message'
+
+/** Whether a chat message is pushed to a member: Messages on, or the message @mentions them. */
+export function chatPushEnabled(prefs: NotificationPrefsJson, mentioned: boolean): boolean {
+  if (isOff(prefs?.push?.[PUSH_ALL])) return false
+  return mentioned || !isOff(prefs?.push?.[CHAT_MESSAGE])
+}
+
+/** Whether `content` @mentions `username` (case-insensitive, whole handle). */
+export function mentions(content: string | null | undefined, username: string | null | undefined): boolean {
+  if (!content || !username) return false
+  const escaped = username.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+  return new RegExp(`(^|[^\\w])@${escaped}(?![\\w.-])`, 'i').test(content)
 }
 
 /** Whether this row should be pushed at all (before looking at tokens). */

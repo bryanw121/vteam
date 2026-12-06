@@ -135,7 +135,28 @@ export type NotificationPrefType = (typeof NOTIFICATION_PREF_TYPES)[number]
 /** Stored in `user_settings.notification_prefs` jsonb (owner-only; `profiles.notification_prefs` is legacy and always the default). */
 export type NotificationPrefs = {
   in_app: Partial<Record<NotificationType, boolean>>
-  push: Partial<Record<NotificationType, boolean>>
+  /** Per type, plus `all` (the push switch: false pushes nothing) and `chat_message` (Messages: chat pushes). */
+  push: Partial<Record<NotificationType | PushOnlyPrefKey, boolean>>
+}
+
+/** Push keys that aren't inbox row types (Settings → Notifications, Dec 5 2026; read by the push functions). */
+export type PushOnlyPrefKey = 'all' | 'chat_message'
+
+/** Settings → Notifications groups (Layout A, Dec 5 2026): one switch each. */
+export type NotificationGroupId = 'my_games' | 'messages' | 'new_games' | 'friends' | 'hosting' | 'clubs' | 'badges'
+
+export type NotificationGroup = {
+  id: NotificationGroupId
+  label: string
+  /** What it covers, one line. */
+  subtitle?: string
+  icon: IoniconName
+  /** A `theme.colors` key for the icon. */
+  color: 'primaryText' | 'cool' | 'success' | 'hot' | 'warning' | 'warm'
+  /** Inbox row types it switches (in the inbox and as pushes). */
+  types: readonly NotificationPrefType[]
+  /** Push-only keys it switches (Messages). */
+  pushKeys?: readonly PushOnlyPrefKey[]
 }
 
 /** Payload for `notifications.data` (ids for deep links; keep additive). */
@@ -657,6 +678,8 @@ export type GameAlertPrefs = {
 export type GameAlertFilterKey = 'surfaces' | 'levels' | 'times'
 
 export type UserSettings = Pick<Tables<'user_settings'>, 'user_id' | 'home_city_id' | 'seen_banners' | 'reminder_lead_minutes'> & {
+  /** When game reminders come (`user_settings.reminder_leads`, Dec 5 2026). Missing reads as the default, the day before and 2 hours before. */
+  reminder_leads?: ReminderLeadMinutes[]
   /** New game alerts (`user_settings.game_alerts`). Missing reads as the defaults. */
   game_alerts?: GameAlertPrefs
   /** Notification switches (`useMyProfile` exposes them as `profile.notification_prefs`). Missing reads as the defaults. */
@@ -3327,3 +3350,23 @@ export type PagedResult<T> = {
   /** Reloads the first page and keeps the rows already loaded below it. */
   refetch: (opts?: { force?: boolean }) => Promise<void>
 }
+
+/** Settings → Notifications (Layout A): `components/settings/NotificationGroupRows`. */
+export type NotificationSubLineProps = { text: string; onChange: () => void; testID: string; label: string }
+
+export type NotificationGroupRowsProps = {
+  prefs: NotificationPrefs
+  leads: ReminderLeadMinutes[]
+  onGroup: (group: NotificationGroup, on: boolean) => void
+  onOpenReminders: () => void
+  onOpenGameAlerts: () => void
+}
+
+export type ReminderLeadsSheetProps = {
+  visible: boolean
+  onDismiss: () => void
+  leads: ReminderLeadMinutes[]
+  onChange: (leads: ReminderLeadMinutes[]) => void
+}
+
+export type GameAlertsSheetProps = { visible: boolean; onDismiss: () => void }

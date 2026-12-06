@@ -22,6 +22,8 @@
  *     sending to it. Ticket ids are stored in push_receipts so check-push-receipts
  *     can read delivery receipts later (Expo keeps them ~24h).
  *   - Members who muted the sender (chat_silences) get no push.
+ *   - Members with push off, or Messages off (user_settings.notification_prefs.push.all /
+ *     .chat_message = false), get no push unless the message @mentions them.
  *
  * Failure rules:
  *   - A database error before anything is sent returns 500 (the webhook retries)
@@ -37,6 +39,7 @@ import { requireWebhookAuth } from '../_shared/webhook.ts'
 import { chunk, EXPO_BATCH_SIZE, EXPO_PUSH_URL } from '../_shared/expo.ts'
 import { sendToWebTokens, vapidFromEnv, type WebToken } from '../_shared/webpush.ts'
 import type { DbClient, Deps } from '../_shared/deps.ts'
+import { chatPushEnabled, mentions, type NotificationPrefsJson } from '../_shared/notificationPush.ts'
 
 interface MessagePayload {
   id?: string
@@ -146,8 +149,22 @@ export function createHandler(deps: Deps) {
       .in('user_id', memberIds)
     if (silencedRes.error) return fail('mute lookup', silencedRes.error)
     const muted = new Set(((silencedRes.data ?? []) as { user_id: string }[]).map((r) => r.user_id))
-    const recipientIds = memberIds.filter((id) => !muted.has(id))
-    if (!recipientIds.length) return new Response('All recipients muted the sender', { status: 200 })
+    const unmuted = memberIds.filter((id) => !muted.has(id))
+    if (!unmuted.length) return new Response('All recipients muted the sender', { status: 200 })
+
+    // Settings → Notifications (Dec 5 2026): the push switch and Messages; an @mention still
+    // reaches someone with Messages off. If we cannot read their settings, do not send.
+    const [prefsRes, namesRes] = await Promise.all([
+      supabase.from('user_settings').select('user_id, notification_prefs').in('user_id', unmuted),
+      supabase.from('profiles').select('id, username').in('id', unmuted),
+    ])
+    if (prefsRes.error) return fail('prefs lookup', prefsRes.error)
+    if (namesRes.error) return fail('username lookup', namesRes.error)
+    const prefsOf = new Map(((prefsRes.data ?? []) as { user_id: string; notification_prefs: NotificationPrefsJson }[])
+      .map((r) => [r.user_id, r.notification_prefs]))
+    const nameOf = new Map(((namesRes.data ?? []) as { id: string; username: string | null }[]).map((r) => [r.id, r.username]))
+    const recipientIds = unmuted.filter((id) => chatPushEnabled(prefsOf.get(id), mentions(message.content, nameOf.get(id))))
+    if (!recipientIds.length) return new Response('Messages are off for every recipient', { status: 200 })
 
     const tokensRes = await supabase.from('push_tokens').select('token, platform, web_keys').in('user_id', recipientIds)
     if (tokensRes.error) return fail('token lookup', tokensRes.error)
