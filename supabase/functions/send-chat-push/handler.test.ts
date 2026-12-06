@@ -39,11 +39,20 @@ function setup(opts: {
   conversation?: unknown
   results?: Record<string, ScriptedResult>
   dead?: string[]
+  /** notification_prefs per member (user_settings), for the push and Messages switches. */
+  prefs?: Record<string, unknown>
 } = {}) {
   const members = opts.members ?? ['alice', 'bob']
   const db = fakeSupabase({
     results: {
-      'profiles.select': { data: { username: 'pat', first_name: 'Pat', last_name: 'Lee' } },
+      // The sender (maybeSingle), or the recipients' usernames (.in): each member's username is its id.
+      'profiles.select': (call) => {
+        const ids = filterValue(call, 'in') as string[] | undefined
+        return ids ? { data: ids.map((id) => ({ id, username: id })) } : { data: { username: 'pat', first_name: 'Pat', last_name: 'Lee' } }
+      },
+      'user_settings.select': (call) => ({
+        data: (filterValue(call, 'in') as string[]).filter((u) => opts.prefs?.[u]).map((user_id) => ({ user_id, notification_prefs: opts.prefs![user_id] })),
+      }),
       'conversations.select': { data: opts.conversation ?? { type: 'dm', clubs: null } },
       'conversation_members.select': { data: members.map((user_id) => ({ user_id })) },
       'chat_silences.select': { data: (opts.silenced ?? []).map((user_id) => ({ user_id })) },
@@ -165,10 +174,12 @@ Deno.test('web push (#189): browser subscriptions get the message with a link to
   const endpoint = 'https://push.example.test/send/bob'
   const db = fakeSupabase({
     results: {
-      'profiles.select': { data: { username: 'pat', first_name: 'Pat', last_name: 'Lee' } },
+      'profiles.select': (call) =>
+        filterValue(call, 'in') ? { data: [{ id: 'bob', username: 'bob' }] } : { data: { username: 'pat', first_name: 'Pat', last_name: 'Lee' } },
       'conversations.select': { data: { type: 'dm', clubs: null } },
       'conversation_members.select': { data: [{ user_id: 'bob' }] },
       'chat_silences.select': { data: [] },
+      'user_settings.select': { data: [] },
       'push_tokens.select': { data: [{ token: endpoint, platform: 'web', web_keys: keys }] },
     },
   })
@@ -178,4 +189,31 @@ Deno.test('web push (#189): browser subscriptions get the message with a link to
   assert.deepEqual(await res.json(), { sent: 0, webSent: 1, removedTokens: 0, muted: 0 })
   assert.equal(net.callsTo(endpoint).length, 1)
   assert.equal(net.callsTo(EXPO_PUSH_URL).length, 0)
+})
+
+Deno.test('Messages off: no push, unless the message @mentions them', async () => {
+  const off = { push: { chat_message: false } }
+  {
+    const { send, pushed } = setup({ prefs: { alice: off } })
+    assert.equal((await send(webhook({ id: 'msg-off-1', content: 'see you tonight' }))).status, 200)
+    assert.deepEqual(pushed().map((m) => m.to), ['tok-bob'])
+  }
+  {
+    const { send, pushed } = setup({ prefs: { alice: off } })
+    await send(webhook({ id: 'msg-off-2', content: 'are you in @Alice?' }))
+    assert.deepEqual(pushed().map((m) => m.to).sort(), ['tok-alice', 'tok-bob'])
+  }
+})
+
+Deno.test('Push off: nothing, not even an @mention', async () => {
+  const { send, pushed } = setup({ prefs: { alice: { push: { all: false } }, bob: { push: { all: false } } } })
+  const res = await send(webhook({ id: 'msg-all-off', content: '@alice @bob' }))
+  assert.equal(res.status, 200)
+  assert.equal(pushed().length, 0)
+})
+
+Deno.test('a settings lookup failure is retryable, not "no recipients"', async () => {
+  const { send, pushed } = setup({ results: { 'user_settings.select': { error: { message: 'boom' } } } })
+  assert.equal((await send(webhook({ id: 'msg-prefs-fail' }))).status, 500)
+  assert.equal(pushed().length, 0)
 })
