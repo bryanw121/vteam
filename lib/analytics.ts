@@ -1,7 +1,7 @@
 import { colorScheme } from '../constants/theme'
 import { AppState, Platform } from 'react-native'
 import { supabase } from './supabase'
-import { isServerDown, onServerRecovered } from './serverHealth'
+import { isServerDown, lastWakeAt, onServerRecovered } from './serverHealth'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import { currentAppVersion } from '../utils/appVersion'
 import { browserAgent, isBotAgent } from '../utils/botAgent'
@@ -422,6 +422,9 @@ export function __bufferedEvents(): readonly PendingEvent[] {
 
 // Back from an outage (#289): record how long it lasted (the inserts during it couldn't land) and send what waited.
 onServerRecovered((downForMs, cause) => {
-  track(ANALYTICS_EVENTS.serverUnreachable, { ms: Math.round(downForMs), cause: cause ?? 'server' })
+  // wake_ms (#576): from the tab coming back (or the network returning) to the first answer.
+  const woke = lastWakeAt()
+  const wakeMs = woke != null && Date.now() - woke < 10 * 60_000 ? Math.round(Date.now() - woke) : undefined
+  track(ANALYTICS_EVENTS.serverUnreachable, { ms: Math.round(downForMs), cause: cause ?? 'server', ...(wakeMs != null ? { wake_ms: wakeMs } : {}) })
   void flush()
 })
