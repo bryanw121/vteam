@@ -1702,6 +1702,7 @@ export const shared = StyleSheet.create({
   chatRoomAvatarClub: { borderRadius: radius.md },
   chatRoomAvatarImage: { width: 36, height: 36 },
   chatRoomTitle: { flex: 1, fontFamily: fonts.display, fontSize: font.size.lg, letterSpacing: -0.3, color: colors.text },
+  chatRoomTitleLink: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chatRoomMenu: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   chatComposerBand: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,

@@ -233,6 +233,15 @@ test.describe('Chat', () => {
     await expect(input).toBeVisible()
   })
 
+  test('tapping the name in the header opens their profile, and Back returns to the chat (#575)', async ({ page }) => {
+    await gotoConversation(page)
+    const chatUrl = page.url()
+    await page.getByTestId('dm-header-profile').click()
+    await expect(page).toHaveURL(/\/profile\/[0-9a-f-]{36}/)
+    await page.getByRole('button', { name: /back/i }).first().click()
+    await expect(page).toHaveURL(chatUrl)
+  })
+
   test('back arrow returns to chat list', async ({ page }) => {
     await gotoConversation(page)
     await page.waitForTimeout(2000)
