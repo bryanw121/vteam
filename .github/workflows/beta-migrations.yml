@@ -1,0 +1,39 @@
+name: Beta migrations
+
+# Puts a PR's migrations on beta when it is opened or updated, and takes them off when it is
+# closed without merging (scripts/beta-migrations.mjs; CLAUDE.md, Schema migrations steps 2 and 4).
+# A merged PR is completed by Apply migrations instead. Runs the PR's own SQL on beta (never on
+# live), so only for PRs from this repository's branches.
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, closed]
+    branches: [main]
+    paths: ['supabase/migrations/**']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: beta-migrations-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  beta:
+    name: Beta migrations
+    if: github.event.pull_request.head.repo.full_name == github.repository && !(github.event.action == 'closed' && github.event.pull_request.merged)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Apply to beta
+        if: github.event.action != 'closed'
+        run: node scripts/beta-migrations.mjs apply --pr ${{ github.event.pull_request.number }} --base origin/${{ github.base_ref }} --before "${{ github.event.before }}"
+        env:
+          SUPABASE_BETA_ACCESS_TOKEN: ${{ secrets.SUPABASE_BETA_ACCESS_TOKEN }}
+      - name: Roll back on beta
+        if: github.event.action == 'closed'
+        run: node scripts/beta-migrations.mjs rollback --pr ${{ github.event.pull_request.number }}
+        env:
+          SUPABASE_BETA_ACCESS_TOKEN: ${{ secrets.SUPABASE_BETA_ACCESS_TOKEN }}
