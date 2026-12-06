@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { ALWAYS_ON_TYPES, NOTIFICATION_GROUPS } from '../constants/notifications'
+import { ALWAYS_ON_TYPES, NOTIFICATION_GROUPS } from '../constants/notificationGroups'
 import { NOTIFICATION_PREF_TYPES } from '../types'
 import { isGroupOn, isPushOn, patchGroup, patchPushOn } from '../utils/notificationPrefs'
 

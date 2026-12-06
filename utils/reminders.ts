@@ -1,4 +1,4 @@
-import { DEFAULT_REMINDER_LEADS, REMINDER_TIME_ZONE } from '../constants/notifications'
+import { REMINDER_TIME_ZONE } from '../constants/notifications'
 import type { ReminderCopy, ReminderLeadMinutes } from '../types'
 import { formatDateParts } from './dateFormat'
 
@@ -59,16 +59,7 @@ export function reminderPreview(lead: ReminderLeadMinutes): ReminderCopy {
   return reminderCopy({ title: 'Sand Doubles', location: 'Butler Park', startsAtMs: PREVIEW_START_MS, nowMs: PREVIEW_START_MS - lead * 60_000 })
 }
 
-/** Whether a stored value is one the settings column allows. */
-export function isReminderLead(v: unknown): v is ReminderLeadMinutes {
-  return v === 60 || v === 120 || v === 1440
-}
-
-/** The saved reminder list (`user_settings.reminder_leads`), latest first; a missing or bad value reads as the default. */
-export function reminderLeadsOf(v: unknown): ReminderLeadMinutes[] {
-  if (!Array.isArray(v)) return [...DEFAULT_REMINDER_LEADS]
-  return [...new Set(v.filter(isReminderLead))].sort((a, b) => b - a)
-}
+export { isReminderLead, reminderLeadsOf } from './reminderLeads'
 
 const LEAD_WORDS: Record<ReminderLeadMinutes, string> = { 1440: 'the day before', 120: '2 hours before', 60: '1 hour before' }
 
