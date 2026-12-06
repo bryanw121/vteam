@@ -9,7 +9,7 @@ import { join } from 'path'
  * a file's number when you remove sleeps, and never add a file or raise one.
  */
 const FIXED_WAITS: Record<string, number> = {
-  'chat.spec.ts': 52,
+  'chat.spec.ts': 50,
   'scrollRestore.spec.ts': 5,
   'pull-to-refresh.guest.spec.ts': 2,
   'events.spec.ts': 2,
@@ -40,6 +40,15 @@ it('e2e adds no fixed sleeps (waitForTimeout); wait for what the test needs', ()
     .filter(([file, n]) => n > (FIXED_WAITS[file] ?? 0))
     .map(([file, n]) => `${file}: ${n} (allowed ${FIXED_WAITS[file] ?? 0})`)
   expect(over).toEqual([])
+})
+
+it('e2e checks the address by waiting for it (toHaveURL), never a one-off read of page.url()', () => {
+  // A one-off `expect(page.url()).toBe(…)` after a sleep fails whenever the navigation is slower
+  // than the sleep (Dec 6 2026: compose → DM stayed on /chat after 1.5 s on a slow beta).
+  const offenders = files(E2E)
+    .filter(file => /expect\(\s*page\.url\(\)\s*\)\s*\.\s*toBe\(/.test(readFileSync(file, 'utf8')))
+    .map(file => file.slice(E2E.length + 1))
+  expect(offenders).toEqual([])
 })
 
 it('the fixed-sleep list is lowered when sleeps are removed', () => {

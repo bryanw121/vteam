@@ -4,12 +4,13 @@ import { supabase } from '../../lib/supabase'
 import { invalidate, queryKey, useQuery } from '../../lib/query'
 import { openCheckout } from '../../lib/openCheckout'
 import { clearHoldReminders, scheduleHoldReminders } from '../../lib/payHoldReminders'
+import { holdDeadlineFor } from '../../lib/payHoldDeadline'
 import { markCheckoutOpened, wasCheckoutOpened } from '../../lib/payCheckoutMemory'
 import { toast } from '../../lib/toast'
 import { track } from '../../lib/analytics'
 import { useSession } from '../../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../../constants'
-import { HOLD_RECHECK_FOR_MS, HOLD_RECHECK_MS, holdMsLeft, holdState, isFreshHold, needsHoldRecheck, payPhase } from '../../utils/payToJoin'
+import { HOLD_RECHECK_FOR_MS, HOLD_RECHECK_MS, countdownMsLeft, holdLengthMs, holdState, nextCountdownTick, isFreshHold, needsHoldRecheck, payPhase } from '../../utils/payToJoin'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { eventKeys } from './keys'
 import { fetchPaymentLink, fetchTeamPass } from './paymentLink'
@@ -105,8 +106,12 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     { staleMs: STALE.detail },
   )
 
-  const [now, setNow] = useState(() => Date.now())
-  const state = holdState(hold.data, now)
+  // Redrawn by the countdown's ticks; the time itself is read on every draw, so a hold that arrives
+  // after the screen sat open never shows more than its length (Dec 6 2026: "10:12" for a moment).
+  const [, setTick] = useState(0)
+  const now = Date.now()
+  const deadline = hold.data ? holdDeadlineFor(hold.data, now) : null
+  const state = holdState(hold.data, now, deadline)
   const [checking, setChecking] = useState(false)
   // Opened the checkout for this hold: "Payment pending" from then on, never Pay again.
   const [checkoutHold, setCheckoutHold] = useState<string | null>(null)
@@ -141,13 +146,17 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     }
   }, [hold.data])
 
-  // Tick while held or checking; re-read the hold every 15 s.
+  // Tick on each second of the countdown while held or checking; re-read the hold every 15 s.
   useEffect(() => {
     if (state !== 'held' && state !== 'checking') return
-    const tick = setInterval(() => setNow(Date.now()), 1000)
+    let timer: ReturnType<typeof setTimeout>
+    const schedule = () => {
+      timer = setTimeout(() => { setTick(t => t + 1); schedule() }, nextCountdownTick((deadline ?? 0) - Date.now()))
+    }
+    schedule()
     const poll = setInterval(() => { void hold.refetch({ force: true }) }, 15_000)
-    return () => { clearInterval(tick); clearInterval(poll) }
-  }, [state]) // eslint-disable-line react-hooks/exhaustive-deps
+    return () => { clearTimeout(timer); clearInterval(poll) }
+  }, [state, deadline]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const refreshAll = useCallback(async () => {
     await hold.refetch({ force: true })
@@ -198,9 +207,9 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     const h = hold.data
     if (!h) return
     // No "pay now" banners once they've gone to pay: the order is on its way.
-    if (state === 'held' && !checkoutOpened) scheduleHoldReminders(h.id, h.expires_at, title, () => { void pay() }, userId)
+    if (state === 'held' && !checkoutOpened) scheduleHoldReminders(h.id, new Date(deadline ?? Date.parse(h.expires_at)).toISOString(), title, () => { void pay() }, userId)
     else clearHoldReminders(h.id)
-  }, [state, hold.data, title, pay, userId, checkoutOpened])
+  }, [state, hold.data, title, pay, userId, checkoutOpened, deadline])
 
   const setAltEmail = useCallback(async (email: string) => {
     const { error } = await supabase.rpc('set_payment_alt_email', { p_event_id: eventId, p_email: email.trim() })
@@ -310,7 +319,7 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     hold: hold.data ?? null,
     state,
     phase,
-    msLeft: holdMsLeft(hold.data, now),
+    msLeft: hold.data ? countdownMsLeft(deadline, now, holdLengthMs(hold.data)) : 0,
     email: session?.user?.email ?? null,
     checking,
     sheetOpen,
