@@ -4,10 +4,10 @@ import { WHERE_API_PATH, WHERE_CLIENT_TIMEOUT_MS } from '../constants/feedRegion
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import { shareUrl } from '../constants/share'
 import { track } from '../lib/analytics'
-import { deviceNearestRegion, pickedFeedRegion, pickedFeedRegionHow, setDeviceNearestRegion, setPickedFeedRegion, subscribeFeedRegion } from '../lib/feedRegionStore'
+import { deviceNearestRegion, feedRegionReady, locationAskedBefore, markLocationAsked, pickedFeedRegion, pickedFeedRegionHow, setDeviceNearestRegion, setPickedFeedRegion, subscribeFeedRegion } from '../lib/feedRegionStore'
 import { deviceRegion } from '../lib/deviceLocation'
 import { queryKey, useQuery } from '../lib/query'
-import { feedRegionName, isFeedRegion, regionSlug, resolveFeedRegion } from '../utils/feedRegion'
+import { feedRegionName, isFeedRegion, locateOnOpen, regionSlug, resolveFeedRegion } from '../utils/feedRegion'
 import { regionTimeZone, setCityTimeZone } from '../utils/cityTime'
 import type { DeviceRegionResult, FeedCity, FeedRegionId } from '../types/feedRegion'
 import { useUserSettings } from './useUserSettings'
@@ -39,21 +39,35 @@ export async function fetchNearestRegion(): Promise<FeedRegionId | null> {
  * picked on this device; the profile's home city when vteam covers it; the nearest covered city
  * to the viewer's network; Austin. The network is only asked when the first two don't settle it.
  */
-/** Once per visit: a city picked by "Use my location" follows the device to where it is now. */
+/** Once per visit: on open, vteam checks where the device is (unless a city was picked from the list). */
 let followChecked = false
 
-/** Ask the device; remember it as nearest, and pick it when asked to (a tap) or following. */
-async function locateAndPick(ask: boolean): Promise<DeviceRegionResult> {
+/**
+ * Ask the device; remember it as nearest, and pick it when asked to (a tap), when following a
+ * location pick, or on open (`onOpen`: anything but a city picked from the list).
+ */
+async function locateAndPick(ask: boolean, onOpen = false): Promise<DeviceRegionResult> {
   const result = await deviceRegion({ ask })
   if (result.kind === 'region') {
     setDeviceNearestRegion(result.region)
-    if (ask || pickedFeedRegionHow() === 'device') {
+    // On open the caller already left a city picked from the list alone.
+    if (ask || onOpen || pickedFeedRegionHow() === 'device') {
       const changed = pickedFeedRegion() !== result.region
       setPickedFeedRegion(result.region, 'device')
-      if (ask || changed) track(ANALYTICS_EVENTS.feedCityChanged, { region: result.region, how: ask ? 'device' : 'follow' })
+      if ((ask && !onOpen) || changed) track(ANALYTICS_EVENTS.feedCityChanged, { region: result.region, how: onOpen ? 'open' : ask ? 'device' : 'follow' })
     }
   }
   return result
+}
+
+/** Automated browsers (e2e, the shots flows) set the city themselves; they opt in with localStorage `vteam.locateOnOpen = on`. */
+function isAutomatedBrowser(): boolean {
+  try {
+    if (typeof navigator === 'undefined' || !navigator.webdriver) return false
+    return globalThis.localStorage?.getItem('vteam.locateOnOpen') !== 'on'
+  } catch {
+    return false
+  }
 }
 
 /** Tests only. */
@@ -66,12 +80,20 @@ export function useFeedCity(): FeedCity {
   const picked = useSyncExternalStore(subscribeFeedRegion, pickedFeedRegion, () => null)
   const deviceNearest = useSyncExternalStore(subscribeFeedRegion, deviceNearestRegion, () => null)
 
-  // A location pick is re-checked on a new visit (never prompts: only when already allowed).
+  // Where the device is, once per visit when vteam opens (Dec 5 2026): asked the first time on
+  // this device, then read only when already allowed; a city picked from the list is left alone.
   useEffect(() => {
-    if (followChecked || pickedFeedRegionHow() !== 'device') return
+    if (followChecked) return
     followChecked = true
-    void locateAndPick(false)
-  }, [picked])
+    void (async () => {
+      await feedRegionReady()
+      const askedBefore = await locationAskedBefore()
+      const step = locateOnOpen({ how: pickedFeedRegionHow(), askedBefore, automated: isAutomatedBrowser() })
+      if (step === 'skip') return
+      if (step === 'ask') markLocationAsked()
+      await locateAndPick(step === 'ask', true)
+    })()
+  }, [])
   const homeCity = settings?.home_city?.city_name ?? null
   const settled = !!picked || isFeedRegion(homeCity ? regionSlug(homeCity) : null)
   const where = useQuery(WHERE_KEY, fetchNearestRegion, { staleMs: STALE.where, enabled: !settled })

@@ -32,9 +32,17 @@ describe('permissions (guideline 5.1.1, Play permissions policy)', () => {
     expect(plugin('expo-calendar')).toMatchObject({ remindersPermission: false })
     for (const p of ['RECORD_AUDIO', 'CAMERA']) expect(expo.android.blockedPermissions).toContain(`android.permission.${p}`)
   })
+  it('asks for location only while the app is open, and only roughly (the nearest city)', () => {
+    expect(plugin('expo-location')).toMatchObject({
+      locationAlwaysAndWhenInUsePermission: false, locationAlwaysPermission: false,
+      isIosBackgroundLocationEnabled: false, isAndroidBackgroundLocationEnabled: false,
+    })
+    for (const p of ['ACCESS_FINE_LOCATION', 'ACCESS_BACKGROUND_LOCATION']) expect(expo.android.blockedPermissions).toContain(`android.permission.${p}`)
+  })
   it('every permission prompt says what VTeam uses it for', () => {
     expect(plugin('expo-image-picker').photosPermission).toMatch(/^Allow VTeam to use your photos for /)
     expect(plugin('expo-calendar').calendarPermission).toMatch(/^Allow VTeam to add games to your calendar/)
+    expect(plugin('expo-location').locationWhenInUsePermission).toMatch(/^Allow VTeam to use your location to show games near you/)
     expect(JSON.stringify(expo)).not.toMatch(/\$\(PRODUCT_NAME\)/)
   })
 })

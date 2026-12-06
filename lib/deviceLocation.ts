@@ -1,10 +1,36 @@
+import * as Location from 'expo-location'
+import { DEVICE_LOCATION_MAX_AGE_MS, DEVICE_LOCATION_TIMEOUT_MS } from '../constants/feedRegions'
+import { nearestFeedRegion } from '../utils/feedRegion'
 import type { DeviceRegionResult } from '../types/feedRegion'
 
-/** The phone apps have no location module yet (next store build): web only for now. */
+/** The phone apps locate with expo-location (Dec 5 2026), only while open and only roughly. */
 export function canLocateDevice(): boolean {
-  return false
+  return true
 }
 
-export async function deviceRegion(_: { ask: boolean }): Promise<DeviceRegionResult> {
-  return { kind: 'unavailable' }
+/**
+ * The covered city nearest the phone. `ask: true` may show the system prompt (once on the first
+ * open, or a tap on "Use my location"); `ask: false` reads only when already allowed. A rough,
+ * fresh fix (at most a minute old), used once to pick the city and never stored.
+ */
+export async function deviceRegion({ ask }: { ask: boolean }): Promise<DeviceRegionResult> {
+  try {
+    const current = await Location.getForegroundPermissionsAsync()
+    let granted = current.granted
+    if (!granted) {
+      if (!ask || !current.canAskAgain) return { kind: ask ? 'denied' : 'unavailable' }
+      granted = (await Location.requestForegroundPermissionsAsync()).granted
+      if (!granted) return { kind: 'denied' }
+    }
+    const pos = await Promise.race([
+      Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }),
+      new Promise<null>(resolve => setTimeout(() => resolve(null), DEVICE_LOCATION_TIMEOUT_MS)),
+    ])
+    const fix = pos ?? await Location.getLastKnownPositionAsync({ maxAge: DEVICE_LOCATION_MAX_AGE_MS })
+    if (!fix) return { kind: 'denied' }
+    const region = nearestFeedRegion(fix.coords.latitude, fix.coords.longitude)
+    return region ? { kind: 'region', region } : { kind: 'too-far' }
+  } catch {
+    return { kind: 'unavailable' }
+  }
 }

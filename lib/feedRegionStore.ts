@@ -14,6 +14,8 @@ const STORAGE_KEY = 'vteam.feedRegion'
 let picked: FeedRegionId | null = null
 let pickedHow: 'list' | 'device' | null = null
 let loaded = false
+/** Settles once the saved pick is known (at once on web; after AsyncStorage on native). */
+let ready: Promise<void> = Promise.resolve()
 const listeners = new Set<() => void>()
 
 function webStorage(): Storage | null {
@@ -38,7 +40,7 @@ function load(): void {
     return
   }
   if (Platform.OS === 'web') return
-  void AsyncStorage.getItem(STORAGE_KEY).then(raw => {
+  ready = AsyncStorage.getItem(STORAGE_KEY).then(raw => {
     // A pick made while this was loading wins over the stored one.
     if (picked) return
     const p = parseStoredPick(raw)
@@ -46,6 +48,36 @@ function load(): void {
     pickedHow = p?.how ?? null
     if (picked) listeners.forEach(l => l())
   }).catch(() => {})
+}
+
+/** Resolves once the saved pick has been read (native reads it in the background). */
+export function feedRegionReady(): Promise<void> {
+  load()
+  return ready
+}
+
+/**
+ * Whether this device was already asked for its location on open (Dec 5 2026: vteam checks
+ * where you are when it opens). Asked once; after that only a tap on "Use my location" asks.
+ * Only the fact that it asked is kept, never a location.
+ */
+const ASKED_KEY = 'vteam.locationAsked'
+export async function locationAskedBefore(): Promise<boolean> {
+  try {
+    const store = webStorage()
+    if (store) return store.getItem(ASKED_KEY) === '1'
+    if (Platform.OS === 'web') return true
+    return (await AsyncStorage.getItem(ASKED_KEY)) === '1'
+  } catch {
+    return true
+  }
+}
+export function markLocationAsked(): void {
+  try {
+    const store = webStorage()
+    if (store) store.setItem(ASKED_KEY, '1')
+    else if (Platform.OS !== 'web') void AsyncStorage.setItem(ASKED_KEY, '1').catch(() => {})
+  } catch { /* storage blocked: it may ask again next visit */ }
 }
 
 /** The picked city, or null. Stable between changes (for useSyncExternalStore). */
@@ -101,5 +133,6 @@ export function resetFeedRegionStoreForTests(): void {
   pickedHow = null
   deviceNearest = null
   loaded = false
+  ready = Promise.resolve()
   listeners.clear()
 }

@@ -3,7 +3,7 @@
 // as a guest and signed in, phone and desktop: the line names the city /api/where answers, the
 // sheet lists the covered cities and marks the nearest, picking one updates the line and survives
 // a reload, "Use my location" (web) picks the nearest city to the device and marks it nearest,
-// and a location pick follows the device on the next visit. `--out <dir>` keeps screenshots.
+// a location pick follows the device on the next visit, and a first open picks the device's city. `--out <dir>` keeps screenshots.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
@@ -73,6 +73,36 @@ try {
       } finally {
         await context.close()
       }
+    }
+  }
+  // On open, vteam checks where the device is (Dec 5 2026): with no city picked from the list, a
+  // first visit shows the device's city without a tap, over the home city and the network's guess.
+  for (const signedIn of [false, true]) {
+    const who = `open/${signedIn ? 'signed-in' : 'guest'}`
+    const context = await browser.newContext({ viewport: { width: 390, height: 844 }, timezoneId: 'America/Chicago', geolocation: { latitude: 29.79, longitude: -95.82 }, permissions: ['geolocation'] })
+    const now = defaultNow()
+    await context.clock.install({ time: now })
+    await context.addInitScript(() => { try { localStorage.setItem('vteam.locateOnOpen', 'on') } catch {} })
+    const page = await context.newPage()
+    const errors = []
+    page.on('pageerror', e => errors.push(e.message))
+    try {
+      await installSupabaseMock(page, { now, signedIn, seenIds: loadSeenIds(process.cwd()), relationships: loadRelationships(process.cwd()) })
+      await page.route(u => /\/api\/where\b/.test(u.pathname), r => r.fulfill({ status: 200, contentType: 'application/json', body: '{"region":"dallas"}' }))
+      await page.goto(`${server.url}/`, { waitUntil: 'load' })
+      await expect(page.getByTestId('feed-city').locator('visible=true')).toContainText('Houston', { timeout: 20000 })
+      assert.equal(await page.evaluate(() => localStorage.getItem('vteam.locationAsked')), '1', `${who}: remembers it asked`)
+      // A city picked from the list stays put on the next open.
+      await page.getByTestId('feed-city').locator('visible=true').click()
+      await page.getByTestId('feed-city-austin').click()
+      await page.reload({ waitUntil: 'load' })
+      await expect(page.getByTestId('feed-city').locator('visible=true')).toContainText('Austin', { timeout: 20000 })
+      assert.deepEqual(errors, [], `${who}: page errors`)
+      console.log(`ok ${who}`)
+    } catch (e) {
+      failures.push(`${who}: ${e.message.split('\n')[0]}`)
+    } finally {
+      await context.close()
     }
   }
 } finally {
