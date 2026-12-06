@@ -15,6 +15,7 @@ import { attendeeRowsWithProfiles } from './derive'
 import { eventBreadcrumb, reportEventError } from './telemetry'
 import type { EventData } from '../../types'
 import { toast } from '../../lib/toast'
+import { PLUS_ONE_COPY } from '../../constants/payCopy'
 
 const OPTIMISTIC_STATUS: Partial<Record<SelfAttendanceAction, EventAttendee['status']>> = {
   join: 'attending',
@@ -384,6 +385,27 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
     return (await addGuestMutation.mutate({ firstName, lastName })) !== undefined
   }
 
+  // ─── A +1 who's on VTeam (Dec 5 2026): a real player, in right away, told ──
+  const addPlayerMutation = useMutation(
+    async (playerId: string) => {
+      const { data, error } = await supabase.rpc('add_player_plus_one', { p_event_id: id, p_user_id: playerId })
+      if (error) throw error
+      return data as string
+    },
+    {
+      invalidates: [eventKeys.root(id)],
+      onSuccess: status => {
+        track(ANALYTICS_EVENTS.plusOnePlayerAdded, { status })
+        toast.show({ variant: 'success', message: status === 'attending' ? PLUS_ONE_COPY.added : PLUS_ONE_COPY.addedWaitlist })
+      },
+      onError: e => toast.error(PLUS_ONE_COPY.addFailed, e),
+    },
+  )
+  async function addPlayer(playerId: string): Promise<boolean> {
+    if (!userId) return false
+    return (await addPlayerMutation.mutate(playerId)) !== undefined
+  }
+
   return {
     /** Any viewer RSVP write is in flight. */
     joining: self.isPending,
@@ -411,8 +433,10 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
     /** Resolves to true once the row is gone. */
     removeParticipant: async (target: RemoveTarget) => (await remove.mutate(target)) === true,
 
-    addingGuest: addGuestMutation.isPending,
+    addingGuest: addGuestMutation.isPending || addPlayerMutation.isPending,
     addGuest,
+    /** Bring a VTeam player as a +1 (friends or people you've played with). */
+    addPlayer,
   }
 }
 

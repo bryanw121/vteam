@@ -20,7 +20,11 @@ type Props = {
   /** Refund credit (#454): "Join · use open play credit" when the viewer has one this game takes. */
   creditJoinLabel?: string | null
   onJoinWithCredit?: () => void
-  payHeld?: { label: string; pending: boolean; onPress: () => void } | null
+  payHeld?: { label: string; pending: boolean; onPress: () => void; giveUpLabel?: string } | null
+  /** A game with a Team pass (Dec 5 2026): Join opens the pass picker. */
+  onJoinPick?: () => void
+  joinPickLabel?: string | null
+  hideAddGuest?: boolean
 }
 
 /** The Details tab's bottom bar: Join / Leave while a game is ahead (or cancelled), the recap once it has been played (#227). */
@@ -46,6 +50,9 @@ export function EventFooter(p: Props) {
       creditJoinLabel={p.creditJoinLabel ?? null}
       payHeld={p.payHeld ?? null}
       onJoinWithCredit={p.onJoinWithCredit}
+      onJoinPick={p.onJoinPick}
+      joinPickLabel={p.joinPickLabel ?? null}
+      hideAddGuest={p.hideAddGuest ?? false}
       attendance={p.attendance}
       onLeave={p.onLeave}
       onAddGuest={p.onAddGuest}

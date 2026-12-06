@@ -13,7 +13,7 @@ import { BEST_FRIEND_LIMIT, FRIEND_COPY, FRIEND_REQUESTS_PER_DAY } from '../cons
 import { NOTIFICATION_TYPES } from '../types'
 
 /** Notification types later migrations added (bring list, reports #243, new game alerts #170, club polls #175, tournament changes #402). */
-const ADDED_AFTER_FRIENDS: readonly string[] = ['bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold', 'refund_request', 'refund_resolved']
+const ADDED_AFTER_FRIENDS: readonly string[] = ['bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold', 'refund_request', 'refund_resolved', 'added_to_game', 'removed_from_game', 'teammate_left', 'team_spots_open', 'credit_expiring', 'credit_expired']
 import { USER_SCOPED_PREFIXES } from '../hooks/useCacheUserScope'
 import type { Friend, FriendGoing, FriendRequest, FriendsData, ProfileBrief } from '../types'
 
