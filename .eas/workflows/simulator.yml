@@ -1,7 +1,7 @@
 # The live app as an iPhone Simulator build (.app), for checking screens on several iPhone
 # sizes on a Mac. Runs when the `simulator-build` branch is pushed (push main there to make
 # one): no token, through Expo's GitHub app like TestFlight. Same native code and channel as
-# the store build (profile `simulator-live` extends `production`), so the installed app picks
+# the store build (profile `simulator-live`: production's settings, written out), so the installed app picks
 # up every over-the-air update and needs a new build only when the fingerprint changes. Each
 # run is one EAS build: it counts against the month's build quota.
 name: Simulator build

@@ -85,8 +85,11 @@ it('the Simulator build is the store app on the Simulator, and never takes a bui
   // `simulator-live` (.eas/workflows/simulator.yml) installs on a Mac's iPhone Simulator to check
   // screens on several iPhones. It must be the store app (same settings, same update channel, so
   // over-the-air updates reach it) and must not bump the store's build number.
+  // Settings are written out, not inherited (storeReadiness.test.ts reads each profile's own env).
   const sim = eas.build['simulator-live']
-  expect(sim).toMatchObject({ extends: 'production', autoIncrement: false, channel: 'production', ios: { simulator: true } })
+  expect(sim).toMatchObject({ channel: 'production', ios: { simulator: true } })
+  expect(sim.env).toEqual(eas.build.production.env)
+  expect(sim.autoIncrement).toBeUndefined()
   expect(read('.eas/workflows/simulator.yml')).toMatch(/profile: simulator-live/)
   expect(read('.eas/workflows/simulator.yml')).toMatch(/branches: \['simulator-build'\]/)
 })

@@ -55,10 +55,15 @@
       "channel": "production"
     },
     "simulator-live": {
-      "extends": "production",
-      "autoIncrement": false,
       "ios": {
         "simulator": true
+      },
+      "env": {
+        "EXPO_PUBLIC_APP_ENV": "production",
+        "SENTRY_DISABLE_AUTO_UPLOAD": "true",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://rmelsdqgrpfjzqisycdl.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_ANON_KEY": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InJtZWxzZHFncnBmanpxaXN5Y2RsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQwNDU5NTYsImV4cCI6MjA4OTYyMTk1Nn0.rGzfRBxg16pC4L8YqP0PF81MDweamPzqj1Y-6zFkoDU",
+        "EXPO_PUBLIC_WEB_ORIGIN": "https://vteamvolleyball.com"
       },
       "channel": "production"
     }
