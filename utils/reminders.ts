@@ -1,4 +1,4 @@
-import { REMINDER_TIME_ZONE } from '../constants/notifications'
+import { DEFAULT_REMINDER_LEADS, REMINDER_TIME_ZONE } from '../constants/notifications'
 import type { ReminderCopy, ReminderLeadMinutes } from '../types'
 import { formatDateParts } from './dateFormat'
 
@@ -62,4 +62,20 @@ export function reminderPreview(lead: ReminderLeadMinutes): ReminderCopy {
 /** Whether a stored value is one the settings column allows. */
 export function isReminderLead(v: unknown): v is ReminderLeadMinutes {
   return v === 60 || v === 120 || v === 1440
+}
+
+/** The saved reminder list (`user_settings.reminder_leads`), latest first; a missing or bad value reads as the default. */
+export function reminderLeadsOf(v: unknown): ReminderLeadMinutes[] {
+  if (!Array.isArray(v)) return [...DEFAULT_REMINDER_LEADS]
+  return [...new Set(v.filter(isReminderLead))].sort((a, b) => b - a)
+}
+
+const LEAD_WORDS: Record<ReminderLeadMinutes, string> = { 1440: 'the day before', 120: '2 hours before', 60: '1 hour before' }
+
+/** The line under My games: "Reminders the day before and 2 hours before". */
+export function remindersSummary(leads: readonly ReminderLeadMinutes[]): string {
+  const words = [...leads].sort((a, b) => b - a).map(m => LEAD_WORDS[m])
+  if (!words.length) return 'No reminders'
+  if (words.length === 1) return `Reminders ${words[0]}`
+  return `Reminders ${words.slice(0, -1).join(', ')} and ${words[words.length - 1]}`
 }

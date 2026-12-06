@@ -39,6 +39,7 @@ export function useHiddenFeed(): HiddenFeedControls {
           user_id: userId,
           seen_banners: prev?.seen_banners ?? [],
           reminder_lead_minutes: prev?.reminder_lead_minutes ?? DEFAULT_REMINDER_LEAD_MINUTES,
+          reminder_leads: prev?.reminder_leads,
           home_city_id: prev?.home_city_id ?? null,
           home_city: prev?.home_city ?? null,
           hidden_feed: next,
