@@ -1,4 +1,4 @@
-import { readFileSync } from 'fs'
+import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { isFeedRpcUnavailable, parseFeedSpan } from '../utils/feedSpan'
 import { previewsFromRows } from '../utils/eventCardPreviews'
@@ -51,7 +51,13 @@ describe('previewsFromRows', () => {
 
 /** The SQL builds the same keys the PostgREST selects ask for; pin them so the two can't drift. */
 describe('get_feed_span migration matches the client selects', () => {
-  const sql = readFileSync(join(__dirname, '..', 'supabase/migrations/20261025220000_get_feed_span.sql'), 'utf8')
+  // The newest migration that defines get_feed_span (#542 added the games' coordinates).
+  const dir = join(__dirname, '..', 'supabase/migrations')
+  const latest = readdirSync(dir)
+    .filter(f => f.endsWith('.sql') && !f.endsWith('.down.sql') && readFileSync(join(dir, f), 'utf8').includes('function public.get_feed_span('))
+    .sort()
+    .pop()!
+  const sql = readFileSync(join(dir, latest), 'utf8')
   const keys = (list: string) => list.split(',').map(c => c.trim())
   const has = (k: string) => expect(sql).toContain(`'${k}', `)
 
