@@ -15,7 +15,7 @@ jest.mock('../lib/supabase', () => ({
   },
 }))
 
-import { replaceStoredFile, removeStoredFile } from '../lib/storedFile'
+import { replaceStoredFile, removeStoredFile, isOwnStoragePath } from '../lib/storedFile'
 
 const body = new ArrayBuffer(1)
 function replace(save: (p: string) => Promise<boolean | void>, oldPath: string | null = 'c1/old.jpg') {
@@ -52,6 +52,12 @@ describe('replaceStoredFile: the old picture is deleted only after the new one i
     await replace(async () => true, 'https://example.com/a.jpg')
     expect(mockCalls).toEqual(['upload b/c1/new.jpg'])
   })
+})
+
+it('only our own storage paths count as deletable', () => {
+  expect(isOwnStoragePath('c1/avatar_1.jpg')).toBe(true)
+  expect(isOwnStoragePath('https://example.com/a.jpg')).toBe(false)
+  expect(isOwnStoragePath(null)).toBe(false)
 })
 
 describe('removeStoredFile: the row is cleared before the file goes', () => {

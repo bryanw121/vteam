@@ -1,6 +1,6 @@
 import {
   clubFormFromClub, clubMediaColumn, clubMediaExtension, clubMediaPath, clubUpdateColumns, hasClubFormErrors,
-  isClubStoragePath, memberNameLookup, validateClubForm, withGameAlerts, withListMembership, withMembership,
+  memberNameLookup, validateClubForm, withGameAlerts, withListMembership, withMembership,
 } from '../utils/clubForm'
 import type { ClubDetailData, ClubForm, ClubListItem, ClubWithDetails, MajorCity } from '../types'
 
@@ -50,12 +50,6 @@ describe('club photos', () => {
     expect(clubMediaExtension('image/heic')).toBe('jpg')
     expect(clubMediaColumn('avatar')).toBe('avatar_url')
     expect(clubMediaColumn('cover')).toBe('cover_url')
-  })
-
-  it('only removes paths in our bucket, never an old full URL', () => {
-    expect(isClubStoragePath('c1/avatar_1.jpg')).toBe(true)
-    expect(isClubStoragePath('https://example.com/a.jpg')).toBe(false)
-    expect(isClubStoragePath(null)).toBe(false)
   })
 })
 
