@@ -12,3 +12,10 @@ const pref = readAppearancePref()
 if (pref !== 'system') {
   try { Appearance.setColorScheme(pref) } catch {}
 }
+
+// Match device: restart in the new scheme when the phone switches light/dark (Dec 6 2026).
+// Started here, in the native-only file, so the web's first-load scripts don't grow; required
+// after this tick because lib/appearance imports constants/theme, which must see the scheme above.
+setTimeout(() => {
+  try { require('./appearance').startAppearanceFollow() } catch {}
+}, 0)

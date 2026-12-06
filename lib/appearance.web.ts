@@ -14,8 +14,3 @@ export function applyAppearance(pref: AppearancePref): AppearanceApplied {
   try { window.location.reload() } catch {}
   return 'reloading'
 }
-
-/** Web follows the browser from lib/colorSchemeInit.web.ts; nothing to start here. */
-export function startAppearanceFollow(): () => void {
-  return () => {}
-}

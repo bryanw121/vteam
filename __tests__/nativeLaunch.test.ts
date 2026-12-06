@@ -47,7 +47,10 @@ describe('following the phone\'s light/dark switch', () => {
     expect(shouldFollowDevice({ ...base, lastReloadAt: base.now - 5_000 })).toBe(false)
     expect(shouldFollowDevice({ ...base, lastReloadAt: base.now - FOLLOW_RELOAD_GUARD_MS - 1 })).toBe(true)
   })
-  it('is started by the root layout', () => {
-    expect(fs.readFileSync(path.join(root, 'app/_layout.tsx'), 'utf8')).toMatch(/startAppearanceFollow\(\)/)
+  it('is started on native at launch, after the scheme is set, and never on web', () => {
+    const init = fs.readFileSync(path.join(root, 'lib/colorSchemeInit.ts'), 'utf8')
+    expect(init).toMatch(/require\('\.\/appearance'\)\.startAppearanceFollow\(\)/)
+    expect(init.indexOf('__vteamColorScheme')).toBeLessThan(init.indexOf('startAppearanceFollow'))
+    expect(fs.readFileSync(path.join(root, 'lib/colorSchemeInit.web.ts'), 'utf8')).not.toMatch(/startAppearanceFollow/)
   })
 })
