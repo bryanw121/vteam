@@ -2,8 +2,8 @@
 
 | Function | Caller | Auth | `verify_jwt` |
 | --- | --- | --- | --- |
-| `send-chat-push` | Database Webhook on `messages` INSERT | service-role bearer or `x-webhook-secret` | `false` |
-| `send-notification-push` | Database Webhook on `notifications` INSERT | service-role bearer or `x-webhook-secret` | `false` |
+| `send-chat-push` | `messages_push_webhook` trigger (#541) | database secret (`push_webhook_secret()`), service-role bearer or `WEBHOOK_SECRET` in `x-webhook-secret` | `false` |
+| `send-notification-push` | `notifications_push_webhook` trigger (#541) | database secret (`push_webhook_secret()`), service-role bearer or `WEBHOOK_SECRET` in `x-webhook-secret` | `false` |
 | `check-push-receipts` | pg_cron every 30 min (migration `20261024120500_push_receipts.sql`) | service-role bearer or `x-webhook-secret` | `false` |
 | `places-proxy` | the app, via `supabase.functions.invoke('places-proxy')` | user JWT checked by the gateway | `true` |
 | `send-feedback-email` | the app, after inserting `feedback_submissions` (`lib/feedback.ts`) | user JWT checked by the gateway; the function emails only a fresh row the caller owns | `true` |

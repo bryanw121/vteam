@@ -5,7 +5,8 @@
  * Sends Expo push notifications to all conversation members except the sender.
  *
  * Deployed with verify_jwt = false (supabase/config.toml), so the request is
- * authenticated here by requireWebhookAuth: either the service-role key as a
+ * authenticated here by requirePushWebhookAuth: the database's own secret
+ * (push_webhook_secret(), sent by the trigger in x-webhook-secret), or the service-role key as a
  * bearer token or the optional WEBHOOK_SECRET in `x-webhook-secret`.
  *
  * Set up the webhook in Supabase Dashboard → Database → Webhooks:
@@ -35,7 +36,7 @@
  * against a fake database and a stubbed network.
  */
 
-import { requireWebhookAuth } from '../_shared/webhook.ts'
+import { requirePushWebhookAuth } from '../_shared/webhook.ts'
 import { chunk, EXPO_BATCH_SIZE, EXPO_PUSH_URL } from '../_shared/expo.ts'
 import { sendToWebTokens, vapidFromEnv, type WebToken } from '../_shared/webpush.ts'
 import type { DbClient, Deps } from '../_shared/deps.ts'
@@ -89,7 +90,7 @@ export function createHandler(deps: Deps) {
   return async (req: Request): Promise<Response> => {
     if (req.method !== 'POST') return new Response('Method not allowed', { status: 405 })
 
-    const denied = requireWebhookAuth(req, deps.env)
+    const denied = await requirePushWebhookAuth(req, deps.env, async () => (await deps.getClient().rpc('push_webhook_secret')).data)
     if (denied) return denied
 
     let body: { record?: MessagePayload } | null

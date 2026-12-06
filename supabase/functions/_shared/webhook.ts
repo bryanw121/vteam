@@ -67,3 +67,31 @@ export function requireWebhookAuth(req: Request, env: (name: string) => string |
   if (ok) return null
   return new Response('Unauthorized', { status: 401, headers: { 'Content-Type': 'text/plain' } })
 }
+
+const MIN_DB_SECRET = 32
+
+/**
+ * The push webhooks (#541): like requireWebhookAuth, and also accepts `x-webhook-secret` equal
+ * to the database's own secret, which the triggers read from Vault (push_webhook_secret()). On
+ * Dec 5 2026 live's dashboard webhook still sent the legacy service-role JWT, the functions'
+ * key no longer matched it, and every push answered 401: a secret the database makes itself
+ * and both sides read can't drift from a key rotation. `readDbSecret` is only asked when the
+ * header is present and the env checks failed.
+ */
+export async function requirePushWebhookAuth(
+  req: Request,
+  env: (name: string) => string | undefined,
+  readDbSecret: () => Promise<unknown>,
+): Promise<Response | null> {
+  const denied = requireWebhookAuth(req, env)
+  if (!denied) return null
+  const secret = req.headers.get('x-webhook-secret')?.trim()
+  if (!secret) return denied
+  try {
+    const expected = await readDbSecret()
+    if (typeof expected === 'string' && expected.length >= MIN_DB_SECRET && timingSafeEqual(secret, expected)) return null
+  } catch {
+    // An unreadable secret is a refusal, never an open door.
+  }
+  return new Response('Unauthorized', { status: 401, headers: { 'Content-Type': 'text/plain' } })
+}
