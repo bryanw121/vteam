@@ -58,6 +58,11 @@ export const TEAM_COPY = {
   renamePlaceholder: 'First name, or leave blank',
   save: 'Save',
   clear: 'Clear name',
+  takeCredit: 'Take a credit',
+  creditTitle: 'Take a credit for this spot?',
+  creditBody: (spots: number, host: string) => `Your team goes to ${spots} spots and the waitlist gets this one. Use the credit on any open play with ${host}.`,
+  credited: 'You have an open play credit for that spot.',
+  creditFailed: "Couldn't turn that spot into credit",
   saveFailed: "Couldn't save that name",
   joinFailed: "Couldn't hold the spots",
 } as const

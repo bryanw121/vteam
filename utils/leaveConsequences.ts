@@ -33,7 +33,7 @@ export function hostWillBeTold(eventDate: string, now: number): boolean {
 }
 
 /** Tagged Tournament (the `event_type` tag `award_event_points()` checks). */
-/** A team player leaving 24+ hours before an open play game earns the pass holder a credit. */
+/** 24+ hours before an open play game, the pass holder can turn a spot a teammate left into credit. */
 export function teamGetsCredit(event: Pick<LeaveEventInfo, 'event_date' | 'event_tags'>, now: number): boolean {
   return !isTournamentEvent(event) && parseEventDate(event.event_date).getTime() - now >= REFUND_CUTOFF_HOURS * 3_600_000
 }
@@ -61,17 +61,14 @@ export function leaveConsequences(
   const line = (kind: LeaveConsequence['kind'], icon: LeaveConsequence['icon'], ...parts: LeaveConsequencePart[]) =>
     lines.push({ kind, icon, parts })
 
-  if (me.teamOf && teamGetsCredit(event, now)) {
-    // A day or more out, the pass holder gets an open play credit for the spot (Dec 5 2026,
-    // `return_team_spot`), and the spot goes to the waitlist.
-    line('team', 'people',
-      { text: `${me.teamOf} gets an open play credit for your spot.`, strong: true },
-      { text: ' To come back you\'d join on your own.' })
-  } else if (me.teamOf) {
-    // Inside 24 hours a team spot (Dec 5 2026) goes back to the team that paid for it, not to the game.
+  if (me.teamOf) {
+    // A team spot (Dec 5 2026) goes back to the team that paid for it, not to the game. A day or
+    // more out the pass holder can also turn it into an open play credit (`credit_team_spot`).
     line('team', 'people',
       { text: `Your spot goes back to ${me.teamOf}.`, strong: true },
-      { text: ' They can give it to someone else. To come back you\'d join on your own.' })
+      { text: teamGetsCredit(event, now)
+        ? ' They can give it to someone or take a credit for it. To come back you\'d join on your own.'
+        : ' They can give it to someone else. To come back you\'d join on your own.' })
   } else if (roster.isFull && roster.waitlistCount > 0) {
     const n = roster.waitlistCount
     line('waitlist', 'people',

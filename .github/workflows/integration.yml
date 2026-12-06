@@ -50,6 +50,9 @@ jobs:
         run: npx playwright test --project=integration --reporter=list,github,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: integration.json
+          # Beta's service key (test data only): stands in for Squarespace in teamPassPaid. The
+          # spec refuses any project but beta and skips when the secret isn't set.
+          BETA_SERVICE_KEY: ${{ secrets.BETA_SERVICE_KEY }}
       - name: Summary
         if: always()
         run: node scripts/integration-summary.mjs integration.json >> "$GITHUB_STEP_SUMMARY" || true

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { canEditTeam, isOpenSpot, spotsLeft, teamFits, teammateNames, teamSavingsCents } from '../utils/teamPass'
+import { canCreditSpot, canEditTeam, isOpenSpot, spotsLeft, teamFits, teammateNames, teamSavingsCents } from '../utils/teamPass'
 import { clampTeamSpots } from '../utils/teamPassSpots'
 
 // Team passes (Dec 5 2026, flow B of "Paying for plus ones"): the pure rules the pass picker,
@@ -47,5 +47,21 @@ describe('team passes', () => {
     expect(sql).toContain('check (spots between 2 and 24)')
     expect(sql).toContain("left(p_names[i], 40)")
     expect(sql).toContain("'Open spot'")
+  })
+})
+
+describe('canCreditSpot (Dec 5 2026)', () => {
+  const start = Date.parse('2026-12-10T18:00:00Z')
+  const hours = (h: number) => start - h * 3_600_000
+  const base = { cancelled: false, tournament: false, paid: true }
+  it('a paid open play team, 24+ hours out, can turn an empty spot into credit', () => {
+    expect(canCreditSpot('2026-12-10T18:00:00Z', hours(24), base)).toBe(true)
+    expect(canCreditSpot('2026-12-10T18:00:00Z', hours(48), base)).toBe(true)
+  })
+  it('not inside 24 hours, unpaid, cancelled or a tournament', () => {
+    expect(canCreditSpot('2026-12-10T18:00:00Z', hours(23), base)).toBe(false)
+    expect(canCreditSpot('2026-12-10T18:00:00Z', hours(48), { ...base, paid: false })).toBe(false)
+    expect(canCreditSpot('2026-12-10T18:00:00Z', hours(48), { ...base, cancelled: true })).toBe(false)
+    expect(canCreditSpot('2026-12-10T18:00:00Z', hours(48), { ...base, tournament: true })).toBe(false)
   })
 })

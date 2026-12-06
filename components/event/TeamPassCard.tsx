@@ -2,19 +2,22 @@ import React, { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../ui/Text'
-import { BottomSheet } from '../ui'
+import { BottomSheet, useConfirmDialog } from '../ui'
 import { Button } from '../Button'
 import { shared, theme } from '../../constants'
 import { PLUS_ONE_COPY, TEAM_COPY } from '../../constants/payCopy'
 import { PlayerPicker } from './PlayerPicker'
 import { ProfileAvatar } from '../ProfileAvatar'
-import { canEditTeam, isOpenSpot } from '../../utils/teamPass'
+import { canCreditSpot, canEditTeam, isOpenSpot } from '../../utils/teamPass'
 import type { PayToJoinApi, TeamSpot } from '../../types'
 
 type Props = {
   pay: PayToJoinApi
   eventDate: string
   cancelled: boolean
+  tournament: boolean
+  /** The host's first name, for the credit note. */
+  hostName: string
   /** Players attending the game (and the viewer): not offered for a spot. */
   inGame: string[]
 }
@@ -23,11 +26,13 @@ type Props = {
  * Your team (Dec 5 2026): the spots a Team pass holds, the viewer's own first. Each teammate spot
  * can be named, renamed or cleared (it stays held) until the game starts, paid or not.
  */
-export function TeamPassCard({ pay, eventDate, cancelled, inGame }: Props) {
+export function TeamPassCard({ pay, eventDate, cancelled, tournament, hostName, inGame }: Props) {
   const [editing, setEditing] = useState<TeamSpot | null>(null)
+  const confirm = useConfirmDialog('team-credit')
   if (!pay.isTeam || !pay.hold) return null
   const editable = canEditTeam(eventDate, Date.now(), cancelled)
   const total = pay.teamSpots.length + 1
+  const creditable = canCreditSpot(eventDate, Date.now(), { cancelled, tournament, paid: !!pay.hold.paid_at })
 
   return (
     <View style={shared.evCard} testID="team-pass-card">
@@ -75,6 +80,18 @@ export function TeamPassCard({ pay, eventDate, cancelled, inGame }: Props) {
       <SpotSheet
         spot={editing}
         inGame={inGame}
+        onCredit={creditable ? () => {
+          const spot = editing
+          if (!spot) return
+          setEditing(null)
+          confirm.ask({
+            title: TEAM_COPY.creditTitle,
+            body: TEAM_COPY.creditBody(total - 1, hostName),
+            confirmLabel: TEAM_COPY.takeCredit,
+            destructive: false,
+            onConfirm: async () => { await pay.creditSpot(spot.id) },
+          })
+        } : null}
         onDismiss={() => setEditing(null)}
         onSave={async name => {
           if (!editing) return
@@ -89,14 +106,17 @@ export function TeamPassCard({ pay, eventDate, cancelled, inGame }: Props) {
           if (await pay.removeSpotPlayer(editing.id)) setEditing(null)
         }}
       />
+      {confirm.dialog}
     </View>
   )
 }
 
 /** A team spot: a VTeam player (or take them off), or just a name. */
-function SpotSheet({ spot, inGame, onDismiss, onSave, onPickPlayer, onRemovePlayer }: {
+function SpotSheet({ spot, inGame, onCredit, onDismiss, onSave, onPickPlayer, onRemovePlayer }: {
   spot: TeamSpot | null
   inGame: string[]
+  /** Set when an empty spot can be turned into credit (paid, 24+ hours before open play). */
+  onCredit: (() => void) | null
   onDismiss: () => void
   onSave: (name: string) => Promise<void>
   onPickPlayer: (playerId: string) => Promise<void>
@@ -149,6 +169,9 @@ function SpotSheet({ spot, inGame, onDismiss, onSave, onPickPlayer, onRemovePlay
         <Button testID="team-spot-save" label={TEAM_COPY.save} loading={saving} onPress={() => { void save(name) }} />
         {spot && !isOpenSpot(spot.first_name) && (
           <Button testID="team-spot-clear" label={TEAM_COPY.clear} variant="ghost" onPress={() => { void save('') }} />
+        )}
+        {spot && isOpenSpot(spot.first_name) && onCredit && (
+          <Button testID="team-spot-credit" label={TEAM_COPY.takeCredit} icon="ticket-outline" variant="secondary" onPress={onCredit} />
         )}
       </View>
     </BottomSheet>

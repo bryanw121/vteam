@@ -3202,6 +3202,8 @@ export type PayToJoinApi = {
   joinTeam: (names: string[]) => Promise<boolean>
   /** Name, rename or clear (empty) a teammate spot, before or after paying, until the start. */
   renameSpot: (spotId: string, name: string) => Promise<boolean>
+  /** Turn an empty team spot into an open play credit (24+ hours out, paid, open play). */
+  creditSpot: (spotId: string) => Promise<boolean>
   /** Fill a named or open spot with a VTeam player (Dec 5 2026). */
   setSpotPlayer: (spotId: string, playerId: string) => Promise<boolean>
   /** Take a player off the team: their spot goes back to open. */

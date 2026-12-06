@@ -128,6 +128,8 @@ export const ANALYTICS_EVENTS = {
   plusOnePlayerAdded: 'plus_one_player_added',
   /** A team spot was filled with a VTeam player. */
   payTeamSpotPlayer: 'pay_team_spot_player',
+  /** The pass holder turned an empty team spot into an open play credit. */
+  payTeamSpotCredited: 'pay_team_spot_credited',
   /** Their hold was marked paid while the screen was open. */
   payHoldPaid: 'pay_hold_paid',
   /** Their hold ran out and the spot went. */
