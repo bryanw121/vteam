@@ -75,23 +75,23 @@ function ExternalProgramCardInner({ program: p, compact = false, menuInset = fal
         </View>
       )}
       <View style={shared.externalBody}>
-        <Text style={[shared.externalKicker, menuInset && { paddingRight: 36 }]} numberOfLines={1}>{programKicker(p)}</Text>
+        <Text style={[shared.externalKicker, menuInset && { paddingRight: 36 }]}>{programKicker(p)}</Text>
         {p.kind === 'tournament' && !compact ? (
           <View style={{ marginBottom: 4 }}>
             <TimePill label="All day" accessibilityLabel="All day" />
           </View>
         ) : null}
-        <Text style={shared.externalTitle} numberOfLines={2}>{p.title}</Text>
-        {where ? <Text style={shared.externalMeta} numberOfLines={1}>{where}</Text> : null}
+        <Text style={shared.externalTitle}>{p.title}</Text>
+        {where ? <Text style={shared.externalMeta}>{where}</Text> : null}
         {/* The days it's on, always: a tournament list isn't tied to the selected day. */}
         {when ? (
-          <Text style={relative ? shared.programWhen : shared.externalMeta} numberOfLines={2} testID="external-program-when">
+          <Text style={relative ? shared.programWhen : shared.externalMeta} testID="external-program-when">
             {relative ? `${relative} · ${when}` : when}
           </Text>
         ) : null}
-        {price ? <Text style={shared.externalMeta} numberOfLines={1}>{price}</Text> : null}
+        {price ? <Text style={shared.externalMeta}>{price}</Text> : null}
         {urgency || deadline ? (
-          <Text style={urgency ? shared.externalFinding : shared.externalMeta} numberOfLines={1} testID="external-program-deadline">
+          <Text style={urgency ? shared.externalFinding : shared.externalMeta} testID="external-program-deadline">
             {urgency ? `${urgency} · ${deadline}` : deadline}
           </Text>
         ) : null}
