@@ -12,7 +12,7 @@
  * on beta changed in this push, or left the PR, the PR's beta changes are rolled back first and
  * everything is applied again, so beta always matches the PR's files.
  * rollback: beta_meta.rollback_pr(pr), when beta's ledger has the PR.
- * Uses the Supabase Management API with SUPABASE_BETA_ACCESS_TOKEN; without it, it says so and
+ * Uses the Supabase Management API with SUPABASE_ACCESS_TOKEN (the production environment's); without it, it says so and
  * does nothing (the drift check then names the SQL to run by hand).
  */
 import { execFileSync } from 'node:child_process'
@@ -70,10 +70,10 @@ async function main() {
   const mode = process.argv[2]
   const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined }
   const pr = arg('--pr')
-  const token = process.env.SUPABASE_BETA_ACCESS_TOKEN
+  const token = process.env.SUPABASE_ACCESS_TOKEN
   if (!pr) throw new Error('--pr is required')
   if (!token) {
-    say(`::notice::No SUPABASE_BETA_ACCESS_TOKEN secret: beta not changed. Apply #${pr}'s migrations to beta by hand (CLAUDE.md, Schema migrations).`)
+    say(`::notice::No SUPABASE_ACCESS_TOKEN: beta not changed. Apply #${pr}'s migrations to beta by hand (CLAUDE.md, Schema migrations).`)
     return
   }
   const onBeta = await ledgerFor(pr, token)
