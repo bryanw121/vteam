@@ -934,5 +934,37 @@
     "status": "approved",
     "summary": "a11y baseline accepts 137 phone findings, today 5 (dark 0): 132 could come back unnoticed. Strict mode in CI makes slack in a11y, UI consistency, stability (at its halving threshold) and startup request counts a failure, with the file to commit; catch-up PR banks today's counts. Same pattern as Skelly's app-js-budget test.",
     "issue": 528
+  },
+  {
+    "date": "2026-12-06",
+    "n": 1,
+    "title": "Back from the background, the app never says \"VTeam isn't answering\"",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "iOS/Android: probe at once on resume (AppState, sharing #584's wake) and don't count requests the phone cut off while in the background; 8 false outages from 5 TestFlight players since Dec 5."
+  },
+  {
+    "date": "2026-12-06",
+    "n": 2,
+    "title": "Every leave asks: the waitlist, a request and an unpaid spot get the leave sheet",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Leave waitlist and Cancel request delete on one tap (40-56 ms, no dialog); they and Give up spot open the leave sheet with their own lines; a destructive-flow browser check fails any write before a dialog."
+  },
+  {
+    "date": "2026-12-06",
+    "n": 3,
+    "title": "Every server call type-checked: drop 17 `as never` casts the types no longer need",
+    "bucket": "refactor",
+    "status": "proposed",
+    "summary": "17 RPC calls (payments, credits, team passes, bring list, no-show, tournament save) cast names the regenerated types already know; removing them finds one real mismatch; a test keeps new ones out."
+  },
+  {
+    "date": "2026-12-06",
+    "n": 4,
+    "title": "Game photos: everyone who played adds the day's pictures to the game",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "Meetup/Heylo-style event albums: attendees and the host add up to 10 photos for a week after a game; private bucket with signed URLs, reports, one folded notification."
   }
 ]
