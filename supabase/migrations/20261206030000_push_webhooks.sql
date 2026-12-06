@@ -80,6 +80,7 @@ $$;
 revoke all on function public.messages_push_webhook() from public, anon, authenticated;
 
 -- The dashboard webhook (live only) is replaced; on beta it never existed.
+-- contract: the dashboard trigger sent no auth the functions accept (every push 401'd, #541); notifications_push_webhook below replaces it in the same migration, and no app code reads it.
 drop trigger if exists send_notification_push on public.notifications;
 
 drop trigger if exists notifications_push_webhook on public.notifications;
