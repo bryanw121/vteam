@@ -5,19 +5,29 @@ import { supabase } from '../../lib/supabase'
 import { toast } from '../../lib/toast'
 import { CLUB_AVATARS_BUCKET } from '../../constants'
 import { resolveClubAvatarUri } from '../../utils'
-import { clubMediaColumn, clubMediaPath, isClubStoragePath } from '../../utils/clubForm'
+import { clubMediaColumn, clubMediaPath } from '../../utils/clubForm'
+import { replaceStoredFile } from '../../lib/storedFile'
 import type { ClubMediaKind, ClubWithDetails } from '../../types'
 
-/** Upload a club photo, remove the one it replaces, and point the club at it. Toasts on failure; true when saved. */
+/** Upload a club photo, point the club at it, then remove the one it replaced. Toasts on failure; true when saved. */
 export async function uploadClubPhoto(club: Pick<ClubWithDetails, 'id' | 'avatar_url' | 'cover_url'>, kind: ClubMediaKind, file: Blob, mimeType: string): Promise<boolean> {
-  const path = clubMediaPath(club.id, kind, mimeType, Date.now())
-  const oldPath = kind === 'avatar' ? club.avatar_url : club.cover_url
-  if (isClubStoragePath(oldPath)) await supabase.storage.from(CLUB_AVATARS_BUCKET).remove([oldPath])
-  const { error: uploadError } = await supabase.storage.from(CLUB_AVATARS_BUCKET).upload(path, file, { contentType: mimeType })
-  if (uploadError) { toast.error("Couldn't upload the photo", uploadError); return false }
-  const { error: updateError } = await supabase.from('clubs').update({ [clubMediaColumn(kind)]: path }).eq('id', club.id)
-  if (updateError) { toast.error("Couldn't save the photo", updateError); return false }
-  return true
+  try {
+    await replaceStoredFile({
+      bucket: CLUB_AVATARS_BUCKET,
+      path: clubMediaPath(club.id, kind, mimeType, Date.now()),
+      body: file,
+      contentType: mimeType,
+      oldPath: kind === 'avatar' ? club.avatar_url : club.cover_url,
+      save: async path => {
+        const { error } = await supabase.from('clubs').update({ [clubMediaColumn(kind)]: path }).eq('id', club.id)
+        if (error) throw error
+      },
+    })
+    return true
+  } catch (e) {
+    toast.error("Couldn't upload the photo", e)
+    return false
+  }
 }
 
 /**
