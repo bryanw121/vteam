@@ -9,7 +9,6 @@ import { Text, TextInput } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Stack, useRouter } from 'expo-router'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { supabase } from '../../../../lib/supabase'
 import { queryKey, useFocusRefetch, useQuery } from '../../../../lib/query'
 import { useSession } from '../../../../contexts/session'
@@ -35,7 +34,6 @@ const EMPTY_CLUBS: ClubListItem[] = []
 
 export default function ClubsScreen() {
   const router = useRouter()
-  const insets = useSafeAreaInsets()
   const { docScrollActive, tabBarHeight } = useTabsShell()
   const { activeTabIndex } = useTabsActive()
   const isActive = activeTabIndex === CLUBS_TAB_INDEX
@@ -212,7 +210,7 @@ export default function ClubsScreen() {
   )
 
   return (
-    <View style={[shared.screen, { paddingTop: insets.top }, docScrollActive && ({ flex: undefined } as any)]}>
+    <View style={[shared.screen, docScrollActive && ({ flex: undefined } as any)]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       {!clubsQuery.data ? (
