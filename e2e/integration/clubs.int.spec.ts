@@ -75,6 +75,15 @@ test('game alerts: the bell turns on and off', async () => {
   await ok('alerts off', () => me.db.rpc('set_club_game_alerts', { p_club_id: clubId, p_on: false }))
 })
 
+test('club colors (Dec 5 2026): readable colors and a layout save, white is refused', async () => {
+  test.skip(!clubId)
+  expect(await refused('a white club color', () => me.db.from('clubs').update({ colors: ['#0B6E8A', '#FFFFFF'] }).eq('id', clubId))).toBe('23514')
+  expect(await refused('four colors', () => me.db.from('clubs').update({ colors: ['#0B6E8A', '#0B6E8A', '#0B6E8A', '#0B6E8A'] }).eq('id', clubId))).toBe('23514')
+  await ok('save colors', () => me.db.from('clubs').update({ colors: ['#0B6E8A', '#9A6B00'], color_layout: 'diagonal' }).eq('id', clubId))
+  const row = await ok('read colors', () => me.db.from('clubs').select('colors, color_layout').eq('id', clubId).single())
+  expect(row).toEqual({ colors: ['#0B6E8A', '#9A6B00'], color_layout: 'diagonal' })
+})
+
 test("the club chat exists and the owner can post in it", async () => {
   test.skip(!clubId)
   const conv = await ok('club conversation', () => me.db.from('conversations').select('id').eq('club_id', clubId).maybeSingle()) as { id: string } | null

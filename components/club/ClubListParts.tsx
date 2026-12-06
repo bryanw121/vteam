@@ -8,6 +8,8 @@ import { resolveClubAvatarUri } from '../../utils'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import { useClubMembership } from '../../hooks/club/useClubMembership'
 import type { ClubListItem, MajorCity } from '../../types'
+import { ClubPaint } from './ClubPaint'
+import { clubStyleOf } from '../../utils/clubStyle'
 
 /** PostgREST usually returns one embedded row as an object; normalize if it ever comes back as a single-element array. */
 export function resolvedMajorCity(c: ClubListItem): MajorCity | null {
@@ -26,10 +28,10 @@ export { clubInitials, nameColor } from '../../utils/nameTile'
 import { clubInitials, nameColor } from '../../utils/nameTile'
 
 /** A picture, or the name's initials on the name's colour: rounded square (clubs) or, with radius size / 2, a circle (people). */
-export function InitialsTile({ name, uri, size, radius }: { name: string; uri: string | null; size: number; radius: number }) {
+export function InitialsTile({ name, uri, size, radius, color }: { name: string; uri: string | null; size: number; radius: number; color?: string | null }) {
   const initialsSize = size > TILE / 2 ? theme.font.heading.hero : theme.font.heading.sm
   return (
-    <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0, backgroundColor: nameColor(name), alignItems: 'center', justifyContent: 'center' }}>
+    <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0, backgroundColor: color ?? nameColor(name), alignItems: 'center', justifyContent: 'center' }}>
       {uri ? (
         <Image source={{ uri }} style={{ width: size, height: size }} contentFit="cover" transition={150} />
       ) : (
@@ -42,14 +44,23 @@ export function InitialsTile({ name, uri, size, radius }: { name: string; uri: s
 }
 
 /** The club's picture (resolved from storage), or its initials on its colour, as a rounded square. */
-export function ClubAvatarTile({ club, size, radius }: { club: Pick<ClubListItem, 'name' | 'avatar_url'>; size: number; radius: number }) {
+export function ClubAvatarTile({ club, size, radius }: { club: Pick<ClubListItem, 'name' | 'avatar_url'> & { colors?: string[] | null; color_layout?: string | null }; size: number; radius: number }) {
   const [uri, setUri] = useState<string | null>(null)
   useEffect(() => {
     let cancelled = false
     resolveClubAvatarUri(club.avatar_url).then(u => { if (!cancelled) setUri(u) })
     return () => { cancelled = true }
   }, [club.avatar_url])
-  return <InitialsTile name={club.name} uri={uri} size={size} radius={radius} />
+  // The club's main color (Dec 5 2026) behind its initials, and as a ring around its picture.
+  const style = clubStyleOf(club)
+  const tile = <InitialsTile name={club.name} uri={uri} size={size} radius={radius} color={style?.colors[0] ?? null} />
+  if (!style || !uri) return tile
+  return (
+    <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', padding: 3 }} testID="club-tile-colors">
+      <ClubPaint colors={style.colors} layout={style.layout} />
+      <InitialsTile name={club.name} uri={uri} size={size - 6} radius={Math.max(0, radius - 3)} />
+    </View>
+  )
 }
 
 /** One of your clubs: a big tile, its name, and your role or its size. */

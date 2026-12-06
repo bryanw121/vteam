@@ -444,7 +444,8 @@ export type EventWithDetails = Event & {
   /** List/card queries only: waitlisted RSVPs count. */
   event_attendees_waitlisted?: EventAttendeeCountEmbed[]
   event_tags?: { tag_id: string; tags: Tag }[]
-  clubs?: { id: string; name: string; avatar_url: string | null } | null
+  /** The game's club, with its colors (Dec 5 2026) when its owner picked them. */
+  clubs?: { id: string; name: string; avatar_url: string | null; colors?: string[] | null; color_layout?: string | null } | null
   attendee_previews?: Array<{
     user_id: string
     profiles: Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> | null
@@ -2715,7 +2716,7 @@ export type FeedbackFieldErrors = { title?: string; description?: string; platfo
 
 /** Report a player (#243): why, and where it happened. Match `user_reports`' checks. */
 export type ReportReason = 'harassment' | 'hate' | 'spam' | 'unsafe_play' | 'fake_profile' | 'other'
-export type ReportContextKind = 'profile' | 'dm' | 'message' | 'event_comment' | 'club_post'
+export type ReportContextKind = 'profile' | 'dm' | 'message' | 'event_comment' | 'club_post' | 'club'
 export type ReportStatus = 'open' | 'dismissed' | 'warned' | 'suspended'
 export type ReportAction = 'dismiss' | 'warn' | 'suspend'
 
