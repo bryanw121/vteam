@@ -130,6 +130,9 @@ async function listUnreadTotal(page: Page) {
 // Suite
 // ---------------------------------------------------------------------------
 
+/** How long a member search may take on beta before the result must show. */
+const SEARCH_RESULT_TIMEOUT_MS = 20_000
+
 test.describe('Chat', () => {
   test.beforeEach(async ({ page }, testInfo) => {
     // Forward browser console errors to the test output so CI logs show them
@@ -206,15 +209,16 @@ test.describe('Chat', () => {
     await page.getByRole('button', { name: 'New message' }).click()
     await page.waitForTimeout(500)
     await page.getByRole('textbox').fill('e2ebud')
-    await page.waitForTimeout(1500)
-    await expect(page.getByText('@e2ebuddy')).toBeVisible()
+    // Wait for the answer, not a fixed time: beta (a free Nano server) can take
+    // several seconds, and a 1.5 s sleep + 5 s expect failed 2 of 18 PR runs (Dec 6 2026).
+    await expect(page.getByText('@e2ebuddy')).toBeVisible({ timeout: SEARCH_RESULT_TIMEOUT_MS })
   })
 
   test('selecting a user from compose opens the conversation', async ({ page }) => {
     await page.getByRole('button', { name: 'New message' }).click()
     await page.waitForTimeout(500)
     await page.getByRole('textbox').fill('e2ebud')
-    await page.waitForTimeout(1500)
+    await expect(page.getByText('@e2ebuddy').first()).toBeVisible({ timeout: SEARCH_RESULT_TIMEOUT_MS })
     // Target the @username, not the display name: a member can rename
     // themselves at any time, and this test previously hard-coded a first/last
     // name that has since changed. The username is the stable identifier, and

@@ -16,6 +16,7 @@ import {
 
 const SENDER = 'sender-id'
 const CONVERSATION = 'conversation-id'
+const DB_SECRET = 'd'.repeat(64)
 
 const webhook = (record: Record<string, unknown> = {}) => ({
   type: 'INSERT',
@@ -44,6 +45,7 @@ function setup(opts: {
 } = {}) {
   const members = opts.members ?? ['alice', 'bob']
   const db = fakeSupabase({
+    rpc: { push_webhook_secret: { data: DB_SECRET } },
     results: {
       // The sender (maybeSingle), or the recipients' usernames (.in): each member's username is its id.
       'profiles.select': (call) => {
@@ -80,6 +82,13 @@ Deno.test('401 without auth, or with the wrong bearer or secret', async () => {
   assert.equal((await send(webhook(), { Authorization: 'Bearer nope' })).status, 401)
   assert.equal((await send(webhook(), { 'x-webhook-secret': 'nope' })).status, 401)
   assert.equal(db.calls.length, 0)
+})
+
+// #541: the messages trigger sends the database's own secret (push_webhook_secret()).
+Deno.test('accepts the database secret the trigger sends, refuses a wrong one', async () => {
+  const { send } = setup()
+  assert.equal((await send(webhook(), { 'x-webhook-secret': DB_SECRET })).status, 200)
+  assert.equal((await send(webhook({ id: 'other-message' }), { 'x-webhook-secret': 'e'.repeat(64) })).status, 401)
 })
 
 Deno.test('accepts the x-webhook-secret header', async () => {
