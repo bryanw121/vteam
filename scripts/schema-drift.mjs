@@ -54,10 +54,8 @@ const PROJECTS = {
 const ALLOWED = {
   // Sends kudos reminder notifications to real attendees; beta must never notify anyone.
   'cron:kudos-reminders': 'live',
-  // Database Webhook notifications INSERT -> send-notification-push (#132). Created in the live
-  // dashboard because it embeds live's service-role key and pushes to real phones; beta has no
-  // push credentials and must never notify anyone.
-  'trigger:public.notifications.send_notification_push': 'live',
+  // The push webhooks are migration triggers since #541 (on both; they send nothing without the
+  // `project_url` Vault secret, which beta doesn't have), so the dashboard webhook is gone.
 }
 
 /**
