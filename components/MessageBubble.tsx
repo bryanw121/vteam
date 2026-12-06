@@ -10,7 +10,10 @@ import { profileAvatarSmallUri } from '../utils'
 import { useChatImageUrl } from '../hooks/useChatImageUrl'
 import type { ViewInstance } from 'react-native'
 import { formatDate, formatTime as formatClock } from '../utils/dateFormat'
-import { hitSquare, hitV } from '../utils/hitArea'
+import { hitV, TAP_MIN } from '../utils/hitArea'
+
+/** The author line's drawn height (font xs, one line): its link pads up to 44 pt from this. */
+const AUTHOR_LINE = 14
 
 const REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '🔥', '👏']
 
@@ -285,7 +288,7 @@ export function MessageBubble({
           <Pressable
             disabled={!openAuthor}
             onPress={openAuthor}
-            style={hitSquare(28)}
+            style={{ width: TAP_MIN, height: TAP_MIN, margin: -(TAP_MIN - 28) / 2, alignItems: 'center', justifyContent: 'center' }}
             role={openAuthor ? 'link' : undefined}
             accessibilityRole={openAuthor ? 'link' : undefined}
             accessibilityLabel={openAuthor ? authorLinkLabel : undefined}
@@ -319,7 +322,7 @@ export function MessageBubble({
             <Pressable
               disabled={!openAuthor}
               onPress={openAuthor}
-              style={[{ flexShrink: 1 }, openAuthor ? hitV(16) : null]}
+              style={[{ flexShrink: 1, minWidth: TAP_MIN }, openAuthor ? hitV(AUTHOR_LINE) : null]}
               role={openAuthor ? 'link' : undefined}
               accessibilityRole={openAuthor ? 'link' : undefined}
               accessibilityLabel={openAuthor ? authorLinkLabel : undefined}
