@@ -114,3 +114,13 @@ export function placeTourCard(args: {
   const arrowX = clamp(centerX - x, ARROW_CORNER_CLEARANCE, card.width - ARROW_CORNER_CLEARANCE)
   return { x, y, side, arrowX }
 }
+
+/**
+ * How long a step waits for its target before it's skipped, and how long one measure may take.
+ * The apps get longer (Dec 6 2026): on CI's phone emulators a tab switch or the collapsing Events
+ * header settling took over 1.5 s, so the intro tour skipped Host (iPhone) or Clubs (Android).
+ * Waiting longer only delays a step whose target really is missing.
+ */
+export function tourTiming(os: string): { targetWaitMs: number; measureTimeoutMs: number } {
+  return os === 'web' ? { targetWaitMs: 1500, measureTimeoutMs: 250 } : { targetWaitMs: 4000, measureTimeoutMs: 600 }
+}

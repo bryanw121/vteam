@@ -39,6 +39,7 @@ const SETTLE_MS = 700
  */
 export function startAppearanceFollow(): () => void {
   let timer: ReturnType<typeof setTimeout> | null = null
+  const startDevice = Appearance.getColorScheme()
   const check = () => {
     if (timer) clearTimeout(timer)
     timer = setTimeout(() => {
@@ -48,6 +49,7 @@ export function startAppearanceFollow(): () => void {
         pref: readAppearancePref(),
         loaded: colorScheme,
         device: Appearance.getColorScheme(),
+        startDevice,
         active: AppState.currentState === 'active',
         typing: Keyboard.isVisible(),
         now,
@@ -62,7 +64,6 @@ export function startAppearanceFollow(): () => void {
   }
   const a = Appearance.addChangeListener(check)
   const s = AppState.addEventListener('change', (state) => { if (state === 'active') check() })
-  check()
   return () => {
     if (timer) clearTimeout(timer)
     a.remove()

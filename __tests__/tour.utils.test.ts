@@ -1,4 +1,4 @@
-import { findShowableStep, isRectOnScreen, placeTourCard, scrimRects, spotlightRect, tourCardWidth, TOUR_CARD_GAP, TOUR_EDGE_MARGIN } from '../utils/tour'
+import { findShowableStep, isRectOnScreen, placeTourCard, scrimRects, spotlightRect, tourCardWidth, TOUR_CARD_GAP, TOUR_EDGE_MARGIN, tourTiming } from '../utils/tour'
 import { TOURS } from '../constants/tours'
 
 const viewport = { width: 390, height: 844 }
@@ -104,5 +104,16 @@ describe('TOURS', () => {
         expect(step.body.length).toBeLessThanOrEqual(140)
       }
     }
+  })
+})
+
+describe('tourTiming', () => {
+  // The intro tour skipped Host on the iPhone simulator and Clubs on the Android emulator
+  // (Dec 6 2026): targets took longer than 1.5 s to settle there.
+  it('gives the apps room for slow phones, web stays quick', () => {
+    expect(tourTiming('ios').targetWaitMs).toBeGreaterThanOrEqual(4000)
+    expect(tourTiming('android').targetWaitMs).toBeGreaterThanOrEqual(4000)
+    expect(tourTiming('ios').measureTimeoutMs).toBeGreaterThan(tourTiming('web').measureTimeoutMs)
+    expect(tourTiming('web').targetWaitMs).toBe(1500)
   })
 })
