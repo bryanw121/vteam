@@ -75,10 +75,11 @@ function dispatch() {
 }
 
 /** conclusion of a workflow's newest run since `since` (or of a given run id) */
-function workflowResult(wf, since, runId) {
+function workflowResult(wf, since, runId, branch = 'main') {
+  // The newest run on the build's branch (other branches' PR runs test other code).
   const run = runId
     ? gh([`repos/${REPO}/actions/runs/${runId}`])
-    : (gh([`repos/${REPO}/actions/workflows/${wf}/runs?per_page=20`]).workflow_runs || []).find(
+    : (gh([`repos/${REPO}/actions/workflows/${wf}/runs?branch=${branch}&per_page=20`]).workflow_runs || []).find(
         r => !since || r.created_at >= since,
       )
   if (!run) return { status: 'pending', url: null, note: 'no run yet' }
@@ -114,7 +115,7 @@ function report() {
 
   const results = {}
   for (const wf of new Set([...DISPATCH, ...Object.values(LAYER_WORKFLOW)])) {
-    results[wf] = workflowResult(wf, wf === 'ci.yml' ? undefined : since, wf === 'ci.yml' ? ciRun : undefined)
+    results[wf] = workflowResult(wf, wf === 'ci.yml' ? undefined : since, wf === 'ci.yml' ? ciRun : undefined, run.branch ?? 'main')
   }
 
   const rows = []
