@@ -114,6 +114,8 @@ export const ANALYTICS_EVENTS = {
   courtQueueEnded: 'court_queue_ended',
   /** Settings → Display → Appearance. props: { to (system | light | dark), applied (unchanged | reloading | next-launch) } */
   appearanceChanged: 'appearance_changed',
+  /** Native, Match device: the phone switched light/dark and the app restarted in it. props: { to } */
+  appearanceFollowed: 'appearance_followed',
   /** Pay to join (#448): the viewer joined a game paid on Squarespace and their 10-minute hold began. */
   payHoldStarted: 'pay_hold_started',
   /** They opened the store's product page. props: { team } */

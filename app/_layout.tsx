@@ -36,6 +36,7 @@ import { startQuerySnapshot } from '../lib/querySnapshot'
 import { isSafeStart } from '../lib/crashRecovery'
 import { noteScreen, screenPattern, setUsageUser, startUsageTracking } from '../lib/analytics'
 import { startStaleBuildWatch } from '../lib/staleBuild'
+import { startAppearanceFollow } from '../lib/appearance'
 import { startBackTracking } from '../lib/backNav'
 import { preloadRouteChunks } from '../lib/routePrefetch'
 
@@ -178,6 +179,8 @@ function RootNavigator() {
     if (!navReady) return
     return startStaleBuildWatch()
   }, [navReady])
+  // Native, Match device: restart in the new scheme when the phone switches light/dark (Dec 6 2026).
+  useEffect(() => startAppearanceFollow(), [])
   // Web: fetch the screens' code while idle, so opening one never shows a blank page first.
   useEffect(() => { if (navReady) preloadRouteChunks() }, [navReady])
   useEffect(() => {

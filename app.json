@@ -7,11 +7,6 @@
     "scheme": "vteam",
     "icon": "./assets/branding/vteam-app-icon.png",
     "userInterfaceStyle": "automatic",
-    "splash": {
-      "image": "./assets/splash-icon.png",
-      "resizeMode": "contain",
-      "backgroundColor": "#F7F3FF"
-    },
     "ios": {
       "supportsTablet": false,
       "bundleIdentifier": "com.vteamvolleyball.app",
@@ -50,6 +45,19 @@
     "plugins": [
       "expo-dev-client",
       "expo-router",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 120,
+          "resizeMode": "contain",
+          "backgroundColor": "#F7F3FF",
+          "dark": {
+            "image": "./assets/splash-icon.png",
+            "backgroundColor": "#140C24"
+          }
+        }
+      ],
       "@react-native-community/datetimepicker",
       [
         "expo-image-picker",
