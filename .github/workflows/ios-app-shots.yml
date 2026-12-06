@@ -94,7 +94,7 @@ jobs:
           xcrun simctl boot "$SIM"
           xcrun simctl bootstatus "$SIM" -b
           xcrun simctl install "$SIM" "$APP"
-          # Skip the "Open in VTeam?" prompt for vteam:// links.
+          # The "Open in VTeam?" link prompt is tapped by shots.sh (Maestro), not skipped (#544).
           xcrun simctl privacy "$SIM" grant all com.vteamvolleyball.app || true
       - name: Install Maestro
         run: |
