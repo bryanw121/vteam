@@ -23,17 +23,17 @@ function settingsSaved(page: Page): Promise<Response> {
 
 const ONE_HOUR = 'reminder-lead-60'
 
-/** A settings switch's checkbox (react-native-web puts the testID on the wrapper and the state on the input). */
-const switchInput = (page: Page, id: string) => page.getByTestId(id).locator('input[role="switch"]')
+/** A settings row is itself the switch on the web (role="switch", aria-checked). */
+const settingSwitch = (page: Page, id: string) => page.getByTestId(id)
 
 async function oneHourOn(page: Page): Promise<boolean> {
-  return switchInput(page, ONE_HOUR).isChecked()
+  return (await settingSwitch(page, ONE_HOUR).getAttribute('aria-checked')) === 'true'
 }
 
 async function openReminders(page: Page): Promise<void> {
   const myGames = page.getByTestId('notification-group-my_games')
   // A previous run may have turned My games off: turn it back on, which brings the line back.
-  if (!(await switchInput(page, 'notification-group-my_games').isChecked())) await myGames.click()
+  if ((await myGames.getAttribute('aria-checked')) !== 'true') await myGames.click()
   await page.getByTestId('reminders-change').click()
   await expect(page.getByTestId('reminder-sheet')).toBeVisible()
 }
@@ -50,7 +50,7 @@ test('Reminders: choose when they come, saved to the account', async ({ page }) 
     const saved = settingsSaved(page)
     await page.getByTestId(ONE_HOUR).click()
     expect((await saved).ok()).toBe(true)
-    await expect(switchInput(page, ONE_HOUR)).toBeChecked({ checked: !original })
+    await expect(settingSwitch(page, ONE_HOUR)).toHaveAttribute('aria-checked', String(!original))
 
     // Saved on the account, not just on screen.
     const reloaded = settingsLoaded(page)
@@ -58,7 +58,7 @@ test('Reminders: choose when they come, saved to the account', async ({ page }) 
     await reloaded
     await expect(groups).toContainText(original ? /Reminders(?!.*1 hour before)/ : /1 hour before/, { timeout: 20_000 })
     await openReminders(page)
-    await expect(switchInput(page, ONE_HOUR)).toBeChecked({ checked: !original })
+    await expect(settingSwitch(page, ONE_HOUR)).toHaveAttribute('aria-checked', String(!original))
   } finally {
     if ((await oneHourOn(page)) !== original) {
       const restored = settingsSaved(page)

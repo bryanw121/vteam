@@ -15,7 +15,6 @@ import {
   patchPushOn,
 } from '../../../../utils/notificationPrefs'
 import { reminderLeadsOf } from '../../../../utils/reminders'
-import { hitV } from '../../../../utils/hitArea'
 import type { NotificationGroup, NotificationPrefs, NotificationType } from '../../../../types'
 import { NotificationSettingRow as Row } from '../../../../components/profile/NotificationSettingRow'
 import { WebPushCard } from '../../../../components/settings/WebPushCard'
@@ -109,7 +108,7 @@ export default function NotificationSettingsScreen() {
               role="button"
               aria-expanded={fineTune}
               testID="notification-fine-tune"
-              style={[{ alignSelf: 'center', marginTop: theme.spacing.md }, hitV(20)]}
+              style={[shared.settingLinkTap, { alignSelf: 'center', marginTop: theme.spacing.sm }]}
             >
               <Text style={shared.settingLink}>{fineTune ? 'Hide the list' : 'Fine-tune each one ›'}</Text>
             </Pressable>

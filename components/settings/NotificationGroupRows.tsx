@@ -9,7 +9,6 @@ import { REMINDER_LEAD_OPTIONS } from '../../constants/notifications'
 import { NOTIFICATION_GROUPS } from '../../constants/notificationGroups'
 import { isGroupOn } from '../../utils/notificationPrefs'
 import { remindersSummary } from '../../utils/reminders'
-import { hitV } from '../../utils/hitArea'
 import type { GameAlertsSheetProps, NotificationGroupRowsProps, NotificationSubLineProps, ReminderLeadsSheetProps } from '../../types'
 
 /** The line under a group's switch: what it's set to, and Change. */
@@ -17,7 +16,7 @@ function SubLine({ text, onChange, testID, label }: NotificationSubLineProps) {
   return (
     <View style={shared.settingSubLine}>
       <Text style={[shared.captionStrong, { flex: 1 }]}>{text}</Text>
-      <Pressable onPress={onChange} role="button" aria-label={label} testID={testID} style={hitV(20)}>
+      <Pressable onPress={onChange} role="button" aria-label={label} testID={testID} style={shared.settingLinkTap}>
         <Text style={shared.settingLink}>Change</Text>
       </Pressable>
     </View>
