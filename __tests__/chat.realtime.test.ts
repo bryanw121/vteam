@@ -8,6 +8,7 @@ import {
   chatTopics,
   confirmSent,
   conversationsBindings,
+  inboxBindings,
   createDebouncedCall,
   mergeLatestPage,
   newMessageId,
@@ -20,22 +21,23 @@ import {
 import type { ConversationRow, MessageRecord, MessageWithDetails } from '../types'
 
 const noop = () => {}
-const spec = (bs: { event: string; table: string; filter?: string; schema?: string }[]) =>
-  bs.map(b => [b.event, b.schema ?? 'public', b.table, b.filter ?? ''].join('|')).sort()
+const spec = (bs: { event: string; table: string; filter?: string; schema?: string; broadcast?: true }[]) =>
+  bs.map(b => (b.broadcast ? 'broadcast|' : '') + [b.event, b.schema ?? 'public', b.table, b.filter ?? ''].join('|')).sort()
 
 // ── Topics & bindings ────────────────────────────────────────────────────────
 
 describe('chat realtime topics', () => {
   it('scopes every topic to its conversation or user', () => {
     expect(chatTopics.messages('c1')).toBe('messages:c1')
-    expect(chatTopics.reactions('c1')).toBe('reactions:c1')
+    expect(chatTopics.reactions('c1')).toBe('chat:c1')
     expect(chatTopics.conversations('u1')).toBe('conversations:u1')
+    expect(chatTopics.inbox('u1')).toBe('user:u1')
     expect(chatTopics.silences('u1')).toBe('silences:u1')
   })
 
   it('never reuses a topic name across purposes', () => {
     const names = [
-      chatTopics.messages('x'), chatTopics.reactions('x'), chatTopics.conversations('x'), chatTopics.silences('x'),
+      chatTopics.messages('x'), chatTopics.reactions('x'), chatTopics.conversations('x'), chatTopics.silences('x'), chatTopics.inbox('x'),
     ]
     expect(new Set(names).size).toBe(names.length)
   })
@@ -45,8 +47,10 @@ describe('chat realtime topics', () => {
     const a = messagesBindings('c1', { onInsert: noop, onUpdate: noop })
     const b = messagesBindings('c1', { onInsert: () => 1, onUpdate: () => 2 })
     expect(spec(a)).toEqual(spec(b))
-    expect(spec(conversationsBindings('u1', { onMessageInsert: noop, onMessageUpdate: noop, onMembershipUpdate: noop })))
-      .toEqual(spec(conversationsBindings('u1', { onMessageInsert: () => 1, onMessageUpdate: () => 2, onMembershipUpdate: () => 3 })))
+    expect(spec(conversationsBindings('u1', { onMembershipUpdate: noop })))
+      .toEqual(spec(conversationsBindings('u1', { onMembershipUpdate: () => 3 })))
+    expect(spec(inboxBindings({ onMessageInsert: noop, onMessageUpdate: noop })))
+      .toEqual(spec(inboxBindings({ onMessageInsert: () => 1, onMessageUpdate: () => 2 })))
     expect(spec(silencesBindings('u1', { onChange: noop }))).toEqual(spec(silencesBindings('u1', { onChange: () => 1 })))
   })
 
@@ -55,13 +59,22 @@ describe('chat realtime topics', () => {
       'INSERT|public|messages|conversation_id=eq.c1',
       'UPDATE|public|messages|conversation_id=eq.c1',
     ])
-    expect(spec(conversationsBindings('u1', { onMessageInsert: noop, onMessageUpdate: noop, onMembershipUpdate: noop }))).toEqual([
-      'INSERT|public|messages|',
+    expect(spec(conversationsBindings('u1', { onMembershipUpdate: noop }))).toEqual([
       'UPDATE|public|conversation_members|user_id=eq.u1',
-      'UPDATE|public|messages|',
     ])
     expect(spec(silencesBindings('u1', { onChange: noop }))).toEqual(['*|public|chat_silences|user_id=eq.u1'])
-    expect(spec(reactionsBindings({ onChange: noop }))).toEqual(['*|public|message_reactions|'])
+  })
+
+  it('receives every-member traffic as private broadcasts, never as an unfiltered table subscription', () => {
+    expect(spec(inboxBindings({ onMessageInsert: noop, onMessageUpdate: noop }))).toEqual([
+      'broadcast|INSERT|public|messages|',
+      'broadcast|UPDATE|public|messages|',
+    ])
+    expect(spec(reactionsBindings({ onChange: noop }))).toEqual([
+      'broadcast|DELETE|public|message_reactions|',
+      'broadcast|INSERT|public|message_reactions|',
+      'broadcast|UPDATE|public|message_reactions|',
+    ])
   })
 
   it('routes each binding to its own handler', () => {

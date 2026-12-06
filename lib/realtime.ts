@@ -31,6 +31,17 @@ import { supabase } from './supabase'
  * - The wire channel name is `<topic>#<n>` (n increments per recreation) so a
  *   recreated channel never collides with the one still leaving, or with
  *   unmigrated code calling `supabase.channel(topic)` directly.
+ * - Broadcast (#chat-broadcast, Dec 2026): a binding with `broadcast: true`
+ *   listens for the event `<table>.<EVENT>` that a database trigger sends with
+ *   `realtime.send` to a private topic (`user:<id>`, `chat:<conversation>`).
+ *   The server routes those by the channel's exact name, so such a topic is
+ *   joined under its own name (no `#n`), as a private channel (Realtime
+ *   Authorization: RLS on `realtime.messages` decides who may join), and a
+ *   recreation waits for the old channel to finish leaving. The handler gets
+ *   the payload the trigger sent (`{ eventType, new, old }`, the same shape as
+ *   a Postgres change). Don't mix broadcast and Postgres-change bindings on
+ *   one topic. Use Broadcast for anything many players would subscribe to:
+ *   a Postgres change is RLS-checked once per subscriber, on one thread.
  */
 
 export type RealtimeEvent = 'INSERT' | 'UPDATE' | 'DELETE' | '*'
@@ -41,6 +52,8 @@ export type RealtimeBinding = {
   schema?: string
   table: string
   filter?: string
+  /** Listen for `<table>.<event>` broadcasts on the private topic instead of Postgres changes. */
+  broadcast?: true
   // Payload shape varies per table; callers narrow `payload.new` / `payload.old`.
   handler: (payload: any) => void
 }
@@ -86,6 +99,8 @@ type TopicEntry = {
   joins: number
   retryAttempt: number
   retryTimer: ReturnType<typeof setTimeout> | null
+  /** The previous channel's leave, awaited before a broadcast topic rejoins under the same name. */
+  leaving: Promise<unknown> | null
 }
 
 const BACKOFF_BASE_MS = 1_000
@@ -96,7 +111,13 @@ let appStateSub: NativeEventSubscription | null = null
 let lastAppState: AppStateStatus = (AppState.currentState ?? 'active') as AppStateStatus
 
 function bindingSig(b: Omit<RealtimeBinding, 'handler'>): string {
-  return [b.event, b.schema ?? 'public', b.table, b.filter ?? ''].join('|')
+  const sig = [b.event, b.schema ?? 'public', b.table, b.filter ?? ''].join('|')
+  return b.broadcast ? `broadcast|${sig}` : sig
+}
+
+/** The broadcast event a database trigger sends for `binding` (`messages.INSERT`). */
+export function broadcastEventName(b: Pick<RealtimeBinding, 'table' | 'event'>): string {
+  return `${b.table}.${b.event}`
 }
 
 function signatureOf(bindings: RealtimeBinding[]): string {
@@ -126,7 +147,11 @@ function teardownChannel(entry: TopicEntry): void {
   entry.channel = null
   entry.channelName = null
   entry.generation++
-  if (old) void supabase.removeChannel(old)
+  if (old) {
+    const leaving = Promise.resolve(supabase.removeChannel(old)).catch(() => undefined)
+    entry.leaving = leaving
+    void leaving.then(() => { if (entry.leaving === leaving) entry.leaving = null })
+  }
 }
 
 /**
@@ -137,13 +162,46 @@ function teardownChannel(entry: TopicEntry): void {
  */
 let wireSeq = 0
 
+function isBroadcastEntry(entry: TopicEntry): boolean {
+  return entry.specs.some(s => s.broadcast)
+}
+
 function openChannel(entry: TopicEntry): void {
   teardownChannel(entry)
   const generation = entry.generation
-  const name = `${entry.topic}#${++wireSeq}`
-  let channel = supabase.channel(name)
+  if (isBroadcastEntry(entry)) {
+    // Same wire name as the channel still leaving: wait for it, or supabase.channel()
+    // would hand that one back.
+    entry.status = 'joining'
+    const leaving = entry.leaving
+    if (!leaving) {
+      joinChannel(entry, generation)
+      return
+    }
+    void leaving.then(() => {
+      if (entry.generation === generation && topics.get(entry.topic) === entry) joinChannel(entry, generation)
+    })
+    return
+  }
+  joinChannel(entry, generation)
+}
+
+function joinChannel(entry: TopicEntry, generation: number): void {
+  const broadcast = isBroadcastEntry(entry)
+  const name = broadcast ? entry.topic : `${entry.topic}#${++wireSeq}`
+  let channel = broadcast ? supabase.channel(name, { config: { private: true } }) : supabase.channel(name)
   entry.specs.forEach((spec, i) => {
     const sig = entry.bindingSigs[i]
+    if (spec.broadcast) {
+      channel = channel.on(
+        'broadcast' as never,
+        { event: broadcastEventName(spec) } as never,
+        ((message: { payload?: unknown }) => {
+          if (entry.generation === generation) dispatch(entry, sig, message?.payload)
+        }) as never,
+      )
+      return
+    }
     const filter: { event: RealtimeEvent; schema: string; table: string; filter?: string } = {
       event: spec.event,
       schema: spec.schema ?? 'public',
@@ -219,7 +277,7 @@ function acquire(topic: string, sub: Subscriber): () => void {
   let entry = topics.get(topic)
   const signature = signatureOf(sub.bindings.current)
   if (!entry) {
-    const specs = sub.bindings.current.map(({ event, schema, table, filter }) => ({ event, schema, table, filter }))
+    const specs = sub.bindings.current.map(({ event, schema, table, filter, broadcast }) => ({ event, schema, table, filter, broadcast }))
     entry = {
       topic,
       signature,
@@ -233,6 +291,7 @@ function acquire(topic: string, sub: Subscriber): () => void {
       joins: 0,
       retryAttempt: 0,
       retryTimer: null,
+      leaving: null,
     }
     topics.set(topic, entry)
     ensureAppStateListener()
@@ -262,7 +321,7 @@ function acquire(topic: string, sub: Subscriber): () => void {
 }
 
 /**
- * Subscribe to Postgres changes on a shared, ref-counted channel.
+ * Subscribe to Postgres changes (or a private broadcast topic) on a shared, ref-counted channel.
  * `topic === null` or `enabled: false` = not subscribed. Changing the topic,
  * `enabled`, or the binding set (event/schema/table/filter) resubscribes;
  * changing only handlers or `onReconnect` does not.
