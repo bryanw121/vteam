@@ -191,8 +191,26 @@ export function metricsRpc(now) {
     guest_funnel: { guests: 134, signed_in: 12, rsvped: 7 },
   })
 
+  // Search terms (#574): only terms seen on 3+ devices come back from the server.
+  const searchTerms = () => ({
+    min_devices: 3,
+    searches: 212,
+    terms: [
+      { term: 'sand', searches: 42, devices: 18, empty: 0 },
+      { term: 'beginner', searches: 31, devices: 12, empty: 3 },
+      { term: 'zilker', searches: 12, devices: 4, empty: 9 },
+      { term: 'womens', searches: 9, devices: 5, empty: 2 },
+    ],
+    no_results: [
+      { term: 'zilker', searches: 12, devices: 4, empty: 9 },
+      { term: 'beginner', searches: 31, devices: 12, empty: 3 },
+      { term: 'womens', searches: 9, devices: 5, empty: 2 },
+    ],
+  })
+
   return {
     current_user_is_admin: () => true,
+    admin_search_terms: searchTerms,
     admin_metrics_events: events,
     admin_metrics_overview: overview,
     admin_online_now: online,

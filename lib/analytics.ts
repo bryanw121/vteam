@@ -132,7 +132,8 @@ function webStorage(): Storage | null {
   try { return typeof window !== 'undefined' ? window.localStorage : null } catch { return null }
 }
 
-function isDisabled(): boolean {
+/** Whether analytics is off (Jest, automated browsers without the opt-in). */
+export function isDisabled(): boolean {
   if (disabled !== null) return disabled
   let off = false
   try { off = typeof process !== 'undefined' && !!process.env?.JEST_WORKER_ID } catch { /* no process */ }
@@ -154,7 +155,7 @@ function randomId(): string {
 }
 
 /** The random per-device id (created on first use, kept in local storage). */
-function loadAnonId(): Promise<string> {
+export function loadAnonId(): Promise<string> {
   if (anonId) return Promise.resolve(anonId)
   if (!anonIdLoading) {
     anonIdLoading = (async () => {

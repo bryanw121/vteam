@@ -101,3 +101,11 @@ test('feed extras: friends going and card previews answer for an empty list', as
   await ok('get_friends_going', () => me.db.rpc('get_friends_going', { p_event_ids: [] }))
   await ok('previews', () => me.db.rpc('get_event_card_attendee_previews', { p_event_ids: [] }))
 })
+
+test('search terms (#574): the app can record one, nobody can read them, only admins can count them', async () => {
+  await ok('note a search term', () => me.db.rpc('note_search_term', { p_term: `${RUN} sand`, p_scope: 'all', p_region: 'austin', p_results: 3, p_device: `int-${RUN}`.slice(0, 60) }))
+  const rows = await me.db.from('search_terms').select('term').limit(1)
+  expect(rows.error, 'search_terms has no client access').not.toBeNull()
+  const code = await refused('a player reading admin_search_terms', () => me.db.rpc('admin_search_terms', { p_from: '2026-01-01', p_to: '2030-01-01' }))
+  expect(code).toMatch(/42501|admins only|permission/i)
+})

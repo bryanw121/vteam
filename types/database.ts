@@ -2847,6 +2847,39 @@ export type Database = {
         }
         Relationships: []
       }
+      search_terms: {
+        Row: {
+          created_at: string
+          day: string
+          device: string
+          id: number
+          region: string | null
+          results: string
+          scope: string
+          term: string
+        }
+        Insert: {
+          created_at?: string
+          day?: string
+          device: string
+          id?: never
+          region?: string | null
+          results: string
+          scope?: string
+          term: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          device?: string
+          id?: never
+          region?: string | null
+          results?: string
+          scope?: string
+          term?: string
+        }
+        Relationships: []
+      }
       sponsored_events: {
         Row: {
           created_at: string
@@ -4188,6 +4221,7 @@ export type Database = {
         Returns: undefined
       }
       admin_retention: { Args: { p_weeks?: number }; Returns: Json }
+      admin_search_terms: { Args: { p_from: string; p_to: string }; Returns: Json }
       admin_traffic_series: { Args: { p_minutes?: number }; Returns: Json }
       admin_user_activity: { Args: { p_user: string }; Returns: Json }
       admin_users: {
@@ -4506,6 +4540,10 @@ export type Database = {
         Returns: undefined
       }
       metrics_storage_mb: { Args: Record<PropertyKey, never>; Returns: number }
+      note_search_term: {
+        Args: { p_device: string; p_region: string; p_results: number; p_scope: string; p_term: string }
+        Returns: undefined
+      }
       my_credit_for_event: { Args: { p_event_id: string }; Returns: number }
       my_payment_credits: {
         Args: Record<PropertyKey, never>
@@ -4699,6 +4737,7 @@ export type Database = {
         }[]
       }
       search_score: { Args: { p_q: string; p_text: string }; Returns: number }
+      search_term_normalized: { Args: { p_text: string }; Returns: string }
       send_event_reminders: {
         Args: Record<PropertyKey, never>
         Returns: number
