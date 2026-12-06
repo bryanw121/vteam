@@ -24,11 +24,12 @@ tags: [guest]
             visible: ".*Open in.*VTeam.*"
           commands:
             - tapOn: "Open"
+# Wait for the game's title by its text: on the iPhone simulator XCUITest sometimes leaves the
+# title's identifier (event-hero-title) out of the tree while the text is on screen (Dec 5 2026:
+# 2 of 3 runs failed with the page fully drawn), so the id wait timed out on a working page.
 - extendedWaitUntil:
-    visible:
-      id: event-hero-title
+    visible: ".*Android open play.*"
     timeout: 30000
-- assertVisible: ".*Android open play.*"
 - takeScreenshot: guest-event
 - tapOn:
     id: join-event
