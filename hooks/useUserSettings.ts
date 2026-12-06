@@ -6,6 +6,7 @@ import { useSession } from '../contexts/session'
 import { notifyError } from '../utils/notify'
 import { DEFAULT_REMINDER_LEAD_MINUTES } from '../constants/notifications'
 import { parseHiddenFeed } from '../utils/hiddenFeed'
+import { reminderLeadsOf } from '../utils/reminderLeads'
 import { parseGameAlerts } from '../utils/gameAlerts'
 import { DEFAULT_GAME_ALERTS } from '../constants/gameAlerts'
 import type { GameAlertPrefs, MajorCity, ReminderLeadMinutes, UserSettings } from '../types'
@@ -18,7 +19,7 @@ import type { GameAlertPrefs, MajorCity, ReminderLeadMinutes, UserSettings } fro
  * switches `useMyProfile` reads from this same query (#224: one read, not two).
  * Guests have none; a missing row reads as defaults.
  */
-const SETTINGS_SELECT = 'user_id, home_city_id, seen_banners, reminder_lead_minutes, hidden_feed, game_alerts, notification_prefs, home_city:major_cities(id, display_name, city_name, admin_region, country_code)'
+const SETTINGS_SELECT = 'user_id, home_city_id, seen_banners, reminder_lead_minutes, reminder_leads, hidden_feed, game_alerts, notification_prefs, home_city:major_cities(id, display_name, city_name, admin_region, country_code)'
 
 export const userSettingsKey = (userId: string) => queryKey('settings', userId)
 
@@ -26,8 +27,13 @@ export async function fetchSettings(userId: string): Promise<UserSettings | null
   const { data, error } = await supabase.from('user_settings').select(SETTINGS_SELECT).eq('user_id', userId).maybeSingle()
   if (error) throw error
   if (!data) return null
-  const row = data as unknown as Omit<UserSettings, 'hidden_feed' | 'game_alerts'> & { hidden_feed: unknown; game_alerts?: unknown }
-  return { ...row, hidden_feed: parseHiddenFeed(row.hidden_feed), game_alerts: parseGameAlerts(row.game_alerts) }
+  const row = data as unknown as Omit<UserSettings, 'hidden_feed' | 'game_alerts' | 'reminder_leads'> & { hidden_feed: unknown; game_alerts?: unknown; reminder_leads?: unknown }
+  return {
+    ...row,
+    reminder_leads: reminderLeadsOf(row.reminder_leads),
+    hidden_feed: parseHiddenFeed(row.hidden_feed),
+    game_alerts: parseGameAlerts(row.game_alerts),
+  }
 }
 
 export function useUserSettings() {
@@ -56,6 +62,7 @@ export function useUserSettings() {
           user_id: userId,
           seen_banners: prev?.seen_banners ?? [],
           reminder_lead_minutes: prev?.reminder_lead_minutes ?? DEFAULT_REMINDER_LEAD_MINUTES,
+          reminder_leads: prev?.reminder_leads,
           home_city_id: city?.id ?? null,
           home_city: city ?? null,
           hidden_feed: prev?.hidden_feed ?? [],
@@ -70,17 +77,18 @@ export function useUserSettings() {
   const homeCityMutate = homeCity.mutate
   const setHomeCity = useCallback((city: MajorCity | null) => homeCityMutate(city), [homeCityMutate])
 
-  const reminderLead = useMutation(
-    async (minutes: ReminderLeadMinutes) => {
+  // Game reminders (Dec 5 2026): the list; the database keeps reminder_lead_minutes in step for older builds.
+  const reminderLeads = useMutation(
+    async (leads: ReminderLeadMinutes[]) => {
       if (!userId) throw new Error('Sign in to set reminders')
       const { error } = await supabase
         .from('user_settings')
-        .upsert({ user_id: userId, reminder_lead_minutes: minutes, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
+        .upsert({ user_id: userId, reminder_leads: leads, updated_at: new Date().toISOString() }, { onConflict: 'user_id' })
       if (error) throw error
       return true
     },
     {
-      onMutate: minutes => {
+      onMutate: leads => {
         if (!userId) return
         const key = userSettingsKey(userId)
         const before = getQueryData<UserSettings | null>(key)
@@ -89,18 +97,19 @@ export function useUserSettings() {
           seen_banners: prev?.seen_banners ?? [],
           home_city_id: prev?.home_city_id ?? null,
           home_city: prev?.home_city ?? null,
-          reminder_lead_minutes: minutes,
+          reminder_lead_minutes: leads.length ? Math.min(...leads) : DEFAULT_REMINDER_LEAD_MINUTES,
+          reminder_leads: leads,
           hidden_feed: prev?.hidden_feed ?? [],
           notification_prefs: prev?.notification_prefs ?? null,
           game_alerts: prev?.game_alerts,
         }))
         return () => setQueryData(key, before ?? null)
       },
-      onError: () => notifyError("Couldn't save your reminder time", 'Check your connection and try again.'),
+      onError: () => notifyError("Couldn't save your reminders", 'Check your connection and try again.'),
     },
   )
-  const reminderLeadMutate = reminderLead.mutate
-  const setReminderLead = useCallback((minutes: ReminderLeadMinutes) => reminderLeadMutate(minutes), [reminderLeadMutate])
+  const reminderLeadsMutate = reminderLeads.mutate
+  const setReminderLeads = useCallback((leads: ReminderLeadMinutes[]) => reminderLeadsMutate(leads), [reminderLeadsMutate])
 
   // New game alerts (#170): the whole object is written; the card debounces taps.
   const gameAlerts = useMutation(
@@ -123,6 +132,7 @@ export function useUserSettings() {
           home_city_id: prev?.home_city_id ?? null,
           home_city: prev?.home_city ?? null,
           reminder_lead_minutes: prev?.reminder_lead_minutes ?? DEFAULT_REMINDER_LEAD_MINUTES,
+          reminder_leads: prev?.reminder_leads,
           hidden_feed: prev?.hidden_feed ?? [],
           notification_prefs: prev?.notification_prefs ?? null,
           game_alerts: prefs,
@@ -143,7 +153,7 @@ export function useUserSettings() {
     error: query.error,
     setHomeCity,
     savingHomeCity: homeCity.isPending,
-    setReminderLead,
+    setReminderLeads,
   }
 }
 
