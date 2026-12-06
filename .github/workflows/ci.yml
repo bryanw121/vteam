@@ -129,7 +129,8 @@ jobs:
           # Roles aren't in a schema dump, but its GRANTs name them (export_reader, #466).
           node scripts/dump-roles.mjs /tmp/beta_schema.sql | psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1
           psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -f /tmp/beta_schema.sql
-          for tbl in public.tags public.major_cities public.app_config; do
+          # beta_meta.pending_changes too: the next step needs the ledger's rows (each PR's down SQL).
+          for tbl in public.tags public.major_cities public.app_config beta_meta.pending_changes; do
             psql "$BETA_DB_URL" -v ON_ERROR_STOP=1 -c "\copy $tbl to stdout" | psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -c "\copy $tbl from stdin"
           done
       # Beta also carries other open PRs' schema changes (beta_meta.pending_changes). Undo them on

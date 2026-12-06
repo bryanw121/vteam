@@ -44,6 +44,9 @@ async function main() {
   const hasLedger = psql(db, "select to_regclass('beta_meta.pending_changes') is not null") === 't'
   if (!hasLedger) { console.log('No beta ledger in the copy; nothing to isolate.'); return }
   const pending = psql(db, 'select distinct pr from beta_meta.pending_changes order by 1').split('\n').filter(Boolean).map(Number)
+  // The ledger is never empty while a PR is testing on beta; an empty copy usually means its rows
+  // weren't loaded, so say how many there are for the log.
+  console.log(`Beta's ledger lists ${pending.length} PR(s): ${pending.map(p => `#${p}`).join(', ') || 'none'}.`)
   const merged = new Set()
   for (const pr of pending) if (pr !== Number(current) && await isMerged(repo, pr, process.env.GITHUB_TOKEN)) merged.add(pr)
   const roll = prsToRollBack(pending, current, merged)
