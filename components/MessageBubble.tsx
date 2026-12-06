@@ -10,6 +10,10 @@ import { profileAvatarSmallUri } from '../utils'
 import { useChatImageUrl } from '../hooks/useChatImageUrl'
 import type { ViewInstance } from 'react-native'
 import { formatDate, formatTime as formatClock } from '../utils/dateFormat'
+import { hitV, TAP_MIN } from '../utils/hitArea'
+
+/** The author line's drawn height (font xs, one line): its link pads up to 44 pt from this. */
+const AUTHOR_LINE = 14
 
 const REACTION_EMOJIS = ['👍', '❤️', '😂', '😮', '🔥', '👏']
 
@@ -75,14 +79,11 @@ export function MessageBubble({
   const peerMenuOptions = useMemo(() => {
     if (!peerUserId) return []
     const o: { key: string; label: string; destructive?: boolean; onPress: () => void }[] = []
-    if (onViewPeerProfilePress) {
-      o.push({ key: 'profile', label: 'View profile', onPress: () => onViewPeerProfilePress(peerUserId) })
-    }
     if (onSilencePeerPress) {
       o.push({ key: 'silence', label: 'Silence user', destructive: true, onPress: () => onSilencePeerPress(peerUserId) })
     }
     return o
-  }, [peerUserId, onViewPeerProfilePress, onSilencePeerPress])
+  }, [peerUserId, onSilencePeerPress])
 
   function openPeerKebabMenu() {
     peerKebabWrapRef.current?.measureInWindow((x, y, w, h) => {
@@ -265,6 +266,9 @@ export function MessageBubble({
     </Pressable>
   )
 
+  // The sender's picture and name open their profile (#575); not for your own or a silenced player's.
+  const openAuthor = !isOwn && !hiddenIncoming && peerUserId && onViewPeerProfilePress ? () => onViewPeerProfilePress(peerUserId) : undefined
+  const authorLinkLabel = message.profiles ? `Open ${displayName(message.profiles)}'s profile` : undefined
   const showPeerKebab = !isOwn && showAvatar && message.profiles && !hiddenIncoming && peerMenuOptions.length > 0
 
   return (
@@ -281,6 +285,14 @@ export function MessageBubble({
     >
       <View style={{ width: 28 }}>
         {!isOwn && showAvatar && (
+          <Pressable
+            disabled={!openAuthor}
+            onPress={openAuthor}
+            style={{ width: TAP_MIN, height: TAP_MIN, margin: -(TAP_MIN - 28) / 2, alignItems: 'center', justifyContent: 'center' }}
+            role={openAuthor ? 'link' : undefined}
+            accessibilityRole={openAuthor ? 'link' : undefined}
+            accessibilityLabel={openAuthor ? authorLinkLabel : undefined}
+          >
           <View style={{
             width: 28, height: 28, borderRadius: 14,
             backgroundColor: theme.colors.border,
@@ -293,6 +305,7 @@ export function MessageBubble({
               <Ionicons name="person" size={14} color={theme.colors.subtext} />
             )}
           </View>
+          </Pressable>
         )}
       </View>
 
@@ -306,16 +319,25 @@ export function MessageBubble({
             marginLeft: 2,
             maxWidth: '100%',
           }}>
-            <Text
-              style={{
-                flexShrink: 1,
-                fontSize: theme.font.size.xs,
-                color: theme.colors.subtext,
-              }}
-              numberOfLines={1}
+            <Pressable
+              disabled={!openAuthor}
+              onPress={openAuthor}
+              style={[{ flexShrink: 1, minWidth: TAP_MIN }, openAuthor ? hitV(AUTHOR_LINE) : null]}
+              role={openAuthor ? 'link' : undefined}
+              accessibilityRole={openAuthor ? 'link' : undefined}
+              accessibilityLabel={openAuthor ? authorLinkLabel : undefined}
+              testID={openAuthor ? 'message-author-link' : undefined}
             >
-              {hiddenIncoming ? 'Silenced user' : displayName(message.profiles)}
-            </Text>
+              <Text
+                style={{
+                  fontSize: theme.font.size.xs,
+                  color: theme.colors.subtext,
+                }}
+                numberOfLines={1}
+              >
+                {hiddenIncoming ? 'Silenced user' : displayName(message.profiles)}
+              </Text>
+            </Pressable>
             {showPeerKebab ? (
               <View ref={peerKebabWrapRef} collapsable={false}>
                 <Pressable

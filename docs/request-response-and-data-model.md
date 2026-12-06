@@ -438,7 +438,7 @@ types fall into four groups:
 > Do not edit this section by hand. Run `npm run docs:update` and commit the
 > result. CI runs `npm run docs:check` and blocks a merge if it is stale.
 >
-> Inventory fingerprint: `05240ef4a6e7`
+> Inventory fingerprint: `1e7159c62bac`
 
 This inventory is generated from the repository's TypeScript and SQL. It is the
 fast lookup layer; the surrounding prose explains intent and relationships.
@@ -461,7 +461,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `club_post_comments` | [`hooks/club/clubPostWrites.ts:16`](../hooks/club/clubPostWrites.ts#L16) |
 | `club_post_likes` | [`hooks/club/clubPostWrites.ts:10`](../hooks/club/clubPostWrites.ts#L10) |
 | `club_posts` | [`hooks/club/clubPostWrites.ts:21`](../hooks/club/clubPostWrites.ts#L21)<br>[`hooks/useClub.ts:72`](../hooks/useClub.ts#L72) |
-| `clubs` | [`app/(app)/(tabs)/(main)/clubs.tsx:66`](../app/%28app%29/%28tabs%29/%28main%29/clubs.tsx#L66)<br>[`app/(app)/club/create.tsx:67`](../app/%28app%29/club/create.tsx#L67)<br>[`hooks/club/useClubEdit.ts:45`](../hooks/club/useClubEdit.ts#L45)<br>[`hooks/club/useClubMedia.ts:18`](../hooks/club/useClubMedia.ts#L18)<br>[`hooks/club/useClubStyle.ts:20`](../hooks/club/useClubStyle.ts#L20)<br>[`hooks/club/useDeleteClub.ts:13`](../hooks/club/useDeleteClub.ts#L13)<br>+1 more files |
+| `clubs` | [`app/(app)/(tabs)/(main)/clubs.tsx:66`](../app/%28app%29/%28tabs%29/%28main%29/clubs.tsx#L66)<br>[`app/(app)/club/create.tsx:67`](../app/%28app%29/club/create.tsx#L67)<br>[`hooks/club/useClubEdit.ts:45`](../hooks/club/useClubEdit.ts#L45)<br>[`hooks/club/useClubMedia.ts:22`](../hooks/club/useClubMedia.ts#L22)<br>[`hooks/club/useClubStyle.ts:20`](../hooks/club/useClubStyle.ts#L20)<br>[`hooks/club/useDeleteClub.ts:13`](../hooks/club/useDeleteClub.ts#L13)<br>+1 more files |
 | `conversation_members` | [`supabase/functions/send-chat-push/handler.ts:131`](../supabase/functions/send-chat-push/handler.ts#L131) |
 | `conversations` | [`hooks/useConversations.ts:276`](../hooks/useConversations.ts#L276)<br>[`supabase/functions/send-chat-push/handler.ts:130`](../supabase/functions/send-chat-push/handler.ts#L130) |
 | `event_attendee_denials` | [`hooks/event/useMyDenialReason.ts:8`](../hooks/event/useMyDenialReason.ts#L8) |
@@ -630,10 +630,8 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | Realtime table | `event_court_queues` | [`hooks/event/useCourtQueue.ts:61`](../hooks/event/useCourtQueue.ts#L61) |
 | Realtime table | `message_reactions` | [`utils/chatUtils.ts:78`](../utils/chatUtils.ts#L78) |
 | Realtime table | `messages` | [`utils/chatUtils.ts:72`](../utils/chatUtils.ts#L72) |
-| Storage bucket | `avatars` | [`components/profile/useAvatarUploader.ts:88`](../components/profile/useAvatarUploader.ts#L88) |
 | Storage bucket | `badges` | [`supabase/functions/generate-badge-art/index.ts:119`](../supabase/functions/generate-badge-art/index.ts#L119) |
 | Storage bucket | `chat-images` | [`hooks/useChatImageUrl.ts:27`](../hooks/useChatImageUrl.ts#L27)<br>[`hooks/useMessages.ts:470`](../hooks/useMessages.ts#L470) |
-| Storage bucket | `club-avatars` | [`hooks/club/useClubMedia.ts:15`](../hooks/club/useClubMedia.ts#L15) |
 | Edge Function | `places-proxy` | [`components/LocationPickerField.tsx:70`](../components/LocationPickerField.tsx#L70) |
 | Edge Function | `send-feedback-email` | [`lib/feedback.ts:15`](../lib/feedback.ts#L15) |
 | Edge Function | `squarespace-sync` | [`hooks/event/usePayToJoin.ts:161`](../hooks/event/usePayToJoin.ts#L161) |
@@ -682,11 +680,11 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | Join intent (#229) | [`PendingAction`](../types/index.ts#L2696), [`PendingActionTake`](../types/index.ts#L2699), [`JoinOffer`](../types/index.ts#L2702), [`JoinIntentOutcome`](../types/index.ts#L2705) |
 | View state in the URL (utils/urlState, hooks/useUrlParam) | [`UrlCodec`](../types/index.ts#L2710), [`FeedbackFieldErrors`](../types/index.ts#L2716), [`ReportReason`](../types/index.ts#L2719), [`ReportContextKind`](../types/index.ts#L2720), [`ReportStatus`](../types/index.ts#L2721), [`ReportAction`](../types/index.ts#L2722), [`ReportUserInput`](../types/index.ts#L2724), [`AdminReport`](../types/index.ts#L2733), [`ReportSheetTarget`](../types/index.ts#L2752), [`ReportSheetProps`](../types/index.ts#L2755), [`EventSeed`](../types/index.ts#L2771), [`MemberSearchResult`](../types/index.ts#L2783) |
 | What to bring (#256) | [`BringClaimer`](../types/index.ts#L2789), [`BringItem`](../types/index.ts#L2799), [`BringItemDraft`](../types/index.ts#L2810), [`BringItemAction`](../types/index.ts#L2820), [`BringViewer`](../types/index.ts#L2829), [`SaveBringItemsArgs`](../types/index.ts#L2837), [`ClaimBringItemArgs`](../types/index.ts#L2841), [`ReleaseBringItemArgs`](../types/index.ts#L2842), [`StartupConfig`](../types/index.ts#L2845), [`MyGameRecap`](../types/index.ts#L2852), [`YourGameCardProps`](../types/index.ts#L2854), [`RecapFooterProps`](../types/index.ts#L2863), [`RecapShareTarget`](../types/index.ts#L2874) |
-| Events calendar (components/events/CalendarPagers.tsx, utils/calendarWeeks.ts, #217) | [`MarkedDates`](../types/index.ts#L2878), [`WeekStripContentProps`](../types/index.ts#L2880), [`FeedDayPillProps`](../types/index.ts#L2889), [`FeedDaySheetProps`](../types/index.ts#L2896), [`MonthGridContentProps`](../types/index.ts#L2901), [`WeekPagerProps`](../types/index.ts#L2914), [`CrashMarker`](../types/index.ts#L2928), [`CrashReport`](../types/index.ts#L2931), [`ActiveMention`](../types/index.ts#L2933), [`ChatRoomHeaderProps`](../types/index.ts#L2936), [`ChatComposerBandProps`](../types/index.ts#L2945), [`ChatComposerProps`](../types/index.ts#L2954), [`ImageViewerProps`](../types/index.ts#L2962), [`FeedPrefetchTiming`](../types/index.ts#L2965) |
-| Court queue for open play (#333) | [`CourtQueueRule`](../types/index.ts#L2976), [`CourtQueueGame`](../types/index.ts#L2978), [`CourtQueueState`](../types/index.ts#L2980), [`CourtQueueSnapshot`](../types/index.ts#L2989), [`CourtQueuePlace`](../types/index.ts#L2991), [`CourtQueue`](../types/index.ts#L2993), [`CourtQueueTally`](../types/index.ts#L3002), [`DesktopFeedDay`](../types/index.ts#L3005), [`DesktopFeedMonth`](../types/index.ts#L3012), [`ColorScheme`](../types/index.ts#L3016), [`AppearancePref`](../types/index.ts#L3018), [`AppearanceApplied`](../types/index.ts#L3020) |
-| Sign in / sign up (Nov 2026 redesign) | [`AuthTab`](../types/index.ts#L3024), [`AuthScreenProps`](../types/index.ts#L3025), [`AuthCtaProps`](../types/index.ts#L3033), [`GoogleButtonProps`](../types/index.ts#L3040), [`AppleButtonProps`](../types/index.ts#L3041), [`VteamMarkProps`](../types/index.ts#L3042) |
-| Event page (Party invite layout) | [`EventHeroProps`](../types/index.ts#L3049), [`EventWhenWhereProps`](../types/index.ts#L3054), [`EventWhoIsInProps`](../types/index.ts#L3058), [`EventHostNoteProps`](../types/index.ts#L3071), [`EventFactChipsProps`](../types/index.ts#L3077), [`ShareLinkInput`](../types/index.ts#L3080), [`ProgramSheetProps`](../types/index.ts#L3094) |
-| Pay to join with Squarespace (#448) | [`PaymentLinkRow`](../types/index.ts#L3107), [`PaymentHoldRow`](../types/index.ts#L3118), [`TeamPassRow`](../types/index.ts#L3137), [`TeamSpot`](../types/index.ts#L3153), [`PickerPlayer`](../types/index.ts#L3162), [`PassChoice`](../types/index.ts#L3165), [`RefundChoice`](../types/index.ts#L3168), [`RefundOffer`](../types/index.ts#L3171), [`RefundRequest`](../types/index.ts#L3187), [`PaymentCredit`](../types/index.ts#L3204), [`StoreCreditHolder`](../types/index.ts#L3207), [`StoreOpenCredits`](../types/index.ts#L3209), [`PayHoldState`](../types/index.ts#L3212), [`OpenPaymentHold`](../types/index.ts#L3215), [`PayToJoinApi`](../types/index.ts#L3218), [`PaymentStore`](../types/index.ts#L3270), [`EventPaymentRow`](../types/index.ts#L3285), [`StoreProduct`](../types/index.ts#L3288), [`HostPayLink`](../types/index.ts#L3297), [`UnmatchedPayment`](../types/index.ts#L3307), [`HostPayMode`](../types/index.ts#L3320), [`HostTeamPass`](../types/index.ts#L3323), [`HostPayApi`](../types/index.ts#L3326), [`Cursor`](../types/index.ts#L3339), [`Page`](../types/index.ts#L3341), [`PagedResult`](../types/index.ts#L3343), [`NotificationSubLineProps`](../types/index.ts#L3357), [`NotificationGroupRowsProps`](../types/index.ts#L3359), [`ReminderLeadsSheetProps`](../types/index.ts#L3367), [`GameAlertsSheetProps`](../types/index.ts#L3374) |
+| Events calendar (components/events/CalendarPagers.tsx, utils/calendarWeeks.ts, #217) | [`MarkedDates`](../types/index.ts#L2878), [`WeekStripContentProps`](../types/index.ts#L2880), [`FeedDayPillProps`](../types/index.ts#L2889), [`FeedDaySheetProps`](../types/index.ts#L2896), [`MonthGridContentProps`](../types/index.ts#L2901), [`WeekPagerProps`](../types/index.ts#L2914), [`CrashMarker`](../types/index.ts#L2928), [`CrashReport`](../types/index.ts#L2931), [`ActiveMention`](../types/index.ts#L2933), [`ChatRoomHeaderProps`](../types/index.ts#L2936), [`ChatComposerBandProps`](../types/index.ts#L2949), [`ChatComposerProps`](../types/index.ts#L2958), [`ImageViewerProps`](../types/index.ts#L2966), [`FeedPrefetchTiming`](../types/index.ts#L2969) |
+| Court queue for open play (#333) | [`CourtQueueRule`](../types/index.ts#L2980), [`CourtQueueGame`](../types/index.ts#L2982), [`CourtQueueState`](../types/index.ts#L2984), [`CourtQueueSnapshot`](../types/index.ts#L2993), [`CourtQueuePlace`](../types/index.ts#L2995), [`CourtQueue`](../types/index.ts#L2997), [`CourtQueueTally`](../types/index.ts#L3006), [`DesktopFeedDay`](../types/index.ts#L3009), [`DesktopFeedMonth`](../types/index.ts#L3016), [`ColorScheme`](../types/index.ts#L3020), [`AppearancePref`](../types/index.ts#L3022), [`AppearanceApplied`](../types/index.ts#L3024) |
+| Sign in / sign up (Nov 2026 redesign) | [`AuthTab`](../types/index.ts#L3028), [`AuthScreenProps`](../types/index.ts#L3029), [`AuthCtaProps`](../types/index.ts#L3037), [`GoogleButtonProps`](../types/index.ts#L3044), [`AppleButtonProps`](../types/index.ts#L3045), [`VteamMarkProps`](../types/index.ts#L3046) |
+| Event page (Party invite layout) | [`EventHeroProps`](../types/index.ts#L3053), [`EventWhenWhereProps`](../types/index.ts#L3058), [`EventWhoIsInProps`](../types/index.ts#L3062), [`EventHostNoteProps`](../types/index.ts#L3075), [`EventFactChipsProps`](../types/index.ts#L3081), [`ShareLinkInput`](../types/index.ts#L3084), [`ProgramSheetProps`](../types/index.ts#L3098) |
+| Pay to join with Squarespace (#448) | [`PaymentLinkRow`](../types/index.ts#L3111), [`PaymentHoldRow`](../types/index.ts#L3122), [`TeamPassRow`](../types/index.ts#L3141), [`TeamSpot`](../types/index.ts#L3157), [`PickerPlayer`](../types/index.ts#L3166), [`PassChoice`](../types/index.ts#L3169), [`RefundChoice`](../types/index.ts#L3172), [`RefundOffer`](../types/index.ts#L3175), [`RefundRequest`](../types/index.ts#L3191), [`PaymentCredit`](../types/index.ts#L3208), [`StoreCreditHolder`](../types/index.ts#L3211), [`StoreOpenCredits`](../types/index.ts#L3213), [`PayHoldState`](../types/index.ts#L3216), [`OpenPaymentHold`](../types/index.ts#L3219), [`PayToJoinApi`](../types/index.ts#L3222), [`PaymentStore`](../types/index.ts#L3274), [`EventPaymentRow`](../types/index.ts#L3289), [`StoreProduct`](../types/index.ts#L3292), [`HostPayLink`](../types/index.ts#L3301), [`UnmatchedPayment`](../types/index.ts#L3311), [`HostPayMode`](../types/index.ts#L3324), [`HostTeamPass`](../types/index.ts#L3327), [`HostPayApi`](../types/index.ts#L3330), [`Cursor`](../types/index.ts#L3343), [`Page`](../types/index.ts#L3345), [`PagedResult`](../types/index.ts#L3347), [`NotificationSubLineProps`](../types/index.ts#L3361), [`NotificationGroupRowsProps`](../types/index.ts#L3363), [`ReminderLeadsSheetProps`](../types/index.ts#L3371), [`GameAlertsSheetProps`](../types/index.ts#L3378) |
 
 ### Constrained string values
 
@@ -696,20 +694,20 @@ TypeScript `enum` keyword.
 | Type or field | Values | Source |
 |---|---|---|
 | `AccountDeletionBlock` | `reauth_required`, `plan_changed` | [`types/index.ts:2600`](../types/index.ts#L2600) |
-| `AppearanceApplied` | `unchanged`, `reloading`, `next-launch` | [`types/index.ts:3020`](../types/index.ts#L3020) |
-| `AppearancePref` | `system`, `light`, `dark` | [`types/index.ts:3018`](../types/index.ts#L3018) |
-| `AuthTab` | `login`, `register` | [`types/index.ts:3024`](../types/index.ts#L3024) |
+| `AppearanceApplied` | `unchanged`, `reloading`, `next-launch` | [`types/index.ts:3024`](../types/index.ts#L3024) |
+| `AppearancePref` | `system`, `light`, `dark` | [`types/index.ts:3022`](../types/index.ts#L3022) |
+| `AuthTab` | `login`, `register` | [`types/index.ts:3028`](../types/index.ts#L3028) |
 | `BackButtonProps.variant` | `row`, `pill` | [`types/index.ts:1778`](../types/index.ts#L1778) |
 | `BadgeStat` | `events_attended_past`, `events_hosted_past`, `cheers_received_total`, `cheers_given_events`, `spike_cheers`, `serve_cheers`, `block_cheers`, `set_cheers`, `dig_pass_cheers`, `communication_cheers`, `beta_active`, `tournament_hosted`, `profile_complete`, `vex_member` | [`constants/badges.ts:43`](../constants/badges.ts#L43) |
 | `BadgeType` | `event_attendee`, `event_host`, `cheers_received`, `cheers_given`, `spike_cheer`, `serve_cheer`, `block_cheer`, `set_cheer`, `dig_pass_cheer`, `communication_cheer`, `beta_tester`, `tournament_director`, `profile_complete`, `vex_spirit` | [`types/index.ts:1398`](../types/index.ts#L1398) |
 | `CardBgType` | `ember`, `frost`, `aurora` | [`types/index.ts:1396`](../types/index.ts#L1396) |
-| `ChatComposerBandProps.icon` | `return-down-back`, `pencil-outline` | [`types/index.ts:2946`](../types/index.ts#L2946) |
+| `ChatComposerBandProps.icon` | `return-down-back`, `pencil-outline` | [`types/index.ts:2950`](../types/index.ts#L2950) |
 | `CheerType` | `spike`, `block`, `serve`, `dig`, `set`, `pass`, `communication` | [`types/index.ts:266`](../types/index.ts#L266) |
 | `ChipProps.role` | `button`, `radio` | [`types/index.ts:1731`](../types/index.ts#L1731) |
 | `ChipProps.size` | `default`, `touch` | [`types/index.ts:1733`](../types/index.ts#L1733) |
 | `ChipVariant` | `solid`, `tint` | [`types/index.ts:1722`](../types/index.ts#L1722) |
 | `ClubPollKind` | `text`, `time` | [`types/index.ts:945`](../types/index.ts#L945) |
-| `ColorScheme` | `light`, `dark` | [`types/index.ts:3016`](../types/index.ts#L3016) |
+| `ColorScheme` | `light`, `dark` | [`types/index.ts:3020`](../types/index.ts#L3020) |
 | `ConversationType` | `dm`, `club` | [`types/index.ts:1231`](../types/index.ts#L1231) |
 | `CreateMenuSectionKey` | `vteam`, `venue` | [`types/index.ts:2523`](../types/index.ts#L2523) |
 | `EventCardRsvpHandler` | `join`, `leave` | [`types/index.ts:2294`](../types/index.ts#L2294) |
@@ -727,7 +725,7 @@ TypeScript `enum` keyword.
 | `GameAlertSurface` | `indoor`, `sand`, `grass` | [`types/index.ts:667`](../types/index.ts#L667) |
 | `GameAlertTime` | `weekday_evening`, `weekday_day`, `weekend` | [`types/index.ts:668`](../types/index.ts#L668) |
 | `HiddenFeedKind` | `item`, `venue`, `host`, `type` | [`types/index.ts:698`](../types/index.ts#L698) |
-| `HostPayMode` | `free`, `squarespace`, `venmo` | [`types/index.ts:3320`](../types/index.ts#L3320) |
+| `HostPayMode` | `free`, `squarespace`, `venmo` | [`types/index.ts:3324`](../types/index.ts#L3324) |
 | `JoinAction` | `leave`, `leave-waitlist`, `cancel-request`, `rerequest`, `waitlist`, `request`, `join` | [`types/index.ts:2086`](../types/index.ts#L2086) |
 | `JoinIntentOutcome` | `joined`, `not_now`, `skipped`, `expired` | [`types/index.ts:2705`](../types/index.ts#L2705) |
 | `JoinOffer` | `join`, `waitlist`, `request` | [`types/index.ts:2702`](../types/index.ts#L2702) |
@@ -739,16 +737,16 @@ TypeScript `enum` keyword.
 | `NOTIFICATION_TYPES / NotificationType` | `tournament_team_invite`, `tournament_join_request`, `tournament_join_accepted`, `tournament_join_declined`, `tournament_free_agent_assigned`, `tournament_mention`, `chat_mention`, `report_resolved`, `moderation_warning`, `payment_hold`, `refund_request`, `refund_resolved`, `added_to_game`, `removed_from_game`, `teammate_left`, `team_spots_open`, `credit_expiring`, `credit_expired` | [`types/index.ts:109`](../types/index.ts#L109) |
 | `NotificationGroup.color` | `primaryText`, `cool`, `success`, `hot`, `warning`, `warm` | [`types/index.ts:156`](../types/index.ts#L156) |
 | `NotificationGroupId` | `my_games`, `messages`, `new_games`, `friends`, `hosting`, `clubs`, `badges` | [`types/index.ts:147`](../types/index.ts#L147) |
-| `PassChoice` | `individual`, `team` | [`types/index.ts:3165`](../types/index.ts#L3165) |
-| `PayHoldState` | `none`, `held`, `checking`, `paid`, `released` | [`types/index.ts:3212`](../types/index.ts#L3212) |
-| `PaymentHoldRow.paid_with` | `squarespace`, `credit` | [`types/index.ts:3131`](../types/index.ts#L3131) |
+| `PassChoice` | `individual`, `team` | [`types/index.ts:3169`](../types/index.ts#L3169) |
+| `PayHoldState` | `none`, `held`, `checking`, `paid`, `released` | [`types/index.ts:3216`](../types/index.ts#L3216) |
+| `PaymentHoldRow.paid_with` | `squarespace`, `credit` | [`types/index.ts:3135`](../types/index.ts#L3135) |
 | `ProfileBorder` | `bronze`, `gold`, `gradient` | [`types/index.ts:67`](../types/index.ts#L67) |
 | `PushOnlyPrefKey` | `all`, `chat_message` | [`types/index.ts:144`](../types/index.ts#L144) |
 | `RecapShareTarget` | `native`, `web-share`, `download` | [`types/index.ts:2874`](../types/index.ts#L2874) |
 | `RecoveryLink` | `recovery`, `expired` | [`types/index.ts:2686`](../types/index.ts#L2686) |
 | `RecurrenceCadence` | `weekly`, `biweekly`, `monthly` | [`constants/events.ts:90`](../constants/events.ts#L90) |
-| `RefundChoice` | `credit`, `refund`, `none` | [`types/index.ts:3168`](../types/index.ts#L3168) |
-| `RefundRequest.status` | `open`, `refunded`, `credited`, `declined` | [`types/index.ts:3197`](../types/index.ts#L3197) |
+| `RefundChoice` | `credit`, `refund`, `none` | [`types/index.ts:3172`](../types/index.ts#L3172) |
+| `RefundRequest.status` | `open`, `refunded`, `credited`, `declined` | [`types/index.ts:3201`](../types/index.ts#L3201) |
 | `ReportAction` | `dismiss`, `warn`, `suspend` | [`types/index.ts:2722`](../types/index.ts#L2722) |
 | `ReportContextKind` | `profile`, `dm`, `message`, `event_comment`, `club_post`, `club` | [`types/index.ts:2720`](../types/index.ts#L2720) |
 | `ReportReason` | `harassment`, `hate`, `spam`, `unsafe_play`, `fake_profile`, `other` | [`types/index.ts:2719`](../types/index.ts#L2719) |
@@ -760,7 +758,7 @@ TypeScript `enum` keyword.
 | `SessionCheckStatus` | `scheduled`, `canceled`, `changed`, `gone`, `unknown` | [`types/index.ts:2480`](../types/index.ts#L2480) |
 | `Surface` | `indoor`, `sand`, `grass` | [`types/index.ts:263`](../types/index.ts#L263) |
 | `TeamMode` | `random`, `balanced` | [`types/index.ts:2044`](../types/index.ts#L2044) |
-| `TeamSpot.kind` | `name`, `player` | [`types/index.ts:3156`](../types/index.ts#L3156) |
+| `TeamSpot.kind` | `name`, `player` | [`types/index.ts:3160`](../types/index.ts#L3160) |
 | `TextSizeId` | `small`, `default`, `large`, `xlarge` | [`types/index.ts:2556`](../types/index.ts#L2556) |
 | `ToastVariant` | `error`, `warning`, `success`, `info` | [`types/index.ts:2146`](../types/index.ts#L2146) |
 | `TourId` | `intro`, `scorekeeper`, `scorekeeperExample` | [`types/index.ts:837`](../types/index.ts#L837) |
