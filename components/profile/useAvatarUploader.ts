@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as ImagePicker from 'expo-image-picker'
-import { supabase } from '../../lib/supabase'
+import { replaceStoredFile, removeStoredFile } from '../../lib/storedFile'
 import { Sentry } from '../../lib/sentry'
 import { AVATARS_BUCKET, AVATAR_MAX_FILE_BYTES } from '../../constants'
 import { useSession } from '../../contexts/session'
@@ -84,12 +84,10 @@ export function useAvatarUploader({ profile, updateProfile, onSaved, onToast }: 
         onToast(TOO_BIG)
         return
       }
-      if (profile.avatar_url && !/^https?:\/\//i.test(profile.avatar_url)) {
-        await supabase.storage.from(AVATARS_BUCKET).remove([profile.avatar_url])
-      }
-      const { error: uploadError } = await supabase.storage.from(AVATARS_BUCKET).upload(path, arrayBuffer, { contentType })
-      if (uploadError) throw uploadError
-      if (!(await updateProfile({ avatar_url: path }))) throw new Error('Could not save the new profile picture')
+      await replaceStoredFile({
+        bucket: AVATARS_BUCKET, path, body: arrayBuffer, contentType, oldPath: profile.avatar_url,
+        save: newPath => updateProfile({ avatar_url: newPath }),
+      })
       onSaved({ ...profile, avatar_url: path })
     } catch (e) {
       Sentry.captureException(e)
@@ -103,10 +101,7 @@ export function useAvatarUploader({ profile, updateProfile, onSaved, onToast }: 
     if (!profile.avatar_url) return
     try {
       setUploading(true)
-      if (!/^https?:\/\//i.test(profile.avatar_url)) {
-        await supabase.storage.from(AVATARS_BUCKET).remove([profile.avatar_url])
-      }
-      if (!(await updateProfile({ avatar_url: null }))) throw new Error('Could not remove the profile picture')
+      await removeStoredFile(AVATARS_BUCKET, profile.avatar_url, () => updateProfile({ avatar_url: null }))
     } catch (e) {
       Sentry.captureException(e)
       toast.error("Couldn't remove the photo", e)
