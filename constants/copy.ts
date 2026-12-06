@@ -244,19 +244,6 @@ export const WEB_PUSH_COPY = {
   nudgeDismiss: 'Not now',
 } as const
 
-/** The first-open notifications sheet (PushAskSheet, Dec 6 2026). */
-export const PUSH_ASK_COPY = {
-  title: "Don't miss a game",
-  reasons: ['A reminder before your games', 'When a waitlist spot opens', 'New messages and games nearby'],
-  turnOn: 'Turn on notifications',
-  notNow: 'Not now',
-  on: 'Notifications are on. Change them any time in Settings.',
-  blocked: 'Notifications are off. You can turn them on in Settings.',
-  appTitle: 'Get game alerts in the app',
-  appBody: `iPhone sends alerts from the ${APP_NAME} app, not from Safari. Sign in there with this account.`,
-  getApp: `Get the ${APP_NAME} app`,
-} as const
-
 /** seen_banners id for the "Get a reminder?" line (#189): dismissed once, never shown again. */
 export const WEB_PUSH_NUDGE_ID = 'web-push-nudge-v1'
 

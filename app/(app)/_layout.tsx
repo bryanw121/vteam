@@ -13,7 +13,7 @@ import { usePlayerSetupGate } from '../../hooks/usePlayerSetupGate'
 import { routes, toRoute } from '../../utils/routes'
 import { queryString } from '../../utils/urlState'
 import { tabParams } from '../../utils/tabViews'
-import { PushAskSheet } from '../../components/PushAskSheet'
+import { PushAskSheetSlot } from '../../components/PushAskSheetSlot'
 import { TourProvider } from '../../contexts/tour'
 import { ToastHost } from '../../components/ToastHost'
 import { toast } from '../../lib/toast'
@@ -40,7 +40,7 @@ export default function AppLayout() {
         {/* lib/toast messages, above the sidebar and every screen (#228). */}
         <ToastHost />
         {/* "Don't miss a game": asks for notifications the first time someone opens vteam with an account. */}
-        <PushAskSheet />
+        <PushAskSheetSlot />
         {/* "vteam isn't answering" while the server or the connection is down (#289). */}
         <ServerStatusBar />
         {/* "Beta site · test data" on beta.vteamvolleyball.com only. */}

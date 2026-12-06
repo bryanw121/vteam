@@ -1,0 +1,51 @@
+{
+  "scriptsKB": 2456,
+  "feedReadyMs": 601,
+  "scriptsMs": 1074,
+  "appStartMs": 1874,
+  "cardMs": 2472,
+  "paintMs": 2572,
+  "cardBeforeSplashGone": true,
+  "samples": [
+    {
+      "feedReadyMs": 697,
+      "scriptsMs": 1113,
+      "appStartMs": 2006,
+      "cardMs": 2496,
+      "paintMs": 2819,
+      "cardBeforeSplashGone": true
+    },
+    {
+      "feedReadyMs": 599,
+      "scriptsMs": 1063,
+      "appStartMs": 1871,
+      "cardMs": 2472,
+      "paintMs": 2646,
+      "cardBeforeSplashGone": true
+    },
+    {
+      "feedReadyMs": 623,
+      "scriptsMs": 1088,
+      "appStartMs": 1874,
+      "cardMs": 2500,
+      "paintMs": 2572,
+      "cardBeforeSplashGone": true
+    },
+    {
+      "feedReadyMs": 598,
+      "scriptsMs": 1074,
+      "appStartMs": 1886,
+      "cardMs": 2324,
+      "paintMs": 2569,
+      "cardBeforeSplashGone": true
+    },
+    {
+      "feedReadyMs": 601,
+      "scriptsMs": 1066,
+      "appStartMs": 1709,
+      "cardMs": 2381,
+      "paintMs": 2419,
+      "cardBeforeSplashGone": true
+    }
+  ]
+}

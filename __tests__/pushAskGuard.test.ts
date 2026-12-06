@@ -8,7 +8,7 @@ import { resolve } from 'path'
 const read = (p: string) => readFileSync(resolve(__dirname, '..', p), 'utf8')
 
 it('mounts the first-open notifications sheet in the app shell', () => {
-  expect(read('app/(app)/_layout.tsx')).toMatch(/<PushAskSheet\s*\/>/)
+  expect(read('app/(app)/_layout.tsx')).toMatch(/<PushAskSheetSlot\s*\/>/)
 })
 
 it('asks the phone for permission only inside enablePush', () => {
@@ -27,4 +27,8 @@ it('asks the browser for permission only inside enableWebPush', () => {
   const before = src.slice(0, src.indexOf('export async function enableWebPush'))
   expect(before).not.toMatch(/Notification\.requestPermission|pushManager\.subscribe/)
   expect(enable).toMatch(/Notification\.requestPermission|pushManager\.subscribe/)
+})
+
+it('loads the sheet in its own chunk on web, out of the first-load scripts', () => {
+  expect(read('components/PushAskSheetSlot.web.tsx')).toMatch(/lazyChunk\(\(\) => import\('\.\/PushAskSheet'\)/)
 })

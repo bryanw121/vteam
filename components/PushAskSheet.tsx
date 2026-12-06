@@ -6,7 +6,7 @@ import { Text } from './ui/Text'
 import { BottomSheet } from './ui/BottomSheet'
 import { Button } from './Button'
 import { shared, theme } from '../constants'
-import { PUSH_ASK_COPY } from '../constants/copy'
+import { PUSH_ASK_COPY } from '../constants/pushAskCopy'
 import { APP_STORE_URL } from '../constants/appStores'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import { track } from '../lib/analytics'
@@ -121,3 +121,5 @@ export function PushAskSheet() {
     </BottomSheet>
   )
 }
+
+export default PushAskSheet
