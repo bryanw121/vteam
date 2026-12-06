@@ -276,8 +276,12 @@ describe('Button', () => {
   it('sm size and fullWidth=false apply', () => {
     render(<Button label="Go" size="sm" fullWidth={false} onPress={() => {}} testID="btn" />)
     const style = flat(screen.getByTestId('btn'))
-    expect(style.minHeight).toBe(36)
     expect(style.alignSelf).toBe('flex-start')
+    // #542: drawn 36 pt on the child, while the touchable reaches 44 (hitV) without moving anything.
+    expect(style.paddingVertical).toBe(4)
+    expect(style.marginVertical).toBe(-4)
+    const pill = flat(screen.getByTestId('btn').children[0] as never)
+    expect(pill.minHeight).toBe(36)
   })
 
   it('merges a style override and passes the accessibility label', () => {

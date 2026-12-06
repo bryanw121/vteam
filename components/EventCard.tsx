@@ -54,7 +54,7 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
             <HostedBadge onCover />
           </View>
         )}
-        <Text style={shared.ecHeroTitle} numberOfLines={2}>{event.title}</Text>
+        <Text style={shared.ecHeroTitle}>{event.title}</Text>
       </View>
 
       <View style={shared.ecBody}>
@@ -64,7 +64,7 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
             <View style={shared.ecHeroWhen}>
               <TimePill label={m.time} testID="event-card-time" />
               {!!place && (
-                <Text style={[shared.ecHeroWhere, { flex: 1 }]} numberOfLines={1}>
+                <Text style={[shared.ecHeroWhere, { flex: 1 }]}>
                   {place}
                 </Text>
               )}
@@ -122,12 +122,12 @@ function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, fr
           <TimePill label={m.time} testID="event-card-time" />
         </View>
 
-        <Text numberOfLines={1} style={shared.ecRowTitle}>{event.title}</Text>
+        <Text style={shared.ecRowTitle}>{event.title}</Text>
 
         {event.location && (
           <View style={shared.ecRowLocation}>
             <Ionicons name="location-outline" size={11} color={theme.colors.subtext} />
-            <Text numberOfLines={1} style={shared.ecRowLocationText}>
+            <Text style={shared.ecRowLocationText}>
               {event.location}{m.surfaceLabel ? ` · ${m.surfaceLabel}` : ''}
             </Text>
           </View>

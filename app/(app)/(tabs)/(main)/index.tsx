@@ -34,7 +34,9 @@ import { useFeedRegion } from '../../../../hooks/useFeedCity'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
 import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, FeedWhen, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
 import { buildFeedSections } from '../../../../utils/feedSections'
-import { feedFilterButtonLabel } from '../../../../utils/feedFilterLabel'
+import { feedFilterButtonLabel, FEED_TYPE_CHIPS } from '../../../../utils/feedFilterLabel'
+import { isTestFixtureTitle } from '../../../../utils/testFixtures'
+import { isBetaSite } from '../../../../components/BetaSiteBadge'
 import { eventMatchesWhen } from '../../../../utils/feedWhen'
 import { DEFAULT_FEED_FILTERS, feedFiltersNow, loadFeedFilters, saveFeedFilters } from '../../../../utils/feedFilters'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
@@ -64,11 +66,7 @@ const EMPTY_FORECASTS = new Map()
 
 // No "Mine" chip: the games a player is going to or hosting are already in the
 // "You're signed up" rail above the feed.
-const FILTER_CHIPS: FeedFilterChip[] = [
-  { id: 'all',        label: 'All'        },
-  { id: 'open_play',  label: 'Open Play'  },
-  { id: 'tournament', label: 'Tournament' },
-]
+const FILTER_CHIPS: FeedFilterChip[] = FEED_TYPE_CHIPS
 
 export default function EventsScreen() {
   const router = useRouter()
@@ -216,7 +214,9 @@ export default function EventsScreen() {
     // Nothing past the window: the Tournament list is the exception, since people plan those further ahead.
     const inWindow = (e: EventWithDetails) => tournamentsOnly || eventLocalDateKey(e.event_date) <= windowEnd
     const all = items.length ? [...events, ...items] : events
-    return all.filter(inWindow)
+    // The beta site leaves out the suites' own rows (#542); the suites run on other builds.
+    const hideTestRows = isBetaSite()
+    return all.filter(e => inWindow(e) && !(hideTestRows && isTestFixtureTitle(e.title)))
   }, [events, programs.data, lastLoadedMonth, tournamentsOnly, windowEnd])
 
   const isOwnEvent = useCallback(
