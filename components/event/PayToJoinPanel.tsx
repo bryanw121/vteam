@@ -7,6 +7,8 @@ import { Button } from '../Button'
 import { theme } from '../../constants'
 import { PAY_COPY, REFUND_COPY, TEAM_COPY } from '../../constants/payCopy'
 import { canJoinWithCredit } from '../../utils/payRefund'
+import { creditExpiresSoon } from '../../utils/creditExpiry'
+import { cityDate } from '../../utils/cityTime'
 import { copyText } from '../../lib/clipboard'
 import { toast } from '../../lib/toast'
 import { hitV, TAP_MIN } from '../../utils/hitArea'
@@ -51,7 +53,7 @@ export function PayToJoinPanel({ pay, isAttending }: Props) {
         {canJoinWithCredit(pay.creditSpots) ? (
           <View testID="pay-credit-note" style={[styles.status, { backgroundColor: theme.colors.toastSuccessBg }]}>
             <Ionicons name="ticket-outline" size={20} color={theme.colors.text} />
-            <Text style={styles.statusText}>{REFUND_COPY.creditHere(pay.creditSpots ?? 1)}</Text>
+            <Text style={styles.statusText}>{REFUND_COPY.creditHere(pay.creditSpots ?? 1)}{creditExpiryNote(pay.creditSoonest)}</Text>
           </View>
         ) : (
           <Text testID="pay-price-note" style={styles.note}>{PAY_COPY.before(price)}</Text>
@@ -203,3 +205,9 @@ const styles = StyleSheet.create({
   link: { fontSize: theme.font.size.smd, color: theme.colors.primaryText, fontWeight: theme.font.weight.semibold },
   input: { minHeight: 44, borderRadius: theme.radius.md, borderWidth: 1, borderColor: theme.colors.border, paddingHorizontal: 12, fontSize: theme.font.size.base, color: theme.colors.text, backgroundColor: theme.colors.background },
 })
+
+/** " 2 expire Sat, Jan 2." when the soonest credits here run out within 30 days. */
+function creditExpiryNote(soonest: { expires_at: string; credits: number } | null): string {
+  if (!soonest || !creditExpiresSoon(soonest.expires_at, Date.now())) return ''
+  return ` ${REFUND_COPY.creditExpiresSoon(soonest.credits, cityDate(new Date(soonest.expires_at)))}`
+}

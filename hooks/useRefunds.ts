@@ -5,7 +5,8 @@ import { toast } from '../lib/toast'
 import { track } from '../lib/analytics'
 import { useSession } from '../contexts/session'
 import { ANALYTICS_EVENTS, STALE } from '../constants'
-import type { RefundRequest } from '../types'
+import type { RefundRequest, StoreOpenCredits } from '../types'
+import { queryKey } from '../lib/query'
 
 const db = supabase
 
@@ -38,4 +39,23 @@ export function useRefundRequests(storeIds: string[]) {
     if (userId) invalidate(refundKeys.requests(userId))
   }, [userId])
   return { items: q.data ?? [], resolve }
+}
+
+/**
+ * Every open credit at a store the host can use (Dec 5 2026), per player: the same ledger rows the
+ * players' own balances count (`payment_credits_open`), so the two never disagree.
+ */
+export function useStoreOpenCredits(storeId: string | null) {
+  const { userId } = useSession()
+  const q = useQuery<StoreOpenCredits>(
+    userId && storeId ? queryKey('payOpenCredits', userId, storeId) : null,
+    async () => {
+      const { data, error } = await db.rpc('store_open_credits' as never, { p_store_id: storeId } as never)
+      if (error) throw error
+      const v = data as unknown as StoreOpenCredits | null
+      return { price_cents: v?.price_cents ?? null, players: Array.isArray(v?.players) ? v.players : [] }
+    },
+    { staleMs: STALE.detail },
+  )
+  return q.data ?? null
 }
