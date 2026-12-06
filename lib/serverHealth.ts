@@ -18,6 +18,12 @@ const listeners = new Set<() => void>()
 const recoveredListeners = new Set<(downForMs: number, cause: ServerHealth['cause']) => void>()
 let probeTimer: ReturnType<typeof setTimeout> | null = null
 let probeAttempt = 0
+/** Tries since the tab woke or the network came back; null when not in a wake burst (#576). */
+let wakeAttempt: number | null = null
+let wokeAt: number | null = null
+
+/** When the tab last came back while the server looked unwell (#576), for the recovery metric. */
+export function lastWakeAt(): number | null { return wokeAt }
 let probing = false
 let started = false
 
@@ -82,7 +88,7 @@ function stopProbe(): void {
 
 function scheduleProbe(): void {
   stopProbe()
-  const delay = nextProbeDelay(probeAttempt)
+  const delay = nextProbeDelay(probeAttempt, wakeAttempt)
   nextProbeAt = Date.now() + delay
   probeTimer = setTimeout(() => { void probeNow() }, delay)
   listeners.forEach(fn => fn())
@@ -113,10 +119,26 @@ export async function probeNow(): Promise<void> {
   } finally {
     probing = false
     if (state.status === 'down') {
-      probeAttempt++
+      if (wakeAttempt != null) wakeAttempt++
+      else probeAttempt++
       scheduleProbe()
+    } else {
+      wakeAttempt = null
     }
   }
+}
+
+/**
+ * The tab came back, the network returned or the page was restored (#576): if the server looked
+ * unwell, try now and then quickly (1 s, 2 s, 4 s) instead of waiting out the backoff.
+ */
+export function wake(): void {
+  if (state.status === 'ok') return
+  probeAttempt = 0
+  wokeAt = Date.now()
+  wakeAttempt = -1 // the try right now; a failure moves it to 0, the 1 s wait
+  stopProbe()
+  void probeNow()
 }
 
 /** Web: the browser's own offline / online events. */
@@ -126,10 +148,10 @@ function ensureStarted(): void {
   if (Platform.OS !== 'web' || typeof window === 'undefined') return
   try {
     window.addEventListener('offline', () => set(offlineHealth(state, Date.now())))
-    window.addEventListener('online', () => { if (state.status !== 'ok') void probeNow() })
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && state.status === 'down') void probeNow()
-    })
+    window.addEventListener('online', () => wake())
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wake() })
+    // A page restored from the back-forward cache: the same as coming back to the tab.
+    window.addEventListener('pageshow', (e: PageTransitionEvent) => { if (e.persisted) wake() })
   } catch { /* no listeners: requests still report */ }
 }
 
@@ -185,6 +207,7 @@ export function __resetServerHealth(): void {
   stopProbe()
   state = HEALTHY
   probeAttempt = 0
+  wakeAttempt = null
   probing = false
   listeners.clear()
   recoveredListeners.clear()
