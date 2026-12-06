@@ -64,61 +64,87 @@ export function __resetOpenedPushes(): void {
   openedPushes.clear()
 }
 
+function showForegroundNotifications(Notifications: typeof ExpoNotifications): void {
+  // How notifications are shown while the app is open.
+  Notifications.setNotificationHandler({
+    handleNotification: async () => ({
+      shouldShowAlert: true,
+      shouldPlaySound: true,
+      shouldSetBadge: true,
+      shouldShowBanner: true,
+      shouldShowList: true,
+    }),
+  })
+}
+
+/** Saves this phone's Expo push token for the signed-in player. Needs permission already granted. */
+async function saveNativeToken(Notifications: typeof ExpoNotifications): Promise<boolean> {
+  // A store build needs the EAS project id (`eas init` puts it in app.json); without it there is
+  // no push token to save, so don't ask the push service and fail (#491).
+  const projectId = easProjectId()
+  if (!projectId) return false
+  const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
+  const user = await getSessionUser()
+  if (!user) return false
+  const { error } = await supabase
+    .from('push_tokens')
+    .upsert({
+      user_id: user.id,
+      token,
+      platform: Platform.OS as 'ios' | 'android',
+      updated_at: new Date().toISOString(),
+    }, { onConflict: 'token' })
+  return !error
+}
+
 /**
- * Registers for Expo push notifications and saves the token to the push_tokens table.
- * Call once after the user is authenticated.
- * On web or simulator, this is a no-op.
+ * Re-saves this phone's push token on sign-in when notifications are already allowed.
+ * It never asks: the first-open sheet (PushAskSheet) asks, from a tap (Dec 6 2026).
+ * On web or a simulator, this is a no-op.
  */
 export async function registerPushToken(): Promise<void> {
   if (Platform.OS === 'web') return
-
   try {
     const Device = await import('expo-device')
     if (!Device.default.isDevice) return // Simulators can't receive push notifications
-
     const Notifications = await import('expo-notifications')
-
-    // Configure how notifications are shown when app is foregrounded
-    Notifications.setNotificationHandler({
-      handleNotification: async () => ({
-        shouldShowAlert: true,
-        shouldPlaySound: true,
-        shouldSetBadge: true,
-        shouldShowBanner: true,
-        shouldShowList: true,
-      }),
-    })
-
-    const { status: existingStatus } = await Notifications.getPermissionsAsync()
-    let finalStatus = existingStatus
-
-    if (existingStatus !== 'granted') {
-      const { status } = await Notifications.requestPermissionsAsync()
-      finalStatus = status
-    }
-
-    if (finalStatus !== 'granted') return
-
-    // A store build needs the EAS project id (`eas init` puts it in app.json); without it there is
-    // no push token to save, so don't ask the push service and fail (#491).
-    const projectId = easProjectId()
-    if (!projectId) return
-    const tokenData = await Notifications.getExpoPushTokenAsync({ projectId })
-    const token = tokenData.data
-
-    const user = await getSessionUser()
-    if (!user) return
-
-    await supabase
-      .from('push_tokens')
-      .upsert({
-        user_id: user.id,
-        token,
-        platform: Platform.OS as 'ios' | 'android',
-        updated_at: new Date().toISOString(),
-      }, { onConflict: 'token' })
+    showForegroundNotifications(Notifications)
+    const { status } = await Notifications.getPermissionsAsync()
+    if (status !== 'granted') return
+    await saveNativeToken(Notifications)
   } catch {
-    // Non-critical — push notifications are best-effort
+    // Non-critical: push notifications are best-effort
+  }
+}
+
+/** Where push stands on this phone: the same states as web push. */
+export async function getPushState(): Promise<WebPushState> {
+  if (Platform.OS === 'web') return 'unsupported'
+  try {
+    const Device = await import('expo-device')
+    if (!Device.default.isDevice || !easProjectId()) return 'unsupported'
+    const Notifications = await import('expo-notifications')
+    const perm = await Notifications.getPermissionsAsync()
+    if (perm.status === 'granted') return 'on'
+    if (perm.status === 'denied' && !perm.canAskAgain) return 'blocked'
+    return 'ask'
+  } catch {
+    return 'unsupported'
+  }
+}
+
+/** Asks the phone for permission (call only from a tap) and saves the token. Returns the state afterwards. */
+export async function enablePush(): Promise<WebPushState> {
+  if (Platform.OS === 'web') return 'unsupported'
+  try {
+    const Notifications = await import('expo-notifications')
+    showForegroundNotifications(Notifications)
+    const { status } = await Notifications.requestPermissionsAsync()
+    if (status !== 'granted') return 'blocked'
+    await saveNativeToken(Notifications)
+    return 'on'
+  } catch {
+    return 'unsupported'
   }
 }
 
