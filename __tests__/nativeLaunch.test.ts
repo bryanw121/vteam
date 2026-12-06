@@ -26,7 +26,7 @@ describe('native launch screen', () => {
 })
 
 describe('following the phone\'s light/dark switch', () => {
-  const base = { pref: 'system' as const, loaded: 'light' as const, device: 'dark', active: true, typing: false, now: 1_000_000, lastReloadAt: null }
+  const base = { pref: 'system' as const, loaded: 'light' as const, device: 'dark', startDevice: 'light', active: true, typing: false, now: 1_000_000, lastReloadAt: null }
 
   it('restarts when the device scheme differs from the one the run was built with', () => {
     expect(shouldFollowDevice(base)).toBe(true)
@@ -42,6 +42,9 @@ describe('following the phone\'s light/dark switch', () => {
   it('never in the background or while someone is typing', () => {
     expect(shouldFollowDevice({ ...base, active: false })).toBe(false)
     expect(shouldFollowDevice({ ...base, typing: true })).toBe(false)
+  })
+  it('never when the phone has not switched since this run started', () => {
+    expect(shouldFollowDevice({ ...base, startDevice: 'dark' })).toBe(false)
   })
   it('never twice within the guard, so a wrong report can\'t loop', () => {
     expect(shouldFollowDevice({ ...base, lastReloadAt: base.now - 5_000 })).toBe(false)
