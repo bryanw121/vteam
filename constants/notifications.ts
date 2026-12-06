@@ -25,14 +25,10 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationPrefType, string> = {
   friend_accepted: 'Friend request accepted',
 }
 
-/** Settings → Notifications → Reminders: the lead times `user_settings.reminder_lead_minutes` allows. */
-export const REMINDER_LEAD_OPTIONS: readonly { minutes: ReminderLeadMinutes; label: string }[] = [
-  { minutes: 60, label: '1 hour' },
-  { minutes: 120, label: '2 hours' },
-  { minutes: 1440, label: 'Day before' },
-]
+/** The column default (`reminder_leads`): the day before and 2 hours before. */
+export const DEFAULT_REMINDER_LEADS: readonly ReminderLeadMinutes[] = [1440, 120]
 
-/** The column default. */
+/** The legacy single column's default (`reminder_lead_minutes`), which older builds still read. */
 export const DEFAULT_REMINDER_LEAD_MINUTES: ReminderLeadMinutes = 120
 
 /** Reminder times are written in the club's time zone (matches `event_reminder_text` in the database). */
