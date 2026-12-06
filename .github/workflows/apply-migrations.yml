@@ -1,0 +1,47 @@
+# Applies merged migrations to live and clears their PRs from beta's ledger (Dec 6 2026).
+#
+# Step 3 of "Schema migrations" (CLAUDE.md) used to be done by hand after each merge; #569
+# merged without it and held every PR and the production deploy. This runs it on every push
+# to main that adds a migration: scripts/apply-migrations.mjs runs each file live hasn't
+# recorded (public.applied_migrations), oldest first, through the Supabase Management API,
+# then beta_meta.complete_pr(<n>) on beta. It waits on the `production` environment (the same
+# approval and SUPABASE_ACCESS_TOKEN as the edge function deploys). The Live schema ready check
+# and the Vercel build gate pass by themselves once it has run.
+name: Apply migrations
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'supabase/migrations/**'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only print the plan'
+        type: boolean
+        default: false
+
+concurrency:
+  group: apply-migrations
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  apply:
+    name: Apply to live
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Apply
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: |
+          if [ "$DRY_RUN" = true ]; then node scripts/apply-migrations.mjs --dry-run; else node scripts/apply-migrations.mjs; fi
