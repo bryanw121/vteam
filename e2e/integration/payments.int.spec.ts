@@ -111,3 +111,30 @@ test('the order check function refuses players without a waiting payment', async
   // Not deployed on beta (edge functions live only on live): a 404 from the gateway is fine there.
   expect(res.error, 'a player with no hold is turned away').toBeTruthy()
 })
+
+test('team passes (Dec 5 2026): public to read, linked only by the host, and only on a game that has one', async () => {
+  await ok('team passes are public', () => guest.from('event_team_passes').select('event_id, spots, price_cents').limit(1))
+  await refused('a team pass on a store that is not mine', () => me.db.rpc('set_event_team_pass', {
+    p_event_id: eventId, p_store_id: NO_STORE, p_product_id: 'team', p_variant_id: null,
+    p_product_url: 'https://example.com/shop/team', p_product_title: 'Team Day Pass', p_price_cents: 6600, p_spots: 6,
+  } as never))
+  await refused('a guest links no team pass', () => guest.rpc('set_event_team_pass', {
+    p_event_id: eventId, p_store_id: null, p_product_id: null, p_variant_id: null, p_product_url: null, p_product_title: null, p_price_cents: null, p_spots: null,
+  } as never))
+  // The host can always unlink, even when there was nothing linked.
+  await ok('unlink a team pass', () => me.db.rpc('set_event_team_pass', {
+    p_event_id: eventId, p_store_id: null, p_product_id: null, p_variant_id: null, p_product_url: null, p_product_title: null, p_price_cents: null, p_spots: null,
+  } as never))
+  await refused('no team pass on a game without one', () => me.db.rpc('join_with_team_pass', { p_event_id: eventId, p_names: [] } as never))
+  await refused('a guest holds no team', () => guest.rpc('join_with_team_pass', { p_event_id: eventId, p_names: [] } as never))
+  await refused('nobody renames a spot that is not theirs', () => me.db.rpc('set_team_spot_name', { p_guest_id: NO_STORE, p_name: 'Sam' } as never))
+})
+
+test('plus ones on VTeam (Dec 5 2026): only friends or past teammates, never a stranger or someone else\'s spot', async () => {
+  await refused('a stranger as a +1', () => me.db.rpc('add_player_plus_one', { p_event_id: eventId, p_user_id: NO_STORE } as never))
+  await refused('a guest adds nobody', () => guest.rpc('add_player_plus_one', { p_event_id: eventId, p_user_id: NO_STORE } as never))
+  await refused('a team spot that is not mine', () => me.db.rpc('set_team_spot_player', { p_guest_id: NO_STORE, p_user_id: NO_STORE } as never))
+  await refused('taking off a player I did not add', () => me.db.rpc('remove_added_player', { p_event_id: eventId, p_user_id: NO_STORE } as never))
+  // Nobody marks themselves as someone's +1 (that's how a team spot skips paying).
+  await refused('marking a join as added by someone', () => me.db.from('event_attendees').insert({ event_id: eventId, user_id: me.id, added_by: NO_STORE } as never))
+})

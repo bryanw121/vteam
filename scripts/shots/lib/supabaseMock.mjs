@@ -212,6 +212,16 @@ function rpcHandlers(db, signedIn, now) {
     // Refund credit (#454): the fixture viewer has none, so screens show the paid flow.
     my_credit_for_event: () => 0,
     my_payment_credits: () => [],
+    my_credit_expiry_for_event: () => [],
+    // Open credits at the viewer's store (Dec 5 2026): Settings → Payments' host list.
+    store_open_credits: () => ({
+      price_cents: 1200,
+      players: [
+        { user_id: 'f0000000-0000-4000-8000-000000000101', name: 'Kai M', credits: 1, value_cents: 1200, next_expires_at: new Date(nowMs + 20 * 86_400_000).toISOString(), expiring_soon: 1 },
+        { user_id: 'f0000000-0000-4000-8000-000000000102', name: 'Amy L', credits: 3, value_cents: 3300, next_expires_at: new Date(nowMs + 28 * 86_400_000).toISOString(), expiring_soon: 2 },
+        { user_id: 'f0000000-0000-4000-8000-000000000103', name: 'Priya S', credits: 2, value_cents: 2400, next_expires_at: new Date(nowMs + 180 * 86_400_000).toISOString(), expiring_soon: 0 },
+      ],
+    }),
   }
 }
 

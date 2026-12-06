@@ -8,7 +8,9 @@ import { shared, theme } from '../../../../constants'
 import { PAY_SETTINGS_COPY } from '../../../../constants/paySettingsCopy'
 import { useSession } from '../../../../contexts/session'
 import { usePaymentStores, useUnmatchedPayments } from '../../../../hooks/usePaymentStores'
-import { useMyCredits, useRefundRequests } from '../../../../hooks/useRefunds'
+import { useMyCredits, useRefundRequests, useStoreOpenCredits } from '../../../../hooks/useRefunds'
+import { creditExpiresSoon } from '../../../../utils/creditExpiry'
+import { cityDate } from '../../../../utils/cityTime'
 import { creditLabel } from '../../../../utils/creditLabel'
 import { supabase } from '../../../../lib/supabase'
 import { queryKey, useQuery } from '../../../../lib/query'
@@ -68,12 +70,19 @@ export default function PaymentsScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.storeName}>{creditLabel(c.spots)}</Text>
                       <Text style={shared.caption}>{PAY_SETTINGS_COPY.creditAt(c.store_name)}</Text>
+                      {(c.expiries ?? []).map(x => (
+                        <Text key={x.expires_at} testID="payment-credit-expiry" style={[shared.caption, creditExpiresSoon(x.expires_at, Date.now()) && styles.soon]}>
+                          {PAY_SETTINGS_COPY.expireOn(x.credits, cityDate(new Date(x.expires_at), EXPIRY_DATE))}
+                        </Text>
+                      ))}
                     </View>
                     <Text style={styles.amount}>{`×${c.spots}`}</Text>
                   </View>
                 ))}
               </View>
             )}
+
+            {stores.map(s => <OpenCreditsCard key={s.id} storeId={s.id} storeName={s.name} />)}
 
             {refunds.items.length > 0 && (
               <View style={{ gap: theme.spacing.sm }} testID="payment-refunds">
@@ -188,7 +197,58 @@ export default function PaymentsScreen() {
   )
 }
 
+const EXPIRY_DATE: Intl.DateTimeFormatOptions = { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }
+
+/**
+ * Open credits at one of the host's stores (Dec 5 2026): how many, what they'd cost at today's
+ * price and what was paid for them, then each player, soonest expiry first. Hidden when none.
+ */
+function OpenCreditsCard({ storeId, storeName }: { storeId: string; storeName: string }) {
+  const data = useStoreOpenCredits(storeId)
+  if (!data || data.players.length === 0) return null
+  const total = data.players.reduce((n, p) => n + p.credits, 0)
+  const paid = data.players.reduce((n, p) => n + p.value_cents, 0)
+  const soon = data.players.reduce((n, p) => n + p.expiring_soon, 0)
+  return (
+    <View style={{ gap: theme.spacing.sm }} testID="payment-open-credits">
+      <Text style={shared.subpageSectionTitle}>{`${PAY_SETTINGS_COPY.openCreditsTitle} · ${storeName}`}</Text>
+      <Text style={shared.caption}>{PAY_SETTINGS_COPY.openCreditsIntro}</Text>
+      <View style={[shared.card, { gap: theme.spacing.sm }]}>
+        <View style={styles.tiles}>
+          <View style={styles.tile}>
+            <Text style={shared.caption}>{PAY_SETTINGS_COPY.openCredits}</Text>
+            <Text style={styles.big} testID="payment-open-credits-total">{String(total)}</Text>
+            <Text style={shared.caption}>{PAY_SETTINGS_COPY.players(data.players.length)}</Text>
+          </View>
+          {data.price_cents != null && (
+            <View style={styles.tile}>
+              <Text style={shared.caption}>{PAY_SETTINGS_COPY.worthToday}</Text>
+              <Text style={styles.big}>{formatCents(total * data.price_cents)}</Text>
+              <Text style={shared.caption}>{PAY_SETTINGS_COPY.worthNote(total, formatCents(data.price_cents))}</Text>
+            </View>
+          )}
+        </View>
+        <Text style={shared.caption}>{PAY_SETTINGS_COPY.paidWith(formatCents(paid))}</Text>
+        {soon > 0 && <Text style={[shared.caption, styles.soon]}>{PAY_SETTINGS_COPY.expiringSoon(soon)}</Text>}
+        {data.players.map(p => (
+          <View key={p.user_id} style={styles.holder} testID="payment-open-credit-holder">
+            <Text style={styles.storeName} numberOfLines={1}>{p.name}</Text>
+            <Text style={[shared.caption, p.expiring_soon > 0 && styles.soon]}>
+              {PAY_SETTINGS_COPY.holder(p.credits, cityDate(new Date(p.next_expires_at), EXPIRY_DATE))}
+            </Text>
+          </View>
+        ))}
+      </View>
+    </View>
+  )
+}
+
 const styles = StyleSheet.create({
+  soon: { color: theme.colors.warning },
+  tiles: { flexDirection: 'row', gap: theme.spacing.sm },
+  tile: { flex: 1, minWidth: 0, padding: theme.spacing.sm, borderRadius: theme.radius.sm, backgroundColor: theme.colors.background },
+  big: { fontSize: theme.font.size.xl, fontWeight: theme.font.weight.bold, color: theme.colors.text },
+  holder: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.sm, minHeight: 36, borderTopWidth: 1, borderTopColor: theme.colors.border },
   store: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm },
   amount: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text, fontVariant: ['tabular-nums'] },
   storeFor: {
