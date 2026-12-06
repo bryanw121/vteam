@@ -24,3 +24,15 @@ it('a flow that uses an Android-only step is tagged android-only', () => {
     if (androidOnly.test(src)) expect(`${f}: ${src.match(/^tags: \[(.*)\]/m)?.[1] ?? ''}`).toMatch(/android-only/)
   }
 })
+
+it('flows both phones run never wait on an id the iPhone tree drops', () => {
+  // XCUITest sometimes leaves these identifiers out while their text is on screen (Dec 5 2026:
+  // 02-guest-event-link timed out on event-hero-title in 2 of 3 iPhone runs with the page drawn).
+  // Wait on the text instead, or tag the flow android-only.
+  const IOS_UNRELIABLE_IDS = ['event-hero-title']
+  for (const f of readdirSync(FLOWS).filter(n => /\.yaml$/.test(n))) {
+    const src = readFileSync(join(FLOWS, f), 'utf8')
+    if (/^tags: \[.*android-only/m.test(src)) continue
+    for (const id of IOS_UNRELIABLE_IDS) expect(`${f}: ${src.includes(`id: ${id}`) ? id : ''}`).toBe(`${f}: `)
+  }
+})

@@ -14,6 +14,9 @@ web-build/
 /dist-mock/
 /a11y-report/
 /startup-report/
+/first-visit-report/
+/ui-report/
+*-report/
 expo-env.d.ts
 
 # Native
