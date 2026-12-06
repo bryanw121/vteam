@@ -1,5 +1,5 @@
 import { theme } from '../constants/theme'
-import { FEED_CARD_ELEVATIONS, headerElevation, collapsedBarOpacity, feedScrollY, nextHidden, scrollDirection, snapTarget } from '../utils/collapsingHeader'
+import { FEED_CARD_ELEVATIONS, headerAway, headerElevation, collapsedBarOpacity, feedScrollY, nextHidden, scrollDirection, snapTarget } from '../utils/collapsingHeader'
 
 const H = 220
 
@@ -71,5 +71,13 @@ describe('headerElevation', () => {
   it('lifts the header above every card shadow, so cards never slide over it on Android', () => {
     const h = headerElevation(FEED_CARD_ELEVATIONS)
     for (const key of ['sm', 'md', 'card'] as const) expect(h).toBeGreaterThan(theme.shadow[key].elevation)
+  })
+})
+
+describe('headerAway', () => {
+  it('is true only once the header is fully hidden, so screen readers skip it then and only then', () => {
+    expect(headerAway(H, H)).toBe(true)
+    expect(headerAway(H - 1, H)).toBe(false)
+    expect(headerAway(0, 0)).toBe(false)
   })
 })

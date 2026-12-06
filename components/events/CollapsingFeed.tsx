@@ -44,6 +44,8 @@ export function CollapsingFeed({ header: headerContent, feedHeaderRef, sectionLi
         onLayout={header.onHeaderLayout}
         style={[styles.header, { transform: [{ translateY: header.translateY }] }]}
         testID="events-collapsing-header"
+        accessibilityElementsHidden={header.away}
+        importantForAccessibility={header.away ? 'no-hide-descendants' : 'auto'}
       >
         {headerContent}
       </Animated.View>

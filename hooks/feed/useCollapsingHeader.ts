@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
-import { COLLAPSED_BAR_HEIGHT, HEADER_SLIDE_MS, feedScrollY, nextHidden, scrollDirection, snapTarget } from '../../utils/collapsingHeader'
+import { COLLAPSED_BAR_HEIGHT, HEADER_SLIDE_MS, feedScrollY, headerAway, nextHidden, scrollDirection, snapTarget } from '../../utils/collapsingHeader'
 
 /**
  * The Events header that collapses with the feed on phones (Dec 5 2026; rules in
@@ -19,6 +19,13 @@ export function useCollapsingHeader() {
   const direction = useRef(0)
   const heightRef = useRef(0)
   heightRef.current = height
+  // Fully away: hidden from screen readers (state changes only when it crosses the line).
+  const [away, setAway] = useState(false)
+  const noteHidden = useCallback((h: number) => {
+    hiddenNow.current = h
+    const next = headerAway(h, heightRef.current)
+    setAway(prev => (prev === next ? prev : next))
+  }, [])
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   // Points of the header scrolled away, 0..height, computed natively from the scroll.
@@ -39,14 +46,14 @@ export function useCollapsingHeader() {
     const delta = target - hiddenNow.current
     if (delta === 0) return
     nudgeTotal.current += delta
-    hiddenNow.current = target
+    noteHidden(target)
     Animated.timing(nudge, {
       toValue: nudgeTotal.current,
       duration: HEADER_SLIDE_MS,
       easing: Easing.out(Easing.cubic),
       useNativeDriver: true,
     }).start()
-  }, [nudge])
+  }, [nudge, noteHidden])
 
   const reveal = useCallback(() => { slideTo(0) }, [slideTo])
 
@@ -62,11 +69,11 @@ export function useCollapsingHeader() {
       listener: (e: NativeSyntheticEvent<NativeScrollEvent>) => {
         const y = feedScrollY(e.nativeEvent.contentOffset.y)
         direction.current = scrollDirection(direction.current, y - lastY.current)
-        hiddenNow.current = nextHidden(hiddenNow.current, y - lastY.current, heightRef.current)
+        noteHidden(nextHidden(hiddenNow.current, y - lastY.current, heightRef.current))
         lastY.current = y
       },
     },
-  ), [scrollY])
+  ), [scrollY, noteHidden])
 
   // A lifted finger with no fling settles at once; a fling settles when it stops.
   const onScrollEndDrag = useCallback(() => {
@@ -82,13 +89,14 @@ export function useCollapsingHeader() {
     const h = Math.round(e.nativeEvent.layout.height)
     if (h > 0 && Math.abs(h - heightRef.current) > 1) {
       // A new clamp starts fully shown: keep the copy in step.
-      hiddenNow.current = 0
+      noteHidden(0)
       setHeight(h)
     }
-  }, [])
+  }, [noteHidden])
 
   return {
     height,
+    away,
     translateY,
     barOpacity,
     reveal,

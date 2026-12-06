@@ -38,6 +38,15 @@ export function snapTarget(hidden: number, height: number, scrollY: number, dire
   return hidden > height / 2 ? height : 0
 }
 
+/**
+ * Whether the header is fully away. Then it is hidden from screen readers too: clipped off screen it
+ * still has a frame inside the iPhone's status-bar band, so VoiceOver (and the iPhone flow) found the
+ * day strip there (Dec 5 2026).
+ */
+export function headerAway(hidden: number, height: number): boolean {
+  return height > 0 && hidden >= height
+}
+
 /** The direction of a scroll step: -1 up (header comes back), 1 down, or the previous one when still. */
 export function scrollDirection(previous: number, dy: number): number {
   if (dy < 0) return -1
