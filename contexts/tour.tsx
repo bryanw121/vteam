@@ -8,7 +8,7 @@ import { TourOverlay } from '../components/tour/TourOverlay'
 import { useSession } from './session'
 import { markBannerSeenOnDevice } from '../utils/seenBanners'
 import { markBannerSeenOnAccount } from '../hooks/useUserSettings'
-import { findShowableStep, isRectOnScreen, sameRect } from '../utils/tour'
+import { findShowableStep, isRectOnScreen, sameRect, tourTiming } from '../utils/tour'
 import type { TabKey } from '../constants'
 import type { TourControls, TourDef, TourId, TourMeasurable, TourRect, TourShell, TourSource } from '../types'
 
@@ -20,7 +20,7 @@ import type { TourControls, TourDef, TourId, TourMeasurable, TourRect, TourShell
  */
 
 /** How long a step waits for its target (tab switch, first layout) before it's skipped. */
-const TARGET_WAIT_MS = 1500
+const { targetWaitMs: TARGET_WAIT_MS, measureTimeoutMs: MEASURE_TIMEOUT_MS } = tourTiming(Platform.OS)
 const TARGET_POLL_MS = 100
 /** Re-measure the current target this often while the tour is open (scroll, resize, animations). */
 const REMEASURE_MS = 300
@@ -75,7 +75,7 @@ export function useTourShell(shell: TourShell): void {
 function measure(node: TourMeasurable): Promise<TourRect | null> {
   return new Promise(resolve => {
     let settled = false
-    const timer = setTimeout(() => { if (!settled) { settled = true; resolve(null) } }, 250)
+    const timer = setTimeout(() => { if (!settled) { settled = true; resolve(null) } }, MEASURE_TIMEOUT_MS)
     try {
       node.measureInWindow((x, y, width, height) => {
         if (settled) return
