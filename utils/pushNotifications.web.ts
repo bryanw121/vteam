@@ -154,7 +154,3 @@ export function subscribeToPushTaps(open: (path: string) => void): () => void {
 
 /** Test-only (parity with the native module). */
 export function __resetOpenedPushes(): void {}
-
-/** Shared names with the phone apps (PushAskSheet): on web, push is web push. */
-export const getPushState = getWebPushState
-export const enablePush = enableWebPush

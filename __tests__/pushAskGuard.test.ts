@@ -32,3 +32,9 @@ it('asks the browser for permission only inside enableWebPush', () => {
 it('loads the sheet in its own chunk on web, out of the first-load scripts', () => {
   expect(read('components/PushAskSheetSlot.web.tsx')).toMatch(/lazyChunk\(\(\) => import\('\.\/PushAskSheet'\)/)
 })
+
+it("keeps the sheet's web names out of the first-load push module", () => {
+  // pushNotifications.web.ts loads on every visit; the sheet's names load with its chunk (#565).
+  const web = readFileSync(resolve(__dirname, '../utils/pushNotifications.web.ts'), 'utf8')
+  expect(web).not.toMatch(/export (const|function|async function) (getPushState|enablePush)\b/)
+})

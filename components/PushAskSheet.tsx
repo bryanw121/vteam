@@ -16,7 +16,7 @@ import { useSession } from '../contexts/session'
 import { useTour } from '../contexts/tour'
 import { markBannerSeenOnAccount, useUserSettings } from '../hooks/useUserSettings'
 import { loadSeenBanners, markBannerSeenOnDevice } from '../utils/seenBanners'
-import { enablePush, getPushState } from '../utils/pushNotifications'
+import { enablePush, getPushState } from '../utils/pushAskPlatform'
 import { PUSH_ASK_ID, pushAskKind } from '../utils/pushAsk'
 import type { PushAskKind } from '../utils/pushAsk'
 
