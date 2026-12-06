@@ -1,0 +1,197 @@
+{
+  "date": "2026-12-05",
+  "build": "7f70dc6 (main, Dec 5 2026 20:58 UTC)",
+  "since": "2026-12-05T23:00:00Z",
+  "ciRun": 47582062835,
+  "tester": "Claude (web walks in the desktop app's browser on beta.vteamvolleyball.com, guest; automated layers on GitHub)",
+  "manual": {
+    "AUTH-01": {
+      "mweb": {
+        "status": "pass"
+      },
+      "dweb": {
+        "status": "pass"
+      }
+    },
+    "AUTH-02": {
+      "mweb": {
+        "status": "pass",
+        "note": "form, join context card and agreement line render; account creation not submitted (no test account created on beta)"
+      }
+    },
+    "AUTH-09": {
+      "mweb": {
+        "status": "pass",
+        "note": "/chat and /profile ask to sign in; /settings/account, /host and /scorekeeper go to login"
+      }
+    },
+    "FEED-01": {
+      "mweb": {
+        "status": "pass",
+        "note": "cut-off kicker and long titles on cards",
+        "issue": 542
+      },
+      "dweb": {
+        "status": "pass",
+        "note": "20+ card titles end in an ellipsis in the two-column feed",
+        "issue": 542
+      }
+    },
+    "FEED-02": {
+      "mweb": {
+        "status": "pass",
+        "note": "Sand + Weekends: 9 games, address ?surface=sand&when=weekend, kept on next visit; 'Open Play' chip is Title Case",
+        "issue": 542
+      }
+    },
+    "FEED-04": {
+      "mweb": {
+        "status": "pass",
+        "note": "Dallas pick survives a reload; vteam games still listed in Dallas",
+        "issue": 542
+      }
+    },
+    "FEED-05": {
+      "mweb": {
+        "status": "pass",
+        "note": "?session= link opens the sheet; Directions, price, note, Sign up on Reclub, Share, Hide"
+      }
+    },
+    "FEED-08": {
+      "mweb": {
+        "status": "pass"
+      }
+    },
+    "FEED-09": {
+      "mweb": {
+        "status": "pass",
+        "note": "page loads with venues; booking popup not walked"
+      }
+    },
+    "EVT-01": {
+      "mweb": {
+        "status": "pass",
+        "note": "a removed game shows 'Game not found' with Retry"
+      },
+      "dweb": {
+        "status": "pass"
+      }
+    },
+    "EVT-03": {
+      "mweb": {
+        "status": "pass",
+        "note": "Join game as a guest opens Sign up with 'You're joining <game>'; Back returns to the game"
+      }
+    },
+    "TRN-01": {
+      "mweb": {
+        "status": "pass",
+        "note": "outside tournaments for guests; venue lines cut off",
+        "issue": 542
+      },
+      "dweb": {
+        "status": "pass"
+      }
+    },
+    "TRN-02": {
+      "mweb": {
+        "status": "pass"
+      }
+    },
+    "TRN-09": {
+      "mweb": {
+        "status": "pass",
+        "note": "guest view loads (desktop)"
+      }
+    },
+    "LEGAL-03": {
+      "dweb": {
+        "status": "pass"
+      }
+    },
+    "QA-05": {
+      "ios": {
+        "status": "fail",
+        "note": "found on web: the shared Button had no button role (Join game read as plain text); fixed in #540, re-check with VoiceOver on the TestFlight build",
+        "issue": 540
+      }
+    },
+    "PROF-07": {
+      "ios": {
+        "status": "blocked",
+        "note": "live webhook to send-notification-push answers 401 (4 of 4 in 24 h); no push has ever been delivered on live",
+        "issue": 541
+      },
+      "android": {
+        "status": "blocked",
+        "note": "same cause",
+        "issue": 541
+      },
+      "dweb": {
+        "status": "blocked",
+        "note": "same cause",
+        "issue": 541
+      }
+    },
+    "PROF-09": {
+      "ios": {
+        "status": "blocked",
+        "note": "iPhone screenshot run passed but every shot is Events under an \"Open in VTeam?\" prompt, so dark mode and Extra large text on the app are unchecked",
+        "issue": 544
+      }
+    },
+    "QA-02": {
+      "ios": {
+        "status": "blocked",
+        "note": "same: no real iPhone screenshots",
+        "issue": 544
+      }
+    },
+    "FEED-11": {
+      "ios": {
+        "status": "pass",
+        "note": "Maestro tour flow failed at Step 5 of 6 on the first try, passed on rerun; intermittent on iPhone only (3 of the last 8 failing runs)",
+        "issue": 544
+      }
+    },
+    "QA-11": {
+      "dweb": {
+        "status": "fail",
+        "note": "job health on live: pg_net 4 of 67 failed (the push webhook 401s, #541); beta crons (sample-app-online, new-game-alerts, payment-holds, health-alerts) failing a few times a day on the Nano server; production watch, server health, feed freshness and schema drift green",
+        "issue": 541
+      }
+    }
+  },
+  "findings": [
+    {
+      "severity": "P0",
+      "title": "Live push notifications never send",
+      "detail": "live's notifications webhook gets 401 from send-notification-push; push_receipts has never had a row on live",
+      "issue": 541
+    },
+    {
+      "severity": "P1",
+      "title": "Shared Button not announced as a button",
+      "detail": "215 Buttons were divs with tabindex on web and had no VoiceOver button trait; fixed with a guard in #540",
+      "issue": 540
+    },
+    {
+      "severity": "P1",
+      "title": "Cut-off text on feed and tournament cards",
+      "detail": "desktop two-column titles, phone kicker and venue lines",
+      "issue": 542
+    },
+    {
+      "severity": "P2",
+      "title": "Small Buttons 36 pt, Title Case chip, vteam games in every city, Google button on beta, leftover e2e games on beta",
+      "detail": "see the issue",
+      "issue": 542
+    },
+    {
+      "severity": "P1",
+      "title": "iPhone screenshot job is a false green; iPhone flows intermittent",
+      "detail": "simctl openurl stops at the Open in VTeam prompt and the sign-in failure is only a warning; tour and event-link flows fail about 1 run in 3 on the simulator, pass on retry",
+      "issue": 544
+    }
+  ]
+}
