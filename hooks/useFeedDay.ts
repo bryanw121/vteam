@@ -10,7 +10,7 @@ import { feedDay } from '../utils/urlState'
 import { feedWindowEnd } from '../utils/feedWindow'
 import { VIEW } from '../utils/urlViews'
 import { getWeekStart, idxForMonth, idxForWeek } from '../utils/calendarWeeks'
-import type { EventWithDetails, FeedDaySection } from '../types'
+import type { EventWithDetails, FeedDaySection, FeedHeaderHandle } from '../types'
 
 export function useFeedDay({ today, sections, docScrollActive, feedContentRef, desktopScrollRef }: {
   today: string
@@ -32,6 +32,8 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
 
   const sectionListRef = useRef<SectionList<EventWithDetails, FeedDaySection>>(null)
   const sectionYRef = useRef<Record<string, number>>({})
+  /** Phones: the collapsing header over the list (EventsFeedMobile): how tall it is, and how to bring it back. */
+  const feedHeaderRef = useRef<FeedHeaderHandle>({ inset: 0, reveal: null })
   const docScrollRef = useRef(docScrollActive)
   docScrollRef.current = docScrollActive
 
@@ -63,8 +65,11 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
             sectionIndex,
             itemIndex: 0,
             animated: true,
-            viewOffset: 8,
+            // Land the day just under the header, then bring the header back over it.
+            viewOffset: 8 + feedHeaderRef.current.inset,
           })
+          const reveal = feedHeaderRef.current.reveal
+          if (reveal) setTimeout(reveal, 450)
         } catch {
           /* SectionList may throw if layout isn't ready yet */
         }
@@ -99,6 +104,6 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
   return {
     selectedDate, curWeekPage, curMonthPage, selectDate,
     goPrevWeek, goNextWeek, goToday, goPrevMonth, goNextMonth,
-    sectionListRef, sectionYRef,
+    sectionListRef, sectionYRef, feedHeaderRef,
   }
 }
