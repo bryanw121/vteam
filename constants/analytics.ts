@@ -133,6 +133,8 @@ export const ANALYTICS_EVENTS = {
   payTeamSpotPlayer: 'pay_team_spot_player',
   /** The pass holder turned an empty team spot into an open play credit. */
   payTeamSpotCredited: 'pay_team_spot_credited',
+  /** A club owner saved club colors (Dec 5 2026). props: { colors, layout } */
+  clubColorsSaved: 'club_colors_saved',
   /** Their hold was marked paid while the screen was open. */
   payHoldPaid: 'pay_hold_paid',
   /** Their hold ran out and the spot went. */
