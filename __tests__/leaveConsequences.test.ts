@@ -33,10 +33,10 @@ const kinds = (...args: Parameters<typeof leaveConsequences>) => leaveConsequenc
 const texts = (...args: Parameters<typeof leaveConsequences>) => leaveConsequences(...args).map(leaveConsequenceText)
 
 describe('leaveConsequences: capacity', () => {
-  it('on a team pass, a day or more out, the pass holder gets a credit for the spot (Dec 5 2026)', () => {
+  it('on a team pass, a day or more out, the spot goes back to the team, which may take a credit (Dec 5 2026)', () => {
     const lines = leaveConsequences(event(), roster(), me({ teamOf: "Bryan's team" }), FAR)
     expect(lines.map(l => l.kind)).not.toContain('open')
-    expect(leaveConsequenceText(lines[0])).toBe("Bryan's team gets an open play credit for your spot. To come back you'd join on your own.")
+    expect(leaveConsequenceText(lines[0])).toBe("Your spot goes back to Bryan's team. They can give it to someone or take a credit for it. To come back you'd join on your own.")
   })
 
   it('on a team pass inside 24 hours the spot goes back to the team, never "open for anyone"', () => {

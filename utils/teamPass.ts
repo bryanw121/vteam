@@ -1,4 +1,5 @@
 import type { TeamPassRow } from '../types'
+import { REFUND_CUTOFF_HOURS } from './payRefund'
 
 /**
  * Team passes (Dec 5 2026, flow B of "Paying for plus ones"): pure rules for the pass picker
@@ -32,6 +33,12 @@ export function teammateNames(drafts: string[], spots: number): string[] {
 export function canEditTeam(eventDate: string, now: number, cancelled: boolean): boolean {
   const start = Date.parse(eventDate)
   return !cancelled && Number.isFinite(start) && start > now
+}
+
+/** A paid team's empty spot turns into an open play credit 24+ hours before open play (Dec 5 2026). */
+export function canCreditSpot(eventDate: string, now: number, opts: { cancelled: boolean; tournament: boolean; paid: boolean }): boolean {
+  const start = Date.parse(eventDate)
+  return opts.paid && !opts.cancelled && !opts.tournament && Number.isFinite(start) && start - now >= REFUND_CUTOFF_HOURS * 3_600_000
 }
 
 /** An open spot is a held spot nobody's name is on yet. */

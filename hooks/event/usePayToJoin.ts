@@ -268,7 +268,18 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     return true
   }, [eventId, spotsKey, spots])
 
+  const creditSpot = useCallback(async (spotId: string) => {
+    const { error } = await supabase.rpc('credit_team_spot' as never, { p_guest_id: spotId } as never)
+    if (error) { toast.error(TEAM_COPY.creditFailed, error); return false }
+    await afterChange()
+    if (spotsKey) await spots.refetch({ force: true })
+    track(ANALYTICS_EVENTS.payTeamSpotCredited, {})
+    toast.show({ variant: 'success', message: TEAM_COPY.credited })
+    return true
+  }, [afterChange, spotsKey, spots])
+
   return {
+    creditSpot,
     setSpotPlayer,
     removeSpotPlayer,
     teamPass: team.data ?? null,

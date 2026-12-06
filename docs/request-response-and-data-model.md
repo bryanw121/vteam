@@ -438,7 +438,7 @@ types fall into four groups:
 > Do not edit this section by hand. Run `npm run docs:update` and commit the
 > result. CI runs `npm run docs:check` and blocks a merge if it is stale.
 >
-> Inventory fingerprint: `4d54667197d5`
+> Inventory fingerprint: `f26d99221c2c`
 
 This inventory is generated from the repository's TypeScript and SQL. It is the
 fast lookup layer; the surrounding prose explains intent and relationships.
@@ -538,6 +538,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `claim_bring_item` | [`hooks/event/useEventBringList.ts:49`](../hooks/event/useEventBringList.ts#L49) | [`supabase/migrations/20261112190000_event_bring_items.sql:214`](../supabase/migrations/20261112190000_event_bring_items.sql#L214) |
 | `complete_tournament` | [`hooks/tournament/api.ts:488`](../hooks/tournament/api.ts#L488) | [`supabase/migrations/20261028205312_tournament_trophies.sql:67`](../supabase/migrations/20261028205312_tournament_trophies.sql#L67) |
 | `create_club_poll` | [`hooks/useClubPollActions.ts:26`](../hooks/useClubPollActions.ts#L26) | [`supabase/migrations/20261113180000_club_polls.sql:86`](../supabase/migrations/20261113180000_club_polls.sql#L86) |
+| `credit_team_spot` | [`hooks/event/usePayToJoin.ts:272`](../hooks/event/usePayToJoin.ts#L272) | [`supabase/migrations/20261206010000_team_spot_credit.sql:47`](../supabase/migrations/20261206010000_team_spot_credit.sql#L47) |
 | `current_user_is_admin` | [`hooks/useAdminMetrics.ts:33`](../hooks/useAdminMetrics.ts#L33) | [`supabase/migrations/20261028170100_ads.sql:18`](../supabase/migrations/20261028170100_ads.sql#L18) |
 | `delete_account` | [`supabase/functions/delete-account/handler.ts:84`](../supabase/functions/delete-account/handler.ts#L84) | [`supabase/migrations/20261028130000_account_deletion.sql:190`](../supabase/migrations/20261028130000_account_deletion.sql#L190) |
 | `dismiss_payment_item` | [`hooks/usePaymentStores.ts:75`](../hooks/usePaymentStores.ts#L75) | [`supabase/migrations/20261201090000_squarespace_payments.sql:380`](../supabase/migrations/20261201090000_squarespace_payments.sql#L380) |
@@ -680,7 +681,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | Court queue for open play (#333) | [`CourtQueueRule`](../types/index.ts#L2932), [`CourtQueueGame`](../types/index.ts#L2934), [`CourtQueueState`](../types/index.ts#L2936), [`CourtQueueSnapshot`](../types/index.ts#L2945), [`CourtQueuePlace`](../types/index.ts#L2947), [`CourtQueue`](../types/index.ts#L2949), [`CourtQueueTally`](../types/index.ts#L2958), [`DesktopFeedDay`](../types/index.ts#L2961), [`DesktopFeedMonth`](../types/index.ts#L2968), [`ColorScheme`](../types/index.ts#L2972), [`AppearancePref`](../types/index.ts#L2974), [`AppearanceApplied`](../types/index.ts#L2976) |
 | Sign in / sign up (Nov 2026 redesign) | [`AuthTab`](../types/index.ts#L2980), [`AuthScreenProps`](../types/index.ts#L2981), [`AuthCtaProps`](../types/index.ts#L2989), [`GoogleButtonProps`](../types/index.ts#L2996), [`AppleButtonProps`](../types/index.ts#L2997), [`VteamMarkProps`](../types/index.ts#L2998) |
 | Event page (Party invite layout) | [`EventHeroProps`](../types/index.ts#L3005), [`EventWhenWhereProps`](../types/index.ts#L3010), [`EventWhoIsInProps`](../types/index.ts#L3014), [`EventHostNoteProps`](../types/index.ts#L3027), [`EventFactChipsProps`](../types/index.ts#L3033), [`ShareLinkInput`](../types/index.ts#L3036), [`ProgramSheetProps`](../types/index.ts#L3050) |
-| Pay to join with Squarespace (#448) | [`PaymentLinkRow`](../types/index.ts#L3063), [`PaymentHoldRow`](../types/index.ts#L3074), [`TeamPassRow`](../types/index.ts#L3093), [`TeamSpot`](../types/index.ts#L3109), [`PickerPlayer`](../types/index.ts#L3118), [`PassChoice`](../types/index.ts#L3121), [`RefundChoice`](../types/index.ts#L3124), [`RefundOffer`](../types/index.ts#L3127), [`RefundRequest`](../types/index.ts#L3143), [`PaymentCredit`](../types/index.ts#L3159), [`PayHoldState`](../types/index.ts#L3162), [`OpenPaymentHold`](../types/index.ts#L3165), [`PayToJoinApi`](../types/index.ts#L3168), [`PaymentStore`](../types/index.ts#L3216), [`EventPaymentRow`](../types/index.ts#L3231), [`StoreProduct`](../types/index.ts#L3234), [`HostPayLink`](../types/index.ts#L3243), [`UnmatchedPayment`](../types/index.ts#L3253), [`HostPayMode`](../types/index.ts#L3266), [`HostTeamPass`](../types/index.ts#L3269), [`HostPayApi`](../types/index.ts#L3272), [`Cursor`](../types/index.ts#L3285), [`Page`](../types/index.ts#L3287), [`PagedResult`](../types/index.ts#L3289) |
+| Pay to join with Squarespace (#448) | [`PaymentLinkRow`](../types/index.ts#L3063), [`PaymentHoldRow`](../types/index.ts#L3074), [`TeamPassRow`](../types/index.ts#L3093), [`TeamSpot`](../types/index.ts#L3109), [`PickerPlayer`](../types/index.ts#L3118), [`PassChoice`](../types/index.ts#L3121), [`RefundChoice`](../types/index.ts#L3124), [`RefundOffer`](../types/index.ts#L3127), [`RefundRequest`](../types/index.ts#L3143), [`PaymentCredit`](../types/index.ts#L3159), [`PayHoldState`](../types/index.ts#L3162), [`OpenPaymentHold`](../types/index.ts#L3165), [`PayToJoinApi`](../types/index.ts#L3168), [`PaymentStore`](../types/index.ts#L3218), [`EventPaymentRow`](../types/index.ts#L3233), [`StoreProduct`](../types/index.ts#L3236), [`HostPayLink`](../types/index.ts#L3245), [`UnmatchedPayment`](../types/index.ts#L3255), [`HostPayMode`](../types/index.ts#L3268), [`HostTeamPass`](../types/index.ts#L3271), [`HostPayApi`](../types/index.ts#L3274), [`Cursor`](../types/index.ts#L3287), [`Page`](../types/index.ts#L3289), [`PagedResult`](../types/index.ts#L3291) |
 
 ### Constrained string values
 
@@ -721,7 +722,7 @@ TypeScript `enum` keyword.
 | `GameAlertSurface` | `indoor`, `sand`, `grass` | [`types/index.ts:642`](../types/index.ts#L642) |
 | `GameAlertTime` | `weekday_evening`, `weekday_day`, `weekend` | [`types/index.ts:643`](../types/index.ts#L643) |
 | `HiddenFeedKind` | `item`, `venue`, `host`, `type` | [`types/index.ts:671`](../types/index.ts#L671) |
-| `HostPayMode` | `free`, `squarespace`, `venmo` | [`types/index.ts:3266`](../types/index.ts#L3266) |
+| `HostPayMode` | `free`, `squarespace`, `venmo` | [`types/index.ts:3268`](../types/index.ts#L3268) |
 | `JoinAction` | `leave`, `leave-waitlist`, `cancel-request`, `rerequest`, `waitlist`, `request`, `join` | [`types/index.ts:2042`](../types/index.ts#L2042) |
 | `JoinIntentOutcome` | `joined`, `not_now`, `skipped`, `expired` | [`types/index.ts:2661`](../types/index.ts#L2661) |
 | `JoinOffer` | `join`, `waitlist`, `request` | [`types/index.ts:2658`](../types/index.ts#L2658) |
