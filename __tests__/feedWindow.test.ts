@@ -1,4 +1,4 @@
-import { daySheetWeeks, feedWindowEnd, feedWindowLastMonth, inFeedWindow, stripDayCount } from '../utils/feedWindow'
+import { daySheetMonths, type DaySheetCell, feedWindowEnd, feedWindowLastMonth, inFeedWindow, stripDayCount } from '../utils/feedWindow'
 import { FEED_WINDOW_DAYS } from '../constants/events'
 
 describe('the Events feed window (a month out)', () => {
@@ -22,29 +22,34 @@ describe('the Events feed window (a month out)', () => {
   })
 })
 
-describe('daySheetWeeks', () => {
-  const weeks = daySheetWeeks('2026-12-04')
-  const cells = weeks.flat()
-  it('runs Sunday to Saturday, from this week to the week after the window ends', () => {
-    expect(cells[0].date).toBe('2026-11-29')
-    expect(cells[cells.length - 1].date).toBe('2027-01-16')
-    expect(weeks.every(w => w.length === 7)).toBe(true)
+describe('daySheetMonths (standard calendar, #573)', () => {
+  const months = daySheetMonths('2026-12-04')
+  const cells = months.flatMap(m => m.weeks.flat()).filter(Boolean) as DaySheetCell[]
+  const at = (d: string) => cells.find(c => c.date === d)!
+  it('one block per month, today through the month the window ends', () => {
+    expect(months.map(m => m.title)).toEqual(['December 2026', 'January 2027'])
+  })
+  it('each month starts on its weekday, with blanks before the 1st and after the last day', () => {
+    expect(months[0].weeks[0].slice(0, 2)).toEqual([null, null]) // Dec 1 2026 is a Tuesday
+    expect(months[0].weeks[0][2]?.date).toBe('2026-12-01')
+    expect(months.every(m => m.weeks.every(w => w.length === 7))).toBe(true)
+    expect(months[1].weeks.flat().filter(Boolean)).toHaveLength(31)
   })
   it('marks past days, window days and days past the window', () => {
-    const at = (d: string) => cells.find(c => c.date === d)!
     expect(at('2026-12-03')).toMatchObject({ past: true, inWindow: false })
     expect(at('2026-12-04')).toMatchObject({ past: false, inWindow: true, bandStart: true })
     expect(at('2027-01-03')).toMatchObject({ inWindow: true, bandEnd: true })
     expect(at('2027-01-04')).toMatchObject({ past: false, inWindow: false })
   })
-  it('names the month on its first day', () => {
-    expect(cells.find(c => c.date === '2027-01-01')!.month).toBe('Jan')
-    expect(cells.find(c => c.date === '2026-12-05')!.month).toBe('')
-  })
-  it('rounds the band at row ends', () => {
-    const sat = cells.find(c => c.date === '2026-12-12')!
-    const sun = cells.find(c => c.date === '2026-12-13')!
-    expect(sat.bandEnd).toBe(true)
-    expect(sun.bandStart).toBe(true)
+  it('every month of two years lays out right', () => {
+    for (let i = 0; i < 24; i++) {
+      const d = new Date(2026, i, 15)
+      const today = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-15`
+      const [first] = daySheetMonths(today)
+      const firstCell = first.weeks.flat().find(Boolean)!
+      expect(firstCell.date.endsWith('-01')).toBe(true)
+      expect(first.weeks[0].indexOf(firstCell)).toBe(new Date(d.getFullYear(), d.getMonth(), 1).getDay())
+      expect(first.weeks.flat().filter(Boolean)).toHaveLength(new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())
+    }
   })
 })
