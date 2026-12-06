@@ -833,13 +833,6 @@ export const shared = StyleSheet.create({
   },
   settingRowIcon: { width: 40, height: 40, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
   settingRowLabel: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.text },
-  // Settings → Notifications (Layout A): the line under a group ("Reminders … · Change"), its link, and the section caption.
-  settingSubLine: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingLeft: 40 + theme.spacing.md, minHeight: 44 },
-  settingLink: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.primaryText },
-  /** A text link's touchable: at least 44 × 44 (the tap rule), the words centred in it. */
-  settingLinkTap: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.xs },
-  settingCaption: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.subtextStrong, marginTop: theme.spacing.md, marginBottom: theme.spacing.xs, paddingHorizontal: theme.spacing.xs },
-  settingDivider: { height: StyleSheet.hairlineWidth, backgroundColor: theme.colors.borderSoft },
   screenHeaderKicker: {
     fontFamily: theme.fonts.bodySemiBold,
     fontSize: font.size.xs,

@@ -5,8 +5,8 @@ import { BottomSheet } from '../ui'
 import { NotificationSettingRow as Row } from '../profile/NotificationSettingRow'
 import { GameAlertsCard } from '../profile/GameAlertsCard'
 import { shared, theme } from '../../constants'
-import { REMINDER_LEAD_OPTIONS } from '../../constants/notifications'
-import { NOTIFICATION_GROUPS } from '../../constants/notificationGroups'
+import { NOTIFICATION_GROUPS, REMINDER_LEAD_OPTIONS } from '../../constants/notificationGroups'
+import { notificationStyles } from './notificationStyles'
 import { isGroupOn } from '../../utils/notificationPrefs'
 import { remindersSummary } from '../../utils/reminders'
 import type { GameAlertsSheetProps, NotificationGroupRowsProps, NotificationSubLineProps, ReminderLeadsSheetProps } from '../../types'
@@ -14,10 +14,10 @@ import type { GameAlertsSheetProps, NotificationGroupRowsProps, NotificationSubL
 /** The line under a group's switch: what it's set to, and Change. */
 function SubLine({ text, onChange, testID, label }: NotificationSubLineProps) {
   return (
-    <View style={shared.settingSubLine}>
+    <View style={notificationStyles.settingSubLine}>
       <Text style={[shared.captionStrong, { flex: 1 }]}>{text}</Text>
-      <Pressable onPress={onChange} role="button" aria-label={label} testID={testID} style={shared.settingLinkTap}>
-        <Text style={shared.settingLink}>Change</Text>
+      <Pressable onPress={onChange} role="button" aria-label={label} testID={testID} style={notificationStyles.settingLinkTap}>
+        <Text style={notificationStyles.settingLink}>Change</Text>
       </Pressable>
     </View>
   )
@@ -31,7 +31,7 @@ export function NotificationGroupRows({ prefs, leads, onGroup, onOpenReminders, 
         const on = isGroupOn(prefs, group)
         return (
           <View key={group.id}>
-            {i > 0 ? <View style={shared.settingDivider} /> : null}
+            {i > 0 ? <View style={notificationStyles.settingDivider} /> : null}
             <Row
               label={group.label}
               subtitle={group.subtitle}

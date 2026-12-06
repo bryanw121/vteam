@@ -1,4 +1,4 @@
-import type { NotificationGroup, NotificationPrefType } from '../types'
+import type { NotificationGroup, NotificationPrefType, ReminderLeadMinutes } from '../types'
 
 // Only Settings → Notifications imports this: it stays out of the first-load scripts
 // (useUserSettings, on every screen, imports constants/notifications).
@@ -40,3 +40,10 @@ export const NOTIFICATION_GROUPS: readonly NotificationGroup[] = [
 
 /** Types no group switches off (only "Fine-tune each one" does): someone @mentioning you. */
 export const ALWAYS_ON_TYPES: readonly NotificationPrefType[] = ['user_mentioned']
+
+/** "Change" on My games: the lead times `user_settings.reminder_leads` allows, latest first. */
+export const REMINDER_LEAD_OPTIONS: readonly { minutes: ReminderLeadMinutes; label: string }[] = [
+  { minutes: 1440, label: 'The day before' },
+  { minutes: 120, label: '2 hours before' },
+  { minutes: 60, label: '1 hour before' },
+]

@@ -18,6 +18,7 @@ import { reminderLeadsOf } from '../../../../utils/reminders'
 import type { NotificationGroup, NotificationPrefs, NotificationType } from '../../../../types'
 import { NotificationSettingRow as Row } from '../../../../components/profile/NotificationSettingRow'
 import { WebPushCard } from '../../../../components/settings/WebPushCard'
+import { notificationStyles } from '../../../../components/settings/notificationStyles'
 import { GameAlertsSheet, NotificationGroupRows, ReminderLeadsSheet } from '../../../../components/settings/NotificationGroupRows'
 
 /**
@@ -94,7 +95,7 @@ export default function NotificationSettingsScreen() {
               </View>
             )}
 
-            <Text style={shared.settingCaption} role="heading">Tell me about</Text>
+            <Text style={notificationStyles.settingCaption} role="heading">Tell me about</Text>
             <NotificationGroupRows
               prefs={prefs}
               leads={leads}
@@ -108,20 +109,20 @@ export default function NotificationSettingsScreen() {
               role="button"
               aria-expanded={fineTune}
               testID="notification-fine-tune"
-              style={[shared.settingLinkTap, { alignSelf: 'center', marginTop: theme.spacing.sm }]}
+              style={[notificationStyles.settingLinkTap, { alignSelf: 'center', marginTop: theme.spacing.sm }]}
             >
-              <Text style={shared.settingLink}>{fineTune ? 'Hide the list' : 'Fine-tune each one ›'}</Text>
+              <Text style={notificationStyles.settingLink}>{fineTune ? 'Hide the list' : 'Fine-tune each one ›'}</Text>
             </Pressable>
 
             {fineTune ? (
               <>
-                <Text style={shared.settingCaption} role="heading">In your inbox</Text>
+                <Text style={notificationStyles.settingCaption} role="heading">In your inbox</Text>
                 <View style={shared.card}>
                   {rows.map(({ type, in_app }) => (
                     <Row key={`in_app_${type}`} label={NOTIFICATION_TYPE_LABELS[type]} value={in_app} onValueChange={v => toggle('in_app', type, v)} />
                   ))}
                 </View>
-                <Text style={shared.settingCaption} role="heading">As a push</Text>
+                <Text style={notificationStyles.settingCaption} role="heading">As a push</Text>
                 <View style={shared.card}>
                   {rows.map(({ type, push }) => (
                     <Row key={`push_${type}`} label={NOTIFICATION_TYPE_LABELS[type]} value={push} onValueChange={v => toggle('push', type, v)} />

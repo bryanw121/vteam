@@ -2,7 +2,8 @@ import { readFileSync } from 'fs'
 import { join } from 'path'
 import { isReminderLead, reminderCopy, reminderLeadsOf, reminderPreview, remindersSummary } from '../utils/reminders'
 import { NOTIFICATION_TYPES } from '../types'
-import { DEFAULT_REMINDER_LEADS, REMINDER_LEAD_OPTIONS } from '../constants/notifications'
+import { DEFAULT_REMINDER_LEADS } from '../constants/notifications'
+import { REMINDER_LEAD_OPTIONS } from '../constants/notificationGroups'
 
 const H = 3_600_000
 /** 4:00 PM in Austin on a winter day (CST, UTC-6). */
