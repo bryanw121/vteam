@@ -1,0 +1,34 @@
+# The Events header collapses with the feed (Dec 5 2026): scrolling down slides the pills and day
+# strip away, scrolling back up brings them back from anywhere in the feed. On a small phone the
+# fixed header used to take half the screen.
+appId: com.vteamvolleyball.app
+name: Events header collapses on scroll
+tags: [guest]
+---
+- launchApp:
+    clearState: true
+- runFlow: _ready.yaml
+- assertVisible:
+    id: upcoming-days-strip
+- swipe:
+    start: 50%, 80%
+    end: 50%, 30%
+    duration: 400
+- swipe:
+    start: 50%, 80%
+    end: 50%, 30%
+    duration: 400
+- waitForAnimationToEnd
+- assertNotVisible:
+    id: upcoming-days-strip
+- takeScreenshot: header-collapsed
+- swipe:
+    start: 50%, 45%
+    end: 50%, 65%
+    duration: 300
+- waitForAnimationToEnd
+- assertVisible:
+    id: upcoming-days-strip
+- assertVisible:
+    id: feed-filter-button
+- takeScreenshot: header-back

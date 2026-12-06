@@ -20,8 +20,9 @@ import { EventsHeader } from './EventsHeader'
 import { FeedItemShell, HiddenCountRow } from './FeedHiding'
 import { UpcomingDaysStrip, weekNavStyles } from './CalendarPagers'
 import { myStatusFor } from '../../hooks/useMyUpcomingEvents'
-import { TIGHT_TEXT_SCALE, TOUR_TARGETS, shared, theme } from '../../constants'
+import { TOUR_TARGETS, shared, theme } from '../../constants'
 import { dayLabel } from '../../utils'
+import { CollapsingFeed } from './CollapsingFeed'
 import { WEEK_CENTER } from '../../utils/calendarWeeks'
 import type { EventWithDetails, EventsFeedMobileProps, FeedCardContext, FeedDaySection } from '../../types'
 
@@ -85,6 +86,9 @@ function FeedEvent({ item, cards }: { item: EventWithDetails; cards: FeedCardCon
 export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobileProps) {
   const { sections, cards, sectionYRef, refreshControl } = p
   const lastScrollY = useRef(0)
+  // Phones (the app): the header collapses with the feed, Instagram and Apple style (Dec 5 2026).
+  // Narrow web scrolls the whole page instead (doc-scroll), so the header leaves with it there.
+  const collapsing = Platform.OS !== 'web' && !p.docScrollActive && sections.length > 0
   const emptyOrLoading = sections.length === 0 ? p.feedEmpty : null
   const footerSpinner = p.loading && sections.length > 0
     ? <Spinner style={{ marginVertical: theme.spacing.lg }} color={theme.colors.primaryText} />
@@ -111,6 +115,31 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
   )
 
   const railRow = <View style={PAD}>{p.rail}</View>
+
+  const headerBlock = (
+    <View
+      onTouchStart={p.onHeaderTouchStart}
+      onTouchEnd={p.onHeaderTouchEnd}
+      onTouchCancel={p.onHeaderTouchEnd}
+    >
+      <EventsHeader wide={false} right={p.headerRight} onSearch={p.onSearch} />
+
+      {p.filterChips}
+
+      {/* Compact two-week days strip (hidden under Tournament filter unless tour targets it) */}
+      {p.showCalendar && (
+        <TourTarget id={TOUR_TARGETS.calendar}>
+          <UpcomingDaysStrip
+            today={p.today}
+            lastDay={p.windowEnd}
+            selectedDate={p.selectedDate}
+            markedDates={p.markedDates}
+            onSelectDate={p.onSelectDate}
+          />
+        </TourTarget>
+      )}
+    </View>
+  )
 
   let feed: React.ReactNode
   if (p.docScrollActive) {
@@ -146,6 +175,35 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
         {railRow}
         {emptyOrLoading}
       </ScrollView>
+    )
+  } else if (collapsing) {
+    // The header rides over the list and slides away with the scroll (CollapsingFeed, native only).
+    feed = (
+      <CollapsingFeed
+        header={headerBlock}
+        feedHeaderRef={p.feedHeaderRef}
+        sectionListRef={p.sectionListRef}
+        refreshControl={refreshControl}
+        bottomInset={p.tabBarHeight + 32}
+        listProps={{
+          sections,
+          keyExtractor: item => item.id,
+          ListHeaderComponent: railRow,
+          renderItem: ({ item }) => <FeedEvent item={item} cards={cards} />,
+          extraData: cards,
+          renderSectionHeader: ({ section }) => renderSectionHeader(section),
+          renderSectionFooter: ({ section }) => renderSectionFooter(section),
+          stickySectionHeadersEnabled: false,
+          initialNumToRender: 6,
+          maxToRenderPerBatch: 8,
+          windowSize: 7,
+          removeClippedSubviews: Platform.OS === 'android',
+          onEndReached: () => { p.onNearBottom() },
+          onEndReachedThreshold: 0.5,
+          ListFooterComponent: footerSpinner ?? (p.feedEnd ? <View style={PAD}>{p.feedEnd}</View> : undefined),
+          testID: 'events-feed-list',
+        }}
+      />
     )
   } else {
     feed = (
@@ -190,28 +248,7 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
   return (
     // Doc-scroll mode: auto height so the feed extends the document (body scrolls)
     <View ref={p.screenRootRef} style={p.docScrollActive ? [shared.screen, { flex: undefined }] : shared.screen}>
-      <View
-        onTouchStart={p.onHeaderTouchStart}
-        onTouchEnd={p.onHeaderTouchEnd}
-        onTouchCancel={p.onHeaderTouchEnd}
-      >
-        <EventsHeader wide={false} right={p.headerRight} onSearch={p.onSearch} />
-
-        {p.filterChips}
-
-        {/* Compact two-week days strip (hidden under Tournament filter unless tour targets it) */}
-        {p.showCalendar && (
-          <TourTarget id={TOUR_TARGETS.calendar}>
-            <UpcomingDaysStrip
-              today={p.today}
-              lastDay={p.windowEnd}
-              selectedDate={p.selectedDate}
-              markedDates={p.markedDates}
-              onSelectDate={p.onSelectDate}
-            />
-          </TourTarget>
-        )}
-      </View>
+      {collapsing ? null : headerBlock}
 
       {feed}
 
