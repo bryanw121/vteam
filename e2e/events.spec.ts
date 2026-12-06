@@ -215,7 +215,8 @@ test.describe('Events', () => {
     await expect(page.getByText('Add a +1')).toBeVisible({ timeout: 10000 })
     await page.getByPlaceholder('First name').fill(guestFirst)
     await page.getByPlaceholder('Last name').fill(guestLast)
-    await page.getByText('Add', { exact: true }).click()
+    // By test id: the dialog also lists players on VTeam, each with its own Add (#536).
+    await page.getByTestId('add-guest-dialog-confirm').click()
 
     // Guest card renders on the People tab as "First L." with an "…'s +1" note.
     await page.getByTestId('event-tab-people').first().click()

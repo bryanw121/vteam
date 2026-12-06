@@ -41,6 +41,7 @@ export const EXPECTATIONS = {
   'kudos-reminders': { maxAgeMs: 30 * MIN, what: 'kudos reminders (every 10 min)', only: 'live' },
   'prune-app-events': { maxAgeMs: 26 * HOUR, what: 'usage metrics daily and hourly rollup (daily)' },
   'prune-app-online': { maxAgeMs: 26 * HOUR, what: 'online-now daily and hourly rollup (daily)' },
+  'expire-payment-credits': { maxAgeMs: 2.5 * HOUR, what: 'open play credits: reminders and expiry (hourly)' },
   'payment-holds': { maxAgeMs: 10 * MIN, betaMaxAgeMs: 75 * MIN, what: 'paid-game holds: release and Squarespace check (every minute)' },
   'prune-rate-limits': { maxAgeMs: 2.5 * HOUR, betaMaxAgeMs: 13 * HOUR, what: 'rate limit cleanup (hourly)' },
   'sample-app-online': { maxAgeMs: 10 * MIN, betaMaxAgeMs: 75 * MIN, what: 'online-now sample (every minute)' },
