@@ -75,3 +75,15 @@ export function parseStoredPick(raw: string | null | undefined): { region: FeedR
     return null
   }
 }
+
+/**
+ * Whether a vteam game belongs in a city's feed (Bryan, Dec 5 2026: a Dallas player saw Austin
+ * games first). Its city is the covered city nearest its venue, so a new city is configuration
+ * (constants/feedRegions.ts). A game without coordinates (a typed address) can't be placed and
+ * shows everywhere; one far from every covered city shows nowhere. The viewer's own games always
+ * show (the caller checks that).
+ */
+export function gameInFeedRegion(game: { latitude?: number | null; longitude?: number | null }, region: string): boolean {
+  if (game.latitude == null || game.longitude == null) return true
+  return nearestFeedRegion(game.latitude, game.longitude) === region
+}

@@ -7,6 +7,7 @@
 import { eventLocalDateKey, surfaceOf } from './index'
 import { eventMatchesWhen } from './feedWhen'
 import type { EventWithDetails, FeedDaySection, FeedFilter, FeedSectionOptions } from '../types'
+import { gameInFeedRegion } from './feedRegion'
 
 export function matchesFeedType(event: EventWithDetails, filter: FeedFilter): boolean {
   if (filter === 'all') return true
@@ -37,6 +38,8 @@ export function buildFeedSections(
   const filtered = events.filter(event => {
     // Outside sessions (Schelagg) only for the viewer's region: home city, else the pilot default.
     if (event._external && event._external.region !== region) return false
+    // vteam games too, by their venue (Dec 5 2026); your own always show.
+    if (!event._external && !event._program && !isOwn?.(event) && !gameInFeedRegion(event, region)) return false
     if (surface !== 'any' && surfaceOf(event) !== surface) return false
     if (when !== 'any' && !isOwn?.(event) && !eventMatchesWhen(event, when)) return false
     return matchesFeedType(event, filter)

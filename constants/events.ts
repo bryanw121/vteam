@@ -114,7 +114,7 @@ export const SURFACE_ACCENTS: Record<Surface, string> = {
  * event whose host approves each request.
  */
 export const EVENT_LIST_EVENT_COLUMNS =
-  'id, created_by, club_id, title, location, event_date, duration_minutes, max_attendees, created_at, price, requires_approval, surface'
+  'id, created_by, club_id, title, location, event_date, duration_minutes, max_attendees, created_at, price, requires_approval, surface, latitude, longitude'
 
 /**
  * Main Events tab + club upcoming: host, RSVP count, tags, club badge.
