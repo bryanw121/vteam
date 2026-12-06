@@ -59,7 +59,7 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
           </View>
         )}
         {club && event.clubs ? (
-          <Text style={shared.ecCoverClub} numberOfLines={1} testID="event-card-club">{`${event.clubs.name} · ${m.isTournament ? 'Tournament' : 'Open play'}`}</Text>
+          <Text style={shared.ecCoverClub} testID="event-card-club">{`${event.clubs.name} · ${m.isTournament ? 'Tournament' : 'Open play'}`}</Text>
         ) : null}
         <Text style={shared.ecHeroTitle}>{event.title}</Text>
       </View>
@@ -134,7 +134,7 @@ function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, fr
         </View>
 
         <Text style={shared.ecRowTitle}>{event.title}</Text>
-        {club && event.clubs ? <Text numberOfLines={1} style={shared.ecRowClub} testID="event-card-club">{event.clubs.name}</Text> : null}
+        {club && event.clubs ? <Text style={shared.ecRowClub} testID="event-card-club">{event.clubs.name}</Text> : null}
 
         {event.location && (
           <View style={shared.ecRowLocation}>
