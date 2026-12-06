@@ -15,17 +15,24 @@ type Props = {
   current: HostPayLink | null
   onPick: (link: HostPayLink) => void
   onDismiss: () => void
+  /** The sheet's title (the Team pass picker asks what a team buys). */
+  title?: string
+  /** A product not to offer (the Team pass can't be the game's own product). */
+  exclude?: HostPayLink | null
 }
 
 /**
  * Pick what players buy (#448): the store (when there's more than one), then a product or one
  * of its date options, read from Squarespace; or paste the product's link.
  */
-export function PayProductSheet({ visible, stores, current, onPick, onDismiss }: Props) {
+export function PayProductSheet({ visible, stores, current, onPick, onDismiss, title = PAY_FORM_COPY.pickerTitle, exclude = null }: Props) {
   const [picked, setStoreId] = useState<string | null>(null)
   const storeId = activeStoreId(picked, current?.storeId, stores)
   const products = useStoreProducts(visible ? storeId : null)
-  const choices = useMemo(() => productChoices(products.data ?? []), [products.data])
+  const choices = useMemo(
+    () => productChoices(products.data ?? []).filter(c => !exclude || c.productId !== exclude.productId || (c.variantId ?? null) !== (exclude.variantId ?? null)),
+    [products.data, exclude],
+  )
   const [pasted, setPasted] = useState('')
   const [pasteError, setPasteError] = useState(false)
 
@@ -41,7 +48,7 @@ export function PayProductSheet({ visible, stores, current, onPick, onDismiss }:
   }
 
   return (
-    <BottomSheet visible={visible} onDismiss={onDismiss} title={PAY_FORM_COPY.pickerTitle}>
+    <BottomSheet visible={visible} onDismiss={onDismiss} title={title}>
       <View style={{ gap: theme.spacing.sm }}>
         {stores.length > 1 && (
           <View style={shared.chipRowWrap}>

@@ -7,6 +7,7 @@ import type {
 } from '../types'
 import { EVENT_TIME_ZONE } from '../constants/time'
 import { parseEventDate } from './eventDate'
+import { REFUND_CUTOFF_HOURS } from './payRefund'
 import { formatPrice } from './price'
 import { formatDate, formatTime } from './dateFormat'
 
@@ -32,6 +33,11 @@ export function hostWillBeTold(eventDate: string, now: number): boolean {
 }
 
 /** Tagged Tournament (the `event_type` tag `award_event_points()` checks). */
+/** 24+ hours before an open play game, the pass holder can turn a spot a teammate left into credit. */
+export function teamGetsCredit(event: Pick<LeaveEventInfo, 'event_date' | 'event_tags'>, now: number): boolean {
+  return !isTournamentEvent(event) && parseEventDate(event.event_date).getTime() - now >= REFUND_CUTOFF_HOURS * 3_600_000
+}
+
 export function isTournamentEvent(event: Pick<LeaveEventInfo, 'event_tags'>): boolean {
   return (event.event_tags ?? []).some(t => t.tags?.name === 'Tournament')
 }
@@ -55,7 +61,15 @@ export function leaveConsequences(
   const line = (kind: LeaveConsequence['kind'], icon: LeaveConsequence['icon'], ...parts: LeaveConsequencePart[]) =>
     lines.push({ kind, icon, parts })
 
-  if (roster.isFull && roster.waitlistCount > 0) {
+  if (me.teamOf) {
+    // A team spot (Dec 5 2026) goes back to the team that paid for it, not to the game. A day or
+    // more out the pass holder can also turn it into an open play credit (`credit_team_spot`).
+    line('team', 'people',
+      { text: `Your spot goes back to ${me.teamOf}.`, strong: true },
+      { text: teamGetsCredit(event, now)
+        ? ' They can give it to someone or take a credit for it. To come back you\'d join on your own.'
+        : ' They can give it to someone else. To come back you\'d join on your own.' })
+  } else if (roster.isFull && roster.waitlistCount > 0) {
     const n = roster.waitlistCount
     line('waitlist', 'people',
       { text: `It's full, ${n} ${plural(n, 'person is', 'people are')} waiting.`, strong: true },

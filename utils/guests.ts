@@ -16,6 +16,7 @@ export function toAnonymousGuest(row: EventGuestPublicRow): EventGuest {
     team_pinned: row.team_pinned ?? false,
     first_name: ANONYMOUS_GUEST_NAME,
     last_name: '',
+    pass_hold_id: null,
     adder: null,
   }
 }

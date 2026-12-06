@@ -37,6 +37,7 @@ const ICON_COLOR: Record<LeaveConsequence['kind'], string> = {
   waitlist: theme.colors.cool,
   full: theme.colors.cool,
   open: theme.colors.cool,
+  team: theme.colors.cool,
   approval: theme.colors.cool,
   hostNotified: theme.colors.warning,
   paid: theme.colors.success,
@@ -71,7 +72,7 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
   const dismiss = () => { if (!leaving) onCancel() }
   const leave = () => onLeave(showReason ? reason : null, showReason ? note : '', refund ? choice : null)
   const choiceText: Record<RefundChoice, { label: string; note: string | null }> = {
-    credit: { label: REFUND_COPY.credit, note: REFUND_COPY.creditNote(hostName) },
+    credit: { label: refund?.team ? REFUND_COPY.teamCredit(refund.spots) : REFUND_COPY.credit, note: REFUND_COPY.creditNote(hostName) },
     refund: { label: refund?.early ? REFUND_COPY.askMoney : REFUND_COPY.askLate(hostName), note: refund ? `${formatCents(refund.amountCents)}. ${REFUND_COPY.askMoneyNote(hostName)}` : null },
     none: { label: REFUND_COPY.justLeave, note: null },
   }
