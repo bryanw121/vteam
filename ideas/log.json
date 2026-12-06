@@ -995,6 +995,7 @@
     "status": "approved",
     "summary": "schema_fingerprint() is 64% (157 of 247 s) of anon/authenticated DB time on live since Nov 13; 299 calls/24h from CI+Vercel at p50 289 ms. ready() polls applied_migration_names (1.2 ms) instead and fetches fingerprints once only when not ready; optional 10-min cache table behind the anon-callable function.",
     "note": "Approved Dec 6 narrowed to the cheap protective part: ledger polling in ready() + cached schema_fingerprint().",
-    "file": "2026-12-06-b.md"
+    "file": "2026-12-06-b.md",
+    "issue": 596
   }
 ]
