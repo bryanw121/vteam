@@ -438,7 +438,7 @@ types fall into four groups:
 > Do not edit this section by hand. Run `npm run docs:update` and commit the
 > result. CI runs `npm run docs:check` and blocks a merge if it is stale.
 >
-> Inventory fingerprint: `6d2177406627`
+> Inventory fingerprint: `bdf50fccca19`
 
 This inventory is generated from the repository's TypeScript and SQL. It is the
 fast lookup layer; the surrounding prose explains intent and relationships.
@@ -453,7 +453,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `ad_banners` | [`lib/startupConfig.ts:28`](../lib/startupConfig.ts#L28) |
 | `app_admins` | [`supabase/functions/generate-badge-art/index.ts:82`](../supabase/functions/generate-badge-art/index.ts#L82) |
 | `app_config` | [`lib/startupConfig.ts:24`](../lib/startupConfig.ts#L24) |
-| `app_events` | [`lib/analytics.ts:245`](../lib/analytics.ts#L245) |
+| `app_events` | [`lib/analytics.ts:232`](../lib/analytics.ts#L232) |
 | `badge_art` | [`hooks/useBadgeArt.ts:26`](../hooks/useBadgeArt.ts#L26)<br>[`supabase/functions/generate-badge-art/index.ts:130`](../supabase/functions/generate-badge-art/index.ts#L130) |
 | `chat_silences` | [`hooks/useSilencedUsers.ts:27`](../hooks/useSilencedUsers.ts#L27)<br>[`supabase/functions/send-chat-push/handler.ts:146`](../supabase/functions/send-chat-push/handler.ts#L146) |
 | `cheers` | [`hooks/event/useEventCheers.ts:16`](../hooks/event/useEventCheers.ts#L16)<br>[`hooks/useCheersSummary.ts:12`](../hooks/useCheersSummary.ts#L12)<br>[`hooks/useMyGameRecap.ts:18`](../hooks/useMyGameRecap.ts#L18)<br>[`hooks/useMyProfile.ts:72`](../hooks/useMyProfile.ts#L72)<br>[`hooks/useUserProfile.ts:21`](../hooks/useUserProfile.ts#L21) |
@@ -492,7 +492,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `profiles` | [`app/(auth)/register.tsx:67`](../app/%28auth%29/register.tsx#L67)<br>[`hooks/event/useEventData.ts:110`](../hooks/event/useEventData.ts#L110)<br>[`hooks/tournament/api.ts:225`](../hooks/tournament/api.ts#L225)<br>[`hooks/useMessages.ts:68`](../hooks/useMessages.ts#L68)<br>[`hooks/useMyProfile.ts:112`](../hooks/useMyProfile.ts#L112)<br>[`hooks/useUserProfile.ts:20`](../hooks/useUserProfile.ts#L20)<br>+4 more files |
 | `program_free_agents` | [`hooks/useFreeAgents.ts:39`](../hooks/useFreeAgents.ts#L39) |
 | `push_receipts` | [`supabase/functions/check-push-receipts/handler.ts:42`](../supabase/functions/check-push-receipts/handler.ts#L42)<br>[`supabase/functions/send-chat-push/handler.ts:242`](../supabase/functions/send-chat-push/handler.ts#L242)<br>[`supabase/functions/send-notification-push/handler.ts:174`](../supabase/functions/send-notification-push/handler.ts#L174) |
-| `push_tokens` | [`supabase/functions/check-push-receipts/handler.ts:87`](../supabase/functions/check-push-receipts/handler.ts#L87)<br>[`supabase/functions/send-chat-push/handler.ts:169`](../supabase/functions/send-chat-push/handler.ts#L169)<br>[`supabase/functions/send-notification-push/handler.ts:109`](../supabase/functions/send-notification-push/handler.ts#L109)<br>[`utils/pushNotifications.ts:113`](../utils/pushNotifications.ts#L113)<br>[`utils/pushNotifications.web.ts:66`](../utils/pushNotifications.web.ts#L66) |
+| `push_tokens` | [`supabase/functions/check-push-receipts/handler.ts:87`](../supabase/functions/check-push-receipts/handler.ts#L87)<br>[`supabase/functions/send-chat-push/handler.ts:169`](../supabase/functions/send-chat-push/handler.ts#L169)<br>[`supabase/functions/send-notification-push/handler.ts:109`](../supabase/functions/send-notification-push/handler.ts#L109)<br>[`utils/pushNotifications.ts:90`](../utils/pushNotifications.ts#L90)<br>[`utils/pushNotifications.web.ts:66`](../utils/pushNotifications.web.ts#L66) |
 | `rate_limits` | [`supabase/functions/login-with-username/handler.ts:67`](../supabase/functions/login-with-username/handler.ts#L67) |
 | `sponsored_events` | [`lib/startupConfig.ts:31`](../lib/startupConfig.ts#L31) |
 | `tags` | [`hooks/useTags.ts:14`](../hooks/useTags.ts#L14) |
@@ -532,7 +532,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `admin_traffic_series` | [`hooks/useAdminMetrics.ts:104`](../hooks/useAdminMetrics.ts#L104) | [`supabase/migrations/20261120030000_admin_traffic_series.sql:10`](../supabase/migrations/20261120030000_admin_traffic_series.sql#L10) |
 | `admin_user_activity` | [`hooks/useAdminMetrics.ts:144`](../hooks/useAdminMetrics.ts#L144) | [`supabase/migrations/20261111120000_admin_metrics.sql:427`](../supabase/migrations/20261111120000_admin_metrics.sql#L427) |
 | `admin_users` | [`hooks/useAdminMetrics.ts:135`](../hooks/useAdminMetrics.ts#L135) | [`supabase/migrations/20261111120000_admin_metrics.sql:339`](../supabase/migrations/20261111120000_admin_metrics.sql#L339) |
-| `app_heartbeat` | [`lib/analytics.ts:320`](../lib/analytics.ts#L320) | [`supabase/migrations/20261110230000_usage_sessions.sql:74`](../supabase/migrations/20261110230000_usage_sessions.sql#L74) |
+| `app_heartbeat` | [`lib/analytics.ts:307`](../lib/analytics.ts#L307) | [`supabase/migrations/20261110230000_usage_sessions.sql:74`](../supabase/migrations/20261110230000_usage_sessions.sql#L74) |
 | `award_my_badges` | [`hooks/useBadges.ts:116`](../hooks/useBadges.ts#L116) | [`supabase/migrations/20261204170000_badges_on_server.sql:150`](../supabase/migrations/20261204170000_badges_on_server.sql#L150) |
 | `cancel_friend_request` | [`hooks/useFriends.ts:71`](../hooks/useFriends.ts#L71) | [`supabase/migrations/20261028203837_friends.sql:256`](../supabase/migrations/20261028203837_friends.sql#L256) |
 | `check_rate_limit` | [`supabase/functions/login-with-username/handler.ts:140`](../supabase/functions/login-with-username/handler.ts#L140)<br>[`supabase/functions/squarespace-store/handler.ts:73`](../supabase/functions/squarespace-store/handler.ts#L73)<br>[`supabase/functions/squarespace-sync/handler.ts:96`](../supabase/functions/squarespace-sync/handler.ts#L96) | [`supabase/migrations/20261028120200_rate_limit_core.sql:19`](../supabase/migrations/20261028120200_rate_limit_core.sql#L19) |
@@ -563,7 +563,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `my_credit_expiry_for_event` | [`hooks/event/usePayToJoin.ts:100`](../hooks/event/usePayToJoin.ts#L100) | [`supabase/migrations/20261206030000_credit_expiry.sql:114`](../supabase/migrations/20261206030000_credit_expiry.sql#L114) |
 | `my_credit_for_event` | [`hooks/event/usePayToJoin.ts:90`](../hooks/event/usePayToJoin.ts#L90) | [`supabase/migrations/20261202170000_payment_credit.sql:56`](../supabase/migrations/20261202170000_payment_credit.sql#L56) |
 | `my_payment_credits` | [`hooks/useMyCredits.ts:25`](../hooks/useMyCredits.ts#L25) | [`supabase/migrations/20261202170000_payment_credit.sql:74`](../supabase/migrations/20261202170000_payment_credit.sql#L74)<br>[`supabase/migrations/20261206030000_credit_expiry.down.sql:13`](../supabase/migrations/20261206030000_credit_expiry.down.sql#L13) |
-| `note_search_term` | [`lib/analytics.ts:220`](../lib/analytics.ts#L220) | [`supabase/migrations/20261206090000_search_terms.sql:39`](../supabase/migrations/20261206090000_search_terms.sql#L39) |
+| `note_search_term` | [`lib/searchTerms.ts:19`](../lib/searchTerms.ts#L19) | [`supabase/migrations/20261206090000_search_terms.sql:39`](../supabase/migrations/20261206090000_search_terms.sql#L39) |
 | `payment_cron_secret` | [`supabase/functions/squarespace-sync/handler.ts:86`](../supabase/functions/squarespace-sync/handler.ts#L86) | [`supabase/migrations/20261201090000_squarespace_payments.sql:505`](../supabase/migrations/20261201090000_squarespace_payments.sql#L505) |
 | `payment_store_key` | [`supabase/functions/squarespace-store/handler.ts:111`](../supabase/functions/squarespace-store/handler.ts#L111)<br>[`supabase/functions/squarespace-sync/handler.ts:112`](../supabase/functions/squarespace-sync/handler.ts#L112) | [`supabase/migrations/20261201090000_squarespace_payments.sql:459`](../supabase/migrations/20261201090000_squarespace_payments.sql#L459) |
 | `payment_sync_work` | [`supabase/functions/squarespace-sync/handler.ts:103`](../supabase/functions/squarespace-sync/handler.ts#L103) | [`supabase/migrations/20261201090000_squarespace_payments.sql:403`](../supabase/migrations/20261201090000_squarespace_payments.sql#L403)<br>[`supabase/migrations/20261202210000_payment_refund_sync.down.sql:73`](../supabase/migrations/20261202210000_payment_refund_sync.down.sql#L73)<br>[`supabase/migrations/20261202210000_payment_refund_sync.sql:112`](../supabase/migrations/20261202210000_payment_refund_sync.sql#L112)<br>[`supabase/migrations/20261205220000_team_pass.down.sql:196`](../supabase/migrations/20261205220000_team_pass.down.sql#L196)<br>[`supabase/migrations/20261205220000_team_pass.sql:428`](../supabase/migrations/20261205220000_team_pass.sql#L428) |

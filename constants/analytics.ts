@@ -148,6 +148,3 @@ export const ANALYTICS_EVENTS = {
   /** A host answered a refund request. props: { action: refunded | credited | declined } */
   payRefundResolved: 'pay_refund_resolved',
 } as const
-
-/** How long the search box must stay still before its words count as a search term (#574). */
-export const SEARCH_TERM_SETTLE_MS = 1500
