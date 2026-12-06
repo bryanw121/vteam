@@ -53,6 +53,14 @@
         "EXPO_PUBLIC_WEB_ORIGIN": "https://vteamvolleyball.com"
       },
       "channel": "production"
+    },
+    "simulator-live": {
+      "extends": "production",
+      "autoIncrement": false,
+      "ios": {
+        "simulator": true
+      },
+      "channel": "production"
     }
   },
   "submit": {

@@ -80,3 +80,13 @@ it('the phone update job runs on a Node that eas-cli and Metro accept', () => {
   expect(versions.length).toBeGreaterThan(0)
   for (const v of versions) expect(v).toBeGreaterThanOrEqual(22)
 })
+
+it('the Simulator build is the store app on the Simulator, and never takes a build number', () => {
+  // `simulator-live` (.eas/workflows/simulator.yml) installs on a Mac's iPhone Simulator to check
+  // screens on several iPhones. It must be the store app (same settings, same update channel, so
+  // over-the-air updates reach it) and must not bump the store's build number.
+  const sim = eas.build['simulator-live']
+  expect(sim).toMatchObject({ extends: 'production', autoIncrement: false, channel: 'production', ios: { simulator: true } })
+  expect(read('.eas/workflows/simulator.yml')).toMatch(/profile: simulator-live/)
+  expect(read('.eas/workflows/simulator.yml')).toMatch(/branches: \['simulator-build'\]/)
+})
