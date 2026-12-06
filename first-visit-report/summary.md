@@ -4,11 +4,11 @@
 
 | | |
 | --- | --- |
-| scriptsKB | 2456 |
-| feedReadyMs | 601 |
-| scriptsMs | 1074 |
-| appStartMs | 1874 |
-| cardMs | 2472 |
-| paintMs | 2572 |
+| scriptsKB | 2454 |
+| feedReadyMs | 611 |
+| scriptsMs | 1092 |
+| appStartMs | 2190 |
+| cardMs | 2820 |
+| paintMs | 3150 |
 
 **Passed.**
