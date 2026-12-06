@@ -21,6 +21,13 @@ export function refundOffer(hold: PaymentHoldRow | null, priceCents: number | nu
   return { early, tournament, team: spots > 1, spots, amountCents: hold.paid_cents ?? priceCents, defaultChoice: early ? 'credit' : 'none' }
 }
 
+/** Credits that expire within 30 days get a note (Dec 5 2026): the server reminds at 30 and 7. */
+export const CREDIT_SOON_DAYS = 30
+export function creditExpiresSoon(expiresAt: string, now: number): boolean {
+  const t = Date.parse(expiresAt)
+  return Number.isFinite(t) && t - now <= CREDIT_SOON_DAYS * 86_400_000
+}
+
 /** The choices the sheet shows, in order. Credit only for open play 24+ hours out. */
 export function refundChoices(offer: RefundOffer): RefundChoice[] {
   return offer.early ? ['credit', 'refund'] : ['none', 'refund']

@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { canJoinWithCredit, creditLabel, refundChoices, refundOffer, REFUND_CUTOFF_HOURS } from '../utils/payRefund'
+import { canJoinWithCredit, creditExpiresSoon, creditLabel, refundChoices, refundOffer, REFUND_CUTOFF_HOURS } from '../utils/payRefund'
 import type { PaymentHoldRow } from '../types'
 
 const NOW = Date.parse('2026-12-02T18:00:00Z')
@@ -73,5 +73,16 @@ describe('refund credit (#454): an open play credit is a spot, not an amount; to
     const late = refundOffer(hold({ spots: 6 }), 6600, at(REFUND_CUTOFF_HOURS - 1), false, NOW)
     expect(late).toMatchObject({ early: false, team: true, defaultChoice: 'none' })
     expect(refundChoices(late!)).toEqual(['none', 'refund'])
+  })
+})
+
+describe('creditExpiresSoon (Dec 5 2026)', () => {
+  const now = Date.parse('2026-12-05T12:00:00Z')
+  it('within 30 days is soon; later is not', () => {
+    expect(creditExpiresSoon('2026-12-20T12:00:00Z', now)).toBe(true)
+    expect(creditExpiresSoon('2027-01-04T12:00:00Z', now)).toBe(true)
+    expect(creditExpiresSoon('2027-01-05T13:00:00Z', now)).toBe(false)
+    expect(creditExpiresSoon('2027-12-05T12:00:00Z', now)).toBe(false)
+    expect(creditExpiresSoon('not a date', now)).toBe(false)
   })
 })

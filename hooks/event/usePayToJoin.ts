@@ -93,6 +93,17 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     },
     { staleMs: STALE.detail },
   )
+  // The credits there that expire first (Dec 5 2026): the note says so when it's within 30 days.
+  const creditExpiry = useQuery(
+    userId && (credit.data ?? 0) > 0 ? queryKey('payCredits', userId, 'expiry', eventId) : null,
+    async () => {
+      const { data, error } = await supabase.rpc('my_credit_expiry_for_event' as never, { p_event_id: eventId } as never)
+      if (error) throw error
+      const row = ((data as unknown as { expires_at: string; credits: number }[] | null) ?? [])[0]
+      return row ?? null
+    },
+    { staleMs: STALE.detail },
+  )
 
   const [now, setNow] = useState(() => Date.now())
   const state = holdState(hold.data, now)
@@ -292,6 +303,7 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     openPassSheet: () => setPassSheetOpen(true),
     closePassSheet: () => setPassSheetOpen(false),
     creditSpots: credit.data ?? null,
+    creditSoonest: creditExpiry.data ?? null,
     joinWithCredit,
     leavePaid,
     link: link.data ?? null,
