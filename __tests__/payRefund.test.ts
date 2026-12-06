@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs'
-import { canJoinWithCredit, creditExpiresSoon, creditLabel, refundChoices, refundOffer, REFUND_CUTOFF_HOURS } from '../utils/payRefund'
+import { creditExpiresSoon } from '../utils/creditExpiry'
+import { canJoinWithCredit, creditLabel, refundChoices, refundOffer, REFUND_CUTOFF_HOURS } from '../utils/payRefund'
 import type { PaymentHoldRow } from '../types'
 
 const NOW = Date.parse('2026-12-02T18:00:00Z')
