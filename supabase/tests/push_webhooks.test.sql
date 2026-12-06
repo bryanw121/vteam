@@ -5,6 +5,17 @@
 begin;
 select plan(9);
 
+-- The secret the migration made. Vault rows aren't in the schema copy CI loads, so a test that
+-- needs one makes it (Dec 6 2026: this passed on #547 itself, where the migration ran fresh, and
+-- failed on every PR after it merged; scripts/test-vault-secrets.test.mjs now checks every test).
+do $$
+begin
+  if not exists (select 1 from vault.secrets where name = 'push_webhook_secret') then
+    perform vault.create_secret(replace(gen_random_uuid()::text || gen_random_uuid()::text, '-', ''), 'push_webhook_secret');
+  end if;
+end
+$$;
+
 -- Without the project URL (beta) nothing is sent.
 do $$
 declare v_user uuid := tests.create_user('push_amy'); v_q bigint;
