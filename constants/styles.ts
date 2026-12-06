@@ -867,12 +867,6 @@ export const shared = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginTop: theme.spacing.sm,
     paddingLeft: theme.spacing.md, borderRadius: theme.radius.md, backgroundColor: theme.colors.primarySoft,
   },
-  pushAskBody: { alignItems: 'center', gap: theme.spacing.md, paddingBottom: theme.spacing.md },
-  pushAskIcon: { width: 64, height: 64, borderRadius: theme.radius.lg, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  pushAskReasons: { alignSelf: 'stretch', gap: theme.spacing.sm },
-  pushAskReason: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
-  pushAskReasonIcon: { width: 36, height: 36, borderRadius: theme.radius.sm, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
-  pushAskNotNow: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.md },
   webPushNudgeAction: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.sm },
   emptyStateAction: { fontSize: font.size.sm, color: colors.primaryText, fontWeight: font.weight.medium },
   // EventDetailSkeleton: placeholders in the event page's final layout

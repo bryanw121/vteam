@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { Platform, Pressable, View } from 'react-native'
+import { Platform, Pressable, StyleSheet, View } from 'react-native'
 import { usePathname } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from './ui/Text'
@@ -22,6 +22,16 @@ import type { PushAskKind } from '../utils/pushAsk'
 
 /** Lets the first screen settle (and the intro tour start, for new players) before the sheet. */
 const SETTLE_MS = 2000
+
+/** Local, not in constants/styles: the sheet loads in its own web chunk, and shared styles are in every first load. */
+const styles = StyleSheet.create({
+  pushAskBody: { alignItems: 'center', gap: theme.spacing.md, paddingBottom: theme.spacing.md },
+  pushAskIcon: { width: 64, height: 64, borderRadius: theme.radius.lg, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  pushAskReasons: { alignSelf: 'stretch', gap: theme.spacing.sm },
+  pushAskReason: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md },
+  pushAskReasonIcon: { width: 36, height: 36, borderRadius: theme.radius.sm, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  pushAskNotNow: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.md },
+})
 
 const REASON_ICONS = ['time-outline', 'checkmark-circle-outline', 'chatbubble-outline'] as const
 
@@ -89,17 +99,17 @@ export function PushAskSheet() {
   const app = kind === 'get-app'
   return (
     <BottomSheet visible={!!kind} onDismiss={() => close('dismiss')} title={app ? PUSH_ASK_COPY.appTitle : PUSH_ASK_COPY.title} maxWidth={440}>
-      <View style={shared.pushAskBody} testID="push-ask-sheet">
-        <View style={shared.pushAskIcon}>
+      <View style={styles.pushAskBody} testID="push-ask-sheet">
+        <View style={styles.pushAskIcon}>
           <Ionicons name={app ? 'download-outline' : 'notifications-outline'} size={32} color={theme.colors.primaryText} />
         </View>
         {app ? (
           <Text style={[shared.body, { textAlign: 'center' }]}>{PUSH_ASK_COPY.appBody}</Text>
         ) : (
-          <View style={shared.pushAskReasons}>
+          <View style={styles.pushAskReasons}>
             {PUSH_ASK_COPY.reasons.map((reason, i) => (
-              <View key={reason} style={shared.pushAskReason}>
-                <View style={shared.pushAskReasonIcon}>
+              <View key={reason} style={styles.pushAskReason}>
+                <View style={styles.pushAskReasonIcon}>
                   <Ionicons name={REASON_ICONS[i]} size={20} color={theme.colors.primaryText} />
                 </View>
                 <Text style={shared.body}>{reason}</Text>
@@ -114,7 +124,7 @@ export function PushAskSheet() {
           fullWidth
           testID="push-ask-action"
         />
-        <Pressable onPress={() => close('dismiss')} role="button" style={shared.pushAskNotNow} testID="push-ask-not-now">
+        <Pressable onPress={() => close('dismiss')} role="button" style={styles.pushAskNotNow} testID="push-ask-not-now">
           <Text style={shared.caption}>{PUSH_ASK_COPY.notNow}</Text>
         </Pressable>
       </View>
