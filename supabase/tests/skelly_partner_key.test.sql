@@ -5,6 +5,10 @@
 begin;
 select plan(6);
 
+-- The test database is a schema-only copy of beta: make the key here if the copy has none.
+select vault.create_secret('sk_' || translate(encode(extensions.gen_random_bytes(24), 'base64'), '+/', '-_'), 'skelly_api_key')
+where not exists (select 1 from vault.secrets where name = 'skelly_api_key');
+
 select matches(public.skelly_api_key(), '^sk_[A-Za-z0-9_-]{32}$', 'the key has the shape Skelly accepts');
 select is(public.skelly_api_key(), public.skelly_api_key(), 'made once, then the same key');
 select matches(public.skelly_api_key_hash(), '^[0-9a-f]{64}$', 'Skelly gets a sha256, never the key');
