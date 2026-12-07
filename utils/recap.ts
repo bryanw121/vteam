@@ -27,10 +27,13 @@ export function recapName(p: { first_name?: string | null; last_name?: string | 
   return p?.username?.trim() || 'A player'
 }
 
-/** "+2" once paid; "+2 after the host's 2-hour window" while the award job hasn't run. */
-export function pointsLine(points: number, endedAtMs: number, paid: boolean, nowMs: number): string {
-  if (paid || nowMs >= endedAtMs + POINTS_DELAY_MS) return `+${points} points`
-  return `+${points} points after the host's 2-hour window`
+/**
+ * The note under the stats while points are pending; null once paid, since the stat above
+ * already says "+2 points" (#442: it said it twice).
+ */
+export function pointsLine(points: number, endedAtMs: number, paid: boolean, nowMs: number): string | null {
+  if (paid || nowMs >= endedAtMs + POINTS_DELAY_MS) return null
+  return `Your ${points} points arrive after the host's 2-hour window`
 }
 
 export type RecapMeta = {
