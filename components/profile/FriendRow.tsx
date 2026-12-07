@@ -33,10 +33,10 @@ export function FriendRow({ profile, caption, onPress, children, footer, last, t
           {uri ? <Image source={{ uri }} style={{ width: AVATAR, height: AVATAR }} /> : <Ionicons name="person" size={22} color={theme.colors.subtext} />}
         </View>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <Text numberOfLines={1} style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.text }}>
+          <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.text }}>
             {profile ? profileDisplayName(profile) : 'Unknown'}
           </Text>
-          <Text numberOfLines={1} style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext }}>
+          <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext }}>
             {caption ?? (profile?.username ? `@${profile.username}` : '')}
           </Text>
         </View>

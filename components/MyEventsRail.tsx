@@ -80,9 +80,9 @@ const RailCard = memo(function RailCard({ item, nowMs, onPress }: CardProps) {
         </Text>
       </View>
       <View style={styles.cardBody}>
-        <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
+        <Text style={styles.title}>{event.title}</Text>
         {!!event.location && (
-          <Text style={styles.location} numberOfLines={1}>{event.location}</Text>
+          <Text style={styles.location}>{event.location}</Text>
         )}
         <View style={styles.pillRow}>
           <View style={[styles.pill, { backgroundColor: s.bg, borderColor: s.tint }]}>

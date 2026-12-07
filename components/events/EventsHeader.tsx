@@ -29,7 +29,7 @@ export function EventsHeader({ wide, right, onSearch }: EventsHeaderProps) {
               style={styles.search}
             >
               <Ionicons name="search-outline" size={18} color={theme.colors.subtext} />
-              <Text style={styles.searchText} numberOfLines={1}>Search games, clubs, players</Text>
+              <Text style={styles.searchText}>Search games, clubs, players</Text>
             </TouchableOpacity>
           </View>
         )}
