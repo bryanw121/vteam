@@ -6,7 +6,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { SectionList, ViewInstance } from 'react-native'
 import { useUrlParam } from './useUrlParam'
-import { feedDay } from '../utils/urlState'
+import { feedDayRange, feedDayValue } from '../utils/urlState'
 import { feedWindowEnd } from '../utils/feedWindow'
 import { VIEW } from '../utils/urlViews'
 import { getWeekStart, idxForMonth, idxForWeek } from '../utils/calendarWeeks'
@@ -23,10 +23,15 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
   // The view is in the URL (`/?day=2026-11-14`, utils/urlViews) so a copied link opens it.
   const [linkDay, setUrlDay] = useUrlParam('day', VIEW.feed.day, { tab: 'events' })
   // A linked day past the feed window (utils/feedWindow) opens on today: the feed has nothing there.
-  const [selectedDate, setSelectedDate] = useState<string>(() => {
-    const day = feedDay(linkDay, today) ?? today
-    return day > feedWindowEnd(today) ? today : day
+  // `day=` may also be a range, `a..b` (Dec 7 2026, like Google Flights): the feed then lists only those days.
+  const [initial] = useState(() => {
+    const range = feedDayRange(linkDay, today)
+    const end = feedWindowEnd(today)
+    if (!range || range.from > end) return { from: today, to: null as string | null }
+    return { from: range.from, to: range.to ? (range.to > end ? end : range.to) : null }
   })
+  const [selectedDate, setSelectedDate] = useState<string>(initial.from)
+  const [rangeEnd, setRangeEnd] = useState<string | null>(initial.to && initial.to > initial.from ? initial.to : null)
   const [curWeekPage, setCurWeekPage] = useState(() => idxForWeek(getWeekStart(new Date(selectedDate + 'T00:00:00'))))
   const [curMonthPage, setCurMonthPage] = useState(() => idxForMonth(selectedDate.substring(0, 7)))
 
@@ -39,7 +44,8 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
 
   const selectDate = useCallback((dateStr: string) => {
     setSelectedDate(dateStr)
-    setUrlDay(dateStr === today ? '' : dateStr)
+    setRangeEnd(null)
+    setUrlDay(feedDayValue(dateStr, null, today))
     setCurWeekPage(idxForWeek(getWeekStart(new Date(dateStr + 'T00:00:00'))))
     setCurMonthPage(idxForMonth(dateStr.substring(0, 7)))
     const sectionIndex = sections.findIndex(s => s.date === dateStr)
@@ -77,8 +83,27 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
     }, 50)
   }, [sections, today, setUrlDay, feedContentRef, desktopScrollRef])
 
+  /** A range from the day sheet: the feed lists only those days, from the top. */
+  const selectRange = useCallback((from: string, to: string) => {
+    if (to <= from) { selectDate(from); return }
+    setSelectedDate(from)
+    setRangeEnd(to)
+    setUrlDay(feedDayValue(from, to, today))
+    setCurWeekPage(idxForWeek(getWeekStart(new Date(from + 'T00:00:00'))))
+    setCurMonthPage(idxForMonth(from.substring(0, 7)))
+    setTimeout(() => {
+      if (desktopScrollRef.current) { desktopScrollRef.current(from); return }
+      if (docScrollRef.current) { window.scrollTo({ top: 0, behavior: 'smooth' }); return }
+      try {
+        sectionListRef.current?.scrollToLocation({ sectionIndex: 0, itemIndex: 0, animated: true, viewOffset: 8 + feedHeaderRef.current.inset })
+        const reveal = feedHeaderRef.current.reveal
+        if (reveal) setTimeout(reveal, 450)
+      } catch { /* layout not ready */ }
+    }, 50)
+  }, [today, setUrlDay, selectDate, desktopScrollRef])
+
   // A link to a day (`?day=`) scrolls there once that day's games have loaded.
-  const linkedDayRef = useRef<string | null>(selectedDate !== today ? selectedDate : null)
+  const linkedDayRef = useRef<string | null>(selectedDate !== today && !rangeEnd ? selectedDate : null)
   useEffect(() => {
     const day = linkedDayRef.current
     if (!day || !sections.some(sec => sec.date === day)) return
@@ -98,11 +123,11 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
   useEffect(() => {
     const prev = prevTodayRef.current
     prevTodayRef.current = today
-    if (prev !== today && selectedDate === prev) selectDate(today)
+    if (prev !== today && selectedDate === prev && !rangeEnd) selectDate(today)
   }, [today]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return {
-    selectedDate, curWeekPage, curMonthPage, selectDate,
+    selectedDate, rangeEnd, curWeekPage, curMonthPage, selectDate, selectRange,
     goPrevWeek, goNextWeek, goToday, goPrevMonth, goNextMonth,
     sectionListRef, sectionYRef, feedHeaderRef,
   }

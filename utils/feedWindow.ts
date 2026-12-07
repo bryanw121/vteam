@@ -68,12 +68,12 @@ export function daySheetMonths(today: string, end = feedWindowEnd(today)): DaySh
   const months: DaySheetMonth[] = []
   for (let m = new Date(t.getFullYear(), t.getMonth(), 1); m <= e; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
     const daysIn = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()
-    const cells: (DaySheetCell | null)[] = Array.from({ length: m.getDay() }, () => null)
+    const cells: (DaySheetCell | null)[] = Array.from({ length: m.getDay() }, () => null) // wall clock: calendar cells built from y, m, d
     for (let day = 1; day <= daysIn; day++) {
       const d = new Date(m.getFullYear(), m.getMonth(), day)
       const k = key(d)
       const inWindow = inFeedWindow(k, today, end)
-      const col = d.getDay()
+      const col = d.getDay() // wall clock: calendar cells built from y, m, d
       cells.push({
         date: k,
         day,

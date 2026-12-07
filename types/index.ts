@@ -183,6 +183,12 @@ export type NotificationData = {
 /** A row in the inbox. Rows written before #194 can be collapsed client-side; `groupIds` then lists every row it stands for. */
 export type NotificationItem = Notification & { groupIds?: string[] }
 
+/** One inbox row (components/notifications/NotificationRow, #443). */
+export type NotificationRowProps = {
+  item: NotificationItem
+  onPress: (item: NotificationItem) => void
+}
+
 /** The `data` of a push as the app receives it (send-notification-push / send-chat-push). */
 export type PushData = {
   deep_link?: unknown
@@ -1158,8 +1164,6 @@ export type FeedHiding = {
 export type FeedSectionOptions = {
   filter: FeedFilter
   surface: SurfaceFilter
-  /** Time-of-week filter (#419): `'any'` shows every time. */
-  when?: FeedWhen
   /** Games the viewer is going to or hosting always show, even when `when` wouldn't match (#419). */
   isOwn?: (event: EventWithDetails) => boolean
   /** The viewer's region: outside sessions from elsewhere never show. */
@@ -1171,7 +1175,6 @@ export type FeedSectionOptions = {
 }
 
 /** Events-tab time-of-week filter (#419): reuses `GameAlertTime` buckets. */
-export type FeedWhen = 'any' | GameAlertTime
 
 /** Events-tab surface filter: combines (AND) with the chip filter above. */
 export type SurfaceFilter = 'any' | Surface
@@ -1338,6 +1341,28 @@ export type FriendButtonProps = {
   profile?: ProfileBrief | null
   /** Short feedback after an action ("Request sent", an error). */
   onMessage?: (message: string, variant: 'success' | 'error' | 'info') => void
+  /** A small pill for a row (Played with, #442) instead of the profile's full-width button. */
+  compact?: boolean
+  /** Where the request was sent from, for `friend_request_sent` (#442). */
+  from?: 'profile' | 'recap' | 'friends'
+}
+
+/** A person the viewer played with (`get_played_with`, #442). */
+export type PlayedWithRow = ProfileBrief & {
+  user_id: string
+  games_together: number
+  /** When they last played together: a timestamp without zone, in UTC. */
+  last_played_at: string
+  request_pending: boolean
+}
+
+/** "You played with" (recap) and "Played with recently" (Settings → Friends), #442. */
+export type PlayedWithCardProps = {
+  /** One finished game's players; omit for the last 90 days. */
+  eventId?: string
+  surface: 'recap' | 'friends'
+  /** Rows shown before "See all N". */
+  initial: number
 }
 
 /** components/profile/FriendManageSheet: options for an existing friend. */
@@ -2381,7 +2406,6 @@ export type FeedSpanRows = {
 export type StoredFeedFilters = {
   filter: FeedFilter
   surface: SurfaceFilter
-  when: FeedWhen
 }
 
 export type TournamentTabName = (typeof import('../constants/tournamentCopy').TOURNAMENT_TABS)[number]
@@ -2853,7 +2877,7 @@ export type MyGameRecap = { pointsPaid: number | null; cheers: number; gamesThis
 
 export type YourGameCardProps = {
   points: number
-  pointsLine: string
+  pointsLine: string | null
   cheers: number
   gamesThisYear: number
   onShare: () => void
@@ -2875,7 +2899,15 @@ export type RecapShareTarget = 'native' | 'web-share' | 'download'
 // ─── Events calendar (components/events/CalendarPagers.tsx, utils/calendarWeeks.ts, #217) ───
 
 /** Per-day calendar marks: a dot for days with games, the selected day highlighted. */
-export type MarkedDates = Record<string, { marked?: boolean; count?: number; dotColor?: string; selected?: boolean; selectedColor?: string; selectedDotColor?: string }>
+export type MarkedDates = Record<string, {
+  marked?: boolean; count?: number; dotColor?: string; selected?: boolean; selectedColor?: string; selectedDotColor?: string
+  /** How many games the feed shows that day (the day sheet's Show count). */
+  games?: number
+  /** Inside a picked range (Dec 7 2026), between its two ends. */
+  inRange?: boolean
+  /** The last day of a picked range (drawn like the picked day). */
+  rangeEnd?: boolean
+}>
 
 export type WeekStripContentProps = {
   weekDays: Date[]
@@ -2889,8 +2921,11 @@ export type WeekStripContentProps = {
 export type FeedDayPillProps = {
   today: string
   selectedDate: string
+  /** The last day of a picked range, or null for one day. */
+  rangeEnd: string | null
   markedDates: MarkedDates
   onSelect: (date: string) => void
+  onSelectRange: (from: string, to: string) => void
 }
 
 export type FeedDaySheetProps = FeedDayPillProps & {
@@ -3376,3 +3411,33 @@ export type ReminderLeadsSheetProps = {
 }
 
 export type GameAlertsSheetProps = { visible: boolean; onDismiss: () => void }
+
+/** Reading a metrics graph by dragging along it (#604): give every point a moment to read it. */
+export type ChartScrubProps = {
+  /** When each point is ("Sun, Dec 6 · 7 AM"); turns on reading the graph. */
+  pointLabels?: readonly string[]
+  /** testID suffix: `metric-plot-<name>`, `metric-value-<name>`. */
+  name?: string
+  /** How a value reads in the header (default: a whole number with commas). */
+  format?: (n: number) => string
+}
+
+export type ChartScrubProviderProps = { children: import('react').ReactNode }
+
+export type ScrubLayerProps = {
+  plotLeft: number
+  plotWidth: number
+  count: number
+  kind: import('../utils/chartScrub').ChartKind
+  index: number | null
+  onPick: (i: number | null) => void
+  name?: string
+}
+
+export type ChartReadoutProps = {
+  values: readonly (number | null)[]
+  labels: readonly string[]
+  index: number | null
+  name?: string
+  format?: (n: number) => string
+}

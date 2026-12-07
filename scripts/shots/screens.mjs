@@ -51,6 +51,11 @@ export const SCREENS = {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'day-pill' }, { wait: 400 }],
     sources: ['components/events/FeedDay.tsx', 'components/events/FeedDaySheet.tsx', 'components/ui/Hatch.tsx', 'utils/feedWindow.ts'],
   },
+  // Picking days like Google Flights (Dec 7 2026): a start and an end, the band between, Show N games.
+  'events-day-range': {
+    route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'day-pill' }, { wait: 300 }, { tapDay: { prefix: 'day-sheet-', days: 2 } }, { tapDay: { prefix: 'day-sheet-', days: 5 } }, { wait: 300 }],
+    sources: ['components/events/FeedDay.tsx', 'components/events/FeedDaySheet.tsx', 'utils/urlState.ts', 'hooks/useFeedDay.ts'],
+  },
   'events-feed-tournaments': {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'feed-filter-button' }, { tap: 'filter-tournament', text: 'Tournament' }, { tap: 'feed-filter-apply' }, { wait: 400 }], fullPage: true,
     sources: ['app/(app)/(tabs)/(main)/index.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts', 'utils/externalPrograms.ts', 'utils/feedItems.ts', 'components/events/LeaguesLink.tsx', 'components/events/AllTournamentsLink.tsx'],
@@ -83,7 +88,7 @@ export const SCREENS = {
   'event-pay-before': { route: `/event/${E.grassTriples}`, ready: "You're in once you pay", sources: [...EVENT_DETAIL, 'utils/payToJoin.ts'] },
   // Game recap (#227): a finished game the viewer played (Your game, Share), and a guest's view of it (the host's next game).
   // pastSand: the viewer attended and wasn't flagged (pastIndoor is the no-show screen's, #421).
-  'event-past-recap': { route: `/event/${E.pastSand}`, ready: 'Your game', sources: [...EVENT_DETAIL, 'components/event/RecapFooter.tsx', 'components/event/YourGameCard.tsx', 'hooks/useMyGameRecap.ts', 'hooks/useHostNextGame.ts', 'utils/recap.ts'] },
+  'event-past-recap': { route: `/event/${E.pastSand}`, ready: 'Your game', sources: [...EVENT_DETAIL, 'components/event/RecapFooter.tsx', 'components/event/YourGameCard.tsx', 'hooks/useMyGameRecap.ts', 'hooks/useHostNextGame.ts', 'utils/recap.ts', 'components/profile/PlayedWithCard.tsx', 'hooks/usePlayedWith.ts', 'utils/playedWith.ts'] },
   'event-past-guest': { route: `/event/${E.pastIndoor}`, signedIn: false, ready: 'plays again', sources: [...EVENT_DETAIL, 'components/event/RecapFooter.tsx', 'hooks/useHostNextGame.ts'] },
   // No-show flag (#151): what a flagged player sees on Details.
   'event-details-noshow': { route: `/event/${E.pastIndoor}`, ready: 'Marked as a no-show', sources: EVENT_DETAIL },
@@ -112,7 +117,7 @@ export const SCREENS = {
   'welcome-position': { route: '/welcome', ready: 'What do you play?', sources: ['app/(app)/welcome.tsx', 'utils/playerSetup.ts', 'hooks/usePlayerSetupGate.ts'] },
   'welcome-level': { route: '/welcome', ready: 'What do you play?', actions: [{ tap: 'welcome-next' }, { wait: 300 }], sources: ['app/(app)/welcome.tsx', 'constants/copy.ts'] },
   'welcome-city': { route: '/welcome', ready: 'What do you play?', actions: [{ tap: 'welcome-next' }, { tap: 'welcome-next' }, { wait: 300 }], sources: ['app/(app)/welcome.tsx', 'components/MajorCityAutocomplete.tsx'] },
-  notifications: { route: '/notifications', ready: 'Running 10 minutes late', sources: ['app/(app)/notifications.tsx', 'hooks/useNotifications.ts', 'components/NotificationPopup.tsx'] },
+  notifications: { route: '/notifications', ready: 'Running 10 minutes late', sources: ['app/(app)/notifications.tsx', 'hooks/useNotifications.ts', 'components/NotificationPopup.tsx', 'components/notifications/NotificationRow.tsx', 'constants/notifications.ts'] },
 
   // ── Clubs ───────────────────────────────────────────────────────────────
   'clubs-list': { route: '/clubs', ready: 'Eastside Sand Social', sources: ['app/(app)/(tabs)/(main)/clubs.tsx', 'components/MajorCityAutocomplete.tsx'] },
@@ -186,6 +191,8 @@ export const SCREENS = {
   // Pay to join with Squarespace (#448): the host's connected store and a payment nobody matched.
   'settings-payments': { route: '/settings/payments', ready: 'Austin Sand Club', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/payments.tsx', 'hooks/usePaymentStores.ts'] },
   'settings-hidden': { route: '/settings/hidden', ready: 'ACES Volleyball', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/hidden.tsx', 'hooks/useHiddenFeed.ts', 'utils/hiddenFeed.ts', 'hooks/useUserSettings.ts'] },
+  // Played with (#442): people from your recent games, each with Add friend.
+  'settings-friends': { route: '/settings/friends', ready: 'Played with recently', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/friends.tsx', 'components/profile/PlayedWithCard.tsx', 'components/profile/FriendButton.tsx', 'hooks/usePlayedWith.ts', 'utils/playedWith.ts'] },
   'settings-silenced': { route: '/settings/silenced', ready: 'Hannah', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/silenced.tsx', 'hooks/useSilencedUsers.ts'] },
   'admin-metrics': { route: '/settings/metrics', ready: 'Daily active people', sources: METRICS },
   'admin-metrics-events': { route: '/settings/metrics', ready: 'Outside sign-ups', actions: [{ scroll: 2250 }, { wait: 400 }], sources: METRICS },

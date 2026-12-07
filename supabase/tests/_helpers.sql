@@ -20,8 +20,10 @@ begin
   );
   -- The schema dump covers public only, so auth.users has no handle_new_user
   -- trigger here: create the profile row the trigger would have created.
-  insert into public.profiles (id, username, terms_accepted_at, terms_version)
-  values (v_id, lower(p_name || '_' || substr(v_id::text, 1, 6)), now(), '2026-10-27')
+  -- first_name too, like the real trigger copies it from the sign-up metadata (Dec 7 2026: a
+  -- scenario reading names got nulls and every check compared empty strings).
+  insert into public.profiles (id, username, first_name, terms_accepted_at, terms_version)
+  values (v_id, lower(p_name || '_' || substr(v_id::text, 1, 6)), p_name, now(), '2026-10-27')
   on conflict (id) do nothing;
   return v_id;
 end;

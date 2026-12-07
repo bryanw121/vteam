@@ -33,7 +33,7 @@ export function BadgeIcon({ def, tier, size = 'sm', showLabel = false, slotNumbe
   const gap      = GAP[size]
   const r        = fs / 2
 
-  const [topColor, bottomColor] = BADGE_CATEGORY_GRADIENTS[def.type] ?? ['#888', '#444']
+  const [topColor, bottomColor] = BADGE_CATEGORY_GRADIENTS[def.type] ?? [theme.colors.subtext, theme.colors.subtextStrong]
   const label = earned ? badgeTierLabel(def, tier!) : def.tiers[0].label
 
   // Resolve the image: generated art for the earned tier (badge_art, #10), then the
@@ -88,7 +88,7 @@ export function BadgeIcon({ def, tier, size = 'sm', showLabel = false, slotNumbe
                 <View style={{
                   position: 'absolute', top: 0, left: 0, right: 0,
                   height: fs * 0.45,
-                  backgroundColor: 'rgba(255,255,255,0.18)',
+                  backgroundColor: theme.colors.white + '2E',
                   borderTopLeftRadius: r, borderTopRightRadius: r,
                 }} />
                 <Ionicons name={def.icon as any} size={iconSize} color={theme.colors.white} />

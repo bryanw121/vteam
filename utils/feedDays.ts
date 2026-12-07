@@ -12,7 +12,7 @@ function localDay(date: string): Date {
 
 /** "Thu, Nov 19". */
 export function dayLabel(date: string): string {
-  return formatDate(localDay(date), DAY_LABEL)
+  return formatDate(localDay(date), DAY_LABEL) // wall clock: built from a date key
 }
 
 /**
@@ -27,7 +27,7 @@ export function desktopFeedMonths(sections: readonly FeedDaySection[], today: st
     const month = section.date.substring(0, 7)
     let entry = months[months.length - 1]
     if (!entry || entry.month !== month) {
-      const label = formatDate(localDay(`${month}-01`), MONTH_LABEL)
+      const label = formatDate(localDay(`${month}-01`), MONTH_LABEL) // wall clock: built from a date key
       entry = { month, label: month === today.substring(0, 7) ? `${label} · This month` : label, days: [] }
       months.push(entry)
     }

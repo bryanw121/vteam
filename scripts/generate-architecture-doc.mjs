@@ -37,12 +37,18 @@ function walk(relativeDir) {
   return files
 }
 
-function sourceLink(path, line, label = `${path}:${line}`) {
+/**
+ * A link to the file, without a line number (Dec 7 2026): line numbers shift on almost every
+ * edit, so every PR that ran docs:update rewrote whole table rows and any two open PRs
+ * conflicted on this doc. The doc now changes only when the inventory does.
+ * `scripts/generate-architecture-doc.test.mjs` keeps line numbers out.
+ */
+function sourceLink(path, _line, label = path) {
   const encoded = path
     .split('/')
     .map(part => encodeURIComponent(part).replaceAll('(', '%28').replaceAll(')', '%29'))
     .join('/')
-  return `[\`${label}\`](../${encoded}#L${line})`
+  return `[\`${label}\`](../${encoded})`
 }
 
 function lineAt(text, index) {

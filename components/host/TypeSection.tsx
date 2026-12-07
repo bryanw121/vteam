@@ -49,7 +49,7 @@ export function TypeSection({ loading, tags, selectedTagIds, onChangeTags }: Hos
               {tag.name}
             </Text>
             {meta.subtitle ? (
-              <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: selected ? 'rgba(255,255,255,0.75)' : theme.colors.subtext, marginTop: 2 }}>
+              <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: selected ? theme.colors.white + 'BF' : theme.colors.subtext, marginTop: 2 }}>
                 {meta.subtitle}
               </Text>
             ) : null}

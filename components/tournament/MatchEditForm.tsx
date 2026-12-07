@@ -6,6 +6,7 @@ import { Button } from '../Button'
 import { Input } from '../Input'
 import type { TournamentTeamWithRoster } from '../../types'
 import type { TournamentMatchRow } from '../../types'
+import { fromCityWall, toCityWall } from '../../utils/cityTime'
 
 type Props = {
   match: TournamentMatchRow
@@ -41,11 +42,11 @@ function TeamPicker({ label, teams, value, onSelect }: {
   )
 }
 
-/** "YYYY-MM-DDTHH:MM" in the viewer's local time, as the start-time field shows and re-parses it. */
+/** "YYYY-MM-DDTHH:MM" on the city's clock (#527), as the start-time field shows it; `fromCityWall` reads it back. */
 function toLocalInput(iso: string): string {
-  const d = new Date(iso)
+  const d = toCityWall(new Date(iso))
   const pad = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}` // wall clock: toCityWall above
 }
 
 export function MatchEditForm({ match, teams, saving, onSave, onCancel }: Props) {
@@ -54,7 +55,7 @@ export function MatchEditForm({ match, teams, saving, onSave, onCancel }: Props)
   const [teamAId, setTeamAId] = useState<string | null>(match.team_a_id)
   const [teamBId, setTeamBId] = useState<string | null>(match.team_b_id)
 
-  const parsed = scheduledAt ? new Date(scheduledAt) : null
+  const parsed = scheduledAt ? fromCityWall(new Date(scheduledAt)) : null
   const invalidTime = !!parsed && Number.isNaN(parsed.getTime())
 
   return (

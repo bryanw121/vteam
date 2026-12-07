@@ -19,7 +19,7 @@ const RIGHT = { x: 354.9, w: 243.6 }
 const hhmm = (ms: number | null) => {
   if (ms == null) return '—'
   const d = new Date(ms)
-  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`
+  return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}` // device clock: the scorekeeper's phone is at the court
 }
 const usDate = (iso?: string) => {
   const m = iso?.match(/^(\d{4})-(\d{2})-(\d{2})$/)

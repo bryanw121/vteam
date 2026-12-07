@@ -9,7 +9,7 @@ import {
 } from '../../utils/metrics'
 import type { MetricsEvents, MetricsOverview, MetricsPlatform, MetricsRangeDays } from '../../types'
 import { CountRows, FunnelBars, MetricCard, StatCard } from './MetricBits'
-import { MetricBarChart, MetricLineChart } from './MetricCharts'
+import { ChartScrubProvider, MetricBarChart, MetricLineChart } from './MetricCharts'
 import { metricsStyles as s } from './metricsStyles'
 import { useUrlParam } from '../../hooks/useUrlParam'
 import { VIEW } from '../../utils/urlViews'
@@ -59,7 +59,10 @@ function Overview({ data, events, days, onOpenLive }: { data: MetricsOverview; e
   const record = data.daily.reduce<MetricsOverview['daily'][number] | null>((best, d) => (d.peak !== null && (!best || d.peak > (best.peak ?? 0)) ? d : best), null)
   const shares = platformShares(data.platforms)
 
+  const dayLabels = data.daily.map(d => weekdayDay(d.day))
+
   return (
+    <ChartScrubProvider>
     <View style={s.stack}>
       <Pressable
         onPress={onOpenLive}
@@ -95,6 +98,8 @@ function Overview({ data, events, days, onOpenLive }: { data: MetricsOverview; e
           color={theme.colors.primaryText}
           markMax
           xLabels={[shortDay(data.from), shortDay(data.to)]}
+          pointLabels={dayLabels}
+          name="daily-active"
           label={`Daily active people from ${shortDay(data.from)} to ${shortDay(data.to)}: active on ${activeDays.length} days${busiest ? `, most ${busiest.active} on ${weekdayDay(busiest.day)}` : ''}`}
         />
         {busiest && busiest.active > 0 ? <Text style={s.note}>{`Busiest: ${busiest.active} on ${weekdayDay(busiest.day)}`}</Text> : null}
@@ -106,6 +111,8 @@ function Overview({ data, events, days, onOpenLive }: { data: MetricsOverview; e
           height={88}
           color={theme.colors.accent}
           xLabels={[shortDay(data.from), shortDay(data.to)]}
+          pointLabels={dayLabels}
+          name="daily-peak"
           label={record?.peak ? `Most people online at once each day; the record is ${record.peak} on ${weekdayDay(record.day)}` : 'No online samples in this range yet'}
         />
         <Text style={s.note}>
@@ -174,6 +181,7 @@ function Overview({ data, events, days, onOpenLive }: { data: MetricsOverview; e
 
       {events ? <EventCards events={events} days={days} /> : null}
     </View>
+    </ChartScrubProvider>
   )
 }
 

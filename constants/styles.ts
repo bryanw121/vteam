@@ -1893,4 +1893,5 @@ export const shared = StyleSheet.create({
   hostButtonText: { fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.white },
   hostButtonQuiet: { backgroundColor: colors.primarySoft },
   hostButtonTextQuiet: { color: colors.primaryText },
+
 })

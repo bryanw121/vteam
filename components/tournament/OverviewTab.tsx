@@ -6,7 +6,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../../constants'
 import { FORMAT_LABELS, TIEBREAKER_LABELS } from '../../constants/tournamentCopy'
 import { formatCommentTime, formatPriceAmount } from '../../utils'
-import { formatDateTime } from '../../utils/dateFormat'
+import { cityDateTime } from '../../utils/cityTime'
 import { soloTeamCount } from '../../utils/soloTeamCount'
 import { Button } from '../Button'
 import type {
@@ -323,7 +323,7 @@ type SoloSignupProps = {
 /** "Sign up alone, get placed on a team": how many are in, about how many teams that makes, and Sign up / Leave (#282). */
 function SoloSignupCard({ signups, size, deadline, joined, busy, onJoin, onLeave }: SoloSignupProps) {
   const teams = soloTeamCount(signups, size)
-  const closes = deadline ? formatDateTime(new Date(deadline), { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null
+  const closes = deadline ? cityDateTime(new Date(deadline), { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null
   return (
     <View style={[ts.card, { borderColor: theme.colors.primary, borderWidth: 1.5 }]} testID="solo-signup">
       {joined ? (

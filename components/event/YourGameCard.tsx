@@ -23,7 +23,7 @@ export function YourGameCard({ points, pointsLine, cheers, gamesThisYear, onShar
           <Text style={shared.caption}>{gamesThisYear === 1 ? 'game this year' : 'games this year'}</Text>
         </View>
       </View>
-      <Text style={[shared.caption, { marginTop: theme.spacing.sm }]}>{pointsLine}</Text>
+      {pointsLine ? <Text style={[shared.caption, { marginTop: theme.spacing.sm }]}>{pointsLine}</Text> : null}
       <TouchableOpacity onPress={onShare} disabled={sharing} style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }} accessibilityRole="button">
         <Text style={shared.emptyStateAction}>{sharing ? 'Getting your picture…' : 'Share a picture of it'}</Text>
       </TouchableOpacity>

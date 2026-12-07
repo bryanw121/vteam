@@ -86,10 +86,10 @@
       "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 1
+      "text-clamped": 3
     },
     "small@xlarge": {
-      "text-clamped": 1
+      "text-clamped": 4
     },
     "mobile@small": {
       "text-clamped": 1
@@ -112,10 +112,10 @@
       "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 1
+      "text-clamped": 3
     },
     "small@xlarge": {
-      "text-clamped": 1
+      "text-clamped": 5
     },
     "mobile@small": {
       "text-clamped": 1
@@ -138,10 +138,10 @@
       "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 1
+      "text-clamped": 3
     },
     "small@xlarge": {
-      "text-clamped": 1
+      "text-clamped": 4
     },
     "mobile@small": {
       "text-clamped": 1
@@ -156,14 +156,137 @@
       "text-clamped": 1
     }
   },
-  "event-pay-held": {
+  "event-details-noshow": {
+    "small@small": {
+      "text-clamped": 1
+    },
     "small@default": {
       "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 1
+      "text-clamped": 3
     },
     "small@xlarge": {
+      "text-clamped": 3
+    },
+    "mobile@large": {
+      "text-clamped": 1
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
+    }
+  },
+  "event-guest": {
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    }
+  },
+  "event-join-intent-sheet": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    },
+    "mobile@large": {
+      "text-clamped": 1
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
+    }
+  },
+  "event-leave-sheet": {
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    }
+  },
+  "event-paid-bottom": {
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    }
+  },
+  "event-pass-picker": {
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    }
+  },
+  "event-past-guest": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    },
+    "mobile@large": {
+      "text-clamped": 1
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
+    }
+  },
+  "event-past-recap": {
+    "small@large": {
+      "text-clamped": 2
+    },
+    "small@xlarge": {
+      "text-clamped": 2
+    }
+  },
+  "event-pay-before": {
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 2
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
+    }
+  },
+  "event-pay-held": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 2
+    },
+    "small@large": {
+      "text-clamped": 4
+    },
+    "small@xlarge": {
+      "text-clamped": 4
+    },
+    "mobile@large": {
+      "text-clamped": 1
+    },
+    "mobile@xlarge": {
       "text-clamped": 1
     }
   },
@@ -219,59 +342,247 @@
       "text-clamped": 13
     }
   },
-  "events-day-sheet": {
+  "event-request": {
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 3
+    },
     "small@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 3
+    }
+  },
+  "event-team-card": {
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    }
+  },
+  "event-team-spot-sheet": {
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    }
+  },
+  "events-day-sheet": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 2,
+      "text-covered": 1
+    },
+    "small@large": {
+      "text-clamped": 6,
+      "text-covered": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 9,
+      "text-covered": 6
     },
     "mobile@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 4
+    },
+    "desktop@small": {
+      "text-spill": 2
+    },
+    "desktop@default": {
+      "text-spill": 2
+    },
+    "desktop@large": {
+      "text-clamped": 1,
+      "text-spill": 2
     },
     "desktop@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 5,
+      "text-spill": 2
     }
   },
   "events-feed": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 2,
+      "text-covered": 1
+    },
+    "small@large": {
+      "text-clamped": 6,
+      "text-covered": 3
+    },
     "small@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 9,
+      "text-covered": 6
     },
     "mobile@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 4
+    },
+    "desktop@small": {
+      "text-spill": 2
+    },
+    "desktop@default": {
+      "text-spill": 2
+    },
+    "desktop@large": {
+      "text-clamped": 1,
+      "text-spill": 2
     },
     "desktop@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 5,
+      "text-spill": 2
     }
   },
   "events-feed-club": {
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 3,
+      "text-covered": 1
+    },
     "small@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 7,
+      "text-covered": 2
     },
     "mobile@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 3
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-clamped": 1,
+      "text-spill": 1
     },
     "desktop@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 3,
+      "text-spill": 1
+    }
+  },
+  "events-feed-guest": {
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 2,
+      "text-covered": 1
+    },
+    "small@xlarge": {
+      "text-clamped": 3,
+      "text-covered": 7
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
+    },
+    "desktop@small": {
+      "text-spill": 2
+    },
+    "desktop@default": {
+      "text-spill": 2
+    },
+    "desktop@large": {
+      "text-clamped": 1,
+      "text-spill": 2
+    },
+    "desktop@xlarge": {
+      "text-clamped": 2,
+      "text-spill": 2
     }
   },
   "events-feed-link": {
-    "small@xlarge": {
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
       "text-clamped": 2
+    },
+    "small@xlarge": {
+      "text-clamped": 5,
+      "text-covered": 1
     },
     "mobile@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 3
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-clamped": 1,
+      "text-spill": 1
     },
     "desktop@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 3,
+      "text-spill": 1
     }
   },
   "events-feed-tournaments": {
-    "small@xlarge": {
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
       "text-clamped": 2
+    },
+    "small@xlarge": {
+      "text-clamped": 5,
+      "text-covered": 1
     },
     "mobile@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 3
+    },
+    "desktop@small": {
+      "text-spill": 2
+    },
+    "desktop@default": {
+      "text-spill": 2
+    },
+    "desktop@large": {
+      "text-clamped": 1,
+      "text-spill": 2
     },
     "desktop@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 3,
+      "text-spill": 2
+    }
+  },
+  "events-session-sheet": {
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 2,
+      "text-covered": 1
+    },
+    "small@xlarge": {
+      "text-clamped": 3,
+      "text-covered": 7
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
+    },
+    "desktop@small": {
+      "text-spill": 2
+    },
+    "desktop@default": {
+      "text-spill": 2
+    },
+    "desktop@large": {
+      "text-clamped": 1,
+      "text-spill": 2
+    },
+    "desktop@xlarge": {
+      "text-clamped": 2,
+      "text-spill": 2
     }
   },
   "find-a-team": {
@@ -352,7 +663,7 @@
       "text-clamped": 1
     }
   },
-  "host-create-bring": {
+  "host-create": {
     "small@small": {
       "text-spill": 1
     },
@@ -363,17 +674,55 @@
       "text-spill": 1
     },
     "small@xlarge": {
-      "text-clamped": 1,
-      "text-spill": 1
-    },
-    "mobile@large": {
       "text-spill": 1
     },
     "mobile@xlarge": {
       "text-spill": 1
     }
   },
+  "host-create-bring": {
+    "small@small": {
+      "text-spill": 2
+    },
+    "small@default": {
+      "text-spill": 2
+    },
+    "small@large": {
+      "text-spill": 2
+    },
+    "small@xlarge": {
+      "text-clamped": 1,
+      "text-spill": 2
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 2
+    }
+  },
   "host-edit": {
+    "small@small": {
+      "text-spill": 2
+    },
+    "small@default": {
+      "text-spill": 2
+    },
+    "small@large": {
+      "text-spill": 2
+    },
+    "small@xlarge": {
+      "text-clamped": 2,
+      "text-spill": 2
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 2
+    }
+  },
+  "host-edit-squarespace": {
     "small@small": {
       "text-spill": 1
     },
@@ -384,14 +733,21 @@
       "text-spill": 1
     },
     "small@xlarge": {
-      "text-clamped": 2,
-      "text-spill": 1
-    },
-    "mobile@large": {
       "text-spill": 1
     },
     "mobile@xlarge": {
       "text-spill": 1
+    }
+  },
+  "leagues": {
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 1
+    },
+    "small@xlarge": {
+      "text-clamped": 1
     }
   },
   "profile-own": {
@@ -557,6 +913,11 @@
       "text-clamped": 1
     }
   },
+  "settings-history": {
+    "small@xlarge": {
+      "text-spill": 1
+    }
+  },
   "settings-payments": {
     "small@large": {
       "text-clamped": 3
@@ -576,10 +937,402 @@
       "text-clamped": 3
     }
   },
+  "tournament-discussion": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournament-edit-save": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournament-overview": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournament-public-guest": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournament-public-member-of-none": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
   "tournament-results": {
     "small@small": {
+      "text-clamped": 1,
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-clamped": 1,
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-clamped": 2,
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-clamped": 2,
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournament-schedule": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournament-schedule-link": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournament-solo-overview": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournament-teams": {
+    "small@small": {
+      "text-spill": 1
+    },
+    "small@default": {
+      "text-spill": 1
+    },
+    "small@large": {
+      "text-spill": 1
+    },
+    "small@xlarge": {
+      "text-spill": 1
+    },
+    "mobile@small": {
+      "text-spill": 1
+    },
+    "mobile@default": {
+      "text-spill": 1
+    },
+    "mobile@large": {
+      "text-spill": 1
+    },
+    "mobile@xlarge": {
+      "text-spill": 1
+    },
+    "desktop@small": {
+      "text-spill": 1
+    },
+    "desktop@default": {
+      "text-spill": 1
+    },
+    "desktop@large": {
+      "text-spill": 1
+    },
+    "desktop@xlarge": {
+      "text-spill": 1
+    }
+  },
+  "tournaments-list": {
+    "small@default": {
       "text-clamped": 1
     },
+    "small@large": {
+      "text-clamped": 2
+    },
+    "small@xlarge": {
+      "text-clamped": 2
+    }
+  },
+  "tournaments-program-sheet": {
     "small@default": {
       "text-clamped": 1
     },

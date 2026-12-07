@@ -5,6 +5,7 @@ import { LinearGradient } from 'expo-linear-gradient'
 import { LegendBorder } from './profile/LegendRing'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants/theme'
+import { BRONZE_RING, GOLD_GLOW, GOLD_RING } from '../constants/badges'
 import type { Profile } from '../types'
 import { Spinner } from './ui/Spinner'
 
@@ -41,7 +42,7 @@ function BronzeBorder({ children, outerSize }: { children: React.ReactNode; oute
   return (
     <View style={{ width: outerSize, height: outerSize, borderRadius: outerSize / 2, overflow: 'hidden' }}>
       <LinearGradient
-        colors={['#C4873A', '#CD7F32', '#7A3B0A'] as [string, string, string]}
+        colors={[...BRONZE_RING] as [string, string, string]}
         start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
       />
@@ -55,14 +56,14 @@ function GoldBorder({ children, outerSize }: { children: React.ReactNode; outerS
     <View style={[
       { width: outerSize, height: outerSize, borderRadius: outerSize / 2 },
       Platform.select({
-        ios: { shadowColor: '#FFD700', shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.72 },
+        ios: { shadowColor: GOLD_GLOW, shadowRadius: 10, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 0.72 },
         android: { elevation: 8 },
-        web: { filter: 'drop-shadow(0 0 8px #FFD700BB)' } as any,
+        web: { filter: `drop-shadow(0 0 8px ${GOLD_GLOW}BB)` } as any,
       }),
     ]}>
       <View style={{ width: outerSize, height: outerSize, borderRadius: outerSize / 2, overflow: 'hidden' }}>
         <LinearGradient
-          colors={['#FFE566', '#FFD700', '#C8860A'] as [string, string, string]}
+          colors={[...GOLD_RING] as [string, string, string]}
           start={{ x: 0.15, y: 0 }} end={{ x: 0.85, y: 1 }}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         />

@@ -40,13 +40,13 @@ afterAll(() => { Platform.OS = realOS })
 
 describe('parseFeedFilters', () => {
   it('reads a valid saved pair', () => {
-    expect(parseFeedFilters(JSON.stringify({ filter: 'tournament', surface: 'sand' }))).toEqual({ filter: 'tournament', surface: 'sand', when: 'any' })
-    expect(parseFeedFilters(JSON.stringify({ filter: 'open_play', surface: 'any', when: 'weekend' }))).toEqual({ filter: 'open_play', surface: 'any', when: 'weekend' })
+    expect(parseFeedFilters(JSON.stringify({ filter: 'tournament', surface: 'sand' }))).toEqual({ filter: 'tournament', surface: 'sand' })
+    expect(parseFeedFilters(JSON.stringify({ filter: 'open_play', surface: 'any' }))).toEqual({ filter: 'open_play', surface: 'any' })
   })
 
   it('drops values that no longer exist, field by field', () => {
-    expect(parseFeedFilters(JSON.stringify({ filter: 'austin', surface: 'grass' }))).toEqual({ filter: 'all', surface: 'grass', when: 'any' })
-    expect(parseFeedFilters(JSON.stringify({ filter: 'open_play', surface: 'beach', when: 'bogus' }))).toEqual({ filter: 'open_play', surface: 'any', when: 'any' })
+    expect(parseFeedFilters(JSON.stringify({ filter: 'austin', surface: 'grass' }))).toEqual({ filter: 'all', surface: 'grass' })
+    expect(parseFeedFilters(JSON.stringify({ filter: 'open_play', surface: 'beach' }))).toEqual({ filter: 'open_play', surface: 'any' })
   })
 
   it('falls back to defaults on missing or corrupt data', () => {
@@ -58,8 +58,8 @@ describe('parseFeedFilters', () => {
 
 describe('removed chips', () => {
   it('drops a saved Mine or Not Full to All', () => {
-    expect(parseFeedFilters(JSON.stringify({ filter: 'mine', surface: 'sand' }))).toEqual({ filter: 'all', surface: 'sand', when: 'any' })
-    expect(parseFeedFilters(JSON.stringify({ filter: 'not_full', surface: 'indoor' }))).toEqual({ filter: 'all', surface: 'indoor', when: 'any' })
+    expect(parseFeedFilters(JSON.stringify({ filter: 'mine', surface: 'sand' }))).toEqual({ filter: 'all', surface: 'sand' })
+    expect(parseFeedFilters(JSON.stringify({ filter: 'not_full', surface: 'indoor' }))).toEqual({ filter: 'all', surface: 'indoor' })
   })
 })
 
@@ -71,18 +71,18 @@ describe('web (localStorage)', () => {
 
   it('restores synchronously and round-trips a save', () => {
     window.localStorage.setItem(KEY, JSON.stringify({ filter: 'open_play', surface: 'indoor' }))
-    expect(feedFiltersNow()).toEqual({ filter: 'open_play', surface: 'indoor', when: 'any' })
-    saveFeedFilters({ filter: 'tournament', surface: 'any', when: 'weekday_evening' })
-    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({ filter: 'tournament', surface: 'any', when: 'weekday_evening' })
+    expect(feedFiltersNow()).toEqual({ filter: 'open_play', surface: 'indoor' })
+    saveFeedFilters({ filter: 'tournament', surface: 'any' })
+    expect(JSON.parse(window.localStorage.getItem(KEY)!)).toEqual({ filter: 'tournament', surface: 'any' })
     __resetFeedFilters()
-    expect(feedFiltersNow()).toEqual({ filter: 'tournament', surface: 'any', when: 'weekday_evening' })
+    expect(feedFiltersNow()).toEqual({ filter: 'tournament', surface: 'any' })
   })
 
   it('survives storage that throws', () => {
     fakeLocalStorage.getItem.mockImplementationOnce(() => { throw new Error('blocked') })
     fakeLocalStorage.setItem.mockImplementationOnce(() => { throw new Error('quota') })
     expect(feedFiltersNow()).toEqual(DEFAULT_FEED_FILTERS)
-    expect(() => saveFeedFilters({ filter: 'all', surface: 'sand', when: 'any' })).not.toThrow()
+    expect(() => saveFeedFilters({ filter: 'all', surface: 'sand' })).not.toThrow()
   })
 })
 
@@ -92,14 +92,14 @@ describe('native (AsyncStorage)', () => {
   it('is unknown until loaded, then cached', async () => {
     mockStore[KEY] = JSON.stringify({ filter: 'open_play', surface: 'grass' })
     expect(feedFiltersNow()).toBeNull()
-    await expect(loadFeedFilters()).resolves.toEqual({ filter: 'open_play', surface: 'grass', when: 'any' })
-    expect(feedFiltersNow()).toEqual({ filter: 'open_play', surface: 'grass', when: 'any' })
+    await expect(loadFeedFilters()).resolves.toEqual({ filter: 'open_play', surface: 'grass' })
+    expect(feedFiltersNow()).toEqual({ filter: 'open_play', surface: 'grass' })
   })
 
   it('saves to AsyncStorage', async () => {
-    saveFeedFilters({ filter: 'tournament', surface: 'sand', when: 'weekend' })
+    saveFeedFilters({ filter: 'tournament', surface: 'sand' })
     await new Promise(r => setTimeout(r, 0))
-    expect(JSON.parse(mockStore[KEY])).toEqual({ filter: 'tournament', surface: 'sand', when: 'weekend' })
+    expect(JSON.parse(mockStore[KEY])).toEqual({ filter: 'tournament', surface: 'sand' })
   })
 
   it('resolves to defaults when AsyncStorage fails', async () => {
@@ -110,8 +110,8 @@ describe('native (AsyncStorage)', () => {
   it('keeps a choice made while the stored value was still loading', async () => {
     mockStore[KEY] = JSON.stringify({ filter: 'open_play', surface: 'grass' })
     const loaded = loadFeedFilters()
-    saveFeedFilters({ filter: 'tournament', surface: 'any', when: 'any' })
-    await expect(loaded).resolves.toEqual({ filter: 'tournament', surface: 'any', when: 'any' })
+    saveFeedFilters({ filter: 'tournament', surface: 'any' })
+    await expect(loaded).resolves.toEqual({ filter: 'tournament', surface: 'any' })
   })
 })
 
@@ -122,9 +122,15 @@ describe('web without storage access', () => {
     Object.defineProperty(window, 'localStorage', { get: () => { throw new Error('SecurityError') }, configurable: true })
     try {
       expect(feedFiltersNow()).toEqual(DEFAULT_FEED_FILTERS)
-      expect(() => saveFeedFilters({ filter: 'tournament', surface: 'any', when: 'any' })).not.toThrow()
+      expect(() => saveFeedFilters({ filter: 'tournament', surface: 'any' })).not.toThrow()
     } finally {
       Object.defineProperty(window, 'localStorage', desc)
     }
+  })
+})
+
+describe('the When filter is gone (Dec 7 2026: the day calendar picks days)', () => {
+  it('an old saved filter with when still loads, without it', () => {
+    expect(parseFeedFilters(JSON.stringify({ filter: 'open_play', surface: 'sand', when: 'weekend' }))).toEqual({ filter: 'open_play', surface: 'sand' })
   })
 })
