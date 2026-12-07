@@ -65,8 +65,16 @@ describe('buildMarkedDates', () => {
   it('dots each day with a game on the viewer’s local date and marks the selected day', () => {
     const evening = cityWall(2026, 11, 14, 19) // local 7 PM; the next day in UTC for US zones
     const marks = buildMarkedDates([event(evening.toISOString())], '2026-11-15')
-    expect(marks['2026-11-14']).toEqual({ marked: true, dotColor: theme.colors.primary })
+    expect(marks['2026-11-14']).toEqual({ marked: true, dotColor: theme.colors.primary, games: 1 })
     expect(marks['2026-11-15']).toEqual({ selected: true, selectedColor: theme.colors.primary, selectedDotColor: theme.colors.white })
+  })
+
+  it('marks a picked range: the days between and the last day (Dec 7 2026)', () => {
+    const marks = buildMarkedDates([], '2026-11-14', '2026-11-17')
+    expect(marks['2026-11-14'].selected).toBe(true)
+    expect([marks['2026-11-15']?.inRange, marks['2026-11-16']?.inRange]).toEqual([true, true])
+    expect(marks['2026-11-17']).toEqual({ rangeEnd: true })
+    expect(marks['2026-11-18']).toBeUndefined()
   })
 
   it('a selected day with games keeps its dot', () => {

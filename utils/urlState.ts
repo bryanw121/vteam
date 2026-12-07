@@ -75,6 +75,56 @@ export function feedDay(raw: string | undefined, today: string, maxDaysAhead = 1
   return ahead <= maxDaysAhead ? day : null
 }
 
+/** Days picked on the Events feed: one day (`to` null) or a range, from today on. */
+export type FeedDayRange = { from: string; to: string | null }
+
+/**
+ * A `day=` value: `YYYY-MM-DD` or `YYYY-MM-DD..YYYY-MM-DD` (either order). Each end must be a real
+ * day from today up to `maxDaysAhead` out; a range clipped to today; anything else is null (today).
+ */
+export function feedDayRange(raw: string | undefined, today: string, maxDaysAhead = 120): FeedDayRange | null {
+  if (!raw) return null
+  const [a, b, extra] = raw.split('..')
+  if (extra !== undefined) return null
+  if (b === undefined) {
+    const day = feedDay(a, today, maxDaysAhead)
+    return day ? { from: day, to: null } : null
+  }
+  const x = parseIsoDay(a), y = parseIsoDay(b)
+  if (!x || !y) return null
+  let [from, to] = x <= y ? [x, y] : [y, x]
+  if (to <= today) return null
+  if (from < today) from = today
+  if (!feedDay(to, today, maxDaysAhead)) return null
+  return from === to ? (from === today ? null : { from, to: null }) : { from, to }
+}
+
+/** The `day=` value for a pick: '' for today alone. */
+export function feedDayValue(from: string, to: string | null, today: string): string {
+  if (to && to !== from) return `${from}..${to}`
+  return from === today ? '' : from
+}
+
+/**
+ * The calendar's next pick (like Google Flights): the first tap sets the start; the second sets the
+ * end (a day before the start swaps them; the start again keeps one day); a tap after a full range
+ * starts over.
+ */
+export function nextRangePick(current: { from: string | null; to: string | null }, tapped: string): { from: string; to: string | null } {
+  if (!current.from || current.to) return { from: tapped, to: null }
+  if (tapped === current.from) return { from: tapped, to: null }
+  return tapped < current.from ? { from: tapped, to: current.from } : { from: current.from, to: tapped }
+}
+
+/** Every day key from `from` through `to`, inclusive. */
+export function daysInRange(from: string, to: string): string[] {
+  const out: string[] = []
+  for (let t = Date.parse(`${from}T00:00:00Z`), end = Date.parse(`${to}T00:00:00Z`); t <= end; t += 86_400_000) {
+    out.push(new Date(t).toISOString().slice(0, 10))
+  }
+  return out
+}
+
 /** Tab labels → URL words: 'Overview' → 'overview'. */
 export const tabSlug = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 

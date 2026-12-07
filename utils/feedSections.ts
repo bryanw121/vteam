@@ -5,7 +5,6 @@
  * revealed. Pure, so the rules run without mounting the screen.
  */
 import { eventLocalDateKey, surfaceOf } from './index'
-import { eventMatchesWhen } from './feedWhen'
 import type { EventWithDetails, FeedDaySection, FeedFilter, FeedSectionOptions } from '../types'
 import { gameInFeedRegion } from './feedRegion'
 
@@ -33,7 +32,7 @@ export function compareFeedItems(a: EventWithDetails, b: EventWithDetails): numb
 
 export function buildFeedSections(
   events: readonly EventWithDetails[],
-  { filter, surface, when = 'any', isOwn, region, isHidden, revealed }: FeedSectionOptions,
+  { filter, surface, isOwn, region, isHidden, revealed }: FeedSectionOptions,
 ): { sections: FeedDaySection[]; hiddenItemIds: Set<string> } {
   const filtered = events.filter(event => {
     // Outside sessions (Schelagg) only for the viewer's region: home city, else the pilot default.
@@ -41,7 +40,6 @@ export function buildFeedSections(
     // vteam games too, by their venue (Dec 5 2026); your own always show.
     if (!event._external && !event._program && !isOwn?.(event) && !gameInFeedRegion(event, region)) return false
     if (surface !== 'any' && surfaceOf(event) !== surface) return false
-    if (when !== 'any' && !isOwn?.(event) && !eventMatchesWhen(event, when)) return false
     return matchesFeedType(event, filter)
   })
   const grouped: Record<string, FeedDaySection> = {}

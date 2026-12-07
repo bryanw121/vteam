@@ -354,7 +354,11 @@ export const FEED_FILTER_COPY = {
 /** Events feed day picker (Dec 4 2026): the "Any day" pill and its calendar sheet. */
 export const FEED_DAY_COPY = {
   any: 'Any day',
-  sheetTitle: 'Pick a day',
+  sheetTitle: 'Pick days',
+  /** The hint under the title (Dec 7 2026, picking a range like Google Flights). */
+  hintStart: 'Tap a start day',
+  hintEnd: (day: string) => `Tap an end day, or Show for just ${day}`,
+  show: (n: number) => `Show ${n} ${n === 1 ? 'game' : 'games'}`,
   /** The key under the calendar: the lavender band, and the dot. */
   windowKey: 'Next month',
   gamesKey: 'Games',
@@ -364,22 +368,6 @@ export const FEED_DAY_COPY = {
   games: 'games',
   /** Screen-reader text for the striped block at the end of the feed. */
   windowEnd: (lastDay: string) => `That's everything we show, through ${lastDay}`,
-} as const
-
-/** Events feed "When" time-of-week filter (#419). */
-export const FEED_WHEN_COPY = {
-  heading: 'When',
-  sheetTitle: 'When can you play?',
-  any: 'Any time',
-  weekday_evening: 'Evenings',
-  weekday_day: 'Daytime',
-  weekend: 'Weekends',
-  showAllTimes: 'Show all times',
-  notes: {
-    weekday_evening: 'Mon–Fri from 5 PM',
-    weekday_day: 'Mon–Fri before 5 PM',
-    weekend: 'Sat and Sun',
-  },
 } as const
 
 export const SETTINGS_KICKER = 'Settings'
