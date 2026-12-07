@@ -5,8 +5,8 @@
   "scripts": {
     "build:web": "EXPO_PUBLIC_BUILD_SHA=$(node scripts/build-version.mjs --print) expo export --platform web && node scripts/event-chunk.mjs --dist dist && node scripts/build-version.mjs --dist dist",
     "start": "expo start",
-    "android": "expo start --android",
-    "ios": "expo start --ios",
+    "android": "expo run:android",
+    "ios": "expo run:ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test": "jest",
@@ -88,6 +88,7 @@
     "expo-image-picker": "~58.0.10",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
+    "expo-location": "~58.0.24",
     "expo-notifications": "~58.1.9",
     "expo-print": "~58.0.9",
     "expo-router": "~58.0.31",
