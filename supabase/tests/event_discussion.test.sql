@@ -28,9 +28,10 @@ begin
 
   insert into public.event_comments (event_id, user_id, body) values (g, v_amy, 'Anyone want to form a team?');
   perform set_config('t.first', (
-    select string_agg(case n.user_id when v_host then 'host' when v_wes then 'wes' when v_cam then 'cam'
-                                     when v_amy then 'amy' when v_sid then 'sid' when v_off then 'off' else 'other' end, ',' order by 1)
-      from public.notifications n where n.notification_type = 'event_discussion' and n.data->>'event_id' = g::text), true);
+    select string_agg(who, ',' order by who) from (
+      select case n.user_id when v_host then 'host' when v_wes then 'wes' when v_cam then 'cam'
+                            when v_amy then 'amy' when v_sid then 'sid' when v_off then 'off' else 'other' end as who
+        from public.notifications n where n.notification_type = 'event_discussion' and n.data->>'event_id' = g::text) t), true);
   perform set_config('t.link', (select data->>'deep_link' from public.notifications
                                  where user_id = v_wes and notification_type = 'event_discussion'), true);
   perform set_config('t.g', g::text, true);
