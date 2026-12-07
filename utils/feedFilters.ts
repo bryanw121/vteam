@@ -1,10 +1,11 @@
 import { Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { SURFACE_OPTIONS } from '../constants/events'
-import type { FeedFilter, FeedWhen, StoredFeedFilters, SurfaceFilter } from '../types'
+import type { FeedFilter, StoredFeedFilters, SurfaceFilter } from '../types'
 
 /**
- * The Events tab's chip and surface filters, remembered on this device so a
+ * The Events tab's type and surface filters (the time-of-week "When" filter was removed Dec 7 2026:
+ * the day calendar picks days; an old saved `when` is ignored), remembered on this device so a
  * person comes back to the view they left. A per-viewer convenience only: web
  * reads localStorage synchronously (restored before the first paint), native
  * loads AsyncStorage once in the background. Every access is guarded; storage
@@ -12,12 +13,11 @@ import type { FeedFilter, FeedWhen, StoredFeedFilters, SurfaceFilter } from '../
  */
 const STORAGE_KEY = 'vteam.feedFilters'
 
-export const DEFAULT_FEED_FILTERS: StoredFeedFilters = { filter: 'all', surface: 'any', when: 'any' }
+export const DEFAULT_FEED_FILTERS: StoredFeedFilters = { filter: 'all', surface: 'any' }
 
 /** Chip ids the feed understands today. A stored id not in here (e.g. the removed 'austin', 'mine' or 'not_full') is dropped. */
 const FEED_FILTERS: readonly FeedFilter[] = ['all', 'open_play', 'tournament']
 const SURFACE_FILTERS: readonly SurfaceFilter[] = ['any', ...SURFACE_OPTIONS.map(o => o.id)]
-const WHEN_FILTERS: readonly FeedWhen[] = ['any', 'weekday_evening', 'weekday_day', 'weekend']
 
 let cached: StoredFeedFilters | null = null
 let loading: Promise<StoredFeedFilters> | null = null
@@ -35,7 +35,6 @@ export function parseFeedFilters(raw: string | null | undefined): StoredFeedFilt
   return {
     filter: FEED_FILTERS.includes(v.filter as FeedFilter) ? (v.filter as FeedFilter) : DEFAULT_FEED_FILTERS.filter,
     surface: SURFACE_FILTERS.includes(v.surface as SurfaceFilter) ? (v.surface as SurfaceFilter) : DEFAULT_FEED_FILTERS.surface,
-    when: WHEN_FILTERS.includes(v.when as FeedWhen) ? (v.when as FeedWhen) : DEFAULT_FEED_FILTERS.when,
   }
 }
 

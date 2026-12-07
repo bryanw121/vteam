@@ -314,7 +314,8 @@ const TAB_PATH = { '/': 'events', '/clubs': 'clubs', '/chat': 'chat', '/profile'
 
 function fillDays(value) {
   const day2 = new Date(now.getTime() + 2 * 864e5).toLocaleDateString('en-CA', { timeZone: TIME_ZONE })
-  return typeof value === 'string' ? value.replaceAll('{day2}', day2) : value
+  const day4 = new Date(now.getTime() + 4 * 864e5).toLocaleDateString('en-CA', { timeZone: TIME_ZONE })
+  return typeof value === 'string' ? value.replaceAll('{day2}', day2).replaceAll('{day4}', day4) : value
 }
 
 async function tapTab(page, key) {

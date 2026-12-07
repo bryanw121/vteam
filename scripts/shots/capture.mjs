@@ -92,8 +92,13 @@ async function settle(page, pending, quietMs = 400, timeoutMs = 8000) {
   }).catch(() => {})
 }
 
-async function runAction(page, action) {
-  if (action.tap) {
+async function runAction(page, action, now) {
+  // A day relative to the fixture "now" (the day sheet's cells are named by date): { tapDay: { prefix, days } }.
+  if (action.tapDay) {
+    const day = new Date(new Date(now).getTime() + action.tapDay.days * 864e5).toLocaleDateString('en-CA', { timeZone: TIME_ZONE })
+    await page.getByTestId(`${action.tapDay.prefix}${day}`).first().click({ timeout: 10000 })
+  }
+  else if (action.tap) {
     const byId = page.getByTestId(action.tap).first()
     // `text` is the fallback for older refs that didn't have the testID yet.
     if (action.text && !(await byId.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false))) {
@@ -143,7 +148,7 @@ export async function visitScreen(browser, baseUrl, name, screen, size, opts, on
     }
     await settle(page, pending)
     for (const action of screen.actions ?? []) {
-      try { await runAction(page, action); await settle(page, pending) } catch (e) { result.errors.push(`action ${JSON.stringify(action)}: ${e.message.split('\n')[0]}`) }
+      try { await runAction(page, action, opts.now); await settle(page, pending) } catch (e) { result.errors.push(`action ${JSON.stringify(action)}: ${e.message.split('\n')[0]}`) }
     }
     // The app defers some reads after startup (chat unread badge at 1.5s, neighbour-tab prefetch at 2s):
     // wait past them so they land in every shot, not in some.

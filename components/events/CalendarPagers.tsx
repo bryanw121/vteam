@@ -93,7 +93,8 @@ const WeekStripContent = memo(function WeekStripContent({ weekDays, selectedDate
           // `day` is a local-midnight Date; toISOString() would shift it to the
           // previous day for any viewer at a positive UTC offset.
           const dateStr = localDateKey(day)
-          const isSelected = dateStr === selectedDate
+          const isSelected = dateStr === selectedDate || !!markedDates[dateStr]?.rangeEnd
+          const inRange = !!markedDates[dateStr]?.inRange
           const isToday = dateStr === today
           const dots = markedDates[dateStr]?.marked ? (markedDates[dateStr]?.count ?? 1) : 0
           return (
@@ -105,7 +106,7 @@ const WeekStripContent = memo(function WeekStripContent({ weekDays, selectedDate
                 paddingVertical: 10,
                 // Party invite: soft pills, filled when picked
                 borderRadius: theme.radius.full,
-                backgroundColor: isSelected ? theme.colors.primary : theme.colors.card,
+                backgroundColor: isSelected ? theme.colors.primary : inRange ? theme.colors.primarySoft : theme.colors.card,
                 alignItems: 'center',
                 gap: 3,
               }}
@@ -191,7 +192,8 @@ export const MonthGridContent = memo(function MonthGridContent({ month, selected
           {row.map((day, di) => {
             if (day === null) return <View key={di} style={{ flex: 1, height: 44 }} />
             const dateStr    = `${month}-${String(day).padStart(2, '0')}`
-            const isSelected = dateStr === selectedDate
+            const isSelected = dateStr === selectedDate || !!markedDates[dateStr]?.rangeEnd
+            const inRange    = !!markedDates[dateStr]?.inRange
             const isToday    = dateStr === today
             const beyond     = !!lastDay && dateStr > lastDay
             const hasEvent   = !beyond && !!markedDates[dateStr]?.marked
@@ -208,7 +210,7 @@ export const MonthGridContent = memo(function MonthGridContent({ month, selected
                 {beyond && <Hatch radius={10} />}
                 <View style={{
                   width: 34, height: 34, borderRadius: 10,
-                  backgroundColor: isSelected ? theme.colors.primary : isToday ? theme.colors.primarySoft : 'transparent',
+                  backgroundColor: isSelected ? theme.colors.primary : inRange ? theme.colors.primary + '40' : isToday ? theme.colors.primarySoft : 'transparent',
                   borderWidth: inView ? 2 : 0, borderColor: theme.colors.primary,
                   alignItems: 'center', justifyContent: 'center',
                 }}>
