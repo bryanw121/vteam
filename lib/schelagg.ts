@@ -4,6 +4,7 @@ import {
 import { formatSessionTimeRange } from '../utils/feedItems'
 import { AUSTIN_TZ, addDays, zonedToIso } from '../utils/courts'
 import type { CourtsData, CourtsResponse, SessionCheckResult, SessionCheckStatus, SessionLinkDecision } from '../types'
+import { cityParts } from '../utils/cityTime'
 
 /**
  * The only client for Schelagg's public endpoints (a separate project: vteam
@@ -136,11 +137,12 @@ export function decideSessionLink(result: SessionCheckResult | null): SessionLin
 const DOW_SHORT = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTH_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 
-/** The new time of a changed session in the viewer's local time: "Sat, Oct 31 · 7–9pm". Null if unparseable. */
+/** The new time of a changed session on the city's clock (#527): "Sat, Oct 31 · 7–9pm". Null if unparseable. */
 export function describeNewTime(startsAt: string | null, endsAt: string | null): string | null {
   if (!startsAt) return null
   const start = new Date(startsAt)
   if (Number.isNaN(start.getTime())) return null
   const end = endsAt && !Number.isNaN(new Date(endsAt).getTime()) ? endsAt : null
-  return `${DOW_SHORT[start.getDay()]}, ${MONTH_SHORT[start.getMonth()]} ${start.getDate()} · ${formatSessionTimeRange(startsAt, end)}`
+  const c = cityParts(start)
+  return `${DOW_SHORT[c.weekday]}, ${MONTH_SHORT[c.month - 1]} ${c.day} · ${formatSessionTimeRange(startsAt, end)}`
 }

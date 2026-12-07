@@ -119,7 +119,7 @@ const WeekStripContent = memo(function WeekStripContent({ weekDays, selectedDate
                 color: isSelected ? theme.colors.white : theme.colors.subtext,
                 opacity: isSelected ? 0.7 : 1,
               }}>
-                {dayNames[day.getDay()]}
+                {dayNames[day.getDay()]} // wall clock: calendar cells built from y, m, d
               </Text>
               <Text numberOfLines={1} maxFontSizeMultiplier={compact ? COMPACT_TEXT_SCALE : TIGHT_TEXT_SCALE} style={{
                 fontFamily: theme.fonts.display,
@@ -152,8 +152,8 @@ const WeekStripContent = memo(function WeekStripContent({ weekDays, selectedDate
 export const MonthGridContent = memo(function MonthGridContent({ month, selectedDate, markedDates, onSelectDate, onPrevMonth, onNextMonth, inViewDate, lastDay }: MonthGridContentProps) {
   const today = useToday()
   const [year, mon] = month.split('-').map(Number)
-  const monthLabel  = formatDate(new Date(year, mon - 1, 15), { month: 'long', year: 'numeric' })
-  const startOffset = new Date(year, mon - 1, 1).getDay()
+  const monthLabel  = formatDate(new Date(year, mon - 1, 15), { month: 'long', year: 'numeric' }) // wall clock: calendar cells built from y, m, d
+  const startOffset = new Date(year, mon - 1, 1).getDay() // wall clock: calendar cells built from y, m, d
   const daysInMonth = new Date(year, mon, 0).getDate()
 
   const cells: (number | null)[] = [
@@ -275,14 +275,14 @@ export const UpcomingDaysStrip = memo(function UpcomingDaysStrip({
         const isFirst = day.getDate() === 1
         const beyond = dateStr > lastDay
         const hasGames = !beyond && !!markedDates[dateStr]?.marked
-        const topLabel = isFirst ? SHORT_MONTH_NAMES[day.getMonth()] : SHORT_DAY_NAMES[day.getDay()]
+        const topLabel = isFirst ? SHORT_MONTH_NAMES[day.getMonth()] : SHORT_DAY_NAMES[day.getDay()] // wall clock: calendar cells built from y, m, d
         return (
           <TouchableOpacity
             key={dateStr}
             onPress={() => onSelectDate(dateStr)}
             disabled={beyond}
             accessibilityRole="button"
-            accessibilityLabel={formatDate(day, { weekday: 'long', month: 'long', day: 'numeric' })}
+            accessibilityLabel={formatDate(day, { weekday: 'long', month: 'long', day: 'numeric' })} // wall clock: calendar cells built from y, m, d
             accessibilityState={{ selected: isSelected, disabled: beyond }}
             testID={`strip-day-${dateStr}`}
             style={[weekNavStyles.stripDay, isSelected && weekNavStyles.stripDaySelected, beyond && weekNavStyles.stripDayBeyond]}

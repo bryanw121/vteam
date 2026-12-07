@@ -12,7 +12,7 @@ import { addMonths, enumerateMonths } from './monthKeys'
  * checks the two on every day of two years, narrow and wide.
  */
 export function feedFirstMonths(now: Date, wide: boolean): string[] {
-  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay())
+  const weekStart = new Date(now.getFullYear(), now.getMonth(), now.getDate() - now.getDay()) // device clock: which months to fetch; a day either way stays inside the span
   const weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6)
   const first = localDateKey(weekStart).substring(0, 7)
   const weekLast = localDateKey(weekEnd).substring(0, 7)

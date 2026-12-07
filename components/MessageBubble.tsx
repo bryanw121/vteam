@@ -9,7 +9,7 @@ import type { MessageWithDetails } from '../types'
 import { profileAvatarSmallUri } from '../utils'
 import { useChatImageUrl } from '../hooks/useChatImageUrl'
 import type { ViewInstance } from 'react-native'
-import { formatDate, formatTime as formatClock } from '../utils/dateFormat'
+import { cityDate, cityTime } from '../utils/cityTime'
 import { hitV, TAP_MIN } from '../utils/hitArea'
 
 /** The author line's drawn height (font xs, one line): its link pads up to 44 pt from this. */
@@ -210,7 +210,7 @@ export function MessageBubble({
                 }}>
                   {message.content}
                   {message.edited_at && !unsent
-                    ? <Text style={{ fontSize: theme.font.size.xs, color: isOwn ? 'rgba(255,255,255,0.6)' : theme.colors.subtext, fontStyle: 'italic' }}>{' (edited)'}</Text>
+                    ? <Text style={{ fontSize: theme.font.size.xs, color: isOwn ? theme.colors.white + '99' : theme.colors.subtext, fontStyle: 'italic' }}>{' (edited)'}</Text>
                     : null}
                 </Text>
               )}
@@ -261,7 +261,7 @@ export function MessageBubble({
         marginHorizontal: 4,
         fontStyle: message._sending ? 'italic' : 'normal',
       }}>
-        {failed ? 'Not sent · Tap to retry' : message._sending ? 'Sending…' : formatTime(message.created_at)}
+        {failed ? 'Not sent · Tap to retry' : message._sending ? 'Sending…' : messageTime(message.created_at)}
       </Text>
     </Pressable>
   )
@@ -370,17 +370,17 @@ export function MessageBubble({
   )
 }
 
-function formatTime(iso: string): string {
+function messageTime(iso: string): string {
   const d = new Date(iso)
   const now = new Date()
   const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000)
   if (diffDays === 0) {
-    return formatClock(d, { hour: '2-digit', minute: '2-digit' }, [])
+    return cityTime(d, { hour: '2-digit', minute: '2-digit' })
   }
   if (diffDays < 7) {
-    return formatDate(d, { weekday: 'short' }, []) + ' ' + formatClock(d, { hour: '2-digit', minute: '2-digit' }, [])
+    return cityDate(d, { weekday: 'short' }) + ' ' + cityTime(d, { hour: '2-digit', minute: '2-digit' })
   }
-  return formatDate(d, { month: 'short', day: 'numeric' }, [])
+  return cityDate(d, { month: 'short', day: 'numeric' })
 }
 
 export { REACTION_EMOJIS }

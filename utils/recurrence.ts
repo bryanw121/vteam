@@ -28,8 +28,8 @@ export function generateEventDates(
 ): Date[] {
   if (!enabled) return [startDate]
 
-  const h = startDate.getHours()
-  const m = startDate.getMinutes()
+  const h = startDate.getHours() // wall clock: the host form's wall value
+  const m = startDate.getMinutes() // wall clock: the host form's wall value
   const dates: Date[] = []
 
   if (cadence === 'monthly') {
@@ -42,10 +42,10 @@ export function generateEventDates(
   }
 
   const stepDays = cadence === 'biweekly' ? 14 : 7
-  const selectedDays = days.length > 0 ? days : [startDate.getDay()]
+  const selectedDays = days.length > 0 ? days : [startDate.getDay()] // wall clock: the host form's wall value
 
   const weekSunday = new Date(startDate)
-  weekSunday.setDate(weekSunday.getDate() - weekSunday.getDay())
+  weekSunday.setDate(weekSunday.getDate() - weekSunday.getDay()) // wall clock: the host form's wall value
   weekSunday.setHours(h, m, 0, 0)
 
   const cursor = new Date(weekSunday)

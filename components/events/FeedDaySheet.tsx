@@ -16,7 +16,7 @@ const WEEKDAYS = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
 
 function spoken(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
-  return formatDate(new Date(y, m - 1, d), { weekday: 'long', month: 'long', day: 'numeric' })
+  return formatDate(new Date(y, m - 1, d), { weekday: 'long', month: 'long', day: 'numeric' }) // wall clock: built from a date key
 }
 
 /**
