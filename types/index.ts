@@ -1384,6 +1384,28 @@ export type FriendButtonProps = {
   profile?: ProfileBrief | null
   /** Short feedback after an action ("Request sent", an error). */
   onMessage?: (message: string, variant: 'success' | 'error' | 'info') => void
+  /** A small pill for a row (Played with, #442) instead of the profile's full-width button. */
+  compact?: boolean
+  /** Where the request was sent from, for `friend_request_sent` (#442). */
+  from?: 'profile' | 'recap' | 'friends'
+}
+
+/** A person the viewer played with (`get_played_with`, #442). */
+export type PlayedWithRow = ProfileBrief & {
+  user_id: string
+  games_together: number
+  /** When they last played together: a timestamp without zone, in UTC. */
+  last_played_at: string
+  request_pending: boolean
+}
+
+/** "You played with" (recap) and "Played with recently" (Settings → Friends), #442. */
+export type PlayedWithCardProps = {
+  /** One finished game's players; omit for the last 90 days. */
+  eventId?: string
+  surface: 'recap' | 'friends'
+  /** Rows shown before "See all N". */
+  initial: number
 }
 
 /** components/profile/FriendManageSheet: options for an existing friend. */
@@ -2898,7 +2920,7 @@ export type MyGameRecap = { pointsPaid: number | null; cheers: number; gamesThis
 
 export type YourGameCardProps = {
   points: number
-  pointsLine: string
+  pointsLine: string | null
   cheers: number
   gamesThisYear: number
   onShare: () => void

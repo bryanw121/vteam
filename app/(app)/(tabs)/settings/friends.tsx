@@ -6,6 +6,7 @@ import { RefreshControl } from '../../../../components/RefreshControl'
 import { Button } from '../../../../components/Button'
 import { IconButton, ScreenState } from '../../../../components/ui'
 import { FriendRow } from '../../../../components/profile/FriendRow'
+import { PlayedWithCard } from '../../../../components/profile/PlayedWithCard'
 import { toast } from '../../../../lib/toast'
 import { useFriendActions, useFriends, type FriendAction } from '../../../../hooks/useFriends'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
@@ -97,12 +98,14 @@ export default function FriendsScreen() {
             </>
           )}
 
+          <PlayedWithCard surface="friends" initial={8} />
+
           {sectionTitle(`Friends${friends.length ? ` (${friends.length})` : ''}`)}
           {friends.length === 0 ? (
             <View style={[shared.card, { alignItems: 'center', gap: theme.spacing.xs, paddingVertical: theme.spacing.xl }]}>
               <Text style={[shared.body, { textAlign: 'center' }]}>No friends yet</Text>
               <Text style={[shared.caption, { textAlign: 'center' }]}>
-                Open a player's profile and tap {FRIEND_COPY.add}. You'll see which friends are going to each game.
+                {FRIEND_COPY.emptyFriends} You'll see which friends are going to each game.
               </Text>
             </View>
           ) : (

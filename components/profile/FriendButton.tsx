@@ -10,12 +10,14 @@ import { useFriendActions, useFriends, type FriendAction } from '../../hooks/use
 import { friendErrorMessage, friendStatusOf } from '../../utils/friends'
 import { profileDisplayName } from '../../utils'
 import type { FriendButtonProps } from '../../types'
+import { track } from '../../lib/analytics'
+import { ANALYTICS_EVENTS } from '../../constants/analytics'
 
 /**
  * Add friend / Requested / Accept + Decline / Friends, for another player's
  * profile (#15). Guests see "Add friend", which asks them to sign in.
  */
-export function FriendButton({ userId, profile, onMessage }: FriendButtonProps) {
+export function FriendButton({ userId, profile, onMessage, compact = false, from = 'profile' }: FriendButtonProps) {
   const { userId: me, isGuest } = useSession()
   const requireSignIn = useRequireSignIn()
   const { data, hasData } = useFriends()
@@ -34,6 +36,7 @@ export function FriendButton({ userId, profile, onMessage }: FriendButtonProps) 
 
   async function act(action: FriendAction, success?: string) {
     const error = await run(action)
+    if (!error && action.kind === 'send') track(ANALYTICS_EVENTS.friendRequestSent, { from })
     if (error) onMessage?.(friendErrorMessage(error) ?? GENERIC_ERROR_MESSAGE, 'error')
     else if (success) onMessage?.(success, 'success')
   }
@@ -45,6 +48,37 @@ export function FriendButton({ userId, profile, onMessage }: FriendButtonProps) 
   }
   if (!hasData) {
     return <Button label={FRIEND_COPY.add} icon="person-add-outline" size="touch" onPress={() => {}} loading disabled testID="friend-button-loading" />
+  }
+
+  if (compact) {
+    // A row's pill (Played with, #442): Add friend, Requested (tap to cancel), or Accept.
+    if (status === 'friends') return null
+    return (
+      <>
+        {status === 'none' && (
+          <Button label={FRIEND_COPY.add} icon="person-add-outline" size="sm" fullWidth={false} loading={isPending}
+            onPress={() => void act({ kind: 'send', userId, profile }, 'Friend request sent')} testID="friend-button-add" />
+        )}
+        {status === 'requested' && (
+          <Button label={FRIEND_COPY.requested} icon="time-outline" variant="secondary" size="sm" fullWidth={false}
+            onPress={() => setConfirm('cancel')} accessibilityLabel="Friend request sent. Tap to cancel it." testID="friend-button-requested" />
+        )}
+        {status === 'incoming' && incoming && (
+          <Button label={FRIEND_COPY.accept} icon="checkmark" size="sm" fullWidth={false} loading={isPending}
+            onPress={() => void act({ kind: 'respond', requestId: incoming.id, accept: true }, `You and ${name} are now friends`)} testID="friend-button-accept" />
+        )}
+        <ConfirmDialog
+          visible={confirm === 'cancel'}
+          title={FRIEND_COPY.cancelTitle}
+          body={FRIEND_COPY.cancelBody}
+          confirmLabel={FRIEND_COPY.cancelConfirm}
+          cancelLabel="Keep"
+          destructive
+          onCancel={() => setConfirm(null)}
+          onConfirm={() => { setConfirm(null); void act({ kind: 'cancel', userId }) }}
+        />
+      </>
+    )
   }
 
   return (

@@ -91,6 +91,10 @@ export const ANALYTICS_EVENTS = {
   gameAlertsChanged: 'game_alerts_changed',
   /** "Your game" shown on a finished game the viewer played (#227). */
   recapShown: 'recap_shown',
+  /** "You played with" / "Played with recently" listed people (#442). props: { surface: recap | friends, count } */
+  playedWithShown: 'played_with_shown',
+  /** A friend request was sent (#442). props: { from: profile | recap | friends } */
+  friendRequestSent: 'friend_request_sent',
   /** A game recap was shared. props: { target: native | web-share | download } */
   recapShared: 'recap_shared',
   /** An event page was opened from a shared recap link (`?r=1`). */

@@ -106,6 +106,9 @@ test.describe('anon (guest browsing)', () => {
     }
     const rpc = await q(() => anon.rpc('send_friend_request', { p_user_id: BUDDY_ID }), 'anon send_friend_request')
     expect(rpc.error, 'anon must not execute send_friend_request').not.toBeNull()
+    // Played with (#442): signed-in players only.
+    const played = await q(() => anon.rpc('get_played_with' as never, {} as never), 'anon get_played_with')
+    expect(played.error, 'anon must not execute get_played_with').not.toBeNull()
   })
 
   test('Find a team: counts only, no rows, no writes (#304)', async () => {
