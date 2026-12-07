@@ -24,4 +24,7 @@ export const FRIEND_COPY = {
   notAllowed: "You can't send this player a friend request.",
   bestFriendLimit: `You can have up to ${BEST_FRIEND_LIMIT} best friends.`,
   gone: 'That request is no longer available.',
+  playedWithRecap: 'You played with',
+  playedWithRecent: 'Played with recently',
+  emptyFriends: 'Add someone you played with above, or tap Add friend on any player\'s profile.',
 } as const
