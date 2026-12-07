@@ -33,6 +33,7 @@
  *   node scripts/production-watch.mjs --dist dist-mock --retry-wait 0
  *       self-test of the browser steps on the mocked export (CI's Browser: flows)
  */
+import { needsWebBuild } from './change-paths.mjs'
 import { appendFileSync } from 'node:fs'
 import { mkdir } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
@@ -76,12 +77,16 @@ const minutes = ms => Math.round(ms / 60000)
  * is none); `schemaCheck` is that commit's "Live schema ready" check run
  * ({ status, conclusion } or null). Returns { status: 'ok' | 'waiting' | 'fail', message }.
  */
-export function judgeDeploy({ head, served, deployment = null, schemaCheck = null, behind = null, now = Date.now(), graceMinutes = GRACE_MINUTES }) {
+export function judgeDeploy({ head, served, deployment = null, schemaCheck = null, behind = null, siteUnchanged = false, now = Date.now(), graceMinutes = GRACE_MINUTES }) {
   const headAt = Date.parse(head.at)
   const age = minutes(now - headAt)
   const servedSha = served?.sha ?? null
   if (servedSha && (head.sha.startsWith(servedSha) || servedSha.startsWith(head.sha))) {
     return { status: 'ok', message: `live serves ${short(head.sha)}, the head of main` }
+  }
+  // Vercel skips a build when nothing since the last deploy changes the site (vercel-ignore.mjs).
+  if (servedSha && siteUnchanged) {
+    return { status: 'ok', message: `live serves ${short(servedSha)}; main ${short(head.sha)} only adds commits that don't change the site (tests, CI, docs, database), so Vercel skipped those builds` }
   }
   const servedText = servedSha ? `live serves ${short(servedSha)}${behind != null ? ` (${behind} commit${behind === 1 ? '' : 's'} behind)` : ''}` : `live has no readable version.json${served?.error ? ` (${served.error})` : ''}`
   const lead = `main ${short(head.sha)} landed ${age} min ago; ${servedText}`
@@ -162,6 +167,7 @@ export async function deployCheck({ site, repo, token, now = Date.now() }) {
   let deployment = null
   let schemaCheck = null
   let behind = null
+  let siteUnchanged = false
   const inSync = served.sha && head.sha.startsWith(served.sha)
   if (!inSync) {
     const deps = await gh(`repos/${repo}/deployments?sha=${head.sha}&environment=Production&per_page=5`, token)
@@ -174,10 +180,16 @@ export async function deployCheck({ site, repo, token, now = Date.now() }) {
     const run = runs.check_runs?.[0]
     if (run) schemaCheck = { status: run.status, conclusion: run.conclusion }
     if (served.sha) {
-      try { behind = (await gh(`repos/${repo}/compare/${served.sha}...${head.sha}`, token)).ahead_by } catch { /* unknown commit */ }
+      try {
+        const cmp = await gh(`repos/${repo}/compare/${served.sha}...${head.sha}`, token)
+        behind = cmp.ahead_by
+        // The compare lists at most 300 files; a longer list counts as a site change.
+        const files = (cmp.files ?? []).map(f => f.filename)
+        siteUnchanged = files.length > 0 && files.length < 300 && !needsWebBuild(files)
+      } catch { /* unknown commit */ }
     }
   }
-  const verdict = judgeDeploy({ head, served, deployment, schemaCheck, behind, now })
+  const verdict = judgeDeploy({ head, served, deployment, schemaCheck, behind, siteUnchanged, now })
   return { name: 'Live runs main', ok: verdict.status !== 'fail', waiting: verdict.status === 'waiting', detail: verdict.message }
 }
 

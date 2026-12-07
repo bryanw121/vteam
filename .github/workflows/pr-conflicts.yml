@@ -1,0 +1,34 @@
+name: PR conflicts
+
+# GitHub runs no pull_request workflow on a PR that conflicts with main, and says nothing about it
+# (Dec 6 2026, #589 sat with no checks). This tells the PR, once per conflicting head
+# (scripts/pr-conflicts.mjs). pull_request_target runs on main's code, so it also runs for
+# conflicting PRs; it never checks out or runs the PR's code.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: pr-conflicts
+  cancel-in-progress: false
+
+jobs:
+  check:
+    name: Tell conflicting PRs
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - run: node scripts/pr-conflicts.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
