@@ -23,7 +23,7 @@ import { ShareLinkButton } from '../../components/ShareLinkButton'
 import { useUrlParam } from '../../hooks/useUrlParam'
 import { VIEW } from '../../utils/urlViews'
 import type { TournamentListItem } from '../../types'
-import { formatDate } from '../../utils/dateFormat'
+import { cityDate } from '../../utils/cityTime'
 import { CLUB_TILE_COLORS } from '../../constants/theme'
 import { navigateBack } from '../../lib/backNav'
 import { APP_NAME } from '../../constants/copy'
@@ -73,7 +73,7 @@ function ClubTournamentsSkeleton({ showHeader }: { showHeader: boolean }) {
 /** A club tournament as a cover card (Party invite layout): status and name on its colour, then when and where, and how full it is. */
 function TournamentRow({ item, onPress }: { item: TournamentListItem; onPress: () => void }) {
   const d = new Date(item.start_date)
-  const when = formatDate(d, { weekday: 'short', month: 'short', day: 'numeric' })
+  const when = cityDate(d, { weekday: 'short', month: 'short', day: 'numeric' })
   const meta = [when, item.location || item.club_name].filter(Boolean).join(' · ')
   const fill = item.max_teams ? Math.min(1, item.team_count / item.max_teams) : null
   const teams = item.max_teams
@@ -85,7 +85,7 @@ function TournamentRow({ item, onPress }: { item: TournamentListItem; onPress: (
       onPress={onPress}
       activeOpacity={0.85}
       accessibilityRole="button"
-      accessibilityLabel={`${item.title}, ${formatDate(d, { weekday: 'long', month: 'long', day: 'numeric' })}. ${teams}`}
+      accessibilityLabel={`${item.title}, ${cityDate(d, { weekday: 'long', month: 'long', day: 'numeric' })}. ${teams}`}
       style={styles.card}
       testID={`tournament-row-${item.id}`}
     >

@@ -37,7 +37,7 @@ export function idxForMonth(month: string): number {
 
 export function getWeekStart(date: Date): Date {
   const d = new Date(date)
-  d.setDate(d.getDate() - d.getDay())
+  d.setDate(d.getDate() - d.getDay()) // wall clock: calendar arithmetic on a day
   d.setHours(0, 0, 0, 0)
   return d
 }

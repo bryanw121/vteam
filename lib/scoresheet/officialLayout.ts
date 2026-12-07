@@ -101,7 +101,7 @@ type Ctx = { ops: SheetOp[]; page: number; measure: MeasureText }
 const hhmm = (ms: number | null) => {
   if (ms == null) return null
   const d = new Date(ms)
-  return [String(d.getHours()).padStart(2, '0'), String(d.getMinutes()).padStart(2, '0')] as const
+  return [String(d.getHours()).padStart(2, '0'), String(d.getMinutes()).padStart(2, '0')] as const // device clock: the scorekeeper's phone is at the court
 }
 
 const usDate = (iso?: string) => {
