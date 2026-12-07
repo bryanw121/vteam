@@ -2,44 +2,6 @@
   "_notes": {
     "about": "Accepted text size findings (#605): screen → \"<viewport>@<text size>\" → rule → count. Shrink-only: run `npm run text:baseline` after a fix; never raise a count to get a PR through."
   },
-  "admin-metrics-events": {
-    "small@small": {
-      "text-covered": 2
-    },
-    "small@default": {
-      "text-covered": 2
-    },
-    "small@large": {
-      "text-covered": 2
-    },
-    "small@xlarge": {
-      "text-covered": 2
-    },
-    "mobile@small": {
-      "text-covered": 2
-    },
-    "mobile@default": {
-      "text-covered": 2
-    },
-    "mobile@large": {
-      "text-covered": 2
-    },
-    "mobile@xlarge": {
-      "text-covered": 2
-    },
-    "desktop@small": {
-      "text-covered": 4
-    },
-    "desktop@default": {
-      "text-covered": 3
-    },
-    "desktop@large": {
-      "text-covered": 4
-    },
-    "desktop@xlarge": {
-      "text-covered": 3
-    }
-  },
   "admin-metrics-people": {
     "small@large": {
       "text-clamped": 1
@@ -60,94 +22,8 @@
     }
   },
   "chat-club": {
-    "small@small": {
-      "text-covered": 1
-    },
-    "small@default": {
-      "text-covered": 4
-    },
-    "small@large": {
-      "text-covered": 4
-    },
     "small@xlarge": {
-      "text-clamped": 1,
-      "text-covered": 4
-    },
-    "mobile@small": {
-      "text-covered": 1
-    },
-    "mobile@default": {
-      "text-covered": 4
-    },
-    "mobile@large": {
-      "text-covered": 4
-    },
-    "mobile@xlarge": {
-      "text-covered": 4
-    },
-    "desktop@small": {
-      "text-covered": 1
-    },
-    "desktop@default": {
-      "text-covered": 4
-    },
-    "desktop@large": {
-      "text-covered": 4
-    },
-    "desktop@xlarge": {
-      "text-covered": 4
-    }
-  },
-  "chat-conversation": {
-    "small@small": {
-      "text-covered": 1
-    },
-    "small@default": {
-      "text-covered": 2
-    },
-    "small@large": {
-      "text-covered": 2
-    },
-    "small@xlarge": {
-      "text-covered": 2
-    },
-    "mobile@large": {
-      "text-covered": 1
-    },
-    "mobile@xlarge": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
-    }
-  },
-  "chat-delete-dialog": {
-    "small@small": {
-      "text-covered": 1
-    },
-    "small@default": {
-      "text-covered": 2
-    },
-    "small@large": {
-      "text-covered": 2
-    },
-    "small@xlarge": {
-      "text-covered": 2
-    },
-    "mobile@large": {
-      "text-covered": 1
-    },
-    "mobile@xlarge": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
+      "text-clamped": 1
     }
   },
   "chat-list": {
@@ -226,12 +102,6 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
     }
   },
   "event-bring-list-guest": {
@@ -258,18 +128,6 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
-    },
-    "desktop@small": {
-      "text-covered": 3
-    },
-    "desktop@default": {
-      "text-covered": 3
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 1
     }
   },
   "event-details": {
@@ -318,53 +176,12 @@
       "text-clamped": 1
     }
   },
-  "event-discussion": {
-    "small@small": {
-      "text-covered": 1
-    },
-    "small@default": {
-      "text-covered": 1
-    },
-    "small@large": {
-      "text-covered": 2
-    },
-    "small@xlarge": {
-      "text-covered": 2
-    },
-    "mobile@xlarge": {
-      "text-covered": 2
-    },
-    "desktop@small": {
-      "text-covered": 3
-    },
-    "desktop@default": {
-      "text-covered": 3
-    },
-    "desktop@large": {
-      "text-covered": 3
-    },
-    "desktop@xlarge": {
-      "text-covered": 3
-    }
-  },
   "event-guest": {
     "small@large": {
       "text-clamped": 3
     },
     "small@xlarge": {
       "text-clamped": 3
-    },
-    "desktop@small": {
-      "text-covered": 1
-    },
-    "desktop@default": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
     }
   },
   "event-join-intent-sheet": {
@@ -385,15 +202,6 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
-    },
-    "desktop@default": {
-      "text-covered": 1
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
     }
   },
   "event-leave-sheet": {
@@ -402,18 +210,6 @@
     },
     "small@xlarge": {
       "text-clamped": 3
-    },
-    "desktop@small": {
-      "text-covered": 1
-    },
-    "desktop@default": {
-      "text-covered": 3
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
     }
   },
   "event-paid-bottom": {
@@ -422,15 +218,6 @@
     },
     "small@xlarge": {
       "text-clamped": 3
-    },
-    "desktop@small": {
-      "text-covered": 1
-    },
-    "desktop@default": {
-      "text-covered": 1
-    },
-    "desktop@large": {
-      "text-covered": 1
     }
   },
   "event-pass-picker": {
@@ -439,15 +226,6 @@
     },
     "small@xlarge": {
       "text-clamped": 3
-    },
-    "desktop@default": {
-      "text-covered": 1
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
     }
   },
   "event-past-guest": {
@@ -468,12 +246,6 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 1
     }
   },
   "event-past-recap": {
@@ -482,18 +254,6 @@
     },
     "small@xlarge": {
       "text-clamped": 2
-    },
-    "desktop@small": {
-      "text-covered": 4
-    },
-    "desktop@default": {
-      "text-covered": 4
-    },
-    "desktop@large": {
-      "text-covered": 6
-    },
-    "desktop@xlarge": {
-      "text-covered": 6
     }
   },
   "event-pay-before": {
@@ -508,15 +268,6 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
-    },
-    "desktop@default": {
-      "text-covered": 1
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
     }
   },
   "event-pay-held": {
@@ -537,18 +288,6 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
-    },
-    "desktop@small": {
-      "text-covered": 2
-    },
-    "desktop@default": {
-      "text-covered": 3
-    },
-    "desktop@large": {
-      "text-covered": 3
-    },
-    "desktop@xlarge": {
-      "text-covered": 1
     }
   },
   "event-people": {
@@ -601,18 +340,6 @@
     },
     "mobile@xlarge": {
       "text-clamped": 13
-    },
-    "desktop@small": {
-      "text-covered": 4
-    },
-    "desktop@default": {
-      "text-covered": 4
-    },
-    "desktop@large": {
-      "text-covered": 5
-    },
-    "desktop@xlarge": {
-      "text-covered": 5
     }
   },
   "event-request": {
@@ -624,18 +351,6 @@
     },
     "small@xlarge": {
       "text-clamped": 3
-    },
-    "desktop@small": {
-      "text-covered": 2
-    },
-    "desktop@default": {
-      "text-covered": 1
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
     }
   },
   "event-team-card": {
@@ -644,18 +359,6 @@
     },
     "small@xlarge": {
       "text-clamped": 3
-    },
-    "desktop@small": {
-      "text-covered": 2
-    },
-    "desktop@default": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 3
     }
   },
   "event-team-spot-sheet": {
@@ -664,18 +367,6 @@
     },
     "small@xlarge": {
       "text-clamped": 3
-    },
-    "desktop@small": {
-      "text-covered": 2
-    },
-    "desktop@default": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 3
     }
   },
   "events-day-sheet": {
@@ -688,7 +379,7 @@
     },
     "small@large": {
       "text-clamped": 6,
-      "text-covered": 4
+      "text-covered": 3
     },
     "small@xlarge": {
       "text-clamped": 9,
@@ -698,22 +389,18 @@
       "text-clamped": 4
     },
     "desktop@small": {
-      "text-spill": 2,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@default": {
-      "text-spill": 2,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@large": {
       "text-clamped": 1,
-      "text-spill": 2,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@xlarge": {
       "text-clamped": 5,
-      "text-spill": 2,
-      "text-covered": 1
+      "text-spill": 2
     }
   },
   "events-feed": {
@@ -726,7 +413,7 @@
     },
     "small@large": {
       "text-clamped": 6,
-      "text-covered": 4
+      "text-covered": 3
     },
     "small@xlarge": {
       "text-clamped": 9,
@@ -736,22 +423,18 @@
       "text-clamped": 4
     },
     "desktop@small": {
-      "text-spill": 2,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@default": {
-      "text-spill": 2,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@large": {
       "text-clamped": 1,
-      "text-spill": 2,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@xlarge": {
       "text-clamped": 5,
-      "text-spill": 2,
-      "text-covered": 1
+      "text-spill": 2
     }
   },
   "events-feed-club": {
@@ -760,7 +443,7 @@
     },
     "small@large": {
       "text-clamped": 3,
-      "text-covered": 2
+      "text-covered": 1
     },
     "small@xlarge": {
       "text-clamped": 7,
@@ -770,22 +453,18 @@
       "text-clamped": 3
     },
     "desktop@small": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "desktop@default": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "desktop@large": {
       "text-clamped": 1,
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "desktop@xlarge": {
       "text-clamped": 3,
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     }
   },
   "events-feed-guest": {
@@ -794,28 +473,28 @@
     },
     "small@large": {
       "text-clamped": 2,
-      "text-covered": 2
+      "text-covered": 1
     },
     "small@xlarge": {
       "text-clamped": 3,
-      "text-covered": 8
+      "text-covered": 7
     },
     "mobile@xlarge": {
       "text-clamped": 1
     },
     "desktop@small": {
-      "text-covered": 2
+      "text-spill": 2
     },
     "desktop@default": {
-      "text-covered": 2
+      "text-spill": 2
     },
     "desktop@large": {
       "text-clamped": 1,
-      "text-covered": 2
+      "text-spill": 2
     },
     "desktop@xlarge": {
       "text-clamped": 2,
-      "text-covered": 2
+      "text-spill": 2
     }
   },
   "events-feed-link": {
@@ -823,8 +502,7 @@
       "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 2,
-      "text-covered": 1
+      "text-clamped": 2
     },
     "small@xlarge": {
       "text-clamped": 5,
@@ -834,18 +512,18 @@
       "text-clamped": 3
     },
     "desktop@small": {
-      "text-covered": 1
+      "text-spill": 1
     },
     "desktop@default": {
-      "text-covered": 1
+      "text-spill": 1
     },
     "desktop@large": {
       "text-clamped": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "desktop@xlarge": {
       "text-clamped": 3,
-      "text-covered": 1
+      "text-spill": 1
     }
   },
   "events-feed-tournaments": {
@@ -853,8 +531,7 @@
       "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 2,
-      "text-covered": 1
+      "text-clamped": 2
     },
     "small@xlarge": {
       "text-clamped": 5,
@@ -864,22 +541,18 @@
       "text-clamped": 3
     },
     "desktop@small": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@default": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@large": {
       "text-clamped": 1,
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 2
     },
     "desktop@xlarge": {
       "text-clamped": 3,
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 2
     }
   },
   "events-session-sheet": {
@@ -888,28 +561,28 @@
     },
     "small@large": {
       "text-clamped": 2,
-      "text-covered": 2
+      "text-covered": 1
     },
     "small@xlarge": {
       "text-clamped": 3,
-      "text-covered": 8
+      "text-covered": 7
     },
     "mobile@xlarge": {
       "text-clamped": 1
     },
     "desktop@small": {
-      "text-covered": 2
+      "text-spill": 2
     },
     "desktop@default": {
-      "text-covered": 2
+      "text-spill": 2
     },
     "desktop@large": {
       "text-clamped": 1,
-      "text-covered": 2
+      "text-spill": 2
     },
     "desktop@xlarge": {
       "text-clamped": 2,
-      "text-covered": 2
+      "text-spill": 2
     }
   },
   "find-a-team": {
@@ -1009,47 +682,23 @@
   },
   "host-create-bring": {
     "small@small": {
-      "text-spill": 2,
-      "text-covered": 2
+      "text-spill": 2
     },
     "small@default": {
-      "text-spill": 2,
-      "text-covered": 2
+      "text-spill": 2
     },
     "small@large": {
-      "text-spill": 2,
-      "text-covered": 2
+      "text-spill": 2
     },
     "small@xlarge": {
       "text-clamped": 1,
-      "text-spill": 2,
-      "text-covered": 1
-    },
-    "mobile@small": {
-      "text-covered": 1
-    },
-    "mobile@default": {
-      "text-covered": 1
+      "text-spill": 2
     },
     "mobile@large": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "mobile@xlarge": {
-      "text-spill": 2,
-      "text-covered": 1
-    },
-    "desktop@small": {
-      "text-covered": 2
-    },
-    "desktop@default": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
+      "text-spill": 2
     }
   },
   "host-edit": {
@@ -1078,32 +727,16 @@
       "text-spill": 1
     },
     "small@default": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "small@large": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "small@xlarge": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "mobile@xlarge": {
-      "text-spill": 1,
-      "text-covered": 1
-    },
-    "desktop@small": {
-      "text-covered": 3
-    },
-    "desktop@default": {
-      "text-covered": 3
-    },
-    "desktop@large": {
-      "text-covered": 3
-    },
-    "desktop@xlarge": {
-      "text-covered": 3
+      "text-spill": 1
     }
   },
   "leagues": {
@@ -1115,34 +748,6 @@
     },
     "small@xlarge": {
       "text-clamped": 1
-    }
-  },
-  "login": {
-    "small@large": {
-      "text-covered": 2
-    },
-    "small@xlarge": {
-      "text-covered": 2
-    },
-    "mobile@default": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
-    }
-  },
-  "login-code": {
-    "small@large": {
-      "text-covered": 2
-    },
-    "small@xlarge": {
-      "text-covered": 2
-    },
-    "mobile@default": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
     }
   },
   "profile-own": {
@@ -1165,58 +770,6 @@
     },
     "small@xlarge": {
       "text-clamped": 1
-    },
-    "desktop@small": {
-      "text-covered": 1
-    },
-    "desktop@default": {
-      "text-covered": 1
-    },
-    "desktop@large": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 1
-    }
-  },
-  "register": {
-    "small@small": {
-      "text-covered": 2
-    },
-    "mobile@default": {
-      "text-covered": 2
-    },
-    "mobile@large": {
-      "text-covered": 2
-    },
-    "desktop@small": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
-    }
-  },
-  "register-join-context": {
-    "small@small": {
-      "text-covered": 2
-    },
-    "mobile@default": {
-      "text-covered": 2
-    },
-    "mobile@large": {
-      "text-covered": 2
-    },
-    "desktop@small": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
     }
   },
   "scorekeeper": {
@@ -1356,18 +909,8 @@
     }
   },
   "settings-feedback-errors": {
-    "small@small": {
-      "text-covered": 1
-    },
-    "small@default": {
-      "text-covered": 1
-    },
-    "small@large": {
-      "text-covered": 1
-    },
     "small@xlarge": {
-      "text-clamped": 1,
-      "text-covered": 1
+      "text-clamped": 1
     }
   },
   "settings-history": {
@@ -1399,16 +942,13 @@
       "text-spill": 1
     },
     "small@default": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "small@large": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "small@xlarge": {
-      "text-spill": 1,
-      "text-covered": 1
+      "text-spill": 1
     },
     "mobile@small": {
       "text-spill": 1
@@ -1461,72 +1001,16 @@
       "text-spill": 1
     },
     "desktop@small": {
-      "text-spill": 1,
-      "text-covered": 2
+      "text-spill": 1
     },
     "desktop@default": {
-      "text-spill": 1,
-      "text-covered": 2
+      "text-spill": 1
     },
     "desktop@large": {
-      "text-spill": 1,
-      "text-covered": 2
+      "text-spill": 1
     },
     "desktop@xlarge": {
-      "text-spill": 1,
-      "text-covered": 2
-    }
-  },
-  "tournament-make-teams": {
-    "small@small": {
-      "text-covered": 2
-    },
-    "small@default": {
-      "text-covered": 2
-    },
-    "small@large": {
-      "text-covered": 2
-    },
-    "small@xlarge": {
-      "text-covered": 2
-    },
-    "mobile@small": {
-      "text-covered": 2
-    },
-    "mobile@default": {
-      "text-covered": 2
-    },
-    "mobile@large": {
-      "text-covered": 2
-    },
-    "mobile@xlarge": {
-      "text-covered": 2
-    },
-    "desktop@small": {
-      "text-covered": 2
-    },
-    "desktop@default": {
-      "text-covered": 2
-    },
-    "desktop@large": {
-      "text-covered": 2
-    },
-    "desktop@xlarge": {
-      "text-covered": 2
-    }
-  },
-  "tournament-make-teams-drawn": {
-    "small@small": {
-      "text-covered": 3
-    },
-    "small@default": {
-      "text-covered": 4
-    },
-    "small@large": {
-      "text-covered": 4
-    },
-    "small@xlarge": {
-      "text-covered": 4
+      "text-spill": 1
     }
   },
   "tournament-overview": {
@@ -1857,23 +1341,6 @@
     },
     "small@xlarge": {
       "text-clamped": 2
-    }
-  },
-  "welcome-level": {
-    "small@small": {
-      "text-covered": 2
-    },
-    "small@default": {
-      "text-covered": 2
-    },
-    "small@large": {
-      "text-covered": 2
-    },
-    "small@xlarge": {
-      "text-covered": 1
-    },
-    "desktop@xlarge": {
-      "text-covered": 1
     }
   }
 }

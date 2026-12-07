@@ -10,7 +10,7 @@
 export const TEXT_FIT_RULES = {
   'text-clamped': 'Text cut short with "…" (numberOfLines). Let titles, venues, prices and button labels wrap; only previews that offer "More" keep a clamp.',
   'text-spill': 'Text wider or taller than its own box, cut off by a box that hides overflow, or running outside its card. Use minHeight instead of a fixed height, and let the row wrap (flexWrap) instead of squeezing.',
-  'text-covered': 'Text with a separate button or link drawn over it (Dec 7 2026: at Extra large the feed card squeezed the place into a sliver and Join covered it). Let the row wrap so the button drops underneath.',
+  'text-covered': 'Text with a separate button or link in the same flow drawn over it (layers placed over others on purpose, like a footer, a sheet or the ⋯ on a card, are not counted) (Dec 7 2026: at Extra large the feed card squeezed the place into a sliver and Join covered it). Let the row wrap so the button drops underneath.',
   'page-overflow': 'The page scrolls sideways (wider than the window) at this text size.',
 }
 
@@ -107,11 +107,40 @@ export const MEASURE_TEXT_FIT = () => {
   const spills = []
   const covered = []
   // Buttons and links, to find text one of them is drawn over.
+  // A rectangle cut to what the element's clipping ancestors (scroll areas, overflow hidden) show.
+  const clipTo = (node, r) => {
+    let { left, top, right, bottom } = r
+    for (let a = node.parentElement; a && a !== document.body; a = a.parentElement) {
+      const as = getComputedStyle(a)
+      if (as.overflowX === 'visible' && as.overflowY === 'visible') continue
+      const b = a.getBoundingClientRect()
+      left = Math.max(left, b.left); top = Math.max(top, b.top); right = Math.min(right, b.right); bottom = Math.min(bottom, b.bottom)
+    }
+    return right - left > 0 && bottom - top > 0 ? { left, top, right, bottom } : null
+  }
+  // Layers laid over others on purpose (a footer over the scrolling page, a sheet, the ⋯ on a
+  // card): either side positioned out of the flow below the two's common ancestor. What the rule
+  // is for is two parts of one row running into each other.
+  const floatsOver = (a, b) => {
+    let common = a.parentElement
+    while (common && !common.contains(b)) common = common.parentElement
+    const outOfFlow = node => { for (let e = node; e && e !== common; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'absolute' || p === 'fixed' || p === 'sticky') return true } return false }
+    return outOfFlow(a) || outOfFlow(b)
+  }
   // Bars that stay put (the tab bar, sticky day headers) float over scrolling content by design.
   const pinned = el => { for (let e = el; e; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') return true } return false }
   const controls = [...document.querySelectorAll('[role=button], button, a[href], [role=link]')]
-    .filter(c => shown(c) && !pinned(c))
-    .map(c => ({ el: c, box: c.getBoundingClientRect(), label: short(c.getAttribute('aria-label') || c.innerText || '').slice(0, 24) }))
+    // Links inside running text wrap with it: their box spans lines without covering anything.
+    .filter(c => shown(c) && !pinned(c) && !getComputedStyle(c).display.startsWith('inline'))
+    .map(c => {
+      // The drawn part: a 44-pt touch area is padding around a smaller control (hitSquare / hitV),
+      // invisible, and may reach over its neighbours without covering anything.
+      const b = c.getBoundingClientRect()
+      const cs = getComputedStyle(c)
+      const px = v => parseFloat(v) || 0
+      const box = { left: b.left + px(cs.paddingLeft), top: b.top + px(cs.paddingTop), right: b.right - px(cs.paddingRight), bottom: b.bottom - px(cs.paddingBottom) }
+      return { el: c, box, label: short(c.getAttribute('aria-label') || c.innerText || '').slice(0, 24) }
+    })
   // The sum of every text's font size: the flow checks it changes when the size does.
   let fontSum = 0
   for (const el of owners) {
@@ -141,6 +170,7 @@ export const MEASURE_TEXT_FIT = () => {
     // Where the words themselves are drawn, which can run past the box that holds them. Word by
     // word: a space at the end of a wrapped line hangs past the box without anything being cut.
     const ink = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
+    const words = []
     const range = document.createRange()
     for (const node of el.childNodes) {
       if (node.nodeType !== 3) continue
@@ -149,6 +179,7 @@ export const MEASURE_TEXT_FIT = () => {
         range.setEnd(node, w.index + w[0].length)
         for (const r of range.getClientRects()) {
           if (!r.width || !r.height) continue
+          words.push(r)
           ink.left = Math.min(ink.left, r.left); ink.top = Math.min(ink.top, r.top)
           ink.right = Math.max(ink.right, r.right); ink.bottom = Math.max(ink.bottom, r.bottom)
         }
@@ -158,9 +189,15 @@ export const MEASURE_TEXT_FIT = () => {
     const own = !scrolls(s.overflowX) && !scrolls(s.overflowY) ? over(box, ink) : ''
     if (own) { spills.push({ text, how: `past its box by ${own}` }); continue }
     // A separate control over the words (not the one the text is in, nor one inside the text).
-    const hit = !pinned(el) && controls.find(c => !c.el.contains(el) && !el.contains(c.el)
-      && Math.min(ink.right, c.box.right) - Math.max(ink.left, c.box.left) > 2
-      && Math.min(ink.bottom, c.box.bottom) - Math.max(ink.top, c.box.top) > 2)
+    // Word by word, each clipped to what its scroll areas and clipping boxes show: words
+    // scrolled out of view, and a sentence's other lines beside a link in it, aren't covered.
+    const shownWords = words.map(w => clipTo(el, w)).filter(Boolean)
+    const hit = !pinned(el) && controls.find(c => {
+      if (c.el.contains(el) || el.contains(c.el)) return false
+      if (floatsOver(el, c.el)) return false
+      const cb = clipTo(c.el, c.box)
+      return cb && shownWords.some(w => Math.min(w.right, cb.right) - Math.max(w.left, cb.left) > 2 && Math.min(w.bottom, cb.bottom) - Math.max(w.top, cb.top) > 2)
+    })
     if (hit) { covered.push({ text, by: hit.label }); continue }
     // A box further up that hides overflow and cuts the words off, or a card they leave.
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
