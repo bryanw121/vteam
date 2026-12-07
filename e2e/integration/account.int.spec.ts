@@ -76,6 +76,18 @@ test('friends: a request to buddy can be sent and taken back', async () => {
   expect((mine as { user_id: string }[]).every(r => r.user_id === me.id)).toBe(true)
 })
 
+test('played with (#442): answers a list for recent games and nobody for a game I did not attend', async () => {
+  const recent = await me.db.rpc('get_played_with' as never, { p_days: 90, p_limit: 8 } as never)
+  expect(recent.error, recent.error?.message).toBeNull()
+  expect(Array.isArray(recent.data)).toBe(true)
+  for (const row of (recent.data ?? []) as { user_id: string; games_together: number }[]) {
+    expect(row.games_together).toBeGreaterThan(0)
+  }
+  const none = await me.db.rpc('get_played_with' as never, { p_event_id: '00000000-0000-4000-8000-000000000000' } as never)
+  expect(none.error, none.error?.message).toBeNull()
+  expect(none.data).toEqual([])
+})
+
 test('member search finds buddy by username', async () => {
   const rows = await ok('search_members', () => me.db.rpc('search_members', { p_query: 'e2ebud', p_limit: 5 })) as { id: string }[]
   expect(rows.map(r => r.id)).toContain(BUDDY_ID)

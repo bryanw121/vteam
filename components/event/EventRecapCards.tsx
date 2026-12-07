@@ -3,8 +3,10 @@ import { View } from 'react-native'
 import { EventCard } from '../EventCard'
 import { Text } from '../ui/Text'
 import { YourGameCard } from './YourGameCard'
+import { PlayedWithCard } from '../profile/PlayedWithCard'
 import { eventDateMs } from '../../hooks/event/derive'
 import { pointsLine } from '../../utils/recap'
+import { showPlayedWith } from '../../utils/playedWith'
 import { shared, theme } from '../../constants'
 import type { EventRecapApi, EventWithDetails } from '../../types'
 
@@ -29,6 +31,9 @@ export function EventRecapCards({ event, userId, recap }: Props) {
           onShare={() => { void recap.share() }}
           sharing={recap.sharing}
         />
+      ) : null}
+      {recap.attended && showPlayedWith(eventDateMs(event.event_date) + (event.duration_minutes ?? 120) * 60_000, Date.now()) ? (
+        <PlayedWithCard eventId={event.id} surface="recap" initial={3} />
       ) : null}
       {next && next.id !== event.id ? (
         <View style={{ marginBottom: theme.spacing.md }} testID="host-next-game">
