@@ -27,7 +27,10 @@ begin
     (v_later, v_me, 'attending', now()),
     (v_later, v_di, 'attending', now()),
     (v_other, v_ed, 'attending', now() - interval '6 days');
+  -- The way set_no_show() writes it: the guard trigger only lets the flag through with this on.
+  perform set_config('vteam.no_show', 'on', true);
   update public.event_attendees set no_show = true where event_id = v_g2 and user_id = v_cy;
+  perform set_config('vteam.no_show', 'off', true);
   insert into public.friend_requests (requester_id, addressee_id) values (v_me, v_bo);
   insert into public.friendships (user_id, friend_id) values (v_me, v_ed), (v_ed, v_me);
 
