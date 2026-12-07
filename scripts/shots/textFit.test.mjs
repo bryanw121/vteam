@@ -1,0 +1,42 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { judgeTextFit, renderTextFitMarkdown, textSizesFrom, variantKey } from './lib/textFit.mjs'
+import { diffBaseline } from './lib/uiConsistency.mjs'
+
+test('reads every text size from constants/textSize.ts, in order', () => {
+  const sizes = textSizesFrom(readFileSync('constants/textSize.ts', 'utf8'))
+  assert.equal(sizes[0], 'small')
+  assert.ok(sizes.includes('default') && sizes.includes('xlarge'))
+  // A size added to the setting is checked with no change here.
+  assert.deepEqual(textSizesFrom(`TEXT_SIZE_OPTIONS = [{ id: 'default' }, { id: 'huge' }]`), ['default', 'huge'])
+  assert.throws(() => textSizesFrom('nothing here'))
+})
+
+test('counts clamped and spilling text once per distinct text', () => {
+  const { counts, examples } = judgeTextFit({
+    clamped: [{ text: 'Zilker Park Sand Courts' }, { text: 'Zilker Park Sand Courts' }],
+    spills: [{ text: '$12', how: 'past its box' }, { text: 'Join', how: 'outside its card' }],
+    docWidth: 320, viewportWidth: 320,
+  })
+  assert.deepEqual(counts, { 'text-clamped': 1, 'text-spill': 2 })
+  assert.equal(examples['text-spill'][0], '"$12" past its box')
+})
+
+test('a page wider than the window is one finding', () => {
+  assert.deepEqual(judgeTextFit({ clamped: [], spills: [], docWidth: 340, viewportWidth: 320 }).counts, { 'page-overflow': 1 })
+  assert.deepEqual(judgeTextFit({ clamped: [], spills: [], docWidth: 321, viewportWidth: 320 }).counts, {})
+})
+
+test('the baseline is kept per viewport and text size', () => {
+  const key = variantKey('small', 'xlarge')
+  assert.equal(key, 'small@xlarge')
+  const results = [{ screen: 'events-feed', viewport: key, counts: { 'text-clamped': 3 }, examples: { 'text-clamped': ['"a"'] } }]
+  assert.equal(diffBaseline(results, { 'events-feed': { [key]: { 'text-clamped': 3 } } }).failures.length, 0)
+  const worse = diffBaseline(results, { 'events-feed': { [key]: { 'text-clamped': 2 } } })
+  assert.equal(worse.failures[0].rule, 'text-clamped')
+  // The same count at another size is a different entry.
+  assert.equal(diffBaseline(results, { 'events-feed': { 'small@default': { 'text-clamped': 3 } } }).failures.length, 1)
+  const md = renderTextFitMarkdown({ results, diff: worse, sizes: ['default', 'xlarge'] })
+  assert.match(md, /text-clamped \| 0 \| 3/)
+})

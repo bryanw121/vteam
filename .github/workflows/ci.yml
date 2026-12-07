@@ -482,17 +482,44 @@ jobs:
           path: a11y-report/
           retention-days: 14
 
+  # Text size (#605): screens at every size in TEXT_SIZE_OPTIONS on a 320-px phone, a 390-px phone
+  # and desktop; text cut off with "…", spilling out of its box or card, or a page scrolling
+  # sideways beyond text-fit-baseline.json fails (shrink-only). PRs check the screens their files
+  # can affect (HEAD^1 is the base: a pull request checks out its merge commit); the nightly
+  # stability run checks every screen.
+  browser-text-size:
+    name: "Browser: text size"
+    # Pushes to main skip it: the nightly run checks every screen.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [build-web]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+      - uses: ./.github/actions/browser-setup
+      - name: Text size check
+        run: node scripts/shots/text-fit-flow.mjs --dist dist-mock --out a11y-report/text-fit --strict --changed HEAD^1
+      - name: Upload text size report
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: text-fit-report
+          path: a11y-report/text-fit/
+          retention-days: 14
+
   # The browser checks' combined result under the name they had as one job.
   a11y:
     name: Accessibility (axe)
     runs-on: ubuntu-latest
-    needs: [browser-upgrade, browser-axe, browser-flows]
+    needs: [browser-upgrade, browser-axe, browser-flows, browser-text-size]
     if: always()
     steps:
       - name: All browser checks passed
         run: |
           fail=0
-          for r in "upgrade=${{ needs.browser-upgrade.result }}" "axe=${{ needs.browser-axe.result }}" "flows=${{ needs.browser-flows.result }}"; do
+          for r in "upgrade=${{ needs.browser-upgrade.result }}" "axe=${{ needs.browser-axe.result }}" "flows=${{ needs.browser-flows.result }}" "text-size=${{ needs.browser-text-size.result }}"; do
             # The upgrade job runs on pull requests only (skipped on pushes); a skip
             # elsewhere means the build failed, which its own job reports.
             case "${r#*=}" in success|skipped) ;; *) echo "::error::browser ${r%%=*}: ${r#*=}"; fail=1 ;; esac
