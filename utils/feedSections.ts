@@ -63,3 +63,8 @@ export function buildFeedSections(
   const sections = Object.values(grouped).sort((a, b) => a.date.localeCompare(b.date))
   return { sections, hiddenItemIds }
 }
+
+/** What the calendar dots count: the feed's visible items, without hidden ones (Dec 7 2026). */
+export function dotEvents(sections: readonly FeedDaySection[], hiddenItemIds: ReadonlySet<string>): EventWithDetails[] {
+  return sections.flatMap(s => s.data).filter(e => !hiddenItemIds.has(e.id))
+}

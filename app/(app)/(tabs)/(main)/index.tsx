@@ -33,12 +33,10 @@ import { OneTimeBanner } from '../../../../components/ui'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
 import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, FeedWhen, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
-import { buildFeedSections } from '../../../../utils/feedSections'
+import { buildFeedSections, dotEvents } from '../../../../utils/feedSections'
 import { feedFilterButtonLabel, FEED_TYPE_CHIPS } from '../../../../utils/feedFilterLabel'
-import { gameInFeedRegion } from '../../../../utils/feedRegion'
 import { isTestFixtureTitle } from '../../../../utils/testFixtures'
 import { isBetaSite } from '../../../../components/BetaSiteBadge'
-import { eventMatchesWhen } from '../../../../utils/feedWhen'
 import { DEFAULT_FEED_FILTERS, feedFiltersNow, loadFeedFilters, saveFeedFilters } from '../../../../utils/feedFilters'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
 import { useFeedDay } from '../../../../hooks/useFeedDay'
@@ -96,7 +94,7 @@ export default function EventsScreen() {
   const feedRegion = useFeedRegion()
   // What this player hid from the feed (Settings → Hidden in feed), the ⋯ menu and revealed days.
   const {
-    anyHidden, isHiddenForMe, revealedKeys, toggleReveal,
+    isHiddenForMe, revealedKeys, toggleReveal,
     hideTarget, hideOptionsFor, openHideMenu, closeHideMenu, pickHideOption, unhideItem,
   } = useFeedHiding()
   const [eventsPullRefreshing, setEventsPullRefreshing] = useState(false)
@@ -291,18 +289,10 @@ export default function EventsScreen() {
     />
   )
 
-  // Calendar dots leave out what this player hid and follow the When filter (keeping own games).
-  const markedDates = useMemo(() => {
-    const visibleForDots = feedEvents.filter(e => {
-      // Only this city's games, like the feed (outside sessions and vteam games by venue).
-      if (e._external && e._external.region !== feedRegion) return false
-      if (!e._external && !e._program && !isOwnEvent(e) && !gameInFeedRegion(e, feedRegion)) return false
-      if (anyHidden && isHiddenForMe(e)) return false
-      if (whenFilter !== 'any' && !isOwnEvent(e) && !eventMatchesWhen(e, whenFilter)) return false
-      return true
-    })
-    return buildMarkedDates(visibleForDots, selectedDate)
-  }, [feedEvents, selectedDate, anyHidden, isHiddenForMe, whenFilter, isOwnEvent, feedRegion])
+  // Calendar dots are the feed's own days (Dec 7 2026: the dots counted games before the Type and
+  // Surface filters, so days with nothing in the feed had a dot). Hidden items never dot a day,
+  // even on a day whose hidden items are shown. `__tests__/feedDots.test.ts` holds the two equal.
+  const markedDates = useMemo(() => buildMarkedDates(dotEvents(sections, hiddenItemIds), selectedDate), [sections, hiddenItemIds, selectedDate])
 
   // Flatten all events from sections for desktop grid layout
   const allEvents = useMemo(() => sections.flatMap(s => s.data), [sections])
