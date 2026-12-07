@@ -108,7 +108,7 @@ function Readout({ values, labels, index, name, format }: ChartReadoutProps) {
   return (
     <View style={styles.readout} accessibilityLiveRegion="polite" testID={name ? `metric-value-${name}` : undefined}>
       <Text style={styles.readoutValue} accessibilityLabel={`${r.when}: ${r.value}`}>{r.value}</Text>
-      <Text style={styles.readoutWhen} numberOfLines={1}>{r.latest ? `Latest · ${r.when}` : r.when}</Text>
+      <Text style={styles.readoutWhen}>{r.latest ? `Latest · ${r.when}` : r.when}</Text>
     </View>
   )
 }

@@ -1,9 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { Platform, useWindowDimensions } from 'react-native'
-import { DEFAULT_TEXT_SIZE } from '../constants/textSize'
+import { DEFAULT_TEXT_SIZE, TEXT_SIZE_STORAGE_KEY } from '../constants/textSize'
 import { loadTextSize, loadTextSizeSync, saveTextSize } from '../lib/textSizeStore'
-import { browserTextScale, textSizeScale } from '../utils/textScale'
+import { browserTextScale, parseTextSize, textSizeScale } from '../utils/textScale'
 import type { TextScaleContextValue, TextSizeId } from '../types'
 
 const TextScaleContext = createContext<TextScaleContextValue>({
@@ -45,7 +45,14 @@ export function TextScaleProvider({ children }: Props) {
     if (Platform.OS === 'web') {
       setBrowserScale(readBrowserScale())
       setSizeState(loadTextSizeSync() ?? DEFAULT_TEXT_SIZE)
-      return
+      // A size picked in another tab applies here too (#605; the text size check switches
+      // sizes in place the same way instead of reloading every screen).
+      const onStorage = (e: StorageEvent) => {
+        if (e.key !== TEXT_SIZE_STORAGE_KEY) return
+        setSizeState(parseTextSize(e.newValue))
+      }
+      window.addEventListener('storage', onStorage)
+      return () => window.removeEventListener('storage', onStorage)
     }
     void loadTextSize().then(stored => {
       if (cancelled || chosen.current) return
