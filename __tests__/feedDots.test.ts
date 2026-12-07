@@ -16,7 +16,7 @@ const tag = (name: string) => ({ tags: { id: name, name, category: 'event_type' 
 const ev = (id: string, date: string, f: Partial<EventWithDetails> = {}) =>
   ({ id, event_date: date, event_tags: [], surface: 'indoor', ...f }) as unknown as EventWithDetails
 
-const session = (id: string, day: number, region: string, surface: string): ExternalSession => ({
+const session = (id: string, day: number, region: string, surface: ExternalSession['surface']): ExternalSession => ({
   id, source_id: 'reclub', title: 'Coed', venue: 'Gym', city: null, surface, session_type: 'Open play', level: null, price: null,
   starts_at: at(day), ends_at: null, signup_url: 'https://reclub.co/m/x', signup_label: null, note: null, region, verified_at: '2026-12-06',
 })
