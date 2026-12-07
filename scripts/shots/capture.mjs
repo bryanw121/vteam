@@ -33,6 +33,8 @@ export const VIEWPORTS = {
     userAgent: 'Mozilla/5.0 (Linux; Android 14; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36' },
   desktop: { viewport: { width: 1280, height: 800 }, deviceScaleFactor: 1, isMobile: false, hasTouch: false },
 }
+// The smallest phone the app supports (320 px wide, CLAUDE.md): the text size check (#605) opens it.
+VIEWPORTS.small = { ...VIEWPORTS.mobile, viewport: { width: 320, height: 640 } }
 
 export function parseArgs(argv) {
   const args = {}
@@ -137,6 +139,8 @@ export async function visitScreen(browser, baseUrl, name, screen, size, opts, on
     // Per-tab state a screen needs before it loads (e.g. a guest's saved join, #229). A function gets `opts` (for `now`).
     const seed = typeof screen.sessionStorage === 'function' ? screen.sessionStorage(opts) : screen.sessionStorage
     if (seed) await page.addInitScript(entries => { for (const [k, v] of Object.entries(entries)) sessionStorage.setItem(k, v) }, seed)
+    // Device settings for every screen of a run (the text size check, #605, sets vteam.textSize).
+    if (opts.localStorage) await page.addInitScript(entries => { for (const [k, v] of Object.entries(entries)) { try { localStorage.setItem(k, v) } catch {} } }, opts.localStorage)
     await page.goto(baseUrl + screen.route, { waitUntil: 'load', timeout: 30000 })
     const loadedAt = Date.now()
     if (screen.readyTestId) {
@@ -214,7 +218,7 @@ export async function visitScreens(o, onReady) {
   const unknown = names.filter(n => !SCREENS[n])
   if (unknown.length) throw new Error(`Unknown screen(s): ${unknown.join(', ')}. Known: ${Object.keys(SCREENS).join(', ')}`)
   const src = resolve(o.src ?? process.cwd())
-  const opts = { now: o.now ?? defaultNow(), relationships: loadRelationships(src), seenIds: loadSeenIds(src), scheme: o.scheme }
+  const opts = { now: o.now ?? defaultNow(), relationships: loadRelationships(src), seenIds: loadSeenIds(src), scheme: o.scheme, localStorage: o.localStorage }
   const server = await serveDist(dist)
   const browser = await launchChromium()
   const jobs = names.flatMap(n => o.sizes.map(size => [n, size]))

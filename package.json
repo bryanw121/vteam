@@ -26,6 +26,7 @@
     "ui": "node scripts/shots/ui-consistency-flow.mjs --dist dist-mock",
     "back": "node scripts/shots/back-flow.mjs --dist dist-mock",
     "ui:baseline": "node scripts/shots/ui-consistency-flow.mjs --dist dist-mock --update-baseline",
+    "text:baseline": "node scripts/shots/text-fit-flow.mjs --dist dist-mock --update-baseline",
     "startup": "node scripts/shots/startup-budget.mjs --dist dist-mock",
     "startup:baseline": "node scripts/shots/startup-budget.mjs --dist dist-mock --update",
     "first-visit": "node scripts/shots/first-visit-flow.mjs --dist dist-mock",
