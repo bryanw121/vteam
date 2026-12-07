@@ -1,0 +1,35 @@
+# Android to Google Play's closed test (the "alpha" track, eas.json submit.production.android).
+# Manual for now: run with `npx eas-cli workflow:run .eas/workflows/google-play.yml`.
+# Needs, once: the Play Console app record, the first .aab uploaded by hand
+# (Google's API can't create an app), and a Google service account key stored on
+# Expo (Credentials → Android → Google Service Account Key). After the closed
+# test is running, add `on: push: branches: ['main']` to send every native
+# change, like testflight.yml does for iOS. Never promotes to production.
+name: Google Play closed test
+
+jobs:
+  fingerprint:
+    name: Fingerprint
+    type: fingerprint
+    environment: production
+  get_android_build:
+    name: Check for an Android build of this native code
+    needs: [fingerprint]
+    type: get-build
+    params:
+      fingerprint_hash: ${{ needs.fingerprint.outputs.android_fingerprint_hash }}
+      profile: production
+  build_android:
+    name: Build Android
+    needs: [get_android_build]
+    if: ${{ !needs.get_android_build.outputs.build_id }}
+    type: build
+    params:
+      platform: android
+      profile: production
+  submit_android:
+    name: Upload to the closed test
+    needs: [build_android]
+    type: submit
+    params:
+      build_id: ${{ needs.build_android.outputs.build_id }}
