@@ -463,7 +463,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `club_posts` | [`hooks/club/clubPostWrites.ts:21`](../hooks/club/clubPostWrites.ts#L21)<br>[`hooks/useClub.ts:72`](../hooks/useClub.ts#L72) |
 | `clubs` | [`app/(app)/(tabs)/(main)/clubs.tsx:66`](../app/%28app%29/%28tabs%29/%28main%29/clubs.tsx#L66)<br>[`app/(app)/club/create.tsx:67`](../app/%28app%29/club/create.tsx#L67)<br>[`hooks/club/useClubEdit.ts:45`](../hooks/club/useClubEdit.ts#L45)<br>[`hooks/club/useClubMedia.ts:22`](../hooks/club/useClubMedia.ts#L22)<br>[`hooks/club/useClubStyle.ts:20`](../hooks/club/useClubStyle.ts#L20)<br>[`hooks/club/useDeleteClub.ts:13`](../hooks/club/useDeleteClub.ts#L13)<br>+1 more files |
 | `conversation_members` | [`supabase/functions/send-chat-push/handler.ts:131`](../supabase/functions/send-chat-push/handler.ts#L131) |
-| `conversations` | [`hooks/useConversations.ts:276`](../hooks/useConversations.ts#L276)<br>[`supabase/functions/send-chat-push/handler.ts:130`](../supabase/functions/send-chat-push/handler.ts#L130) |
+| `conversations` | [`hooks/useConversations.ts:283`](../hooks/useConversations.ts#L283)<br>[`supabase/functions/send-chat-push/handler.ts:130`](../supabase/functions/send-chat-push/handler.ts#L130) |
 | `event_attendee_denials` | [`hooks/event/useMyDenialReason.ts:8`](../hooks/event/useMyDenialReason.ts#L8) |
 | `event_attendees` | [`hooks/event/useEventAttendance.ts:109`](../hooks/event/useEventAttendance.ts#L109)<br>[`hooks/event/useEventTeams.ts:92`](../hooks/event/useEventTeams.ts#L92)<br>[`hooks/event/useMyTeamSpot.ts:14`](../hooks/event/useMyTeamSpot.ts#L14)<br>[`hooks/event/usePayToJoin.ts:42`](../hooks/event/usePayToJoin.ts#L42)<br>[`hooks/feed/useFeedRsvp.ts:66`](../hooks/feed/useFeedRsvp.ts#L66)<br>[`hooks/useMyGameRecap.ts:19`](../hooks/useMyGameRecap.ts#L19)<br>+1 more files |
 | `event_cohosts` | [`hooks/event/useCohosts.ts:54`](../hooks/event/useCohosts.ts#L54)<br>[`hooks/event/useEventData.ts:62`](../hooks/event/useEventData.ts#L62) |
@@ -551,14 +551,14 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `get_event_card_attendee_previews` | [`utils/eventCardPreviews.ts:35`](../utils/eventCardPreviews.ts#L35) | [`supabase/migrations/20260811030000_event_card_attendee_previews_rpc.sql:2`](../supabase/migrations/20260811030000_event_card_attendee_previews_rpc.sql#L2) |
 | `get_feed_span` | [`hooks/feed/fetch.ts:88`](../hooks/feed/fetch.ts#L88) | [`supabase/migrations/20261025220000_get_feed_span.sql:33`](../supabase/migrations/20261025220000_get_feed_span.sql#L33)<br>[`supabase/migrations/20261206060000_club_colors.down.sql:2`](../supabase/migrations/20261206060000_club_colors.down.sql#L2)<br>[`supabase/migrations/20261206060000_club_colors.sql:47`](../supabase/migrations/20261206060000_club_colors.sql#L47) |
 | `get_friends_going` | [`hooks/useFriendsGoing.ts:37`](../hooks/useFriendsGoing.ts#L37) | [`supabase/migrations/20261028203837_friends.sql:354`](../supabase/migrations/20261028203837_friends.sql#L354) |
-| `get_my_conversations` | [`hooks/useConversations.ts:36`](../hooks/useConversations.ts#L36) | Not checked in |
+| `get_my_conversations` | [`hooks/useConversations.ts:37`](../hooks/useConversations.ts#L37) | Not checked in |
 | `get_public_tournament` | [`hooks/tournament/api.ts:214`](../hooks/tournament/api.ts#L214) | [`supabase/migrations/20261119030000_public_tournament.sql:88`](../supabase/migrations/20261119030000_public_tournament.sql#L88) |
 | `join_with_credit` | [`hooks/event/usePayToJoin.ts:233`](../hooks/event/usePayToJoin.ts#L233) | [`supabase/migrations/20261202170000_payment_credit.sql:197`](../supabase/migrations/20261202170000_payment_credit.sql#L197)<br>[`supabase/migrations/20261202190000_payment_sync_guards.down.sql:172`](../supabase/migrations/20261202190000_payment_sync_guards.down.sql#L172)<br>[`supabase/migrations/20261202190000_payment_sync_guards.sql:285`](../supabase/migrations/20261202190000_payment_sync_guards.sql#L285) |
 | `join_with_team_pass` | [`hooks/event/usePayToJoin.ts:256`](../hooks/event/usePayToJoin.ts#L256) | [`supabase/migrations/20261205220000_team_pass.sql:87`](../supabase/migrations/20261205220000_team_pass.sql#L87) |
 | `leave_paid_game` | [`hooks/event/usePayToJoin.ts:244`](../hooks/event/usePayToJoin.ts#L244) | [`supabase/migrations/20261202170000_payment_credit.sql:128`](../supabase/migrations/20261202170000_payment_credit.sql#L128)<br>[`supabase/migrations/20261205220000_team_pass.down.sql:81`](../supabase/migrations/20261205220000_team_pass.down.sql#L81)<br>[`supabase/migrations/20261205220000_team_pass.sql:298`](../supabase/migrations/20261205220000_team_pass.sql#L298) |
 | `link_poll_event` | [`app/(app)/host.tsx:166`](../app/%28app%29/host.tsx#L166) | [`supabase/migrations/20261113180000_club_polls.sql:217`](../supabase/migrations/20261113180000_club_polls.sql#L217) |
 | `mark_all_notifications_read` | [`hooks/useNotifications.ts:78`](../hooks/useNotifications.ts#L78) | [`supabase/migrations/20260402120000_notifications_inbox.sql:112`](../supabase/migrations/20260402120000_notifications_inbox.sql#L112) |
-| `mark_conversation_read` | [`hooks/useConversations.ts:118`](../hooks/useConversations.ts#L118) | Not checked in |
+| `mark_conversation_read` | [`hooks/useConversations.ts:119`](../hooks/useConversations.ts#L119) | Not checked in |
 | `mark_notification_read` | [`hooks/useNotifications.ts:70`](../hooks/useNotifications.ts#L70) | [`supabase/migrations/20260402120000_notifications_inbox.sql:98`](../supabase/migrations/20260402120000_notifications_inbox.sql#L98) |
 | `my_credit_expiry_for_event` | [`hooks/event/usePayToJoin.ts:101`](../hooks/event/usePayToJoin.ts#L101) | [`supabase/migrations/20261206030000_credit_expiry.sql:114`](../supabase/migrations/20261206030000_credit_expiry.sql#L114) |
 | `my_credit_for_event` | [`hooks/event/usePayToJoin.ts:91`](../hooks/event/usePayToJoin.ts#L91) | [`supabase/migrations/20261202170000_payment_credit.sql:56`](../supabase/migrations/20261202170000_payment_credit.sql#L56) |
@@ -625,11 +625,11 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | Auth | `stopAutoRefresh` | [`lib/supabase.ts:76`](../lib/supabase.ts#L76) |
 | Auth | `updateUser` | [`app/(auth)/reset-password.tsx:64`](../app/%28auth%29/reset-password.tsx#L64) |
 | Auth | `verifyOtp` | [`lib/socialAuth.ts:97`](../lib/socialAuth.ts#L97) |
-| Realtime table | `chat_silences` | [`utils/chatUtils.ts:99`](../utils/chatUtils.ts#L99) |
-| Realtime table | `conversation_members` | [`utils/chatUtils.ts:94`](../utils/chatUtils.ts#L94) |
+| Realtime table | `chat_silences` | [`utils/chatUtils.ts:110`](../utils/chatUtils.ts#L110) |
+| Realtime table | `conversation_members` | [`utils/chatUtils.ts:105`](../utils/chatUtils.ts#L105) |
 | Realtime table | `event_court_queues` | [`hooks/event/useCourtQueue.ts:61`](../hooks/event/useCourtQueue.ts#L61) |
-| Realtime table | `message_reactions` | [`utils/chatUtils.ts:78`](../utils/chatUtils.ts#L78) |
-| Realtime table | `messages` | [`utils/chatUtils.ts:72`](../utils/chatUtils.ts#L72) |
+| Realtime table | `message_reactions` | [`utils/chatUtils.ts:91`](../utils/chatUtils.ts#L91) |
+| Realtime table | `messages` | [`utils/chatUtils.ts:84`](../utils/chatUtils.ts#L84) |
 | Storage bucket | `badges` | [`supabase/functions/generate-badge-art/index.ts:119`](../supabase/functions/generate-badge-art/index.ts#L119) |
 | Storage bucket | `chat-images` | [`hooks/useChatImageUrl.ts:27`](../hooks/useChatImageUrl.ts#L27)<br>[`hooks/useMessages.ts:470`](../hooks/useMessages.ts#L470) |
 | Edge Function | `places-proxy` | [`components/LocationPickerField.tsx:70`](../components/LocationPickerField.tsx#L70) |
