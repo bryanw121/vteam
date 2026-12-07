@@ -15,7 +15,7 @@ jobs:
   stability:
     name: Stability (full)
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,6 +48,10 @@ jobs:
         run: scripts/ci/install-playwright-deps.sh
       - name: Stability check (full)
         run: node scripts/shots/stability-flow.mjs --dist dist-mock --out stability-report --full
+      # Every screen at every text size (#605); PRs check only the screens they can affect.
+      - name: Text size check (every screen)
+        if: always()
+        run: node scripts/shots/text-fit-flow.mjs --dist dist-mock --out stability-report/text-fit --strict
       # Every screen reaches its ready state on a mid-month day and in a month's last week (#421):
       # what a screen shows can depend on the date (on phones the feed loads only the current week's
       # months), so a check that passes on the 10th can be judging another state on the 28th.

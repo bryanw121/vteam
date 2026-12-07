@@ -56,8 +56,8 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
         <IconTile icon="calendar" color={theme.colors.primaryText} label="When" />
         <Text style={shared.evTileMain}>{day}</Text>
         <TimePill label={time} testID="event-hero-time" />
-        <Text style={shared.evTileSub} numberOfLines={1}>until {endTime} · {formatDuration(minutes)}</Text>
-        {yourTime && <Text style={shared.evTileSub} numberOfLines={1} testID="event-your-time">{yourTime} your time</Text>}
+        <Text style={shared.evTileSub}>until {endTime} · {formatDuration(minutes)}</Text>
+        {yourTime && <Text style={shared.evTileSub} testID="event-your-time">{yourTime} your time</Text>}
         <TouchableOpacity onPress={onAddToCalendar} accessibilityRole="button" accessibilityLabel="Add to calendar" hitSlop={8} style={shared.evTileLink}>
           <Ionicons name="add-circle" size={16} color={theme.colors.primaryText} />
           <Text style={shared.evTileLinkText}>Calendar</Text>
@@ -65,8 +65,8 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
       </View>
       <View style={shared.evTile} testID="event-where">
         <IconTile icon="location" color={theme.colors.cool} label="Where" />
-        <Text testID="event-location-name" style={shared.evTileMain} numberOfLines={2}>{place || 'To be announced'}</Text>
-        {!!venue?.address && <Text selectable style={shared.evTileSub} numberOfLines={2}>{venue.address}</Text>}
+        <Text testID="event-location-name" style={shared.evTileMain}>{place || 'To be announced'}</Text>
+        {!!venue?.address && <Text selectable style={shared.evTileSub}>{venue.address}</Text>}
         {!!place && (
           <TouchableOpacity onPress={() => openInMaps(mapsQuery)} accessibilityRole="link" accessibilityLabel="Directions" hitSlop={8} style={shared.evTileLink}>
             <Ionicons name="navigate" size={15} color={theme.colors.cool} />
@@ -136,8 +136,8 @@ function HostLine({ h, title, sub, size, onOpenProfile, onMessage }: { h: EventH
       >
         <ProfileAvatar uri={profileAvatarSmallUri(h.avatarUrl)} border={h.border ?? null} size={size} />
         <View style={{ flex: 1 }}>
-          <Text style={shared.evCardTitle} numberOfLines={1}>{title}</Text>
-          <Text style={shared.evCardMeta} numberOfLines={1}>{sub}</Text>
+          <Text style={shared.evCardTitle}>{title}</Text>
+          <Text style={shared.evCardMeta}>{sub}</Text>
         </View>
       </TouchableOpacity>
       {!h.isMe && (

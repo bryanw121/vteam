@@ -45,7 +45,7 @@ export function FeedDayPill({ today, selectedDate, rangeEnd, markedDates, onSele
         >
           <View style={styles.open}>
             <Ionicons name="calendar-outline" size={15} color={picked ? theme.colors.white : theme.colors.primaryText} />
-            <Text style={[styles.pillText, picked && styles.pillTextActive]} numberOfLines={1}>{label}</Text>
+            <Text style={[styles.pillText, picked && styles.pillTextActive]} >{label}</Text>
             {!picked && <Ionicons name="chevron-down" size={14} color={theme.colors.subtext} />}
           </View>
         </TouchableOpacity>

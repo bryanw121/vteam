@@ -22,7 +22,7 @@ export function FreeAgentStrip({ program, count }: FreeAgentStripProps) {
         testID="program-find-a-team"
       >
         <Ionicons name={count ? 'people' : 'hand-right-outline'} size={16} color={count ? theme.colors.cool : theme.colors.subtext} />
-        <Text style={shared.programScoresLinkLabel} numberOfLines={1}>{line}</Text>
+        <Text style={shared.programScoresLinkLabel}>{line}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center' }}>
           <Text style={shared.programFreeAgentLink}>Find a team</Text>
           <Ionicons name="chevron-forward" size={16} color={theme.colors.primaryText} />

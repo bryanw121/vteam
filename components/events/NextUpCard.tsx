@@ -32,8 +32,8 @@ export function NextUpCard({ event, onPress }: NextUpCardProps) {
           <Text style={styles.pillText}>{nextUpLabel(event.event_date)}</Text>
         </View>
       </View>
-      <Text style={styles.title} numberOfLines={1}>{event.title}</Text>
-      {!!event.location && <Text style={styles.location} numberOfLines={1}>{event.location}</Text>}
+      <Text style={styles.title}>{event.title}</Text>
+      {!!event.location && <Text style={styles.location}>{event.location}</Text>}
     </TouchableOpacity>
   )
 }

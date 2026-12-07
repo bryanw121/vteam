@@ -71,7 +71,7 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
             <View style={shared.ecHeroWhen}>
               <TimePill label={m.time} testID="event-card-time" />
               {!!place && (
-                <Text style={[shared.ecHeroWhere, { flex: 1 }]}>
+                <Text style={[shared.ecHeroWhere, { flexGrow: 1, flexShrink: 1, flexBasis: 110 }]}>
                   {place}
                 </Text>
               )}
@@ -79,7 +79,7 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
             {/* Line 2: avatars · spots left */}
             <View style={shared.ecHeroWho}>
               <AttendeeStack previews={m.previews} overflow={m.overflow} variant="hero" />
-              <Text style={shared.ecHeroSpots} numberOfLines={1}>
+              <Text style={shared.ecHeroSpots}>
                 {spotsText(m, event.max_attendees)}
               </Text>
             </View>
@@ -115,7 +115,7 @@ function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, fr
       style={[shared.ecRow, hosted && shared.ecHosted]}
     >
       {club ? <View pointerEvents="none" style={shared.ecRowClubStripe} testID="event-card-club-stripe"><ClubPaint colors={club.colors} layout={club.layout === 'solid' ? 'solid' : 'bands'} /></View> : null}
-      <View pointerEvents="none" style={shared.ecRowWatermark}>
+      <View pointerEvents="none" style={shared.ecRowWatermark} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
         <Text style={shared.ecRowWatermarkText}>{m.isTournament ? '🏆' : '🏐'}</Text>
       </View>
 
@@ -151,7 +151,7 @@ function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, fr
         <View style={shared.ecRowPeople}>
           <AttendeeStack previews={m.previews} overflow={m.overflow} variant="row" />
           <View style={shared.ecRowCapacity}>
-            <Text style={shared.ecRowCountText} numberOfLines={1}>
+            <Text style={shared.ecRowCountText}>
               {spotsText(m, event.max_attendees)}
             </Text>
           </View>

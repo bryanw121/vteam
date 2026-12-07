@@ -67,3 +67,4 @@ coverage/
 stability-report/
 headroom.json
 .testflight-submitted/
+dist-mock-base/
