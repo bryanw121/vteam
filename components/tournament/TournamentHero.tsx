@@ -54,7 +54,7 @@ export function TournamentHero({ tournament, registeredTeamCount, onBack, action
       <Text style={{
         position: 'absolute', right: -4, bottom: -10,
         fontSize: theme.font.watermark.md, opacity: 0.07,
-      }} selectable={false}>🏆</Text>
+      }} selectable={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">🏆</Text>
 
       <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 16, position: 'relative' }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>

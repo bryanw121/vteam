@@ -23,7 +23,7 @@ export function PreviewStep({ draft, clubs, onSaveDraft, onPublish, saving, edit
         backgroundColor: theme.colors.primary, borderRadius: 20, padding: 20, marginBottom: 20,
         position: 'relative', overflow: 'hidden',
       }}>
-        <View pointerEvents="none" style={{ position: 'absolute', right: -10, top: -20 }}>
+        <View pointerEvents="none" style={{ position: 'absolute', right: -10, top: -20 }} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <Text style={{ fontSize: theme.font.watermark.lg, opacity: 0.12 }}>🏆</Text>
         </View>
         <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>

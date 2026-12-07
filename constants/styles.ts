@@ -1774,12 +1774,14 @@ export const shared = StyleSheet.create({
   feedFilterScrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs, paddingBottom: spacing.sm, gap: spacing.xs, alignItems: 'center' },
   feedFilterDivider: { width: 1, height: 24, marginHorizontal: spacing.xs, backgroundColor: colors.border },
   feedCityRow: { flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: spacing.lg, paddingBottom: spacing.xs },
-  ecHeroMain: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  ecHeroInfo: { flex: 1, minWidth: 0, gap: 6 },
-  ecHeroWhen: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 28 },
+  // Rows wrap rather than squeeze (#605): at big text sizes Join drops under the details and the
+  // place under the time. The bases are sized so a 320-px phone at Default keeps one row.
+  ecHeroMain: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 },
+  ecHeroInfo: { flexGrow: 1, flexShrink: 1, flexBasis: 150, minWidth: 0, gap: 6 },
+  ecHeroWhen: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, minHeight: 28 },
   ecHeroDayName: { fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.text },
   ecHeroWhere: { fontFamily: fonts.bodyMedium, fontSize: font.size.md, color: colors.subtext },
-  ecHeroWho: { flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 26 },
+  ecHeroWho: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, minHeight: 26 },
   ecHeroClub: { marginTop: 6, fontFamily: fonts.body, fontSize: font.size.sm, color: colors.subtext },
   ecHeroSpots: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: font.size.sm, color: colors.subtext },
   ecHeroBar: { marginTop: 10, height: 4, backgroundColor: colors.borderSoft, borderRadius: 2, overflow: 'hidden' },

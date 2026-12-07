@@ -18,7 +18,8 @@ export function PlayersSection({ form, setField }: Pick<HostPlayersSectionProps,
       {/* ── Max players ── */}
       <View style={shared.hostFieldCard}>
         <Text style={shared.hostFieldLabel}>Max players</Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, marginTop: 2 }}>
+        {/* Wraps when big text leaves no room: Unlimited drops under the field (#605). */}
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 2 }}>
           <TextInput
             value={form.maxAttendees != null ? String(form.maxAttendees) : ''}
             onChangeText={v => {
@@ -30,7 +31,7 @@ export function PlayersSection({ form, setField }: Pick<HostPlayersSectionProps,
             placeholder="e.g. 18"
             placeholderTextColor={theme.colors.subtext}
             keyboardType="number-pad"
-            style={[shared.hostFieldInput, { flex: 1 }]}
+            style={[shared.hostFieldInput, { flex: 1, minWidth: 120 }]}
           />
           <TouchableOpacity
             onPress={() => setField('maxAttendees', form.maxAttendees === null ? 18 : null)}
