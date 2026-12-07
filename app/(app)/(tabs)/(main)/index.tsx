@@ -35,7 +35,7 @@ import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilte
 import { feedDayValue } from '../../../../utils/urlState'
 import { toast } from '../../../../lib/toast'
 import { Button } from '../../../../components/Button'
-import { FeedHostRow, SavedFiltersRow, SavedFilterSheet } from '../../../../components/events/SavedFilters'
+import { FeedHostRow, SavedFiltersRow, SavedFilterSheet } from '../../../../components/events/SavedFiltersSlot'
 import { useSavedFeedFilters } from '../../../../hooks/useSavedFeedFilters'
 import { useMyClubsBrief } from '../../../../hooks/useMyClubsBrief'
 import { hostChoices, toggleHost } from '../../../../utils/feedHosts'
