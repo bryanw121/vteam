@@ -3,7 +3,7 @@
 -- programs mapping, split out of the import, takes volleyball leagues and tournaments and skips a
 -- stale build.
 begin;
-select plan(6);
+select plan(8);
 
 -- The test database is a schema-only copy of beta: make the key here if the copy has none.
 select vault.create_secret('sk_' || translate(encode(extensions.gen_random_bytes(24), 'base64'), '+/', '-_'), 'skelly_api_key')
@@ -33,6 +33,11 @@ $$;
 select is(current_setting('test.prog_n')::int, 1, 'imports the volleyball league only');
 select ok(exists(select 1 from public.external_programs where id = 'pgtap-league' and starts_on = '2027-01-10'), 'the league is mapped');
 select is(current_setting('test.prog_stale')::int, 0, 'skips a build older than 18 hours');
+
+-- The key goes in x-api-key (an Authorization header from here never reached Skelly, Dec 7 2026),
+-- and the city list is /v1 with no trailing slash.
+select ok(pg_get_functiondef('public.skelly_v1(text)'::regprocedure) like '%''x-api-key''%', 'sends the key as x-api-key');
+select ok(pg_get_functiondef('public.skelly_v1(text)'::regprocedure) not like '%''authorization''%', 'never as an Authorization header');
 
 select * from finish();
 rollback;
