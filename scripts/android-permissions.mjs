@@ -9,6 +9,7 @@ import { readFileSync } from 'node:fs'
 
 export const ALLOWED = {
   'android.permission.INTERNET': 'talking to Supabase',
+  'android.permission.ACCESS_COARSE_LOCATION': 'expo-location (#551): approximate location once on open to pick the nearest city; never saved',
   'android.permission.VIBRATE': 'scorekeeper clock alert',
   'android.permission.READ_CALENDAR': 'expo-calendar: find the calendar to add a game to',
   'android.permission.WRITE_CALENDAR': 'expo-calendar: add a game to the calendar',
