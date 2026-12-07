@@ -11,6 +11,7 @@
 import { test, expect, Page } from '@playwright/test'
 import { E2E_BASE_URL as BASE_URL } from './env'
 import { gotoReady } from './retry'
+import { tapWhenEnabled } from './press'
 
 const CONVO_ID = '1e473b01-c06a-48b0-9308-21b3f593f603'
 const CONVO_URL = `${BASE_URL}/chat/${CONVO_ID}`
@@ -241,7 +242,8 @@ test.describe('Chat', () => {
   test('tapping the name in the header opens their profile, and Back returns to the chat (#575)', async ({ page }) => {
     await gotoConversation(page)
     const chatUrl = page.url()
-    await page.getByTestId('dm-header-profile').click()
+    // The header is a link only once its conversation row has loaded (#575).
+    await tapWhenEnabled(page.getByTestId('dm-header-profile'), { timeout: 30_000 })
     await expect(page).toHaveURL(/\/profile\/[0-9a-f-]{36}/)
     await page.getByRole('button', { name: /back/i }).first().click()
     await expect(page).toHaveURL(chatUrl)

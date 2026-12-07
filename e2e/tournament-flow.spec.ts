@@ -12,6 +12,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { E2E_BASE_URL as BASE_URL } from './env'
 import { gotoReady, withNetworkRetry } from './retry'
+import { tapWhenEnabled } from './press'
 import {
   CLUB_NAME, MY_TEAM, RIVAL_TEAM, TOURNAMENT_TITLE, addRivalTeam, cleanupTournamentClub, seedTournamentClub,
 } from './tournamentFixtures'
@@ -33,17 +34,8 @@ async function press(page: Page, testId: string) {
   await page.getByTestId(testId).first().dispatchEvent('click')
 }
 
-/**
- * Press a Button only once it is enabled. A disabled Button (aria-disabled)
- * ignores the click silently: Generate stays disabled until the teams query
- * has loaded two teams, Register until the name has reached React state.
- */
-async function pressWhenEnabled(page: Page, testId: string) {
-  const button = page.getByTestId(testId).first()
-  await expect(button).toBeVisible({ timeout: 15_000 })
-  await expect(button).not.toHaveAttribute('aria-disabled', 'true', { timeout: 15_000 })
-  await button.dispatchEvent('click')
-}
+/** Press a Button only once it is enabled (e2e/press.ts). */
+const pressWhenEnabled = (page: Page, testId: string) => tapWhenEnabled(page.getByTestId(testId), { dispatch: true })
 
 // Saves are checked by what the screen shows next, never by waiting on one network response
 // (#577: on a slow beta a 20 s waitForResponse failed while the screen got there a moment later).
