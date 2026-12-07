@@ -5,7 +5,7 @@ import {
   HARD_TIMEOUT_MS, READ_TIMEOUT_MS, requestTimeoutMs, WRITE_TIMEOUT_MS,
 } from '../utils/serverHealth'
 import {
-  __resetServerHealth, isServerDown, onServerRecovered, reportRequest, serverHealth, timedFetch, TIMEOUT_MESSAGE,
+  __resetServerHealth, isServerDown, nextProbeTime, onServerRecovered, reportRequest, serverHealth, timedFetch, TIMEOUT_MESSAGE, wake,
 } from '../lib/serverHealth'
 import { failedWriteMessage } from '../lib/toast'
 import { GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE, SERVER_DOWN_COPY, SERVER_DOWN_MESSAGE } from '../constants/copy'
@@ -58,7 +58,11 @@ describe('utils/serverHealth (#289)', () => {
   })
 
   it('backs the probe off from 15 s to 5 min', () => {
-    expect([0, 1, 2, 3, 4, 9].map(nextProbeDelay)).toEqual([15_000, 30_000, 60_000, 120_000, 300_000, 300_000])
+    expect([0, 1, 2, 3, 4, 9].map(a => nextProbeDelay(a))).toEqual([15_000, 30_000, 60_000, 120_000, 300_000, 300_000])
+  })
+
+  it('right after waking, tries again at 1 s, 2 s and 4 s before the usual backoff (#576)', () => {
+    expect([0, 1, 2, 3].map(w => nextProbeDelay(4, w))).toEqual([1_000, 2_000, 4_000, 300_000])
   })
 
   it('limits reads to 15 s, writes and token refreshes to 20 s, and never Storage uploads', () => {
@@ -117,6 +121,27 @@ describe('lib/serverHealth (#289)', () => {
     expect(isServerDown()).toBe(true)
     global.fetch = jest.fn(async () => ({ status: 200 }) as Response) as unknown as typeof fetch
     await timedFetch('https://x.supabase.co/rest/v1/events')
+    expect(isServerDown()).toBe(false)
+  })
+
+  it('a tab coming back tries at once and then quickly, not after the long backoff (#576)', async () => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://x.supabase.co'
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'k'
+    let up = false
+    const calls: number[] = []
+    global.fetch = jest.fn(async () => { calls.push(Date.now()); if (!up) throw new TypeError('Failed to fetch'); return { status: 200, text: async () => '' } as unknown as Response }) as unknown as typeof fetch
+    reportRequest('timeout')
+    reportRequest('timeout')
+    expect(isServerDown()).toBe(true)
+    // Asleep for a long time: the scheduled probe is far away.
+    jest.setSystemTime(T0 + 30 * 60_000)
+    wake()
+    await act(async () => { await Promise.resolve() })
+    expect(calls).toHaveLength(1) // tried at once
+    expect((nextProbeTime() ?? 0) - Date.now()).toBeLessThanOrEqual(1_000) // then in a second, not minutes
+    up = true
+    await act(async () => { jest.advanceTimersByTime(1_000); await Promise.resolve(); await Promise.resolve() })
+    expect(calls).toHaveLength(2)
     expect(isServerDown()).toBe(false)
   })
 

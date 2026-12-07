@@ -26,7 +26,7 @@ import { useFeedCity } from '../../../../hooks/useFeedCity'
 
 /** List payload: member count; membership embed is added when signed in. */
 const CLUB_LIST_SELECT_BASE =
-  'id, name, description, membership_type, created_by, avatar_url, cover_url, created_at, major_city_id, major_cities (id, display_name, city_name, admin_region, country_code), club_members(count)'
+  'id, name, description, membership_type, created_by, avatar_url, cover_url, colors, color_layout, created_at, major_city_id, major_cities (id, display_name, city_name, admin_region, country_code), club_members(count)'
 
 const CLUB_LIST_MY_MEMBERSHIP = 'my_membership:club_members(club_id, user_id, role, joined_at)'
 

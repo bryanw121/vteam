@@ -1,11 +1,19 @@
 import { SURFACE_LABELS } from '../constants/events'
 import { FEED_FILTER_COPY, FEED_WHEN_COPY } from '../constants/copy'
-import type { FeedFilter, FeedWhen, SurfaceFilter } from '../types'
+import type { FeedFilter, FeedFilterChip, FeedWhen, SurfaceFilter } from '../types'
 
+// Sentence case, like every chip and button (#542: the Filter sheet read "Open Play").
 const TYPE_LABELS: Record<Exclude<FeedFilter, 'all'>, string> = {
-  open_play: 'Open Play',
+  open_play: 'Open play',
   tournament: 'Tournament',
 }
+
+/** The Type chips in the Events Filter sheet. No "Mine": the "You're going" rail covers it. */
+export const FEED_TYPE_CHIPS: FeedFilterChip[] = [
+  { id: 'all', label: 'All' },
+  { id: 'open_play', label: TYPE_LABELS.open_play },
+  { id: 'tournament', label: TYPE_LABELS.tournament },
+]
 
 /**
  * Label and active state for the Events feed's Filter pill (#423, #419).

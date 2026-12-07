@@ -1702,6 +1702,7 @@ export const shared = StyleSheet.create({
   chatRoomAvatarClub: { borderRadius: radius.md },
   chatRoomAvatarImage: { width: 36, height: 36 },
   chatRoomTitle: { flex: 1, fontFamily: fonts.display, fontSize: font.size.lg, letterSpacing: -0.3, color: colors.text },
+  chatRoomTitleLink: { flex: 1, minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   chatRoomMenu: { minWidth: 44, minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   chatComposerBand: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm,
@@ -1764,6 +1765,10 @@ export const shared = StyleSheet.create({
   ecRowWatermarkText: { fontSize: font.watermark.sm, opacity: 0.07 },
   ecHeroChips: { flexDirection: 'row', gap: 6, flexWrap: 'wrap', alignItems: 'center', marginBottom: 10 },
   // marginTop auto: the title sits at the bottom of the cover, with or without the hosted mark above it
+  // Club colors (Dec 5 2026): the club's name and the game's type on a club-coloured cover.
+  ecCoverClub: { color: colors.white, fontSize: font.size.sm, fontWeight: '600', opacity: 0.95 },
+  ecRowClubStripe: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6, overflow: 'hidden' },
+  ecRowClub: { fontSize: font.size.sm, fontWeight: '600', color: colors.subtext },
   ecHeroTitle: { fontFamily: fonts.display, fontWeight: '700', fontSize: font.heading.lg, letterSpacing: -0.6, color: colors.white, lineHeight: 30, maxWidth: '88%', marginTop: 'auto', paddingTop: 10 },
   feedFilterScroll: { flexGrow: 0 },
   feedFilterScrollContent: { paddingHorizontal: spacing.lg, paddingTop: spacing.xs, paddingBottom: spacing.sm, gap: spacing.xs, alignItems: 'center' },

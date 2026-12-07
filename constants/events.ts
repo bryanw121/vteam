@@ -122,7 +122,7 @@ export const EVENT_LIST_EVENT_COLUMNS =
  * (capped at 3) — do not embed unbounded `event_attendees_attending → profiles` here.
  * Optional `my_attendance` embed (viewer RSVP) is appended by list hooks when the user id is known.
  */
-export const EVENT_CARD_LIST_SELECT = `${EVENT_LIST_EVENT_COLUMNS}, profiles!events_created_by_fkey (id, username, first_name, last_name, avatar_url), event_attendees_attending(count), event_guests_attending(count), event_attendees_waitlisted(count), event_tags (tag_id, tags (id, name, category, display_order)), clubs (id, name, avatar_url)`
+export const EVENT_CARD_LIST_SELECT = `${EVENT_LIST_EVENT_COLUMNS}, profiles!events_created_by_fkey (id, username, first_name, last_name, avatar_url), event_attendees_attending(count), event_guests_attending(count), event_attendees_waitlisted(count), event_tags (tag_id, tags (id, name, category, display_order)), clubs (id, name, avatar_url, colors, color_layout)`
 
 /**
  * Appended to list selects when signed in — embed filtered to the current user,

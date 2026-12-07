@@ -41,7 +41,7 @@ export function WebPushNudge({ onOpenSettings }: Props) {
       if (!live || settled.current) return
       const dismissed = seen.has(WEB_PUSH_NUDGE_ID) || dismissedOnAccount
       setState(s)
-      setHidden(dismissed || (s !== 'ask' && s !== 'needs-install'))
+      setHidden(dismissed || s !== 'ask')
     })
     return () => { live = false }
   }, [userId, isLoading, dismissedOnAccount])

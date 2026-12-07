@@ -27,6 +27,8 @@ const out = resolve(args.out || 'outage-report')
 await mkdir(out, { recursive: true })
 const server = await serveDist(resolve(args.dist || 'dist'))
 const SUPABASE = /shotsmock\.supabase\.co/
+/** A tab back from sleep must recover this soon after the network returns (#576). */
+const WAKE_WITHIN_MS = 5_000
 const BAR_WITHIN_MS = 17_000
 const STATE_WITHIN_MS = 20_000
 const QUIET_WINDOW_MS = 40_000
@@ -100,6 +102,30 @@ try {
     if (await retry.isVisible().catch(() => false)) await retry.click().catch(() => {})
     const gone = await page.getByTestId('server-status-bar').waitFor({ state: 'detached', timeout: 10_000 }).then(() => true, () => false)
     check('recovers when the server answers', gone, gone ? 'bar gone once the server answers' : 'bar still up 10 s after the server answered')
+    await context.close()
+  }
+
+  // A tab coming back from sleep (#576): the laptop was offline for a while, so the probe backed
+  // off; on waking the network takes a moment, so the first try fails. The page must still come
+  // back within seconds by itself, not after the long backoff or a manual refresh.
+  {
+    const { context, page } = await newPage(true)
+    await page.goto(server.url + '/', { waitUntil: 'load' })
+    await page.getByTestId('event-card').first().waitFor({ timeout: 30_000 })
+    // Asleep: every Supabase request fails like a dropped network, and the browser says offline.
+    const refuse = route => route.abort('internetdisconnected')
+    await page.route(SUPABASE, refuse)
+    await page.evaluate(() => window.dispatchEvent(new Event('offline')))
+    const down = await page.getByTestId('server-status-bar').waitFor({ state: 'visible', timeout: 30_000 }).then(() => true, () => false)
+    check('says it can\'t reach vteam while asleep', down, down ? 'bar shown' : 'no bar while offline')
+    await page.waitForTimeout(20_000) // asleep: the probe is backed off well past 15 s
+    // Waking: the browser says online, but the network still fails for the first 1.5 s.
+    const woke = Date.now()
+    await page.evaluate(() => window.dispatchEvent(new Event('online')))
+    await page.waitForTimeout(1500)
+    await page.unroute(SUPABASE, refuse)
+    const back = await page.getByTestId('server-status-bar').waitFor({ state: 'detached', timeout: 30_000 }).then(() => Date.now() - woke, () => null)
+    check('back by itself after sleep', back !== null && back <= WAKE_WITHIN_MS, back === null ? 'still "can\'t reach" 30 s after waking' : `${back} ms after waking (budget ${WAKE_WITHIN_MS})`)
     await context.close()
   }
 

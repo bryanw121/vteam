@@ -2,6 +2,9 @@ import { expect, type Page, type Request, type Response } from '@playwright/test
 
 import { E2E_BASE_URL as BASE_URL, e2eCredentials } from './env'
 
+/** One-time screens the app opens by itself for a signed-in player, marked seen before each spec. */
+export const E2E_SEEN_FIRST_OPEN = ['player-setup-v1', 'push-ask-v1']
+
 const MAX_LOGIN_ATTEMPTS = 3
 
 function isAuthRequest(urlString: string): boolean {
@@ -38,16 +41,19 @@ export async function loginForE2E(page: Page): Promise<void> {
   }
   page.on('response', onResponse)
   page.on('requestfailed', onRequestFailed)
-  // The shared account has no position, level or city, so the app would open
-  // player setup (#156) after sign-in. Every spec reuses this storage, so mark
-  // setup as done on this "device" (the account itself stays untouched).
-  await page.addInitScript(() => {
+  // Things the app opens by itself for a new account would cover the screen in every spec:
+  // player setup (#156, the shared account has no position, level or city) and the
+  // notifications ask (#565). Every spec reuses this storage, so mark them seen on this
+  // "device" (the account itself stays untouched). __tests__/e2eFirstOpen.test.ts keeps
+  // this list complete.
+  await page.addInitScript((ids: string[]) => {
     try {
       const key = 'vteam.seenBanners'
       const seen: string[] = JSON.parse(window.localStorage.getItem(key) || '[]')
-      if (!seen.includes('player-setup-v1')) window.localStorage.setItem(key, JSON.stringify([...seen, 'player-setup-v1']))
+      const missing = ids.filter(id => !seen.includes(id))
+      if (missing.length) window.localStorage.setItem(key, JSON.stringify([...seen, ...missing]))
     } catch { /* storage blocked */ }
-  })
+  }, E2E_SEEN_FIRST_OPEN)
 
   let lastError = 'unknown error'
   try {

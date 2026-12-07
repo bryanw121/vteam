@@ -50,14 +50,11 @@ it('offers one-tap notifications and hides once they are on', async () => {
   expect(screen.queryByTestId('web-push-nudge')).toBeNull()
 })
 
-it('on an iPhone tab, sends the player to the install steps', async () => {
+it('stays hidden in an iPhone Safari tab (no Home Screen steps: iPhone players get the app)', async () => {
   mockState = 'needs-install'
-  const open = jest.fn()
-  render(<WebPushNudge onOpenSettings={open} />)
+  render(<WebPushNudge onOpenSettings={jest.fn()} />)
   await flush()
-  fireEvent.press(screen.getByTestId('web-push-nudge-action'))
-  expect(open).toHaveBeenCalled()
-  expect(mockEnable).not.toHaveBeenCalled()
+  expect(screen.queryByTestId('web-push-nudge')).toBeNull()
 })
 
 it('dismissing records it on the device and the account', async () => {

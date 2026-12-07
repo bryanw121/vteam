@@ -44,7 +44,15 @@ export const HARD_TIMEOUT_MS = 60_000
 /** Probe delays while down: 15 s, 30 s, 60 s, 2 min, then every 5 min. */
 const PROBE_DELAYS_MS = [15_000, 30_000, 60_000, 120_000, 300_000]
 
-export function nextProbeDelay(attempt: number): number {
+/**
+ * Right after the tab comes back or the network returns, the first tries come quickly: a laptop
+ * waking from sleep often needs a second or two before its network answers, and the usual 15 s+
+ * backoff (up to 5 min after a long outage) left the page waiting until a refresh (#576).
+ */
+export const WAKE_PROBE_DELAYS_MS = [1_000, 2_000, 4_000]
+
+export function nextProbeDelay(attempt: number, wakeAttempt: number | null = null): number {
+  if (wakeAttempt != null && wakeAttempt < WAKE_PROBE_DELAYS_MS.length) return WAKE_PROBE_DELAYS_MS[Math.max(0, wakeAttempt)]
   return PROBE_DELAYS_MS[Math.min(Math.max(attempt, 0), PROBE_DELAYS_MS.length - 1)]
 }
 
