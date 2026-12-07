@@ -45,13 +45,9 @@ async function pressWhenEnabled(page: Page, testId: string) {
   await button.dispatchEvent('click')
 }
 
-/** Resolve on the first successful Supabase write matching `path` (POST/PATCH/DELETE to /rest/v1/<path>). */
-function supabaseWrite(page: Page, path: string) {
-  return page.waitForResponse(
-    r => r.url().includes(`/rest/v1/${path}`) && r.request().method() !== 'GET' && r.ok(),
-    { timeout: 20_000 },
-  )
-}
+// Saves are checked by what the screen shows next, never by waiting on one network response
+// (#577: on a slow beta a 20 s waitForResponse failed while the screen got there a moment later).
+// __tests__/e2eNoResponseWaits.test.ts keeps response waits out of these specs.
 
 async function openTab(page: Page, tab: string) {
   await press(page, `tournament-tab-${tab}`)
@@ -104,12 +100,10 @@ test.describe('Tournament flow', () => {
       const name = page.getByPlaceholder('e.g. Block Party')
       await expect(name).toBeVisible()
       await name.fill(MY_TEAM)
-      const saved = supabaseWrite(page, 'tournament_team_members')
       await pressWhenEnabled(page, 'register-submit')
-      await saved
     }
     await openTab(page, 'teams')
-    await expect(page.getByText(MY_TEAM, { exact: true }).first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText(MY_TEAM, { exact: true }).first()).toBeVisible({ timeout: 20_000 })
   })
 
   test('host edits the tournament: same wizard, filled in, one Save that tells the players (#402)', async ({ page }) => {
@@ -122,11 +116,9 @@ test.describe('Tournament flow', () => {
     await expect(page.getByPlaceholder('e.g. Summer Slam 2026')).toHaveValue(TOURNAMENT_TITLE, { timeout: 20_000 })
     await description.fill(EDITED_NOTE)
     for (let i = 0; i < 4; i++) await page.getByText('Continue', { exact: true }).click({ force: true })
-    const saved = page.waitForResponse(r => r.url().includes('/rest/v1/rpc/update_tournament') && r.ok(), { timeout: 20_000 })
     await pressWhenEnabled(page, 'tournament-edit-save')
-    await saved
     await expect(page).toHaveURL(/\/tournament\/[0-9a-f-]{36}$/, { timeout: 20_000 })
-    await expect(page.getByText(EDITED_NOTE).first()).toBeVisible({ timeout: 15_000 })
+    await expect(page.getByText(EDITED_NOTE).first()).toBeVisible({ timeout: 20_000 })
   })
 
   test('schedule generates a bracket; recording the final completes the tournament', async ({ page }) => {
@@ -138,11 +130,7 @@ test.describe('Tournament flow', () => {
     // On a retry the bracket may already exist; generate only when the button is there.
     await page.waitForLoadState('networkidle')
     if (await page.getByTestId('generate-schedule').count()) {
-      const rpc = page.waitForResponse(r => r.url().includes('/rest/v1/rpc/replace_tournament_schedule') && r.ok(), { timeout: 20_000 })
-      const bracket = supabaseWrite(page, 'tournament_matches')
       await pressWhenEnabled(page, 'generate-schedule')
-      await rpc
-      await bracket
     }
     await expect(page.getByText('Final', { exact: true }).first()).toBeVisible({ timeout: 20_000 })
 
@@ -153,16 +141,10 @@ test.describe('Tournament flow', () => {
     await page.getByTestId('set-1-b').fill('20')
     await page.getByTestId('set-2-a').fill('25')
     await page.getByTestId('set-2-b').fill('18')
-    // The status write: a PATCH on tournaments, or the complete_tournament RPC once trophies are live.
-    const finished = page.waitForResponse(
-      r => /\/rest\/v1\/(tournaments\?|rpc\/complete_tournament)/.test(r.url()) && r.request().method() !== 'GET' && r.ok(),
-      { timeout: 20_000 },
-    )
     await pressWhenEnabled(page, 'result-save')
-    await finished
 
     // Status flips to Completed (points PR #100 awards on this), and the podium shows.
-    await expect(page.getByTestId('tournament-status').first()).toHaveText('Completed', { timeout: 15_000 })
+    await expect(page.getByTestId('tournament-status').first()).toHaveText('Completed', { timeout: 20_000 })
     await openTab(page, 'results')
     const podium = page.getByTestId('tournament-podium')
     await expect(podium).toBeVisible()
