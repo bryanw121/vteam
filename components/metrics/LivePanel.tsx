@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { View } from 'react-native'
 import { Text } from '../ui/Text'
 import { Chip, ScreenState } from '../ui'
@@ -11,7 +11,8 @@ import {
 } from '../../utils/metrics'
 import type { MetricsPlatform } from '../../types'
 import { CountRows, MetricCard, PersonRow } from './MetricBits'
-import { MetricBarChart, MetricLineChart } from './MetricCharts'
+import { ChartScrubProvider, MetricBarChart, MetricLineChart } from './MetricCharts'
+import { momentLabel } from '../../utils/chartScrub'
 import { metricsStyles as s } from './metricsStyles'
 
 type Props = {
@@ -28,6 +29,8 @@ export function LivePanel({ active, onOpenPerson }: Props) {
   const traffic = useTrafficSeries(span.minutes, { enabled: active })
   const series = traffic.data
   const line = series ? onlineLine(series.points) : []
+  // What each point reads when the graphs are dragged (#604): a day for daily points, else a day and time.
+  const pointLabels = useMemo(() => (series ? series.points.map(pt => momentLabel(pt.at, series.bucket_seconds < 86_400)) : []), [series])
   const ticks: readonly [string, string] | undefined = series
     ? [trafficTick(series.from, series.minutes), spanKey === '1h' ? 'now' : trafficTick(series.to, series.minutes)]
     : undefined
@@ -41,6 +44,7 @@ export function LivePanel({ active, onOpenPerson }: Props) {
   return (
     <ScreenState loading={isLoading} ready={!!data} error={error ? 'Could not load who is online.' : null} onRetry={() => void refetch({ force: true })}>
       {data ? (
+        <ChartScrubProvider>
         <View style={s.stack}>
           <MetricCard highlight testID="metrics-live-now">
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
@@ -65,6 +69,8 @@ export function LivePanel({ active, onOpenPerson }: Props) {
                   color={theme.colors.accent}
                   markLast
                   xLabels={ticks}
+                  pointLabels={pointLabels}
+                  name="online"
                   label={`People online over ${span.phrase}, between ${Math.min(...line)} and ${Math.max(...line)}`}
                 />
                 <Text style={s.note} testID="metrics-span-note">
@@ -88,6 +94,8 @@ export function LivePanel({ active, onOpenPerson }: Props) {
                   height={96}
                   color={theme.colors.primaryText}
                   xLabels={ticks}
+                  pointLabels={pointLabels}
+                  name="visits"
                   label={`Visits over ${span.phrase}: ${series.totals.visits} in all, ${series.totals.guest_visits} by guests`}
                 />
               ) : null}
@@ -135,6 +143,7 @@ export function LivePanel({ active, onOpenPerson }: Props) {
           </MetricCard>
           <Text style={s.note}>Refreshes every 15 s while this screen is open. Someone counts as online for 90 s after their last heartbeat.</Text>
         </View>
+        </ChartScrubProvider>
       ) : null}
     </ScreenState>
   )

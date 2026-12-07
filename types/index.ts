@@ -3376,3 +3376,33 @@ export type ReminderLeadsSheetProps = {
 }
 
 export type GameAlertsSheetProps = { visible: boolean; onDismiss: () => void }
+
+/** Reading a metrics graph by dragging along it (#604): give every point a moment to read it. */
+export type ChartScrubProps = {
+  /** When each point is ("Sun, Dec 6 · 7 AM"); turns on reading the graph. */
+  pointLabels?: readonly string[]
+  /** testID suffix: `metric-plot-<name>`, `metric-value-<name>`. */
+  name?: string
+  /** How a value reads in the header (default: a whole number with commas). */
+  format?: (n: number) => string
+}
+
+export type ChartScrubProviderProps = { children: import('react').ReactNode }
+
+export type ScrubLayerProps = {
+  plotLeft: number
+  plotWidth: number
+  count: number
+  kind: import('../utils/chartScrub').ChartKind
+  index: number | null
+  onPick: (i: number | null) => void
+  name?: string
+}
+
+export type ChartReadoutProps = {
+  values: readonly (number | null)[]
+  labels: readonly string[]
+  index: number | null
+  name?: string
+  format?: (n: number) => string
+}
