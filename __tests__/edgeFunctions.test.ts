@@ -30,9 +30,9 @@ describe('push functions authenticate callers themselves', () => {
     ['send-chat-push', sendPush],
     ['send-notification-push', notificationPush],
     ['check-push-receipts', checkReceipts],
-  ])('%s calls requireWebhookAuth before touching the database', (_name, source) => {
-    expect(source).toMatch(/import \{ requireWebhookAuth \} from '\.\.\/_shared\/webhook\.ts'/)
-    const authAt = source.indexOf('requireWebhookAuth(req, deps.env)')
+  ])('%s calls requireWebhookAuth (or requirePushWebhookAuth, #541) before touching the database', (_name, source) => {
+    expect(source).toMatch(/import \{ require(Push)?WebhookAuth \} from '\.\.\/_shared\/webhook\.ts'/)
+    const authAt = source.search(/require(Push)?WebhookAuth\(req, deps\.env/)
     const clientAt = source.indexOf('deps.getClient()')
     expect(authAt).toBeGreaterThan(-1)
     expect(clientAt).toBeGreaterThan(authAt)

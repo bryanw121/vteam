@@ -43,6 +43,7 @@ export const EXPECTATIONS = {
   'prune-app-online': { maxAgeMs: 26 * HOUR, what: 'online-now daily and hourly rollup (daily)' },
   'expire-payment-credits': { maxAgeMs: 2.5 * HOUR, what: 'open play credits: reminders and expiry (hourly)' },
   'payment-holds': { maxAgeMs: 10 * MIN, betaMaxAgeMs: 75 * MIN, what: 'paid-game holds: release and Squarespace check (every minute)' },
+  'prune-search-terms': { maxAgeMs: 26 * HOUR, what: 'search terms older than 90 days removed (daily, #574)' },
   'prune-rate-limits': { maxAgeMs: 2.5 * HOUR, betaMaxAgeMs: 13 * HOUR, what: 'rate limit cleanup (hourly)' },
   'sample-app-online': { maxAgeMs: 10 * MIN, betaMaxAgeMs: 75 * MIN, what: 'online-now sample (every minute)' },
   'health-alerts': { maxAgeMs: 20 * MIN, betaMaxAgeMs: 2.5 * HOUR, what: 'phone and email alerts when something is down (every 5 min)' },

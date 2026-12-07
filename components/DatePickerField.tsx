@@ -1,7 +1,8 @@
 import { View } from 'react-native'
 import { Text } from './ui/Text'
 import DateTimePicker from '@react-native-community/datetimepicker'
-import { shared } from '../constants'
+import { shared, theme } from '../constants'
+import { colorScheme } from '../constants/theme'
 
 type Props = {
   value: Date | null
@@ -11,6 +12,10 @@ type Props = {
   label?: string | null
 }
 
+/**
+ * iOS draws the compact picker's pill as a see-through system fill over our card, so its text must
+ * follow the app's scheme: a fixed `light` put black time text on the dark card (Dec 5 2026).
+ */
 export function DatePickerField({ value, onChange, label }: Props) {
   const effective = value ?? new Date()
   return (
@@ -24,7 +29,8 @@ export function DatePickerField({ value, onChange, label }: Props) {
             mode="date"
             display="compact"
             minimumDate={new Date()}
-            themeVariant="light"
+            themeVariant={colorScheme}
+            accentColor={theme.colors.primaryText}
             onChange={(_, d) => { if (d) onChange(d) }}
           />
         </View>
@@ -36,7 +42,8 @@ export function DatePickerField({ value, onChange, label }: Props) {
             mode="time"
             display="compact"
             minuteInterval={5}
-            themeVariant="light"
+            themeVariant={colorScheme}
+            accentColor={theme.colors.primaryText}
             onChange={(_, d) => { if (d) onChange(d) }}
           />
         </View>

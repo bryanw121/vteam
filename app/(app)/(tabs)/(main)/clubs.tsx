@@ -9,7 +9,6 @@ import { Text, TextInput } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Stack, useRouter } from 'expo-router'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { supabase } from '../../../../lib/supabase'
 import { queryKey, useFocusRefetch, useQuery } from '../../../../lib/query'
 import { useSession } from '../../../../contexts/session'
@@ -27,7 +26,7 @@ import { useFeedCity } from '../../../../hooks/useFeedCity'
 
 /** List payload: member count; membership embed is added when signed in. */
 const CLUB_LIST_SELECT_BASE =
-  'id, name, description, membership_type, created_by, avatar_url, cover_url, created_at, major_city_id, major_cities (id, display_name, city_name, admin_region, country_code), club_members(count)'
+  'id, name, description, membership_type, created_by, avatar_url, cover_url, colors, color_layout, created_at, major_city_id, major_cities (id, display_name, city_name, admin_region, country_code), club_members(count)'
 
 const CLUB_LIST_MY_MEMBERSHIP = 'my_membership:club_members(club_id, user_id, role, joined_at)'
 
@@ -35,7 +34,6 @@ const EMPTY_CLUBS: ClubListItem[] = []
 
 export default function ClubsScreen() {
   const router = useRouter()
-  const insets = useSafeAreaInsets()
   const { docScrollActive, tabBarHeight } = useTabsShell()
   const { activeTabIndex } = useTabsActive()
   const isActive = activeTabIndex === CLUBS_TAB_INDEX
@@ -212,7 +210,7 @@ export default function ClubsScreen() {
   )
 
   return (
-    <View style={[shared.screen, { paddingTop: insets.top }, docScrollActive && ({ flex: undefined } as any)]}>
+    <View style={[shared.screen, docScrollActive && ({ flex: undefined } as any)]}>
       <Stack.Screen options={{ headerShown: false }} />
 
       {!clubsQuery.data ? (

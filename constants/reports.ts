@@ -20,6 +20,7 @@ export const REPORT_CONTEXT_LABELS: Record<ReportContextKind, string> = {
   message: 'Message',
   event_comment: 'Game comment',
   club_post: 'Club post',
+  club: 'Club (name, picture, colors)',
 }
 
 export const REPORT_DETAILS_MAX = 1000

@@ -5,7 +5,6 @@ import { RefreshControl } from '../../../../components/RefreshControl'
 import { Image } from 'expo-image'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter, Stack } from 'expo-router'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { theme, shared, CHAT_TAB_INDEX } from '../../../../constants'
 import { useConversations } from '../../../../hooks/useConversations'
 import { supabase } from '../../../../lib/supabase'
@@ -154,7 +153,6 @@ function NewDMModal({ visible, onDismiss, onSelect, silencedUserIds, myId }: {
 // ── Chat list screen ───────────────────────────────────────────────────────────
 function ChatScreenSignedIn({ myId }: { myId: string }) {
   const router = useRouter()
-  const insets = useSafeAreaInsets()
   const { tabBarHeight } = useTabsShell()
   const { activeTabIndex } = useTabsActive()
   // Mobile / narrow web keep this screen mounted in the pager while another tab
@@ -251,7 +249,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
   )
 
   return (
-    <View style={[shared.screen, { paddingTop: insets.top }]}>
+    <View style={shared.screen}>
       <Stack.Screen options={{ headerShown: false }} />
       {/* Header: the same ScreenHeader as Events and Clubs, so the title doesn't jump between tabs */}
       <ScreenHeader

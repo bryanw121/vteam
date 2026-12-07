@@ -815,6 +815,8 @@ export type Database = {
       clubs: {
         Row: {
           avatar_url: string | null
+          color_layout: string
+          colors: string[] | null
           cover_url: string | null
           created_at: string
           created_by: string
@@ -832,6 +834,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           avatar_url?: string | null
+          color_layout?: string
+          colors?: string[] | null
           cover_url?: string | null
           created_at?: string
           created_by: string
@@ -848,6 +852,8 @@ export type Database = {
         }
         Update: {
           avatar_url?: string | null
+          color_layout?: string
+          colors?: string[] | null
           cover_url?: string | null
           created_at?: string
           created_by?: string
@@ -1605,6 +1611,43 @@ export type Database = {
           },
         ]
       }
+      event_reminder_sent: {
+        Row: {
+          event_id: string
+          lead_minutes: number
+          sent_at: string
+          user_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          event_id: string
+          lead_minutes: number
+          sent_at?: string
+          user_id: string
+        }
+        Update: {
+          event_id?: string
+          lead_minutes?: number
+          sent_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "event_reminder_sent_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "event_reminder_sent_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       event_tags: {
         Row: {
           event_id: string
@@ -2314,33 +2357,59 @@ export type Database = {
       payment_credits: {
         Row: {
           created_at: string
+          earned_id: string | null
           event_id: string | null
+          expires_at: string | null
           id: string
           reason: string
+          reminded_days: number | null
           spots: number
           store_id: string
           user_id: string
+          value_cents: number | null
         }
         ComputedFields: never
         Insert: {
           created_at?: string
+          earned_id?: string | null
           event_id?: string | null
+          expires_at?: string | null
           id?: string
           reason: string
+          reminded_days?: number | null
           spots: number
           store_id: string
           user_id: string
+          value_cents?: number | null
         }
         Update: {
           created_at?: string
+          earned_id?: string | null
           event_id?: string | null
+          expires_at?: string | null
           id?: string
           reason?: string
+          reminded_days?: number | null
           spots?: number
           store_id?: string
           user_id?: string
+          value_cents?: number | null
         }
         Relationships: [
+          {
+            foreignKeyName: "payment_credits_earned_id_fkey"
+            columns: ["earned_id"]
+            isOneToOne: false
+            referencedRelation: "payment_credits"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_credits_earned_id_fkey"
+            columns: ["earned_id"]
+            isOneToOne: false
+            referencedRelation: "payment_credits_open"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "payment_credits_event_id_fkey"
             columns: ["event_id"]
@@ -2844,6 +2913,40 @@ export type Database = {
           hits?: number
           key?: string
           window_start?: string
+        }
+        Relationships: []
+      }
+      search_terms: {
+        Row: {
+          created_at: string
+          day: string
+          device: string
+          id: number
+          region: string | null
+          results: string
+          scope: string
+          term: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          day?: string
+          device: string
+          id?: never
+          region?: string | null
+          results: string
+          scope?: string
+          term: string
+        }
+        Update: {
+          created_at?: string
+          day?: string
+          device?: string
+          id?: never
+          region?: string | null
+          results?: string
+          scope?: string
+          term?: string
         }
         Relationships: []
       }
@@ -3967,6 +4070,7 @@ export type Database = {
           home_city_id: string | null
           notification_prefs: Json | null
           reminder_lead_minutes: number
+          reminder_leads: number[]
           seen_banners: string[]
           updated_at: string
           user_id: string
@@ -3978,6 +4082,7 @@ export type Database = {
           home_city_id?: string | null
           notification_prefs?: Json | null
           reminder_lead_minutes?: number
+          reminder_leads?: number[]
           seen_banners?: string[]
           updated_at?: string
           user_id: string
@@ -3988,6 +4093,7 @@ export type Database = {
           home_city_id?: string | null
           notification_prefs?: Json | null
           reminder_lead_minutes?: number
+          reminder_leads?: number[]
           seen_banners?: string[]
           updated_at?: string
           user_id?: string
@@ -4136,6 +4242,65 @@ export type Database = {
           },
         ]
       }
+      payment_credits_open: {
+        Row: {
+          created_at: string | null
+          event_id: string | null
+          expires_at: string | null
+          id: string | null
+          reason: string | null
+          reminded_days: number | null
+          store_id: string | null
+          user_id: string | null
+          value_cents: number | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string | null
+          event_id?: string | null
+          expires_at?: string | null
+          id?: string | null
+          reason?: string | null
+          reminded_days?: number | null
+          store_id?: string | null
+          user_id?: string | null
+          value_cents?: number | null
+        }
+        Update: {
+          created_at?: string | null
+          event_id?: string | null
+          expires_at?: string | null
+          id?: string | null
+          reason?: string | null
+          reminded_days?: number | null
+          store_id?: string | null
+          user_id?: string | null
+          value_cents?: number | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_credits_event_id_fkey"
+            columns: ["event_id"]
+            isOneToOne: false
+            referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_credits_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "payment_stores"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_credits_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       accept_tournament_invite: {
@@ -4188,6 +4353,10 @@ export type Database = {
         Returns: undefined
       }
       admin_retention: { Args: { p_weeks?: number }; Returns: Json }
+      admin_search_terms: {
+        Args: { p_from: string; p_to: string }
+        Returns: Json
+      }
       admin_traffic_series: { Args: { p_minutes?: number }; Returns: Json }
       admin_user_activity: { Args: { p_user: string }; Returns: Json }
       admin_users: {
@@ -4315,6 +4484,7 @@ export type Database = {
         }
         Returns: string
       }
+      credit_team_spot: { Args: { p_guest_id: string }; Returns: number }
       current_user_is_admin: {
         Args: Record<PropertyKey, never>
         Returns: boolean
@@ -4343,6 +4513,10 @@ export type Database = {
           body: string
           title: string
         }[]
+      }
+      expire_payment_credits: {
+        Args: Record<PropertyKey, never>
+        Returns: number
       }
       find_or_create_dm: { Args: { other_user_id: string }; Returns: string }
       free_agent_visible: { Args: { p_user: string }; Returns: boolean }
@@ -4506,10 +4680,18 @@ export type Database = {
         Returns: undefined
       }
       metrics_storage_mb: { Args: Record<PropertyKey, never>; Returns: number }
+      my_credit_expiry_for_event: {
+        Args: { p_event_id: string }
+        Returns: {
+          credits: number
+          expires_at: string
+        }[]
+      }
       my_credit_for_event: { Args: { p_event_id: string }; Returns: number }
       my_payment_credits: {
         Args: Record<PropertyKey, never>
         Returns: {
+          expiries: Json
           spots: number
           store_id: string
           store_name: string
@@ -4536,6 +4718,16 @@ export type Database = {
         Returns: undefined
       }
       note_migration: { Args: { p_name: string }; Returns: undefined }
+      note_search_term: {
+        Args: {
+          p_device: string
+          p_region: string
+          p_results: number
+          p_scope: string
+          p_term: string
+        }
+        Returns: undefined
+      }
       notification_pref_enabled: {
         Args: {
           p_channel: string
@@ -4553,6 +4745,10 @@ export type Database = {
           p_user_id: string
         }
         Returns: undefined
+      }
+      payment_credit_lifetime: {
+        Args: Record<PropertyKey, never>
+        Returns: string
       }
       payment_cron_secret: { Args: Record<PropertyKey, never>; Returns: string }
       payment_hold_minutes: {
@@ -4576,6 +4772,15 @@ export type Database = {
           program_id: string
         }[]
       }
+      prune_search_terms: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      push_webhook_call: {
+        Args: { p_function: string; p_record: Json; p_table: string }
+        Returns: undefined
+      }
+      push_webhook_secret: { Args: Record<PropertyKey, never>; Returns: string }
       record_payment_matches: {
         Args: { p_matched: Json; p_store_id: string; p_unmatched: Json }
         Returns: number
@@ -4699,6 +4904,7 @@ export type Database = {
         }[]
       }
       search_score: { Args: { p_q: string; p_text: string }; Returns: number }
+      search_term_normalized: { Args: { p_text: string }; Returns: string }
       send_event_reminders: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4769,6 +4975,7 @@ export type Database = {
         Args: { p_hold_id: string; p_reason: string }
         Returns: undefined
       }
+      store_open_credits: { Args: { p_store_id: string }; Returns: Json }
       tournament_open_to_me: { Args: { p_id: string }; Returns: boolean }
       tournament_registration_check: {
         Args: {

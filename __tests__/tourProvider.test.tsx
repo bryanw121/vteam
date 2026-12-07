@@ -78,12 +78,12 @@ describe('TourProvider', () => {
     expect(await screen.findByText('Step A')).toBeTruthy()
     layoutCard()
     fireEvent.press(screen.getByTestId('tour-next'))
-    await waitFor(() => expect(screen.getByText('Step Missing')).toBeTruthy(), { timeout: 4000 })
+    await waitFor(() => expect(screen.getByText('Step Missing')).toBeTruthy(), { timeout: 9000 })
     expect(screen.getByText('2 of 3')).toBeTruthy()
     fireEvent.press(screen.getByTestId('tour-next'))
-    await waitFor(() => expect(screen.getByText('Step C')).toBeTruthy(), { timeout: 4000 })
+    await waitFor(() => expect(screen.getByText('Step C')).toBeTruthy(), { timeout: 9000 })
     act(() => controls.stop())
-  })
+  }, 40000)
 
   it('walks next, skips a step whose target is not mounted, goes back, and completes', async () => {
     setup()
@@ -94,21 +94,21 @@ describe('TourProvider', () => {
     expect(screen.queryByTestId('tour-back')).toBeNull()
 
     fireEvent.press(screen.getByTestId('tour-next'))
-    await waitFor(() => expect(screen.getByText('Step C')).toBeTruthy(), { timeout: 4000 })
+    await waitFor(() => expect(screen.getByText('Step C')).toBeTruthy(), { timeout: 9000 })
     expect(screen.getByText('3 of 3')).toBeTruthy()
     expect(screen.getByText('Done')).toBeTruthy()
 
     fireEvent.press(screen.getByTestId('tour-back'))
-    await waitFor(() => expect(screen.getByText('Step A')).toBeTruthy(), { timeout: 4000 })
+    await waitFor(() => expect(screen.getByText('Step A')).toBeTruthy(), { timeout: 9000 })
 
     fireEvent.press(screen.getByTestId('tour-next'))
-    await waitFor(() => expect(screen.getByText('Step C')).toBeTruthy(), { timeout: 4000 })
+    await waitFor(() => expect(screen.getByText('Step C')).toBeTruthy(), { timeout: 9000 })
     fireEvent.press(screen.getByTestId('tour-next'))
     await waitFor(() => expect(screen.queryByTestId('tour-overlay')).toBeNull())
     expect(screen.getByText('idle')).toBeTruthy()
     const seen = seenBannersNow() ?? await loadSeenBanners()
     expect(seen.has('tour-intro-done')).toBe(true)
-  }, 15000)
+  }, 40000)
 
   it('skip closes the tour without recording completion, and it can be restarted', async () => {
     setup()

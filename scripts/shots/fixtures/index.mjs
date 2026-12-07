@@ -55,7 +55,7 @@ export function buildFixtures(now) {
 
   // ─── Clubs ─────────────────────────────────────────────────────────────────
   const clubs = [
-    { id: C.eastside, name: 'Eastside Sand Social', description: 'Casual-competitive sand doubles and 4s on the east side. All levels welcome, bring water.', membership_type: 'open', created_by: ME, avatar_url: null, cover_url: null, created_at: t.iso(-180), major_city_id: IDS.city.austin },
+    { id: C.eastside, name: 'Eastside Sand Social', description: 'Casual-competitive sand doubles and 4s on the east side. All levels welcome, bring water.', membership_type: 'open', created_by: ME, avatar_url: null, cover_url: null, colors: ['#0F6E56', '#854F0B'], color_layout: 'diagonal', created_at: t.iso(-180), major_city_id: IDS.city.austin },
     { id: C.indoor, name: 'Austin Indoor League', description: 'Weeknight 6s at the rec centers. B through AA divisions, rotating teams each season.', membership_type: 'open', created_by: P.jordanr, avatar_url: null, cover_url: null, created_at: t.iso(-240), major_city_id: IDS.city.austin },
     { id: C.zilker, name: 'Zilker Grass Crew', description: 'Grass triples at Zilker Park every weekend the weather cooperates.', membership_type: 'invite', created_by: P.sofiag, avatar_url: null, cover_url: null, created_at: t.iso(-90), major_city_id: IDS.city.austin },
     { id: C.juniors, name: 'Round Rock Rally', description: 'North Austin pickup. Mostly indoor, some sand in summer.', membership_type: 'open', created_by: P.aishak, avatar_url: null, cover_url: null, created_at: t.iso(-30), major_city_id: IDS.city.austin },
@@ -400,7 +400,7 @@ export function buildFixtures(now) {
     { item_id: id('e3000000', 1), event_id: E.sundaySand, user_id: P.priyap, quantity: 1, created_at: t.iso(-1) },
     { item_id: id('e3000000', 2), event_id: E.sundaySand, user_id: P.jordanr, quantity: 1, created_at: t.iso(-1) },
   ]
-  const user_settings = [{ user_id: ME, home_city_id: IDS.city.austin, seen_banners: [], reminder_lead_minutes: 120, hidden_feed, updated_at: t.iso(-3) }]
+  const user_settings = [{ user_id: ME, home_city_id: IDS.city.austin, seen_banners: [], reminder_lead_minutes: 120, reminder_leads: [1440, 120], hidden_feed, updated_at: t.iso(-3) }]
   const chat_silences = [{ user_id: ME, silenced_user_id: P.hannahs, created_at: t.iso(-8) }]
 
   // Court queue for open play (#333): Sundays' two teams, Purple on a two-game streak.

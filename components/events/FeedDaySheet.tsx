@@ -1,11 +1,11 @@
 import React, { useMemo } from 'react'
-import { StyleSheet, TouchableOpacity, View } from 'react-native'
+import { ScrollView, StyleSheet, TouchableOpacity, View, useWindowDimensions } from 'react-native'
 import { Text } from '../ui/Text'
 import { BottomSheet } from '../ui/BottomSheet'
 import { Hatch } from '../ui/Hatch'
-import { TIGHT_TEXT_SCALE, theme } from '../../constants'
+import { BREAKPOINTS, TIGHT_TEXT_SCALE, theme } from '../../constants'
 import { FEED_DAY_COPY } from '../../constants/copy'
-import { daySheetWeeks } from '../../utils/feedWindow'
+import { daySheetMonths } from '../../utils/feedWindow'
 import { formatDate } from '../../utils/dateFormat'
 import type { FeedDaySheetProps } from '../../types'
 
@@ -17,12 +17,17 @@ function spoken(date: string): string {
 }
 
 /**
- * The day picker (Dec 4 2026): this week through the week after the feed window, Sunday first.
- * A lavender band covers the days the feed shows; later days are struck through and can't be
- * picked, so how far ahead we look reads without words. A dot marks a day with games.
+ * The day picker (Dec 4 2026; a standard calendar since Dec 6, #573): one block per month with
+ * its name above it, Sunday first, blanks before the 1st. A lavender band covers the days the
+ * feed shows; later days are struck through and can't be picked, so how far ahead we look reads
+ * without words. A dot marks a day with games. On phones the months scroll inside the sheet
+ * (the desktop dialog scrolls its own body).
  */
 export default function FeedDaySheet({ visible, today, selectedDate, markedDates, onSelect, onDismiss }: FeedDaySheetProps) {
-  const weeks = useMemo(() => daySheetWeeks(today), [today])
+  const months = useMemo(() => daySheetMonths(today), [today])
+  const { width, height } = useWindowDimensions()
+  const Scroll = width >= BREAKPOINTS.sidebar ? View : ScrollView
+  const scrollProps = width >= BREAKPOINTS.sidebar ? {} : { style: { maxHeight: Math.round(height * 0.6) }, testID: 'day-sheet-months' }
   const anyDay = selectedDate === today
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} title={FEED_DAY_COPY.sheetTitle}>
@@ -42,48 +47,55 @@ export default function FeedDaySheet({ visible, today, selectedDate, markedDates
             <Text key={i} style={styles.weekday} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{d}</Text>
           ))}
         </View>
-        {weeks.map(week => (
-          <View key={week[0].date} style={styles.row}>
-            {week.map(cell => {
-              const selected = cell.date === selectedDate
-              const isToday = cell.date === today
-              const games = cell.inWindow && !!markedDates[cell.date]?.marked
-              const beyond = !cell.past && !cell.inWindow
-              return (
-                <View
-                  key={cell.date}
-                  style={[
-                    styles.cellWrap,
-                    cell.inWindow && styles.band,
-                    cell.bandStart && styles.bandStart,
-                    cell.bandEnd && styles.bandEnd,
-                  ]}
-                >
-                  {beyond && <Hatch />}
-                  <TouchableOpacity
-                    disabled={!cell.inWindow}
-                    onPress={() => onSelect(cell.date)}
-                    accessibilityRole="button"
-                    accessibilityLabel={`${spoken(cell.date)}, ${games ? FEED_DAY_COPY.games : cell.inWindow ? FEED_DAY_COPY.noGames : FEED_DAY_COPY.notShown}`}
-                    accessibilityState={{ selected, disabled: !cell.inWindow }}
-                    aria-pressed={selected}
-                    testID={`day-sheet-${cell.date}`}
-                    style={[styles.cell, selected && styles.cellSelected, isToday && !selected && styles.cellToday]}
-                  >
-                    <Text style={styles.month} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{cell.month}</Text>
-                    <Text
-                      maxFontSizeMultiplier={TIGHT_TEXT_SCALE}
-                      style={[styles.day, !cell.inWindow && styles.dayOut, selected && styles.daySelected]}
+        <Scroll {...scrollProps}>
+          {months.map(month => (
+            <View key={month.key} style={styles.monthBlock} testID={`day-sheet-month-${month.key}`}>
+              <Text style={styles.monthTitle} accessibilityRole="header">{month.title}</Text>
+              {month.weeks.map((week, wi) => (
+              <View key={`${month.key}-${wi}`} style={styles.row}>
+                {week.map((cell, ci) => {
+                  if (!cell) return <View key={`blank-${ci}`} style={styles.cellWrap} />
+                  const selected = cell.date === selectedDate
+                  const isToday = cell.date === today
+                  const games = cell.inWindow && !!markedDates[cell.date]?.marked
+                  const beyond = !cell.past && !cell.inWindow
+                  return (
+                    <View
+                      key={cell.date}
+                      style={[
+                        styles.cellWrap,
+                        cell.inWindow && styles.band,
+                        cell.bandStart && styles.bandStart,
+                        cell.bandEnd && styles.bandEnd,
+                      ]}
                     >
-                      {cell.day}
-                    </Text>
-                    <View style={[styles.dot, games && (selected ? styles.dotOnSelected : styles.dotOn)]} />
-                  </TouchableOpacity>
-                </View>
-              )
-            })}
-          </View>
-        ))}
+                      {beyond && <Hatch />}
+                      <TouchableOpacity
+                        disabled={!cell.inWindow}
+                        onPress={() => onSelect(cell.date)}
+                        accessibilityRole="button"
+                        accessibilityLabel={`${spoken(cell.date)}, ${games ? FEED_DAY_COPY.games : cell.inWindow ? FEED_DAY_COPY.noGames : FEED_DAY_COPY.notShown}`}
+                        accessibilityState={{ selected, disabled: !cell.inWindow }}
+                        aria-pressed={selected}
+                        testID={`day-sheet-${cell.date}`}
+                        style={[styles.cell, selected && styles.cellSelected, isToday && !selected && styles.cellToday]}
+                      >
+                        <Text
+                          maxFontSizeMultiplier={TIGHT_TEXT_SCALE}
+                          style={[styles.day, !cell.inWindow && styles.dayOut, selected && styles.daySelected]}
+                        >
+                          {cell.day}
+                        </Text>
+                        <View style={[styles.dot, games && (selected ? styles.dotOnSelected : styles.dotOn)]} />
+                      </TouchableOpacity>
+                    </View>
+                  )
+                })}
+              </View>
+            ))}
+            </View>
+          ))}
+        </Scroll>
         <View style={styles.key} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
           <View style={styles.keyItem}>
             <View style={styles.keyBand} />
@@ -129,7 +141,8 @@ const styles = StyleSheet.create({
   cell: { width: 44, height: CELL, borderRadius: theme.radius.md, alignItems: 'center', justifyContent: 'center' },
   cellSelected: { backgroundColor: theme.colors.primary },
   cellToday: { borderWidth: 2, borderColor: theme.colors.primary },
-  month: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, lineHeight: 12, height: 12, color: theme.colors.primaryText },
+  monthBlock: { gap: 6, marginBottom: theme.spacing.md },
+  monthTitle: { fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: theme.colors.text, marginTop: theme.spacing.xs },
   day: { fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: theme.colors.text },
   dayOut: { color: theme.colors.subtext, opacity: 0.55 },
   daySelected: { color: theme.colors.white },

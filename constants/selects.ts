@@ -65,7 +65,7 @@ export const EVENT_EDIT_SELECT =
 
 /** Event detail: the row, its host, every attendee with profile, and its tags. */
 export const EVENT_DETAIL_SELECT =
-  `${EVENT_DETAIL_COLUMNS}, profiles!events_created_by_fkey (${PROFILE_BRIEF}), event_attendees (${ATTENDEE_SELECT}), event_tags (tag_id, tags (id, name, category, display_order))`
+  `${EVENT_DETAIL_COLUMNS}, profiles!events_created_by_fkey (${PROFILE_BRIEF}), event_attendees (${ATTENDEE_SELECT}), event_tags (tag_id, tags (id, name, category, display_order)), clubs (id, name, avatar_url, colors, color_layout)`
 
 /**
  * Tournaments reach clubs through club_id and through tournament_clubs (#401), so an

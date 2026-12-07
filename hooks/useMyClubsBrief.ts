@@ -14,7 +14,7 @@ export function useMyClubsBrief(userId: string | null, enabled: boolean): ClubBr
     async () => {
       const { data, error } = await supabase
         .from('club_members')
-        .select('club:clubs(id, name, avatar_url)')
+        .select('club:clubs(id, name, avatar_url, colors, color_layout)')
         .eq('user_id', userId as string)
         .order('joined_at', { ascending: true })
         .limit(12)

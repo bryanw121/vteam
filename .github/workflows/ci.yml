@@ -106,7 +106,16 @@ jobs:
           # beta's schema dump is loaded in the next step instead.
           mv supabase/migrations /tmp/supabase_migrations_bak
           trap 'mv /tmp/supabase_migrations_bak supabase/migrations' EXIT
-          supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector
+          # The images come from a public registry that answers "Rate exceeded" when busy
+          # (Dec 5 2026: main and four PRs red for it): try three times, waiting longer each time.
+          for attempt in 1 2 3; do
+            supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector && exit 0
+            [ "$attempt" = 3 ] && break
+            echo "::warning::supabase start failed (attempt $attempt), retrying in $((attempt * 45)) s"
+            supabase stop --no-backup >/dev/null 2>&1 || true
+            sleep $((attempt * 45))
+          done
+          exit 1
       - name: Load beta schema + reference rows into local Postgres
         if: steps.check-secret.outputs.configured == 'true'
         env:
@@ -132,6 +141,12 @@ jobs:
           for tbl in public.tags public.major_cities public.app_config; do
             psql "$BETA_DB_URL" -v ON_ERROR_STOP=1 -c "\copy $tbl to stdout" | psql "$LOCAL_DB_URL" -v ON_ERROR_STOP=1 -c "\copy $tbl from stdin"
           done
+      - name: Leave out other open PRs' changes on beta
+        if: steps.check-secret.outputs.configured == 'true'
+        env:
+          LOCAL_DB_URL: postgresql://postgres:postgres@127.0.0.1:54322/postgres
+        # beta is shared: another PR's migration on it broke every other PR's pgTAP (Dec 6 2026, #569).
+        run: node scripts/isolate-pr-schema.mjs --db-url "$LOCAL_DB_URL"
       - name: Migration up -> down -> up round-trip
         if: steps.check-secret.outputs.configured == 'true' && github.event_name == 'pull_request'
         env:
