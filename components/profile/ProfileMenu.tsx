@@ -1,5 +1,6 @@
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Text } from '../ui/Text'
+import { TONE_COLOR } from '../../constants/tones'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { APP_NAME, shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import type { SettingsSection } from '../../utils/routes'
@@ -26,13 +27,6 @@ type Props = {
   creditCount?: number
 }
 
-const TONE_COLOR: Record<Tone, string> = {
-  primary: theme.colors.primaryText,
-  cool: theme.colors.cool,
-  hot: theme.colors.hot,
-  warning: theme.colors.warning,
-  sub: theme.colors.subtext,
-}
 
 
 const rowKey = (row: MenuRow) => ('section' in row ? row.section : row.action)

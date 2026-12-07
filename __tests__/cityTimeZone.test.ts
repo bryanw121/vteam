@@ -17,52 +17,17 @@ import { cityWall } from './helpers/clock'
 // getDate/getMonth) is zone-free and not counted.
 const ROOT = resolve(__dirname, '..')
 
-/** Files that still use the device's zone (some only for calendar math or their own timestamps). Only shrinks. */
-const NOT_YET = new Set<string>([
-  'app/(app)/(tabs)/settings/payments.tsx',
-  'app/(app)/scores/[id]/index.tsx',
-  'app/(app)/tournaments.tsx',
-  'components/ClubPostCard.tsx',
-  'components/DatePickerField.web.tsx',
-  'components/ExternalProgramCard.tsx',
-  'components/MessageBubble.tsx',
-  'components/club/PollBlock.tsx',
-  'components/event/ForecastRow.tsx',
-  'components/events/CalendarPagers.tsx',
-  'components/events/EventsHeader.tsx',
-  'components/events/FeedDay.tsx',
-  'components/events/FeedDaySheet.tsx',
-  'components/metrics/ReportsPanel.tsx',
-  'components/profile/TrophyCase.tsx',
-  'components/programs/ProgramSheet.tsx',
-  'components/tournament/MatchEditForm.tsx',
-  'components/tournament/OverviewTab.tsx',
-  'components/tournament/ScheduleTab.tsx',
-  'components/tournament/TournamentHero.tsx',
-  'components/tournament/create/PreviewStep.tsx',
-  'lib/schelagg.ts',
-  'lib/scoresheet/copySteps.ts',
-  'lib/scoresheet/officialLayout.ts',
-  'lib/scoresheet/teamStore.ts',
-  'utils/adFree.ts',
-  'utils/calendarWeeks.ts',
-  'utils/chatUtils.ts',
-  'utils/courts.ts',
-  'utils/crashRecovery.ts',
-  'utils/eventShare.ts',
-  'utils/feedDays.ts',
-  'utils/feedFirstMonths.ts',
-  'utils/feedFirstSpan.ts',
-  'utils/feedWindow.ts',
-  'utils/hostForm.ts',
-  'utils/index.ts',
-  'utils/metrics.ts',
-  'utils/monthKeys.ts',
-  'utils/notificationUtils.ts',
-  'utils/recurrence.ts',
-])
-
-const DEVICE_ZONE = /\.(getHours|getMinutes|getDay|toDateString)\(\)|\bformat(Time|Date|DateTime)\((?![^)]*timeZone)/
+/**
+ * Every file is held to it (#527 part 3 emptied the old not-yet list). A line that reads clock
+ * fields on purpose says why in a note on that line, which a reviewer sees:
+ *  - `// wall clock: …` for dates built from a day or a picker's wall value (`new Date(y, m, d)`,
+ *    a calendar cell, the host form), where the device zone only does arithmetic;
+ *  - `// device clock: …` for times the phone itself owns (a scoresheet kept at the court, which
+ *    months to fetch, a fallback with no Intl).
+ */
+const NOTE = /\/\/ (wall|device) clock\b/
+const CLOCK_READ = /\.(getHours|getMinutes|getDay|toDateString)\(\)/
+const FORMAT_CALL = /\bformat(Time|Date|DateTime)\(/g
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {
@@ -72,12 +37,32 @@ function sources(dir: string): string[] {
   })
 }
 
+/** The text of a call from its opening parenthesis to the matching close. */
+function callText(src: string, open: number): string {
+  let depth = 0
+  for (let i = open; i < src.length; i++) {
+    if (src[i] === '(') depth++
+    else if (src[i] === ')' && --depth === 0) return src.slice(open, i + 1)
+  }
+  return src.slice(open)
+}
+
 export function usesDeviceZone(src: string): boolean {
-  return src.split('\n').some(line => {
+  const lines = src.split('\n')
+  let offset = 0
+  for (const line of lines) {
     const t = line.trim()
-    if (t.startsWith('//') || t.startsWith('*') || t.startsWith('/*')) return false
-    return DEVICE_ZONE.test(line)
-  })
+    const skip = t.startsWith('//') || t.startsWith('*') || t.startsWith('/*') || NOTE.test(line)
+    if (!skip) {
+      if (CLOCK_READ.test(line)) return true
+      for (const m of line.matchAll(FORMAT_CALL)) {
+        const open = offset + (m.index ?? 0) + m[0].length - 1
+        if (!callText(src, open).includes('timeZone')) return true
+      }
+    }
+    offset += line.length + 1
+  }
+  return false
 }
 
 const files = ['app', 'components', 'hooks', 'utils', 'lib', 'contexts']
@@ -94,14 +79,13 @@ describe('game times in the city zone (#527)', () => {
     expect(usesDeviceZone('cityTime(d)')).toBe(false)
     expect(usesDeviceZone('const day = d.getDate()')).toBe(false)
     expect(usesDeviceZone('// d.getHours()')).toBe(false)
+    expect(usesDeviceZone("formatTime(d, {\n  hour: 'numeric', timeZone: zone,\n})")).toBe(false)
+    expect(usesDeviceZone('const w = cell.getDay() // wall clock: built from y, m, d')).toBe(false)
+    expect(usesDeviceZone('const w = cell.getDay() // just because')).toBe(true)
   })
 
-  it('no new file shows a time on the phone\'s clock', () => {
-    expect(files.filter(f => !NOT_YET.has(f))).toEqual([])
-  })
-
-  it('the not-yet list only shrinks', () => {
-    expect([...NOT_YET].filter(f => !files.includes(f))).toEqual([])
+  it('no file shows a time on the phone\'s clock without a note saying why', () => {
+    expect(files).toEqual([])
   })
 })
 

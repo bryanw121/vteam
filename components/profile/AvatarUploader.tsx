@@ -48,7 +48,7 @@ export function AvatarUploader({ profile, uploader, editMode, size = AVATAR_SIZE
 
       {uploader.pending && (
         <Modal transparent animationType="fade" onRequestClose={uploader.cancel}>
-          <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.75)', alignItems: 'center', justifyContent: 'center', padding: theme.spacing.xl }}>
+          <View style={{ flex: 1, backgroundColor: theme.colors.overlay, alignItems: 'center', justifyContent: 'center', padding: theme.spacing.xl }}>
             <View style={{
               backgroundColor: theme.colors.card,
               borderRadius: theme.radius.xl,

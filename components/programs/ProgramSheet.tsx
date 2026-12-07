@@ -7,7 +7,7 @@ import { SheetRow } from '../events/OutsideSessionSheet'
 import { shared, theme } from '../../constants'
 import { EXTERNAL_ARROW, PROGRAM_SHEET_COPY } from '../../constants/copy'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
-import { formatDate } from '../../utils/dateFormat'
+import { cityDate } from '../../utils/cityTime'
 import {
   programDeadline, programDivisions, programPrice, programRelative, programUrgency, programWhen,
 } from '../../utils/externalPrograms'
@@ -33,7 +33,7 @@ function ProgramDetails({ program: p, onFindTeam, onScores }: Omit<ProgramSheetP
   const label = p.status === 'closed' || p.status === 'full' ? `See it at ${p.org}` : `Sign up with ${p.org}`
   const finder = takesFreeAgents(p, today)
   const scores = p.kind === 'tournament' && !!sheetScoresUrl(p.id)
-  const checked = p.checked_at ? formatDate(new Date(p.checked_at), { month: 'short', day: 'numeric' }) : null
+  const checked = p.checked_at ? cityDate(new Date(p.checked_at), { month: 'short', day: 'numeric' }) : null
 
   return (
     <View testID="program-sheet">

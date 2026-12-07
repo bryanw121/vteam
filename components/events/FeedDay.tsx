@@ -13,21 +13,26 @@ const FeedDaySheet = lazy(() => import('./FeedDaySheet'))
 const PILL_HIT = hitV(36)
 const CLEAR_HIT = hitSquare(24)
 
+/** "Thu, Dec 10 – Sun, Dec 13" for a picked range. */
+export function rangePillLabel(from: string, to: string): string {
+  return `${dayPillLabel(from)} – ${dayPillLabel(to)}`
+}
+
 /** "Sat, Dec 12" for a picked day. */
 export function dayPillLabel(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
-  return formatDate(new Date(y, m - 1, d), { weekday: 'short', month: 'short', day: 'numeric' })
+  return formatDate(new Date(y, m - 1, d), { weekday: 'short', month: 'short', day: 'numeric' }) // wall clock: built from a date key
 }
 
 /**
- * The Events header's day pill (Dec 4 2026, replacing the time-of-day "When" pill, whose choices
- * moved to the Filter sheet): "Any day" opens a calendar of the feed's window; a picked day shows
- * as "Sat, Dec 12 ✕", and ✕ goes back to today.
+ * The Events header's day pill (Dec 4 2026): "Any day" opens a calendar of the feed's window, where
+ * a start day and an end day pick a range, like Google Flights (Dec 7 2026). A picked day shows as
+ * "Sat, Dec 12 ✕", a range as "Thu, Dec 10 – Sun, Dec 13 ✕", and ✕ goes back to any day.
  */
-export function FeedDayPill({ today, selectedDate, markedDates, onSelect }: FeedDayPillProps) {
+export function FeedDayPill({ today, selectedDate, rangeEnd, markedDates, onSelect, onSelectRange }: FeedDayPillProps) {
   const [open, setOpen] = useState(false)
-  const picked = selectedDate !== today
-  const label = picked ? dayPillLabel(selectedDate) : FEED_DAY_COPY.any
+  const picked = selectedDate !== today || !!rangeEnd
+  const label = rangeEnd ? rangePillLabel(selectedDate, rangeEnd) : picked ? dayPillLabel(selectedDate) : FEED_DAY_COPY.any
   return (
     <>
       <View style={[styles.pill, picked && styles.pillActive]}>
@@ -64,8 +69,10 @@ export function FeedDayPill({ today, selectedDate, markedDates, onSelect }: Feed
             visible={open}
             today={today}
             selectedDate={selectedDate}
+            rangeEnd={rangeEnd}
             markedDates={markedDates}
             onSelect={date => { onSelect(date); setOpen(false) }}
+            onSelectRange={(from, to) => { onSelectRange(from, to); setOpen(false) }}
             onDismiss={() => setOpen(false)}
           />
         </Suspense>
@@ -89,7 +96,7 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.bodySemiBold,
     fontSize: theme.font.size.sm,
     color: theme.colors.text,
-    maxWidth: 140,
+    maxWidth: 220,
   },
   pillTextActive: { color: theme.colors.white },
   clear: {

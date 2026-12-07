@@ -30,7 +30,7 @@ export function formatEventDate(dateString: string, style: 'short' | 'long' = 's
  */
 export function formatCommentTime(iso: string): string {
   const normalized = /[Z+]/.test(iso) ? iso : iso + 'Z'
-  return formatDateTime(new Date(normalized), {
+  return cityDateTime(new Date(normalized), {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
@@ -127,7 +127,7 @@ export function startOfToday() {
 }
 
 import { parseEventDate } from './eventDate'
-import { formatDate, formatDateTime } from './dateFormat'
+import { formatDate } from './dateFormat'
 import { cityDateKey, cityDateTime } from './cityTime'
 
 export { parseEventDate }
@@ -152,7 +152,7 @@ export function dayLabel(dateKey: string, todayKey: string): string {
   if (dateKey === todayKey) return 'Today'
   const [y, m, d] = todayKey.split('-').map(Number)
   if (dateKey === localDateKey(new Date(y, m - 1, d + 1))) return 'Tomorrow'
-  return formatDate(new Date(dateKey + 'T00:00:00'), { weekday: 'short', month: 'short', day: 'numeric' })
+  return formatDate(new Date(dateKey + 'T00:00:00'), { weekday: 'short', month: 'short', day: 'numeric' }) // wall clock: built from a date key
 }
 
 /** Calendar key for an event: its day in the city it's in, not on the viewer's phone (#527). */

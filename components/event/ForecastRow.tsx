@@ -6,7 +6,6 @@ import { FORECAST_COPY } from '../../constants/weather'
 import { useForecast } from '../../hooks/useForecast'
 import { eventCourt, forecastSummary, forecastWindow, pickForecastHours } from '../../utils/forecast'
 import type { EventWithDetails, ForecastCell } from '../../types'
-import { formatTime } from '../../utils/dateFormat'
 import { cityTime } from '../../utils/cityTime'
 
 type Props = { event: EventWithDetails }
@@ -75,7 +74,7 @@ export function ForecastRow({ event }: Props) {
   if (!summary) return null
   const headColor = summary.tone === 'heat' ? theme.colors.warm : summary.tone === 'rain' ? theme.colors.accent : theme.colors.text
   const updated = new Date(forecast.updatedAt)
-  const updatedLabel = Number.isFinite(updated.getTime()) ? formatTime(updated, { hour: 'numeric', minute: '2-digit' }) : ''
+  const updatedLabel = Number.isFinite(updated.getTime()) ? cityTime(updated, { hour: 'numeric', minute: '2-digit' }) : ''
 
   return (
     <>
