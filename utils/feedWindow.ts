@@ -38,8 +38,6 @@ export function feedWindowLastMonth(today: string, end = feedWindowEnd(today)): 
 export type DaySheetCell = {
   date: string
   day: number
-  /** Short month name on the 1st of a month ("Jan"), else ''. */
-  month: string
   past: boolean
   inWindow: boolean
   /** Ends of the window band on this row: round that side. */
@@ -47,38 +45,53 @@ export type DaySheetCell = {
   bandEnd: boolean
 }
 
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+export type DaySheetMonth = {
+  /** YYYY-MM */
+  key: string
+  /** "December 2026" */
+  title: string
+  /** Sunday-first rows; null where a day belongs to the month before or after. */
+  weeks: (DaySheetCell | null)[][]
+}
+
+const MONTH_NAMES = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 
 /**
- * The day sheet's weeks, Sunday first: from the week holding today through the week after the
- * window's last day, so the struck-through days past it show where the window stops.
+ * The day sheet as a standard calendar (Dec 6 2026, #573): one block per month, today's month
+ * through the month the window ends in, each a "December 2026" heading over Sunday-first rows
+ * with blanks before the 1st and after the last day. Days before today and after the window
+ * can't be picked; the window carries the band.
  */
-export function daySheetWeeks(today: string, end = feedWindowEnd(today)): DaySheetCell[][] {
+export function daySheetMonths(today: string, end = feedWindowEnd(today)): DaySheetMonth[] {
   const t = parse(today)
-  const first = new Date(t.getFullYear(), t.getMonth(), t.getDate() - t.getDay())
   const e = parse(end)
-  const lastSaturday = new Date(e.getFullYear(), e.getMonth(), e.getDate() + (6 - e.getDay()) + 7)
-  const weeks: DaySheetCell[][] = []
-  for (let d = first; d <= lastSaturday; ) {
-    const week: DaySheetCell[] = []
-    for (let i = 0; i < 7; i++) {
+  const months: DaySheetMonth[] = []
+  for (let m = new Date(t.getFullYear(), t.getMonth(), 1); m <= e; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+    const daysIn = new Date(m.getFullYear(), m.getMonth() + 1, 0).getDate()
+    const cells: (DaySheetCell | null)[] = Array.from({ length: m.getDay() }, () => null)
+    for (let day = 1; day <= daysIn; day++) {
+      const d = new Date(m.getFullYear(), m.getMonth(), day)
       const k = key(d)
       const inWindow = inFeedWindow(k, today, end)
-      week.push({
+      const col = d.getDay()
+      cells.push({
         date: k,
-        day: d.getDate(),
-        month: d.getDate() === 1 ? MONTHS[d.getMonth()] : '',
+        day,
         past: k < today,
         inWindow,
-        bandStart: inWindow && (i === 0 || k === today),
-        bandEnd: inWindow && (i === 6 || k === end),
+        bandStart: inWindow && (col === 0 || day === 1 || k === today),
+        bandEnd: inWindow && (col === 6 || day === daysIn || k === end),
       })
-      d = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1)
     }
-    weeks.push(week)
+    while (cells.length % 7) cells.push(null)
+    const weeks: (DaySheetCell | null)[][] = []
+    for (let i = 0; i < cells.length; i += 7) weeks.push(cells.slice(i, i + 7))
+    months.push({ key: k2(m), title: `${MONTH_NAMES[m.getMonth()]} ${m.getFullYear()}`, weeks })
   }
-  return weeks
+  return months
 }
+
+const k2 = (m: Date) => `${m.getFullYear()}-${String(m.getMonth() + 1).padStart(2, '0')}`
 
 /** How many days the week strip shows: the window plus two struck-through days past it. */
 export function stripDayCount(days = FEED_WINDOW_DAYS): number {

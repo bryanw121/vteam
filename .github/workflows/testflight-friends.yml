@@ -1,0 +1,60 @@
+name: TestFlight testers
+
+# Every new iOS build number reaches the external TestFlight group "Friends" with no one tapping
+# anything (Dec 5 2026: build 7 sat on Expo because it was built from a branch, and .eas/workflows/
+# testflight.yml only uploads builds it makes itself). Each run: upload the newest production build
+# if App Store Connect doesn't have it, then add it to Friends and ask for Beta App Review.
+# TestFlight only: nothing here submits for App Store review.
+# Skips with a notice until these repository secrets exist: EXPO_TOKEN, ASC_KEY_ID, ASC_ISSUER_ID,
+# ASC_PRIVATE_KEY (App Store Connect > Users and Access > Integrations > Team keys, role App Manager).
+
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: testflight-friends
+  cancel-in-progress: false
+
+jobs:
+  testers:
+    name: Get the newest build to testers
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ready?
+        id: ready
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: |
+          if [ -z "$EXPO_TOKEN" ] || [ -z "$ASC_KEY_ID" ] || [ -z "$ASC_ISSUER_ID" ] || [ -z "$ASC_PRIVATE_KEY" ]; then
+            echo "::notice::App Store Connect API key secrets aren't set yet. Skipping."
+            echo "go=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.go == 'true'
+        with:
+          node-version: 20
+      - uses: expo/expo-github-action@v8
+        if: steps.ready.outputs.go == 'true'
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Install
+        if: steps.ready.outputs.go == 'true'
+        run: npm ci --ignore-scripts
+      - name: Upload and distribute
+        if: steps.ready.outputs.go == 'true'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_PRIVATE_KEY: ${{ secrets.ASC_PRIVATE_KEY }}
+        run: node scripts/testflight-friends.mjs

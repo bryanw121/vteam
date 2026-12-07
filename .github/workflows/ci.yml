@@ -106,7 +106,16 @@ jobs:
           # beta's schema dump is loaded in the next step instead.
           mv supabase/migrations /tmp/supabase_migrations_bak
           trap 'mv /tmp/supabase_migrations_bak supabase/migrations' EXIT
-          supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector
+          # The images come from a public registry that answers "Rate exceeded" when busy
+          # (Dec 5 2026: main and four PRs red for it): try three times, waiting longer each time.
+          for attempt in 1 2 3; do
+            supabase start -x studio,imgproxy,inbucket,edge-runtime,logflare,vector && exit 0
+            [ "$attempt" = 3 ] && break
+            echo "::warning::supabase start failed (attempt $attempt), retrying in $((attempt * 45)) s"
+            supabase stop --no-backup >/dev/null 2>&1 || true
+            sleep $((attempt * 45))
+          done
+          exit 1
       - name: Load beta schema + reference rows into local Postgres
         if: steps.check-secret.outputs.configured == 'true'
         env:

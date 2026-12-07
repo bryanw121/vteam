@@ -4,6 +4,7 @@ import { Spinner } from '../ui/Spinner'
 import { GoogleLogo } from '../GoogleLogo'
 import { shared, theme } from '../../constants'
 import type { AuthCtaProps, GoogleButtonProps } from '../../types'
+import { isBetaSite } from '../BetaSiteBadge'
 
 /** The form's one big action: an ink pill ("Sign in", "Create account", "Send code"). */
 export function AuthCta({ label, onPress, loading, disabled, testID }: AuthCtaProps) {
@@ -23,6 +24,8 @@ export function AuthCta({ label, onPress, loading, disabled, testID }: AuthCtaPr
 }
 
 export function GoogleButton({ loading, onPress, disabled }: GoogleButtonProps) {
+  // The beta site has no Google sign-in (#542): friends there sign in with a username.
+  if (isBetaSite()) return null
   return (
     <TouchableOpacity style={shared.authGoogle} onPress={onPress} disabled={disabled || loading} accessibilityRole="button" testID="auth-google">
       {loading ? <Spinner size="small" color={theme.colors.subtext} /> : <GoogleLogo size={18} />}
@@ -32,6 +35,7 @@ export function GoogleButton({ loading, onPress, disabled }: GoogleButtonProps) 
 }
 
 export function OrWithEmail() {
+  if (isBetaSite()) return null
   return (
     <View style={shared.authOr}>
       <View style={shared.authOrLine} />

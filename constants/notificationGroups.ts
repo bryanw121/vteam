@@ -11,9 +11,9 @@ import type { NotificationGroup, NotificationPrefType, ReminderLeadMinutes } fro
  */
 export const NOTIFICATION_GROUPS: readonly NotificationGroup[] = [
   {
-    id: 'my_games', label: 'My games', subtitle: 'Reminders, changes, cancellations, waitlist',
+    id: 'my_games', label: 'My games', subtitle: 'Reminders, changes, game discussions, waitlist',
     icon: 'calendar-outline', color: 'primaryText',
-    types: ['event_reminder', 'event_material_change', 'event_cancelled', 'waitlist_promoted', 'event_announcement', 'request_approved', 'request_denied'],
+    types: ['event_reminder', 'event_material_change', 'event_cancelled', 'waitlist_promoted', 'event_announcement', 'event_discussion', 'request_approved', 'request_denied'],
   },
   {
     id: 'messages', label: 'Messages', subtitle: 'DMs and club chats · @mentions always',

@@ -102,6 +102,7 @@ export const NOTIFICATION_PREF_TYPES = [
   'new_game',
   'club_poll',
   'tournament_updated',
+  'event_discussion',
 ] as const
 
 /** Must match the `notifications_notification_type_check` constraint in Supabase exactly. */
@@ -2938,6 +2939,10 @@ export type ChatRoomHeaderProps = {
   isClub: boolean
   onBack: () => void
   onOpenMenu?: (anchor: AnchorRect) => void
+  /** Tapping the picture or name: the player's profile (DM) or the club page (#575). */
+  onOpenTitle?: () => void
+  /** What that opens, for screen readers: "Open Ana Lee's profile". */
+  openTitleLabel?: string
 }
 
 /** The reply / edit strip above the chat input. */
