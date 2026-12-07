@@ -18,6 +18,7 @@ export const RULES = {
   'page-overflow': 'The page scrolls sideways (wider than the viewport).',
   'card-overflow': 'Something spills out of a card (Nov 30 2026: the share button hung over the card edge and covered the ⋯ menu): a control laid over a card that reaches its edge, two laid-over controls that cover each other, or text wider than its own box. Keep overlays inside the card (8 pt from the edge), give the card room for them, and give text room.',
   'button-shape': 'A filled action (primary, ink or lavender fill, up to 60 pt tall, with a label) that is not a pill. Use Button, or radius.full on the drawn control.',
+  'card-outline': 'A card drawn with a 1 px border-coloured outline and no shadow (#443: the inbox was the last outlined list). Cards sit on the page with theme.shadow.card and no outline (shared.card); inputs, chips and pills are not cards.',
 }
 
 /** Icon fonts draw glyphs, not text: their family and size aren't type choices. */
@@ -37,6 +38,16 @@ export function actionFillsFrom(themeSource) {
     return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`
   }
   return ['primary', 'text', 'primarySoft'].map(rgb)
+}
+
+/** The light palette's `border` as a computed-style rgb() string: the outline the card-outline rule looks for (#443). */
+export function outlineColorFrom(themeSource) {
+  const at = themeSource.indexOf('lightColors')
+  const block = themeSource.slice(at, themeSource.indexOf('\n}', at))
+  const m = block.match(/\n\s+border:\s*'#([0-9a-fA-F]{6})'/)
+  if (!m) throw new Error('constants/theme.ts: no lightColors.border')
+  const n = parseInt(m[1], 16)
+  return `rgb(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255})`
 }
 
 /** Every number inside the `size`, `heading`, `emoji` and `watermark` blocks of theme.ts's `font`. */
@@ -64,7 +75,7 @@ export function fontTokensFrom(themeSource) {
  * Counts per rule for one measured screen (`m` from MEASURE_IN_PAGE), with a few
  * examples each for the summary. `viewport` is 'mobile' or 'desktop'.
  */
-export function judge(m, { viewport, tokens, actionFills = [] }) {
+export function judge(m, { viewport, tokens, actionFills = [], outlineColor = null }) {
   const counts = {}
   const examples = {}
   // Each distinct instance counts once (the same label on ten roster rows is one finding), so a
@@ -101,6 +112,11 @@ export function judge(m, { viewport, tokens, actionFills = [] }) {
     if (f.radius < f.h / 2 - 1) add('button-shape', `"${c.label}" ${f.h} tall, radius ${f.radius}`)
   }
   for (const o of m.cardOverflows ?? []) add('card-overflow', o)
+  for (const b of m.outlined ?? []) {
+    // A pill (chip, search field) or a small box (an icon tile) is not a card.
+    if (b.color !== outlineColor || b.radius < 10 || b.radius >= b.h / 2 - 1 || b.w < 120 || b.h < 40) continue
+    add('card-outline', `"${b.label}" ${b.w}×${b.h}, radius ${b.radius}`)
+  }
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
 }
@@ -254,5 +270,16 @@ export const MEASURE_IN_PAGE = () => {
     }
   }
 
-  return { texts, controls, backs, nativeTitles, cardOverflows, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+  // Outlined boxes (#443 card-outline): a 1 px solid border on all sides and no shadow. Inputs are fields, not cards.
+  const outlined = []
+  for (const el of document.querySelectorAll('div, a, button')) {
+    const s = getComputedStyle(el)
+    if (s.borderTopWidth !== '1px' || s.borderTopStyle !== 'solid' || s.boxShadow !== 'none') continue
+    if (s.borderBottomWidth !== '1px' || s.borderLeftWidth !== '1px' || s.borderRightWidth !== '1px') continue
+    if (el.querySelector(':scope > input, :scope > textarea') || el.closest('[role=textbox]') || !visible(el)) continue
+    const b = el.getBoundingClientRect()
+    outlined.push({ label: short(el.innerText || el.getAttribute('aria-label') || ''), color: s.borderTopColor, radius: parseFloat(s.borderTopLeftRadius) || 0, w: Math.round(b.width), h: Math.round(b.height) })
+  }
+
+  return { texts, controls, backs, nativeTitles, cardOverflows, outlined, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }

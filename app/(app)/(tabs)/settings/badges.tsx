@@ -210,7 +210,7 @@ export default function BadgesScreen() {
         statusBarTranslucent
         onRequestClose={closeDetail}
       >
-        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: 'rgba(0,0,0,0.4)' }, detailBackdropStyle]}>
+        <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: theme.colors.overlayLight }, detailBackdropStyle]}>
           <Pressable
             style={{ flex: 1 }}
             onPress={closeDetail}
@@ -244,7 +244,7 @@ type BadgeDetailPanelProps = {
 
 function BadgeDetailPanel({ def, badge, onClose, bottomInset, animStyle }: BadgeDetailPanelProps) {
   const earnedTier = badge?.tier ?? 0
-  const [topColor] = BADGE_CATEGORY_GRADIENTS[def.type] ?? ['#888', '#444']
+  const [topColor] = BADGE_CATEGORY_GRADIENTS[def.type] ?? [theme.colors.subtext, theme.colors.subtextStrong]
   const isSingleTier = def.tiers.length === 1
 
   const statUnit: Record<string, string> = {
