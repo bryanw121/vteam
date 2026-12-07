@@ -1164,8 +1164,6 @@ export type FeedHiding = {
 export type FeedSectionOptions = {
   filter: FeedFilter
   surface: SurfaceFilter
-  /** Time-of-week filter (#419): `'any'` shows every time. */
-  when?: FeedWhen
   /** Games the viewer is going to or hosting always show, even when `when` wouldn't match (#419). */
   isOwn?: (event: EventWithDetails) => boolean
   /** The viewer's region: outside sessions from elsewhere never show. */
@@ -1177,7 +1175,6 @@ export type FeedSectionOptions = {
 }
 
 /** Events-tab time-of-week filter (#419): reuses `GameAlertTime` buckets. */
-export type FeedWhen = 'any' | GameAlertTime
 
 /** Events-tab surface filter: combines (AND) with the chip filter above. */
 export type SurfaceFilter = 'any' | Surface
@@ -2387,7 +2384,6 @@ export type FeedSpanRows = {
 export type StoredFeedFilters = {
   filter: FeedFilter
   surface: SurfaceFilter
-  when: FeedWhen
 }
 
 export type TournamentTabName = (typeof import('../constants/tournamentCopy').TOURNAMENT_TABS)[number]
@@ -2881,7 +2877,15 @@ export type RecapShareTarget = 'native' | 'web-share' | 'download'
 // ─── Events calendar (components/events/CalendarPagers.tsx, utils/calendarWeeks.ts, #217) ───
 
 /** Per-day calendar marks: a dot for days with games, the selected day highlighted. */
-export type MarkedDates = Record<string, { marked?: boolean; count?: number; dotColor?: string; selected?: boolean; selectedColor?: string; selectedDotColor?: string }>
+export type MarkedDates = Record<string, {
+  marked?: boolean; count?: number; dotColor?: string; selected?: boolean; selectedColor?: string; selectedDotColor?: string
+  /** How many games the feed shows that day (the day sheet's Show count). */
+  games?: number
+  /** Inside a picked range (Dec 7 2026), between its two ends. */
+  inRange?: boolean
+  /** The last day of a picked range (drawn like the picked day). */
+  rangeEnd?: boolean
+}>
 
 export type WeekStripContentProps = {
   weekDays: Date[]
@@ -2895,8 +2899,11 @@ export type WeekStripContentProps = {
 export type FeedDayPillProps = {
   today: string
   selectedDate: string
+  /** The last day of a picked range, or null for one day. */
+  rangeEnd: string | null
   markedDates: MarkedDates
   onSelect: (date: string) => void
+  onSelectRange: (from: string, to: string) => void
 }
 
 export type FeedDaySheetProps = FeedDayPillProps & {

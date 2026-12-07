@@ -1,4 +1,4 @@
-import type { FeedFilter, FeedWhen, SurfaceFilter, FeedbackKind, UrlCodec } from '../types'
+import type { FeedFilter, SurfaceFilter, FeedbackKind, UrlCodec } from '../types'
 import type { MetricsRangeDays, AdminUserSort, MetricsTab, TrafficSpan } from '../types/metrics'
 import { flag, oneOf, optionalOneOf, rowId, tabIndexCodec, text } from './urlState'
 
@@ -17,12 +17,14 @@ export const EVENT_TAB_LABELS = ['Details', 'People', 'Discussion', 'Cheers'] as
 export const TOURNAMENT_TAB_LABELS = ['Overview', 'Teams', 'Schedule', 'Results', 'Discussion'] as const
 
 export const VIEW = {
-  /** Events feed: `/?type=tournament&surface=sand&day=2026-11-14`. `day` is checked against today by `feedDay`. */
+  /**
+   * Events feed: `/?type=tournament&surface=sand&day=2026-11-14`, or a range of days
+   * `day=2026-11-14..2026-11-17` (Dec 7 2026, like Google Flights). Checked against today by `feedDayRange`.
+   */
   feed: {
     type: oneOf<FeedFilter>(['all', 'open_play', 'tournament'], 'all'),
     surface: oneOf<SurfaceFilter>(SURFACES, 'any'),
-    when: oneOf<FeedWhen>(['any', 'weekday_evening', 'weekday_day', 'weekend'], 'any'),
-    day: text(10),
+    day: text(21),
     /** An outside session's sheet over the feed (#348): `/?session=<external_sessions.id>`. */
     session: rowId,
     /** An outside tournament's sheet over the feed (#395): `/?program=<external_programs.id>`. */
