@@ -51,6 +51,11 @@ export const SCREENS = {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'day-pill' }, { wait: 400 }],
     sources: ['components/events/FeedDay.tsx', 'components/events/FeedDaySheet.tsx', 'components/ui/Hatch.tsx', 'utils/feedWindow.ts'],
   },
+  // Picking days like Google Flights (Dec 7 2026): a start and an end, the band between, Show N games.
+  'events-day-range': {
+    route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'day-pill' }, { wait: 300 }, { tapDay: { prefix: 'day-sheet-', days: 2 } }, { tapDay: { prefix: 'day-sheet-', days: 5 } }, { wait: 300 }],
+    sources: ['components/events/FeedDay.tsx', 'components/events/FeedDaySheet.tsx', 'utils/urlState.ts', 'hooks/useFeedDay.ts'],
+  },
   'events-feed-tournaments': {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'feed-filter-button' }, { tap: 'filter-tournament', text: 'Tournament' }, { tap: 'feed-filter-apply' }, { wait: 400 }], fullPage: true,
     sources: ['app/(app)/(tabs)/(main)/index.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts', 'utils/externalPrograms.ts', 'utils/feedItems.ts', 'components/events/LeaguesLink.tsx', 'components/events/AllTournamentsLink.tsx'],

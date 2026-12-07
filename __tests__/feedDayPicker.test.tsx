@@ -15,26 +15,47 @@ jest.mock('react-native-safe-area-context', () => ({
 const TODAY = '2026-12-04'
 const marks = { '2026-12-12': { marked: true }, '2027-01-08': { marked: true } }
 
-function sheet(selectedDate = TODAY) {
+function sheet(selectedDate = TODAY, rangeEnd: string | null = null) {
   const onSelect = jest.fn()
+  const onSelectRange = jest.fn()
   const view = render(
-    <FeedDaySheet visible today={TODAY} selectedDate={selectedDate} markedDates={marks} onSelect={onSelect} onDismiss={() => {}} />,
+    <FeedDaySheet visible today={TODAY} selectedDate={selectedDate} rangeEnd={rangeEnd} markedDates={marks} onSelect={onSelect} onSelectRange={onSelectRange} onDismiss={() => {}} />,
   )
-  return { view, onSelect }
+  return { view, onSelect, onSelectRange }
 }
 
 describe('FeedDaySheet', () => {
-  it('picks a day in the window', () => {
+  it('picks one day: tap it, then Show', () => {
     const { view, onSelect } = sheet()
     fireEvent.press(view.getByTestId('day-sheet-2026-12-12'))
+    expect(onSelect).not.toHaveBeenCalled()
+    expect(view.getByTestId('day-sheet-hint').props.children).toBe(FEED_DAY_COPY.hintEnd('Sat, Dec 12'))
+    expect(view.getByText(FEED_DAY_COPY.show(1))).toBeTruthy()
+    fireEvent.press(view.getByTestId('day-sheet-show'))
     expect(onSelect).toHaveBeenCalledWith('2026-12-12')
+  })
+
+  it('picks a range like Google Flights: start, end, Show', () => {
+    const { view, onSelect, onSelectRange } = sheet()
+    fireEvent.press(view.getByTestId('day-sheet-2026-12-14'))
+    fireEvent.press(view.getByTestId('day-sheet-2026-12-10'))
+    expect(view.getByTestId('day-sheet-hint').props.children).toBe('Thu, Dec 10 – Mon, Dec 14')
+    expect(view.getByText(FEED_DAY_COPY.show(1))).toBeTruthy()
+    fireEvent.press(view.getByTestId('day-sheet-show'))
+    expect(onSelectRange).toHaveBeenCalledWith('2026-12-10', '2026-12-14')
+    expect(onSelect).not.toHaveBeenCalled()
+  })
+
+  it('opens on the range already picked', () => {
+    const { view } = sheet('2026-12-10', '2026-12-14')
+    expect(view.getByTestId('day-sheet-hint').props.children).toBe('Thu, Dec 10 – Mon, Dec 14')
   })
 
   it("doesn't pick a day past the window, or one already gone", () => {
     const { view, onSelect } = sheet()
     fireEvent.press(view.getByTestId('day-sheet-2027-01-04'))
     fireEvent.press(view.getByTestId('day-sheet-2026-12-03'))
-    expect(onSelect).not.toHaveBeenCalled()
+    expect(view.getByTestId('day-sheet-hint').props.children).toBe(FEED_DAY_COPY.hintStart)
     expect(view.getByTestId('day-sheet-2027-01-04').props.accessibilityState).toMatchObject({ disabled: true })
   })
 
@@ -54,13 +75,21 @@ describe('FeedDaySheet', () => {
 describe('FeedDayPill', () => {
   it('reads "Any day" until a day is picked, then the day with a clear button', () => {
     const onSelect = jest.fn()
-    const any = render(<FeedDayPill today={TODAY} selectedDate={TODAY} markedDates={marks} onSelect={onSelect} />)
+    const any = render(<FeedDayPill today={TODAY} selectedDate={TODAY} rangeEnd={null} markedDates={marks} onSelect={onSelect} onSelectRange={() => {}} />)
     expect(any.getByText(FEED_DAY_COPY.any)).toBeTruthy()
     expect(any.queryByTestId('day-pill-clear')).toBeNull()
 
-    const picked = render(<FeedDayPill today={TODAY} selectedDate="2026-12-12" markedDates={marks} onSelect={onSelect} />)
+    const picked = render(<FeedDayPill today={TODAY} selectedDate="2026-12-12" rangeEnd={null} markedDates={marks} onSelect={onSelect} onSelectRange={() => {}} />)
     expect(picked.getByText(dayPillLabel('2026-12-12'))).toBeTruthy()
     fireEvent.press(picked.getByTestId('day-pill-clear'))
+    expect(onSelect).toHaveBeenCalledWith(TODAY)
+  })
+
+  it('a range reads both ends, and ✕ goes back to any day', () => {
+    const onSelect = jest.fn()
+    const range = render(<FeedDayPill today={TODAY} selectedDate="2026-12-10" rangeEnd="2026-12-13" markedDates={marks} onSelect={onSelect} onSelectRange={() => {}} />)
+    expect(range.getByText('Thu, Dec 10 – Sun, Dec 13')).toBeTruthy()
+    fireEvent.press(range.getByTestId('day-pill-clear'))
     expect(onSelect).toHaveBeenCalledWith(TODAY)
   })
 

@@ -4,6 +4,7 @@
  * dots for days with games. Pure, apart from the anchors taken at load.
  */
 import { theme } from '../constants/theme'
+import { daysInRange } from './urlState'
 import { addMonths } from './monthKeys'
 import { eventLocalDateKey } from './index'
 import { cityToday } from './cityTime'
@@ -63,19 +64,24 @@ export function upcomingStripDays(today: string, count = 14): Date[] {
   return Array.from({ length: count }, (_, i) => offsetDate(base, i))
 }
 
-export function buildMarkedDates(events: EventWithDetails[], selectedDate: string): MarkedDates {
+export function buildMarkedDates(events: EventWithDetails[], selectedDate: string, rangeEnd: string | null = null): MarkedDates {
   const marks: MarkedDates = {}
   for (const event of events) {
     // Must be the viewer's local date, not the raw UTC slice — a 7pm CDT event
     // is stored as the next day in UTC and would dot the wrong square.
     const day = eventLocalDateKey(event.event_date)
-    marks[day] = { marked: true, dotColor: theme.colors.primary }
+    marks[day] = { marked: true, dotColor: theme.colors.primary, games: (marks[day]?.games ?? 0) + 1 }
   }
   marks[selectedDate] = {
     ...marks[selectedDate],
     selected: true,
     selectedColor: theme.colors.primary,
     selectedDotColor: theme.colors.white,
+  }
+  // A picked range (Dec 7 2026): the days between the ends, and the last day drawn like the first.
+  if (rangeEnd && rangeEnd > selectedDate) {
+    for (const day of daysInRange(selectedDate, rangeEnd).slice(1, -1)) marks[day] = { ...marks[day], inRange: true }
+    marks[rangeEnd] = { ...marks[rangeEnd], rangeEnd: true }
   }
   return marks
 }
