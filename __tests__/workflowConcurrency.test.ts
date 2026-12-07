@@ -14,8 +14,6 @@ const SERIALIZED: Record<string, string> = {
   'integration.yml': 'queues on the shared beta database',
   // Runs a PR's SQL on beta: cancelling one mid-apply, or a close's rollback, would leave beta half-changed.
   'beta-migrations.yml': 'applies and rolls back SQL on beta; must finish',
-  // One repo-wide queue (a few API reads); each run checks every open PR, so none is wasted.
-  'pr-conflicts.yml': 'repo-wide, seconds long, checks every open PR',
 }
 
 /** The workflow's top-level block for `key`, as text. */
