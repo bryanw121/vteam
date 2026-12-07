@@ -27,7 +27,7 @@ export function ClubHero({ club, coverUri, avatarUri, topInset, owner, editing, 
           <LinearGradient colors={theme.gradients.brand} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={[StyleSheet.absoluteFill, noPointer]} />
         )}
         {/* Gradient fade at bottom for avatar contrast */}
-        <LinearGradient colors={['transparent', 'rgba(0,0,0,0.18)']} style={[StyleSheet.absoluteFill, { top: CLUB_COVER_HEIGHT * 0.5 }, noPointer]} />
+        <LinearGradient colors={['transparent', theme.colors.black + '2E']} style={[StyleSheet.absoluteFill, { top: CLUB_COVER_HEIGHT * 0.5 }, noPointer]} />
 
         <View style={[shared.clubFloatingBar, { top: Math.max(topInset, theme.spacing.md) + theme.spacing.xs }]}>
           <TouchableOpacity onPress={onBack} style={shared.clubFloatingBtn} hitSlop={12} accessibilityRole="button" accessibilityLabel="Go back">

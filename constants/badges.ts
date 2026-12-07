@@ -370,3 +370,12 @@ export function isBorderUnlocked(
     return earned != null && earned.tier >= req.minTier
   })
 }
+
+/** The Legend ring's rainbow and glow (LegendRing, native and web). Art colours, the same in both themes. */
+export const LEGEND_RING_COLORS = ['#A78BFA', '#38BDF8', '#34D399', '#FBBF24', '#F43F5E', '#A78BFA'] as const
+export const LEGEND_GLOW = '#A78BFA'
+
+/** Profile photo rings for trophy winners (ProfileAvatar). Metal art, the same in both themes. */
+export const BRONZE_RING = ['#C4873A', '#CD7F32', '#7A3B0A'] as const
+export const GOLD_RING = ['#FFE566', '#FFD700', '#C8860A'] as const
+export const GOLD_GLOW = '#FFD700'

@@ -116,6 +116,25 @@ test('button-shape: a filled action must be a pill; tiles, chips of other colour
   assert.match(examples['button-shape'][0], /Send/)
 })
 
+test('card-outline: an outlined card without a shadow counts; inputs, pills, tiles and other colours do not (#443)', () => {
+  const line = 'rgb(228, 218, 245)'
+  const m = { outlined: [
+    { label: 'Ana cheered you', color: line, radius: 16, w: 340, h: 88 },
+    { label: 'Sand', color: line, radius: 999, w: 80, h: 36 },
+    { label: '', color: line, radius: 10, w: 40, h: 40 },
+    { label: 'Error', color: 'rgb(190, 24, 93)', radius: 16, w: 340, h: 60 },
+    { label: 'Table', color: line, radius: 4, w: 340, h: 200 },
+  ], docWidth: 0, viewportWidth: 0 }
+  const { counts, examples } = judge(m, { viewport: 'mobile', tokens, outlineColor: line })
+  assert.deepEqual(counts, { 'card-outline': 1 })
+  assert.match(examples['card-outline'][0], /Ana cheered you/)
+})
+
+test('outlineColorFrom reads lightColors.border', async () => {
+  const { outlineColorFrom } = await import('./lib/uiConsistency.mjs')
+  assert.equal(outlineColorFrom("export const lightColors = {\n  border: '#E4DAF5',\n}\n"), 'rgb(228, 218, 245)')
+})
+
 // #528: CI runs strict, so a fix has to be banked in the PR that made it.
 test('strict: a count under the baseline fails, and the summary says what to commit', () => {
   const r = (screen, viewport, counts) => ({ screen, viewport, counts, examples: {} })

@@ -76,5 +76,5 @@ export function shouldRefreshEventsOnFocus(
 export function weekMonthLabel(weekStart: Date): string {
   const end = new Date(weekStart)
   end.setDate(weekStart.getDate() + 6)
-  return formatDate(end, { month: 'long', year: 'numeric' })
+  return formatDate(end, { month: 'long', year: 'numeric' }) // wall clock: a week start built from a day
 }

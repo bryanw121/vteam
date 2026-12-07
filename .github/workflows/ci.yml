@@ -583,6 +583,12 @@ jobs:
             exit 1
           fi
           npx playwright test e2e/auth.setup.ts e2e/auth.verify.ts ${{ matrix.specs }}
+      - name: Was beta slow? (#577)
+        # Says in the job summary whether the shared beta was slow when this shard failed,
+        # so a slow server isn't read as this PR's bug. Never fails the job.
+        if: failure()
+        continue-on-error: true
+        run: node scripts/beta-ready.mjs --report
       - name: Sweep this run's [e2e] events
         # A cancelled or crashed run skips the suite's afterAll cleanup. Never
         # let a failed sweep turn a green run red (or hide the real failure).

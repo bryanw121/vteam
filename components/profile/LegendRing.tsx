@@ -9,6 +9,7 @@ import Animated, {
   Easing,
 } from 'react-native-reanimated'
 import { theme } from '../../constants/theme'
+import { LEGEND_GLOW, LEGEND_RING_COLORS } from '../../constants/badges'
 import type { LegendBorderProps } from '../../types'
 
 /**
@@ -40,9 +41,9 @@ export function LegendBorder({ children, outerSize, ring }: LegendBorderProps) {
           top: -10, left: -10,
           width: outerSize + 20, height: outerSize + 20,
           borderRadius: (outerSize + 20) / 2,
-          backgroundColor: '#A78BFA18',
+          backgroundColor: LEGEND_GLOW + '18',
           ...Platform.select({
-            ios: { shadowColor: '#A78BFA', shadowRadius: 18, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 1 },
+            ios: { shadowColor: LEGEND_GLOW, shadowRadius: 18, shadowOffset: { width: 0, height: 0 }, shadowOpacity: 1 },
             android: { elevation: 14 },
             web: { filter: 'blur(8px)' } as any,
           }),
@@ -54,7 +55,7 @@ export function LegendBorder({ children, outerSize, ring }: LegendBorderProps) {
         overflow: 'hidden',
       }, spinStyle]}>
         <LinearGradient
-          colors={['#A78BFA', '#38BDF8', '#34D399', '#FBBF24', '#F43F5E', '#A78BFA'] as [string, string, ...string[]]}
+          colors={[...LEGEND_RING_COLORS] as [string, string, ...string[]]}
           start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
           style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}
         />

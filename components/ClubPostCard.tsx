@@ -17,12 +17,12 @@ import { LinkedText } from './LinkedText'
 import { Spinner } from './ui/Spinner'
 import { SheetGrabber } from './ui/SheetGrabber'
 import { useSheetDrag } from '../hooks/useSheetDrag'
-import { formatDateTime } from '../utils/dateFormat'
+import { cityDateTime } from '../utils/cityTime'
 
 function formatPostTime(iso: string): string {
   const normalized = /[Z+]/.test(iso) ? iso : iso + 'Z'
   const d = new Date(normalized)
-  return formatDateTime(d, {
+  return cityDateTime(d, {
     month: 'short',
     day: 'numeric',
     hour: 'numeric',
@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
   },
   composerOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: theme.colors.overlay,
   },
   composerOverlayWeb: {
     justifyContent: 'center',

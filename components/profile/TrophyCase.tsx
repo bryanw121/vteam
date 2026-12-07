@@ -2,7 +2,7 @@ import { StyleSheet, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { theme } from '../../constants/theme'
 import type { UserTrophy } from '../../types'
-import { formatDate } from '../../utils/dateFormat'
+import { cityDate } from '../../utils/cityTime'
 
 const PLACES = [
   { place: 1, color: theme.colors.medalGold, label: '1st place' },
@@ -57,7 +57,7 @@ export function TrophyCase({ trophies = [], own = false }: Props) {
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text numberOfLines={1} style={styles.tileTitle}>{t.tournament_title}</Text>
                 <Text numberOfLines={1} style={styles.tileSub}>
-                  {formatDate(new Date(t.tournament_date), { month: 'short', year: 'numeric' })}
+                  {cityDate(new Date(t.tournament_date), { month: 'short', year: 'numeric' })}
                 </Text>
               </View>
             </View>

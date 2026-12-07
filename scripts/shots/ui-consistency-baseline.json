@@ -1,6 +1,6 @@
 {
   "_notes": {
-    "about": "Accepted UI consistency findings (#377): screen \u2192 viewport \u2192 rule \u2192 count. Shrink-only: run `npm run ui:baseline` after a fix; never raise a count to get a PR through."
+    "about": "Accepted UI consistency findings (#377): screen → viewport → rule → count. Shrink-only: run `npm run ui:baseline` after a fix; never raise a count to get a PR through."
   },
   "chat-club": {
     "mobile": {
@@ -25,6 +25,9 @@
   "event-discussion": {
     "mobile": {
       "tap-target-44": 6
+    },
+    "desktop": {
+      "card-outline": 1
     }
   },
   "events-session-sheet": {
@@ -34,7 +37,11 @@
   },
   "host-create": {
     "mobile": {
-      "tap-target-44": 2
+      "tap-target-44": 2,
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
     }
   },
   "host-create-bring": {
@@ -44,7 +51,11 @@
   },
   "host-edit": {
     "mobile": {
-      "tap-target-44": 2
+      "tap-target-44": 2,
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
     }
   },
   "host-edit-squarespace": {
@@ -74,17 +85,198 @@
   },
   "tournament-make-teams": {
     "mobile": {
-      "tap-target-44": 1
+      "tap-target-44": 1,
+      "card-outline": 10
+    },
+    "desktop": {
+      "card-outline": 8
     }
   },
   "tournament-make-teams-drawn": {
     "mobile": {
-      "tap-target-44": 13
+      "tap-target-44": 13,
+      "card-outline": 3
+    },
+    "desktop": {
+      "card-outline": 3
     }
   },
   "tournaments-program-sheet": {
     "mobile": {
       "tap-target-44": 1
+    }
+  },
+  "event-people": {
+    "mobile": {
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
+    }
+  },
+  "event-people-balanced": {
+    "mobile": {
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
+    }
+  },
+  "event-cheers": {
+    "mobile": {
+      "card-outline": 5
+    },
+    "desktop": {
+      "card-outline": 5
+    }
+  },
+  "club-edit": {
+    "mobile": {
+      "card-outline": 1
+    }
+  },
+  "club-create": {
+    "mobile": {
+      "card-outline": 2
+    },
+    "desktop": {
+      "card-outline": 2
+    }
+  },
+  "scorekeeper-new": {
+    "mobile": {
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
+    }
+  },
+  "admin-metrics": {
+    "mobile": {
+      "card-outline": 8
+    },
+    "desktop": {
+      "card-outline": 8
+    }
+  },
+  "admin-metrics-events": {
+    "mobile": {
+      "card-outline": 4
+    },
+    "desktop": {
+      "card-outline": 5
+    }
+  },
+  "admin-metrics-live": {
+    "mobile": {
+      "card-outline": 2
+    },
+    "desktop": {
+      "card-outline": 2
+    }
+  },
+  "admin-metrics-people": {
+    "mobile": {
+      "card-outline": 2
+    },
+    "desktop": {
+      "card-outline": 2
+    }
+  },
+  "admin-metrics-retention": {
+    "mobile": {
+      "card-outline": 3
+    },
+    "desktop": {
+      "card-outline": 3
+    }
+  },
+  "admin-metrics-search": {
+    "mobile": {
+      "card-outline": 6
+    },
+    "desktop": {
+      "card-outline": 5
+    }
+  },
+  "admin-metrics-refunds": {
+    "mobile": {
+      "card-outline": 7
+    },
+    "desktop": {
+      "card-outline": 7
+    }
+  },
+  "admin-metrics-person": {
+    "mobile": {
+      "card-outline": 3
+    },
+    "desktop": {
+      "card-outline": 8
+    }
+  },
+  "tournament-schedule-link": {
+    "mobile": {
+      "card-outline": 2
+    },
+    "desktop": {
+      "card-outline": 2
+    }
+  },
+  "tournament-teams": {
+    "mobile": {
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
+    }
+  },
+  "tournament-schedule": {
+    "mobile": {
+      "card-outline": 2
+    },
+    "desktop": {
+      "card-outline": 2
+    }
+  },
+  "tournament-results": {
+    "mobile": {
+      "card-outline": 3
+    },
+    "desktop": {
+      "card-outline": 3
+    }
+  },
+  "tournament-public-member-of-none": {
+    "mobile": {
+      "card-outline": 2
+    },
+    "desktop": {
+      "card-outline": 2
+    }
+  },
+  "tournament-create": {
+    "mobile": {
+      "card-outline": 2
+    },
+    "desktop": {
+      "card-outline": 2
+    }
+  },
+  "tournament-edit": {
+    "mobile": {
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
+    }
+  },
+  "privacy": {
+    "mobile": {
+      "card-outline": 2
+    },
+    "desktop": {
+      "card-outline": 3
     }
   }
 }

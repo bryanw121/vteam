@@ -34,3 +34,4 @@ export const DEFAULT_REMINDER_LEAD_MINUTES: ReminderLeadMinutes = 120
 
 /** Reminder times are written in the club's time zone (matches `event_reminder_text` in the database). */
 export const REMINDER_TIME_ZONE = EVENT_TIME_ZONE
+
