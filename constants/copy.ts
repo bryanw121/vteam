@@ -370,4 +370,24 @@ export const FEED_DAY_COPY = {
   windowEnd: (lastDay: string) => `That's everything we show, through ${lastDay}`,
 } as const
 
+/** Club or host filter and saved filters on Events (#557). */
+export const SAVED_FILTER_COPY = {
+  hostHeading: 'Club or host',
+  hostSearch: 'Find a club or host',
+  noHosts: 'No clubs or hosts with games here yet',
+  save: 'Save this filter',
+  saveTitle: 'Save this filter',
+  nameLabel: 'Name',
+  notify: 'Tell me about new games',
+  notifyNote: 'At most 3 a day, from the clubs and hosts in this filter.',
+  saveButton: 'Save',
+  savedRow: 'Saved',
+  manageTitle: 'Saved filter',
+  rename: 'Save changes',
+  delete: 'Delete filter',
+  saved: (name: string) => `Saved "${name}"`,
+  full: 'You can save up to 10 filters. Delete one first.',
+  clear: 'Clear this filter',
+} as const
+
 export const SETTINGS_KICKER = 'Settings'

@@ -695,6 +695,47 @@ export type UserSettings = Pick<Tables<'user_settings'>, 'user_id' | 'home_city_
   home_city: MajorCity | null
   /** What the player hid from their Events feed (`user_settings.hidden_feed`). Missing reads as nothing hidden. */
   hidden_feed?: HiddenFeedEntry[]
+  /** Saved Events filters (#557, `user_settings.saved_feed_filters`). Missing reads as none. */
+  saved_feed_filters?: SavedFeedFilter[]
+}
+
+/**
+ * A club or host on the Events Filter sheet (#557): `c:<club id>`, `h:<host id>` (a vteam host's
+ * games outside a club) or `v:<venue>` (an outside organizer or venue, as the feed names it).
+ */
+export type FeedHostKey = string
+
+/** One choice in the Filter sheet's Club or host row. */
+export type FeedHostChoice = { key: FeedHostKey; label: string; games: number; mine: boolean }
+
+/** The filters a saved filter brings back; every field of the Events feed's view except the day. */
+export type FeedViewFilters = { type: FeedFilter; surface: SurfaceFilter; hosts: FeedHostKey[] }
+
+/** A saved Events filter (#557). */
+export type SavedFeedFilter = { id: string; name: string; filters: FeedViewFilters; notify: boolean }
+
+export type FeedHostRowProps = { choices: FeedHostChoice[]; picked: FeedHostKey[]; onToggle: (key: FeedHostKey) => void }
+
+export type SavedFiltersRowProps = {
+  list: SavedFeedFilter[]
+  activeId: string | null
+  onApply: (f: SavedFeedFilter) => void
+  onClear: () => void
+  onManage: (f: SavedFeedFilter) => void
+  /** Side padding (phones line up with the pills). */
+  inset: number
+}
+
+export type SavedFilterSheetProps = {
+  visible: boolean
+  mode: 'new' | 'edit'
+  initialName: string
+  initialNotify: boolean
+  /** Only a filter naming a club or vteam host can send alerts. */
+  canNotify: boolean
+  onSave: (name: string, notify: boolean) => void
+  onDelete?: () => void
+  onDismiss: () => void
 }
 
 /**
@@ -1168,6 +1209,8 @@ export type FeedSectionOptions = {
   isOwn?: (event: EventWithDetails) => boolean
   /** The viewer's region: outside sessions from elsewhere never show. */
   region: string
+  /** Clubs and hosts picked in the Filter sheet (#557); none means every game. */
+  hosts?: FeedHostKey[]
   /** Hidden for this viewer (already false for games they're going to or hosting). */
   isHidden: (event: EventWithDetails) => boolean
   /** Days (`YYYY-MM-DD`) or months (`YYYY-MM`) whose hidden items are shown. */
