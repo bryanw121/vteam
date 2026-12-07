@@ -155,3 +155,40 @@ test('every migration file in the repository is listed somewhere the ledger know
     assert.ok(ledger.includes(`('${f}')`), `${f} was in the repo before the ledger but isn't in its backfill`)
   }
 })
+
+// #596: the deploy gate polls the ledger, not the 0.3 s fingerprints.
+test('readiness by ledger names: a merged migration live recorded is on live', () => {
+  const pending = [{ pr: 9, migration: 'm9.sql', keys: ['table:x'] }]
+  assert.equal(readiness({ pending, merged: { 9: true }, liveNames: ['m9.sql'] }).ready, true)
+  assert.deepEqual(readiness({ pending, merged: { 9: true }, liveNames: [] }).missing, [{ pr: 9, migration: 'm9.sql', objects: '?' }])
+})
+
+async function runReady({ liveNamesSeq, pending, files = [] }) {
+  const { ready } = await import('./schema-drift.mjs')
+  const calls = []
+  const rpc = async (project, fn) => {
+    calls.push(`${project}:${fn}`)
+    if (fn === 'schema_pending_changes') return pending
+    if (fn === 'applied_migration_names') return liveNamesSeq.length > 1 ? liveNamesSeq.shift() : liveNamesSeq[0]
+    if (fn === 'schema_fingerprint') return { 'table:x': project }
+    throw new Error(fn)
+  }
+  const log = console.log
+  console.log = () => {}
+  try {
+    await ready('abcdef1', 10, async p => Object.fromEntries(p.map(x => [x.pr, true])), { rpc, localFiles: async () => files, sleep: async () => {} })
+  } finally { console.log = log }
+  return calls
+}
+
+test('ready commit: one ledger read, no fingerprint', async () => {
+  const calls = await runReady({ liveNamesSeq: [['m1.sql']], pending: [{ pr: 1, migration: 'm1.sql', keys: ['table:x'] }], files: ['m1.sql'] })
+  assert.equal(calls.filter(c => c.endsWith('schema_fingerprint')).length, 0)
+  assert.equal(calls.filter(c => c === 'live:applied_migration_names').length, 1)
+})
+
+test('not ready, then ready: fingerprints read once per project, then only the ledger', async () => {
+  const calls = await runReady({ liveNamesSeq: [[], [], ['m1.sql']], pending: [{ pr: 1, migration: 'm1.sql', keys: ['table:x'] }], files: ['m1.sql'] })
+  assert.deepEqual(calls.filter(c => c.endsWith('schema_fingerprint')).sort(), ['beta:schema_fingerprint', 'live:schema_fingerprint'])
+  assert.equal(calls.filter(c => c === 'live:applied_migration_names').length, 3)
+})
