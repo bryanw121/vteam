@@ -1,17 +1,14 @@
 import React, { useCallback, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
 import { FlatList, TouchableOpacity, View } from 'react-native'
+import { NotificationRow } from '../../components/notifications/NotificationRow'
 import { Text } from '../../components/ui/Text'
 import { RefreshControl } from '../../components/RefreshControl'
 import { useRouter } from 'expo-router'
-import Ionicons from '@expo/vector-icons/Ionicons'
 import { useNotifications } from '../../hooks/useNotifications'
 import { shared, theme } from '../../constants'
 import { routes, isAppPath, toRoute } from '../../utils/routes'
-import { formatShortTime } from '../../utils/notificationUtils'
 import type { NotificationItem } from '../../types'
-import { NotificationCheerChips } from '../../components/NotificationCheerChips'
-import { inboxBody } from '../../utils/notificationGroups'
 import { ScreenHeader, ScreenState } from '../../components/ui'
 import { LoadMore } from '../../components/ui/LoadMore'
 import { NOTIFICATIONS_LOAD_FAILED } from '../../constants/copy'
@@ -112,51 +109,7 @@ export default function NotificationsScreen() {
             paddingBottom: theme.spacing.xl,
             flexGrow: 1,
           }}
-          renderItem={({ item }) => {
-            const isBadge = item.notification_type === 'badge_earned'
-            return (
-              <TouchableOpacity
-                onPress={() => void openItem(item)}
-                style={{
-                  // Read rows sit on the page colour instead of fading, so their text keeps its contrast
-                  backgroundColor: isBadge ? theme.colors.accent + '22' : item.read_at ? theme.colors.background : theme.colors.card,
-                  borderRadius: theme.radius.md,
-                  borderWidth: 1,
-                  borderColor: isBadge ? theme.colors.medalGold : theme.colors.border,
-                  padding: theme.spacing.md,
-                  marginBottom: theme.spacing.sm,
-                  overflow: 'hidden',
-                  flexDirection: 'row',
-                  alignItems: 'flex-start',
-                  gap: theme.spacing.sm,
-                }}
-              >
-                {isBadge && (
-                  <Ionicons name="ribbon-outline" size={20} color={theme.colors.medalGold} style={{ marginTop: 1 }} />
-                )}
-                <View style={{ flex: 1, minWidth: 0 }}>
-                  <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text }} numberOfLines={2}>
-                    {item.title}
-                  </Text>
-                  <Text
-                    style={{
-                      fontSize: theme.font.size.sm,
-                      color: theme.colors.subtextStrong,
-                      marginTop: theme.spacing.xs,
-                      lineHeight: 20,
-                    }}
-                    numberOfLines={3}
-                  >
-                    {inboxBody(item)}
-                  </Text>
-                  <NotificationCheerChips data={item.data} />
-                  <Text style={[shared.captionStrong, { marginTop: theme.spacing.sm }]}>
-                    {formatShortTime(item.created_at)}
-                  </Text>
-                </View>
-              </TouchableOpacity>
-            )
-          }}
+          renderItem={({ item }) => <NotificationRow item={item} onPress={i => void openItem(i)} />}
         />
       </ScreenState>
     </View>

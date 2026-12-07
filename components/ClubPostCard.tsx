@@ -453,7 +453,7 @@ const styles = StyleSheet.create({
   },
   composerOverlay: {
     flex: 1,
-    backgroundColor: 'rgba(0,0,0,0.45)',
+    backgroundColor: theme.colors.overlay,
   },
   composerOverlayWeb: {
     justifyContent: 'center',

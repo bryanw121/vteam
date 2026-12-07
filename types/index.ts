@@ -183,6 +183,12 @@ export type NotificationData = {
 /** A row in the inbox. Rows written before #194 can be collapsed client-side; `groupIds` then lists every row it stands for. */
 export type NotificationItem = Notification & { groupIds?: string[] }
 
+/** One inbox row (components/notifications/NotificationRow, #443). */
+export type NotificationRowProps = {
+  item: NotificationItem
+  onPress: (item: NotificationItem) => void
+}
+
 /** The `data` of a push as the app receives it (send-notification-push / send-chat-push). */
 export type PushData = {
   deep_link?: unknown
