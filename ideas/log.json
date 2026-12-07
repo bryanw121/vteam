@@ -1004,7 +1004,7 @@
     "title": "The tournament page opens like a game: the event page's cover, real dates, no countdowns that say \"Started\"",
     "bucket": "end-user-experience",
     "status": "proposed",
-    "summary": "TournamentHero onto EventHero's cover, fact chips and When/Where tiles; sentence-case status; no device-clock countdowns."
+    "summary": "TournamentHero onto EventHero's cover, fact chips and When/Where tiles; sentence-case status; no device-clock countdowns. Revised: podium kept and shown on Overview, one podium per division, division on trophies (complete_tournament + tournament_trophies.division_id)."
   },
   {
     "date": "2026-12-07",
