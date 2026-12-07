@@ -112,7 +112,9 @@ function psqlQuery(dbUrl, sql) {
 }
 
 function psqlFingerprint(dbUrl) {
-  return JSON.parse(psqlQuery(dbUrl, 'select public.schema_fingerprint()::text;'))
+  // The uncached computation when it exists (#596): the cached copy could hide a step's change.
+  const fn = psqlQuery(dbUrl, "select coalesce(to_regprocedure('public.schema_fingerprint_uncached()')::text, 'schema_fingerprint()');")
+  return JSON.parse(psqlQuery(dbUrl, `select public.${fn.replace(/^public\./, '')}::text;`))
 }
 
 function psqlFunctionSnapshot(dbUrl) {

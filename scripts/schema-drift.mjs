@@ -147,13 +147,18 @@ export function evaluate({ live, beta, pending = [], states = {}, allowed = ALLO
 /**
  * Pure (#245): the merged PRs, in this commit's history, whose migration is not (fully) on live.
  * `merged` maps PR number -> true when it is merged into the commit being deployed.
+ * With `liveNames` (live's migration ledger, #596) a migration is on live when live recorded it:
+ * a ~1 ms read instead of two 0.3 s fingerprints. `objects` counts differing fingerprint keys
+ * when fingerprints are given, else '?'. Without `liveNames` (no ledger yet) fingerprints decide.
  */
-export function readiness({ live, beta, pending = [], merged = {} }) {
+export function readiness({ live, beta, pending = [], merged = {}, liveNames = null }) {
   const missing = []
+  const onLive = liveNames ? new Set(liveNames) : null
   for (const p of pending) {
     if (!merged[p.pr]) continue
-    const differs = p.keys.filter(k => live[k] !== beta[k])
-    if (differs.length) missing.push({ pr: p.pr, migration: p.migration, objects: differs.length })
+    const differs = live && beta ? p.keys.filter(k => live[k] !== beta[k]).length : '?'
+    const absent = onLive ? !onLive.has(p.migration) : differs !== '?' && differs > 0
+    if (absent) missing.push({ pr: p.pr, migration: p.migration, objects: differs })
   }
   return { ready: missing.length === 0, missing }
 }
@@ -211,9 +216,9 @@ export function unappliedFiles(files, applied) {
 }
 
 /** A project's recorded migration names, or null before the ledger exists there. */
-async function appliedNames(name) {
+async function appliedNames(name, call = rpc) {
   try {
-    return await rpc(name, 'applied_migration_names')
+    return await call(name, 'applied_migration_names')
   } catch (e) {
     if (/HTTP 404|PGRST202|applied_migration_names/.test(String(e.message))) return null
     throw e
@@ -226,16 +231,30 @@ function summary(lines) {
   }
 }
 
-export async function ready(sha, waitMinutes, resolveMerged = pending => mergedInto([...new Set(pending.map(p => p.pr))], sha)) {
+/**
+ * Each poll reads only live's ledger names and beta's pending list (#596: polling both
+ * fingerprints was 64% of the app roles' database time on live). Fingerprints are read once,
+ * and only when something is missing, to say how many objects differ.
+ */
+export async function ready(sha, waitMinutes, resolveMerged = pending => mergedInto([...new Set(pending.map(p => p.pr))], sha), deps = {}) {
+  const call = deps.rpc ?? rpc
+  const files = deps.localFiles ?? localMigrationFiles
+  const wait = deps.sleep ?? (ms => new Promise(r => setTimeout(r, ms)))
   const deadline = Date.now() + waitMinutes * 60_000
   let announced = false
+  let prints = null
   for (;;) {
-    const [live, beta, pending] = await Promise.all([rpc('live', 'schema_fingerprint'), rpc('beta', 'schema_fingerprint'), rpc('beta', 'schema_pending_changes')])
+    const [pending, liveNames] = await Promise.all([call('beta', 'schema_pending_changes'), appliedNames('live', call)])
     const merged = await resolveMerged(pending)
-    const { ready: ok0, missing } = readiness({ live, beta, pending, merged })
-    const liveNames = await appliedNames('live')
+    let result = readiness({ pending, merged, liveNames, ...(prints ?? {}) })
+    if (!liveNames || (!result.ready && !prints)) {
+      const [live, beta] = await Promise.all([call('live', 'schema_fingerprint'), call('beta', 'schema_fingerprint')])
+      prints = { live, beta }
+      result = readiness({ pending, merged, liveNames, ...prints })
+    }
+    const { ready: ok0, missing } = result
     if (liveNames) {
-      for (const f of unappliedFiles(await localMigrationFiles(), liveNames)) {
+      for (const f of unappliedFiles(await files(), liveNames)) {
         if (!missing.some(m => m.migration === f)) missing.push({ pr: '?', migration: f, objects: 'not recorded' })
       }
     }
@@ -265,7 +284,7 @@ export async function ready(sha, waitMinutes, resolveMerged = pending => mergedI
       return
     }
     console.log(`Waiting for live: ${missing.map(m => `#${m.pr}`).join(', ')}; checking again in 2 minutes`)
-    await new Promise(r => setTimeout(r, 120_000))
+    await wait(120_000)
   }
 }
 

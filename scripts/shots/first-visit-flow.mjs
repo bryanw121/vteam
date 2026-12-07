@@ -22,6 +22,7 @@
  *
  *   node scripts/shots/first-visit-flow.mjs --dist dist-mock [--runs 5] [--cpu 4] [--server 380] [--update] [--out first-visit-report]
  */
+import { cardBudgetFor } from './lib/firstVisit.mjs'
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises'
 import { join, resolve } from 'node:path'
 import { launchChromium, parseArgs } from './capture.mjs'
@@ -106,6 +107,40 @@ async function measureOnce(browser, server) {
   }
 }
 
+/**
+ * How fast this runner is (#605's PRs, Dec 7 2026: the same app drew its first card in 2.4 s on one
+ * CI runner and 3.3 s on another, and three PRs that changed no app code failed). A fixed piece of
+ * work (JSON, sorting, string building, much like starting the app) at the same CPU throttle,
+ * median of 5. The card budget scales with it, never below the budget written down.
+ */
+async function calibrate(browser) {
+  const context = await browser.newContext()
+  try {
+    const page = await context.newPage()
+    const cdp = await context.newCDPSession(page)
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: cpu })
+    await page.setContent('<!doctype html><title>calibrate</title>')
+    const times = []
+    for (let i = 0; i < 5; i++) {
+      times.push(await page.evaluate(() => {
+        const t = performance.now()
+        const rows = Array.from({ length: 4000 }, (_, i) => ({ id: `row-${i}`, title: `Game ${i % 97}`, at: (i * 7919) % 100000, tags: [i % 3, i % 5] }))
+        let out = 0
+        for (let k = 0; k < 30; k++) {
+          const copy = JSON.parse(JSON.stringify(rows))
+          copy.sort((a, b) => a.at - b.at || a.id.localeCompare(b.id))
+          out += copy.map(r => `${r.title}·${r.tags.join(',')}`).join('|').length
+        }
+        if (!out) throw new Error('unreachable')
+        return Math.round(performance.now() - t)
+      }))
+    }
+    return median(times)
+  } finally {
+    await context.close()
+  }
+}
+
 async function measure(browser, server, n) {
   const samples = []
   for (let i = 0; i < n; i++) samples.push(await measureOnce(browser, server))
@@ -118,9 +153,12 @@ const browser = await launchChromium()
 let measured
 const failures = []
 try {
-  measured = { scriptsKB: await firstLoadKB(), ...(await measure(browser, server, runs)) }
+  const calibrationMs = await calibrate(browser)
+  measured = { scriptsKB: await firstLoadKB(), calibrationMs, ...(await measure(browser, server, runs)) }
   let budget = {}
   try { budget = JSON.parse(await readFile(budgetFile, 'utf8')) } catch { /* first run */ }
+  const cardBudget = cardBudgetFor(budget, calibrationMs)
+  measured.cardBudgetMs = cardBudget
   if (!args.update) {
     if (budget.scriptsKB && measured.scriptsKB > budget.scriptsKB) {
       failures.push(`First-load scripts are ${measured.scriptsKB} KB raw, over the budget of ${budget.scriptsKB} KB. Run node scripts/entry-deps.mjs --dist <export> --report to see what grew.`)
@@ -128,9 +166,10 @@ try {
     if (!measured.cardBeforeSplashGone) {
       failures.push('The splash left before the first event card was on the page. On a first visit to Events the splash waits for the feed (splashMayEnd in utils/splash.ts, lib/firstScreen.ts).')
     }
-    if (budget.cardMs && measured.cardMs > budget.cardMs) {
+    if (cardBudget && measured.cardMs > cardBudget) {
       const again = await measure(browser, server, runs)
-      if (again.cardMs > budget.cardMs) failures.push(`The first event card showed at ${again.cardMs} ms (and ${measured.cardMs} ms before that), over the budget of ${budget.cardMs} ms.`)
+      const scaled = cardBudget > budget.cardMs ? ` (${budget.cardMs} ms, scaled for this runner: calibration ${calibrationMs} ms against ${budget.calibrationMs} ms)` : ''
+      if (again.cardMs > cardBudget) failures.push(`The first event card showed at ${again.cardMs} ms (and ${measured.cardMs} ms before that), over the budget of ${cardBudget} ms${scaled}.`)
       else measured = { ...measured, ...again, retried: true }
     }
   }
@@ -147,7 +186,7 @@ const summary = [
   '',
   '| | |',
   '| --- | --- |',
-  row('scriptsKB'), row('feedReadyMs'), row('scriptsMs'), row('appStartMs'), row('cardMs'), row('paintMs'),
+  row('calibrationMs'), row('cardBudgetMs'), row('scriptsKB'), row('feedReadyMs'), row('scriptsMs'), row('appStartMs'), row('cardMs'), row('paintMs'),
   '',
   failures.length ? `**Failed:**\n${failures.map(f => `- ${f}`).join('\n')}` : '**Passed.**',
 ].join('\n')
@@ -159,7 +198,8 @@ if (process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUM
 if (args.update) {
   // Headroom: 2% on size, so ordinary feature work passes and a library slipping into the
   // first load doesn't; a quarter on the card time, since CI runners vary more than the size.
-  const next = { scriptsKB: Math.ceil(measured.scriptsKB * 1.02), cardMs: Math.ceil((measured.cardMs * 1.25) / 100) * 100 }
+  // calibrationMs: how fast the runner that wrote it was (calibrate), so a slower one gets more time.
+  const next = { scriptsKB: Math.ceil(measured.scriptsKB * 1.02), cardMs: Math.ceil((measured.cardMs * 1.25) / 100) * 100, calibrationMs: measured.calibrationMs }
   await writeFile(budgetFile, `${JSON.stringify(next, null, 2)}\n`)
   console.log(`Wrote ${budgetFile}`)
 }
