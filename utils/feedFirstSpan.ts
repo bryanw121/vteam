@@ -24,7 +24,7 @@ export function feedSpanArgs(nowMs: number, wide: boolean, maxAgeMs: number): Fe
   var m = now.getMonth()
   var endY = y
   var endM = m
-  var weekStart = new Date(y, m, now.getDate() - now.getDay())
+  var weekStart = new Date(y, m, now.getDate() - now.getDay()) // device clock: which months to fetch; must match feedFirstMonths
   var weekEnd = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + 6)
   if (wide) {
     endM = m + 3

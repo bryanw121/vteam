@@ -40,7 +40,7 @@ export function austinNow(now: Date = new Date()): AustinNow {
   } catch { /* no Intl time zone support */ }
   return {
     iso: `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`,
-    minutes: now.getHours() * 60 + now.getMinutes(),
+    minutes: now.getHours() * 60 + now.getMinutes(), // device clock: only when Intl has no time zones
   }
 }
 

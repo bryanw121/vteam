@@ -98,14 +98,14 @@ export function DatePickerField({ value: date, onChange, placeholder, label }: P
   const effective = date ?? (() => {
     const d = new Date()
     d.setSeconds(0, 0)
-    d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5)
+    d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5) // wall clock: the picker's own value
     return d
   })()
 
-  const hours24 = effective.getHours()
+  const hours24 = effective.getHours() // wall clock: the picker's own value
   const period  = hours24 >= 12 ? 'PM' : 'AM'
   const hours12 = hours24 % 12 || 12
-  const minutes = Math.round(effective.getMinutes() / 5) * 5 % 60
+  const minutes = Math.round(effective.getMinutes() / 5) * 5 % 60 // wall clock: the picker's own value
 
   function handleDateChange(e: React.ChangeEvent<HTMLInputElement>) {
     if (!e.target.value) return

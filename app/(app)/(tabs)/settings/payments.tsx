@@ -17,7 +17,6 @@ import { queryKey, useQuery } from '../../../../lib/query'
 import { STALE } from '../../../../constants'
 import type { OwnedClubOption } from '../../../../types'
 import { formatCents } from '../../../../utils/price'
-import { formatDate } from '../../../../utils/dateFormat'
 
 /**
  * Settings → Payments (#448): the host's Squarespace stores (theirs and their clubs'), connecting
@@ -181,7 +180,7 @@ export default function PaymentsScreen() {
                     <View style={{ flex: 1 }}>
                       <Text style={styles.storeName}>{p.email ?? PAY_SETTINGS_COPY.noEmail}</Text>
                       <Text style={shared.caption}>
-                        {[p.amount_cents != null ? formatCents(p.amount_cents) : null, p.order_number ? `Order #${p.order_number}` : null, formatDate(new Date(p.created_at), { weekday: 'short', month: 'short', day: 'numeric' })].filter(Boolean).join(' · ')}
+                        {[p.amount_cents != null ? formatCents(p.amount_cents) : null, p.order_number ? `Order #${p.order_number}` : null, cityDate(new Date(p.created_at), { weekday: 'short', month: 'short', day: 'numeric' })].filter(Boolean).join(' · ')}
                       </Text>
                     </View>
                     <Button label="Clear" variant="ghost" size="sm" fullWidth={false} onPress={() => { void unmatched.dismiss(p) }} />

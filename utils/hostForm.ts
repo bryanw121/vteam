@@ -21,7 +21,7 @@ import type { CreateEventForm, HostMoreOptions, EventEditSource, HostFormParams,
 export function roundToNearest5(now: Date = new Date()): Date {
   const d = new Date(now)
   d.setSeconds(0, 0)
-  d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5)
+  d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5) // wall clock: the form's picker value
   return d
 }
 
