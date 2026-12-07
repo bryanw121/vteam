@@ -219,39 +219,6 @@
       "text-clamped": 13
     }
   },
-  "events-day-sheet": {
-    "small@xlarge": {
-      "text-clamped": 2
-    },
-    "mobile@xlarge": {
-      "text-clamped": 2
-    },
-    "desktop@xlarge": {
-      "text-clamped": 2
-    }
-  },
-  "events-feed": {
-    "small@xlarge": {
-      "text-clamped": 2
-    },
-    "mobile@xlarge": {
-      "text-clamped": 2
-    },
-    "desktop@xlarge": {
-      "text-clamped": 2
-    }
-  },
-  "events-feed-club": {
-    "small@xlarge": {
-      "text-clamped": 2
-    },
-    "mobile@xlarge": {
-      "text-clamped": 2
-    },
-    "desktop@xlarge": {
-      "text-clamped": 2
-    }
-  },
   "events-feed-link": {
     "small@default": {
       "text-clamped": 1
