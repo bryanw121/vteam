@@ -126,6 +126,23 @@ function rpcHandlers(db, signedIn, now) {
       }
     },
     get_event_card_attendee_previews: ({ p_event_ids }) => previews(p_event_ids ?? []),
+    // Played with (#442): people from the viewer's finished fixture games, most games together first.
+    get_played_with: ({ p_event_id, p_limit = 8 }) => {
+      if (!signedIn) return []
+      const nowIso = new Date(nowMs).toISOString()
+      const attending = db.rowsOf('event_attendees').filter(a => a.status === 'attending' && !a.no_show)
+      const mine = new Set(attending.filter(a => a.user_id === ME).map(a => a.event_id))
+      const games = db.rowsOf('events').filter(e => mine.has(e.id) && !e.cancelled_at && e.event_date < nowIso && (!p_event_id || e.id === p_event_id))
+      const together = new Map()
+      for (const g of games) for (const a of attending.filter(x => x.event_id === g.id && x.user_id !== ME)) {
+        const t = together.get(a.user_id) ?? { n: 0, last: '' }
+        together.set(a.user_id, { n: t.n + 1, last: g.event_date > t.last ? g.event_date : t.last })
+      }
+      return [...together].map(([user_id, t]) => {
+        const p = profile(user_id) ?? {}
+        return { user_id, username: p.username, first_name: p.first_name, last_name: p.last_name, avatar_url: p.avatar_url, selected_border: p.selected_border ?? null, games_together: t.n, last_played_at: t.last.replace('Z', ''), request_pending: false }
+      }).sort((a, b) => b.games_together - a.games_together || b.last_played_at.localeCompare(a.last_played_at)).slice(0, p_limit)
+    },
     program_free_agent_counts: ({ p_ids }) => {
       const counts = new Map()
       for (const f of db.rowsOf('program_free_agents')) if ((p_ids ?? []).includes(f.program_id)) counts.set(f.program_id, (counts.get(f.program_id) ?? 0) + 1)

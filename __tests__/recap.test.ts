@@ -27,8 +27,9 @@ describe('recap rules', () => {
   it('says when points are still pending', () => {
     const end = Date.parse('2026-11-10T03:00:00Z')
     expect(pointsLine(2, end, false, end + 60_000)).toMatch(/after the host's 2-hour window/)
-    expect(pointsLine(2, end, false, end + 3 * 3_600_000)).toBe('+2 points')
-    expect(pointsLine(5, end, true, end)).toBe('+5 points')
+    // Once paid the stat already says "+2 points": no second line (#442).
+    expect(pointsLine(2, end, false, end + 3 * 3_600_000)).toBeNull()
+    expect(pointsLine(5, end, true, end)).toBeNull()
   })
   it('builds the picture copy from the player\'s own numbers', () => {
     const meta = buildRecapMeta({
