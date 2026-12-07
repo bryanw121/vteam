@@ -123,3 +123,13 @@ test('sign-in methods: all on passes', () => {
 test('sign-in methods: a missing answer fails', () => {
   assert.equal(judgeSignIn(null).ok, false)
 })
+
+// Dec 6 2026: Vercel now skips builds for test/CI/docs-only merges (vercel-ignore.mjs).
+test('a site behind main only by commits that do not change it is fine', () => {
+  const now = Date.parse('2026-12-06T20:00:00Z')
+  const head = { sha: 'bbbbbbbbbb', at: '2026-12-06T18:00:00Z' }
+  const ok = judgeDeploy({ head, served: { sha: 'aaaaaaaaaa' }, siteUnchanged: true, behind: 2, now })
+  assert.equal(ok.status, 'ok')
+  const fail = judgeDeploy({ head, served: { sha: 'aaaaaaaaaa' }, siteUnchanged: false, behind: 2, now })
+  assert.equal(fail.status, 'fail')
+})
