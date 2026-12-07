@@ -23,6 +23,16 @@ test('counts clamped and spilling text once per distinct text', () => {
   assert.equal(examples['text-spill'][0], '"$12" past its box')
 })
 
+test('text a separate button is drawn over counts once', () => {
+  const { counts, examples } = judgeTextFit({
+    clamped: [], spills: [],
+    covered: [{ text: 'Pease Park · Grass', by: 'Join' }, { text: 'Pease Park · Grass', by: 'Join' }],
+    docWidth: 320, viewportWidth: 320,
+  })
+  assert.deepEqual(counts, { 'text-covered': 1 })
+  assert.equal(examples['text-covered'][0], '"Pease Park · Grass" under "Join"')
+})
+
 test('a page wider than the window is one finding', () => {
   assert.deepEqual(judgeTextFit({ clamped: [], spills: [], docWidth: 340, viewportWidth: 320 }).counts, { 'page-overflow': 1 })
   assert.deepEqual(judgeTextFit({ clamped: [], spills: [], docWidth: 321, viewportWidth: 320 }).counts, {})

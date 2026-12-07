@@ -10,6 +10,7 @@
 export const TEXT_FIT_RULES = {
   'text-clamped': 'Text cut short with "…" (numberOfLines). Let titles, venues, prices and button labels wrap; only previews that offer "More" keep a clamp.',
   'text-spill': 'Text wider or taller than its own box, cut off by a box that hides overflow, or running outside its card. Use minHeight instead of a fixed height, and let the row wrap (flexWrap) instead of squeezing.',
+  'text-covered': 'Text with a separate button or link drawn over it (Dec 7 2026: at Extra large the feed card squeezed the place into a sliver and Join covered it). Let the row wrap so the button drops underneath.',
   'page-overflow': 'The page scrolls sideways (wider than the window) at this text size.',
 }
 
@@ -50,6 +51,7 @@ export function judgeTextFit(m) {
   }
   for (const t of m.clamped ?? []) add('text-clamped', `"${t.text}"`)
   for (const t of m.spills ?? []) add('text-spill', `"${t.text}" ${t.how}`, `text-spill|${t.text}`)
+  for (const t of m.covered ?? []) add('text-covered', `"${t.text}" under "${t.by}"`, `text-covered|${t.text}`)
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
 }
@@ -103,6 +105,13 @@ export const MEASURE_TEXT_FIT = () => {
   }
   const clamped = []
   const spills = []
+  const covered = []
+  // Buttons and links, to find text one of them is drawn over.
+  // Bars that stay put (the tab bar, sticky day headers) float over scrolling content by design.
+  const pinned = el => { for (let e = el; e; e = e.parentElement) { const p = getComputedStyle(e).position; if (p === 'fixed' || p === 'sticky') return true } return false }
+  const controls = [...document.querySelectorAll('[role=button], button, a[href], [role=link]')]
+    .filter(c => shown(c) && !pinned(c))
+    .map(c => ({ el: c, box: c.getBoundingClientRect(), label: short(c.getAttribute('aria-label') || c.innerText || '').slice(0, 24) }))
   // The sum of every text's font size: the flow checks it changes when the size does.
   let fontSum = 0
   for (const el of owners) {
@@ -148,6 +157,11 @@ export const MEASURE_TEXT_FIT = () => {
     if (!(ink.right > ink.left)) continue
     const own = !scrolls(s.overflowX) && !scrolls(s.overflowY) ? over(box, ink) : ''
     if (own) { spills.push({ text, how: `past its box by ${own}` }); continue }
+    // A separate control over the words (not the one the text is in, nor one inside the text).
+    const hit = !pinned(el) && controls.find(c => !c.el.contains(el) && !el.contains(c.el)
+      && Math.min(ink.right, c.box.right) - Math.max(ink.left, c.box.left) > 2
+      && Math.min(ink.bottom, c.box.bottom) - Math.max(ink.top, c.box.top) > 2)
+    if (hit) { covered.push({ text, by: hit.label }); continue }
     // A box further up that hides overflow and cuts the words off, or a card they leave.
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
       const as = getComputedStyle(a)
@@ -159,5 +173,5 @@ export const MEASURE_TEXT_FIT = () => {
       if (card) { const out = over(ab, ink); if (out) spills.push({ text, how: `outside its card by ${out}` }); break }
     }
   }
-  return { clamped, spills, fontSum: Math.round(fontSum), docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+  return { clamped, spills, covered, fontSum: Math.round(fontSum), docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }
