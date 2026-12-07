@@ -285,3 +285,55 @@ describe('useRealtimeChannel', () => {
     err.mockRestore()
   })
 })
+
+describe('private broadcast topics (chat over Broadcast)', () => {
+  function Inbox({ handler }: { handler: (p: unknown) => void }) {
+    useRealtimeChannel('user:u1', [
+      { event: 'INSERT', table: 'messages', broadcast: true, handler },
+      { event: 'UPDATE', table: 'messages', broadcast: true, handler },
+    ])
+    return null
+  }
+
+  it('joins under the exact topic name, as a private channel, listening for <table>.<EVENT>', () => {
+    render(<Inbox handler={() => {}} />)
+    expect(supabase.channel).toHaveBeenCalledWith('user:u1', { config: { private: true } })
+    expect(channels[0].ons.map(o => [o.type, o.filter])).toEqual([
+      ['broadcast', { event: 'messages.INSERT' }],
+      ['broadcast', { event: 'messages.UPDATE' }],
+    ])
+    expect(getChannelState('user:u1')?.channelName).toBe('user:u1')
+  })
+
+  it('hands the handler the payload the database sent', () => {
+    const handler = jest.fn()
+    render(<Inbox handler={handler} />)
+    channels[0].ons[0].cb({ type: 'broadcast', event: 'messages.INSERT', payload: { eventType: 'INSERT', new: { id: 'm1' } } })
+    expect(handler).toHaveBeenCalledWith({ eventType: 'INSERT', new: { id: 'm1' } })
+  })
+
+  it('rejoins only after the old channel has left (same wire name), then calls onReconnect', async () => {
+    jest.useFakeTimers()
+    const onReconnect = jest.fn()
+    function InboxWithReconnect() {
+      useRealtimeChannel('user:u1', [{ event: 'INSERT', table: 'messages', broadcast: true, handler: () => {} }], { onReconnect })
+      return null
+    }
+    let finishLeave: (v: string) => void = () => {}
+    ;(supabase.removeChannel as jest.Mock).mockImplementationOnce((ch: FakeChannel) => {
+      ch.removed = true
+      return new Promise<string>(resolve => { finishLeave = resolve })
+    })
+    render(<InboxWithReconnect />)
+    act(() => channels[0].statusCb?.('SUBSCRIBED'))
+    act(() => channels[0].statusCb?.('CHANNEL_ERROR'))
+    act(() => { jest.advanceTimersByTime(1_000) })
+    // Still leaving: no new channel under the same name yet.
+    expect(channels).toHaveLength(1)
+    await act(async () => { finishLeave('ok'); await Promise.resolve(); await Promise.resolve() })
+    expect(channels).toHaveLength(2)
+    expect(channels[1].name).toBe('user:u1')
+    act(() => channels[1].statusCb?.('SUBSCRIBED'))
+    expect(onReconnect).toHaveBeenCalledTimes(1)
+  })
+})

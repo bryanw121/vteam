@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { decide } from './vercel-ignore.mjs'
 import { readFileSync } from 'node:fs'
 import { isBetaBuild, stageEnv, stageProblem } from './vercel-stage.mjs'
 
@@ -54,12 +55,9 @@ test('a local build (no Vercel) is left alone', () => {
 test('vercel.json builds production and the beta branch only, through the stage script', () => {
   const cfg = JSON.parse(readFileSync(new URL('../vercel.json', import.meta.url), 'utf8'))
   assert.match(cfg.buildCommand, /node scripts\/vercel-stage\.mjs npm run build:web/)
-  const skips = (env) => {
-    // ignoreCommand: exit 0 means skip. Evaluate its two tests the way sh would.
-    const m = /\[ "\$VERCEL_ENV" = "preview" \] && \[ "\$VERCEL_GIT_COMMIT_REF" != "(\w+)" \]/.exec(cfg.ignoreCommand)
-    assert.ok(m, `unexpected ignoreCommand: ${cfg.ignoreCommand}`)
-    return env.VERCEL_ENV === 'preview' && env.VERCEL_GIT_COMMIT_REF !== m[1]
-  }
+  // ignoreCommand: exit 0 means skip (scripts/vercel-ignore.mjs decides, its own tests cover the rest).
+  assert.equal(cfg.ignoreCommand, 'node scripts/vercel-ignore.mjs')
+  const skips = (env) => !decide({ env: env.VERCEL_ENV, ref: env.VERCEL_GIT_COMMIT_REF, previousSha: null, files: null }).build
   assert.equal(skips({ VERCEL_ENV: 'production', VERCEL_GIT_COMMIT_REF: 'main' }), false)
   assert.equal(skips({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: BETA.branch }), false)
   assert.equal(skips({ VERCEL_ENV: 'preview', VERCEL_GIT_COMMIT_REF: 'feature' }), true)

@@ -11,6 +11,7 @@ import {
   applyMessageUpdateToConversations,
   chatTopics,
   conversationsBindings,
+  inboxBindings,
   sortConversations,
 } from '../utils/chatUtils'
 import type { ConversationLookupRow, ConversationRow, MessageRecord, SenderProfile } from '../types'
@@ -171,8 +172,9 @@ export function __resetConversationsStore(): void {
 
 /**
  * Keeps the shared store current from payloads. Every subscriber (Chat list,
- * badge provider) passes the same `conversationsBindings`, so they share one
- * ref-counted channel; the handlers are idempotent, so running once per
+ * badge provider) passes the same `inboxBindings` and `conversationsBindings`,
+ * so they share two ref-counted channels (the private `user:<id>` broadcast
+ * topic for messages, the filtered Postgres-changes one for read marks); the handlers are idempotent, so running once per
  * subscriber is harmless.
  */
 export function useConversationsRealtime(userId: string | null, enabled: boolean): void {
@@ -218,8 +220,13 @@ export function useConversationsRealtime(userId: string | null, enabled: boolean
   }, [key])
 
   useRealtimeChannel(
+    userId ? chatTopics.inbox(userId) : null,
+    inboxBindings({ onMessageInsert, onMessageUpdate }),
+    { enabled, onReconnect },
+  )
+  useRealtimeChannel(
     userId ? chatTopics.conversations(userId) : null,
-    userId ? conversationsBindings(userId, { onMessageInsert, onMessageUpdate, onMembershipUpdate }) : [],
+    userId ? conversationsBindings(userId, { onMembershipUpdate }) : [],
     { enabled, onReconnect },
   )
 }
