@@ -81,7 +81,7 @@ export async function loadTodaysInfo(now = Date.now()): Promise<MatchInfo | null
     const raw = await AsyncStorage.getItem(INFO_KEY)
     const saved = raw ? (JSON.parse(raw) as SavedMatchInfo) : null
     if (!saved?.info || typeof saved.savedAt !== 'number') return null
-    return new Date(saved.savedAt).toDateString() === new Date(now).toDateString() ? saved.info : null
+    return new Date(saved.savedAt).toDateString() === new Date(now).toDateString() ? saved.info : null // device clock: today on the scorekeeper's phone
   } catch {
     return null
   }

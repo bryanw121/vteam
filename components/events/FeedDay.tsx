@@ -16,7 +16,7 @@ const CLEAR_HIT = hitSquare(24)
 /** "Sat, Dec 12" for a picked day. */
 export function dayPillLabel(date: string): string {
   const [y, m, d] = date.split('-').map(Number)
-  return formatDate(new Date(y, m - 1, d), { weekday: 'short', month: 'short', day: 'numeric' })
+  return formatDate(new Date(y, m - 1, d), { weekday: 'short', month: 'short', day: 'numeric' }) // wall clock: built from a date key
 }
 
 /**

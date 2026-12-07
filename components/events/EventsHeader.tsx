@@ -4,7 +4,7 @@ import { Text } from '../ui/Text'
 import { theme } from '../../constants'
 import { ScreenHeader } from '../ui'
 import type { EventsHeaderProps } from '../../types'
-import { formatDate } from '../../utils/dateFormat'
+import { cityDate } from '../../utils/cityTime'
 
 /**
  * "OCTOBER 2026 / Events." header. Mobile is exactly `ScreenHeader` (no
@@ -36,7 +36,7 @@ export function EventsHeader({ wide, right, onSearch }: EventsHeaderProps) {
       </>
     )
   }
-  const kicker = formatDate(new Date(), { month: 'long', year: 'numeric' })
+  const kicker = cityDate(new Date(), { month: 'long', year: 'numeric' })
   return (
     <View style={styles.row}>
       <View>

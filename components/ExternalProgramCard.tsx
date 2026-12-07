@@ -70,7 +70,7 @@ function ExternalProgramCardInner({ program: p, compact = false, menuInset = fal
         </View>
       ) : !compact && (
         <View style={[shared.externalDateBlock, { backgroundColor: fill }]}>
-          <Text style={[shared.externalDay, shared.onVenueFill]}>{DAYS[start.getDay()]}</Text>
+          <Text style={[shared.externalDay, shared.onVenueFill]}>{DAYS[start.getDay()]}</Text> // wall clock: built from the program's YYYY-MM-DD
           <Text style={[shared.externalDate, shared.onVenueFill]}>{start.getDate()}</Text>
         </View>
       )}
