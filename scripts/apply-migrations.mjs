@@ -51,7 +51,7 @@ export function migrationPlan({ files, liveApplied, pending = [] }) {
   return { toApply, toComplete }
 }
 
-async function query(ref, sql, token) {
+export async function query(ref, sql, token) {
   const res = await fetch(`https://api.supabase.com/v1/projects/${ref}/database/query`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },

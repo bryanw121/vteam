@@ -22,7 +22,45 @@ env:
   EXPO_PUBLIC_SUPABASE_URL: https://uifolvbwtrbcmfrvelnl.supabase.co
   EXPO_PUBLIC_SUPABASE_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVpZm9sdmJ3dHJiY21mcnZlbG5sIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI5NTY2OTUsImV4cCI6MjEwODUzMjY5NX0.8CcvfSOI3LNZ8KQ9OadOyN2dVy8lYiBeSVFzfC5ihh8
 
+# actions: read lets e2e shards see the queue of other runs (scripts/e2e-turn.mjs).
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
 jobs:
+  # Whether this PR can change what the e2e suite sees on beta (scripts/change-paths.mjs, Dec 6
+  # 2026: test, CI and docs PRs ran the whole suite and nearly used up beta's disk IO). When it
+  # can't, the shards are skipped and "Playwright E2E" still passes (it accepts a skipped matrix).
+  changes:
+    name: Changes
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    if: github.event_name == 'pull_request'
+    outputs:
+      e2e: ${{ steps.paths.outputs.e2e }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: paths
+        run: |
+          e2e=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD" | node scripts/change-paths.mjs e2e)
+          echo "e2e=$e2e" >> "$GITHUB_OUTPUT"
+          echo "### Changes: e2e on beta $([ "$e2e" = true ] && echo needed || echo skipped, no app change)" >> "$GITHUB_STEP_SUMMARY"
+
+  # Beta answers quickly before any shard signs in (scripts/beta-ready.mjs): a struggling beta
+  # fails here as "Beta busy", once, instead of as sign-in timeouts in every shard.
+  beta-ready:
+    name: Beta ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [changes]
+    if: github.event_name == 'pull_request' && needs.changes.outputs.e2e == 'true'
+    steps:
+      - uses: actions/checkout@v4
+      - run: node scripts/beta-ready.mjs --wait 20
+
   docs:
     name: Architecture docs
     runs-on: ubuntu-latest
@@ -467,19 +505,14 @@ jobs:
     # channels on the one shared Supabase project, and a merge to main is the
     # squash of a PR that already passed. Skipping the post-merge rerun halves
     # the load on the project's disk IO budget.
-    if: github.event_name == 'pull_request'
-    # One e2e suite at a time across ALL PRs: each shard shares a repo-wide
-    # group with the same shard of every other PR's run. Runs share the e2e
-    # account and its seed conversation on the beta project, and overlapping
-    # suites from five PRs once exhausted the (then shared, live) project's disk
-    # IO. GitHub keeps one pending job per group, so with three or more PRs
-    # queued the middle one's shard is cancelled: re-run its failed jobs.
-    concurrency:
-      group: e2e-beta-supabase-${{ matrix.shard }}
-      cancel-in-progress: false
+    if: github.event_name == 'pull_request' && needs.changes.outputs.e2e == 'true'
+    # One copy of each shard at a time across ALL PRs: runs share the e2e account and its seed
+    # conversation on beta, and overlapping suites once exhausted the project's disk IO. A
+    # concurrency group did this but cancelled the middle of three waiting PRs; now each shard
+    # waits its turn, oldest first (the "Wait for this shard's turn" step, scripts/e2e-turn.mjs).
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    needs: [build-web]
+    timeout-minutes: 60
+    needs: [build-web, changes, beta-ready]
     strategy:
       fail-fast: false
       matrix:
@@ -532,7 +565,12 @@ jobs:
         with:
           name: web-dist
           path: dist/
+      - name: Wait for this shard's turn
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: node scripts/e2e-turn.mjs --shard ${{ matrix.shard }} --wait 40
       - name: Serve + run Playwright
+        timeout-minutes: 15
         run: |
           npx serve dist -p 8081 &
           ready=0

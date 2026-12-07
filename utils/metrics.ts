@@ -299,3 +299,14 @@ export function outsideKindsLine(byKind: Partial<Record<string, number>>): strin
     .join(' · ')
 }
 
+
+/**
+ * The line under Monthly active (Dec 6 2026): accounts, and the quick visits left out of the count
+ * (under a minute, nothing done: link previews, crawlers, a tap and close), so they're visible
+ * without inflating it.
+ */
+export function quickVisitsLine(accounts: number, quickVisitors: number | null | undefined): string {
+  const base = `of ${accounts} accounts`
+  if (!quickVisitors) return base
+  return `${base} · ${quickVisitors} quick ${quickVisitors === 1 ? 'visit' : 'visits'} not counted`
+}

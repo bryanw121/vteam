@@ -33,6 +33,8 @@ export type TrafficSeries = {
     visitors: number
     guest_visitors: number
     signed_in_visitors: number
+    /** People who only ever stayed under a minute and did nothing (link previews, crawlers, tap and close); not in `visitors`. Missing before Dec 6 2026. */
+    quick_visitors?: number
     screen_views: number
     peak: { online: number; at: string } | null
   }
@@ -58,6 +60,8 @@ export type MetricsOverview = {
   wau: number
   wau_prev: number
   mau: number
+  /** People seen in the last 30 days who only stayed under a minute and did nothing; not in `mau`. Missing before Dec 6 2026. */
+  quick_visitors?: number
   accounts: number
   signups: number
   signups_from_guests: number
