@@ -1892,21 +1892,4 @@ export const shared = StyleSheet.create({
   hostButtonQuiet: { backgroundColor: colors.primarySoft },
   hostButtonTextQuiet: { color: colors.primaryText },
 
-  // Inbox rows (#443, Party invite): unread on a card with the card shadow and a pink dot, read
-  // flat on the page with the same padding, so nothing moves when a row is read (like Chat).
-  inboxRow: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    gap: 12,
-    paddingHorizontal: 12,
-    paddingVertical: 12,
-    marginBottom: 6,
-    borderRadius: radius.lg,
-  },
-  inboxRowUnread: { backgroundColor: colors.card, ...shadow.card },
-  inboxIconTile: { width: 40, height: 40, borderRadius: radius.md, alignItems: 'center', justifyContent: 'center', flexShrink: 0 },
-  inboxTitle: { fontFamily: fonts.bodyMedium, fontSize: font.size.md, color: colors.text },
-  inboxTitleUnread: { fontFamily: fonts.bodySemiBold },
-  inboxBody: { fontFamily: fonts.body, fontSize: font.size.sm, color: colors.subtextStrong, marginTop: 2, lineHeight: 20 },
-  inboxDot: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.hot, marginTop: 6, flexShrink: 0 },
 })
