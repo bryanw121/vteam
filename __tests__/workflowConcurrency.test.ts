@@ -12,6 +12,8 @@ const SERIALIZED: Record<string, string> = {
   // Shares the beta database with CI's e2e shards: runs queue one at a time instead of
   // cancelling, so a cancelled run never leaves beta's test data half-written.
   'integration.yml': 'queues on the shared beta database',
+  // Runs a PR's SQL on beta: cancelling one mid-apply, or a close's rollback, would leave beta half-changed.
+  'beta-migrations.yml': 'applies and rolls back SQL on beta; must finish',
 }
 
 /** The workflow's top-level block for `key`, as text. */
