@@ -173,7 +173,8 @@ function RootNavigator() {
   // Usage metrics: sessions and heartbeats once the signed-in user is known; a new session when
   // the account changes; the screen type for every route outside the tab pager (the tabs
   // layout records which tab is on show there).
-  // A tab back after 10+ minutes hidden moves to a newer web build if one is live (#359).
+  // Back after 10+ minutes away: a web tab moves to a newer build if one is live (#359), and the
+  // phone apps move to a newer over-the-air update (lib/staleBuild.ts).
   useEffect(() => {
     if (!navReady) return
     return startStaleBuildWatch()

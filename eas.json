@@ -74,6 +74,10 @@
         "appleId": "bryan.wu.121@gmail.com",
         "ascAppId": "6843141800",
         "appleTeamId": "82WZPXAN6U"
+      },
+      "android": {
+        "track": "alpha",
+        "releaseStatus": "completed"
       }
     }
   }
