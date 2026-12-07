@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native'
 import { fireEvent, render, screen } from '@testing-library/react-native'
 import glyphs from '@expo/vector-icons/build/vendor/react-native-vector-icons/glyphmaps/Ionicons.json'
 import { NotificationRow } from '../components/notifications/NotificationRow'
-import { NOTIFICATION_ICONS, NOTIFICATION_ICON_FALLBACK } from '../constants/notifications'
+import { NOTIFICATION_ICONS, NOTIFICATION_ICON_FALLBACK } from '../constants/notificationIcons'
 import { NOTIFICATION_TYPES, type NotificationItem } from '../types'
 import { theme } from '../constants/theme'
 
