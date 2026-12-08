@@ -43,7 +43,7 @@ describe('searchFaces', () => {
   it('shows matching chats first, then people without a chat yet (never the viewer)', () => {
     const shown = searchFaces('an', faces, people, 'me')
     expect(shown.map(f => f.key)).toEqual(['c:c1', 'u:anabel'])
-    expect(shown[1]).toMatchObject({ conversationId: null, userId: 'anabel', name: 'Anabel R' })
+    expect(shown[1]).toMatchObject({ conversationId: null, userId: 'anabel', name: 'Anabel R', handle: '@anabel' })
   })
   it('shows the recent chats with no search', () => {
     expect(searchFaces('  ', faces, people, 'me')).toEqual(faces)

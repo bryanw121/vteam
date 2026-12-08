@@ -200,7 +200,7 @@ function FaceButton({ face, picked, onPress }: { face: SendFace; picked: boolean
         )}
       </View>
       <Text style={[styles.faceName, picked && styles.faceNameOn]}>{face.name}</Text>
-      {face.club ? <Text style={styles.faceSub}>Club chat</Text> : null}
+      {face.club ? <Text style={styles.faceSub}>Club chat</Text> : face.handle ? <Text style={styles.faceSub}>{face.handle}</Text> : null}
     </Pressable>
   )
 }

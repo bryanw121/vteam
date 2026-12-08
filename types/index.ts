@@ -3496,6 +3496,8 @@ export type SendFace = {
   name: string
   avatar: string | null
   club: boolean
+  /** People from search: "@username", so two people with the same name can be told apart. */
+  handle?: string
 }
 
 /** What the game card in chat needs about a game. */

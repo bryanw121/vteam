@@ -66,6 +66,7 @@ export function searchFaces(
       name: profileDisplayName({ username: p.username, first_name: p.first_name, last_name: p.last_name }),
       avatar: p.avatar_url,
       club: false,
+      handle: `@${p.username}`,
     }))
   return [...chats, ...extra]
 }
