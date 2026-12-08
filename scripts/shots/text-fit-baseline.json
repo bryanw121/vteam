@@ -28,16 +28,16 @@
   },
   "chat-list": {
     "small@small": {
-      "text-clamped": 3
+      "text-clamped": 2
     },
     "small@default": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "small@large": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "small@xlarge": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "mobile@small": {
       "text-clamped": 1
@@ -46,10 +46,48 @@
       "text-clamped": 1
     },
     "mobile@large": {
-      "text-clamped": 3
+      "text-clamped": 2
     },
     "mobile@xlarge": {
-      "text-clamped": 4
+      "text-clamped": 3
+    },
+    "desktop@small": {
+      "text-clamped": 1
+    },
+    "desktop@default": {
+      "text-clamped": 1
+    },
+    "desktop@large": {
+      "text-clamped": 1
+    },
+    "desktop@xlarge": {
+      "text-clamped": 1
+    }
+  },
+  "chat-read-all": {
+    "small@small": {
+      "text-clamped": 2
+    },
+    "small@default": {
+      "text-clamped": 2
+    },
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    },
+    "mobile@small": {
+      "text-clamped": 1
+    },
+    "mobile@default": {
+      "text-clamped": 1
+    },
+    "mobile@large": {
+      "text-clamped": 2
+    },
+    "mobile@xlarge": {
+      "text-clamped": 2
     },
     "desktop@small": {
       "text-clamped": 1
@@ -217,6 +255,58 @@
     },
     "mobile@xlarge": {
       "text-clamped": 13
+    }
+  },
+  "event-send-picked": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 1
+    },
+    "small@xlarge": {
+      "text-clamped": 1
+    },
+    "mobile@small": {
+      "text-clamped": 1
+    },
+    "mobile@default": {
+      "text-clamped": 1
+    },
+    "mobile@large": {
+      "text-clamped": 1
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
+    }
+  },
+  "event-send-sheet": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 1
+    },
+    "small@xlarge": {
+      "text-clamped": 1
+    },
+    "mobile@small": {
+      "text-clamped": 1
+    },
+    "mobile@default": {
+      "text-clamped": 1
+    },
+    "mobile@large": {
+      "text-clamped": 1
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
     }
   },
   "find-a-team": {
@@ -533,58 +623,6 @@
     },
     "small@xlarge": {
       "text-clamped": 2
-    }
-  },
-  "event-send-sheet": {
-    "small@small": {
-      "text-clamped": 1
-    },
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "mobile@small": {
-      "text-clamped": 1
-    },
-    "mobile@default": {
-      "text-clamped": 1
-    },
-    "mobile@large": {
-      "text-clamped": 1
-    },
-    "mobile@xlarge": {
-      "text-clamped": 1
-    }
-  },
-  "event-send-picked": {
-    "small@small": {
-      "text-clamped": 1
-    },
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "mobile@small": {
-      "text-clamped": 1
-    },
-    "mobile@default": {
-      "text-clamped": 1
-    },
-    "mobile@large": {
-      "text-clamped": 1
-    },
-    "mobile@xlarge": {
-      "text-clamped": 1
     }
   }
 }
