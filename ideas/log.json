@@ -1057,13 +1057,5 @@
     "bucket": "latency",
     "status": "proposed",
     "summary": "Each chat game card reads the game and the viewer's row after the messages (2 requests per card): at 800 ms per answer the card lands 0.7 s after the messages with a 0.024 layout shift. Embed both in the message read and seed the card cache."
-  },
-  {
-    "date": "2026-12-08",
-    "n": 4,
-    "title": "Short a player? Ask for subs: the host taps once, nearby players who fit hear it",
-    "bucket": "competitor-gap",
-    "status": "proposed",
-    "summary": "Host of a game within 24 h with open spots taps Ask for N subs; call_for_subs tells up to 50 club members, players of the host's games and venue regulars who fit their alert filters (push, daily cap, once per game); the card shows Needs N. After Playtomic open matches and Powerleague Ringerz."
   }
 ]
