@@ -20,6 +20,17 @@ function notePushSetup(step: PushStep, outcome: string, reason = ''): void {
   track(ANALYTICS_EVENTS.pushSetup, { step, outcome, reason, platform: Platform.OS })
 }
 
+/**
+ * Whether this is a real phone (simulators get no push). expo-device's members are named exports:
+ * the iPhone build's `import('expo-device')` has no default export, and reading isDevice from it
+ * threw there, so no phone ever asked for notifications or saved a token (Dec 8 2026;
+ * `__tests__/pushIsDevice.test.ts`).
+ */
+async function isRealDevice(): Promise<boolean> {
+  const Device = await import('expo-device')
+  return Device.isDevice
+}
+
 /** The EAS project id from app.json (`extra.eas.projectId`), or from the build's EAS config. */
 export function easProjectId(): string | null {
   const id = (Constants.expoConfig?.extra as { eas?: { projectId?: string } } | undefined)?.eas?.projectId
@@ -119,8 +130,7 @@ async function saveNativeToken(Notifications: typeof ExpoNotifications): Promise
 export async function registerPushToken(): Promise<void> {
   if (Platform.OS === 'web') return
   try {
-    const Device = await import('expo-device')
-    if (!Device.default.isDevice) return // Simulators can't receive push notifications
+    if (!(await isRealDevice())) return // Simulators can't receive push notifications
     const Notifications = await import('expo-notifications')
     showForegroundNotifications(Notifications)
     const { status } = await Notifications.getPermissionsAsync()
@@ -137,8 +147,7 @@ export async function registerPushToken(): Promise<void> {
 export async function getPushState(): Promise<WebPushState> {
   if (Platform.OS === 'web') return 'unsupported'
   try {
-    const Device = await import('expo-device')
-    if (!Device.default.isDevice) { notePushSetup('state', 'unsupported', 'not_device'); return 'unsupported' }
+    if (!(await isRealDevice())) { notePushSetup('state', 'unsupported', 'not_device'); return 'unsupported' }
     if (!easProjectId()) { notePushSetup('state', 'unsupported', 'no_project_id'); return 'unsupported' }
     const Notifications = await import('expo-notifications')
     const perm = await Notifications.getPermissionsAsync()
