@@ -4,8 +4,9 @@ name: Phone update
 # update on the `production` channel (#503), the way the website deploys on merge. App code only:
 # runtimeVersion uses the `fingerprint` policy, so a merge that changes native code (a permission, a
 # native library, app.json native settings, an Expo upgrade) gets a new runtime version and its update
-# reaches only builds made from it. The TestFlight workflow on Expo builds those; this one also makes
-# sure the build for each update's native code was uploaded to TestFlight (scripts/testflight-reach.mjs).
+# reaches only builds made from it. scripts/testflight-reach.mjs then builds one on Expo only when that
+# native code has no iPhone build yet (most merges build nothing) and puts it on TestFlight with its
+# notes. It runs here, not as an Expo workflow, so it uses no Expo CI minutes (Dec 7 2026).
 # Skips with a notice until the Expo project is set up: `eas init` (adds extra.eas.projectId to
 # app.json) and an EXPO_TOKEN repository secret (expo.dev > Account settings > Access tokens).
 
@@ -26,7 +27,7 @@ jobs:
     name: Publish the update
     if: github.event_name == 'workflow_dispatch' || (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
         with:
@@ -72,8 +73,8 @@ jobs:
           eas update --channel production --platform all --non-interactive --message "$message" --json > "$RUNNER_TEMP/updates.json"
           cat "$RUNNER_TEMP/updates.json"
           echo "Published to phones: $message" >> "$GITHUB_STEP_SUMMARY"
-      # An update reaches only iPhone builds of the same native code. Make sure that build is on
-      # TestFlight: on Dec 5 2026 it existed on Expo but had never been uploaded, so the installed
+      # An update reaches only iPhone builds of the same native code. Build it if missing (the
+      # only place a merge builds), and make sure it is on TestFlight: on Dec 5 2026 it existed on Expo but had never been uploaded, so the installed
       # Build 5 never got the update. Each build is sent once (markers kept in the Actions cache).
       - name: Remember builds already sent to TestFlight
         if: steps.ready.outputs.ok == 'true'
@@ -85,11 +86,6 @@ jobs:
       - name: Put the iPhone build for this update on TestFlight
         if: steps.ready.outputs.ok == 'true'
         run: node scripts/testflight-reach.mjs "$RUNNER_TEMP/updates.json" --submitted-dir .testflight-submitted
-      # The iPhone build itself comes from Expo's TestFlight workflow. When that stops (Dec 7 2026:
-      # the free plan's CI minutes ran out and every run failed for 8 hours), fail here too.
-      - name: Expo's TestFlight workflow is working
-        if: steps.ready.outputs.ok == 'true'
-        run: node scripts/eas-watch.mjs --workflow testflight.yml
       - name: Save which builds were sent
         if: steps.ready.outputs.ok == 'true'
         uses: actions/cache/save@v4

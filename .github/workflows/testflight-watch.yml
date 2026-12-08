@@ -1,9 +1,9 @@
 name: TestFlight watch
 
-# Fails (and so emails the owner) when Expo's TestFlight workflow (.eas/workflows/testflight.yml) is
-# failing or stuck. Dec 7 2026: Expo's free plan ran out of CI minutes and every TestFlight run failed
-# in a second for 8 hours, including the build with the push fix, and nothing here noticed.
-# scripts/eas-watch.mjs judges the newest run; phone-update.yml runs the same check after each update.
+# Fails (and so emails the owner) when the newest iPhone build on Expo errored or is stuck. Dec 7 2026:
+# Expo's TestFlight workflow ran out of the free plan's CI minutes and failed in a second for 8 hours,
+# the push fix's build included, and nothing here noticed. Builds now start from phone-update.yml
+# (testflight-reach.mjs, which fails its job when a build fails); this watches the builds themselves.
 
 on:
   schedule:
@@ -12,7 +12,7 @@ on:
 
 jobs:
   watch:
-    name: Expo's TestFlight workflow is working
+    name: The newest iPhone build is fine
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -34,4 +34,4 @@ jobs:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
       - if: steps.ready.outputs.ok == 'true'
-        run: node scripts/eas-watch.mjs --workflow testflight.yml
+        run: node scripts/eas-watch.mjs
