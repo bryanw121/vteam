@@ -73,6 +73,12 @@ export const ANALYTICS_EVENTS = {
   findATeamOpened: 'find_a_team_opened',
   /** Shared an event. props: { surface: 'event', method: share_sheet | web_share | copy_link } */
   shareTapped: 'share_tapped',
+  /** A game sent in vteam chat from the share sheet (Dec 8 2026): {targets, note, new_dms}. */
+  gameSent: 'game_sent',
+  /** Join tapped on a game card in chat: {status}. */
+  chatGameJoined: 'chat_game_joined',
+  /** A game card in chat opened its game page: {label}. */
+  chatGameOpened: 'chat_game_opened',
   /** Changed the Events feed filters (not the restore on open). props: { filter, surface } */
   feedFilterChanged: 'feed_filter_changed',
   /** A saved Events filter (#557). props: { action: saved | applied | renamed | deleted, notify } */

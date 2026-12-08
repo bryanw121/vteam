@@ -9,6 +9,7 @@ What's new to try:
 - Played with: add people from your games as friends.
 - New look for the inbox.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
+- Share a game with friends on vteam: tap Share on a game, pick people or a club chat, and they get the game in chat with a Join button. Texting someone not on vteam is still one tap below.
 - Come back after 10 minutes or more and the app picks up the newest update by itself.
 
 Tell us if anything looks off: Profile > Help & feedback.

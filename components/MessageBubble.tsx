@@ -11,6 +11,7 @@ import { useChatImageUrl } from '../hooks/useChatImageUrl'
 import type { ViewInstance } from 'react-native'
 import { cityDate, cityTime } from '../utils/cityTime'
 import { hitV, TAP_MIN } from '../utils/hitArea'
+import { ChatGameCard } from './chat/ChatGameCard'
 
 /** The author line's drawn height (font xs, one line): its link pads up to 44 pt from this. */
 const AUTHOR_LINE = 14
@@ -60,7 +61,9 @@ export function MessageBubble({
 
   const deleted = !!message.deleted_at
   const hiddenIncoming = !isOwn && contentSuppressed
-  const hasText = !deleted && !hiddenIncoming && !!message.content
+  // A game sent in chat (Dec 8 2026) draws as its card; its text is only for older builds and previews.
+  const hasGame = !deleted && !hiddenIncoming && !!message.event_id
+  const hasText = !deleted && !hiddenIncoming && !hasGame && !!message.content
   const hasImage = !deleted && !hiddenIncoming && !!message.image_url
   // chat-images is private: stored paths (and legacy public URLs) need a signed URL.
   const imageUri = useChatImageUrl(hasImage ? message.image_url : null)
@@ -160,7 +163,7 @@ export function MessageBubble({
       {/* Bubble + overlapping reactions */}
       <View style={{ position: 'relative', marginBottom: !hiddenIncoming && reactions.length > 0 ? 14 : 0 }}>
         <View style={{
-          backgroundColor: deleted || hiddenIncoming ? 'transparent' : bubbleBg,
+          backgroundColor: deleted || hiddenIncoming ? 'transparent' : hasGame ? theme.colors.card : bubbleBg,
           borderRadius: 18,
           borderBottomLeftRadius: !isOwn ? 4 : 18,
           borderBottomRightRadius: isOwn ? 4 : 18,
@@ -190,6 +193,7 @@ export function MessageBubble({
             </Text>
           ) : (
             <>
+              {hasGame && <ChatGameCard eventId={message.event_id!} fallbackText={message.content} />}
               {hasImage && (
                 <Pressable onPress={() => { if (imageUri) onImagePress?.(imageUri) }} disabled={!imageUri}>
                   <Image

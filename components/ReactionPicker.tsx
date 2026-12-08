@@ -36,7 +36,8 @@ export function ReactionPicker({
   if (!message) return null
 
   const isOwn = Boolean(viewerUserId && message.sender_id === viewerUserId)
-  const canEdit = isOwn && !message.deleted_at && !!message.content
+  // A game sent in chat keeps its text only for older builds: there's nothing to edit.
+  const canEdit = isOwn && !message.deleted_at && !!message.content && !message.event_id
   const canSilence = !isOwn && !!onSilence && !message.deleted_at
 
   return (

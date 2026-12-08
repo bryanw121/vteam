@@ -109,7 +109,7 @@ const them = { id: 'them', username: 'jexy', first_name: 'Jex', last_name: null,
 
 function msg(over: Partial<MessageWithDetails> = {}): MessageWithDetails {
   return {
-    id: 'm1', conversation_id: 'c1', sender_id: 'them', content: 'hello', image_url: null, reply_to_id: null,
+    id: 'm1', conversation_id: 'c1', sender_id: 'them', content: 'hello', image_url: null, event_id: null, reply_to_id: null,
     created_at: '2026-10-24T19:00:00.000Z', deleted_at: null, edited_at: null, profiles: them, message_reactions: [],
     reply_to: null, ...over,
   }
