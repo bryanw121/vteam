@@ -8,7 +8,7 @@ What's new to try:
 - Larger text settings now grow the cards and the game page too.
 - Played with: add people from your games as friends.
 - New look for the inbox.
-- Push notifications work again, including new chat messages.
+- Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
 - Come back after 10 minutes or more and the app picks up the newest update by itself.
 
 Tell us if anything looks off: Profile > Help & feedback.
