@@ -93,7 +93,7 @@ function dragProps(ctx: RosterCardContext, id: string) {
   }
 }
 
-const cellStyle = (ctx: RosterCardContext) => [shared.playerCell, ctx.isMobileWeb && shared.peopleCellHalf]
+const cellStyle = (ctx: RosterCardContext) => [shared.playerCell, ctx.twoColumns && shared.peopleCellHalf]
 
 /** A player's card in its grid cell. Non-owners tap it to open the profile. */
 export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: RosterCardContext }) {

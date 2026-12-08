@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View } from 'react-native'
+import { View, useWindowDimensions } from 'react-native'
 import { Text } from '../ui/Text'
 import { RefreshControl } from '../RefreshControl'
 import { DocScrollView } from '../DocScrollView'
@@ -23,6 +23,8 @@ import { attendeesPaid, eventDateMs, noShowUserIds, noShowWindow } from '../../h
 import { eventScrollKey } from '../../utils/scrollMemory'
 import { savedTeams } from '../../utils/courtQueue'
 import { cityTime } from '../../utils/cityTime'
+import { rosterTwoColumns } from '../../utils/rosterColumns'
+import { useTextScale } from '../../contexts/textScale'
 
 type Props = {
   event: EventWithDetails
@@ -58,6 +60,8 @@ export function PeopleTab({
   onOpenProfile, onRemoveAttendee, onRemoveGuest, onDeny, onMessage, silencedUserIds, payments,
 }: Props) {
   const { refreshing } = data
+  const { width: windowWidth } = useWindowDimensions()
+  const { appScale, osScale } = useTextScale()
   const onRefresh = () => Promise.all([data.refresh(), payments?.refetch()])
   const { attendees, attendingGuests: guests, adderUsernames, requestedProfiles, waitlistProfiles, waitlistGuests } = data.roster
   const isOwner = eventStatus.isOwner
@@ -91,6 +95,7 @@ export function PeopleTab({
   const card: RosterCardContext = {
     isOwner,
     isMobileWeb,
+    twoColumns: rosterTwoColumns(isMobileWeb, windowWidth, appScale * osScale),
     assignments: teams.assignments,
     drag,
     onTogglePin: teams.togglePin,
