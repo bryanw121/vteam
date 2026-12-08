@@ -46,7 +46,7 @@ export function FeedFilterButton({ filter, surface, onPress, labelOverride }: Fi
           size={15}
           color={active ? theme.colors.primaryText : theme.colors.subtext}
         />
-        <Text style={[styles.pillText, active && styles.pillTextActive]} numberOfLines={1}>
+        <Text style={[styles.pillText, active && styles.pillTextActive]}>
           {label}
         </Text>
       </View>
@@ -150,6 +150,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     gap: 5,
     minHeight: 36,
+    paddingVertical: 6,
     paddingHorizontal: 12,
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.card,
@@ -164,7 +165,9 @@ const styles = StyleSheet.create({
     fontFamily: theme.fonts.bodySemiBold,
     fontSize: theme.font.size.sm,
     color: theme.colors.text,
+    // Wraps under 160 px: a saved filter's label can be a long club name (#605).
     maxWidth: 160,
+    flexShrink: 1,
   },
   pillTextActive: {
     color: theme.colors.primaryText,

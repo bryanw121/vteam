@@ -31,8 +31,17 @@ import { useTourWants } from '../../../../contexts/tour'
 import { OneTimeBanner } from '../../../../components/ui'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
-import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
+import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, SavedFeedFilter, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
 import { feedDayValue } from '../../../../utils/urlState'
+import { toast } from '../../../../lib/toast'
+import { Button } from '../../../../components/Button'
+import { FeedHostRow, SavedFiltersRow, SavedFilterSheet } from '../../../../components/events/SavedFiltersSlot'
+import { useSavedFeedFilters } from '../../../../hooks/useSavedFeedFilters'
+import { useMyClubsBrief } from '../../../../hooks/useMyClubsBrief'
+import { hostChoices, toggleHost } from '../../../../utils/feedHosts'
+import { activeSaved, canNotify, defaultFilterName, hasFilters, MAX_SAVED_FILTERS, newSavedFilterId, updateSavedFilter, withSavedFilter, withoutSavedFilter } from '../../../../utils/savedFeedFilters'
+import { gameInFeedRegion } from '../../../../utils/feedRegion'
+import { SAVED_FILTER_COPY } from '../../../../constants/copy'
 import { buildFeedSections, dotEvents } from '../../../../utils/feedSections'
 import { feedFilterButtonLabel, FEED_TYPE_CHIPS } from '../../../../utils/feedFilterLabel'
 import { isTestFixtureTitle } from '../../../../utils/testFixtures'
@@ -88,6 +97,8 @@ export default function EventsScreen() {
   const [surfaceFilter, setSurfaceFilter, surfaceInLink] = useUrlParam('surface', VIEW.feed.surface, {
     tab: 'events', fallback: () => feedFiltersNow()?.surface ?? DEFAULT_FEED_FILTERS.surface,
   })
+  // Clubs and hosts (#557): in the link only (`?club=`), and in saved filters.
+  const [hostFilter, setHostFilter] = useUrlParam('club', VIEW.feed.club, { tab: 'events' })
   const feedRegion = useFeedRegion()
   // What this player hid from the feed (Settings → Hidden in feed), the ⋯ menu and revealed days.
   const {
@@ -216,13 +227,67 @@ export default function EventsScreen() {
     () => buildFeedSections(feedEvents, {
       filter: activeFilter,
       surface: surfaceFilter,
+      hosts: hostFilter,
       isOwn: isOwnEvent,
       region: feedRegion,
       isHidden: isHiddenForMe,
       revealed: revealedKeys,
     }),
-    [feedEvents, activeFilter, surfaceFilter, isOwnEvent, feedRegion, isHiddenForMe, revealedKeys],
+    [feedEvents, activeFilter, surfaceFilter, hostFilter, isOwnEvent, feedRegion, isHiddenForMe, revealedKeys],
   )
+
+  // The Filter sheet's Club or host row (#557): read only while the sheet is open (the clubs read
+  // stays off the first load), from this city's games.
+  const myClubs = useMyClubsBrief(currentUserId ?? null, filterSheetOpen && !!currentUserId)
+  const hostChoiceList = useMemo(() => {
+    if (!filterSheetOpen && !hostFilter.length) return []
+    const here = feedEvents.filter(e => (e._external ? e._external.region === feedRegion : e._program || isOwnEvent(e) || gameInFeedRegion(e, feedRegion)))
+    return hostChoices(here, myClubs)
+  }, [filterSheetOpen, hostFilter.length, feedEvents, feedRegion, isOwnEvent, myClubs])
+  const hostNames = useMemo(() => hostFilter.map(k => hostChoiceList.find(c => c.key === k)?.label ?? ''), [hostFilter, hostChoiceList])
+  const currentView = useMemo(() => ({ type: activeFilter, surface: surfaceFilter, hosts: hostFilter }), [activeFilter, surfaceFilter, hostFilter])
+
+  // Saved filters (#557): a row of chips under the pills once one is saved.
+  const saved = useSavedFeedFilters()
+  const savedActive = activeSaved(saved.list, currentView)
+  const [savedSheet, setSavedSheet] = useState<{ mode: 'new' } | { mode: 'edit'; filter: SavedFeedFilter } | null>(null)
+  const applySaved = useCallback((f: SavedFeedFilter) => {
+    filtersTouchedRef.current = true
+    setChosenFilter(f.filters.type)
+    setSurfaceFilter(f.filters.surface)
+    setHostFilter(f.filters.hosts)
+    track(ANALYTICS_EVENTS.savedFeedFilter, { action: 'applied', notify: f.notify })
+  }, [setChosenFilter, setSurfaceFilter, setHostFilter])
+  const clearFilters = useCallback(() => {
+    selectFilters(DEFAULT_FEED_FILTERS)
+    setHostFilter([])
+  }, [selectFilters, setHostFilter])
+  const startSave = useCallback(() => {
+    if (!requireSignIn()) return
+    if (saved.list.length >= MAX_SAVED_FILTERS) { toast.show({ message: SAVED_FILTER_COPY.full, variant: 'info' }); return }
+    setFilterSheetOpen(false)
+    setSavedSheet({ mode: 'new' })
+  }, [requireSignIn, saved.list.length])
+  const finishSave = useCallback((name: string, notify: boolean) => {
+    const sheet = savedSheet
+    setSavedSheet(null)
+    if (!sheet) return
+    if (sheet.mode === 'new') {
+      saved.write(list => withSavedFilter(list, { id: newSavedFilterId(), name, notify, filters: currentView }))
+      toast.show({ message: SAVED_FILTER_COPY.saved(name), variant: 'success' })
+      track(ANALYTICS_EVENTS.savedFeedFilter, { action: 'saved', notify })
+    } else {
+      saved.write(list => updateSavedFilter(list, sheet.filter.id, { name, notify }))
+      track(ANALYTICS_EVENTS.savedFeedFilter, { action: 'renamed', notify })
+    }
+  }, [savedSheet, saved, currentView])
+  const deleteSaved = useCallback(() => {
+    const sheet = savedSheet
+    setSavedSheet(null)
+    if (sheet?.mode !== 'edit') return
+    saved.write(list => withoutSavedFilter(list, sheet.filter.id))
+    track(ANALYTICS_EVENTS.savedFeedFilter, { action: 'deleted', notify: sheet.filter.notify })
+  }, [savedSheet, saved])
 
   // The picked day, the calendar pages, and scrolling the feed to a day.
   const {
@@ -303,10 +368,10 @@ export default function EventsScreen() {
   const sponsoredIds = useMemo(() => new Set(showAds ? feedAds?.sponsoredEventIds ?? [] : []), [showAds, feedAds])
 
   // Share appears once the view is more than the plain feed: a filter or a day other than today.
-  const viewFiltered = activeFilter !== 'all' || surfaceFilter !== 'any' || selectedDate !== today || !!rangeEnd
+  const viewFiltered = activeFilter !== 'all' || surfaceFilter !== 'any' || hostFilter.length > 0 || selectedDate !== today || !!rangeEnd
   const shareButton = viewFiltered ? (
     <ShareLinkButton
-      path={routes.events({ type: activeFilter, surface: surfaceFilter, day: feedDayValue(selectedDate, rangeEnd, today) })}
+      path={routes.events({ type: activeFilter, surface: surfaceFilter, club: hostFilter, day: feedDayValue(selectedDate, rangeEnd, today) })}
       title={`Volleyball games on ${APP_NAME}`}
       screen="events"
       filtered
@@ -357,11 +422,21 @@ export default function EventsScreen() {
           <FeedFilterButton
             filter={activeFilter}
             surface={surfaceFilter}
-            labelOverride={feedFilterButtonLabel(activeFilter, surfaceFilter)}
+            labelOverride={feedFilterButtonLabel(activeFilter, surfaceFilter, hostNames)}
             onPress={() => setFilterSheetOpen(true)}
           />
         </TourTarget>
       </View>
+      {!isGuest ? (
+        <SavedFiltersRow
+          list={saved.list}
+          activeId={savedActive?.id ?? null}
+          onApply={applySaved}
+          onClear={clearFilters}
+          onManage={f => setSavedSheet({ mode: 'edit', filter: f })}
+          inset={isMobile ? theme.spacing.lg : 0}
+        />
+      ) : null}
       {staleNotice}
     </>
   )
@@ -376,9 +451,9 @@ export default function EventsScreen() {
       loading={loading || (tournamentsOnly && programs.isLoading && !programs.data)}
       error={events.length === 0 ? error : null}
       onRetry={() => void refresh()}
-      filterActive={activeFilter !== 'all' || surfaceFilter !== 'any'}
+      filterActive={activeFilter !== 'all' || surfaceFilter !== 'any' || hostFilter.length > 0}
       isGuest={isGuest}
-      onClearFilter={() => selectFilters(DEFAULT_FEED_FILTERS)}
+      onClearFilter={clearFilters}
     />
   )
 
@@ -408,8 +483,24 @@ export default function EventsScreen() {
         onPressLeagues={() => router.push(routes.leagues())}
         onPressTournaments={() => router.push(routes.tournaments())}
         matchCount={allEvents.length}
-        hasActiveFilters={activeFilter !== 'all' || surfaceFilter !== 'any'}
-        onClear={() => selectFilters(DEFAULT_FEED_FILTERS)}
+        hasActiveFilters={activeFilter !== 'all' || surfaceFilter !== 'any' || hostFilter.length > 0}
+        onClear={clearFilters}
+        extraSection={(
+          <>
+            <FeedHostRow choices={hostChoiceList} picked={hostFilter} onToggle={key => { filtersTouchedRef.current = true; setHostFilter(toggleHost(hostFilter, key)) }} />
+            <Button label={SAVED_FILTER_COPY.save} variant="ghost" icon="bookmark-outline" disabled={!hasFilters(currentView) || !!savedActive} onPress={startSave} testID="feed-filter-save" />
+          </>
+        )}
+      />
+      <SavedFilterSheet
+        visible={!!savedSheet}
+        mode={savedSheet?.mode ?? 'new'}
+        initialName={savedSheet?.mode === 'edit' ? savedSheet.filter.name : defaultFilterName(currentView, hostChoiceList)}
+        initialNotify={savedSheet?.mode === 'edit' ? savedSheet.filter.notify : false}
+        canNotify={canNotify(savedSheet?.mode === 'edit' ? savedSheet.filter.filters : currentView)}
+        onSave={finishSave}
+        onDelete={savedSheet?.mode === 'edit' ? deleteSaved : undefined}
+        onDismiss={() => setSavedSheet(null)}
       />
       <HideFeedSheet
         visible={!!hideTarget}

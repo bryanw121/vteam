@@ -56,6 +56,15 @@ export const SCREENS = {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'day-pill' }, { wait: 300 }, { tapDay: { prefix: 'day-sheet-', days: 2 } }, { tapDay: { prefix: 'day-sheet-', days: 5 } }, { wait: 300 }],
     sources: ['components/events/FeedDay.tsx', 'components/events/FeedDaySheet.tsx', 'utils/urlState.ts', 'hooks/useFeedDay.ts'],
   },
+  // Club or host filter and saved filters (#557).
+  'events-saved-filters': {
+    route: '/', ready: 'Eastside sand', actions: [{ tap: 'saved-filter-sf1' }, { wait: 400 }],
+    sources: ['components/events/SavedFilters.tsx', 'hooks/useSavedFeedFilters.ts', 'utils/savedFeedFilters.ts', 'utils/feedHosts.ts'],
+  },
+  'events-filter-hosts': {
+    route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'feed-filter-button' }, { wait: 400 }],
+    sources: ['components/events/SavedFilters.tsx', 'components/events/FeedFilterSheet.tsx', 'utils/feedHosts.ts'],
+  },
   'events-feed-tournaments': {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'feed-filter-button' }, { tap: 'filter-tournament', text: 'Tournament' }, { tap: 'feed-filter-apply' }, { wait: 400 }], fullPage: true,
     sources: ['app/(app)/(tabs)/(main)/index.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts', 'utils/externalPrograms.ts', 'utils/feedItems.ts', 'components/events/LeaguesLink.tsx', 'components/events/AllTournamentsLink.tsx'],
