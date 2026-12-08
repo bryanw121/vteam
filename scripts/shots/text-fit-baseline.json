@@ -64,20 +64,6 @@
       "text-clamped": 1
     }
   },
-  "clubs-list": {
-    "small@small": {
-      "text-clamped": 2
-    },
-    "small@default": {
-      "text-clamped": 4
-    },
-    "small@large": {
-      "text-clamped": 4
-    },
-    "small@xlarge": {
-      "text-clamped": 4
-    }
-  },
   "event-bring-list": {
     "small@small": {
       "text-clamped": 1
@@ -169,54 +155,30 @@
   },
   "event-people": {
     "small@small": {
-      "text-clamped": 21
+      "text-covered": 1
     },
     "small@default": {
-      "text-clamped": 21
+      "text-covered": 1
     },
     "small@large": {
-      "text-clamped": 22
+      "text-covered": 1
     },
     "small@xlarge": {
-      "text-clamped": 22
-    },
-    "mobile@small": {
-      "text-clamped": 11
-    },
-    "mobile@default": {
-      "text-clamped": 13
-    },
-    "mobile@large": {
-      "text-clamped": 13
-    },
-    "mobile@xlarge": {
-      "text-clamped": 13
+      "text-covered": 1
     }
   },
   "event-people-balanced": {
     "small@small": {
-      "text-clamped": 21
+      "text-covered": 1
     },
     "small@default": {
-      "text-clamped": 21
+      "text-covered": 1
     },
     "small@large": {
-      "text-clamped": 22
+      "text-covered": 1
     },
     "small@xlarge": {
-      "text-clamped": 22
-    },
-    "mobile@small": {
-      "text-clamped": 11
-    },
-    "mobile@default": {
-      "text-clamped": 13
-    },
-    "mobile@large": {
-      "text-clamped": 13
-    },
-    "mobile@xlarge": {
-      "text-clamped": 13
+      "text-covered": 1
     }
   },
   "events-session-sheet": {
@@ -257,10 +219,10 @@
       "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "small@xlarge": {
-      "text-clamped": 3
+      "text-clamped": 1
     },
     "mobile@small": {
       "text-clamped": 1
@@ -465,10 +427,10 @@
       "text-clamped": 2
     },
     "small@large": {
-      "text-clamped": 4
+      "text-clamped": 2
     },
     "small@xlarge": {
-      "text-clamped": 10
+      "text-clamped": 2
     },
     "mobile@small": {
       "text-clamped": 2
@@ -477,10 +439,10 @@
       "text-clamped": 2
     },
     "mobile@large": {
-      "text-clamped": 4
+      "text-clamped": 2
     },
     "mobile@xlarge": {
-      "text-clamped": 10
+      "text-clamped": 2
     },
     "desktop@small": {
       "text-clamped": 2
@@ -489,10 +451,10 @@
       "text-clamped": 2
     },
     "desktop@large": {
-      "text-clamped": 4
+      "text-clamped": 2
     },
     "desktop@xlarge": {
-      "text-clamped": 10
+      "text-clamped": 2
     }
   },
   "settings-badges": {
@@ -503,10 +465,10 @@
       "text-clamped": 2
     },
     "small@large": {
-      "text-clamped": 4
+      "text-clamped": 2
     },
     "small@xlarge": {
-      "text-clamped": 10
+      "text-clamped": 2
     },
     "mobile@small": {
       "text-clamped": 2
@@ -515,10 +477,10 @@
       "text-clamped": 2
     },
     "mobile@large": {
-      "text-clamped": 4
+      "text-clamped": 2
     },
     "mobile@xlarge": {
-      "text-clamped": 10
+      "text-clamped": 2
     },
     "desktop@small": {
       "text-clamped": 2
@@ -527,10 +489,10 @@
       "text-clamped": 2
     },
     "desktop@large": {
-      "text-clamped": 4
+      "text-clamped": 2
     },
     "desktop@xlarge": {
-      "text-clamped": 10
+      "text-clamped": 2
     }
   },
   "settings-feedback": {
@@ -565,20 +527,6 @@
     },
     "small@xlarge": {
       "text-clamped": 3
-    }
-  },
-  "tournament-results": {
-    "small@small": {
-      "text-clamped": 1
-    },
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 2
-    },
-    "small@xlarge": {
-      "text-clamped": 2
     }
   },
   "tournaments-list": {
