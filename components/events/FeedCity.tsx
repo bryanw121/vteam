@@ -30,7 +30,7 @@ export function FeedCityLine({ style }: FeedCityLineProps) {
         testID="feed-city"
       >
         <Ionicons name="location-outline" size={18} color={theme.colors.subtext} />
-        <Text style={styles.lineText} numberOfLines={1}>
+        <Text style={styles.lineText}>
           {FEED_CITY_COPY.line} <Text style={styles.lineCity}>{city.name}</Text>
         </Text>
         <Text style={styles.change}>{FEED_CITY_COPY.change}</Text>
@@ -62,7 +62,7 @@ export function FeedCityPill() {
       >
         <View style={styles.pill}>
         <Ionicons name="location-outline" size={15} color={theme.colors.primaryText} />
-        <Text style={styles.pillText} numberOfLines={1}>{city.name}</Text>
+        <Text style={styles.pillText}>{city.name}</Text>
         <Ionicons name="chevron-down" size={14} color={theme.colors.subtext} />
         </View>
       </TouchableOpacity>
