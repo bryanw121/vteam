@@ -1066,6 +1066,7 @@ export const shared = StyleSheet.create({
 
   // ─── People tab pieces (#332, components/event/people) ───────────────────
   peopleCellHalf:         { width: '50%' },
+  peopleCellFull:         { width: '100%' },
   peopleCardRow:          { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   peopleCardGrab:         { flex: 1, minWidth: 0 },
   peopleCardText:         { flex: 1, minWidth: 0 },
