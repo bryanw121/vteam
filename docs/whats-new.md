@@ -9,7 +9,6 @@ What's new to try:
 - Played with: add people from your games as friends.
 - New look for the inbox.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
-- New widget: hold your home screen, tap +, and add VTeam to see your next game and how soon it is. With no game coming up it shows what's on near you today. There's a lock screen one too.
 - Come back after 10 minutes or more and the app picks up the newest update by itself.
 
 Tell us if anything looks off: Profile > Help & feedback.

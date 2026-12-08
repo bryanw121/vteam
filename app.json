@@ -90,29 +90,6 @@
       ],
       "expo-apple-authentication",
       "expo-notifications",
-      [
-        "expo-widgets",
-        {
-          "widgets": [
-            {
-              "name": "NextGame",
-              "displayName": "Next game",
-              "description": "Your next game, or what's on near you today.",
-              "ios": {
-                "supportedFamilies": [
-                  "systemSmall",
-                  "systemMedium",
-                  "accessoryCircular",
-                  "accessoryRectangular",
-                  "accessoryInline"
-                ],
-                "initialLayout": "./widgets/NextGameWidget.tsx"
-              },
-              "android": null
-            }
-          ]
-        }
-      ],
       "expo-web-browser",
       "@sentry/react-native"
     ],
