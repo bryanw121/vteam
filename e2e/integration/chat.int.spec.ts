@@ -48,6 +48,13 @@ test('send a game in chat: the message carries it, and a deleted game leaves the
   expect(msg.event_id).toBe(gameId)
   const card = await ok('card read', () => me.db.from('events').select('id, title, event_attendees_attending(count)').eq('id', gameId).single())
   expect(card).toMatchObject({ id: gameId, title: GAME_TITLE })
+  // Join game on the card (free, open, room): the same insert useChatGame makes, then the card's counts.
+  const joined = await ok('join from the card', () => me.db.from('event_attendees').insert({ event_id: gameId, user_id: me.id }).select('status').single()) as { status: string }
+  expect(joined.status).toBe('attending')
+  const after1 = await ok('card read after join', () => me.db.from('events').select('event_attendees_attending(count)').eq('id', gameId).single()) as { event_attendees_attending: { count: number }[] }
+  expect(after1.event_attendees_attending[0].count).toBe(1)
+  const mine = await ok('my row', () => me.db.from('event_attendees').select('status').eq('event_id', gameId).eq('user_id', me.id).maybeSingle()) as { status: string }
+  expect(mine.status).toBe('attending')
   await ok('delete game', () => me.db.from('events').delete().eq('id', gameId))
   const after = await ok('read back', () => me.db.from('messages').select('event_id, content').eq('id', msg.id).single()) as { event_id: string | null; content: string }
   expect(after.event_id).toBeNull()
