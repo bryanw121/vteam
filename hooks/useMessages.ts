@@ -31,7 +31,7 @@ import { toProfileBrief } from './useMyProfile'
 const PROFILE_BRIEF = 'id, username, first_name, last_name, avatar_url, selected_border'
 
 const MESSAGE_SELECT = `
-  id, conversation_id, sender_id, content, image_url, reply_to_id, created_at, deleted_at, edited_at,
+  id, conversation_id, sender_id, content, image_url, event_id, reply_to_id, created_at, deleted_at, edited_at,
   profiles!messages_sender_id_fkey (${PROFILE_BRIEF}),
   message_reactions (message_id, user_id, emoji, created_at)
 `
@@ -343,6 +343,7 @@ export function useMessages(conversationId: string) {
       sender_id: userId,
       content: content || null,
       image_url: imageUrl,
+      event_id: null,
       reply_to_id: replyTo?.id ?? null,
       created_at: new Date().toISOString(),
       deleted_at: null,

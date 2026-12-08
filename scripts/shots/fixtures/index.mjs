@@ -337,7 +337,7 @@ export function buildFixtures(now) {
   const messages = []
   const msg = (conv, sender, content, minutesAgo, extra = {}) => {
     const mid = id('f2000000', ++msgN)
-    messages.push({ id: mid, conversation_id: conv, sender_id: sender, content, image_url: null, reply_to_id: null, mentions: [], created_at: t.ago(minutesAgo), deleted_at: null, edited_at: null, ...extra })
+    messages.push({ id: mid, conversation_id: conv, sender_id: sender, content, image_url: null, event_id: null, reply_to_id: null, mentions: [], created_at: t.ago(minutesAgo), deleted_at: null, edited_at: null, ...extra })
     return mid
   }
   msg(CV.jordan, P.jordanr, 'Hey! You playing sand tomorrow?', 60 * 26)
@@ -356,6 +356,9 @@ export function buildFixtures(now) {
   msg(CV.priya, P.priyap, 'Thanks for the cheers last weekend!', 60 * 24 * 2)
   msg(CV.priya, ME, 'You were digging everything. See you Tuesday', 60 * 24 * 2 - 10)
   msg(CV.aisha, P.aishak, 'Could you help run the beginner clinic next month?', 60 * 24 * 4)
+  // A game sent in chat (Dec 8 2026): the card, then the note under it.
+  msg(CV.priya, P.priyap, `"Lunchtime Pepper" on vteam\nhttps://vteamvolleyball.com/event/${E.lunchPepper}`, 40, { event_id: E.lunchPepper })
+  msg(CV.priya, P.priyap, 'Need one more, you in?', 39)
   const message_reactions = [
     { message_id: id('f2000000', 5), user_id: ME, emoji: '😂', created_at: t.ago(60 * 23) },
     { message_id: id('f2000000', 9), user_id: ME, emoji: '🔥', created_at: t.ago(10) },

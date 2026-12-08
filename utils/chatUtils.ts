@@ -143,6 +143,7 @@ export function buildIncomingMessage(
     sender_id: record.sender_id,
     content: record.content ?? null,
     image_url: record.image_url ?? null,
+    event_id: record.event_id ?? null,
     reply_to_id: record.reply_to_id ?? null,
     created_at: record.created_at,
     deleted_at: record.deleted_at ?? null,

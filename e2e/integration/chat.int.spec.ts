@@ -5,12 +5,13 @@
  * the seed DM keeps no visible test text.
  */
 import { test, expect } from '@playwright/test'
-import { BUDDY_ID, RUN, SEED_DM_ID, ok, refused, signIn, type Me } from './helpers'
+import { BUDDY_ID, RUN, SEED_DM_ID, daysFromNow, ok, refused, signIn, sweep, type Me } from './helpers'
 
 test.describe.configure({ mode: 'serial' })
 
 let me: Me
 let messageId = ''
+const GAME_TITLE = `${RUN} chat game`
 
 test.beforeAll(async () => { me = await signIn() })
 test.afterAll(async () => {
@@ -18,6 +19,7 @@ test.afterAll(async () => {
     // Soft-delete anything this run sent, and make sure buddy isn't left silenced.
     await me.db.from('messages').update({ deleted_at: new Date().toISOString() }).eq('conversation_id', SEED_DM_ID).eq('sender_id', me.id).like('content', `${RUN}%`).is('deleted_at', null)
     await me.db.from('chat_silences').delete().eq('user_id', me.id).eq('silenced_user_id', BUDDY_ID)
+    await sweep(me, 'events', 'title', 'created_by', GAME_TITLE, false)
   }
   await me?.db.auth.signOut({ scope: 'local' })
 })
@@ -32,6 +34,24 @@ test('send a message, and it leads the conversation list', async () => {
   messageId = msg.id
   const list = await ok('get_my_conversations', () => me.db.rpc('get_my_conversations')) as { conversation_id: string; last_message_id: string }[]
   expect(list.find(c => c.conversation_id === SEED_DM_ID)?.last_message_id).toBe(messageId)
+})
+
+test('send a game in chat: the message carries it, and a deleted game leaves the text', async () => {
+  const ids = await ok('save_event', () => me.db.rpc('save_event', {
+    p_edit_id: null,
+    p_event: { title: GAME_TITLE, description: null, location: 'Integration Gym', duration_minutes: 120, max_attendees: 12, price: null, requires_approval: false, surface: 'sand', club_id: null },
+    p_dates: [daysFromNow(5)],
+    p_tag_ids: [],
+  } as never)) as string[]
+  const gameId = ids[0]
+  const msg = await ok('send game', () => me.db.from('messages').insert({ conversation_id: SEED_DM_ID, sender_id: me.id, content: `${RUN} game\nhttps://vteamvolleyball.com/event/${gameId}`, event_id: gameId }).select('id, event_id').single()) as { id: string; event_id: string }
+  expect(msg.event_id).toBe(gameId)
+  const card = await ok('card read', () => me.db.from('events').select('id, title, event_attendees_attending(count)').eq('id', gameId).single())
+  expect(card).toMatchObject({ id: gameId, title: GAME_TITLE })
+  await ok('delete game', () => me.db.from('events').delete().eq('id', gameId))
+  const after = await ok('read back', () => me.db.from('messages').select('event_id, content').eq('id', msg.id).single()) as { event_id: string | null; content: string }
+  expect(after.event_id).toBeNull()
+  expect(after.content).toContain(`${RUN} game`)
 })
 
 test("can't send as someone else", async () => {
