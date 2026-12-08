@@ -32,7 +32,7 @@ export function NotificationRow({ item, onPress }: NotificationRowProps) {
         <Ionicons name={kind.icon} size={20} color={hue} />
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[styles.inboxTitle, unread && styles.inboxTitleUnread]} numberOfLines={2}>{item.title}</Text>
+        <Text style={[styles.inboxTitle, unread && styles.inboxTitleUnread]}>{item.title}</Text>
         <Text style={styles.inboxBody} numberOfLines={3}>{inboxBody(item)}</Text>
         <NotificationCheerChips data={item.data} />
         <Text style={[shared.captionStrong, { marginTop: 6 }]}>{formatShortTime(item.created_at)}</Text>

@@ -81,7 +81,7 @@ const CLAMPS: Record<string, number> = {
   'components/nav/LeftRail.tsx': 1,
   'components/nav/TabBar.tsx': 1,
   'components/nav/TopBar.tsx': 1,
-  'components/notifications/NotificationRow.tsx': 2,
+  'components/notifications/NotificationRow.tsx': 1,
   'components/profile/BorderSwatch.tsx': 1,
   'components/profile/DeletionPlanList.tsx': 1,
   'components/profile/EditProfileForm.tsx': 2,

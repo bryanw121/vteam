@@ -219,94 +219,6 @@
       "text-clamped": 13
     }
   },
-  "events-feed-link": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 2
-    },
-    "small@xlarge": {
-      "text-clamped": 5,
-      "text-covered": 1
-    },
-    "mobile@xlarge": {
-      "text-clamped": 3
-    },
-    "desktop@small": {
-      "text-spill": 1
-    },
-    "desktop@default": {
-      "text-spill": 1
-    },
-    "desktop@large": {
-      "text-clamped": 1,
-      "text-spill": 1
-    },
-    "desktop@xlarge": {
-      "text-clamped": 3,
-      "text-spill": 1
-    }
-  },
-  "events-feed-tournaments": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 2
-    },
-    "small@xlarge": {
-      "text-clamped": 5,
-      "text-covered": 1
-    },
-    "mobile@xlarge": {
-      "text-clamped": 3
-    },
-    "desktop@small": {
-      "text-spill": 2
-    },
-    "desktop@default": {
-      "text-spill": 2
-    },
-    "desktop@large": {
-      "text-clamped": 1,
-      "text-spill": 2
-    },
-    "desktop@xlarge": {
-      "text-clamped": 3,
-      "text-spill": 2
-    }
-  },
-  "events-session-sheet": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 2,
-      "text-covered": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 3,
-      "text-covered": 7
-    },
-    "mobile@xlarge": {
-      "text-clamped": 1
-    },
-    "desktop@small": {
-      "text-spill": 2
-    },
-    "desktop@default": {
-      "text-spill": 2
-    },
-    "desktop@large": {
-      "text-clamped": 1,
-      "text-spill": 2
-    },
-    "desktop@xlarge": {
-      "text-clamped": 2,
-      "text-spill": 2
-    }
-  },
   "find-a-team": {
     "small@small": {
       "text-clamped": 1
@@ -387,23 +299,23 @@
   },
   "host-create-bring": {
     "small@small": {
-      "text-spill": 2
+      "text-spill": 1
     },
     "small@default": {
-      "text-spill": 2
+      "text-spill": 1
     },
     "small@large": {
-      "text-spill": 2
+      "text-spill": 1
     },
     "small@xlarge": {
       "text-clamped": 1,
-      "text-spill": 2
+      "text-spill": 1
     },
     "mobile@large": {
       "text-spill": 1
     },
     "mobile@xlarge": {
-      "text-spill": 2
+      "text-spill": 1
     }
   },
   "host-edit": {
@@ -425,17 +337,6 @@
     },
     "mobile@xlarge": {
       "text-spill": 1
-    }
-  },
-  "leagues": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
     }
   },
   "profile-own": {
@@ -601,11 +502,6 @@
       "text-clamped": 1
     }
   },
-  "settings-history": {
-    "small@xlarge": {
-      "text-spill": 1
-    }
-  },
   "settings-payments": {
     "small@large": {
       "text-clamped": 3
@@ -629,28 +525,6 @@
     "small@small": {
       "text-clamped": 1
     },
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 2
-    },
-    "small@xlarge": {
-      "text-clamped": 2
-    }
-  },
-  "tournaments-list": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 2
-    },
-    "small@xlarge": {
-      "text-clamped": 2
-    }
-  },
-  "tournaments-program-sheet": {
     "small@default": {
       "text-clamped": 1
     },
