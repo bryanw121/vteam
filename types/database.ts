@@ -4677,6 +4677,7 @@ export type Database = {
         Args: { p_event_id: string; p_post_id: string }
         Returns: undefined
       }
+      mark_all_conversations_read: { Args: Record<PropertyKey, never>; Returns: number }
       mark_all_notifications_read: {
         Args: Record<PropertyKey, never>
         Returns: undefined

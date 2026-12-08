@@ -3,7 +3,8 @@ import { View, KeyboardAvoidingView, Platform } from 'react-native'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import type { TextInputInstance } from 'react-native'
 import { ReportSheet } from '../../../components/ReportSheet'
-import { theme } from '../../../constants'
+import { theme, shared } from '../../../constants'
+import { Text } from '../../../components/ui/Text'
 import { useSession } from '../../../contexts/session'
 import { useMessages } from '../../../hooks/useMessages'
 import { useConversationRow } from '../../../hooks/useConversations'
@@ -13,6 +14,7 @@ import { useClubMentionables } from '../../../hooks/chat/useClubMentionables'
 import { useBadWordPrompt } from '../../../hooks/chat/useBadWordPrompt'
 import { AnchorOptionsMenu } from '../../../components/AnchorOptionsMenu'
 import { MessageBubble } from '../../../components/MessageBubble'
+import { timeHeaders } from '../../../utils/chatTimeline'
 import { ChatMessageList } from '../../../components/ChatMessageList'
 import { ReactionPicker } from '../../../components/ReactionPicker'
 import { ChatRoomHeader } from '../../../components/chat/ChatRoomHeader'
@@ -131,12 +133,15 @@ export default function ChatRoomScreen() {
   }, [convRow, myId, router, confirmSilenceUser])
 
   const { setReplyTo, startEdit } = composer
+  // One time line per stretch of conversation instead of a time under every message.
+  const headers = useMemo(() => timeHeaders(messages), [messages])
   // One bubble; the platform list (ChatMessageList / .web) owns ordering and scrolling.
   const renderMessage = useCallback((item: MessageWithDetails) => {
     const isOwn = item.sender_id === myId
     const senderSilenced = !isOwn && silencedUserIds.has(item.sender_id)
     const replySilenced = !!(item.reply_to?.profiles?.id && silencedUserIds.has(item.reply_to.profiles.id))
-    return (
+    const header = headers.get(item.id)
+    const bubble = (
       <MessageBubble
         message={item}
         isOwn={isOwn}
@@ -151,7 +156,14 @@ export default function ChatRoomScreen() {
         onRetryPress={msg => void retryMessage(msg.id)}
       />
     )
-  }, [myId, isClub, silencedUserIds, router, confirmSilenceUser, retryMessage, setReplyTo])
+    if (!header) return bubble
+    return (
+      <View>
+        <Text style={shared.chatTimeHeader} accessibilityRole="header" testID="chat-time-header">{header}</Text>
+        {bubble}
+      </View>
+    )
+  }, [myId, isClub, silencedUserIds, router, confirmSilenceUser, retryMessage, setReplyTo, headers])
 
   const blurComposer = useCallback(() => inputRef.current?.blur(), [])
 

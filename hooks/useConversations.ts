@@ -120,6 +120,27 @@ export function markConversationRead(userId: string, conversationId: string): vo
   void saveRead(userId, conversationId, 0, sessionEpoch)
 }
 
+/**
+ * "Mark all read" on the Chat list: zero every conversation in the shared store now, then save it
+ * with one `mark_all_conversations_read` call. Resolves with how many chats the server marked;
+ * on a failure the store is recounted (so the counts come back) and the error is thrown.
+ */
+export async function markAllConversationsRead(userId: string): Promise<number> {
+  const key = conversationsKey(userId)
+  const rows = getQueryData<ConversationRow[]>(key) ?? []
+  const unread = rows.filter(r => r.unread_count > 0).map(r => r.conversation_id)
+  unread.forEach(id => markConversationReadLocally(userId, id))
+  unread.forEach(id => void clearReadPushes({ conversationId: id }))
+  const epoch = sessionEpoch
+  const { data, error } = await supabase.rpc('mark_all_conversations_read')
+  if (epoch !== sessionEpoch) return 0
+  scheduleInvalidate(key)
+  if (error) throw error
+  const now = Date.now()
+  unread.forEach(id => ownReads.set(id, now))
+  return Number(data ?? 0)
+}
+
 async function saveRead(userId: string, conversationId: string, attempt: number, epoch: number): Promise<void> {
   let failure: unknown = null
   try {

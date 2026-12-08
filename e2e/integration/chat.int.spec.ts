@@ -80,6 +80,15 @@ test('mark the conversation read', async () => {
   expect(Date.now() - new Date(row.last_read_at!).getTime()).toBeLessThan(5 * 60_000)
 })
 
+test('mark every chat read at once', async () => {
+  const n = await ok('mark_all_conversations_read', () => me.db.rpc('mark_all_conversations_read'))
+  expect(typeof n).toBe('number')
+  const again = await ok('mark_all_conversations_read again', () => me.db.rpc('mark_all_conversations_read'))
+  expect(again).toBe(0)
+  const { data: unread } = await me.db.rpc('get_chat_unread_count')
+  expect(Number(unread ?? 0)).toBe(0)
+})
+
 test('silence buddy, then lift it', async () => {
   await ok('silence', () => me.db.from('chat_silences').insert({ user_id: me.id, silenced_user_id: BUDDY_ID }))
   const on = await ok('read silences', () => me.db.from('chat_silences').select('silenced_user_id').eq('user_id', me.id))

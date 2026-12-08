@@ -731,3 +731,42 @@ describe('chat tab badge (#146)', () => {
     expect(reloaded.result.current).toBe(0)
   })
 })
+
+import { markAllConversationsRead } from '../hooks/useConversations'
+
+describe('mark all chats read', () => {
+  const rows = () => [
+    conv({ conversation_id: 'c1', unread_count: 2 }),
+    conv({ conversation_id: 'c2', unread_count: 1 }),
+    conv({ conversation_id: 'c3', unread_count: 0 }),
+  ]
+
+  it('zeroes every count at once and saves it in one call', async () => {
+    setQueryData<ConversationRow[]>(conversationsKey('me'), rows())
+    mockRpc.mockImplementation(async (name: string) =>
+      name === 'mark_all_conversations_read' ? { data: 2, error: null } : { data: rows(), error: null })
+    let marked = -1
+    await act(async () => { marked = await markAllConversationsRead('me') })
+    expect(marked).toBe(2)
+    expect(getQueryData<ConversationRow[]>(conversationsKey('me'))!.every(r => r.unread_count === 0)).toBe(true)
+    expect(mockRpc.mock.calls.filter(c => c[0] === 'mark_all_conversations_read')).toHaveLength(1)
+    expect(markReadCalls()).toBe(0)
+  })
+
+  it('throws on a failed save and recounts so the badges come back', async () => {
+    mockRpc.mockImplementation(async (name: string) =>
+      name === 'mark_all_conversations_read' ? { data: null, error: { message: 'boom' } } : { data: rows(), error: null })
+    const spy = jest.spyOn(AppState, 'addEventListener').mockImplementation((() => ({ remove: () => {} })) as unknown as typeof AppState.addEventListener)
+    const list = renderHook(() => useConversations(true))
+    await flush()
+    const before = conversationRpcCalls()
+    await act(async () => { await expect(markAllConversationsRead('me')).rejects.toEqual({ message: 'boom' }) })
+    expect(list.result.current.conversations.every(r => r.unread_count === 0)).toBe(true)
+    jest.advanceTimersByTime(1_000)
+    await flush()
+    expect(conversationRpcCalls()).toBe(before + 1)
+    expect(list.result.current.totalUnread).toBe(3)
+    list.unmount()
+    spy.mockRestore()
+  })
+})

@@ -77,6 +77,7 @@ export const ANALYTICS_EVENTS = {
   gameSent: 'game_sent',
   /** Join tapped on a game card in chat: {status}. */
   chatGameJoined: 'chat_game_joined',
+  chatReadAll: 'chat_read_all',
   /** A game card in chat opened its game page: {label}. */
   chatGameOpened: 'chat_game_opened',
   /** Changed the Events feed filters (not the restore on open). props: { filter, surface } */
