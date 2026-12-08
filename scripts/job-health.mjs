@@ -46,6 +46,7 @@ export const EXPECTATIONS = {
   'prune-search-terms': { maxAgeMs: 26 * HOUR, what: 'search terms older than 90 days removed (daily, #574)' },
   'prune-rate-limits': { maxAgeMs: 2.5 * HOUR, betaMaxAgeMs: 13 * HOUR, what: 'rate limit cleanup (hourly)' },
   'sample-app-online': { maxAgeMs: 10 * MIN, betaMaxAgeMs: 75 * MIN, what: 'online-now sample (every minute)' },
+  'check-push-receipts': { maxAgeMs: 2 * HOUR, betaMaxAgeMs: 3 * HOUR, what: 'push delivery receipts from Apple and Google (every 30 min)' },
   'health-alerts': { maxAgeMs: 20 * MIN, betaMaxAgeMs: 2.5 * HOUR, what: 'phone and email alerts when something is down (every 5 min)' },
   'vclub-maintenance-cleanup': { maxAgeMs: 26 * HOUR, what: 'maintenance cleanup (daily)' },
 }
