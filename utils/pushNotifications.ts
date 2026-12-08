@@ -187,4 +187,23 @@ export async function enableWebPush(): Promise<WebPushState> {
 
 export async function disableWebPush(): Promise<void> {}
 
-export async function forgetWebPushToken(): Promise<void> {}
+/**
+ * On sign-out, this phone stops getting the account's pushes: its Expo token is deleted (Dec 8
+ * 2026: only browsers did this, so a signed-out phone kept showing that account's messages).
+ * Named for the web version, which `useSignOut` already calls.
+ */
+export async function forgetWebPushToken(): Promise<void> {
+  try {
+    const projectId = easProjectId()
+    if (!projectId) return
+    const Notifications = await import('expo-notifications')
+    const { status } = await Notifications.getPermissionsAsync()
+    if (status !== 'granted') return
+    const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
+    await supabase.from('push_tokens').delete().eq('token', token)
+    await Notifications.setBadgeCountAsync(0)
+    await Notifications.dismissAllNotificationsAsync()
+  } catch {
+    // Signing out must not fail over this.
+  }
+}
