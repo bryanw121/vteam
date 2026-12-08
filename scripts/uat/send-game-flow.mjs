@@ -21,6 +21,10 @@ async function account(name, first) {
   if (error) throw error
   if (!data.session) throw new Error('no session after sign-up')
   await db.from('profiles').update({ first_name: first, last_name: 'Test' }).eq('id', data.user.id)
+  // A new account would be sent to setup, offered push and the tour first: mark those seen.
+  const seen = ['player-setup-v1', 'push-ask-v1', 'tour-intro-done']
+  const up = await db.from('user_settings').upsert({ user_id: data.user.id, seen_banners: seen }, { onConflict: 'user_id' })
+  if (up.error) console.warn('user_settings', up.error.message)
   return { db, id: data.user.id, email }
 }
 
@@ -64,7 +68,9 @@ for (const [tag, viewport] of [['phone', { width: 390, height: 844 }], ['desktop
   const sender = await signedIn(a.email, viewport)
   const p = sender.page
   await p.goto(`${BASE}/event/${eventId}`)
-  await p.getByText('Zilker Park Sand Courts').first().waitFor({ timeout: 30000 })
+  await p.getByTestId('event-share-button').waitFor({ timeout: 30000 })
+  await p.waitForTimeout(1500)
+  await shot(p, `${tag}-0-game`)
   await p.getByTestId('event-share-button').click()
   await p.getByTestId('send-game-faces').waitFor({ timeout: 20000 })
   await p.waitForTimeout(800)
