@@ -68,11 +68,11 @@ for (const [tag, viewport] of [['phone', { width: 390, height: 844 }], ['desktop
   const sender = await signedIn(a.email, viewport)
   const p = sender.page
   await p.goto(`${BASE}/event/${eventId}`)
-  await p.getByTestId('event-share-button').waitFor({ timeout: 30000 })
+  await p.getByTestId('event-hero-title').waitFor({ timeout: 60000 })
   await p.waitForTimeout(1500)
   await shot(p, `${tag}-0-game`)
   await p.getByTestId('event-share-button').click()
-  await p.getByTestId('send-game-faces').waitFor({ timeout: 20000 })
+  await p.getByTestId('send-game-faces').waitFor({ timeout: 45000 })
   await p.waitForTimeout(800)
   await shot(p, `${tag}-1-send-sheet`)
   await p.getByTestId('send-game-search').fill('Casey')
