@@ -12,7 +12,8 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20, cache: npm }
       - run: npm ci
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install chromium
+      - run: scripts/ci/install-playwright-deps.sh
       - name: Web build on beta
         run: |
           export EXPO_PUBLIC_SUPABASE_URL=$(node -p "require('./constants/betaSite.json').supabaseUrl")
