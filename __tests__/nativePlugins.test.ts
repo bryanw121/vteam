@@ -18,6 +18,7 @@ const NEEDS_PLUGIN = [
   'expo-calendar', // permission strings
   'expo-image-picker', // permission strings
   'expo-apple-authentication', // Sign in with Apple entitlement
+  'expo-widgets', // the widget extension, its App Group and bundle id
 ] as const
 
 function sourceFiles(dir: string): string[] {
