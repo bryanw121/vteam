@@ -3093,7 +3093,6 @@ export type DesktopFeedDay = FeedDaySection & {
 /** One month of days on the desktop Events feed. */
 export type DesktopFeedMonth = { month: string; label: string; days: DesktopFeedDay[] }
 export * from './eventCard'
-export * from './widget'
 
 /** Light or dark (Settings → Display → Appearance; constants/colorScheme.ts). */
 export type ColorScheme = 'light' | 'dark'

@@ -3,7 +3,7 @@ import * as path from 'path'
 import { APP_NAME } from '../constants/copy'
 
 const ROOT = path.resolve(__dirname, '..')
-const SCAN_DIRS = ['app', 'components', 'constants', 'utils', 'hooks', 'lib', 'api', 'widgets']
+const SCAN_DIRS = ['app', 'components', 'constants', 'utils', 'hooks', 'lib', 'api']
 
 /**
  * Matches standalone "vteam" / "VTeam" / "Vteam" as a word in user-facing copy,

@@ -26,12 +26,3 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 const WORKLETS_MOCK = 'react-native-worklets/src/mock'
 jest.mock('react-native-worklets', () => require(WORKLETS_MOCK))
 jest.mock('react-native-reanimated', () => require('./__tests__/helpers/reanimatedMock'))
-
-// expo-widgets (the iPhone widget) is a native module: under Jest `createWidget` just keeps what
-// it was given, so tests can render the widget's layout string (__tests__/widgetLayout.test.ts).
-jest.mock('expo-widgets', () => ({
-  createWidget: (name, layout, initialProps) => ({
-    name, layout, initialProps,
-    updateTimeline: jest.fn(), updateSnapshot: jest.fn(), reload: jest.fn(), getTimeline: jest.fn(async () => []),
-  }),
-}))
