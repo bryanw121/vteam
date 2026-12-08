@@ -8,8 +8,17 @@ import type { NotificationResponse } from 'expo-notifications'
 import type * as ExpoNotifications from 'expo-notifications'
 import Constants from 'expo-constants'
 import type { PushData, WebPushState } from '../types'
+import { pushSetupReason, shouldNotePushSetup } from './pushSetupReason'
 
 export { pushDeepLink }
+
+type PushStep = 'register' | 'state' | 'enable'
+
+/** Records how a push step ended on this phone (`push_setup`), once per app run. */
+function notePushSetup(step: PushStep, outcome: string, reason = ''): void {
+  if (!shouldNotePushSetup(step, outcome, reason)) return
+  track(ANALYTICS_EVENTS.pushSetup, { step, outcome, reason, platform: Platform.OS })
+}
 
 /** The EAS project id from app.json (`extra.eas.projectId`), or from the build's EAS config. */
 export function easProjectId(): string | null {
@@ -77,15 +86,20 @@ function showForegroundNotifications(Notifications: typeof ExpoNotifications): v
   })
 }
 
-/** Saves this phone's Expo push token for the signed-in player. Needs permission already granted. */
-async function saveNativeToken(Notifications: typeof ExpoNotifications): Promise<boolean> {
+/** Saves this phone's Expo push token for the signed-in player. Needs permission already granted. Returns why not, or 'saved'. */
+async function saveNativeToken(Notifications: typeof ExpoNotifications): Promise<string> {
   // A store build needs the EAS project id (`eas init` puts it in app.json); without it there is
   // no push token to save, so don't ask the push service and fail (#491).
   const projectId = easProjectId()
-  if (!projectId) return false
-  const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
+  if (!projectId) return 'no_project_id'
+  let token: string
+  try {
+    token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
+  } catch (e) {
+    return `token_failed ${pushSetupReason(e)}`
+  }
   const user = await getSessionUser()
-  if (!user) return false
+  if (!user) return 'signed_out'
   const { error } = await supabase
     .from('push_tokens')
     .upsert({
@@ -94,7 +108,7 @@ async function saveNativeToken(Notifications: typeof ExpoNotifications): Promise
       platform: Platform.OS as 'ios' | 'android',
       updated_at: new Date().toISOString(),
     }, { onConflict: 'token' })
-  return !error
+  return error ? `save_failed ${pushSetupReason(error)}` : 'saved'
 }
 
 /**
@@ -110,10 +124,12 @@ export async function registerPushToken(): Promise<void> {
     const Notifications = await import('expo-notifications')
     showForegroundNotifications(Notifications)
     const { status } = await Notifications.getPermissionsAsync()
-    if (status !== 'granted') return
-    await saveNativeToken(Notifications)
-  } catch {
-    // Non-critical: push notifications are best-effort
+    if (status !== 'granted') { notePushSetup('register', 'skipped', `permission_${status}`); return }
+    const result = await saveNativeToken(Notifications)
+    notePushSetup('register', result === 'saved' ? 'ok' : 'failed', result === 'saved' ? '' : result)
+  } catch (e) {
+    // Push is best-effort, but say why it stopped.
+    notePushSetup('register', 'failed', pushSetupReason(e))
   }
 }
 
@@ -122,13 +138,15 @@ export async function getPushState(): Promise<WebPushState> {
   if (Platform.OS === 'web') return 'unsupported'
   try {
     const Device = await import('expo-device')
-    if (!Device.default.isDevice || !easProjectId()) return 'unsupported'
+    if (!Device.default.isDevice) { notePushSetup('state', 'unsupported', 'not_device'); return 'unsupported' }
+    if (!easProjectId()) { notePushSetup('state', 'unsupported', 'no_project_id'); return 'unsupported' }
     const Notifications = await import('expo-notifications')
     const perm = await Notifications.getPermissionsAsync()
-    if (perm.status === 'granted') return 'on'
-    if (perm.status === 'denied' && !perm.canAskAgain) return 'blocked'
-    return 'ask'
-  } catch {
+    const state: WebPushState = perm.status === 'granted' ? 'on' : perm.status === 'denied' && !perm.canAskAgain ? 'blocked' : 'ask'
+    notePushSetup('state', state, `permission_${perm.status}`)
+    return state
+  } catch (e) {
+    notePushSetup('state', 'unsupported', pushSetupReason(e))
     return 'unsupported'
   }
 }
@@ -140,10 +158,12 @@ export async function enablePush(): Promise<WebPushState> {
     const Notifications = await import('expo-notifications')
     showForegroundNotifications(Notifications)
     const { status } = await Notifications.requestPermissionsAsync()
-    if (status !== 'granted') return 'blocked'
-    await saveNativeToken(Notifications)
+    if (status !== 'granted') { notePushSetup('enable', 'blocked', `permission_${status}`); return 'blocked' }
+    const result = await saveNativeToken(Notifications)
+    notePushSetup('enable', result === 'saved' ? 'ok' : 'failed', result === 'saved' ? '' : result)
     return 'on'
-  } catch {
+  } catch (e) {
+    notePushSetup('enable', 'failed', pushSetupReason(e))
     return 'unsupported'
   }
 }
