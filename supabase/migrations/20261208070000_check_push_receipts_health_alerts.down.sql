@@ -6,4 +6,6 @@ begin
 end
 $$;
 
-select public.unnote_migration('20261208070000_check_push_receipts_cron.sql');
+delete from public.alert_job_expectations where jobname = 'check-push-receipts';
+
+select public.unnote_migration('20261208070000_check_push_receipts_health_alerts.sql');
