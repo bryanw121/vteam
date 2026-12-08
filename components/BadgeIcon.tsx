@@ -121,9 +121,8 @@ export function BadgeIcon({ def, tier, size = 'sm', showLabel = false, slotNumbe
       {/* ── Label ── */}
       {showLabel && (
         <Text
-          numberOfLines={2}
           style={{
-            height: LABEL_H,
+            minHeight: LABEL_H,
             fontSize: theme.font.size.xs,
             fontWeight: earned ? theme.font.weight.semibold : theme.font.weight.regular,
             color: earned ? theme.colors.text : theme.colors.subtext,

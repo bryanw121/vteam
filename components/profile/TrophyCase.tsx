@@ -55,8 +55,8 @@ export function TrophyCase({ trophies = [], own = false }: Props) {
                 <Text style={styles.medalText}>{t.place}</Text>
               </View>
               <View style={{ flex: 1, minWidth: 0 }}>
-                <Text numberOfLines={1} style={styles.tileTitle}>{t.tournament_title}</Text>
-                <Text numberOfLines={1} style={styles.tileSub}>
+                <Text style={styles.tileTitle}>{t.tournament_title}</Text>
+                <Text style={styles.tileSub}>
                   {cityDate(new Date(t.tournament_date), { month: 'short', year: 'numeric' })}
                 </Text>
               </View>

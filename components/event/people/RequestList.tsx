@@ -26,7 +26,7 @@ export function RequestList({ requested, attendance, onOpenProfile, onDeny, menu
             <View key={profile.id} style={[shared.card, shared.peopleListRow]}>
               <TouchableOpacity style={shared.peopleListMain} onPress={() => onOpenProfile(profile.id)} {...profilePrefetchProps(profile.id)}>
                 <Text style={shared.body}>{name}</Text>
-                <Text style={[shared.caption, shared.peopleListDetail]} numberOfLines={2}>{hostRosterSkillAndPositionsLine(profile)}</Text>
+                <Text style={[shared.caption, shared.peopleListDetail]}>{hostRosterSkillAndPositionsLine(profile)}</Text>
               </TouchableOpacity>
               <TouchableOpacity onPress={() => approveRequest(profile.id)} disabled={busy} style={shared.peopleApprove}>
                 {busy ? <Spinner size="small" color={theme.colors.white} /> : <Text style={shared.peopleActionText}>Approve</Text>}

@@ -75,8 +75,8 @@ export function PlayerPicker({ exclude, onPick, busy = false }: Props) {
         >
           <ProfileAvatar uri={p.avatar_url} border={null} size={32} />
           <View style={{ flex: 1, minWidth: 0 }}>
-            <Text style={styles.name} numberOfLines={1}>{displayName(p)}</Text>
-            {p.username ? <Text style={styles.note} numberOfLines={1}>{`@${p.username}${p.friend ? ` · ${PLUS_ONE_COPY.friends}` : ''}`}</Text> : null}
+            <Text style={styles.name}>{displayName(p)}</Text>
+            {p.username ? <Text style={styles.note}>{`@${p.username}${p.friend ? ` · ${PLUS_ONE_COPY.friends}` : ''}`}</Text> : null}
           </View>
           <Text style={styles.add}>{PLUS_ONE_COPY.addPlayer}</Text>
         </Pressable>
