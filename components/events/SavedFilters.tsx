@@ -69,7 +69,7 @@ export function SavedFiltersRow({ list, activeId, onApply, onClear, onManage, in
               testID={`saved-filter-${f.id}`}
             >
               {f.notify ? <Ionicons name="notifications" size={13} color={active ? theme.colors.white : theme.colors.primaryText} /> : null}
-              <Text style={[styles.savedLabel, active && styles.savedLabelOn]} numberOfLines={1}>{f.name}</Text>
+              <Text style={[styles.savedLabel, active && styles.savedLabelOn]}>{f.name}</Text>
             </TouchableOpacity>
             {active ? (
               <TouchableOpacity onPress={onClear} accessibilityRole="button" accessibilityLabel={SAVED_FILTER_COPY.clear} style={styles.savedClear} testID="saved-filter-clear">
@@ -127,8 +127,8 @@ const styles = StyleSheet.create({
   saved: { gap: theme.spacing.sm, paddingBottom: theme.spacing.sm },
   savedChip: { flexDirection: 'row', alignItems: 'center', borderRadius: theme.radius.full, backgroundColor: theme.colors.card, paddingRight: 4 },
   savedChipOn: { backgroundColor: theme.colors.primary },
-  savedTap: { minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 14, paddingRight: 10, maxWidth: 220 },
-  savedLabel: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.text },
+  savedTap: { minHeight: 44, paddingVertical: 6, flexDirection: 'row', alignItems: 'center', gap: 6, paddingLeft: 14, paddingRight: 10, maxWidth: 220 },
+  savedLabel: { flexShrink: 1, fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.text },
   savedLabelOn: { color: theme.colors.white },
   savedClear: { width: 44, height: 44, alignItems: 'center', justifyContent: 'center', marginLeft: -10 },
 })
