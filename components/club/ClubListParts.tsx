@@ -28,8 +28,8 @@ export { clubInitials, nameColor } from '../../utils/nameTile'
 import { clubInitials, nameColor } from '../../utils/nameTile'
 
 /** A picture, or the name's initials on the name's colour: rounded square (clubs) or, with radius size / 2, a circle (people). */
-export function InitialsTile({ name, uri, size, radius, color }: { name: string; uri: string | null; size: number; radius: number; color?: string | null }) {
-  const initialsSize = size > TILE / 2 ? theme.font.heading.hero : theme.font.heading.sm
+export function InitialsTile({ name, uri, size, radius, color, initialsSize: fontSize }: { name: string; uri: string | null; size: number; radius: number; color?: string | null; initialsSize?: number }) {
+  const initialsSize = fontSize ?? (size > TILE / 2 ? theme.font.heading.hero : theme.font.heading.sm)
   return (
     <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', flexShrink: 0, backgroundColor: color ?? nameColor(name), alignItems: 'center', justifyContent: 'center' }}>
       {uri ? (
@@ -44,7 +44,7 @@ export function InitialsTile({ name, uri, size, radius, color }: { name: string;
 }
 
 /** The club's picture (resolved from storage), or its initials on its colour, as a rounded square. */
-export function ClubAvatarTile({ club, size, radius }: { club: Pick<ClubListItem, 'name' | 'avatar_url'> & { colors?: string[] | null; color_layout?: string | null }; size: number; radius: number }) {
+export function ClubAvatarTile({ club, size, radius, initialsSize }: { club: Pick<ClubListItem, 'name' | 'avatar_url'> & { colors?: string[] | null; color_layout?: string | null }; size: number; radius: number; initialsSize?: number }) {
   const [uri, setUri] = useState<string | null>(null)
   useEffect(() => {
     let cancelled = false
@@ -53,7 +53,7 @@ export function ClubAvatarTile({ club, size, radius }: { club: Pick<ClubListItem
   }, [club.avatar_url])
   // The club's main color (Dec 5 2026) behind its initials, and as a ring around its picture.
   const style = clubStyleOf(club)
-  const tile = <InitialsTile name={club.name} uri={uri} size={size} radius={radius} color={style?.colors[0] ?? null} />
+  const tile = <InitialsTile name={club.name} uri={uri} size={size} radius={radius} color={style?.colors[0] ?? null} initialsSize={initialsSize} />
   if (!style || !uri) return tile
   return (
     <View style={{ width: size, height: size, borderRadius: radius, overflow: 'hidden', padding: 3 }} testID="club-tile-colors">

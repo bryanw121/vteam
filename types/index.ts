@@ -3484,3 +3484,33 @@ export type ChartReadoutProps = {
   name?: string
   format?: (n: number) => string
 }
+
+// ─── Send a game in chat (Dec 8 2026) ─────────────────────────────────────────
+
+/** One face in the share sheet: a chat the viewer has, or a person from search (a DM is made on send). */
+export type SendFace = {
+  /** `c:<conversation id>` or `u:<user id>`. */
+  key: string
+  conversationId: string | null
+  userId: string | null
+  name: string
+  avatar: string | null
+  club: boolean
+  /** People from search: "@username", so two people with the same name can be told apart. */
+  handle?: string
+}
+
+/** What the game card in chat needs about a game. */
+export type ChatGameEvent = Pick<
+  Tables<'events'>,
+  'id' | 'title' | 'event_date' | 'duration_minutes' | 'location' | 'surface' | 'max_attendees' | 'price' | 'requires_approval' | 'cancelled_at' | 'created_by'
+> & {
+  attending: number
+  /** The viewer's own row, if any. */
+  my_status: 'attending' | 'waitlisted' | 'requested' | null
+}
+
+/** The card's button: join right there, or open the game page for anything with more to it. */
+export type ChatGameAction =
+  | { kind: 'join' | 'open' | 'over'; label: string }
+  | { kind: 'going' | 'waitlisted' | 'requested' | 'cancelled'; label: string }
