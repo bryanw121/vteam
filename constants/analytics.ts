@@ -49,6 +49,8 @@ export const ANALYTICS_EVENTS = {
   /** The "Get a reminder?" line under You're going (#189). props: { action: shown | enable | install | dismiss, state } */
   webPushNudge: 'web_push_nudge',
   pushAsk: 'push_ask',
+  /** How a push step ended on a phone (Dec 7 2026), once per app run. props: { step: register | state | enable, outcome, reason, platform } */
+  pushSetup: 'push_setup',
   /** A guest tapped Join / Join waitlist / Request and was sent to sign up (#229). props: { action } */
   joinIntentSaved: 'join_intent_saved',
   /** Back on the game after signing in. props: { outcome: joined | not_now | skipped | expired, offer? } */
@@ -176,6 +178,7 @@ export const PASSIVE_EVENTS: readonly string[] = [
   ANALYTICS_EVENTS.payHoldReleased,
   ANALYTICS_EVENTS.payReminderShown,
   ANALYTICS_EVENTS.playerSetupShown,
+  ANALYTICS_EVENTS.pushSetup,
   ANALYTICS_EVENTS.recapShown,
   ANALYTICS_EVENTS.screenLoadFailed,
   ANALYTICS_EVENTS.screenView,

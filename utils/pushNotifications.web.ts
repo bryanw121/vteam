@@ -11,9 +11,16 @@ import { getSessionUser } from '../lib/sessionUser'
 import { env } from '../lib/env'
 import { track } from '../lib/analytics'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
+import { pushSetupReason, shouldNotePushSetup } from './pushSetupReason'
 import { pushDeepLink } from './pushLinks'
 import { applicationServerKey, isAppleMobile, pushTapLink, webPushState } from './webPushState'
 import type { WebPushEnv, WebPushState } from '../types'
+
+/** A failed web push step, recorded once per page load (`push_setup`, Dec 7 2026). */
+function noteWebPushSetup(step: 'register' | 'enable', e: unknown): void {
+  const reason = pushSetupReason(e)
+  if (shouldNotePushSetup(step, 'failed', reason)) track(ANALYTICS_EVENTS.pushSetup, { step, outcome: 'failed', reason, platform: 'web' })
+}
 
 export { pushDeepLink }
 
@@ -93,7 +100,8 @@ export async function enableWebPush(): Promise<WebPushState> {
     if (!(await saveSubscription(sub))) return 'ask'
     track(ANALYTICS_EVENTS.webPushEnabled, {})
     return 'on'
-  } catch {
+  } catch (e) {
+    noteWebPushSetup('enable', e)
     return 'ask'
   }
 }
@@ -134,8 +142,9 @@ export async function registerPushToken(): Promise<void> {
     const reg = await registration()
     const sub = reg ? await reg.pushManager.getSubscription() : null
     if (sub) await saveSubscription(sub)
-  } catch {
-    // Best-effort, like the native version.
+  } catch (e) {
+    // Best-effort, like the native version, but say why it stopped.
+    noteWebPushSetup('register', e)
   }
 }
 
