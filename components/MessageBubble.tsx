@@ -9,7 +9,7 @@ import type { MessageWithDetails } from '../types'
 import { profileAvatarSmallUri } from '../utils'
 import { useChatImageUrl } from '../hooks/useChatImageUrl'
 import type { ViewInstance } from 'react-native'
-import { cityDate, cityTime } from '../utils/cityTime'
+import { cityTime } from '../utils/cityTime'
 import { hitV, TAP_MIN } from '../utils/hitArea'
 import { ChatGameCard } from './chat/ChatGameCard'
 
@@ -57,6 +57,8 @@ export function MessageBubble({
 }: Props) {
   const peerKebabWrapRef = useRef<ViewInstance>(null)
   const [peerMenuVisible, setPeerMenuVisible] = useState(false)
+  // Times show once per group of messages (a line above it, chatTimeline); tapping a message shows its own.
+  const [timeShown, setTimeShown] = useState(false)
   const [peerMenuAnchor, setPeerMenuAnchor] = useState<AnchorRect | null>(null)
 
   const deleted = !!message.deleted_at
@@ -119,7 +121,7 @@ export function MessageBubble({
   const bubblePressable = (
     <Pressable
       delayLongPress={350}
-      onPress={failed && onRetryPress ? () => onRetryPress(message) : undefined}
+      onPress={failed && onRetryPress ? () => onRetryPress(message) : () => setTimeShown(v => !v)}
       accessibilityRole={failed ? 'button' : undefined}
       accessibilityLabel={failed ? 'Message not sent. Tap to retry' : undefined}
       onLongPress={hiddenIncoming ? undefined : e => {
@@ -256,7 +258,8 @@ export function MessageBubble({
         )}
       </View>
 
-      {/* Timestamp / sending / failed indicator */}
+      {/* Sending / failed, or this message's time once tapped. Otherwise nothing: the group's time is above it. */}
+      {failed || message._sending || timeShown ? (
       <Text style={{
         fontFamily: failed ? theme.fonts.bodySemiBold : theme.fonts.body,
         fontSize: theme.font.size.xs,
@@ -267,6 +270,9 @@ export function MessageBubble({
       }}>
         {failed ? 'Not sent · Tap to retry' : message._sending ? 'Sending…' : messageTime(message.created_at)}
       </Text>
+      ) : !hiddenIncoming && reactions.length > 0 ? (
+        <View style={{ height: 14 }} />
+      ) : null}
     </Pressable>
   )
 
@@ -375,16 +381,7 @@ export function MessageBubble({
 }
 
 function messageTime(iso: string): string {
-  const d = new Date(iso)
-  const now = new Date()
-  const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000)
-  if (diffDays === 0) {
-    return cityTime(d, { hour: '2-digit', minute: '2-digit' })
-  }
-  if (diffDays < 7) {
-    return cityDate(d, { weekday: 'short' }) + ' ' + cityTime(d, { hour: '2-digit', minute: '2-digit' })
-  }
-  return cityDate(d, { month: 'short', day: 'numeric' })
+  return cityTime(new Date(iso))
 }
 
 export { REACTION_EMOJIS }

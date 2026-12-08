@@ -13,3 +13,5 @@ What's new to try:
 - Come back after 10 minutes or more and the app picks up the newest update by itself.
 
 Tell us if anything looks off: Profile > Help & feedback.
+- Chat is tidier: the time shows once for each stretch of messages instead of under every message. Tap a message to see its exact time.
+- Mark all read: one tap on the Chat tab clears every unread chat.

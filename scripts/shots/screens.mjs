@@ -151,6 +151,8 @@ export const SCREENS = {
   'search-guest': { route: '/search?q=zilker', signedIn: false, ready: 'Grass Triples at Zilker', sources: ['app/(app)/search.tsx', 'hooks/useSearch.ts'] },
 
   // ── Chat ────────────────────────────────────────────────────────────────
+  // Mark all read (Dec 8 2026): the line over the list while chats are unread, and the list once tapped.
+  'chat-read-all': { route: '/chat', ready: 'Jordan', actions: [{ tap: 'chat-read-all' }, { wait: 600 }], sources: ['app/(app)/(tabs)/(main)/chat.tsx', 'hooks/useConversations.ts'] },
   'chat-list': { route: '/chat', ready: 'Jordan', sources: ['app/(app)/(tabs)/(main)/chat.tsx', 'hooks/useConversations.ts', 'hooks/useChatUnread.tsx', 'hooks/useOpenDm.ts'] },
   'chat-conversation': {
     route: `/chat/${IDS.conversation.jordan}`, ready: 'Bringing the good ball',
