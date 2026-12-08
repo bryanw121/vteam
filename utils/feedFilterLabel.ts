@@ -22,8 +22,12 @@ export const FEED_TYPE_CHIPS: FeedFilterChip[] = [
 export function feedFilterButtonLabel(
   filter: FeedFilter,
   surface: SurfaceFilter,
+  /** The picked clubs and hosts, by name (#557). */
+  hostNames: readonly string[] = [],
 ): { label: string; active: boolean } {
   const parts: string[] = []
+  if (hostNames.length === 1 && hostNames[0]) parts.push(hostNames[0])
+  else if (hostNames.length) parts.push(hostNames.length === 1 ? '1 club or host' : `${hostNames.length} clubs or hosts`)
   if (filter !== 'all') parts.push(TYPE_LABELS[filter])
   if (surface !== 'any') parts.push(SURFACE_LABELS[surface])
   if (parts.length === 0) return { label: FEED_FILTER_COPY.filter, active: false }

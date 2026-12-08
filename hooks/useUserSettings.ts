@@ -6,6 +6,7 @@ import { useSession } from '../contexts/session'
 import { notifyError } from '../utils/notify'
 import { DEFAULT_REMINDER_LEAD_MINUTES } from '../constants/notifications'
 import { parseHiddenFeed } from '../utils/hiddenFeed'
+import { parseSavedFilters } from '../utils/savedFeedFilters'
 import { reminderLeadsOf } from '../utils/reminderLeads'
 import { parseGameAlerts } from '../utils/gameAlerts'
 import { DEFAULT_GAME_ALERTS } from '../constants/gameAlerts'
@@ -19,7 +20,7 @@ import type { GameAlertPrefs, MajorCity, ReminderLeadMinutes, UserSettings } fro
  * switches `useMyProfile` reads from this same query (#224: one read, not two).
  * Guests have none; a missing row reads as defaults.
  */
-const SETTINGS_SELECT = 'user_id, home_city_id, seen_banners, reminder_lead_minutes, reminder_leads, hidden_feed, game_alerts, notification_prefs, home_city:major_cities(id, display_name, city_name, admin_region, country_code)'
+const SETTINGS_SELECT = 'user_id, home_city_id, seen_banners, reminder_lead_minutes, reminder_leads, hidden_feed, saved_feed_filters, game_alerts, notification_prefs, home_city:major_cities(id, display_name, city_name, admin_region, country_code)'
 
 export const userSettingsKey = (userId: string) => queryKey('settings', userId)
 
@@ -27,11 +28,12 @@ export async function fetchSettings(userId: string): Promise<UserSettings | null
   const { data, error } = await supabase.from('user_settings').select(SETTINGS_SELECT).eq('user_id', userId).maybeSingle()
   if (error) throw error
   if (!data) return null
-  const row = data as unknown as Omit<UserSettings, 'hidden_feed' | 'game_alerts' | 'reminder_leads'> & { hidden_feed: unknown; game_alerts?: unknown; reminder_leads?: unknown }
+  const row = data as unknown as Omit<UserSettings, 'hidden_feed' | 'game_alerts' | 'reminder_leads' | 'saved_feed_filters'> & { hidden_feed: unknown; game_alerts?: unknown; reminder_leads?: unknown; saved_feed_filters?: unknown }
   return {
     ...row,
     reminder_leads: reminderLeadsOf(row.reminder_leads),
     hidden_feed: parseHiddenFeed(row.hidden_feed),
+    saved_feed_filters: parseSavedFilters(row.saved_feed_filters),
     game_alerts: parseGameAlerts(row.game_alerts),
   }
 }

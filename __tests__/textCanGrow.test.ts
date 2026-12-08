@@ -70,7 +70,6 @@ const CLAMPS: Record<string, number> = {
   'components/event/people/RosterCard.tsx': 4,
   'components/event/people/WaitlistList.tsx': 1,
   'components/events/CalendarPagers.tsx': 5,
-  'components/events/FeedFilterSheet.tsx': 1,
   'components/events/FeedHiding.tsx': 1,
   'components/host/BringItemsSection.tsx': 1,
   'components/host/DetailsSection.tsx': 3,
