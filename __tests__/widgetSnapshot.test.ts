@@ -4,6 +4,7 @@
  */
 import { timelineKey, widgetPropsAt, widgetTimeline, type WidgetInput } from '../utils/widgetSnapshot'
 import { cityWallInstant } from '../utils/cityTime'
+import { WIDGET_EMPTY_PROPS } from '../constants/widget'
 import type { EventWithDetails } from '../types'
 
 const TZ = 'America/Chicago'
@@ -52,7 +53,7 @@ describe('widgetPropsAt', () => {
   it('labels hosting and waitlist, and skips games the viewer is not in', () => {
     expect(widgetPropsAt(input([ev({ id: 'h', start: at(12, 18), created_by: ME })]), at(10, 9)).label).toBe("You're hosting")
     expect(widgetPropsAt(input([mine('w', at(12, 18), { my_attendance: [{ user_id: ME, status: 'waitlisted' }] })]), at(10, 9)).label).toBe('On the waitlist')
-    expect(widgetPropsAt(input([ev({ id: 'other', start: at(12, 18) })]), at(10, 9)).game).toBeNull()
+    expect(widgetPropsAt(input([ev({ id: 'other', start: at(12, 18) })]), at(10, 9)).hasGame).toBe(false)
   })
 
   it('full and unlimited games', () => {
@@ -69,7 +70,7 @@ describe('widgetPropsAt', () => {
       ev({ id: 'gone', start: at(10, 19), cancelled_at: '2026-12-01T00:00:00Z' }),
     ]
     const p = widgetPropsAt(input(events), at(10, 9))
-    expect(p.game).toBeNull()
+    expect(p.hasGame).toBe(false)
     expect(p.label).toBe('Games near you today')
     expect(p.nearby).toEqual({ url: 'vteam://', headline: '2 games around Austin', detail: 'First at 6:00 PM · Grass 4s' })
     expect(widgetPropsAt(input(events), at(10, 21)).nearby.headline).toBe('No more games today')
@@ -95,5 +96,33 @@ describe('widgetTimeline', () => {
 
   it('a later replan of the same games has the same key', () => {
     expect(timelineKey(widgetTimeline(input(e), at(10, 9)))).toBe(timelineKey(t))
+  })
+})
+
+/**
+ * The props are saved in UserDefaults through expo-widgets, and a null (or undefined) there makes
+ * iOS abort the app at launch (Dec 8 2026: `game: null` in the first version crashed the app on
+ * open in CI's iPhone run). Everything the widget is ever handed must be a property list.
+ */
+describe('props are property-list safe (no null anywhere)', () => {
+  const nulls = (v: unknown, path = 'props'): string[] => {
+    if (v === null || v === undefined) return [path]
+    if (Array.isArray(v)) return v.flatMap((x, i) => nulls(x, `${path}[${i}]`))
+    if (typeof v === 'object') return Object.entries(v as object).flatMap(([k, x]) => nulls(x, `${path}.${k}`))
+    if (typeof v === 'number' && !Number.isFinite(v)) return [path]
+    return []
+  }
+  const events = [
+    mine('g1', at(12, 18, 30), { location: null, surface: null, max_attendees: null } as never),
+    ev({ id: 'x', start: at(10, 20), location: null, surface: null } as never),
+  ]
+  it('the fresh-install props', () => expect(nulls(WIDGET_EMPTY_PROPS)).toEqual([]))
+  it('every timeline entry, with and without a game and with blank fields', () => {
+    for (const evs of [events, [], [events[1]]]) {
+      for (const e of widgetTimeline(input(evs), at(10, 9))) expect(nulls(e.props)).toEqual([])
+    }
+  })
+  it('a signed-out viewer', () => {
+    expect(nulls(widgetPropsAt({ events, userId: null, cityName: 'Austin', timeZone: TZ }, at(10, 9)))).toEqual([])
   })
 })

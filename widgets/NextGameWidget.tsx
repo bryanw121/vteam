@@ -30,7 +30,7 @@ export function NextGameWidget(props: NextGameWidgetProps, env: WidgetEnvironmen
   const green = dark ? '#6EE7A0' : '#166534'
   const cover = '#7C3AED'
   const family = env.widgetFamily ?? 'systemMedium'
-  const game = props.game
+  const game = props.hasGame ? props.game : null
   const nearby = props.nearby
   const url = game ? game.url : nearby.url
 

@@ -2,6 +2,7 @@ import { cityDate, cityDateKey, cityTime, cityWallInstant, nextDateKey } from '.
 import { eventAttendeeDisplayCount, parseEventDate, surfaceOf } from './index'
 import { routes } from './routes'
 import { APP_NAME } from '../constants/copy'
+import { NO_WIDGET_GAME } from '../constants/widget'
 import { eventEndMs, selectMyUpcomingEvents } from '../hooks/useMyUpcomingEvents'
 import type { EventWithDetails, MyEventStatus, NextGameWidgetProps, WidgetGame, WidgetNearby, WidgetTimelineEntryProps } from '../types'
 
@@ -101,7 +102,8 @@ export function widgetPropsAt(input: WidgetInput, at: number, today: string = ci
   return {
     v: 1,
     app: APP_NAME,
-    game: next ? gameFor(next.event, at, input.timeZone) : null,
+    hasGame: !!next,
+    game: next ? gameFor(next.event, at, input.timeZone) : NO_WIDGET_GAME,
     nearby: nearbyFor(input.events, at, today, input),
     label: next ? STATUS_LABEL[next.status] : 'Games near you today',
   }

@@ -8,7 +8,7 @@
 import * as SwiftUI from '@expo/ui/swift-ui'
 import * as Modifiers from '@expo/ui/swift-ui/modifiers'
 import { nextGameWidget } from '../widgets/NextGameWidget'
-import { NEXT_GAME_WIDGET, WIDGET_EMPTY_PROPS } from '../constants/widget'
+import { NEXT_GAME_WIDGET, NO_WIDGET_GAME, WIDGET_EMPTY_PROPS } from '../constants/widget'
 import type { NextGameWidgetProps } from '../types'
 
 type Node = { type: string; props: Record<string, unknown> }
@@ -21,13 +21,14 @@ const GAME: NextGameWidgetProps = {
   v: 1,
   app: 'VTeam',
   label: 'Your next game',
+  hasGame: true,
   game: {
     url: 'vteam://event/g1', title: 'Sand 6s at Pflugerville', when: 'Sat, Dec 12 · 6:30 PM', weekday: 'SAT', clock: '6:30', meridiem: 'PM',
     place: 'Pflugerville Sand Courts', surface: 'Sand', goingLabel: '10/12 going', fill: 10 / 12, spotsLabel: '2 spots left', soon: 'in 2 days', countdown: '2d',
   },
   nearby: { url: 'vteam://', headline: '3 games around Austin', detail: 'First at 6:00 PM · Grass 4s' },
 }
-const NO_GAME: NextGameWidgetProps = { ...GAME, game: null, label: 'Games near you today' }
+const NO_GAME: NextGameWidgetProps = { ...GAME, hasGame: false, game: NO_WIDGET_GAME, label: 'Games near you today' }
 
 /** Names the layout calls as components or modifiers: identifiers followed by `(` or passed to _jsx. */
 function calledNames(src: string): string[] {
