@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from 'fs'
+import { existsSync, readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 
 // The App Store and Google Play launch (#491, Dec 4 2026). Each rule here is one a reviewer
@@ -106,8 +106,17 @@ describe('TestFlight workflow', () => {
   const wf = yaml.load(read('.eas/workflows/testflight.yml'))
   const jobs = Object.values(wf.jobs) as any[]
 
-  it('runs on merges to main', () => {
-    expect(wf.on.push.branches).toEqual(['main'])
+  // Dec 7 2026: a fingerprint job on Expo for every merge used up the free plan's 60 CI minutes a
+  // month and the workflow then failed for 8 hours. No Expo workflow runs on its own: merges build
+  // from GitHub (phone-update.yml), and only when the native code has no iPhone build yet.
+  it('no Expo workflow starts on merges, pull requests or a schedule (a branch kept for it is fine)', () => {
+    const dir = join(__dirname, '../.eas/workflows')
+    for (const f of readdirSync(dir).filter(n => /\.ya?ml$/.test(n))) {
+      const on = (yaml.load(readFileSync(join(dir, f), 'utf8')) as any)?.on ?? {}
+      const branches: string[] = on.push ? (on.push.branches ?? ['*']) : []
+      const onMain = branches.some(b => b === 'main' || b.includes('*'))
+      expect({ f, onMain, pr: !!on.pull_request, schedule: !!on.schedule }).toEqual({ f, onMain: false, pr: false, schedule: false })
+    }
   })
   it('builds iOS production only when the native code has no build yet', () => {
     const build = jobs.find(j => j.type === 'build')
