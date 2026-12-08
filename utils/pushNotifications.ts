@@ -9,6 +9,8 @@ import type * as ExpoNotifications from 'expo-notifications'
 import Constants from 'expo-constants'
 import type { PushData, WebPushState } from '../types'
 import { pushSetupReason, shouldNotePushSetup } from './pushSetupReason'
+import { foregroundPushShows } from './pushForeground'
+import { isConversationOpen } from '../hooks/useConversations'
 
 export { pushDeepLink }
 
@@ -68,6 +70,8 @@ export function subscribeToPushTaps(
   void load()
     .then(async Notifications => {
       if (cancelled) return
+      // At startup, not only after a token is saved: a phone whose setup failed still gets the rules.
+      if ('setNotificationHandler' in Notifications) showForegroundNotifications(Notifications as typeof ExpoNotifications)
       const sub = Notifications.addNotificationResponseReceivedListener(handle)
       remove = () => sub.remove()
       handle(await Notifications.getLastNotificationResponseAsync())
@@ -85,15 +89,19 @@ export function __resetOpenedPushes(): void {
 }
 
 function showForegroundNotifications(Notifications: typeof ExpoNotifications): void {
-  // How notifications are shown while the app is open.
+  // How notifications are shown while the app is open: a chat that is on screen shows no
+  // banner (its messages are already in front of you, Dec 8 2026); everything else does.
   Notifications.setNotificationHandler({
-    handleNotification: async () => ({
-      shouldShowAlert: true,
-      shouldPlaySound: true,
-      shouldSetBadge: true,
-      shouldShowBanner: true,
-      shouldShowList: true,
-    }),
+    handleNotification: async notification => {
+      const show = foregroundPushShows(notification.request.content.data as PushData | undefined, isConversationOpen)
+      return {
+        shouldShowAlert: show,
+        shouldPlaySound: show,
+        shouldSetBadge: false, // AppBadgeSync sets the number from what is unread
+        shouldShowBanner: show,
+        shouldShowList: show,
+      }
+    },
   })
 }
 
@@ -188,4 +196,23 @@ export async function enableWebPush(): Promise<WebPushState> {
 
 export async function disableWebPush(): Promise<void> {}
 
-export async function forgetWebPushToken(): Promise<void> {}
+/**
+ * On sign-out, this phone stops getting the account's pushes: its Expo token is deleted (Dec 8
+ * 2026: only browsers did this, so a signed-out phone kept showing that account's messages).
+ * Named for the web version, which `useSignOut` already calls.
+ */
+export async function forgetWebPushToken(): Promise<void> {
+  try {
+    const projectId = easProjectId()
+    if (!projectId) return
+    const Notifications = await import('expo-notifications')
+    const { status } = await Notifications.getPermissionsAsync()
+    if (status !== 'granted') return
+    const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
+    await supabase.from('push_tokens').delete().eq('token', token)
+    await Notifications.setBadgeCountAsync(0)
+    await Notifications.dismissAllNotificationsAsync()
+  } catch {
+    // Signing out must not fail over this.
+  }
+}
