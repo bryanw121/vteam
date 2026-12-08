@@ -1,6 +1,5 @@
 #!/usr/bin/env node
 
-import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -193,18 +192,13 @@ function constrainedValues() {
 
 /**
  * Line numbers in source links shift on almost every edit and say nothing about
- * the contract, so they are ignored when fingerprinting and when checking.
+ * the contract, so they are ignored when checking (docs written before #619 still have them).
  */
 function withoutLineNumbers(text) {
   return text.replace(/#L\d+/g, '#L').replace(/(\.(?:tsx?|sql)):\d+`/g, '$1`')
 }
 
-const FINGERPRINT_LINE = /^> Inventory fingerprint: `[0-9a-f]*`$/m
 
-/** Hash of the rendered inventory (tables, RPCs, buckets, enums, ...), not of the source files behind it. */
-function fingerprint(renderedBody) {
-  return createHash('sha256').update(withoutLineNumbers(renderedBody)).digest('hex').slice(0, 12)
-}
 
 function buildGeneratedSection() {
   // Tests and their fakes (edge function handler tests, _shared/testing.ts) script
@@ -230,8 +224,6 @@ function buildGeneratedSection() {
 
 > Do not edit this section by hand. Run \`npm run docs:update\` and commit the
 > result. CI runs \`npm run docs:check\` and blocks a merge if it is stale.
->
-> Inventory fingerprint: \`\`
 
 This inventory is generated from the repository's TypeScript and SQL. It is the
 fast lookup layer; the surrounding prose explains intent and relationships.
@@ -283,7 +275,9 @@ TypeScript \`enum\` keyword.
 ${constrainedValues()}
 `
 
-  return `${BEGIN}${body.replace(FINGERPRINT_LINE, `> Inventory fingerprint: \`${fingerprint(body)}\``)}${END}`
+  // No fingerprint line (Dec 7 2026): it changed with every inventory change, so any two PRs that
+  // each added a type or RPC conflicted on it. --check compares the whole inventory instead.
+  return `${BEGIN}${body}${END}`
 }
 
 const current = readFileSync(DOC_PATH, 'utf8')
