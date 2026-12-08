@@ -183,16 +183,16 @@ function FaceButton({ face, picked, onPress }: { face: SendFace; picked: boolean
   return (
     <Pressable
       onPress={onPress}
-      accessibilityRole="checkbox"
-      accessibilityState={{ checked: picked }}
+      role="checkbox"
+      aria-checked={picked}
       accessibilityLabel={face.club ? `${face.name}, club chat` : face.name}
       testID={`send-game-face-${face.key}`}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.face, (pressed || hovered) && { opacity: 0.85 }]}
+      style={({ pressed }) => [styles.face, pressed && { opacity: 0.85 }]}
     >
       <View style={[styles.faceRing, picked && styles.faceRingOn, { borderRadius: face.club ? 20 : FACE }]}>
         {face.club
-          ? <ClubAvatarTile club={{ name: face.name, avatar_url: face.avatar }} size={FACE} radius={16} />
-          : <InitialsTile name={face.name} uri={profileAvatarSmallUri(face.avatar)} size={FACE} radius={FACE / 2} />}
+          ? <ClubAvatarTile club={{ name: face.name, avatar_url: face.avatar }} size={FACE} radius={16} initialsSize={theme.font.heading.lg} />
+          : <InitialsTile name={face.name} uri={profileAvatarSmallUri(face.avatar)} size={FACE} radius={FACE / 2} initialsSize={theme.font.heading.lg} />}
         {picked && (
           <View style={styles.check} aria-hidden>
             <Ionicons name="checkmark" size={14} color={theme.colors.white} />
@@ -253,3 +253,5 @@ const styles = StyleSheet.create({
   },
   outsideLabel: { fontSize: theme.font.size.sm, color: theme.colors.text, textAlign: 'center' },
 })
+
+export default SendGameSheet

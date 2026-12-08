@@ -12,7 +12,7 @@ import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { Button } from '../Button'
 import { IconButton } from '../ui'
 import { AnchorOptionsMenu } from '../AnchorOptionsMenu'
-import { SendGameSheet } from '../share/SendGameSheet'
+import { SendGameSheetSlot } from '../share/SendGameSheetSlot'
 import { useSession } from '../../contexts/session'
 import type { AnchorMenuOption, AnchorRect, IoniconName } from '../../types'
 import type { ViewInstance } from 'react-native'
@@ -187,7 +187,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
           </>
         )}
       </View>
-      {sendUsed && <SendGameSheet
+      {sendUsed && <SendGameSheetSlot
         visible={sendOpen}
         onDismiss={() => setSendOpen(false)}
         eventId={eventId}

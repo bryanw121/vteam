@@ -1,4 +1,5 @@
-import { chatGameAction, chatGameSpots, gameMessageText, searchFaces, sendFaces, sendLabel, sentText } from '../utils/sendGame'
+import { gameMessageText, searchFaces, sendFaces, sendLabel, sentText } from '../utils/sendGame'
+import { chatGameAction, chatGameSpots } from '../utils/chatGame'
 import type { ChatGameEvent, ConversationRow, MemberSearchResult } from '../types'
 
 function row(over: Partial<ConversationRow>): ConversationRow {
