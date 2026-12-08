@@ -1039,23 +1039,26 @@
     "n": 1,
     "title": "Tapping a text field never zooms the page: every field 16 px on phones, checked in CI",
     "bucket": "bug-fix",
-    "status": "proposed",
-    "summary": "The web 16 px floor in components/ui/Text is dead code (factor 1 skips it; only fields already at 16 get it): 25 fields on 14 screens are 14-15 px, so iPhone Safari zooms on the chat composer, host form, club edit, tournament create. Fix scaleTextStyle, fields on font.size.base, and an input-zoom rule in the UI consistency check."
+    "status": "approved",
+    "summary": "The web 16 px floor in components/ui/Text is dead code (factor 1 skips it; only fields already at 16 get it): 25 fields on 14 screens are 14-15 px, so iPhone Safari zooms on the chat composer, host form, club edit, tournament create. Fix scaleTextStyle, fields on font.size.base, and an input-zoom rule in the UI consistency check.",
+    "issue": 641
   },
   {
     "date": "2026-12-08",
     "n": 2,
     "title": "One join everywhere: the game page, a feed card and a chat card share one write, and show the same answer",
     "bucket": "refactor",
-    "status": "proposed",
-    "summary": "Join on the game page, Back to chat: the chat card still says Join game for up to 30 s. Three hooks write event_attendees with their own read-back, toasts and cache refresh; move the write and the cache fan-out to lib/attendance.ts, a static test that keeps it there, and a join-sync browser flow."
+    "status": "approved",
+    "summary": "Join on the game page, Back to chat: the chat card still says Join game for up to 30 s. Three hooks write event_attendees with their own read-back, toasts and cache refresh; move the write and the cache fan-out to lib/attendance.ts, a static test that keeps it there, and a join-sync browser flow.",
+    "issue": 642
   },
   {
     "date": "2026-12-08",
     "n": 3,
     "title": "A game sent in chat arrives with the message: one read, no grey box, no jump",
     "bucket": "latency",
-    "status": "proposed",
-    "summary": "Each chat game card reads the game and the viewer's row after the messages (2 requests per card): at 800 ms per answer the card lands 0.7 s after the messages with a 0.024 layout shift. Embed both in the message read and seed the card cache."
+    "status": "approved",
+    "summary": "Each chat game card reads the game and the viewer's row after the messages (2 requests per card): at 800 ms per answer the card lands 0.7 s after the messages with a 0.024 layout shift. Embed both in the message read and seed the card cache.",
+    "issue": 643
   }
 ]
