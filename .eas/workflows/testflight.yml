@@ -2,7 +2,9 @@
 # and upload it to TestFlight. Code-only changes reach phones as over-the-air updates
 # (.github/workflows/phone-update.yml), so they don't build. TestFlight only: nothing
 # here sends anything to App Review. Runs on Expo through the GitHub app (no token);
-# uploads with the App Store Connect API key stored on Expo.
+# uploads with the App Store Connect API key stored on Expo. Every build carries its
+# "What to Test" notes from docs/whats-new.md (Bryan, Dec 7 2026), for the internal group
+# only: external groups would send the build to Beta App Review.
 name: TestFlight
 
 on:
@@ -29,9 +31,20 @@ jobs:
     params:
       platform: ios
       profile: production
-  submit_ios:
-    name: Upload to TestFlight
-    needs: [build_ios]
-    type: submit
+  notes:
+    name: What to Test notes
+    steps:
+      - uses: eas/checkout
+      - id: read
+        name: Read docs/whats-new.md
+        run: set-output what_to_test "$(cat docs/whats-new.md)"
+    outputs:
+      what_to_test: ${{ steps.read.outputs.what_to_test }}
+  testflight_ios:
+    name: Upload to TestFlight with its notes
+    needs: [build_ios, notes]
+    type: testflight
     params:
       build_id: ${{ needs.build_ios.outputs.build_id }}
+      internal_groups: ['Team (Expo)']
+      changelog: ${{ needs.notes.outputs.what_to_test }}
