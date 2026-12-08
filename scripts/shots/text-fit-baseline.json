@@ -153,34 +153,6 @@
       "text-clamped": 1
     }
   },
-  "event-people": {
-    "small@small": {
-      "text-covered": 1
-    },
-    "small@default": {
-      "text-covered": 1
-    },
-    "small@large": {
-      "text-covered": 1
-    },
-    "small@xlarge": {
-      "text-covered": 1
-    }
-  },
-  "event-people-balanced": {
-    "small@small": {
-      "text-covered": 1
-    },
-    "small@default": {
-      "text-covered": 1
-    },
-    "small@large": {
-      "text-covered": 1
-    },
-    "small@xlarge": {
-      "text-covered": 1
-    }
-  },
   "events-session-sheet": {
     "small@default": {
       "text-clamped": 1
