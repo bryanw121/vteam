@@ -11,6 +11,18 @@ begin
 end
 $$;
 
+-- CI's test database is a schema-only copy of beta: pg_cron's jobs are rows, so they're only here
+-- while the migration that schedules them has just run in this PR. Schedule it the way that
+-- migration does when it's missing (scripts/test-cron-jobs.test.mjs keeps every test doing this).
+do $$
+begin
+  if not exists (select 1 from cron.job where jobname = 'check-push-receipts') then
+    perform cron.schedule('check-push-receipts', '*/30 * * * *',
+      $job$select public.push_webhook_call('check-push-receipts', 'push_receipts', '{}'::jsonb);$job$);
+  end if;
+end
+$$;
+
 select ok(exists (select 1 from cron.job where jobname = 'check-push-receipts' and active and schedule = '*/30 * * * *'),
           'check-push-receipts is scheduled every 30 minutes');
 

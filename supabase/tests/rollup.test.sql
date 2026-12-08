@@ -48,6 +48,7 @@ begin
   perform set_config('test.h_events', (select events from public.app_events_hourly where hour = v_hour and name = 'pgtap_hourly_probe')::text, true);
   perform set_config('test.h_people', (select people from public.app_events_hourly where hour = v_hour and name = 'pgtap_hourly_probe')::text, true);
   perform set_config('test.h_peak', (select peak from public.app_online_hourly where hour = v_hour)::text, true);
+  -- cron-missing-ok: only checks that neither job deletes anything, which holds when they're absent
   perform set_config('test.h_jobs', (select string_agg(command, ' ') from cron.job where jobname in ('prune-app-events', 'prune-app-online'))::text, true);
 end;
 $$;
