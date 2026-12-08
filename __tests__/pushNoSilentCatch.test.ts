@@ -14,7 +14,7 @@ const PUSH_FILES = [
 
 // file → how many quiet catches it may keep, and why.
 const ALLOWED: Record<string, { count: number; why: string }> = {
-  'utils/pushNotifications.ts': { count: 1, why: 'subscribeToPushTaps in Expo Go: no push module, nothing to route' },
+  'utils/pushNotifications.ts': { count: 2, why: 'subscribeToPushTaps in Expo Go (no push module, nothing to route); forgetWebPushToken on sign-out (signing out must not fail over it)' },
   'utils/pushNotifications.web.ts': { count: 1, why: 'forgetWebPushToken on sign-out: signing out must not fail over it' },
 }
 
