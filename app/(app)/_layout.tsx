@@ -14,6 +14,7 @@ import { routes, toRoute } from '../../utils/routes'
 import { queryString } from '../../utils/urlState'
 import { tabParams } from '../../utils/tabViews'
 import { PushAskSheetSlot } from '../../components/PushAskSheetSlot'
+import { AppBadgeSync } from '../../components/AppBadgeSync'
 import { TourProvider } from '../../contexts/tour'
 import { ToastHost } from '../../components/ToastHost'
 import { toast } from '../../lib/toast'
@@ -41,6 +42,8 @@ export default function AppLayout() {
         <ToastHost />
         {/* "Don't miss a game": asks for notifications the first time someone opens vteam with an account. */}
         <PushAskSheetSlot />
+        {/* The app icon's number and the pushes left on the lock screen follow what is unread. */}
+        <AppBadgeSync />
         {/* "vteam isn't answering" while the server or the connection is down (#289). */}
         <ServerStatusBar />
         {/* "Beta site · test data" on beta.vteamvolleyball.com only. */}
