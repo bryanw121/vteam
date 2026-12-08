@@ -79,10 +79,13 @@ export function sentText(names: readonly string[]): string {
   return `Sent to ${names[0]}, ${names[1]} and ${names.length - 2} more`
 }
 
-/** "Send to Ana", "Send to 2". */
+/**
+ * "Send to Ana", or "Send separately" for two or more: each person gets it in their own chat.
+ * vteam has no group chats yet; when it does, "Create group" goes beside this, like Instagram.
+ */
 export function sendLabel(picked: readonly SendFace[]): string {
   if (picked.length === 1) return `Send to ${picked[0].name.split(' ')[0]}`
-  return `Send to ${picked.length}`
+  return 'Send separately'
 }
 
 /**

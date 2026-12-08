@@ -61,7 +61,7 @@ describe('copy', () => {
     expect(sendLabel([
       { key: 'a', conversationId: 'c', userId: 'a', name: 'Ana', avatar: null, club: false },
       { key: 'b', conversationId: 'd', userId: null, name: 'Sand Sundays', avatar: null, club: true },
-    ])).toBe('Send to 2')
+    ])).toBe('Send separately')
   })
   it('keeps a text copy with the link for older builds and previews', () => {
     const text = gameMessageText('Sand 6s', GAME.event_date, 'https://vteamvolleyball.com/event/g')
