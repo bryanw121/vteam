@@ -85,6 +85,11 @@ jobs:
       - name: Put the iPhone build for this update on TestFlight
         if: steps.ready.outputs.ok == 'true'
         run: node scripts/testflight-reach.mjs "$RUNNER_TEMP/updates.json" --submitted-dir .testflight-submitted
+      # The iPhone build itself comes from Expo's TestFlight workflow. When that stops (Dec 7 2026:
+      # the free plan's CI minutes ran out and every run failed for 8 hours), fail here too.
+      - name: Expo's TestFlight workflow is working
+        if: steps.ready.outputs.ok == 'true'
+        run: node scripts/eas-watch.mjs --workflow testflight.yml
       - name: Save which builds were sent
         if: steps.ready.outputs.ok == 'true'
         uses: actions/cache/save@v4
