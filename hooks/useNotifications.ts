@@ -6,6 +6,7 @@ import { STALE } from '../constants'
 import { usePagedQuery } from './usePagedQuery'
 import { fetchInboxPage, fetchUnreadCount, inboxKey, markPageRead, unreadKey } from './notifications/inbox'
 import type { Notification, NotificationItem, Page } from '../types'
+import { clearReadPushes } from '../lib/appBadge'
 import { groupNotifications } from '../utils/notificationGroups'
 
 type UseNotificationsOptions = {
@@ -59,6 +60,8 @@ export function useNotifications(opts: UseNotificationsOptions = {}) {
       if (prevCount !== undefined) setQueryData(countKey, prevCount)
       throw e
     }
+    // What was read leaves Notification Center too.
+    void clearReadPushes({ notificationIds: ids })
     // The server's count, in case rows outside the loaded pages changed too.
     void refetchCount({ force: true })
   }, [listKey, countKey, refetchCount])

@@ -5,9 +5,11 @@
  * tokens Apple/Google report as no longer registered, and clears checked tickets.
  * Run it every 30 minutes with pg_cron (see migration 20261024120500_push_receipts.sql).
  *
- * Deployed with verify_jwt = false (supabase/config.toml). pg_cron calls it with
- * `Authorization: Bearer <service-role-key>`, which requireWebhookAuth checks
- * (as does the optional `x-webhook-secret` / WEBHOOK_SECRET).
+ * Deployed with verify_jwt = false (supabase/config.toml). pg_cron `check-push-receipts` calls
+ * it through push_webhook_call with the database's own secret (push_webhook_secret(), the same as
+ * the push triggers); the service-role bearer or WEBHOOK_SECRET also work. Until Dec 8 2026 it was
+ * never scheduled (its migration waited for a service_role_key Vault secret nobody set), so no
+ * receipt from Apple or Google was ever read.
  *
  * Expo keeps receipts for about 24 hours and accepts up to 1000 ids per request.
  *
@@ -15,7 +17,7 @@
  * against a fake database and a stubbed network.
  */
 
-import { requireWebhookAuth } from '../_shared/webhook.ts'
+import { requirePushWebhookAuth } from '../_shared/webhook.ts'
 import { EXPO_RECEIPTS_URL, RECEIPT_BATCH } from '../_shared/expo.ts'
 import type { DbClient, Deps } from '../_shared/deps.ts'
 
@@ -26,7 +28,7 @@ const json = (body: unknown, status = 200) =>
 
 export function createHandler(deps: Deps) {
   return async (req: Request): Promise<Response> => {
-    const denied = requireWebhookAuth(req, deps.env)
+    const denied = await requirePushWebhookAuth(req, deps.env, async () => (await deps.getClient().rpc('push_webhook_secret')).data)
     if (denied) return denied
 
     let supabase: DbClient

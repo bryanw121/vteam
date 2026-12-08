@@ -3,6 +3,9 @@ import { createHandler } from './handler.ts'
 import { EXPO_RECEIPTS_URL } from '../_shared/expo.ts'
 import { fakeSupabase, filterValue, NOW, quietly, stubFetch, testDeps, webhookRequest, WEBHOOK_SECRET } from '../_shared/testing.ts'
 
+/** The database's own secret, as the cron job sends it (push_webhook_secret()). */
+const DB_SECRET = 'd'.repeat(64)
+
 const tickets = [
   { ticket_id: 't-ok', token: 'tok-ok' },
   { ticket_id: 't-dead', token: 'tok-dead' },
@@ -18,7 +21,7 @@ const receipts = {
 }
 
 function setup(respond: () => Response = () => Response.json({ data: receipts }), rows: unknown[] = tickets) {
-  const db = fakeSupabase({ results: { 'push_receipts.select': { data: rows } } })
+  const db = fakeSupabase({ rpc: { push_webhook_secret: { data: DB_SECRET } }, results: { 'push_receipts.select': { data: rows } } })
   const net = stubFetch([{ url: EXPO_RECEIPTS_URL, respond }])
   const handler = createHandler(testDeps({ db, net }))
   const run = async (headers?: Record<string, string>, method?: string) =>
@@ -33,6 +36,13 @@ Deno.test('401 without auth, or with the wrong bearer or secret (any method)', a
   assert.equal((await run({ 'x-webhook-secret': 'nope' })).status, 401)
   assert.equal((await run({}, 'GET')).status, 401)
   assert.equal(db.calls.length, 0)
+})
+
+// Dec 8 2026: the cron job sends the database's own secret, like the push triggers.
+Deno.test('accepts the database secret the cron job sends, refuses a wrong one', async () => {
+  const { run } = setup()
+  assert.equal((await run({ 'x-webhook-secret': DB_SECRET })).status, 200)
+  assert.equal((await run({ 'x-webhook-secret': 'e'.repeat(64) })).status, 401)
 })
 
 Deno.test('accepts the x-webhook-secret header', async () => {
