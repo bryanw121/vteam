@@ -1,21 +1,25 @@
 #!/usr/bin/env node
 /**
- * After a phone update is published: make sure an iPhone build that can run it is on TestFlight.
+ * After a phone update is published: make sure an iPhone build that can run it is on TestFlight,
+ * building one only when none exists for its native code.
  *
- * Dec 5 2026: the update for the current native code was published, but the iPhone build for that
- * native code had never been uploaded, so the TestFlight build installed (Build 5, made before #507
- * changed native settings) never got it. The TestFlight workflow (.eas/workflows/testflight.yml)
- * skips building when a build for the fingerprint exists, without asking whether it was uploaded.
+ * Code-only merges reach phones as over-the-air updates and never build. A build (one of the Expo
+ * plan's 15 iPhone builds a month) is made only when the update's runtime version (a fingerprint of
+ * the native code) has no finished iOS `production` build yet. This runs on GitHub, so it uses no
+ * Expo CI minutes: on Dec 7 2026 Expo's TestFlight workflow spent the free plan's 60 minutes on a
+ * fingerprint job for every merge and then failed for 8 hours, the push fix's build included.
  *
- * This finds the newest finished iOS `production` build for the update's runtime version and, unless
- * this repository already sent it (a marker file the workflow keeps in the Actions cache), submits
- * it to TestFlight. It lists the recent iPhone builds in the job summary either way.
+ * Dec 5 2026: a build existed on Expo but had never been uploaded, so it also submits each build to
+ * TestFlight once (a marker file the workflow keeps in the Actions cache), with the "What to Test"
+ * notes from docs/whats-new.md, to the internal group only (never App Review).
  *
  *   node scripts/testflight-reach.mjs <updates.json> [--submitted-dir DIR]
  */
 import { execFileSync } from 'node:child_process'
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+
+export const INTERNAL_GROUP = 'Team (Expo)'
 
 /** The iOS runtime version from `eas update --json` output (an array of updates, one per platform). */
 export function iosRuntime(updates) {
@@ -30,14 +34,27 @@ export function newestBuild(builds) {
   return list[0] ?? null
 }
 
-/** What to do for the update's runtime: submit a build, nothing (already sent), or warn (no build). */
+/** What to do for the update's runtime: build (none yet), submit it, or nothing (already sent). */
 export function decide(build, alreadySent) {
-  if (!build) return 'no-build'
+  if (!build) return 'build'
   return alreadySent ? 'already-sent' : 'submit'
 }
 
-const eas = args => JSON.parse(execFileSync('eas', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] }))
+/** The `eas submit` arguments: internal group and notes, never App Review. */
+export function submitArgs(buildId, notes) {
+  const args = ['submit', '-p', 'ios', '--id', buildId, '--profile', 'production', '--non-interactive', '--no-wait', '-g', INTERNAL_GROUP]
+  const text = String(notes ?? '').trim()
+  if (text) args.push('--what-to-test', text.slice(0, 4000))
+  return args
+}
+
+/** The `eas build` arguments for a missing build: iOS production, waited for, never auto-submitted. */
+export const BUILD_ARGS = ['build', '-p', 'ios', '--profile', 'production', '--non-interactive', '--wait', '--json']
+
+const eas = args => JSON.parse(execFileSync('eas', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 32 << 20 }))
 const summary = line => process.env.GITHUB_STEP_SUMMARY && appendFileSync(process.env.GITHUB_STEP_SUMMARY, line + '\n')
+const findBuild = runtime => newestBuild(eas(['build:list', '-p', 'ios', '-e', 'production', '--status', 'finished',
+  '--runtime-version', runtime, '--limit', '5', '--json', '--non-interactive']))
 
 function main() {
   const [file, flag, dirArg] = process.argv.slice(2)
@@ -45,30 +62,26 @@ function main() {
   mkdirSync(dir, { recursive: true }) // the cache save step needs the folder even when nothing was sent
   const runtime = iosRuntime(JSON.parse(readFileSync(file, 'utf8')))
   if (!runtime) { console.log('::warning::No iOS update in the publish output.'); return }
+  const short = runtime.slice(0, 10)
 
-  const recent = eas(['build:list', '-p', 'ios', '-e', 'production', '--limit', '8', '--json', '--non-interactive'])
-  summary('\n#### iPhone builds (production)\n\n| Build | Made | Native version | This update |\n| --- | --- | --- | --- |')
-  for (const b of recent) {
-    summary(`| ${b.appBuildVersion ?? '?'} | ${String(b.createdAt).slice(0, 16)} | ${String(b.runtimeVersion).slice(0, 10)} | ${b.runtimeVersion === runtime ? 'can run it' : 'can\'t'} |`)
+  let build = findBuild(runtime)
+  if (decide(build, false) === 'build') {
+    console.log(`::notice::The native code changed (version ${short}) and has no iPhone build yet: building one.`)
+    summary(`\nNative version \`${short}\` had no iPhone build: started one (uses one of the plan's monthly builds).`)
+    const out = eas(BUILD_ARGS) // throws, failing the job, when the build fails or the plan has none left
+    build = newestBuild(Array.isArray(out) ? out : [out]) ?? findBuild(runtime)
+    if (!build) throw new Error(`The iPhone build for ${short} finished but can't be found.`)
   }
-
-  const build = newestBuild(eas(['build:list', '-p', 'ios', '-e', 'production', '--status', 'finished',
-    '--runtime-version', runtime, '--limit', '5', '--json', '--non-interactive']))
-  const marker = build ? join(dir, build.id) : ''
-  const action = decide(build, !!marker && existsSync(marker))
-  if (action === 'no-build') {
-    console.log(`::warning::No iPhone build can run this update (native version ${runtime.slice(0, 10)}). The TestFlight workflow on Expo builds one when native code changes; until it is on TestFlight, iPhones keep the last update their build can run.`)
-    summary(`\nNo iPhone build for native version \`${runtime.slice(0, 10)}\` yet.`)
+  const marker = join(dir, build.id)
+  if (decide(build, existsSync(marker)) === 'already-sent') {
+    summary(`\nBuild ${build.appBuildVersion} (native version \`${short}\`) was already sent to TestFlight.`)
     return
   }
-  if (action === 'already-sent') {
-    summary(`\nBuild ${build.appBuildVersion} (native version \`${runtime.slice(0, 10)}\`) was already sent to TestFlight.`)
-    return
-  }
-  execFileSync('eas', ['submit', '-p', 'ios', '--id', build.id, '--profile', 'production', '--non-interactive', '--no-wait'], { stdio: 'inherit' })
+  const notes = existsSync('docs/whats-new.md') ? readFileSync('docs/whats-new.md', 'utf8') : ''
+  execFileSync('eas', submitArgs(build.id, notes), { stdio: 'inherit' })
   writeFileSync(marker, new Date().toISOString())
   console.log(`::notice::Sent iPhone build ${build.appBuildVersion} to TestFlight: it runs this update.`)
-  summary(`\nSent build ${build.appBuildVersion} (native version \`${runtime.slice(0, 10)}\`) to TestFlight. Apple takes 10-20 minutes to process it.`)
+  summary(`\nSent build ${build.appBuildVersion} (native version \`${short}\`) to TestFlight with its notes. Apple takes 10-20 minutes to process it.`)
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main()

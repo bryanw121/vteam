@@ -1,15 +1,13 @@
-# Every merge to main: if the native app changed (fingerprint), build iOS production
-# and upload it to TestFlight. Code-only changes reach phones as over-the-air updates
-# (.github/workflows/phone-update.yml), so they don't build. TestFlight only: nothing
+# Manual only (run it from expo.dev > Workflows). Merges no longer start it: it ran a
+# fingerprint job on Expo for every merge, which used up the free plan's 60 CI minutes a
+# month and then failed for 8 hours (Dec 7 2026). Merges build from GitHub instead, and only
+# when the native code changed (.github/workflows/phone-update.yml, scripts/testflight-reach.mjs).
+# This: if the native app changed (fingerprint), build iOS production and upload it to TestFlight. TestFlight only: nothing
 # here sends anything to App Review. Runs on Expo through the GitHub app (no token);
 # uploads with the App Store Connect API key stored on Expo. Every build carries its
 # "What to Test" notes from docs/whats-new.md (Bryan, Dec 7 2026), for the internal group
 # only: external groups would send the build to Beta App Review.
 name: TestFlight
-
-on:
-  push:
-    branches: ['main']
 
 jobs:
   fingerprint:
