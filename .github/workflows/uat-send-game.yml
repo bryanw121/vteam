@@ -1,0 +1,25 @@
+# TEMPORARY (removed before #634 merges): screenshots of "send a game in chat" on the beta database.
+name: UAT send a game
+on:
+  pull_request:
+    paths: ['scripts/uat/**', '.github/workflows/uat-send-game.yml']
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Web build on beta
+        run: |
+          export EXPO_PUBLIC_SUPABASE_URL=$(node -p "require('./constants/betaSite.json').supabaseUrl")
+          export EXPO_PUBLIC_SUPABASE_ANON_KEY=$(node -p "require('./constants/betaSite.json').supabaseAnonKey")
+          export EXPO_PUBLIC_SITE_STAGE=beta EXPO_PUBLIC_WEB_ORIGIN=https://beta.vteamvolleyball.com
+          npx expo export -p web --clear --output-dir dist-beta
+      - run: node scripts/uat/send-game-flow.mjs dist-beta uat-shots
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with: { name: uat-send-game, path: uat-shots/ }
