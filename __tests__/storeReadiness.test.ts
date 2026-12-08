@@ -114,10 +114,13 @@ describe('TestFlight workflow', () => {
     expect(build.params).toEqual({ platform: 'ios', profile: 'production' })
     expect(build.if).toMatch(/!needs\.\w+\.outputs\.build_id/)
   })
-  it('uploads that build with the production submit profile, and never to App Review', () => {
-    const submit = jobs.find(j => j.type === 'submit')
-    expect(submit.params.build_id).toMatch(/outputs\.build_id/)
-    expect(JSON.stringify(wf)).not.toMatch(/submit_for_review|submitForReview|release/i)
+  it('uploads that build to the internal TestFlight group, and never to App Review', () => {
+    const upload = jobs.find(j => j.type === 'testflight')
+    expect(upload.params.build_id).toMatch(/outputs\.build_id/)
+    expect(upload.params.internal_groups).toEqual(['Team (Expo)'])
+    // External groups and submit_beta_review would send it to Beta App Review.
+    expect(upload.params.external_groups).toBeUndefined()
+    expect(JSON.stringify(wf)).not.toMatch(/submit_for_review|submitForReview|submit_beta_review|release/i)
     expect(eas.submit.production.ios.ascAppId).toMatch(/^\d+$/)
   })
 })
