@@ -1,0 +1,16 @@
+# Builds the Android production app (.aab) on Expo when the android-build branch is pushed.
+# Used for the first upload to Google Play, which has to be done by hand in Play Console.
+# Never submits anything.
+name: Android build
+
+on:
+  push:
+    branches: ['android-build']
+
+jobs:
+  build_android:
+    name: Build Android
+    type: build
+    params:
+      platform: android
+      profile: production
