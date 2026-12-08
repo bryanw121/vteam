@@ -40,12 +40,19 @@ export function decide(build, alreadySent) {
   return alreadySent ? 'already-sent' : 'submit'
 }
 
-/** The `eas submit` arguments: internal group and notes, never App Review. */
-export function submitArgs(buildId, notes) {
-  const args = ['submit', '-p', 'ios', '--id', buildId, '--profile', 'production', '--non-interactive', '--no-wait', '-g', INTERNAL_GROUP]
-  const text = String(notes ?? '').trim()
-  if (text) args.push('--what-to-test', text.slice(0, 4000))
-  return args
+/**
+ * The `eas submit` arguments: internal group, never App Review. No `--what-to-test`: EAS sends
+ * notes only on its Enterprise plan, and asking for them failed every submission (Dec 8 2026).
+ * The notes go in the job summary instead (`notesSummary`).
+ */
+export function submitArgs(buildId) {
+  return ['submit', '-p', 'ios', '--id', buildId, '--profile', 'production', '--non-interactive', '--no-wait', '-g', INTERNAL_GROUP]
+}
+
+/** TestFlight's What to Test text for this build, from docs/whats-new.md (at most 4,000 characters). */
+export function notesSummary(notes) {
+  const text = String(notes ?? '').trim().slice(0, 4000)
+  return text ? `\n**What to Test** (paste into TestFlight):\n\n${text}\n` : ''
 }
 
 /** The `eas build` arguments for a missing build: iOS production, waited for, never auto-submitted. */
@@ -78,8 +85,12 @@ function main() {
     return
   }
   const notes = existsSync('docs/whats-new.md') ? readFileSync('docs/whats-new.md', 'utf8') : ''
-  execFileSync('eas', submitArgs(build.id, notes), { stdio: 'inherit' })
+  // Marked sent even when the submission fails: the failure fails this job once, and the next
+  // merge doesn't retry a build that may already be on TestFlight (Dec 8 2026: build 13 was sent
+  // by hand, and every merge then failed trying to send it again).
   writeFileSync(marker, new Date().toISOString())
+  summary(notesSummary(notes))
+  execFileSync('eas', submitArgs(build.id), { stdio: 'inherit' })
   console.log(`::notice::Sent iPhone build ${build.appBuildVersion} to TestFlight: it runs this update.`)
   summary(`\nSent build ${build.appBuildVersion} (native version \`${short}\`) to TestFlight with its notes. Apple takes 10-20 minutes to process it.`)
 }
