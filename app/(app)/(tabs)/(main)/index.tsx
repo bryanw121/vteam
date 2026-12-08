@@ -30,6 +30,7 @@ import { TourTarget } from '../../../../components/tour/TourTarget'
 import { useTourWants } from '../../../../contexts/tour'
 import { OneTimeBanner } from '../../../../components/ui'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
+import { useWidgetSync } from '../../../../hooks/useWidgetSync'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
 import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, SavedFeedFilter, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
 import { feedDayValue } from '../../../../utils/urlState'
@@ -113,6 +114,8 @@ export default function EventsScreen() {
   // on the happy path, and it re-derives whenever the feed does, so an RSVP made
   // from a feed card lands in the rail without a manual refresh.
   const myUpcoming = useMyUpcomingEvents(events, currentUserId)
+  // The iPhone widget: the next game and what's on today, from the same rows (no extra read).
+  useWidgetSync(events, currentUserId)
   const activeFilter = chosenFilter
 
   const filtersTouchedRef = useRef(typeInLink || surfaceInLink)
