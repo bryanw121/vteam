@@ -20,6 +20,9 @@ import { NotificationSettingRow as Row } from '../../../../components/profile/No
 import { WebPushCard } from '../../../../components/settings/WebPushCard'
 import { notificationStyles } from '../../../../components/settings/notificationStyles'
 import { GameAlertsSheet, NotificationGroupRows, ReminderLeadsSheet } from '../../../../components/settings/NotificationGroupRows'
+import { enablePush } from '../../../../utils/pushAskPlatform'
+import { PUSH_ASK_COPY } from '../../../../constants/pushAskCopy'
+import { toast } from '../../../../lib/toast'
 
 /**
  * Settings → Notifications (Layout A, Dec 5 2026): the push switch, seven groups with one switch
@@ -51,6 +54,15 @@ export default function NotificationSettingsScreen() {
   }
   const toggle = (channel: keyof NotificationPrefs, type: NotificationType, on: boolean) => void save(patchNotificationPrefs(prefs, channel, type, on))
   const setGroup = (group: NotificationGroup, on: boolean) => void save(patchGroup(prefs, group, on))
+
+  // Turning push on asks the phone too (Dec 7 2026: the first-open sheet was the only thing that
+  // ever asked iOS, so a phone it skipped had no way to get push; the switch only saved prefs).
+  async function setPushOn(on: boolean) {
+    void save(patchPushOn(prefs, on))
+    if (!on) return
+    const result = await enablePush()
+    if (result === 'blocked') toast.show({ message: PUSH_ASK_COPY.blocked, variant: 'info' })
+  }
 
   async function handleRefresh() {
     setRefreshing(true)
@@ -89,7 +101,7 @@ export default function NotificationSettingsScreen() {
                   subtitle="Off: you still see everything in your inbox"
                   icon="notifications-outline"
                   value={isPushOn(prefs)}
-                  onValueChange={v => void save(patchPushOn(prefs, v))}
+                  onValueChange={v => void setPushOn(v)}
                   testID="push-all"
                 />
               </View>
