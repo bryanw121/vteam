@@ -99,10 +99,17 @@ export function signupButtonLabel(session: Pick<ExternalSession, 'signup_label' 
  * has its own row in the sheet (sessionConfirmation), so the footer then says only where.
  */
 export function listedLine(session: Pick<ExternalSession, 'source_id' | 'verified_at' | 'signup_url'>, today: string): string {
-  const where = session.signup_url ? `Listed on ${signupHost(session.signup_url)}` : 'Listed by the venue'
   const confirmation = sessionConfirmation(session, today)
-  if (confirmation.note) return where
-  const v = session.verified_at?.slice(0, 10)
+  return listedFrom(session.signup_url, confirmation.note ? null : session.verified_at, today, 'Listed by the venue')
+}
+
+/**
+ * The footer under every outside sheet (#624, sessions and programs alike): "Listed on <host> ·
+ * checked today / yesterday / N days ago", or just where it's listed when there's no check date.
+ */
+export function listedFrom(url: string | null | undefined, checkedAt: string | null | undefined, today: string, noUrl = 'Listed by the organizer'): string {
+  const where = url ? `Listed on ${signupHost(url)}` : noUrl
+  const v = checkedAt?.slice(0, 10)
   if (!v || !/^\d{4}-\d\d-\d\d$/.test(v)) return where
   const days = Math.round((Date.parse(`${today}T00:00:00Z`) - Date.parse(`${v}T00:00:00Z`)) / 86_400_000)
   const when = days <= 0 ? 'checked today' : days === 1 ? 'checked yesterday' : `checked ${days} days ago`
