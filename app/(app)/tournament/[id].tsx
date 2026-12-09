@@ -348,7 +348,8 @@ export default function TournamentDetailScreen() {
                 horizontal
                 showsHorizontalScrollIndicator={false}
                 accessibilityRole="tablist"
-                contentContainerStyle={{ flexGrow: 1 }}
+                // The first label lines up with the page's 24 pt gutter (each tab pads 12 itself).
+                contentContainerStyle={{ flexGrow: 1, paddingHorizontal: theme.spacing.lg - 12 }}
               >
                 {TOURNAMENT_TABS.map(tab => (
                   <TouchableOpacity

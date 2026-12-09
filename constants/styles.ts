@@ -537,6 +537,15 @@ export const shared = StyleSheet.create({
     marginTop: theme.spacing.xs,
     marginBottom: theme.spacing.sm,
   },
+  // Cheers (#626): two equal columns that fill the row to the gutter; a Party invite card until picked.
+  cheerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+  cheerTile: {
+    flexBasis: '48%', flexGrow: 1,
+    backgroundColor: theme.colors.card, borderRadius: theme.radius.lg, borderWidth: 1.5, borderColor: 'transparent',
+    padding: theme.spacing.md, alignItems: 'center', gap: theme.spacing.xs, ...theme.shadow.card,
+  },
+  cheerTilePicked: { backgroundColor: theme.colors.primary + '12', borderColor: theme.colors.primary },
+  cheerTileCapped: { opacity: 0.4 },
   sessionSheetRow: {
     flexDirection: 'row',
     gap: theme.spacing.md,

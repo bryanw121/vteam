@@ -57,6 +57,12 @@ test('the same finding repeated on a screen counts once', () => {
   assert.deepEqual(judge({ texts: [...texts, { text: 'Zoey Lin', family: '-apple-system', size: 14 }], docWidth: 0, viewportWidth: 0 }, { viewport: 'desktop', tokens }).counts, { 'font-family': 2 })
 })
 
+test('content inside the 24 pt gutter is a finding on phones only (#626)', () => {
+  const m = { gutters: [{ label: 'Players', x: 16 }, { label: 'Back', x: 8 }] }
+  assert.deepEqual(judge(m, { viewport: 'mobile', tokens }).counts, { 'page-gutter': 2 })
+  assert.deepEqual(judge(m, { viewport: 'desktop', tokens }).counts, {})
+})
+
 test('a text field under 16 px is a finding on phones only (#641)', () => {
   const m = { fields: [{ label: 'Message', size: 14 }, { label: 'Search', size: 16 }, { label: 'Title', size: 15.9 }] }
   assert.deepEqual(judge(m, { viewport: 'mobile', tokens }).counts, { 'input-zoom': 2 })

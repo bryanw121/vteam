@@ -78,7 +78,7 @@ export function BringItemsSection({ drafts, onChange, surface, cardStyle, labelS
       {drafts.map((d, i) => (
         <View key={d.id ?? d.label} style={{ borderTopWidth: 1, borderTopColor: theme.colors.borderSoft, paddingVertical: theme.spacing.xs }} testID="host-bring-item">
           <View style={shared.bringDraftRow}>
-            <Text style={[shared.bringLabel, { flex: 1, minWidth: 0 }]} numberOfLines={2}>{d.label}</Text>
+            <Text style={[shared.bringLabel, { flex: 1, minWidth: 0 }]}>{d.label}</Text>
             <View style={shared.bringStepper}>
               <IconButton icon="remove" size={44} label={`Fewer ${d.label}`} onPress={() => update(i, { quantity: clampBringQuantity(d.quantity - 1) })} />
               <Text style={shared.bringStepperValue} accessibilityLabel={`Quantity ${d.quantity}`}>{d.quantity}</Text>
