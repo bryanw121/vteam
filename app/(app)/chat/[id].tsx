@@ -15,7 +15,7 @@ import { useClubMentionables } from '../../../hooks/chat/useClubMentionables'
 import { useBadWordPrompt } from '../../../hooks/chat/useBadWordPrompt'
 import { AnchorOptionsMenu } from '../../../components/AnchorOptionsMenu'
 import { MessageBubble } from '../../../components/MessageBubble'
-import { timeHeaders } from '../../../utils/chatTimeline'
+import { lastOfRuns, timeHeaders } from '../../../utils/chatTimeline'
 import { ChatRevealContext, useChatSwipe } from '../../../hooks/chat/useChatSwipe'
 import { ChatMessageList } from '../../../components/ChatMessageList'
 import { ReactionPicker } from '../../../components/ReactionPicker'
@@ -137,6 +137,8 @@ export default function ChatRoomScreen() {
   const { setReplyTo, startEdit } = composer
   // One time line per stretch of conversation instead of a time under every message.
   const headers = useMemo(() => timeHeaders(messages), [messages])
+  // Messenger-style: in a DM the other person's picture sits beside the last message of each run.
+  const runEnds = useMemo(() => lastOfRuns(messages, headers), [messages, headers])
   // One bubble; the platform list (ChatMessageList / .web) owns ordering and scrolling.
   const renderMessage = useCallback((item: MessageWithDetails) => {
     const isOwn = item.sender_id === myId
@@ -148,6 +150,7 @@ export default function ChatRoomScreen() {
         message={item}
         isOwn={isOwn}
         showAvatar={isClub}
+        peerAvatar={isClub || isOwn ? undefined : runEnds.has(item.id) ? 'show' : 'space'}
         contentSuppressed={senderSilenced}
         replyContentSuppressed={replySilenced}
         onViewPeerProfilePress={uid => router.push(routes.profileOf(uid))}
@@ -165,7 +168,7 @@ export default function ChatRoomScreen() {
         {bubble}
       </View>
     )
-  }, [myId, isClub, silencedUserIds, router, confirmSilenceUser, retryMessage, setReplyTo, headers])
+  }, [myId, isClub, silencedUserIds, router, confirmSilenceUser, retryMessage, setReplyTo, headers, runEnds])
 
   const swipe = useChatSwipe()
   const blurComposer = useCallback(() => inputRef.current?.blur(), [])
