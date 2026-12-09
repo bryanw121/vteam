@@ -5,13 +5,13 @@ import { MAX_TEXT_SCALE, TEXT_SIZE_OPTIONS, TIGHT_TEXT_SCALE } from '../constant
 describe('text size setting', () => {
   it('has four options from Small to Extra large', () => {
     expect(TEXT_SIZE_OPTIONS.map(o => [o.id, o.scale])).toEqual([
-      ['small', 0.9], ['default', 1], ['large', 1.15], ['xlarge', 1.3],
+      ['small', 0.9], ['default', 1], ['large', 1.15], ['xlarge', 1.3], ['huge', 1.6], ['largest', 2],
     ])
   })
 
   it('parses stored values, falling back to Default', () => {
     expect(parseTextSize('large')).toBe('large')
-    expect(parseTextSize('huge')).toBe('default')
+    expect(parseTextSize('enormous')).toBe('default')
     expect(parseTextSize(null)).toBe('default')
     expect(textSizeScale('xlarge')).toBe(1.3)
   })

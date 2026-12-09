@@ -763,7 +763,7 @@ TypeScript `enum` keyword.
 | `Surface` | `indoor`, `sand`, `grass` | [`types/index.ts`](../types/index.ts) |
 | `TeamMode` | `random`, `balanced` | [`types/index.ts`](../types/index.ts) |
 | `TeamSpot.kind` | `name`, `player` | [`types/index.ts`](../types/index.ts) |
-| `TextSizeId` | `small`, `default`, `large`, `xlarge` | [`types/index.ts`](../types/index.ts) |
+| `TextSizeId` | `small`, `default`, `large`, `xlarge`, `huge`, `largest` | [`types/index.ts`](../types/index.ts) |
 | `ToastVariant` | `error`, `warning`, `success`, `info` | [`types/index.ts`](../types/index.ts) |
 | `TourId` | `intro`, `scorekeeper`, `scorekeeperExample` | [`types/index.ts`](../types/index.ts) |
 | `TournamentBracketType` | `single`, `double` | [`types/index.ts`](../types/index.ts) |

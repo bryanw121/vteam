@@ -428,6 +428,11 @@ jobs:
       - name: Chat swipe browser check
         if: success() || failure()
         run: node scripts/shots/chat-swipe-flow.mjs --dist dist-mock --out a11y-report/chat-swipe
+      # Text size slider (#605): the preview follows the finger, release applies and saves the size,
+      # taps and arrow keys work, and Largest doesn't scroll a 320-px phone sideways.
+      - name: Text size slider browser check
+        if: success() || failure()
+        run: node scripts/shots/text-size-slider-flow.mjs --dist dist-mock --out a11y-report/text-size-slider
       # Sheets are a centred dialog on desktop and a bottom sheet on phones (Nov 2026: the sign-up
       # sheet sat at the bottom of a desktop window with nothing behind it).
       - name: Sheet check (dialog on desktop, bottom sheet on phones)

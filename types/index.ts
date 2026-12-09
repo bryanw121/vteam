@@ -2620,7 +2620,7 @@ export type VenmoLinks = {
 // ─── Text size (#43) ──────────────────────────────────────────────────────────
 
 /** The in-app text size setting (Settings → Display). Stored on the device. */
-export type TextSizeId = 'small' | 'default' | 'large' | 'xlarge'
+export type TextSizeId = 'small' | 'default' | 'large' | 'xlarge' | 'huge' | 'largest'
 
 export type TextSizeOption = {
   id: TextSizeId

@@ -81,3 +81,16 @@ export function TextScaleProvider({ children }: Props) {
 export function useTextScale(): TextScaleContextValue {
   return useContext(TextScaleContext)
 }
+
+/**
+ * Text inside draws at `size` instead of the app's setting (#605): the Display screen's preview
+ * card follows the slider while the finger moves, before the app takes the size on release.
+ */
+export function TextScalePreview({ size, children }: { size: TextSizeId; children: ReactNode }) {
+  const outer = useContext(TextScaleContext)
+  const value = useMemo<TextScaleContextValue>(
+    () => ({ ...outer, size, appScale: textSizeScale(size) }),
+    [outer, size],
+  )
+  return <TextScaleContext.Provider value={value}>{children}</TextScaleContext.Provider>
+}

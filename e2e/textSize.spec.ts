@@ -22,7 +22,8 @@ test('Extra large scales text, persists, and fits a 320px screen', async ({ page
   const before = await fontPx(page, 'text-size-preview')
   expect(before).toBeGreaterThan(0)
 
-  await page.getByTestId('text-size-xlarge').click()
+  // The stops pass touches to the slider's track (#605), so the click lands on the track there.
+  await page.getByTestId('text-size-xlarge').click({ force: true })
   await expect(page.getByTestId('text-size-xlarge')).toHaveAttribute('aria-checked', 'true')
   await expect.poll(() => fontPx(page, 'text-size-preview')).toBeCloseTo(before * 1.3, 0)
 
@@ -39,6 +40,6 @@ test('Extra large scales text, persists, and fits a 320px screen', async ({ page
 
   // Back to Default.
   await page.goto(`${BASE_URL}/settings/display`)
-  await page.getByTestId('text-size-default').click({ timeout: 20_000 })
+  await page.getByTestId('text-size-default').click({ force: true, timeout: 20_000 })
   await expect.poll(() => fontPx(page, 'text-size-preview')).toBeCloseTo(before, 0)
 })
