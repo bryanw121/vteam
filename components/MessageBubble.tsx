@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { View, Image, Pressable, TouchableOpacity, Platform } from 'react-native'
+import { Animated, View, Image, Pressable, TouchableOpacity, Platform } from 'react-native'
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants/theme'
@@ -12,6 +12,8 @@ import type { ViewInstance } from 'react-native'
 import { cityTime } from '../utils/cityTime'
 import { hitV, TAP_MIN } from '../utils/hitArea'
 import { ChatGameCard } from './chat/ChatGameCard'
+import { useChatReveal } from '../hooks/chat/useChatSwipe'
+import { SWIPE_REVEAL } from '../utils/chatSwipe'
 
 /** The author line's drawn height (font xs, one line): its link pads up to 44 pt from this. */
 const AUTHOR_LINE = 14
@@ -59,6 +61,8 @@ export function MessageBubble({
   const [peerMenuVisible, setPeerMenuVisible] = useState(false)
   // Times show once per group of messages (a line above it, chatTimeline); tapping a message shows its own.
   const [timeShown, setTimeShown] = useState(false)
+  // Swiping the chat left slides your own bubbles and every message's time in from the right.
+  const reveal = useChatReveal()
   const [peerMenuAnchor, setPeerMenuAnchor] = useState<AnchorRect | null>(null)
 
   const deleted = !!message.deleted_at
@@ -150,7 +154,7 @@ export function MessageBubble({
               ? 'Message'
               : (message.reply_to.profiles ? displayName(message.reply_to.profiles) : 'Message')}
           </Text>
-          <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext }} numberOfLines={1}>
+          <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext }}>
             {replyContentSuppressed
               ? 'Hidden — you silenced this person'
               : message.reply_to.deleted_at
@@ -283,18 +287,22 @@ export function MessageBubble({
 
   return (
     <>
-    <View
+    <View style={{ position: 'relative' }}>
+    <Animated.View
       style={{
         flexDirection: isOwn ? 'row-reverse' : 'row',
         alignItems: 'flex-end',
-        marginHorizontal: theme.spacing.md,
+        // Messenger-like: bubbles reach close to the edges; an avatar column only in club chats.
+        marginHorizontal: CHAT_EDGE,
         marginBottom: 4,
         gap: 8,
         opacity: message._sending ? 0.6 : failed ? 0.85 : 1,
+        transform: isOwn && reveal ? [{ translateX: reveal.offset }] : [],
       }}
     >
+      {!isOwn && showAvatar ? (
       <View style={{ width: 28 }}>
-        {!isOwn && showAvatar && (
+        {(
           <Pressable
             disabled={!openAuthor}
             onPress={openAuthor}
@@ -318,8 +326,9 @@ export function MessageBubble({
           </Pressable>
         )}
       </View>
+      ) : null}
 
-      <View style={{ maxWidth: '72%', alignItems: isOwn ? 'flex-end' : 'flex-start' }}>
+      <View style={{ maxWidth: BUBBLE_MAX_WIDTH, alignItems: isOwn ? 'flex-end' : 'flex-start' }}>
         {!isOwn && showAvatar && message.profiles && (
           <View style={{
             flexDirection: 'row',
@@ -365,6 +374,24 @@ export function MessageBubble({
 
         {bubblePressable}
       </View>
+    </Animated.View>
+    {reveal?.active ? (
+      <Animated.View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        style={{
+          position: 'absolute', right: CHAT_EDGE, top: 0, bottom: 4,
+          width: SWIPE_REVEAL - 8, justifyContent: 'center', alignItems: 'flex-end',
+          opacity: reveal.offset.interpolate({ inputRange: [-SWIPE_REVEAL, 0], outputRange: [1, 0] }),
+          transform: [{ translateX: Animated.add(reveal.offset, SWIPE_REVEAL) }],
+        }}
+      >
+        <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }} numberOfLines={1}>
+          {messageTime(message.created_at)}
+        </Text>
+      </Animated.View>
+    ) : null}
     </View>
 
     <AnchorOptionsMenu
@@ -379,6 +406,11 @@ export function MessageBubble({
     </>
   )
 }
+
+/** Space between the bubbles and the screen's edges (Messenger and iMessage keep it small). */
+const CHAT_EDGE = 12
+/** How wide a bubble may grow. */
+const BUBBLE_MAX_WIDTH = '80%'
 
 function messageTime(iso: string): string {
   return cityTime(new Date(iso))

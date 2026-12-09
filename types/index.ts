@@ -3514,3 +3514,6 @@ export type ChatGameEvent = Pick<
 export type ChatGameAction =
   | { kind: 'join' | 'open' | 'over'; label: string }
   | { kind: 'going' | 'waitlisted' | 'requested' | 'cancelled'; label: string }
+
+/** A chat room's swipe-for-times state (hooks/chat/useChatSwipe.ts). */
+export type ChatReveal = { offset: import('react-native').Animated.Value; active: boolean }
