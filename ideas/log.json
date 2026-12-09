@@ -1068,7 +1068,9 @@
     "bucket": "refactor",
     "status": "approved",
     "summary": "Empty NOT_YET_CITY_AWARE: per-city venues with coordinates (fixes a live Roots game showing in every city), copy from FEED_REGIONS, Book a court only where a city has courts, court times on utils/cityTime.",
-    "issue": 658
+    "issue": 658,
+    "pr": 662,
+    "built": "merged 2026-12-09"
   },
   {
     "date": "2026-12-09",
@@ -1077,7 +1079,9 @@
     "bucket": "end-user-experience",
     "status": "approved",
     "summary": "Shared DayHeader + one dayLabel; EventCard showDay defaults true (only the feed turns it off); finished games say 'You played · 12 went'; Games I played on Chip and VIEW; guard test and a card-day UI rule.",
-    "issue": 659
+    "issue": 659,
+    "pr": 661,
+    "built": "merged 2026-12-09"
   },
   {
     "date": "2026-12-09",
@@ -1087,6 +1091,7 @@
     "status": "approved",
     "summary": "Pins per place for the picked day (vteam and outside), pin sheet with Join and Directions, list beside map on desktop; outside sessions gain coordinates from Skelly; web first (lazy MapLibre + city PMTiles), phones later.",
     "issue": 660,
-    "note": "Approved for design only (Bryan, Dec 9); build waits."
+    "note": "Approved for design only (Bryan, Dec 9); build waits.",
+    "design": "https://github.com/bryanw121/vteam/issues/660#issuecomment-7562925632"
   }
 ]
