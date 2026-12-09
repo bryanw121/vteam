@@ -3,7 +3,7 @@ import { ScrollView, TouchableOpacity, View } from 'react-native'
 import { Text } from '../../../components/ui/Text'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { theme } from '../../../constants'
-import { publicViewCopy, TOURNAMENT_TABS } from '../../../constants/tournamentCopy'
+import { PODIUM_LABELS, publicViewCopy, TOURNAMENT_TABS } from '../../../constants/tournamentCopy'
 import type { TournamentTabName } from '../../../types'
 import { useSession } from '../../../contexts/session'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
@@ -14,7 +14,7 @@ import { RefreshControl } from '../../../components/RefreshControl'
 import { generateSchedule, nextStageStart, scheduleBracket } from '../../../lib/tournamentSchedule'
 import { generateBracket } from '../../../lib/tournamentBracket'
 import { avoidPoolRematches, computeStandings, DEFAULT_TIEBREAKERS, seedsFromPools } from '../../../lib/tournamentStandings'
-import { poolTables as buildPoolTables, resultWrites, tournamentPodium } from '../../../lib/tournamentResults'
+import { poolTables as buildPoolTables, myTournamentResult, resultWrites, tournamentPodium } from '../../../lib/tournamentResults'
 import { profileDisplayName } from '../../../utils'
 import { routes } from '../../../utils/routes'
 import { ConfirmDialog, EmptyState, IconButton, ScreenHeader, ScreenState } from '../../../components/ui'
@@ -149,6 +149,13 @@ export default function TournamentDetailScreen() {
       bracketExists: bracketRows.length > 0,
     }
   }, [tournament, teams, matches, pools, isCreator, tiebreakers])
+
+  const myResult = useMemo(
+    () => (myTeam && myTeam.status === 'registered' && results
+      ? myTournamentResult(myTeam.id, matches, results.podium, results.tables, PODIUM_LABELS)
+      : null),
+    [myTeam, matches, results],
+  )
 
   // The public copy is read-only: registering needs an account in the club.
   const clubName = publicView?.club?.name ?? null
@@ -313,7 +320,6 @@ export default function TournamentDetailScreen() {
           <>
             <TournamentHero
               tournament={tournament}
-              registeredTeamCount={registeredTeams.length}
               onBack={goBack}
               actions={(
                 <>
@@ -396,6 +402,10 @@ export default function TournamentDetailScreen() {
                 onAddPrize={() => setShowPrize(true)}
                 onDeletePrize={(prizeId, label) => setConfirm({ kind: 'deletePrize', prizeId, label })}
                 onPublish={() => { void actions.publishTournament.mutate() }}
+                registeredTeams={registeredTeams.length}
+                podium={results?.podium ?? null}
+                teamName={teamName}
+                myResult={myResult}
               />
             )}
 

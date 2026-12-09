@@ -32,9 +32,11 @@ export function TeamCard({ team, isOrganizer, viewerId, myTeam, registrationOpen
     <View style={{
       backgroundColor: isMyTeam ? theme.colors.primarySoft : theme.colors.card,
       borderRadius: 18, padding: 14, marginBottom: 10,
+      // No outline: cards sit on the page with a shadow (#443); your own team keeps its purple edge.
       borderWidth: isMyTeam ? 1.5 : 1,
-      borderColor: isMyTeam ? theme.colors.primary : theme.colors.border,
-      position: 'relative', overflow: 'hidden',
+      borderColor: isMyTeam ? theme.colors.primary : 'transparent',
+      ...theme.shadow.card,
+      position: 'relative',
     }}>
       {/* Header row */}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 10, marginBottom: 10 }}>

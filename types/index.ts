@@ -2100,6 +2100,24 @@ export type TournamentMatchRow = Pick<
   sets: SetScore[]
 }
 
+/** One of the viewer's team's games on the Your team card (#623). */
+export type MyTournamentGame = { id: string; won: boolean | null; opponentId: string | null; stage: string; score: string }
+/** How the viewer's team did (#623): the Your team card on a tournament's Overview. */
+export type MyTournamentResult = {
+  /** "Champion", "Runner-up", "Third place", or null when the team didn't reach the podium. */
+  place: string | null
+  placeIndex: 0 | 1 | 2 | null
+  wins: number
+  losses: number
+  setsWon: number
+  setsLost: number
+  pointDiff: number
+  /** "2nd · Pool A", or null outside pool formats. */
+  poolFinish: string | null
+  /** Played games, latest first. */
+  games: MyTournamentGame[]
+}
+
 /** Which destructive action the confirm dialog is asking about. */
 export type TournamentConfirm =
   | { kind: 'withdraw' }
