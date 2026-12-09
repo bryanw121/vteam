@@ -49,28 +49,30 @@ const round = (n: number) => Math.round(n * 10) / 10
 /**
  * The style with its own fontSize and lineHeight multiplied by `factor`, or the
  * same style when there is nothing to scale. Text without a fontSize inherits
- * its parent's (already scaled) size, so it is left alone. `minFontSize` keeps
- * a size at or above that floor if it started there (web inputs stay ≥16px so
- * iOS Safari doesn't zoom on focus).
+ * its parent's (already scaled) size, so it is left alone. `minFontSize` is a
+ * floor for any size at any factor, Default included: web inputs stay ≥16px so
+ * iOS Safari doesn't zoom on focus (#641: the floor used to skip factor 1 and
+ * fields that started under 16, so 25 of 85 phone fields zoomed the page).
  */
 export function scaleTextStyle(
   style: StyleProp<TextStyle>,
   factor: number,
   minFontSize = 0,
 ): StyleProp<TextStyle> {
-  if (factor === 1) return style
+  if (factor === 1 && minFontSize <= 0) return style
   const flat = StyleSheet.flatten(style) as TextStyle | undefined
   if (!flat) return style
   const patch: { fontSize?: number; lineHeight?: number } = {}
   if (typeof flat.fontSize === 'number') {
-    const scaled = round(flat.fontSize * factor)
-    patch.fontSize = flat.fontSize >= minFontSize ? Math.max(scaled, minFontSize) : scaled
+    const scaled = Math.max(round(flat.fontSize * factor), minFontSize)
+    if (scaled !== flat.fontSize) patch.fontSize = scaled
   }
   if (typeof flat.lineHeight === 'number') {
-    const ratio = patch.fontSize !== undefined && typeof flat.fontSize === 'number' && flat.fontSize > 0
-      ? patch.fontSize / flat.fontSize
+    // Follow the font: its final size over its own, or the factor for text that inherits its size.
+    const ratio = typeof flat.fontSize === 'number' && flat.fontSize > 0
+      ? (patch.fontSize ?? flat.fontSize) / flat.fontSize
       : factor
-    patch.lineHeight = round(flat.lineHeight * ratio)
+    if (ratio !== 1) patch.lineHeight = round(flat.lineHeight * ratio)
   }
   return Object.keys(patch).length ? [style, patch] : style
 }
