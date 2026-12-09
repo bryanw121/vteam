@@ -3180,6 +3180,8 @@ export type ProgramSheetProps = {
   onClosed?: () => void
   onFindTeam: (program: ExternalProgram) => void
   onScores: (program: ExternalProgram) => void
+  /** Hide from the feed (#624): the card's ⋯ choices; only where the screen has a hide menu (Events). */
+  onHide?: () => void
 }
 
 // ─── Pay to join with Squarespace (#448) ────────────────────────────────────
