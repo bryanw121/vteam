@@ -9,17 +9,18 @@ import { Chip, ScreenContainer, ScreenHeader, ScreenState } from '../../componen
 import { DayStrip } from '../../components/book/DayStrip'
 import { FacilityCard } from '../../components/book/FacilityCard'
 import { shared, theme, COURTS_DAYS, SURFACE_OPTIONS } from '../../constants'
+import { courtRegions } from '../../constants/feedRegions'
 import { useCourtAvailability } from '../../hooks/useCourtAvailability'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import { openExternalUrl } from '../../lib/openExternalUrl'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import {
-  austinNow, courtsAgeMs, dayOptions, dayParts, facilityDays, formatAge, gridSpan, isCourtsOld, pickDay, venueCalendarUrl,
+  cityNow, courtsAgeMs, dayOptions, dayParts, facilityDays, formatAge, gridSpan, isCourtsOld, pickDay, venueCalendarUrl,
 } from '../../utils/courts'
 import { signupHost } from '../../utils/feedItems'
 import { routes } from '../../utils/routes'
-import type { AustinNow, FacilityDay, SurfaceFilter } from '../../types'
+import type { CityNow, FacilityDay, SurfaceFilter } from '../../types'
 import { useUrlParam } from '../../hooks/useUrlParam'
 import { parseIsoDay } from '../../utils/urlState'
 import { VIEW } from '../../utils/urlViews'
@@ -36,10 +37,12 @@ export default function BookCourtScreen() {
   const requireSignIn = useRequireSignIn()
   const { data, error, isLoading, isFetching, refetch } = useCourtAvailability()
 
-  // "Now" in Austin, ticking each minute so the now line and "free now" move.
-  const [now, setNow] = useState<AustinNow>(() => austinNow())
+  // The city whose court calendars these are (#658: from FEED_REGIONS, `courts: true`), and "now"
+  // there, ticking each minute so the now line and "free now" move.
+  const courtCity = courtRegions()[0]
+  const [now, setNow] = useState<CityNow>(() => cityNow(new Date(), courtCity?.timeZone))
   useEffect(() => {
-    const id = setInterval(() => setNow(austinNow()), 60_000)
+    const id = setInterval(() => setNow(cityNow(new Date(), courtCity?.timeZone)), 60_000)
     return () => clearInterval(id)
   }, [])
 
@@ -106,7 +109,7 @@ export default function BookCourtScreen() {
             />
           }
         >
-          <ScreenHeader kicker="Courts around Austin" title="Book a court" onBack={goBack} />
+          <ScreenHeader kicker={`Courts around ${courtCity?.name ?? ""}`} title="Book a court" onBack={goBack} />
           <View style={shared.bookContent}>
           <Text style={shared.bookIntro}>
             Open court time at venues that rent by the hour. Pick a day, find a gap, then book on the venue's site.
@@ -218,7 +221,7 @@ export default function BookCourtScreen() {
             ))}
 
             <Text style={shared.bookFootnote}>
-              Times are Austin time. Calendars show when courts are taken, not who booked them. Availability comes from
+              {`Times are ${courtCity?.name ?? 'local'} time.`} Calendars show when courts are taken, not who booked them. Availability comes from
               each venue's public calendar via Schelagg and can change before you book.
             </Text>
           </ScreenState>

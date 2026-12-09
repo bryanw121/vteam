@@ -6,7 +6,8 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { supabase } from '../lib/supabase'
 import { theme } from '../constants'
-import { LOCATIONS } from '../constants/events'
+import { regionVenues } from '../constants/feedRegions'
+import { useFeedCity } from '../hooks/useFeedCity'
 import { formatVenueDisplay } from '../utils'
 import { placeAddress } from '../utils/clubLocation'
 import type { GooglePlacePrediction, LocationValue } from '../types'
@@ -23,8 +24,6 @@ type Props = {
   recentVenues?: LocationValue[]
   /** Trigger text when nothing is chosen. */
   placeholder?: string
-  /** Hide the curated "Other" pseudo-venue (it has no address; meaningless outside the event form). */
-  hideOtherVenue?: boolean
   /** Extra style for the trigger row, e.g. to make it look and tap like a form input. */
   triggerStyle?: StyleProp<ViewStyle>
 }
@@ -157,7 +156,10 @@ function ResultRow({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-export function LocationPickerField({ value, onChange, recentVenues = [], placeholder = 'Search for a venue…', hideOtherVenue = false, triggerStyle }: Props) {
+export function LocationPickerField({ value, onChange, recentVenues = [], placeholder = 'Search for a venue…', triggerStyle }: Props) {
+  // The viewer's city's venues (#658): a Dallas host never sees Austin gyms; a city without a list shows Recent and search.
+  const city = useFeedCity()
+  const cityVenues = regionVenues(city.region)
   const [open, setOpen]           = useState(false)
   const [query, setQuery]         = useState('')
   const [results, setResults]     = useState<GooglePrediction[]>([])
@@ -238,10 +240,7 @@ export function LocationPickerField({ value, onChange, recentVenues = [], placeh
     onChange({ display: '', latitude: null, longitude: null })
   }
 
-  const filteredCommon = LOCATIONS.filter(loc =>
-    (!hideOtherVenue || loc.address) &&
-    (!query || loc.label.toLowerCase().includes(query.toLowerCase())),
-  )
+  const filteredCommon = cityVenues.filter(loc => !query || loc.label.toLowerCase().includes(query.toLowerCase()))
 
   const hasContent = recentVenues.length > 0 || filteredCommon.length > 0 || results.length > 0
 
@@ -344,10 +343,10 @@ export function LocationPickerField({ value, onChange, recentVenues = [], placeh
               </>
             )}
 
-            {/* Common venues (LOCATIONS constant) */}
+            {/* The city's venues (FEED_REGIONS[].venues, #658), saved with their coordinates. */}
             {filteredCommon.length > 0 && (
               <>
-                <SectionHeader label="Common Venues" />
+                <SectionHeader label={`Venues around ${city.name}`} />
                 {filteredCommon.map(loc => (
                   <ResultRow
                     key={loc.id}
@@ -355,7 +354,7 @@ export function LocationPickerField({ value, onChange, recentVenues = [], placeh
                     icon="business-outline"
                     title={loc.label}
                     subtitle={loc.address}
-                    onPress={() => selectDirect({ display: loc.label, latitude: null, longitude: null, name: loc.label, address: loc.address ?? null, placeId: null })}
+                    onPress={() => selectDirect({ display: loc.label, latitude: loc.latitude, longitude: loc.longitude, name: loc.label, address: loc.address, placeId: null })}
                   />
                 ))}
               </>
