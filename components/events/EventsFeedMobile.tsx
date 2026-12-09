@@ -9,7 +9,7 @@ import { Platform, ScrollView, SectionList, StyleSheet, TouchableOpacity, View }
 import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { DocPullToRefresh } from '../RefreshControl'
-import { gamesCount } from '../../utils/feedDays'
+import { DayHeader } from '../ui/DayHeader'
 import { EventCard } from '../EventCard'
 import { ExternalSessionCard } from '../ExternalSessionCard'
 import { ExternalProgramCard } from '../ExternalProgramCard'
@@ -29,7 +29,7 @@ import type { EventWithDetails, EventsFeedMobileProps, FeedCardContext, FeedDayS
 const PAD = { paddingHorizontal: theme.spacing.lg }
 
 /** `menu`: the ⋯ hide button, for feed items that aren't the player's own (and not promoted slots). */
-function MobileCard({ item, cards, menu = true }: { item: EventWithDetails; cards: FeedCardContext; menu?: boolean }) {
+function MobileCard({ item, cards, menu = true, underDayHeader = true }: { item: EventWithDetails; cards: FeedCardContext; menu?: boolean; underDayHeader?: boolean }) {
   const { currentUserId } = cards
   const withMenu = menu && !(currentUserId && myStatusFor(item, currentUserId) !== null)
   const card = item._external ? (
@@ -46,6 +46,7 @@ function MobileCard({ item, cards, menu = true }: { item: EventWithDetails; card
       forecast={cards.forecasts.get(item.id)}
       menuInset={withMenu}
       hosted
+      underDayHeader={underDayHeader}
     />
   )
   return (
@@ -77,7 +78,7 @@ function FeedEvent({ item, cards }: { item: EventWithDetails; cards: FeedCardCon
           <FeedBanner banner={ad.banner} />
         </View>
       ) : (
-        <MobileCard key={`sponsored-${ad.event.id}`} item={ad.event} cards={cards} menu={false} />
+        <MobileCard key={`sponsored-${ad.event.id}`} item={ad.event} cards={cards} menu={false} underDayHeader={false} />
       ))}
     </>
   )
@@ -95,15 +96,13 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
     : null
 
   const renderSectionHeader = (section: FeedDaySection) => (
-    <View
+    <DayHeader
       style={styles.sectionHeader}
       onLayout={e => { sectionYRef.current[section.date] = e.nativeEvent.layout.y }}
-    >
-      <Text style={styles.sectionDate} testID={`feed-day-${section.date}`}>{dayLabel(section.date, p.today)}</Text>
-      {section.data.length > 0 && (
-        <Text style={styles.sectionCountText}>{gamesCount(section.data.length)}</Text>
-      )}
-    </View>
+      label={dayLabel(section.date, p.today)}
+      count={section.data.length}
+      testID={`feed-day-${section.date}`}
+    />
   )
 
   const renderSectionFooter = (section: FeedDaySection) => (
@@ -258,24 +257,6 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
 })
 
 const styles = StyleSheet.create({
-  sectionHeader: {
-    flexDirection: 'row',
-    alignItems: 'baseline',
-    justifyContent: 'space-between',
-    paddingHorizontal: theme.spacing.lg,
-    paddingTop: theme.spacing.md + 4,
-    paddingBottom: theme.spacing.xs,
-  },
-  sectionDate: {
-    fontFamily: theme.fonts.display,
-    fontSize: theme.font.heading.sm,
-    color: theme.colors.text,
-    letterSpacing: -0.3,
-  },
-  sectionCountText: {
-    fontFamily: theme.fonts.body,
-    fontSize: theme.font.size.sm,
-    fontWeight: theme.font.weight.semibold,
-    color: theme.colors.subtext,
-  },
+  // The day title itself is the shared DayHeader (#659); the feed only adds its side gutter.
+  sectionHeader: { paddingHorizontal: theme.spacing.lg },
 })

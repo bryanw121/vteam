@@ -16,6 +16,8 @@ web-build/
 /startup-report/
 /first-visit-report/
 /ui-report/
+# Text size check (scripts/shots/text-fit-flow.mjs) report
+/text-fit/
 *-report/
 expo-env.d.ts
 

@@ -145,14 +145,36 @@ export function localDateKey(d: Date): string {
 }
 
 /**
- * Feed day header: "Today", "Tomorrow" or "Fri, Nov 13", relative to `todayKey`
- * (the viewer's local date key, from useToday) rather than the clock at load.
+ * Day header for a list of games: "Today", "Tomorrow", "Yesterday" or "Fri, Nov 13", relative to
+ * `todayKey` (the city's date key, from useToday / cityToday) rather than the clock at load; a day
+ * in another year adds it ("Sat, Nov 14, 2025"). The Events feed, Search, your games and club pages
+ * all use it under `DayHeader`.
  */
 export function dayLabel(dateKey: string, todayKey: string): string {
   if (dateKey === todayKey) return 'Today'
   const [y, m, d] = todayKey.split('-').map(Number)
   if (dateKey === localDateKey(new Date(y, m - 1, d + 1))) return 'Tomorrow'
-  return formatDate(new Date(dateKey + 'T00:00:00'), { weekday: 'short', month: 'short', day: 'numeric' }) // wall clock: built from a date key
+  if (dateKey === localDateKey(new Date(y, m - 1, d - 1))) return 'Yesterday'
+  const sameYear = dateKey.slice(0, 4) === todayKey.slice(0, 4)
+  const options: Intl.DateTimeFormatOptions = sameYear
+    ? { weekday: 'short', month: 'short', day: 'numeric' }
+    : { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' }
+  return formatDate(new Date(dateKey + 'T00:00:00'), options) // wall clock: built from a date key
+}
+
+/**
+ * Games split by their day in the city (#659), in the order given: one entry per run of the same
+ * day, so a list sorted newest first stays newest first. For lists drawn with `DayHeader`.
+ */
+export function groupByDay<T extends { event_date: string }>(events: readonly T[]): { date: string; items: T[] }[] {
+  const days: { date: string; items: T[] }[] = []
+  for (const e of events) {
+    const date = eventLocalDateKey(e.event_date)
+    const last = days[days.length - 1]
+    if (last && last.date === date) last.items.push(e)
+    else days.push({ date, items: [e] })
+  }
+  return days
 }
 
 /** Calendar key for an event: its day in the city it's in, not on the viewer's phone (#527). */

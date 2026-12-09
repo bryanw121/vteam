@@ -3,11 +3,14 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
 import { EventCard } from '../EventCard'
 import { shared, theme } from '../../constants'
-import { profileDisplayName } from '../../utils'
+import { dayLabel, groupByDay, profileDisplayName } from '../../utils'
+import { cityToday } from '../../utils/cityTime'
+import { DayHeader } from '../ui/DayHeader'
 import type { ClubEventsProps, ClubMembersListProps } from '../../types'
 
 /** The club's upcoming events, or an empty card. */
 export function ClubEvents({ events }: ClubEventsProps) {
+  const today = cityToday()
   return (
     <>
       <View style={shared.clubSectionHeader}>
@@ -20,7 +23,12 @@ export function ClubEvents({ events }: ClubEventsProps) {
         </View>
       ) : (
         <View style={{ marginBottom: theme.spacing.md }}>
-          {events.map(event => <EventCard key={event.id} event={event} />)}
+          {groupByDay(events).map(day => (
+            <View key={day.date}>
+              <DayHeader label={dayLabel(day.date, today)} count={day.items.length} testID={`club-day-${day.date}`} />
+              {day.items.map(event => <EventCard key={event.id} event={event} underDayHeader />)}
+            </View>
+          ))}
         </View>
       )}
     </>

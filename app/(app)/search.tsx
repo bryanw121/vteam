@@ -3,7 +3,7 @@ import { Platform, ScrollView, TouchableOpacity, View } from 'react-native'
 import { Stack, useRouter } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../../components/ui/Text'
-import { Chip, EmptyState, ScreenContainer, ScreenHeader, Spinner } from '../../components/ui'
+import { Chip, DayHeader, EmptyState, ScreenContainer, ScreenHeader, Spinner } from '../../components/ui'
 import { EventCard } from '../../components/EventCard'
 import { ExternalSessionCard } from '../../components/ExternalSessionCard'
 import { shared, theme } from '../../constants'
@@ -16,7 +16,8 @@ import { useUrlParam } from '../../hooks/useUrlParam'
 import { useOutsideSessionSheet } from '../../hooks/useOutsideSessionSheet'
 import { track } from '../../lib/analytics'
 import { noteSearchTerm, SEARCH_TERM_SETTLE_MS } from '../../lib/searchTerms'
-import { profileDisplayName } from '../../utils'
+import { dayLabel, groupByDay, profileDisplayName } from '../../utils'
+import { cityToday } from '../../utils/cityTime'
 import { routes } from '../../utils/routes'
 import { hitSquare } from '../../utils/hitArea'
 import { VIEW } from '../../utils/urlViews'
@@ -33,6 +34,7 @@ import { navigateBack } from '../../lib/backNav'
 export default function SearchScreen() {
   const router = useRouter()
   const { userId } = useSession()
+  const today = cityToday()
   const region = useFeedRegion()
   const [qParam, setQParam] = useUrlParam('q', VIEW.search.q)
   const [scopeParam, setScopeParam] = useUrlParam('scope', VIEW.search.scope)
@@ -179,7 +181,12 @@ export default function SearchScreen() {
               {results.events.length + results.external.length > 0 ? (
                 <View testID="search-games" style={{ marginTop: theme.spacing.md, gap: theme.spacing.sm }}>
                   <Text style={shared.subheading}>{scope === 'mine_past' ? 'Past games' : 'Games'}</Text>
-                  {results.events.map(e => <EventCard key={e.id} event={e} currentUserId={userId ?? undefined} />)}
+                  {groupByDay(byDate(results.events, scope === 'mine_past')).map(day => (
+                    <View key={day.date}>
+                      <DayHeader label={dayLabel(day.date, today)} count={day.items.length} testID={`search-day-${day.date}`} />
+                      {day.items.map(e => <EventCard key={e.id} event={e} currentUserId={userId ?? undefined} underDayHeader />)}
+                    </View>
+                  ))}
                   {results.external.map(x => <ExternalSessionCard key={x.id} session={x} onOpen={outside.openSession} />)}
                 </View>
               ) : null}
@@ -230,4 +237,12 @@ function ClubRow({ club, onPress }: SearchClubRowProps) {
       <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} />
     </TouchableOpacity>
   )
+}
+
+/**
+ * Games in day order under their day headers (#659): soonest first for upcoming, newest first for
+ * past games. The server's ranking decides which games match; a day is easier to scan than a score.
+ */
+function byDate<T extends { event_date: string }>(events: readonly T[], newestFirst: boolean): T[] {
+  return [...events].sort((a, b) => (newestFirst ? -1 : 1) * a.event_date.localeCompare(b.event_date))
 }
