@@ -1,10 +1,11 @@
-import { Platform } from 'react-native'
-import type { EventWithDetails, FeedSnapshot } from '../types'
+import { deviceStore } from '../lib/deviceStore'
+import type { DeviceStore, EventWithDetails, FeedSnapshot } from '../types'
 
 /**
  * Last visit's Events feed, kept on the device so the next cold start can paint
- * events immediately instead of waiting for the network. Web only for now
- * (localStorage is synchronous, so the cache is seeded before the first render).
+ * events immediately instead of waiting for the network. Web keeps it in localStorage and the
+ * phone apps in a file (#625, lib/deviceStore): both read synchronously, so the cache is seeded
+ * before the first render.
  *
  * The snapshot is a display hint, never a source of truth: it is seeded as
  * stale and refetched at once, and it is ignored if it belongs to another
@@ -19,13 +20,9 @@ export const SNAPSHOT_MAX_AGE_MS = 12 * 60 * 60 * 1000
 /** Never let a large feed fill the origin's storage quota. */
 const MAX_BYTES = 400_000
 
-function storage(): Storage | null {
-  if (Platform.OS !== 'web') return null
-  try {
-    return typeof window !== 'undefined' ? window.localStorage : null
-  } catch {
-    return null
-  }
+/** localStorage on web, a file on the phone apps (#625: native kept no copy before). */
+function storage(): DeviceStore | null {
+  return deviceStore()
 }
 
 /** Pure validity check (unit tested). */
