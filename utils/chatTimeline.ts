@@ -40,3 +40,16 @@ export function chatTimeLabel(instant: Date | number, now: Date | number = Date.
     : { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })
   return `${date} · ${time}`
 }
+
+/**
+ * Ids of the messages that end a run (Messenger puts the sender's picture beside these): the newest
+ * message, or one followed by someone else's message or by a new time line. `messages` is newest first.
+ */
+export function lastOfRuns(messages: readonly (Stamped & { sender_id: string })[], headers: ReadonlyMap<string, string>): Set<string> {
+  const out = new Set<string>()
+  for (let i = 0; i < messages.length; i++) {
+    const newer = messages[i - 1]
+    if (!newer || newer.sender_id !== messages[i].sender_id || headers.has(newer.id)) out.add(messages[i].id)
+  }
+  return out
+}

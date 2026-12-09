@@ -1,4 +1,4 @@
-import { chatTimeLabel, timeHeaders, TIME_GAP_MS } from '../utils/chatTimeline'
+import { chatTimeLabel, lastOfRuns, timeHeaders, TIME_GAP_MS } from '../utils/chatTimeline'
 import { cityWall } from './helpers/clock'
 
 const now = cityWall(2026, 12, 8, 17, 0) // Tue, Dec 8 2026, 5 PM in Austin
@@ -33,5 +33,20 @@ describe('one time per stretch of chat', () => {
     expect(chatTimeLabel(cityWall(2026, 12, 5, 19, 10), now)).toBe('Sat 7:10 PM')
     expect(chatTimeLabel(cityWall(2026, 11, 28, 19, 10), now)).toBe('Sat, Nov 28 · 7:10 PM')
     expect(chatTimeLabel(cityWall(2025, 11, 29, 9, 5), now)).toBe('Sat, Nov 29, 2025 · 9:05 AM')
+  })
+})
+
+describe('runs of messages (the picture sits beside the last)', () => {
+  it('ends a run at the newest message, a change of sender and a new time line', () => {
+    const t0 = cityWall(2026, 12, 8, 16, 0)
+    const msgs = [ // newest first
+      { id: 'e', sender_id: 'ana', created_at: at(t0, 40) }, // newest
+      { id: 'd', sender_id: 'ana', created_at: at(t0, 3) }, // e starts a new time line
+      { id: 'c', sender_id: 'me', created_at: at(t0, 2) },
+      { id: 'b', sender_id: 'ana', created_at: at(t0, 1) },
+      { id: 'a', sender_id: 'ana', created_at: at(t0, 0) }, // b follows: same run
+    ]
+    const ends = lastOfRuns(msgs, timeHeaders(msgs, now))
+    expect([...ends].sort()).toEqual(['b', 'c', 'd', 'e'])
   })
 })
