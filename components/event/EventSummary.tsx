@@ -4,6 +4,7 @@ import { TouchableOpacity, View } from 'react-native'
 import { hitV } from '../../utils/hitArea'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
+import { IconTile } from '../ui/FactRow'
 import { TimePill } from '../ui'
 import { ProfileAvatar } from '../ProfileAvatar'
 import { LinkedText } from '../LinkedText'
@@ -27,15 +28,6 @@ import type { IoniconName, EventFactChipsProps, EventHostNoteProps, EventWhenWhe
 
 const AVATARS = 5
 const NOTE_CLAMP_CHARS = 140
-
-/** A small tinted square with an icon: each block's colour, so the eye finds it without reading. */
-function IconTile({ icon, color, label }: { icon: IoniconName; color: string; label: string }) {
-  return (
-    <View style={[shared.evIconTile, { backgroundColor: color + '1F' }]} accessibilityLabel={label}>
-      <Ionicons name={icon} size={18} color={color} />
-    </View>
-  )
-}
 
 export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) {
   const start = new Date(eventDateMs(event.event_date))

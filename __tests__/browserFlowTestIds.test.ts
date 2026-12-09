@@ -49,6 +49,8 @@ export function declaredTestIds(sources: string[]): { exact: Set<string>; patter
     if (/\btest(?:ID|Id)\s*=\s*\{\s*test(?:ID|Id)Prefix\s*\}/.test(src)) usesBarePrefix = true
     // testID="x", testID={'x'}, testID: 'x', testId: "x", readyTestId-style keys in config objects
     for (const m of src.matchAll(new RegExp(String.raw`\btest(?:ID|Id)\s*[=:]\s*\{?\s*['"](${ID})['"]`, 'g'))) exact.add(m[1])
+    // a prop handed on to a child's testID: titleTestID="event-hero-title", chipTestID="tournament-status" (#623)
+    for (const m of src.matchAll(new RegExp(String.raw`\b[a-z]\w*Test(?:ID|Id)\s*=\s*\{?\s*['"](${ID})['"]`, 'g'))) exact.add(m[1])
     // ternaries: testID={on ? 'a' : 'b'}
     for (const m of src.matchAll(/\btest(?:ID|Id)\s*=\s*\{([^}`\n]*)\}/g)) {
       for (const s of m[1].matchAll(new RegExp(String.raw`['"](${ID})['"]`, 'g'))) exact.add(s[1])

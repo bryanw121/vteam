@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useRouter } from 'expo-router'
 import { useUrlParam } from './useUrlParam'
 import { useExternalProgram } from './useExternalPrograms'
@@ -9,7 +9,7 @@ import { track } from '../lib/analytics'
 import { toast } from '../lib/toast'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import { PROGRAM_SHEET_COPY } from '../constants/copy'
-import type { ExternalProgram } from '../types'
+import type { EventWithDetails, ExternalProgram } from '../types'
 
 /**
  * The outside tournament / league sheet for a screen (#395): `openProgram` for the cards, and the
@@ -17,7 +17,10 @@ import type { ExternalProgram } from '../types'
  * it; it is looked up in the whole programs read (not only the viewer's region), and one that is
  * gone shows the list and a toast.
  */
-export function useProgramSheet(screen: 'feed' | 'tournaments' | 'leagues') {
+export function useProgramSheet(
+  screen: 'feed' | 'tournaments' | 'leagues',
+  { events, onHide }: { events?: EventWithDetails[]; onHide?: (item: EventWithDetails) => void } = {},
+) {
   const router = useRouter()
   const [id, setId] = useUrlParam('program', VIEW[screen].program, screen === 'feed' ? { tab: 'events' } : {})
   const { program, isLoading, error } = useExternalProgram(id)
@@ -47,11 +50,22 @@ export function useProgramSheet(screen: 'feed' | 'tournaments' | 'leagues') {
   // (a sheet left open would sit over the next screen on native).
   const pendingRoute = useRef<string | null>(null)
   const leaveTo = useCallback((path: string) => { pendingRoute.current = path; setId('') }, [setId])
+  // Hide (#624) opens the feed's hide menu, another Modal: only once this sheet has closed (iOS).
+  const pendingHide = useRef<EventWithDetails | null>(null)
+  const hide = useMemo(() => {
+    if (!onHide || !program) return undefined
+    const item = events?.find(e => e._program?.id === program.id)
+    if (!item) return undefined
+    return () => { pendingHide.current = item; setId('') }
+  }, [onHide, program, events, setId])
   const onClosed = useCallback(() => {
     const path = pendingRoute.current
     pendingRoute.current = null
     if (path) router.push(path as Parameters<typeof router.push>[0])
-  }, [router])
+    const item = pendingHide.current
+    pendingHide.current = null
+    if (item && onHide) onHide(item)
+  }, [router, onHide])
 
   const sheet = (
     <ProgramSheet
@@ -60,6 +74,7 @@ export function useProgramSheet(screen: 'feed' | 'tournaments' | 'leagues') {
       onClosed={onClosed}
       onFindTeam={p => leaveTo(routes.findATeam(p.id))}
       onScores={p => leaveTo(routes.programScores(p.id))}
+      onHide={hide}
     />
   )
   return { openProgram, sheet }

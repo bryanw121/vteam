@@ -14,31 +14,6 @@ export function AutoAvatar({ avatarUrl, border, size }: { avatarUrl?: string | n
   return <ProfileAvatar uri={profileAvatarSmallUri(avatarUrl)} border={border ?? null} size={size} />
 }
 
-export function TourneyStatusBadge({ status }: { status: string }) {
-  const map: Record<string, { bg: string; color: string; label: string }> = {
-    published:   { bg: theme.colors.primary + '22', color: theme.colors.primaryText, label: 'Registration Open' },
-    in_progress: { bg: theme.colors.hot + '22',     color: theme.colors.hot,     label: '● In Progress' },
-    completed:   { bg: theme.colors.cool + '22',    color: theme.colors.cool,    label: 'Completed' },
-    draft:       { bg: theme.colors.border,          color: theme.colors.subtext, label: 'Draft' },
-    cancelled:   { bg: theme.colors.border,          color: theme.colors.subtext, label: 'Cancelled' },
-  }
-  const s = map[status] ?? { bg: theme.colors.border, color: theme.colors.subtext, label: status }
-  return (
-    <View style={{ paddingHorizontal: 10, paddingVertical: 5, borderRadius: 999, backgroundColor: s.bg }}>
-      <Text testID="tournament-status" style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: s.color, letterSpacing: 0.3 }}>{s.label}</Text>
-    </View>
-  )
-}
-
-export function HeroPill({ label, value, accent }: { label: string; value: string; accent?: boolean }) {
-  return (
-    <View style={{ flex: 1, paddingVertical: 8, paddingHorizontal: 10, borderRadius: 10, backgroundColor: accent ? theme.colors.accent : theme.colors.primarySoft, alignItems: 'center' }}>
-      <Text style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.lgs, color: accent ? theme.colors.accentInk : theme.colors.text, letterSpacing: -0.3 }}>{value}</Text>
-      <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: accent ? theme.colors.accentInk : theme.colors.subtext, textTransform: 'uppercase', letterSpacing: 0.5, marginTop: 1 }}>{label}</Text>
-    </View>
-  )
-}
-
 export function TeamSectionLabel({ title, count }: { title: string; count: number }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8, marginTop: 4, paddingHorizontal: 2 }}>

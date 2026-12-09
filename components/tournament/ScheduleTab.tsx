@@ -98,9 +98,11 @@ export function ScheduleTab(p: Props) {
         <View style={{
           backgroundColor: isMyMatch ? theme.colors.primarySoft : theme.colors.card,
           borderRadius: 20, padding: 12, marginBottom: 8,
+          // Party invite cards: no outline, a shadow (#623); the viewer's own games keep their purple ring.
           borderWidth: 1.5,
-          borderColor: isMyMatch ? theme.colors.primary : theme.colors.border,
-          overflow: 'hidden', position: 'relative',
+          borderColor: isMyMatch ? theme.colors.primary : 'transparent',
+          ...theme.shadow.card,
+          position: 'relative',
         }}>
           {isLive && (
             <View style={{ position: 'absolute', top: 9, right: 10, flexDirection: 'row', alignItems: 'center', gap: 4 }}>

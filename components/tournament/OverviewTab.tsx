@@ -10,10 +10,12 @@ import { cityDateTime } from '../../utils/cityTime'
 import { soloTeamCount } from '../../utils/soloTeamCount'
 import { Button } from '../Button'
 import type {
-  Tournament, TournamentBracketType, TournamentCommentWithAuthor, TournamentFormat, TournamentPrize, TournamentRules, TournamentTeam, TournamentTeamWithRoster,
+  MyTournamentResult, Podium, Tournament, TournamentBracketType, TournamentCommentWithAuthor, TournamentFormat, TournamentPrize, TournamentRules, TournamentTeam, TournamentTeamWithRoster,
 } from '../../types'
 import type { PendingInvite } from '../../types'
 import { MiniButton } from './TournamentBits'
+import { PodiumCard } from './PodiumCard'
+import { TournamentFacts, TournamentWhenWhere, YourTeamCard } from './TournamentSummary'
 import { ts } from './tournamentStyles'
 import { VenmoPayButton } from '../VenmoPayButton'
 import { Spinner } from '../ui/Spinner'
@@ -50,6 +52,12 @@ type Props = {
   /** Asks first (#425): the page shows the confirm dialog. */
   onDeletePrize: (prizeId: string, label: string) => void
   onPublish: () => void
+  /** The facts at the top (#623). */
+  registeredTeams: number
+  podium: Podium | null
+  teamName: (id: string | null) => string
+  /** How the viewer's team did, once it has played. */
+  myResult: MyTournamentResult | null
 }
 
 const PODIUM_COLORS = [theme.colors.medalGold, theme.colors.medalSilver, theme.colors.medalBronze]
@@ -65,6 +73,10 @@ export function OverviewTab(p: Props) {
   const phases = phasesFor(tournament.format as TournamentFormat, tournament.bracket_type as TournamentBracketType | null)
   return (
     <ScrollView contentContainerStyle={ts.scrollContent} showsVerticalScrollIndicator={false} refreshControl={p.refreshControl}>
+      <TournamentFacts tournament={tournament} registeredTeams={p.registeredTeams} champion={p.podium?.first ? p.teamName(p.podium.first) : null} />
+      <TournamentWhenWhere tournament={tournament} now={Date.now()} />
+      {tournament.status === 'completed' && p.podium && <PodiumCard podium={p.podium} teamName={p.teamName} />}
+      {myTeam && p.myResult && <YourTeamCard teamName={myTeam.name} result={p.myResult} nameOf={p.teamName} />}
 
       {/* Solo sign-up (#282): players join alone; the organizer makes the teams. */}
       {solo && (!myTeam || myTeam.status === 'free_agent') && (p.registrationOpen || myTeam) && (
