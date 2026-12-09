@@ -3517,3 +3517,10 @@ export type ChatGameAction =
 
 /** A chat room's swipe-for-times state (hooks/chat/useChatSwipe.ts). */
 export type ChatReveal = { offset: import('react-native').Animated.Value; active: boolean }
+
+/** Synchronous device storage for cache copies (#625): localStorage on web, files on the phone apps. */
+export type DeviceStore = {
+  getItem: (key: string) => string | null
+  setItem: (key: string, value: string) => void
+  removeItem: (key: string) => void
+}

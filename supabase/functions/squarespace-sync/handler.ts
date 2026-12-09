@@ -6,7 +6,7 @@
  *
  * Two callers:
  *   - pg_cron `payment-holds`, every minute while any hold is open (and every 10 minutes for a
- *     store with an upcoming linked game, for players who pay without joining), with the
+ *     store with an upcoming linked game, to list orders paid without joining for the host; nobody is seated from them), with the
  *     database's own secret in `x-cron-secret` (compared with payment_cron_secret()) and body
  *     `{}`. The service-role bearer works too.
  *   - The app's "Check again" / coming back from Squarespace, with the player's JWT and
