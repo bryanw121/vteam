@@ -17,3 +17,4 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Chat bubbles are wider and reach closer to the edges of the screen, like Messenger, with the other person's picture beside their messages.
 - Mark all read: one tap on the Chat tab clears every unread chat.
 - Paying on a host's Squarespace site doesn't put you in a game by itself anymore: join the game in VTeam first, then pay. Hosts see store payments from people who didn't join under Payments.
+- Hosting a game: the venue list shows places in your city only, and picking one puts the game in your city's feed. Book a court shows where we have court calendars (Austin for now).

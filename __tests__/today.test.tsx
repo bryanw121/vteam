@@ -7,7 +7,7 @@ import { dayLabel } from '../utils'
 import { EVENT_TIME_ZONE } from '../constants/time'
 import { SHARE_TIME_ZONE } from '../constants/share'
 import { REMINDER_TIME_ZONE } from '../constants/notifications'
-import { AUSTIN_TZ } from '../utils/courts'
+import { COURTS_DEFAULT_TZ } from '../utils/courts'
 import { DST_DAYS, cityWall, travelTo } from './helpers/clock'
 import { cityParts } from '../utils/cityTime'
 
@@ -76,7 +76,7 @@ describe('EVENT_TIME_ZONE', () => {
   it('is the one zone behind every alias', () => {
     expect(SHARE_TIME_ZONE).toBe(EVENT_TIME_ZONE)
     expect(REMINDER_TIME_ZONE).toBe(EVENT_TIME_ZONE)
-    expect(AUSTIN_TZ).toBe(EVENT_TIME_ZONE)
+    expect(COURTS_DEFAULT_TZ).toBe(EVENT_TIME_ZONE)
   })
 
   it('matches the copies in e2e and the shots harness (they cannot import app code)', () => {

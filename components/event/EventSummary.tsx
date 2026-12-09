@@ -13,7 +13,8 @@ import { AttendeeStack } from '../eventCard/AttendeeStack'
 import { openInMaps } from '../../lib/openInMaps'
 import { eventDateMs, attendeeRowsWithProfiles } from '../../hooks/event/derive'
 import { profilePrefetchProps } from '../../hooks/useUserProfile'
-import { shared, theme, LOCATIONS } from '../../constants'
+import { shared, theme } from '../../constants'
+import { venueByName } from '../../constants/feedRegions'
 import { SURFACE_ACCENTS, SURFACE_LABELS } from '../../constants/events'
 import { formatDuration, formatPrice, isSurface, profileAvatarSmallUri } from '../../utils'
 import { cityDate, cityTime, deviceTimeIfDifferent } from '../../utils/cityTime'
@@ -38,7 +39,7 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
   const time = cityTime(start, { hour: 'numeric', minute: '2-digit', hour12: true })
   const endTime = cityTime(end, { hour: 'numeric', minute: '2-digit', hour12: true })
   const yourTime = deviceTimeIfDifferent(start)
-  const venue = LOCATIONS.find(l => l.label === event.location || l.id === event.location)
+  const venue = venueByName(event.location)
   const place = venue?.label ?? event.location
   const mapsQuery = venue?.address ? `${venue.label} ${venue.address}` : venue?.address ?? event.location ?? ''
 

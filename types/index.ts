@@ -2512,7 +2512,7 @@ export type CourtsResponse = {
 export type CourtsData = CourtsResponse & { source: 'live' | 'static' }
 
 /** "Now" in Austin, whatever the device's time zone. */
-export type AustinNow = { iso: string; minutes: number }
+export type CityNow = { iso: string; minutes: number }
 
 export type CourtLane = {
   name: string
