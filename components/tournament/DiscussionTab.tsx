@@ -87,7 +87,7 @@ export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarl
       ) : (
         <ScrollView
           ref={scrollRef}
-          contentContainerStyle={{ padding: 16, paddingBottom: 8, gap: 4 }}
+          contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: 8, gap: 4 }}
           showsVerticalScrollIndicator={false}
           keyboardShouldPersistTaps="handled"
           refreshControl={refreshControl}
@@ -140,7 +140,7 @@ export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarl
 
       {viewerId && (
         <View style={{
-          paddingHorizontal: 16, paddingTop: 8,
+          paddingHorizontal: theme.spacing.lg, paddingTop: 8,
           paddingBottom: insets.bottom + 8,
           borderTopWidth: 1, borderTopColor: theme.colors.border,
           backgroundColor: theme.colors.background,

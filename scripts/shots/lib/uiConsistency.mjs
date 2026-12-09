@@ -16,6 +16,7 @@ export const RULES = {
   'font-token': 'A font size that is not a theme.font token (size, heading, emoji, watermark) at the default text size.',
   'tap-target-44': `On a phone, a button or link smaller than ${TAP_MIN} pt in either direction (inline text links excepted).`,
   'page-overflow': 'The page scrolls sideways (wider than the viewport).',
+  'page-gutter': 'On a phone, page content that starts inside the 24 pt gutter (#626: tournament tabs, Make teams, the host form and Discussion used 16, so content jumped 8 pt left between screens). Use shared.scrollContent (spacing.lg); full-bleed covers, fixed bars, sheets and sideways rails are left out.',
   'card-overflow': 'Something spills out of a card (Nov 30 2026: the share button hung over the card edge and covered the ⋯ menu): a control laid over a card that reaches its edge, two laid-over controls that cover each other, or text wider than its own box. Keep overlays inside the card (8 pt from the edge), give the card room for them, and give text room.',
   'button-shape': 'A filled action (primary, ink or lavender fill, up to 60 pt tall, with a label) that is not a pill. Use Button, or radius.full on the drawn control.',
   'card-outline': 'A card drawn with a 1 px border-coloured outline and no shadow (#443: the inbox was the last outlined list). Cards sit on the page with theme.shadow.card and no outline (shared.card); inputs, chips and pills are not cards.',
@@ -116,6 +117,9 @@ export function judge(m, { viewport, tokens, actionFills = [], outlineColor = nu
     // A pill (chip, search field) or a small box (an icon tile) is not a card.
     if (b.color !== outlineColor || b.radius < 10 || b.radius >= b.h / 2 - 1 || b.w < 120 || b.h < 40) continue
     add('card-outline', `"${b.label}" ${b.w}×${b.h}, radius ${b.radius}`)
+  }
+  if (viewport === 'mobile') {
+    for (const g of m.gutters ?? []) add('page-gutter', `"${g.label}" at ${g.x} px`)
   }
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
@@ -281,5 +285,45 @@ export const MEASURE_IN_PAGE = () => {
     outlined.push({ label: short(el.innerText || el.getAttribute('aria-label') || ''), color: s.borderTopColor, radius: parseFloat(s.borderTopLeftRadius) || 0, w: Math.round(b.width), h: Math.round(b.height) })
   }
 
-  return { texts, controls, backs, nativeTitles, cardOverflows, outlined, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+  // Page gutter (#626): text or a control whose box starts between 2 and 22 px from the window's
+  // left edge (the gutter is 24). Full-bleed things start at 0; fixed and sticky bars, sheets and
+  // dialogs, and rows that scroll sideways keep their own spacing, so they are left out.
+  const gutters = []
+  const outOfFlow = el => {
+    // A full-bleed cover keeps its own padding, a chat room its own bubble edges (Messenger-like),
+    // and a Back control its 44-pt touchable around a smaller chevron.
+    if (el.closest('[data-testid="event-hero"], [data-testid="chat-swipe-area"]')) return true
+    for (let a = el; a && a !== document.body; a = a.parentElement) {
+      const cs = getComputedStyle(a)
+      if (cs.position === 'fixed' || cs.position === 'sticky') return true
+      if (a.getAttribute('role') === 'dialog' || a.getAttribute('aria-modal') === 'true') return true
+      if (/(auto|scroll)/.test(cs.overflowX) && a.scrollWidth > a.clientWidth + 1) return true
+    }
+    return false
+  }
+  const gutterSeen = new Set()
+  const gutterCheck = (b, el, text) => {
+    if (!text || /^(back|go back|back to )/i.test(text) || /^(ionicons|material|fontawesome|feather|entypo|antdesign|octicons)/i.test(fam(el))) return
+    if (b.width < 2 || b.height < 2 || b.top > innerHeight * 2 || b.bottom < 0) return
+    const x = Math.round(b.left)
+    if (x < 2 || x > 22 || outOfFlow(el)) return
+    const key = `${text}|${x}`
+    if (gutterSeen.has(key)) return
+    gutterSeen.add(key)
+    gutters.push({ label: text, x })
+  }
+  for (const n of (() => { const out = []; const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let t = w.nextNode(); t; t = w.nextNode()) out.push(t); return out })()) {
+    const text = n.textContent.trim()
+    if (!text || !n.parentElement || !visible(n.parentElement) || n.parentElement.closest('svg, script, style, noscript')) continue
+    const range = document.createRange()
+    range.selectNodeContents(n)
+    const r = range.getBoundingClientRect()
+    if (r.width < 2) continue
+    gutterCheck(r, n.parentElement, short(text))
+  }
+  for (const el of document.querySelectorAll('[role=button], button, a[href], input, textarea')) {
+    if (visible(el)) gutterCheck(el.getBoundingClientRect(), el, label(el) || el.tagName.toLowerCase())
+  }
+
+  return { texts, controls, backs, nativeTitles, cardOverflows, outlined, gutters, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }

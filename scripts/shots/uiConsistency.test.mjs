@@ -57,6 +57,12 @@ test('the same finding repeated on a screen counts once', () => {
   assert.deepEqual(judge({ texts: [...texts, { text: 'Zoey Lin', family: '-apple-system', size: 14 }], docWidth: 0, viewportWidth: 0 }, { viewport: 'desktop', tokens }).counts, { 'font-family': 2 })
 })
 
+test('content inside the 24 pt gutter is a finding on phones only (#626)', () => {
+  const m = { gutters: [{ label: 'Players', x: 16 }, { label: 'Back', x: 8 }] }
+  assert.deepEqual(judge(m, { viewport: 'mobile', tokens }).counts, { 'page-gutter': 2 })
+  assert.deepEqual(judge(m, { viewport: 'desktop', tokens }).counts, {})
+})
+
 test('a page wider than the viewport is a finding', () => {
   assert.deepEqual(judge({ docWidth: 420, viewportWidth: 390 }, { viewport: 'mobile', tokens }).counts, { 'page-overflow': 1 })
   // Something spilling out of a card counts once per instance (Nov 30 2026: the share button).

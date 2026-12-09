@@ -250,7 +250,7 @@ export default function HostEventScreen() {
 
       <ScrollView
         style={shared.screen}
-        contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+        contentContainerStyle={[shared.scrollContent, { paddingBottom: 48 }]}
         automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl refreshing={hostPullRefreshing} onRefresh={() => void refreshHostContext()} tintColor={theme.colors.primary} />

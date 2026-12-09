@@ -3,7 +3,8 @@ import { theme } from '../../constants'
 
 /** Styles shared by the tournament tab components (kept local to the feature). */
 export const ts = StyleSheet.create({
-  scrollContent: { padding: 16, paddingBottom: 40 },
+  // The shared 24 pt gutter (#626: tournament tabs sat 8 pt left of every other page).
+  scrollContent: { padding: theme.spacing.lg, paddingBottom: 40 },
   card: {
     backgroundColor: theme.colors.card,
     borderRadius: 20,

@@ -2,108 +2,15 @@
   "_notes": {
     "about": "Accepted UI consistency findings (#377): screen → viewport → rule → count. Shrink-only: run `npm run ui:baseline` after a fix; never raise a count to get a PR through."
   },
-  "chat-club": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
-  "club-leave-dialog": {
-    "mobile": {
-      "tap-target-44": 2
-    }
-  },
-  "club-poll-composer": {
-    "mobile": {
-      "tap-target-44": 2
-    }
-  },
-  "clubs-list": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
-  "event-discussion": {
-    "mobile": {
-      "tap-target-44": 6
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
   "events-session-sheet": {
     "mobile": {
       "tap-target-44": 1
     }
   },
-  "host-create": {
-    "mobile": {
-      "tap-target-44": 2,
-      "card-outline": 1
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
-  "host-create-bring": {
-    "mobile": {
-      "tap-target-44": 3
-    }
-  },
-  "host-edit": {
-    "mobile": {
-      "tap-target-44": 2,
-      "card-outline": 1
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
-  "host-edit-squarespace": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
-  "profile-edit-link": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
-  "profile-own": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
-  "settings-history": {
-    "mobile": {
-      "tap-target-44": 2
-    }
-  },
-  "tournament-discussion": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
-  "tournament-make-teams": {
-    "mobile": {
-      "tap-target-44": 1,
-      "card-outline": 10
-    },
-    "desktop": {
-      "card-outline": 8
-    }
-  },
-  "tournament-make-teams-drawn": {
-    "mobile": {
-      "tap-target-44": 13,
-      "card-outline": 3
-    },
-    "desktop": {
-      "card-outline": 3
-    }
-  },
   "tournaments-program-sheet": {
     "mobile": {
-      "tap-target-44": 1
+      "tap-target-44": 1,
+      "page-gutter": 7
     }
   },
   "event-people": {
@@ -122,17 +29,98 @@
       "card-outline": 1
     }
   },
-  "event-cheers": {
+  "event-discussion": {
     "mobile": {
-      "card-outline": 5
+      "tap-target-44": 6
     },
     "desktop": {
-      "card-outline": 5
+      "card-outline": 1
+    }
+  },
+  "host-create-bring": {
+    "mobile": {
+      "tap-target-44": 3
+    }
+  },
+  "host-create": {
+    "mobile": {
+      "tap-target-44": 2,
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
+    }
+  },
+  "host-edit": {
+    "mobile": {
+      "tap-target-44": 2,
+      "card-outline": 1
+    },
+    "desktop": {
+      "card-outline": 1
+    }
+  },
+  "host-edit-squarespace": {
+    "mobile": {
+      "tap-target-44": 1
+    }
+  },
+  "clubs-list": {
+    "mobile": {
+      "tap-target-44": 1
+    }
+  },
+  "club-detail": {
+    "mobile": {
+      "page-gutter": 2
+    }
+  },
+  "club-poll-composer": {
+    "mobile": {
+      "tap-target-44": 2,
+      "page-gutter": 2
+    }
+  },
+  "club-style": {
+    "mobile": {
+      "page-gutter": 4
     }
   },
   "club-edit": {
     "mobile": {
-      "card-outline": 1
+      "card-outline": 1,
+      "page-gutter": 1
+    }
+  },
+  "club-delete-dialog": {
+    "mobile": {
+      "page-gutter": 2
+    }
+  },
+  "club-leave-dialog": {
+    "mobile": {
+      "tap-target-44": 2,
+      "page-gutter": 2
+    }
+  },
+  "find-a-team": {
+    "mobile": {
+      "page-gutter": 1
+    }
+  },
+  "find-a-team-sheet": {
+    "mobile": {
+      "page-gutter": 1
+    }
+  },
+  "find-a-team-guest": {
+    "mobile": {
+      "page-gutter": 2
+    }
+  },
+  "club-detail-guest": {
+    "mobile": {
+      "page-gutter": 2
     }
   },
   "club-create": {
@@ -143,12 +131,84 @@
       "card-outline": 2
     }
   },
+  "search": {
+    "mobile": {
+      "page-gutter": 1
+    }
+  },
+  "search-guest": {
+    "mobile": {
+      "page-gutter": 2
+    }
+  },
+  "chat-read-all": {
+    "mobile": {
+      "page-gutter": 3
+    }
+  },
+  "chat-list": {
+    "mobile": {
+      "page-gutter": 3
+    }
+  },
+  "chat-conversation": {
+    "mobile": {
+      "page-gutter": 1
+    }
+  },
+  "chat-delete-dialog": {
+    "mobile": {
+      "page-gutter": 1
+    }
+  },
+  "chat-game": {
+    "mobile": {
+      "page-gutter": 1
+    }
+  },
+  "chat-club": {
+    "mobile": {
+      "tap-target-44": 1,
+      "page-gutter": 1
+    }
+  },
+  "profile-own": {
+    "mobile": {
+      "tap-target-44": 1
+    }
+  },
+  "profile-edit-link": {
+    "mobile": {
+      "tap-target-44": 1
+    }
+  },
+  "scorekeeper": {
+    "mobile": {
+      "page-gutter": 3
+    }
+  },
+  "scorekeeper-simple": {
+    "mobile": {
+      "page-gutter": 7
+    }
+  },
+  "scorekeeper-simple-play": {
+    "mobile": {
+      "page-gutter": 7
+    }
+  },
   "scorekeeper-new": {
     "mobile": {
-      "card-outline": 1
+      "card-outline": 1,
+      "page-gutter": 1
     },
     "desktop": {
       "card-outline": 1
+    }
+  },
+  "settings-history": {
+    "mobile": {
+      "tap-target-44": 2
     }
   },
   "admin-metrics": {
@@ -215,17 +275,39 @@
       "card-outline": 8
     }
   },
+  "tournaments-list": {
+    "mobile": {
+      "page-gutter": 6
+    }
+  },
+  "leagues": {
+    "mobile": {
+      "page-gutter": 7
+    }
+  },
+  "tournaments-list-past": {
+    "mobile": {
+      "page-gutter": 1
+    }
+  },
   "tournament-schedule-link": {
     "mobile": {
-      "card-outline": 2
+      "card-outline": 2,
+      "page-gutter": 2
     },
     "desktop": {
       "card-outline": 2
     }
   },
+  "tournament-overview": {
+    "mobile": {
+      "page-gutter": 2
+    }
+  },
   "tournament-teams": {
     "mobile": {
-      "card-outline": 1
+      "card-outline": 1,
+      "page-gutter": 2
     },
     "desktop": {
       "card-outline": 1
@@ -233,7 +315,8 @@
   },
   "tournament-schedule": {
     "mobile": {
-      "card-outline": 2
+      "card-outline": 2,
+      "page-gutter": 2
     },
     "desktop": {
       "card-outline": 2
@@ -241,15 +324,28 @@
   },
   "tournament-results": {
     "mobile": {
-      "card-outline": 3
+      "card-outline": 3,
+      "page-gutter": 2
     },
     "desktop": {
       "card-outline": 3
     }
   },
+  "tournament-discussion": {
+    "mobile": {
+      "tap-target-44": 1,
+      "page-gutter": 2
+    }
+  },
+  "tournament-public-guest": {
+    "mobile": {
+      "page-gutter": 2
+    }
+  },
   "tournament-public-member-of-none": {
     "mobile": {
-      "card-outline": 2
+      "card-outline": 2,
+      "page-gutter": 2
     },
     "desktop": {
       "card-outline": 2
@@ -269,6 +365,22 @@
     },
     "desktop": {
       "card-outline": 1
+    }
+  },
+  "tournament-solo-overview": {
+    "mobile": {
+      "page-gutter": 2
+    }
+  },
+  "tournament-make-teams": {
+    "mobile": {
+      "tap-target-44": 1
+    }
+  },
+  "tournament-make-teams-drawn": {
+    "mobile": {
+      "tap-target-44": 13,
+      "page-gutter": 1
     }
   },
   "privacy": {
