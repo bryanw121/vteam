@@ -84,6 +84,24 @@ function currentSessionId(): string {
  * from much earlier (#326: feed_first_paint read 22–26 hours there).
  */
 const moduleLoadedAt = Date.now()
+/**
+ * Native (#625): the first moment the app was in front. A launch iOS starts in the background
+ * (a push, a prefetch) counted minutes before anyone saw it, so its feed_first_paint read 132 s
+ * and 2,741 s; it now counts from when the app first became active.
+ */
+let nativeShownAt: number | null = null
+try {
+  if (Platform.OS !== 'web') {
+    if (AppState.currentState === 'active') nativeShownAt = moduleLoadedAt
+    else {
+      const sub = AppState.addEventListener('change', s => {
+        if (s !== 'active' || nativeShownAt !== null) return
+        nativeShownAt = Date.now()
+        sub.remove()
+      })
+    }
+  }
+} catch { /* tests without AppState */ }
 let webShownAt: number | null = null
 try {
   if (Platform.OS === 'web' && typeof document !== 'undefined' && typeof performance !== 'undefined') {
@@ -104,7 +122,7 @@ export function msSinceOpen(now: number = Date.now()): number | null {
   if (Platform.OS === 'web' && typeof performance !== 'undefined') {
     return webShownAt === null ? null : Math.round(performance.now() - webShownAt)
   }
-  return Math.max(0, now - moduleLoadedAt)
+  return Math.max(0, now - (nativeShownAt ?? moduleLoadedAt))
 }
 
 /** The web path this page loaded on (the Events feed is `/`). */
