@@ -332,6 +332,8 @@ export function createDb({ tables, views = {}, relationships = [], newId = defau
       if (sample && c in sample && !(c in r)) r[c] = now
     }
     if (table === 'app_events' && !('created_at' in r)) r.created_at = now
+    // The column's database default (#642: the mock saved null, which hid a join that didn't show elsewhere).
+    if (table === 'event_attendees' && r.status == null) r.status = 'attending'
     return r
   }
 

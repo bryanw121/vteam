@@ -78,7 +78,7 @@ test.describe('Tournament flow', () => {
     await expect(page).toHaveURL(/\/tournament\/[0-9a-f-]{36}$/, { timeout: 20_000 })
     tournamentUrl = page.url()
     await expect(page.getByText(TOURNAMENT_TITLE).first()).toBeVisible()
-    await expect(page.getByTestId('tournament-status').first()).toHaveText('Registration Open')
+    await expect(page.getByTestId('tournament-status').first()).toContainText('Sign-ups open')
   })
 
   test('host registers a team', async ({ page }) => {
@@ -136,7 +136,7 @@ test.describe('Tournament flow', () => {
     await pressWhenEnabled(page, 'result-save')
 
     // Status flips to Completed (points PR #100 awards on this), and the podium shows.
-    await expect(page.getByTestId('tournament-status').first()).toHaveText('Completed', { timeout: 20_000 })
+    await expect(page.getByTestId('tournament-status').first()).toContainText('Completed', { timeout: 20_000 })
     await openTab(page, 'results')
     const podium = page.getByTestId('tournament-podium')
     await expect(podium).toBeVisible()

@@ -919,6 +919,9 @@ export const shared = StyleSheet.create({
     position: 'absolute', left: -40, bottom: -70, width: 180, height: 180, borderRadius: radius.full,
     backgroundColor: colors.onPrimaryLine, opacity: 0.35,
   },
+  /** Back and the page's actions floating over a cover (#623: the tournament page, like the event page's). */
+  coverActions: { position: 'absolute', left: spacing.md, right: spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  coverActionsRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   eventHeroChip: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.white },
   eventHeroChipText: { fontFamily: fonts.bodyBold, fontSize: font.size.sm },
   eventHeroTitle: { fontFamily: fonts.display, fontSize: font.heading.xxl, lineHeight: 38, letterSpacing: -1, color: colors.white },

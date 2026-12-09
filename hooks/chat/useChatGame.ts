@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { invalidate, queryKey, useQuery } from '../../lib/query'
+import { invalidate, useQuery } from '../../lib/query'
+import { applySelf, selfStatusOf, writeSelf } from '../../lib/attendance'
+import { chatGameKey } from './chatGameKey'
 import { STALE } from '../../constants/cache'
 import { EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE } from '../../constants'
 import { toast } from '../../lib/toast'
@@ -16,10 +18,7 @@ const CHAT_GAME_SELECT =
 
 type Row = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
 
-/** Under the game's own key, so any change to the game (a join on its page, an edit) refreshes the card. */
-export function chatGameKey(eventId: string, userId: string | null): string {
-  return queryKey('event', eventId, 'chat-card', userId ?? 'guest')
-}
+export { chatGameKey }
 
 async function fetchChatGame(eventId: string, userId: string | null): Promise<ChatGameEvent | null> {
   const [game, mine] = await Promise.all([
@@ -54,14 +53,11 @@ export function useChatGame(eventId: string) {
     if (!userId || joining) return
     setJoining(true)
     try {
-      const { data, error } = await supabase
-        .from('event_attendees')
-        .insert({ event_id: eventId, user_id: userId })
-        .select('status')
-        .single()
-      if (error) throw error
-      track(ANALYTICS_EVENTS.chatGameJoined, { status: (data as { status?: string } | null)?.status ?? 'attending' })
-      if ((data as { status?: string } | null)?.status === 'waitlisted') {
+      const status = selfStatusOf(await writeSelf(eventId, userId, 'join'))
+      // Every place showing this game says so at once (#642), then the server's copy replaces it.
+      applySelf(eventId, userId, status)
+      track(ANALYTICS_EVENTS.chatGameJoined, { status: status ?? 'attending' })
+      if (status === 'waitlisted') {
         toast.show({ title: EVENT_JUST_FILLED_TITLE, message: EVENT_JUST_FILLED_BODY, variant: 'warning' })
       }
       invalidate(eventKeys.root(eventId))
