@@ -38,7 +38,6 @@ function MatchBox({ match, teamName, myTeamId, onPress, onPressTeam }: { match: 
       >
         {mine && <View style={{ width: 5, height: 5, borderRadius: 3, backgroundColor: theme.colors.primary }} />}
         <Text
-          numberOfLines={1}
           style={{
             flex: 1,
             fontFamily: won ? theme.fonts.bodyBold : theme.fonts.body,
