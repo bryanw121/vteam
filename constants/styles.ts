@@ -2,6 +2,9 @@ import { Platform, StyleSheet } from 'react-native'
 import { theme } from './theme'
 import { TAB_BAR } from './layout'
 
+/** A text field's size: 16 on web (iOS Safari zooms the page on smaller fields, #641), its own on native. */
+const fieldSize = (native: number) => (Platform.OS === 'web' ? theme.font.size.base : native)
+
 const { colors, spacing, font, radius, shadow, fonts } = theme
 
 /** Club page (#305): cover photo height and the avatar that overlaps its bottom edge. */
@@ -62,7 +65,7 @@ export const shared = StyleSheet.create({
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md + 2,
-    fontSize: font.size.md,
+    fontSize: fieldSize(font.size.md),
     color: colors.text,
   },
   inputMultiline:  { height: 100, textAlignVertical: 'top' },
@@ -1534,7 +1537,7 @@ export const shared = StyleSheet.create({
   hostSwitchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   hostFieldInput: {
     fontFamily: fonts.body,
-    fontSize: font.size.lgs,
+    fontSize: fieldSize(font.size.lgs),
     color: colors.text,
     fontWeight: '500',
     paddingVertical: 2,
@@ -1745,7 +1748,7 @@ export const shared = StyleSheet.create({
     backgroundColor: colors.card, borderRadius: 22, borderWidth: 1, borderColor: colors.border,
     paddingLeft: 14, paddingRight: spacing.xs, paddingVertical: spacing.xs, minHeight: 40, maxHeight: 120,
   },
-  chatInput: { flex: 1, paddingTop: 7, paddingBottom: 7, fontFamily: fonts.body, fontSize: font.size.md, color: colors.text, minHeight: 32 },
+  chatInput: { flex: 1, paddingTop: 7, paddingBottom: 7, fontFamily: fonts.body, fontSize: fieldSize(font.size.md), color: colors.text, minHeight: 32 },
   chatSend: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' },
   chatSendOn: { backgroundColor: colors.primary },
   chatImageViewer: { flex: 1, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
