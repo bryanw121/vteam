@@ -215,28 +215,12 @@
       "card-outline": 8
     }
   },
-  "tournament-teams": {
-    "mobile": {
-      "card-outline": 1
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
   "tournament-results": {
     "mobile": {
       "card-outline": 3
     },
     "desktop": {
       "card-outline": 3
-    }
-  },
-  "tournament-public-member-of-none": {
-    "mobile": {
-      "card-outline": 2
-    },
-    "desktop": {
-      "card-outline": 2
     }
   },
   "tournament-create": {
