@@ -2,7 +2,7 @@
 // Swipe a chat left to see each message's time (Dec 8 2026, like iMessage), before merge: on the
 // mocked export, a DM on a phone (real touch events) and a desktop (a mouse drag). While the finger
 // holds, every message's time shows and your own bubbles slide left; on release the times go and the
-// bubbles come back; an up/down drag still scrolls the chat. Also holds the Messenger-like width:
+// bubbles come back, and a quick second swipe shows them again; an up/down drag still scrolls the chat. Also holds the Messenger-like width:
 // a DM bubble starts within 16 px of the screen's edge. `--out <dir>` keeps screenshots.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -85,13 +85,23 @@ try {
       assert.ok(Math.abs((await bubbleX(page, own)) - restX) < 2, `${surface}: letting go brings the bubbles back`)
 
       if (phone) {
+        // Two swipes in quick succession: the second still shows the times (Dec 8 2026: the first
+        // swipe's interrupted spring-back hid them under the finger).
+        const cdp = await context.newCDPSession(page)
+        const from = { x: area.x + area.width * 0.8, y }, to = { x: area.x + area.width * 0.3, y }
+        await touchDrag(cdp, page, from, to, { steps: 6 })
+        await page.waitForTimeout(40)
+        let again = 0
+        await touchDrag(cdp, page, from, to, { steps: 6, hold: async () => { await page.waitForTimeout(250); again = await visibleTimes(page) } })
+        assert.ok(again >= 3, `phone: a quick second swipe still shows the times (${again} shown)`)
+        await page.waitForTimeout(700)
+
         // Up and down still scrolls the chat.
         const scrolled = () => page.getByTestId('chat-swipe-area').evaluate(root => {
           const n = [...root.querySelectorAll('*')].find(el => el.scrollHeight > el.clientHeight + 1 && /(auto|scroll)/.test(getComputedStyle(el).overflowY))
           return n ? n.scrollTop : window.scrollY
         })
         const before = await scrolled()
-        const cdp = await context.newCDPSession(page)
         await touchDrag(cdp, page, { x: area.x + area.width / 2, y: area.y + 120 }, { x: area.x + area.width / 2 + 4, y: area.y + 420 }, { steps: 16 })
         await page.waitForTimeout(500)
         assert.notEqual(await scrolled(), before, 'phone: a downward drag still scrolls the chat')
