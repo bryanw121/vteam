@@ -1797,6 +1797,10 @@ export const shared = StyleSheet.create({
   ecHeroWhere: { fontFamily: fonts.bodyMedium, fontSize: font.size.md, color: colors.subtext },
   ecHeroWho: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, minHeight: 26 },
   ecHeroClub: { marginTop: 6, fontFamily: fonts.body, fontSize: font.size.sm, color: colors.subtext },
+  // Day header over a list of games (#659): the Events feed, Search, your games and club pages.
+  dayHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm, paddingTop: spacing.md + 4, paddingBottom: spacing.xs },
+  dayHeaderTitle: { flexShrink: 1, fontFamily: fonts.display, fontSize: font.heading.sm, color: colors.text, letterSpacing: -0.3 },
+  dayHeaderCount: { fontFamily: fonts.body, fontSize: font.size.sm, fontWeight: font.weight.semibold, color: colors.subtext },
   ecHeroSpots: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: font.size.sm, color: colors.subtext },
   ecHeroBar: { marginTop: 10, height: 4, backgroundColor: colors.borderSoft, borderRadius: 2, overflow: 'hidden' },
   ecBarFill: { height: '100%', borderRadius: 2 },

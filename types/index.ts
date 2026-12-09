@@ -1778,6 +1778,17 @@ export type ScreenStateProps = {
   children?: import('react').ReactNode
 }
 
+/** `DayHeader` (#659): one day's title over its games. */
+export type DayHeaderProps = {
+  /** "Today", "Tomorrow" or "Sat, Dec 12" (`dayLabel`). */
+  label: string
+  /** Games under it; leave out to show no count. */
+  count?: number
+  testID?: string
+  style?: import('react-native').StyleProp<import('react-native').ViewStyle>
+  onLayout?: (e: import('react-native').LayoutChangeEvent) => void
+}
+
 export type EmptyStateProps = {
   icon?: IoniconName
   title: string
