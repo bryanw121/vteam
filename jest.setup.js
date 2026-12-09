@@ -26,3 +26,7 @@ jest.mock('@react-native-async-storage/async-storage', () =>
 const WORKLETS_MOCK = 'react-native-worklets/src/mock'
 jest.mock('react-native-worklets', () => require(WORKLETS_MOCK))
 jest.mock('react-native-reanimated', () => require('./__tests__/helpers/reanimatedMock'))
+
+// lib/imagePicker loads expo-image-picker with import(), which Jest can't run without
+// --experimental-vm-modules: hand tests the module (or their own jest.mock of it) synchronously.
+jest.mock('./lib/imagePicker', () => ({ loadImagePicker: async () => require('expo-image-picker') }))
