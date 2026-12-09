@@ -1,6 +1,6 @@
 import type {
   BracketPlan, Podium, SetScore, SetScoreDraft, TiebreakerKey, Tournament, TournamentMatchRow, TournamentPoolWithTeams,
-  TournamentResultWrites, TournamentStatus,
+  TournamentResultWrites, TournamentStatus, MyTournamentGame, MyTournamentResult,
 } from '../types'
 import {
   advanceFrom, bracketComplete, bracketPodium, keyedRows, planFromRows, resetChange, rowKey, slotColumn,
@@ -151,4 +151,56 @@ export function tournamentPodium(
     return plan ? bracketPodium(plan, keyedRows(bracketRows(matches), plan)) : null
   }
   return standingsPodium(computeStandings(teamIds, matches, tiebreakers))
+}
+
+const ordinal = (n: number) => `${n}${n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th'}`
+
+/**
+ * The viewer's team's tournament (#623): place from the podium, record, sets and points from the
+ * played games, and its pool finish. Pure; the same rows Results and the standings draw, so the
+ * numbers always agree.
+ */
+export function myTournamentResult(
+  teamId: string,
+  matches: readonly TournamentMatchRow[],
+  podium: Podium | null,
+  pools: readonly { poolKey: string; name: string; rows: readonly { teamId: string }[] }[],
+  placeLabels: readonly [string, string, string],
+): MyTournamentResult {
+  let wins = 0, losses = 0, setsWon = 0, setsLost = 0, pointDiff = 0
+  const games: MyTournamentGame[] = []
+  const mine = matches.filter(m => (m.team_a_id === teamId || m.team_b_id === teamId) && (m.winner_id || m.sets.length > 0))
+  for (const m of mine) {
+    const isA = m.team_a_id === teamId
+    for (const s of m.sets) {
+      const us = isA ? s.team_a_score : s.team_b_score
+      const them = isA ? s.team_b_score : s.team_a_score
+      pointDiff += us - them
+      if (us > them) setsWon++
+      else if (them > us) setsLost++
+    }
+    const won = m.winner_id ? m.winner_id === teamId : null
+    if (won === true) wins++
+    if (won === false) losses++
+    const pool = m.pool_id ? pools.find(p => p.poolKey === m.pool_id)?.name : null
+    games.push({
+      id: m.id,
+      won,
+      opponentId: isA ? m.team_b_id : m.team_a_id,
+      stage: m.stage === 'bracket' ? (m.bracket_round_name ?? 'Bracket') : (pool ?? 'Pool play'),
+      score: m.sets.map(s => (isA ? `${s.team_a_score}-${s.team_b_score}` : `${s.team_b_score}-${s.team_a_score}`)).join(', '),
+    })
+  }
+  games.sort((x, y) => {
+    const a = matches.find(m => m.id === x.id)!
+    const b = matches.find(m => m.id === y.id)!
+    return (b.scheduled_at ?? '').localeCompare(a.scheduled_at ?? '') || (b.round ?? 0) - (a.round ?? 0) || (b.match_number ?? 0) - (a.match_number ?? 0)
+  })
+  const placeIndex = !podium ? null : podium.first === teamId ? 0 : podium.second === teamId ? 1 : podium.thirds.includes(teamId) ? 2 : null
+  let poolFinish: string | null = null
+  for (const p of pools) {
+    const i = p.rows.findIndex(r => r.teamId === teamId)
+    if (i >= 0) { poolFinish = `${ordinal(i + 1)} · ${p.name}`; break }
+  }
+  return { place: placeIndex === null ? null : placeLabels[placeIndex], placeIndex, wins, losses, setsWon, setsLost, pointDiff, poolFinish, games }
 }
