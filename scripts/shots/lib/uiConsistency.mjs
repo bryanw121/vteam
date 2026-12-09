@@ -16,6 +16,7 @@ export const RULES = {
   'font-token': 'A font size that is not a theme.font token (size, heading, emoji, watermark) at the default text size.',
   'tap-target-44': `On a phone, a button or link smaller than ${TAP_MIN} pt in either direction (inline text links excepted).`,
   'page-overflow': 'The page scrolls sideways (wider than the viewport).',
+  'input-zoom': 'On a phone, a visible text field under 16 px: iPhone Safari zooms the page when it gets focus and stays zoomed (#641). Draw TextInput from components/ui/Text (it floors web fields at 16) and size field styles with font.size.base on web.',
   'card-overflow': 'Something spills out of a card (Nov 30 2026: the share button hung over the card edge and covered the ⋯ menu): a control laid over a card that reaches its edge, two laid-over controls that cover each other, or text wider than its own box. Keep overlays inside the card (8 pt from the edge), give the card room for them, and give text room.',
   'button-shape': 'A filled action (primary, ink or lavender fill, up to 60 pt tall, with a label) that is not a pill. Use Button, or radius.full on the drawn control.',
   'card-outline': 'A card drawn with a 1 px border-coloured outline and no shadow (#443: the inbox was the last outlined list). Cards sit on the page with theme.shadow.card and no outline (shared.card); inputs, chips and pills are not cards.',
@@ -116,6 +117,9 @@ export function judge(m, { viewport, tokens, actionFills = [], outlineColor = nu
     // A pill (chip, search field) or a small box (an icon tile) is not a card.
     if (b.color !== outlineColor || b.radius < 10 || b.radius >= b.h / 2 - 1 || b.w < 120 || b.h < 40) continue
     add('card-outline', `"${b.label}" ${b.w}×${b.h}, radius ${b.radius}`)
+  }
+  if (viewport === 'mobile') {
+    for (const f of m.fields ?? []) if (f.size < 16) add('input-zoom', `"${f.label}" ${f.size}px`)
   }
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
@@ -281,5 +285,16 @@ export const MEASURE_IN_PAGE = () => {
     outlined.push({ label: short(el.innerText || el.getAttribute('aria-label') || ''), color: s.borderTopColor, radius: parseFloat(s.borderTopLeftRadius) || 0, w: Math.round(b.width), h: Math.round(b.height) })
   }
 
-  return { texts, controls, backs, nativeTitles, cardOverflows, outlined, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+  // Text fields on screen and their computed size (#641: under 16 px zooms iPhone Safari).
+  const fields = []
+  for (const el of document.querySelectorAll('input, textarea, [contenteditable="true"]')) {
+    if (el instanceof HTMLInputElement && /^(checkbox|radio|range|hidden|button|submit|file|color)$/i.test(el.type)) continue
+    const r = el.getBoundingClientRect()
+    if (r.width < 2 || r.height < 2 || r.bottom < 0 || r.top > innerHeight * 3) continue
+    const cs = getComputedStyle(el)
+    if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue
+    const label = (el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('data-testid') || el.tagName).slice(0, 40)
+    fields.push({ label, size: Math.round(parseFloat(cs.fontSize) * 10) / 10 })
+  }
+  return { texts, controls, backs, nativeTitles, cardOverflows, outlined, fields, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }
