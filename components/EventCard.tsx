@@ -10,7 +10,7 @@ import { RsvpButton } from './eventCard/RsvpButton'
 import { shared, theme } from '../constants'
 import { eventPrefetchProps } from '../hooks/event/prefetch'
 import { useEventCardActions } from '../hooks/useEventCardActions'
-import { eventCardModel } from '../utils/eventCardModel'
+import { endedLine, eventCardModel } from '../utils/eventCardModel'
 import type { EventCardProps, RowEventCardProps } from '../types'
 import { ClubPaint } from './club/ClubPaint'
 import { clubStyleOf } from '../utils/clubStyle'
@@ -34,7 +34,7 @@ function spotsText(m: ReturnType<typeof eventCardModel>, maxAttendees: number | 
 
 // ─── EventCard: phone feed, search, history, hosted, club page, recap ─────────
 
-function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hosted = false }: EventCardProps) {
+function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hosted = false, underDayHeader = false }: EventCardProps) {
   const m = useMemo(() => eventCardModel(event, currentUserId), [event, currentUserId])
   const { open, rsvp, rsvpLoading } = useEventCardActions(event, { from, onRsvp, rsvpPending })
   const place = [event.location, m.surfaceLabel].filter(Boolean).join(' · ')
@@ -69,7 +69,7 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
           <View style={shared.ecHeroInfo}>
             {/* Line 1: time pill · place */}
             <View style={shared.ecHeroWhen}>
-              <TimePill label={m.time} testID="event-card-time" />
+              <TimePill label={underDayHeader ? m.time : `${m.dayLabel} · ${m.time}`} testID="event-card-time" />
               {!!place && (
                 <Text style={[shared.ecHeroWhere, { flexGrow: 1, flexShrink: 1, flexBasis: 110 }]}>
                   {place}
@@ -79,12 +79,12 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
             {/* Line 2: avatars · spots left */}
             <View style={shared.ecHeroWho}>
               <AttendeeStack previews={m.previews} overflow={m.overflow} variant="hero" />
-              <Text style={shared.ecHeroSpots}>
-                {spotsText(m, event.max_attendees)}
+              <Text style={shared.ecHeroSpots} testID={m.ended ? 'event-card-ended' : undefined}>
+                {m.ended ? endedLine(m, !!currentUserId && event.created_by === currentUserId) : spotsText(m, event.max_attendees)}
               </Text>
             </View>
           </View>
-          {onRsvp && (
+          {onRsvp && !m.ended && (
             <RsvpButton variant="hero" isAttending={m.isAttending} awaiting={m.awaiting} loading={rsvpLoading} onToggle={() => void rsvp(m.isAttending)} />
           )}
         </View>
@@ -151,11 +151,11 @@ function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, fr
         <View style={shared.ecRowPeople}>
           <AttendeeStack previews={m.previews} overflow={m.overflow} variant="row" />
           <View style={shared.ecRowCapacity}>
-            <Text style={shared.ecRowCountText}>
-              {spotsText(m, event.max_attendees)}
+            <Text style={shared.ecRowCountText} testID={m.ended ? 'event-card-ended' : undefined}>
+              {m.ended ? endedLine(m, !!currentUserId && event.created_by === currentUserId) : spotsText(m, event.max_attendees)}
             </Text>
           </View>
-          {onRsvp && (
+          {onRsvp && !m.ended && (
             <RsvpButton variant="row" isAttending={m.isAttending} awaiting={m.awaiting} loading={rsvpLoading} onToggle={() => void rsvp(m.isAttending)} />
           )}
         </View>

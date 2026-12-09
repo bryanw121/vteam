@@ -17,3 +17,4 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Chat bubbles are wider and reach closer to the edges of the screen, like Messenger, with the other person's picture beside their messages.
 - Mark all read: one tap on the Chat tab clears every unread chat.
 - Paying on a host's Squarespace site doesn't put you in a game by itself anymore: join the game in VTeam first, then pay. Hosts see store payments from people who didn't join under Payments.
+- Every game says its day: Search, Games I played, Games I host and club pages group games under the day, like Events. Games that are over say who went instead of spots left.

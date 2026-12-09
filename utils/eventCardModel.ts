@@ -1,7 +1,7 @@
 import { theme } from '../constants/theme'
 import { SURFACE_LABELS } from '../constants/events'
-import { eventAttendeeDisplayCount, surfaceOf } from './index'
-import { cityParts } from './cityTime'
+import { dayLabel, eventAttendeeDisplayCount, eventLocalDateKey, parseEventDate, surfaceOf } from './index'
+import { cityParts, cityToday } from './cityTime'
 import type { EventCardModel, EventWithDetails, Tag } from '../types'
 
 /**
@@ -56,7 +56,23 @@ function tagsOf(event: EventWithDetails, category: string): Tag[] {
     .sort((a, b) => a.display_order - b.display_order) ?? []
 }
 
-export function eventCardModel(event: EventWithDetails, userId: string | null | undefined): EventCardModel {
+/** Over: start + length (two hours when unset) has passed, the rule the game page uses (`isEventOver`). */
+export function cardEnded(event: Pick<EventWithDetails, 'event_date' | 'duration_minutes'>, now: number): boolean {
+  return now > parseEventDate(event.event_date).getTime() + (event.duration_minutes ?? 120) * 60_000
+}
+
+/**
+ * A finished game's line instead of "N spots left" (#659): who came, and whether the viewer
+ * played or hosted it. Nobody can join a game that's over, so the card offers nothing to tap.
+ */
+export function endedLine(m: Pick<EventCardModel, 'attendeeCount' | 'isAttending'>, hostedByViewer: boolean): string {
+  const went = `${m.attendeeCount} went`
+  if (hostedByViewer) return `You hosted · ${went}`
+  if (m.isAttending) return `You played · ${went}`
+  return went
+}
+
+export function eventCardModel(event: EventWithDetails, userId: string | null | undefined, now: number = Date.now()): EventCardModel {
   const isAttending = !!userId && (
     event.my_attendance != null
       ? event.my_attendance.some(a => a.user_id === userId && isAttendingRow(a))
@@ -83,5 +99,7 @@ export function eventCardModel(event: EventWithDetails, userId: string | null | 
     overflow: attendeeCount > previews.length ? attendeeCount - previews.length : 0,
     surfaceLabel: surface ? SURFACE_LABELS[surface] : null,
     ...cardDateParts(event.event_date),
+    dayLabel: dayLabel(eventLocalDateKey(event.event_date), cityToday(now)),
+    ended: cardEnded(event, now),
   }
 }
