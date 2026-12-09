@@ -428,6 +428,11 @@ jobs:
       - name: Chat swipe browser check
         if: success() || failure()
         run: node scripts/shots/chat-swipe-flow.mjs --dist dist-mock --out a11y-report/chat-swipe
+      # One answer everywhere (#642): join on a chat card, leave on the game page, and the chat card
+      # says Join game again on the first frame back, with every read held.
+      - name: Join sync browser check
+        if: success() || failure()
+        run: node scripts/shots/join-sync-flow.mjs --dist dist-mock --out a11y-report/join-sync
       # Sheets are a centred dialog on desktop and a bottom sheet on phones (Nov 2026: the sign-up
       # sheet sat at the bottom of a desktop window with nothing behind it).
       - name: Sheet check (dialog on desktop, bottom sheet on phones)

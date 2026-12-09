@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import * as ImagePicker from 'expo-image-picker'
+import type * as ImagePicker from 'expo-image-picker'
 import { replaceStoredFile, removeStoredFile } from '../../lib/storedFile'
 import { Sentry } from '../../lib/sentry'
 import { AVATARS_BUCKET, AVATAR_MAX_FILE_BYTES } from '../../constants'
@@ -7,6 +7,7 @@ import { useSession } from '../../contexts/session'
 import { resolveProfileAvatarUriWithError } from '../../utils'
 import type { AvatarUploader, Profile, ProfilePatch } from '../../types'
 import { toast } from '../../lib/toast'
+import { loadImagePicker } from '../../lib/imagePicker'
 
 const TOO_BIG = 'Photo must be smaller than 3 MB. Please try again.'
 
@@ -47,13 +48,14 @@ export function useAvatarUploader({ profile, updateProfile, onSaved, onToast }: 
 
   const pick = useCallback(async () => {
     try {
-      const perm = await ImagePicker.requestMediaLibraryPermissionsAsync()
+      const Picker = await loadImagePicker()
+      const perm = await Picker.requestMediaLibraryPermissionsAsync()
       if (!perm.granted) {
         toast.show({ title: 'Photo access needed', message: 'Allow photo library access to upload a profile picture.', variant: 'warning' })
         return
       }
-      const result = await ImagePicker.launchImageLibraryAsync({
-        mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      const result = await Picker.launchImageLibraryAsync({
+        mediaTypes: Picker.MediaTypeOptions.Images,
         allowsEditing: true, aspect: [1, 1], quality: 0.6,
       })
       if (result.canceled) return
