@@ -13,10 +13,19 @@ import { eventKeys } from '../event/keys'
 import { FEED_PREFIX } from '../feed/state'
 import type { ChatGameEvent } from '../../types'
 
-const CHAT_GAME_SELECT =
-  'id, title, event_date, duration_minutes, location, surface, max_attendees, price, requires_approval, cancelled_at, created_by, event_attendees_attending(count)'
+import { CHAT_GAME_SELECT } from '../../constants/selects'
 
-type Row = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
+export type ChatGameRow = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
+
+/** The card's game from a read of `CHAT_GAME_SELECT` and the viewer's row (shared with the messages read, #643). */
+export function chatGameFromRow(row: ChatGameRow, myStatus: string | null | undefined): ChatGameEvent {
+  const { event_attendees_attending, ...rest } = row
+  return {
+    ...rest,
+    attending: Number(event_attendees_attending?.[0]?.count ?? 0),
+    my_status: myStatus === 'attending' || myStatus === 'waitlisted' || myStatus === 'requested' ? myStatus : null,
+  }
+}
 
 export { chatGameKey }
 
@@ -29,13 +38,7 @@ async function fetchChatGame(eventId: string, userId: string | null): Promise<Ch
   ])
   if (game.error) throw game.error
   if (!game.data) return null
-  const row = game.data as unknown as Row
-  const status = (mine.data as { status?: string } | null)?.status
-  return {
-    ...row,
-    attending: Number(row.event_attendees_attending?.[0]?.count ?? 0),
-    my_status: status === 'attending' || status === 'waitlisted' || status === 'requested' ? status : null,
-  }
+  return chatGameFromRow(game.data as unknown as ChatGameRow, (mine.data as { status?: string } | null)?.status)
 }
 
 /**

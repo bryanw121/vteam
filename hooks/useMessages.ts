@@ -27,6 +27,9 @@ import {
 } from './useConversations'
 import type { DebouncedCall, MessageRecord, MessageWithDetails, PendingSend, ReplySnapshot, SenderProfile } from '../types'
 import { toProfileBrief } from './useMyProfile'
+import { CHAT_GAME_SELECT } from '../constants/selects'
+import { chatGameKey } from './chat/chatGameKey'
+import { chatGameFromRow, type ChatGameRow } from './chat/useChatGame'
 
 const PROFILE_BRIEF = 'id, username, first_name, last_name, avatar_url, selected_border'
 
@@ -97,17 +100,38 @@ async function fetchReply(id: string): Promise<ReplySnapshot | null> {
   return (data as ReplySnapshot | null) ?? null
 }
 
-async function fetchPage(conversationId: string, before?: string): Promise<MessageWithDetails[]> {
+/**
+ * A game sent in chat comes with its message (#643): the card's facts and the viewer's own row,
+ * filtered to the viewer, so the card draws with its bubble instead of after two more reads each.
+ */
+const MESSAGE_PAGE_SELECT = `${MESSAGE_SELECT}, game:events(${CHAT_GAME_SELECT}, my:event_attendees(status, user_id))`
+
+type GameEmbed = ChatGameRow & { my?: { status: string | null; user_id: string }[] | null }
+
+/** Puts each embedded game in the card's cache, so `useChatGame` finds it there; drops the embed from the row. */
+function seedChatGames(rows: Array<MessageWithDetails & { game?: GameEmbed | null }>, userId: string): MessageWithDetails[] {
+  return rows.map(({ game, ...row }) => {
+    if (game?.id) {
+      const { my, ...facts } = game
+      setQueryData(chatGameKey(game.id, userId), chatGameFromRow(facts, my?.find(m => m.user_id === userId)?.status))
+    }
+    return row as MessageWithDetails
+  })
+}
+
+async function fetchPage(conversationId: string, userId: string | null, before?: string): Promise<MessageWithDetails[]> {
   let query = supabase
     .from('messages')
-    .select(MESSAGE_SELECT)
+    .select(userId ? MESSAGE_PAGE_SELECT : MESSAGE_SELECT)
     .eq('conversation_id', conversationId)
     .order('created_at', { ascending: false })
     .limit(PAGE_SIZE)
+  if (userId) query = query.eq('game.my.user_id', userId)
   if (before) query = query.lt('created_at', before)
   const { data, error } = await query
   if (error) throw error
-  const rows = (data ?? []) as MessageWithDetails[]
+  const raw = (data ?? []) as unknown as Array<MessageWithDetails & { game?: GameEmbed | null }>
+  const rows = userId ? seedChatGames(raw, userId) : (raw as MessageWithDetails[])
   rows.forEach(r => rememberProfile(r.profiles))
   // Newest first — the order the inverted native list wants.
   return attachReplyTo(rows)
@@ -171,7 +195,7 @@ export function useMessages(conversationId: string) {
     setHasMore(true)
     oldestCreatedAt.current = null
     pendingSends.current.clear()
-    fetchPage(conversationId)
+    fetchPage(conversationId, userId)
       .then(rows => {
         if (gen !== generation.current) return
         setMessages(prev => mergeLatestPage(prev, rows))
@@ -186,14 +210,14 @@ export function useMessages(conversationId: string) {
         setError(new Error(e?.message ?? 'Failed to load messages'))
         setLoading(false)
       })
-  }, [conversationId, setMessages, scheduleMarkRead])
+  }, [conversationId, userId, setMessages, scheduleMarkRead])
 
   const loadMore = useCallback(async () => {
     if (!hasMore || !oldestCreatedAt.current || loadingMore.current) return
     loadingMore.current = true
     const gen = generation.current
     try {
-      const rows = await fetchPage(conversationId, oldestCreatedAt.current)
+      const rows = await fetchPage(conversationId, userId, oldestCreatedAt.current)
       if (gen !== generation.current) return
       // Older page goes to the END of the array (highest index = visual top of inverted list)
       setMessages(prev => {
@@ -207,13 +231,13 @@ export function useMessages(conversationId: string) {
     } finally {
       loadingMore.current = false
     }
-  }, [conversationId, hasMore, setMessages])
+  }, [conversationId, userId, hasMore, setMessages])
 
   /** Re-read the newest page and merge it in (older pages and unsent rows stay). Pull to refresh and reconnect. */
   const refresh = useCallback(async () => {
     const gen = generation.current
     try {
-      const rows = await fetchPage(conversationId)
+      const rows = await fetchPage(conversationId, userId)
       if (gen !== generation.current) return
       setMessages(prev => mergeLatestPage(prev, rows))
       if (!oldestCreatedAt.current) {
@@ -225,7 +249,7 @@ export function useMessages(conversationId: string) {
     } catch (e) {
       console.error('[useMessages] refresh error:', (e as { message?: string })?.message)
     }
-  }, [conversationId, setMessages])
+  }, [conversationId, userId, setMessages])
 
   const reconnectRefresh = useRef<DebouncedCall | null>(null)
   const refreshRef = useRef(refresh)
