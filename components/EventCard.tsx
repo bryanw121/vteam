@@ -34,7 +34,7 @@ function spotsText(m: ReturnType<typeof eventCardModel>, maxAttendees: number | 
 
 // ─── EventCard: phone feed, search, history, hosted, club page, recap ─────────
 
-function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hosted = false, underDayHeader = false }: EventCardProps) {
+function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hosted = false, underDayHeader = false, viewerWent = false }: EventCardProps) {
   const m = useMemo(() => eventCardModel(event, currentUserId), [event, currentUserId])
   const { open, rsvp, rsvpLoading } = useEventCardActions(event, { from, onRsvp, rsvpPending })
   const place = [event.location, m.surfaceLabel].filter(Boolean).join(' · ')
@@ -80,7 +80,7 @@ function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, frien
             <View style={shared.ecHeroWho}>
               <AttendeeStack previews={m.previews} overflow={m.overflow} variant="hero" />
               <Text style={shared.ecHeroSpots} testID={m.ended ? 'event-card-ended' : undefined}>
-                {m.ended ? endedLine(m, !!currentUserId && event.created_by === currentUserId) : spotsText(m, event.max_attendees)}
+                {m.ended ? endedLine({ ...m, isAttending: m.isAttending || viewerWent }, !!currentUserId && event.created_by === currentUserId) : spotsText(m, event.max_attendees)}
               </Text>
             </View>
           </View>

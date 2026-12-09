@@ -52,6 +52,8 @@ export type EventCardProps = {
    * `__tests__/eventCardDay.test.ts` fails when a file passes this without drawing a `DayHeader`.
    */
   underDayHeader?: boolean
+  /** The list already knows the viewer played (Games I played), when the row carries no attendance. */
+  viewerWent?: boolean
 }
 
 export type RowEventCardProps = EventCardProps & {

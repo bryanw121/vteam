@@ -88,6 +88,7 @@ export default function ProfileHistoryScreen() {
                         currentUserId={userId}
                         from={`/settings/history?filter=${historyFilter}`}
                         underDayHeader
+                        viewerWent={historyFilter === 'attended'}
                       />
                     ))}
                   </View>

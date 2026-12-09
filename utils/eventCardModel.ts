@@ -57,7 +57,7 @@ function tagsOf(event: EventWithDetails, category: string): Tag[] {
 }
 
 /** Over: start + length (two hours when unset) has passed, the rule the game page uses (`isEventOver`). */
-export function cardEnded(event: Pick<EventWithDetails, 'event_date' | 'duration_minutes'>, now: number): boolean {
+export function cardEnded(event: { event_date: string; duration_minutes?: number | null }, now: number): boolean {
   return now > parseEventDate(event.event_date).getTime() + (event.duration_minutes ?? 120) * 60_000
 }
 
