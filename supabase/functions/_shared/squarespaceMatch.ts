@@ -9,8 +9,8 @@
  * was placed after they joined, and the item hasn't paid for anything before. The amount doesn't
  * matter (a discount code still counts) and neither does the timer running out (the server lets a
  * late payer back in even over the limit). One spot per unit bought, the oldest first. An item
- * with no joined player comes back unmatched; the server still lets its buyer in when the email
- * is a vteam account and the product is one upcoming game, else it goes to the host.
+ * with no joined player comes back unmatched and only goes on the host's list: nobody is seated
+ * without joining in vteam (Dec 8 2026; record_payment_matches and the event_payment_holds guard).
  */
 
 /** The parts of a Squarespace order this uses (Commerce Orders API). */
