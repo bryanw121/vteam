@@ -889,6 +889,14 @@ export const shared = StyleSheet.create({
     backgroundColor: theme.colors.primary, ...theme.shadow.md,
     ...(Platform.OS === 'web' ? ({ cursor: 'pointer', touchAction: 'manipulation' } as object) : null),
   },
+  chatTimeHeader: {
+    textAlign: 'center',
+    fontFamily: theme.fonts.bodySemiBold,
+    fontSize: theme.font.size.xs,
+    color: theme.colors.subtext,
+    marginTop: theme.spacing.md,
+    marginBottom: theme.spacing.sm,
+  },
   chatNewMessagesLabel: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.onPrimary },
   chatListEdge: { alignItems: 'center', justifyContent: 'center', minHeight: theme.spacing.md, paddingVertical: theme.spacing.xs },
   // EventHero's height with a one-line title (18 padding, pills, title, location), so the

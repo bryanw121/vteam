@@ -192,6 +192,12 @@ function rpcHandlers(db, signedIn, now) {
       if (m) m.last_read_at = new Date(Math.max(nowMs, Date.now())).toISOString()
       return null
     },
+    mark_all_conversations_read: () => {
+      const unread = new Set(myConversations().filter(c => c.unread_count > 0).map(c => c.conversation_id))
+      const at = new Date(Math.max(nowMs, Date.now())).toISOString()
+      for (const m of db.rowsOf('conversation_members')) if (m.user_id === ME && unread.has(m.conversation_id)) m.last_read_at = at
+      return unread.size
+    },
     mark_notification_read: () => null,
     // The public tournament page (#282): `shared` mirrors the upcoming tournament, as the real function would answer.
     get_public_tournament: ({ p_id } = {}) => {

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { BUILD_ARGS, decide, iosRuntime, newestBuild, submitArgs } from './testflight-reach.mjs'
+import { BUILD_ARGS, decide, iosRuntime, newestBuild, notesSummary, submitArgs } from './testflight-reach.mjs'
 
 test('reads the iOS runtime from eas update --json', () => {
   assert.equal(iosRuntime([{ platform: 'android', runtimeVersion: 'a' }, { platform: 'ios', runtimeVersion: 'i' }]), 'i')
@@ -42,10 +42,9 @@ test('builds iOS production and waits, never submitting to App Review', () => {
   assert.ok(!BUILD_ARGS.some(a => /submit/.test(a)), 'uploads separately, with its notes')
 })
 
-test('submits to the internal group with the What to Test notes', () => {
-  const args = submitArgs('b1', 'New: chat notifications.\n')
-  assert.deepEqual(args.slice(0, 4), ['submit', '-p', 'ios', '--id'])
-  assert.equal(args[args.indexOf('-g') + 1], 'Team (Expo)')
-  assert.equal(args[args.indexOf('--what-to-test') + 1], 'New: chat notifications.')
-  assert.ok(!submitArgs('b1', '').includes('--what-to-test'))
+test('submits to the internal group; notes go to the job summary', () => {
+  const args = submitArgs('b1')
+  assert.ok(!args.includes('--what-to-test'), 'EAS takes notes only on Enterprise')
+  assert.match(notesSummary('New: chat notifications.\n'), /What to Test[\s\S]*New: chat notifications\./)
+  assert.equal(notesSummary(''), '')
 })

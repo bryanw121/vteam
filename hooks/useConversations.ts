@@ -16,6 +16,7 @@ import {
 } from '../utils/chatUtils'
 import type { ConversationLookupRow, ConversationRow, MessageRecord, SenderProfile } from '../types'
 import { profileBriefKey } from './useMyProfile'
+import { clearReadPushes } from '../lib/appBadge'
 
 /**
  * The shared conversations store: one `get_my_conversations` result per user
@@ -75,6 +76,11 @@ export const MARK_READ_RETRY_MS = [1_000, 4_000] as const
 let sessionEpoch = 0
 const retryTimers = new Set<ReturnType<typeof setTimeout>>()
 
+/** Whether this conversation is on screen (a push for it then shows no banner). */
+export function isConversationOpen(conversationId: string): boolean {
+  return openConversations.has(conversationId)
+}
+
 /** A room registers while mounted: new messages there don't bump its unread count (the room marks them read). */
 export function markConversationOpen(conversationId: string): () => void {
   openConversations.set(conversationId, (openConversations.get(conversationId) ?? 0) + 1)
@@ -110,7 +116,29 @@ export function markConversationReadLocally(userId: string, conversationId: stri
  */
 export function markConversationRead(userId: string, conversationId: string): void {
   markConversationReadLocally(userId, conversationId)
+  void clearReadPushes({ conversationId })
   void saveRead(userId, conversationId, 0, sessionEpoch)
+}
+
+/**
+ * "Mark all read" on the Chat list: zero every conversation in the shared store now, then save it
+ * with one `mark_all_conversations_read` call. Resolves with how many chats the server marked;
+ * on a failure the store is recounted (so the counts come back) and the error is thrown.
+ */
+export async function markAllConversationsRead(userId: string): Promise<number> {
+  const key = conversationsKey(userId)
+  const rows = getQueryData<ConversationRow[]>(key) ?? []
+  const unread = rows.filter(r => r.unread_count > 0).map(r => r.conversation_id)
+  unread.forEach(id => markConversationReadLocally(userId, id))
+  unread.forEach(id => void clearReadPushes({ conversationId: id }))
+  const epoch = sessionEpoch
+  const { data, error } = await supabase.rpc('mark_all_conversations_read')
+  if (epoch !== sessionEpoch) return 0
+  scheduleInvalidate(key)
+  if (error) throw error
+  const now = Date.now()
+  unread.forEach(id => ownReads.set(id, now))
+  return Number(data ?? 0)
 }
 
 async function saveRead(userId: string, conversationId: string, attempt: number, epoch: number): Promise<void> {

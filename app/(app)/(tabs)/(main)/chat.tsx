@@ -6,7 +6,10 @@ import { Image } from 'expo-image'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter, Stack } from 'expo-router'
 import { theme, shared, CHAT_TAB_INDEX } from '../../../../constants'
-import { useConversations } from '../../../../hooks/useConversations'
+import { markAllConversationsRead, useConversations } from '../../../../hooks/useConversations'
+import { toast } from '../../../../lib/toast'
+import { track } from '../../../../lib/analytics'
+import { ANALYTICS_EVENTS } from '../../../../constants/analytics'
 import { supabase } from '../../../../lib/supabase'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { useOpenDm } from '../../../../hooks/useOpenDm'
@@ -189,6 +192,22 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
 
   const { openDm: openDM } = useOpenDm()
 
+  // "Mark all read": only there while something is unread, gone once it's tapped.
+  const unreadChats = useMemo(() => visibleConversations.filter(r => (r.unread_count ?? 0) > 0).length, [visibleConversations])
+  const [markingAll, setMarkingAll] = useState(false)
+  const markAllRead = useCallback(async () => {
+    if (markingAll) return
+    setMarkingAll(true)
+    try {
+      const marked = await markAllConversationsRead(myId)
+      track(ANALYTICS_EVENTS.chatReadAll, { chats: marked })
+    } catch (e) {
+      toast.error("Couldn't mark your chats read", e, { label: 'Retry', onPress: () => void markAllRead() })
+    } finally {
+      setMarkingAll(false)
+    }
+  }, [markingAll, myId])
+
   function openConversation(row: ConversationRow) {
     clearUnread(row.conversation_id)
     router.push(routes.conversation(row.conversation_id))
@@ -224,6 +243,24 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
 
   const listHeader = (
     <>
+      {unreadChats > 0 && (
+        <View style={styles.unreadRow}>
+          <Text style={styles.unreadText} testID="chat-unread-summary">
+            {unreadChats === 1 ? '1 unread chat' : `${unreadChats} unread chats`}
+          </Text>
+          <TouchableOpacity
+            onPress={() => void markAllRead()}
+            disabled={markingAll}
+            accessibilityRole="button"
+            accessibilityLabel="Mark all chats read"
+            style={styles.readAll}
+            testID="chat-read-all"
+          >
+            <Ionicons name="checkmark-done" size={18} color={theme.colors.primaryText} />
+            <Text style={styles.readAllText}>Mark all read</Text>
+          </TouchableOpacity>
+        </View>
+      )}
       {clubChats.length > 0 && (
         <>
           <Text style={styles.section} accessibilityRole="header">Club chats</Text>
@@ -353,5 +390,15 @@ const styles = StyleSheet.create({
     marginTop: theme.spacing.md,
     marginBottom: theme.spacing.sm,
   },
+  unreadRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingLeft: theme.spacing.sm,
+    marginTop: theme.spacing.xs,
+  },
+  unreadText: { fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, flexShrink: 1 },
+  readAll: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: theme.spacing.sm },
+  readAllText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.primaryText },
   tiles: { gap: 12, paddingHorizontal: theme.spacing.sm, paddingBottom: theme.spacing.xs },
 })

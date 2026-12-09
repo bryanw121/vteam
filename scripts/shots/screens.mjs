@@ -151,6 +151,8 @@ export const SCREENS = {
   'search-guest': { route: '/search?q=zilker', signedIn: false, ready: 'Grass Triples at Zilker', sources: ['app/(app)/search.tsx', 'hooks/useSearch.ts'] },
 
   // ── Chat ────────────────────────────────────────────────────────────────
+  // Mark all read (Dec 8 2026): the line over the list while chats are unread, and the list once tapped.
+  'chat-read-all': { route: '/chat', ready: 'Jordan', actions: [{ tap: 'chat-read-all' }, { wait: 600 }], sources: ['app/(app)/(tabs)/(main)/chat.tsx', 'hooks/useConversations.ts'] },
   'chat-list': { route: '/chat', ready: 'Jordan', sources: ['app/(app)/(tabs)/(main)/chat.tsx', 'hooks/useConversations.ts', 'hooks/useChatUnread.tsx', 'hooks/useOpenDm.ts'] },
   'chat-conversation': {
     route: `/chat/${IDS.conversation.jordan}`, ready: 'Bringing the good ball',
@@ -161,6 +163,10 @@ export const SCREENS = {
     actions: [{ contextClick: 'Emma and I are in' }, { wait: 400 }, { click: 'Delete' }, { wait: 400 }],
     sources: ['app/(app)/chat/[id].tsx', 'components/ReactionPicker.tsx', 'components/ui/useConfirmDialog.tsx'],
   },
+  // Send a game in chat (Dec 8 2026): the share sheet (vteam people first, then the outside row) and the card in a chat.
+  'event-send-sheet': { route: `/event/${E.sundaySand}`, ready: 'Butler Park', actions: [{ tap: 'event-share-button' }, { wait: 500 }], sources: ['components/share/**', 'hooks/chat/useSendGame.ts', 'utils/sendGame.ts', 'components/event/EventHeaderActions.tsx'] },
+  'event-send-picked': { route: `/event/${E.sundaySand}`, ready: 'Butler Park', actions: [{ tap: 'event-share-button' }, { wait: 500 }, { tap: `send-game-face-c:${IDS.conversation.jordan}` }, { tap: `send-game-face-c:${IDS.conversation.clubChat}` }, { wait: 200 }], sources: ['components/share/**', 'utils/sendGame.ts'] },
+  'chat-game': { route: `/chat/${IDS.conversation.priya}`, ready: 'Need one more', sources: ['components/chat/ChatGameCard.tsx', 'hooks/chat/useChatGame.ts', 'utils/chatGame.ts', 'components/MessageBubble.tsx'] },
   'chat-club': { route: `/chat/${IDS.conversation.clubChat}`, ready: 'shared album', sources: ['app/(app)/chat/**', 'components/chat/**', 'hooks/chat/**', 'utils/chatComposer.ts', 'components/ChatMessageList*.tsx', 'components/MessageBubble.tsx'] },
 
   // ── Profile ─────────────────────────────────────────────────────────────

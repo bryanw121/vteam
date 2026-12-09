@@ -12,6 +12,8 @@ import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { Button } from '../Button'
 import { IconButton } from '../ui'
 import { AnchorOptionsMenu } from '../AnchorOptionsMenu'
+import { SendGameSheetSlot } from '../share/SendGameSheetSlot'
+import { useSession } from '../../contexts/session'
 import type { AnchorMenuOption, AnchorRect, IoniconName } from '../../types'
 import type { ViewInstance } from 'react-native'
 
@@ -58,10 +60,15 @@ function ShareMenuItem({ icon, label, onPress, active }: { icon: IoniconName; la
  * longer a mis-tap away from Edit.
  *
  * Floats over the event cover on every platform. On web Share opens a dropdown
- * (copy link / Web Share); on native the OS share sheet. Every surface shares the same https link.
+ * (copy link / Web Share); on native the OS share sheet. Signed-in players get `SendGameSheet`
+ * instead: vteam people first, then the same outside options. Every surface shares the same https link.
  */
 export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canManage, deleting, onBack, onEdit, onDelete, onManageCohosts }: Props) {
   const insets = useSafeAreaInsets()
+  const { userId } = useSession()
+  const [sendOpen, setSendOpen] = useState(false)
+  // Mounted from the first Share on, so the page reads no chats until someone shares.
+  const [sendUsed, setSendUsed] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
   const [overflowAnchor, setOverflowAnchor] = useState<AnchorRect | null>(null)
@@ -72,6 +79,13 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
   const link = shareUrl(routes.event(eventId, tab === 1 || tab === 2 ? { tab } : {}))
 
   async function handleShare() {
+    // Signed in: vteam people first, like sending a reel, then the outside row (Dec 8 2026).
+    if (userId) {
+      track(ANALYTICS_EVENTS.shareTapped, { surface: 'event', method: 'send_sheet' })
+      setSendUsed(true)
+      setSendOpen(true)
+      return
+    }
     if (IS_WEB) {
       setMenuOpen(v => !v)
       return
@@ -173,6 +187,14 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
           </>
         )}
       </View>
+      {sendUsed && <SendGameSheetSlot
+        visible={sendOpen}
+        onDismiss={() => setSendOpen(false)}
+        eventId={eventId}
+        title={title}
+        eventDate={eventDate}
+        link={link}
+      />}
       <AnchorOptionsMenu
         visible={overflowAnchor !== null}
         anchor={overflowAnchor}

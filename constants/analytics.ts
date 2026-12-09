@@ -49,6 +49,8 @@ export const ANALYTICS_EVENTS = {
   /** The "Get a reminder?" line under You're going (#189). props: { action: shown | enable | install | dismiss, state } */
   webPushNudge: 'web_push_nudge',
   pushAsk: 'push_ask',
+  /** How a push step ended on a phone (Dec 7 2026), once per app run. props: { step: register | state | enable, outcome, reason, platform } */
+  pushSetup: 'push_setup',
   /** A guest tapped Join / Join waitlist / Request and was sent to sign up (#229). props: { action } */
   joinIntentSaved: 'join_intent_saved',
   /** Back on the game after signing in. props: { outcome: joined | not_now | skipped | expired, offer? } */
@@ -71,6 +73,13 @@ export const ANALYTICS_EVENTS = {
   findATeamOpened: 'find_a_team_opened',
   /** Shared an event. props: { surface: 'event', method: share_sheet | web_share | copy_link } */
   shareTapped: 'share_tapped',
+  /** A game sent in vteam chat from the share sheet (Dec 8 2026): {targets, note, new_dms}. */
+  gameSent: 'game_sent',
+  /** Join tapped on a game card in chat: {status}. */
+  chatGameJoined: 'chat_game_joined',
+  chatReadAll: 'chat_read_all',
+  /** A game card in chat opened its game page: {label}. */
+  chatGameOpened: 'chat_game_opened',
   /** Changed the Events feed filters (not the restore on open). props: { filter, surface } */
   feedFilterChanged: 'feed_filter_changed',
   /** A saved Events filter (#557). props: { action: saved | applied | renamed | deleted, notify } */
@@ -176,6 +185,7 @@ export const PASSIVE_EVENTS: readonly string[] = [
   ANALYTICS_EVENTS.payHoldReleased,
   ANALYTICS_EVENTS.payReminderShown,
   ANALYTICS_EVENTS.playerSetupShown,
+  ANALYTICS_EVENTS.pushSetup,
   ANALYTICS_EVENTS.recapShown,
   ANALYTICS_EVENTS.screenLoadFailed,
   ANALYTICS_EVENTS.screenView,

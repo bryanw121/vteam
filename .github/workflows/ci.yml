@@ -423,6 +423,11 @@ jobs:
       - name: Graph reading browser check
         if: success() || failure()
         run: node scripts/shots/chart-scrub-flow.mjs --dist dist-mock --out a11y-report/chart-scrub
+      # Swipe a chat left for each message's time (Dec 8 2026): touch and mouse, release hides them,
+      # scroll kept, and DM bubbles reach the screen's edges like Messenger.
+      - name: Chat swipe browser check
+        if: success() || failure()
+        run: node scripts/shots/chat-swipe-flow.mjs --dist dist-mock --out a11y-report/chat-swipe
       # Sheets are a centred dialog on desktop and a bottom sheet on phones (Nov 2026: the sign-up
       # sheet sat at the bottom of a desktop window with nothing behind it).
       - name: Sheet check (dialog on desktop, bottom sheet on phones)

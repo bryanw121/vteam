@@ -1,9 +1,11 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, KeyboardAvoidingView, Platform } from 'react-native'
+import type { ViewStyle } from 'react-native'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import type { TextInputInstance } from 'react-native'
 import { ReportSheet } from '../../../components/ReportSheet'
-import { theme } from '../../../constants'
+import { theme, shared } from '../../../constants'
+import { Text } from '../../../components/ui/Text'
 import { useSession } from '../../../contexts/session'
 import { useMessages } from '../../../hooks/useMessages'
 import { useConversationRow } from '../../../hooks/useConversations'
@@ -13,6 +15,8 @@ import { useClubMentionables } from '../../../hooks/chat/useClubMentionables'
 import { useBadWordPrompt } from '../../../hooks/chat/useBadWordPrompt'
 import { AnchorOptionsMenu } from '../../../components/AnchorOptionsMenu'
 import { MessageBubble } from '../../../components/MessageBubble'
+import { lastOfRuns, timeHeaders } from '../../../utils/chatTimeline'
+import { ChatRevealContext, useChatSwipe } from '../../../hooks/chat/useChatSwipe'
 import { ChatMessageList } from '../../../components/ChatMessageList'
 import { ReactionPicker } from '../../../components/ReactionPicker'
 import { ChatRoomHeader } from '../../../components/chat/ChatRoomHeader'
@@ -131,16 +135,22 @@ export default function ChatRoomScreen() {
   }, [convRow, myId, router, confirmSilenceUser])
 
   const { setReplyTo, startEdit } = composer
+  // One time line per stretch of conversation instead of a time under every message.
+  const headers = useMemo(() => timeHeaders(messages), [messages])
+  // Messenger-style: in a DM the other person's picture sits beside the last message of each run.
+  const runEnds = useMemo(() => lastOfRuns(messages, headers), [messages, headers])
   // One bubble; the platform list (ChatMessageList / .web) owns ordering and scrolling.
   const renderMessage = useCallback((item: MessageWithDetails) => {
     const isOwn = item.sender_id === myId
     const senderSilenced = !isOwn && silencedUserIds.has(item.sender_id)
     const replySilenced = !!(item.reply_to?.profiles?.id && silencedUserIds.has(item.reply_to.profiles.id))
-    return (
+    const header = headers.get(item.id)
+    const bubble = (
       <MessageBubble
         message={item}
         isOwn={isOwn}
         showAvatar={isClub}
+        peerAvatar={isClub || isOwn ? undefined : runEnds.has(item.id) ? 'show' : 'space'}
         contentSuppressed={senderSilenced}
         replyContentSuppressed={replySilenced}
         onViewPeerProfilePress={uid => router.push(routes.profileOf(uid))}
@@ -151,8 +161,16 @@ export default function ChatRoomScreen() {
         onRetryPress={msg => void retryMessage(msg.id)}
       />
     )
-  }, [myId, isClub, silencedUserIds, router, confirmSilenceUser, retryMessage, setReplyTo])
+    if (!header) return bubble
+    return (
+      <View>
+        <Text style={shared.chatTimeHeader} accessibilityRole="header" testID="chat-time-header">{header}</Text>
+        {bubble}
+      </View>
+    )
+  }, [myId, isClub, silencedUserIds, router, confirmSilenceUser, retryMessage, setReplyTo, headers, runEnds])
 
+  const swipe = useChatSwipe()
   const blurComposer = useCallback(() => inputRef.current?.blur(), [])
 
   const replyTo = composer.replyTo
@@ -187,6 +205,9 @@ export default function ChatRoomScreen() {
             onRetry={() => void handleChatRoomRefresh()}
           />
         ) : (
+          <ChatRevealContext.Provider value={swipe.reveal}>
+          {/* Swipe left anywhere on the chat to see each message's time (useChatSwipe). */}
+          <View style={chatSwipeArea} {...swipe.panHandlers} testID="chat-swipe-area">
           <ChatMessageList
             messages={messages}
             myId={myId}
@@ -197,6 +218,8 @@ export default function ChatRoomScreen() {
             onRefresh={() => void handleChatRoomRefresh()}
             onUserDrag={blurComposer}
           />
+          </View>
+          </ChatRevealContext.Provider>
         )}
         <ChatComposer ref={inputRef} composer={composer} isClub={isClub} replyLabel={replyLabel} replyBody={replyBody} />
       </KeyboardAvoidingView>
@@ -257,3 +280,6 @@ export default function ChatRoomScreen() {
     </View>
   )
 }
+
+// Clips the times waiting off the right edge; on the web, vertical scrolling stays the browser's.
+const chatSwipeArea = { flex: 1, overflow: 'hidden', ...(Platform.OS === 'web' ? { touchAction: 'pan-y' } : null) } as ViewStyle

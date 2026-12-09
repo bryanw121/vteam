@@ -1,6 +1,6 @@
 {
   "_notes": {
-    "about": "Accepted text size findings (#605): screen → \"<viewport>@<text size>\" → rule → count. Shrink-only: run `npm run text:baseline` after a fix; never raise a count to get a PR through."
+    "about": "Accepted text size findings (#605): screen \u2192 \"<viewport>@<text size>\" \u2192 rule \u2192 count. Shrink-only: run `npm run text:baseline` after a fix; never raise a count to get a PR through."
   },
   "admin-metrics-people": {
     "small@large": {
@@ -28,16 +28,16 @@
   },
   "chat-list": {
     "small@small": {
-      "text-clamped": 3
+      "text-clamped": 2
     },
     "small@default": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "small@large": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "small@xlarge": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "mobile@small": {
       "text-clamped": 1
@@ -46,10 +46,10 @@
       "text-clamped": 1
     },
     "mobile@large": {
-      "text-clamped": 3
+      "text-clamped": 2
     },
     "mobile@xlarge": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "desktop@small": {
       "text-clamped": 1
@@ -453,6 +453,96 @@
     },
     "small@xlarge": {
       "text-clamped": 3
+    }
+  },
+  "chat-read-all": {
+    "small@small": {
+      "text-clamped": 2
+    },
+    "small@default": {
+      "text-clamped": 2
+    },
+    "small@large": {
+      "text-clamped": 3
+    },
+    "small@xlarge": {
+      "text-clamped": 3
+    },
+    "mobile@small": {
+      "text-clamped": 1
+    },
+    "mobile@default": {
+      "text-clamped": 1
+    },
+    "mobile@large": {
+      "text-clamped": 2
+    },
+    "mobile@xlarge": {
+      "text-clamped": 2
+    },
+    "desktop@small": {
+      "text-clamped": 1
+    },
+    "desktop@default": {
+      "text-clamped": 1
+    },
+    "desktop@large": {
+      "text-clamped": 1
+    },
+    "desktop@xlarge": {
+      "text-clamped": 1
+    }
+  },
+  "event-send-picked": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 1
+    },
+    "small@xlarge": {
+      "text-clamped": 1
+    },
+    "mobile@small": {
+      "text-clamped": 1
+    },
+    "mobile@default": {
+      "text-clamped": 1
+    },
+    "mobile@large": {
+      "text-clamped": 1
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
+    }
+  },
+  "event-send-sheet": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 1
+    },
+    "small@xlarge": {
+      "text-clamped": 1
+    },
+    "mobile@small": {
+      "text-clamped": 1
+    },
+    "mobile@default": {
+      "text-clamped": 1
+    },
+    "mobile@large": {
+      "text-clamped": 1
+    },
+    "mobile@xlarge": {
+      "text-clamped": 1
     }
   }
 }

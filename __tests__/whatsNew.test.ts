@@ -21,7 +21,8 @@ describe('TestFlight "What to Test" notes', () => {
   })
   it('go with every build a merge uploads, to the internal group only', () => {
     expect(reach).toMatch(/readFileSync\('docs\/whats-new\.md'/)
-    expect(reach).toMatch(/'--what-to-test'/)
+    expect(reach).toMatch(/summary\(notesSummary\(notes\)\)/)
+    expect(reach).not.toMatch(/'--what-to-test'/) // EAS sends notes only on Enterprise (Dec 8 2026)
     expect(reach).toMatch(/INTERNAL_GROUP = 'Team \(Expo\)'/)
     expect(reach).not.toMatch(/'--auto-submit|external_groups|--external/)
   })

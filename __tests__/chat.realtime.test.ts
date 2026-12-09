@@ -96,7 +96,7 @@ const themProfile = { id: THEM, username: 'jexy', first_name: 'Jex', last_name: 
 
 function record(over: Partial<MessageRecord> = {}): MessageRecord {
   return {
-    id: 'm-new', conversation_id: 'c1', sender_id: THEM, content: 'hi', image_url: null, reply_to_id: null,
+    id: 'm-new', conversation_id: 'c1', sender_id: THEM, content: 'hi', image_url: null, event_id: null, reply_to_id: null,
     created_at: '2026-10-24T20:00:00.000Z', deleted_at: null, edited_at: null, ...over,
   }
 }

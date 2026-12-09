@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react'
-import { View, Image, Pressable, TouchableOpacity, Platform } from 'react-native'
+import { Animated, View, Image, Pressable, TouchableOpacity, Platform } from 'react-native'
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants/theme'
@@ -9,8 +9,12 @@ import type { MessageWithDetails } from '../types'
 import { profileAvatarSmallUri } from '../utils'
 import { useChatImageUrl } from '../hooks/useChatImageUrl'
 import type { ViewInstance } from 'react-native'
-import { cityDate, cityTime } from '../utils/cityTime'
+import { cityTime } from '../utils/cityTime'
 import { hitV, TAP_MIN } from '../utils/hitArea'
+import { ChatGameCard } from './chat/ChatGameCard'
+import { InitialsTile } from './club/ClubListParts'
+import { useChatReveal } from '../hooks/chat/useChatSwipe'
+import { SWIPE_REVEAL } from '../utils/chatSwipe'
 
 /** The author line's drawn height (font xs, one line): its link pads up to 44 pt from this. */
 const AUTHOR_LINE = 14
@@ -21,6 +25,11 @@ type Props = {
   message: MessageWithDetails
   isOwn: boolean
   showAvatar: boolean
+  /**
+   * Direct messages, like Messenger: the other person's picture beside the last message of each run
+   * of theirs ('show'), and the same space kept empty beside the others so their bubbles line up ('space').
+   */
+  peerAvatar?: 'show' | 'space'
   /** When true (incoming only), hide body/media/reactions — user silenced sender. */
   contentSuppressed?: boolean
   /** When true, reply quote text is hidden (quoted author is silenced). */
@@ -45,6 +54,7 @@ export function MessageBubble({
   message,
   isOwn,
   showAvatar,
+  peerAvatar,
   contentSuppressed = false,
   replyContentSuppressed = false,
   onViewPeerProfilePress,
@@ -56,11 +66,17 @@ export function MessageBubble({
 }: Props) {
   const peerKebabWrapRef = useRef<ViewInstance>(null)
   const [peerMenuVisible, setPeerMenuVisible] = useState(false)
+  // Times show once per group of messages (a line above it, chatTimeline); tapping a message shows its own.
+  const [timeShown, setTimeShown] = useState(false)
+  // Swiping the chat left slides your own bubbles and every message's time in from the right.
+  const reveal = useChatReveal()
   const [peerMenuAnchor, setPeerMenuAnchor] = useState<AnchorRect | null>(null)
 
   const deleted = !!message.deleted_at
   const hiddenIncoming = !isOwn && contentSuppressed
-  const hasText = !deleted && !hiddenIncoming && !!message.content
+  // A game sent in chat (Dec 8 2026) draws as its card; its text is only for older builds and previews.
+  const hasGame = !deleted && !hiddenIncoming && !!message.event_id
+  const hasText = !deleted && !hiddenIncoming && !hasGame && !!message.content
   const hasImage = !deleted && !hiddenIncoming && !!message.image_url
   // chat-images is private: stored paths (and legacy public URLs) need a signed URL.
   const imageUri = useChatImageUrl(hasImage ? message.image_url : null)
@@ -71,6 +87,8 @@ export function MessageBubble({
     reactionGroups[r.emoji] = (reactionGroups[r.emoji] ?? 0) + 1
   }
   const reactions = Object.entries(reactionGroups)
+  // Room under the bubble for the reactions that hang off it, when no status or time line is there.
+  const reactionRoom = !hiddenIncoming && reactions.length > 0 && !(message._failed || message._sending || timeShown)
 
   const bubbleBg = isOwn ? theme.colors.primary : theme.colors.card
   const bubbleText = isOwn ? theme.colors.white : theme.colors.text
@@ -116,7 +134,7 @@ export function MessageBubble({
   const bubblePressable = (
     <Pressable
       delayLongPress={350}
-      onPress={failed && onRetryPress ? () => onRetryPress(message) : undefined}
+      onPress={failed && onRetryPress ? () => onRetryPress(message) : () => setTimeShown(v => !v)}
       accessibilityRole={failed ? 'button' : undefined}
       accessibilityLabel={failed ? 'Message not sent. Tap to retry' : undefined}
       onLongPress={hiddenIncoming ? undefined : e => {
@@ -145,7 +163,7 @@ export function MessageBubble({
               ? 'Message'
               : (message.reply_to.profiles ? displayName(message.reply_to.profiles) : 'Message')}
           </Text>
-          <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext }} numberOfLines={1}>
+          <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext }}>
             {replyContentSuppressed
               ? 'Hidden — you silenced this person'
               : message.reply_to.deleted_at
@@ -160,7 +178,7 @@ export function MessageBubble({
       {/* Bubble + overlapping reactions */}
       <View style={{ position: 'relative', marginBottom: !hiddenIncoming && reactions.length > 0 ? 14 : 0 }}>
         <View style={{
-          backgroundColor: deleted || hiddenIncoming ? 'transparent' : bubbleBg,
+          backgroundColor: deleted || hiddenIncoming ? 'transparent' : hasGame ? theme.colors.card : bubbleBg,
           borderRadius: 18,
           borderBottomLeftRadius: !isOwn ? 4 : 18,
           borderBottomRightRadius: isOwn ? 4 : 18,
@@ -190,6 +208,7 @@ export function MessageBubble({
             </Text>
           ) : (
             <>
+              {hasGame && <ChatGameCard eventId={message.event_id!} fallbackText={message.content} />}
               {hasImage && (
                 <Pressable onPress={() => { if (imageUri) onImagePress?.(imageUri) }} disabled={!imageUri}>
                   <Image
@@ -252,7 +271,8 @@ export function MessageBubble({
         )}
       </View>
 
-      {/* Timestamp / sending / failed indicator */}
+      {/* Sending / failed, or this message's time once tapped. Otherwise nothing: the group's time is above it. */}
+      {failed || message._sending || timeShown ? (
       <Text style={{
         fontFamily: failed ? theme.fonts.bodySemiBold : theme.fonts.body,
         fontSize: theme.font.size.xs,
@@ -263,6 +283,9 @@ export function MessageBubble({
       }}>
         {failed ? 'Not sent · Tap to retry' : message._sending ? 'Sending…' : messageTime(message.created_at)}
       </Text>
+      ) : reactionRoom ? (
+        <View style={{ height: REACTION_ROOM }} />
+      ) : null}
     </Pressable>
   )
 
@@ -273,18 +296,23 @@ export function MessageBubble({
 
   return (
     <>
-    <View
+    <View style={{ position: 'relative' }}>
+    <Animated.View
       style={{
         flexDirection: isOwn ? 'row-reverse' : 'row',
         alignItems: 'flex-end',
-        marginHorizontal: theme.spacing.md,
+        // Messenger-like: bubbles reach close to the edges; an avatar column only in club chats.
+        marginHorizontal: CHAT_EDGE,
         marginBottom: 4,
         gap: 8,
         opacity: message._sending ? 0.6 : failed ? 0.85 : 1,
+        transform: isOwn && reveal ? [{ translateX: reveal.offset }] : [],
       }}
     >
-      <View style={{ width: 28 }}>
-        {!isOwn && showAvatar && (
+      {!isOwn && (showAvatar || peerAvatar) ? (
+      // Level with the bubble's bottom, not with the room kept under it for reactions.
+      <View style={{ width: 28, marginBottom: reactionRoom ? REACTION_ROOM : 0 }}>
+        {(showAvatar || peerAvatar === 'show') && (
           <Pressable
             disabled={!openAuthor}
             onPress={openAuthor}
@@ -293,23 +321,28 @@ export function MessageBubble({
             accessibilityRole={openAuthor ? 'link' : undefined}
             accessibilityLabel={openAuthor ? authorLinkLabel : undefined}
           >
+          {!hiddenIncoming && message.profiles ? (
+            // Their photo, else their initials on their colour, like the chat list (and Messenger).
+            <InitialsTile
+              name={displayName(message.profiles)}
+              uri={profileAvatarSmallUri(message.profiles.avatar_url) ?? null}
+              size={28} radius={14} initialsSize={theme.font.size.xs}
+            />
+          ) : (
           <View style={{
             width: 28, height: 28, borderRadius: 14,
             backgroundColor: theme.colors.border,
             alignItems: 'center', justifyContent: 'center',
-            overflow: 'hidden',
           }}>
-            {!hiddenIncoming && profileAvatarSmallUri(message.profiles?.avatar_url) ? (
-              <Image source={{ uri: profileAvatarSmallUri(message.profiles?.avatar_url)! }} style={{ width: 28, height: 28 }} />
-            ) : (
-              <Ionicons name="person" size={14} color={theme.colors.subtext} />
-            )}
+            <Ionicons name="person" size={14} color={theme.colors.subtext} />
           </View>
+          )}
           </Pressable>
         )}
       </View>
+      ) : null}
 
-      <View style={{ maxWidth: '72%', alignItems: isOwn ? 'flex-end' : 'flex-start' }}>
+      <View style={{ maxWidth: BUBBLE_MAX_WIDTH, alignItems: isOwn ? 'flex-end' : 'flex-start' }}>
         {!isOwn && showAvatar && message.profiles && (
           <View style={{
             flexDirection: 'row',
@@ -355,6 +388,24 @@ export function MessageBubble({
 
         {bubblePressable}
       </View>
+    </Animated.View>
+    {reveal?.active ? (
+      <Animated.View
+        pointerEvents="none"
+        importantForAccessibility="no-hide-descendants"
+        accessibilityElementsHidden
+        style={{
+          position: 'absolute', right: CHAT_EDGE, top: 0, bottom: 4,
+          width: SWIPE_REVEAL - 8, justifyContent: 'center', alignItems: 'flex-end',
+          opacity: reveal.offset.interpolate({ inputRange: [-SWIPE_REVEAL, 0], outputRange: [1, 0] }),
+          transform: [{ translateX: Animated.add(reveal.offset, SWIPE_REVEAL) }],
+        }}
+      >
+        <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }} numberOfLines={1}>
+          {messageTime(message.created_at)}
+        </Text>
+      </Animated.View>
+    ) : null}
     </View>
 
     <AnchorOptionsMenu
@@ -370,17 +421,15 @@ export function MessageBubble({
   )
 }
 
+/** Space between the bubbles and the screen's edges (Messenger and iMessage keep it small). */
+const CHAT_EDGE = 12
+/** Height the reactions hang below a bubble. */
+const REACTION_ROOM = 14
+/** How wide a bubble may grow. */
+const BUBBLE_MAX_WIDTH = '80%'
+
 function messageTime(iso: string): string {
-  const d = new Date(iso)
-  const now = new Date()
-  const diffDays = Math.floor((now.getTime() - d.getTime()) / 86400000)
-  if (diffDays === 0) {
-    return cityTime(d, { hour: '2-digit', minute: '2-digit' })
-  }
-  if (diffDays < 7) {
-    return cityDate(d, { weekday: 'short' }) + ' ' + cityTime(d, { hour: '2-digit', minute: '2-digit' })
-  }
-  return cityDate(d, { month: 'short', day: 'numeric' })
+  return cityTime(new Date(iso))
 }
 
 export { REACTION_EMOJIS }
