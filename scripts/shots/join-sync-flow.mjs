@@ -3,6 +3,8 @@
 // frame, without waiting for a refetch. On the mocked export, phone and desktop:
 //   1. Chat card → Join game: the card says "You're going"; its game page shows Leave game.
 //   2. Game page → Leave game → Back: the chat card says "Join game" again straight away.
+// And (#643) opening the chat reads the game with its message: no events / event_attendees read
+// for the card, and the card is never drawn as its grey loading box.
 // Before #642 the chat card kept its old answer for 30 s after a change on the game page.
 // `--out <dir>` keeps screenshots.
 import assert from 'node:assert/strict'
@@ -39,8 +41,13 @@ try {
     const page = await context.newPage()
     try {
       await installSupabaseMock(page, { now, signedIn: true, seenIds: loadSeenIds(process.cwd()), relationships: loadRelationships(process.cwd()) })
+      const cardReads = []
+      page.on('request', r => { if (r.method() === 'GET' && /\/rest\/v1\/(events|event_attendees)\?/.test(r.url())) cardReads.push(r.url()) })
       await page.goto(`${server.url}/chat/${IDS.conversation.priya}`, { waitUntil: 'load' })
       await page.getByTestId('chat-game-card').first().waitFor({ timeout: 60_000 })
+      await page.waitForTimeout(500)
+      assert.deepEqual(cardReads, [], `${surface}: the game card came with its message (#643), no extra reads`)
+      assert.equal(await page.getByTestId('chat-game-loading').count(), 0, `${surface}: no grey loading box`)
       assert.equal(await cardLabel(page), 'Join game', `${surface}: the card starts on Join game`)
 
       // 1. Join from the chat card.

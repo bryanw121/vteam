@@ -6,6 +6,7 @@
  */
 import { test, expect } from '@playwright/test'
 import { BUDDY_ID, RUN, SEED_DM_ID, daysFromNow, ok, refused, signIn, sweep, type Me } from './helpers'
+import { CHAT_GAME_SELECT } from '../../constants/selects'
 
 test.describe.configure({ mode: 'serial' })
 
@@ -54,6 +55,12 @@ test('send a game in chat: the message carries it, and a deleted game leaves the
   const after1 = await ok('card read after join', () => me.db.from('events').select('event_attendees_attending(count)').eq('id', gameId).single()) as { event_attendees_attending: { count: number }[] }
   expect(after1.event_attendees_attending[0].count).toBe(1)
   const mine = await ok('my row', () => me.db.from('event_attendees').select('status').eq('event_id', gameId).eq('user_id', me.id).maybeSingle()) as { status: string }
+  // The messages read embeds the game and only the viewer's row (#643), as useMessages asks for it.
+  const withGame = await ok('messages read with the game', () => me.db.from('messages')
+    .select(`id, event_id, game:events(${CHAT_GAME_SELECT}, my:event_attendees(status, user_id))`)
+    .eq('id', msg.id).eq('game.my.user_id', me.id).single()) as { game: { id: string; my: { user_id: string; status: string }[] } | null }
+  expect(withGame.game?.id).toBe(gameId)
+  expect(withGame.game?.my).toEqual([{ user_id: me.id, status: mine.status }])
   expect(mine.status).toBe('attending')
   await ok('delete game', () => me.db.from('events').delete().eq('id', gameId))
   const after = await ok('read back', () => me.db.from('messages').select('event_id, content').eq('id', msg.id).single()) as { event_id: string | null; content: string }
