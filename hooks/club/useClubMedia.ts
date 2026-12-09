@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react'
 import { Platform } from 'react-native'
-import * as ImagePicker from 'expo-image-picker'
 import { supabase } from '../../lib/supabase'
 import { toast } from '../../lib/toast'
 import { CLUB_AVATARS_BUCKET } from '../../constants'
@@ -8,6 +7,7 @@ import { resolveClubAvatarUri } from '../../utils'
 import { clubMediaColumn, clubMediaPath } from '../../utils/clubForm'
 import { replaceStoredFile } from '../../lib/storedFile'
 import type { ClubMediaKind, ClubWithDetails } from '../../types'
+import { loadImagePicker } from '../../lib/imagePicker'
 
 /** Upload a club photo, point the club at it, then remove the one it replaced. Toasts on failure; true when saved. */
 export async function uploadClubPhoto(club: Pick<ClubWithDetails, 'id' | 'avatar_url' | 'cover_url'>, kind: ClubMediaKind, file: Blob, mimeType: string): Promise<boolean> {
@@ -77,12 +77,13 @@ export function useClubMedia(club: ClubWithDetails | null, onSaved: () => void) 
       return
     }
     void (async () => {
-      const permission = await ImagePicker.requestMediaLibraryPermissionsAsync()
+      const Picker = await loadImagePicker()
+      const permission = await Picker.requestMediaLibraryPermissionsAsync()
       if (!permission.granted) {
         toast.show({ title: 'Photo access needed', message: 'Allow access to your photo library.', variant: 'warning' })
         return
       }
-      const result = await ImagePicker.launchImageLibraryAsync({
+      const result = await Picker.launchImageLibraryAsync({
         mediaTypes: ['images'],
         allowsEditing: true,
         aspect: kind === 'avatar' ? [1, 1] : [3, 1],

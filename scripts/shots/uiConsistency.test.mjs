@@ -63,6 +63,12 @@ test('content inside the 24 pt gutter is a finding on phones only (#626)', () =>
   assert.deepEqual(judge(m, { viewport: 'desktop', tokens }).counts, {})
 })
 
+test('a text field under 16 px is a finding on phones only (#641)', () => {
+  const m = { fields: [{ label: 'Message', size: 14 }, { label: 'Search', size: 16 }, { label: 'Title', size: 15.9 }] }
+  assert.deepEqual(judge(m, { viewport: 'mobile', tokens }).counts, { 'input-zoom': 2 })
+  assert.deepEqual(judge(m, { viewport: 'desktop', tokens }).counts, {})
+})
+
 test('a page wider than the viewport is a finding', () => {
   assert.deepEqual(judge({ docWidth: 420, viewportWidth: 390 }, { viewport: 'mobile', tokens }).counts, { 'page-overflow': 1 })
   // Something spilling out of a card counts once per instance (Nov 30 2026: the share button).

@@ -1,6 +1,8 @@
 import { useCallback, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { invalidate, queryKey, useQuery } from '../../lib/query'
+import { invalidate, useQuery } from '../../lib/query'
+import { applySelf, selfStatusOf, writeSelf } from '../../lib/attendance'
+import { chatGameKey } from './chatGameKey'
 import { STALE } from '../../constants/cache'
 import { EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE } from '../../constants'
 import { toast } from '../../lib/toast'
@@ -11,15 +13,21 @@ import { eventKeys } from '../event/keys'
 import { FEED_PREFIX } from '../feed/state'
 import type { ChatGameEvent } from '../../types'
 
-const CHAT_GAME_SELECT =
-  'id, title, event_date, duration_minutes, location, surface, max_attendees, price, requires_approval, cancelled_at, created_by, event_attendees_attending(count)'
+import { CHAT_GAME_SELECT } from '../../constants/selects'
 
-type Row = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
+export type ChatGameRow = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
 
-/** Under the game's own key, so any change to the game (a join on its page, an edit) refreshes the card. */
-export function chatGameKey(eventId: string, userId: string | null): string {
-  return queryKey('event', eventId, 'chat-card', userId ?? 'guest')
+/** The card's game from a read of `CHAT_GAME_SELECT` and the viewer's row (shared with the messages read, #643). */
+export function chatGameFromRow(row: ChatGameRow, myStatus: string | null | undefined): ChatGameEvent {
+  const { event_attendees_attending, ...rest } = row
+  return {
+    ...rest,
+    attending: Number(event_attendees_attending?.[0]?.count ?? 0),
+    my_status: myStatus === 'attending' || myStatus === 'waitlisted' || myStatus === 'requested' ? myStatus : null,
+  }
 }
+
+export { chatGameKey }
 
 async function fetchChatGame(eventId: string, userId: string | null): Promise<ChatGameEvent | null> {
   const [game, mine] = await Promise.all([
@@ -30,13 +38,7 @@ async function fetchChatGame(eventId: string, userId: string | null): Promise<Ch
   ])
   if (game.error) throw game.error
   if (!game.data) return null
-  const row = game.data as unknown as Row
-  const status = (mine.data as { status?: string } | null)?.status
-  return {
-    ...row,
-    attending: Number(row.event_attendees_attending?.[0]?.count ?? 0),
-    my_status: status === 'attending' || status === 'waitlisted' || status === 'requested' ? status : null,
-  }
+  return chatGameFromRow(game.data as unknown as ChatGameRow, (mine.data as { status?: string } | null)?.status)
 }
 
 /**
@@ -54,14 +56,11 @@ export function useChatGame(eventId: string) {
     if (!userId || joining) return
     setJoining(true)
     try {
-      const { data, error } = await supabase
-        .from('event_attendees')
-        .insert({ event_id: eventId, user_id: userId })
-        .select('status')
-        .single()
-      if (error) throw error
-      track(ANALYTICS_EVENTS.chatGameJoined, { status: (data as { status?: string } | null)?.status ?? 'attending' })
-      if ((data as { status?: string } | null)?.status === 'waitlisted') {
+      const status = selfStatusOf(await writeSelf(eventId, userId, 'join'))
+      // Every place showing this game says so at once (#642), then the server's copy replaces it.
+      applySelf(eventId, userId, status)
+      track(ANALYTICS_EVENTS.chatGameJoined, { status: status ?? 'attending' })
+      if (status === 'waitlisted') {
         toast.show({ title: EVENT_JUST_FILLED_TITLE, message: EVENT_JUST_FILLED_BODY, variant: 'warning' })
       }
       invalidate(eventKeys.root(eventId))

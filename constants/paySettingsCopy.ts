@@ -26,8 +26,9 @@ export const PAY_SETTINGS_COPY = {
   keyTooShort: 'Paste the whole key from Squarespace.',
   removeTitle: (name: string) => `Remove ${name}?`,
   removeBody: 'Games paid there go back to free until you pick another way to pay.',
-  unmatchedTitle: `Paid with an email not on ${APP_NAME}`,
-  unmatchedIntro: `Someone bought this game on your store, maybe straight from your site, with an email that isn't on ${APP_NAME}. Add them to the game or message them, then clear it.`,
+  // Dec 8 2026: a payment never seats anyone who didn't join in the app, even with a vteam email.
+  unmatchedTitle: `Paid on your store, not joined in ${APP_NAME}`,
+  unmatchedIntro: `These people bought on your store without joining the game in ${APP_NAME}, so they don't have a spot. Add them to the game or message them, then clear it.`,
   noEmail: 'No email on the order',
   creditTitle: 'Your credit',
   creditAt: (store: string) => `${store}. Join any of their open play games with it, whatever the price.`,

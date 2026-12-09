@@ -333,7 +333,7 @@ export default function EventsScreen() {
   // An outside session's details (#348): `?session=<id>` in the address, so a shared link opens it.
   const outside = useOutsideSessionSheet({ events, onHide: openHideMenu })
   // An outside tournament's details (#395): `?program=<id>`.
-  const programSheet = useProgramSheet('feed')
+  const programSheet = useProgramSheet('feed', { events, onHide: openHideMenu })
 
   const railNode = (
     <MyEventsRail

@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useMutation } from '../../lib/query'
+import { applySelf, selfStatusOf, writeSelf } from '../../lib/attendance'
 import { useGoToSignIn, useRequireSignIn } from '../useRequireSignIn'
 import { setPendingAction } from '../../utils/pendingAction'
 import { track } from '../../lib/analytics'
@@ -105,22 +106,10 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
   const self = useMutation(
     async (action: SelfAttendanceAction): Promise<EventAttendeeWithProfile | null> => {
       const uid = userId as string
-      const deleteMine = async () => {
-        const { error } = await supabase.from('event_attendees').delete().eq('event_id', id).eq('user_id', uid)
-        if (error) throw error
-      }
-      const insertMine = async (status?: EventAttendee['status']) => {
-        // The database enforces capacity: a plain join that lost the last spot is
-        // saved as 'waitlisted', so always read back the row we actually got.
-        const { data: row, error } = await supabase
-          .from('event_attendees')
-          .insert(status ? { event_id: id, user_id: uid, status } : { event_id: id, user_id: uid })
-          .select(ATTENDEE_SELECT)
-          .single()
-        if (error) throw error
-        // via unknown: ATTENDEE_SELECT reads no_show, which types/database.ts gets only when regenerated after #151 merges.
-        return row as unknown as EventAttendeeWithProfile
-      }
+      // One write for every surface (#642): `lib/attendance` reads back what the server saved.
+      const deleteMine = async () => { await writeSelf(id, uid, 'leave') }
+      const insertMine = async (write: 'join' | 'joinWaitlist' | 'request') =>
+        writeSelf<EventAttendeeWithProfile>(id, uid, write, ATTENDEE_SELECT)
 
       switch (action) {
         case 'leave':
@@ -129,13 +118,13 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
           await deleteMine()
           return null
         case 'join':
-          return insertMine()
+          return insertMine('join')
         case 'joinWaitlist':
-          return insertMine('waitlisted')
+          return insertMine('joinWaitlist')
         case 'requestToJoin':
         case 'rerequest': {
           if (action === 'rerequest') await deleteMine()
-          const row = await insertMine('requested')
+          const row = await insertMine('request')
           // The host hears about it from the server (notify_join_request_change trigger, #495).
           return row
         }
@@ -165,6 +154,8 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
       },
       onSuccess: (row, action) => {
         setAttendeeRow(id, userId as string, row)
+        // The feed card, "You're going" and any chat card for this game say the same thing (#642).
+        applySelf(id, userId as string, selfStatusOf(row))
         const savedStatus = row?.status
         eventBreadcrumb(id, userId, BREADCRUMB[action], { eventTitle: event?.title, savedStatus })
         if (action === 'join' && savedStatus === 'waitlisted') {

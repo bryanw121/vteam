@@ -23,6 +23,10 @@ export type EventCardModel = {
   day: string
   date: number
   time: string
+  /** "Today", "Tomorrow" or "Sat, Dec 12" in the game's city: the card's day when no `DayHeader` is above it (#659). */
+  dayLabel: string
+  /** The game is over: the card says who went instead of spots left, and offers no Join. */
+  ended: boolean
 }
 
 /** Props both cards take. */
@@ -42,6 +46,14 @@ export type EventCardProps = {
   menuInset?: boolean
   /** The Events feed marks vteam's own games among outside ones: outline + "Hosted on vteam" badge. */
   hosted?: boolean
+  /**
+   * A `DayHeader` above already says the day (#659), so the time pill shows only the time.
+   * Without it the pill reads "Sat, Dec 12 · 4:00 PM": a card never leaves a player guessing the day.
+   * `__tests__/eventCardDay.test.ts` fails when a file passes this without drawing a `DayHeader`.
+   */
+  underDayHeader?: boolean
+  /** The list already knows the viewer played (Games I played), when the row carries no attendance. */
+  viewerWent?: boolean
 }
 
 export type RowEventCardProps = EventCardProps & {

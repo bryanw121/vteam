@@ -304,6 +304,8 @@ export const PROGRAM_SHEET_COPY = {
   directions: 'Directions',
   findTeam: 'Find a team',
   scores: 'Scores & brackets',
+  scoresOpen: 'Live scores, pools and brackets',
+  hide: 'Hide',
   gone: "That one isn't listed anymore",
   cardAction: 'Details & sign-up',
 } as const

@@ -34,3 +34,11 @@ export function nextTabBarHidden(y: number, prevY: number): boolean | null {
 export function tabPressResetsStack(pathname: string): boolean {
   return pathname.startsWith('/settings') || /^\/profile\/[^/]+$/.test(pathname) || pathname.startsWith('/chat')
 }
+
+/**
+ * The Host sheet's sections for a city (#658): "Book at a venue" only where Book a court has the
+ * city's court calendars (`courts` in FEED_REGIONS), so a Dallas host isn't sent to Austin's courts.
+ */
+export function createMenuFor<T extends { key: string }>(sections: readonly T[], cityHasCourts: boolean): T[] {
+  return sections.filter(s => s.key !== 'venue' || cityHasCourts)
+}

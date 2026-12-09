@@ -1,116 +1,45 @@
 import React from 'react'
-import { View } from 'react-native'
-import { Text } from '../ui/Text'
-import { BackButton } from '../ui/BackButton'
-import Ionicons from '@expo/vector-icons/Ionicons'
+import { Platform, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { theme } from '../../constants'
-import { FORMAT_LABELS } from '../../constants/tournamentCopy'
-import { SKILL_LEVEL_LABELS } from '../../constants/copy'
+import { shared, theme } from '../../constants'
 import type { Tournament } from '../../types'
-import { HeroPill, TourneyStatusBadge } from './TournamentBits'
-import { cityDate } from '../../utils/cityTime'
-
-function timeAgoOrCountdown(iso: string): string {
-  const diff = new Date(iso).getTime() - Date.now()
-  if (diff <= 0) return 'Started'
-  const d = Math.floor(diff / 86400000)
-  const h = Math.floor((diff % 86400000) / 3600000)
-  const m = Math.floor((diff % 3600000) / 60000)
-  if (d > 0) return `${d}d ${h}h`
-  if (h > 0) return `${h}h ${m}m`
-  return `${m}m`
-}
+import { CoverHero } from '../event/EventHero'
+import { IconButton } from '../ui'
+import { tournamentChip } from '../../utils/tournamentHero'
 
 type Props = {
   tournament: Tournament
-  registeredTeamCount: number
   onBack: () => void
-  /** Shown next to the status badge (the Share button). */
+  /** Laid over the cover's top right, as white pills (Share, Edit). */
   actions?: React.ReactNode
 }
 
-/** Title block at the top of the tournament page: status, format, title, place/date, countdowns. */
-export function TournamentHero({ tournament, registeredTeamCount, onBack, actions }: Props) {
+/**
+ * The top of the tournament page (#623): the event page's cover (`coverTournament`), with
+ * "Tournament · <status>" and the title, and Back / Share / Edit floating over it like on a game.
+ * The facts and When / Where sit at the top of Overview, as on the event page's Details. Before,
+ * it was the last page header with its own design (stripes, a trophy emoji, countdown pills that
+ * read "Started" on a finished tournament).
+ */
+export function TournamentHero({ tournament, onBack, actions }: Props) {
   const insets = useSafeAreaInsets()
+  const topInset = Platform.OS === 'web' ? 0 : insets.top
   return (
-    <View style={{ backgroundColor: theme.colors.card, overflow: 'hidden' }}>
-      {/* Diagonal court stripe motif */}
-      <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }}>
-        {Array.from({ length: 12 }).map((_, i) => (
-          <View key={i} style={{
-            position: 'absolute',
-            left: -60 + i * 28,
-            top: 0,
-            bottom: 0,
-            width: 1,
-            backgroundColor: theme.colors.borderSoft,
-            transform: [{ rotate: '-20deg' }, { scaleY: 3 }],
-          }} />
-        ))}
-      </View>
-
-      {/* Trophy watermark */}
-      <Text style={{
-        position: 'absolute', right: -4, bottom: -10,
-        fontSize: theme.font.watermark.md, opacity: 0.07,
-      }} selectable={false} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">🏆</Text>
-
-      <View style={{ paddingTop: insets.top + 8, paddingHorizontal: 16, paddingBottom: 16, position: 'relative' }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
-          <BackButton variant="pill" onPress={onBack} />
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
-            <TourneyStatusBadge status={tournament.status} />
-            {actions}
-          </View>
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10 }}>
-          <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999, backgroundColor: theme.colors.primarySoft }}>
-            <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: theme.colors.primaryText, letterSpacing: 0.3 }}>
-              {FORMAT_LABELS[tournament.format] ?? tournament.format}
-            </Text>
-          </View>
-        </View>
-
-        <Text accessibilityRole="header" style={{ fontFamily: theme.fonts.display, fontSize: theme.font.heading.lg, letterSpacing: -0.8, lineHeight: 30, color: theme.colors.text, marginBottom: 8 }}>
-          {tournament.title}
-        </Text>
-
-        <View style={{ flexDirection: 'row', gap: 14, marginBottom: 14 }}>
-          {!!tournament.location && (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <Ionicons name="location-outline" size={13} color={theme.colors.subtext} />
-              <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext }}>{tournament.location}</Text>
-            </View>
-          )}
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-            <Ionicons name="calendar-outline" size={13} color={theme.colors.subtext} />
-            <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext }}>
-              {cityDate(new Date(tournament.start_date), { weekday: 'short', month: 'short', day: 'numeric' })}
-            </Text>
-          </View>
-        </View>
-
-        <View style={{ flexDirection: 'row', gap: 8, marginBottom: 12 }}>
-          <HeroPill label="Starts" value={timeAgoOrCountdown(tournament.start_date)} />
-          {!!tournament.registration_deadline && (
-            <HeroPill label="Reg. closes" value={timeAgoOrCountdown(tournament.registration_deadline)} />
-          )}
-          {!!tournament.max_teams && (
-            <HeroPill label="Teams" value={`${registeredTeamCount}/${tournament.max_teams}`} accent />
-          )}
-        </View>
-
-        {(tournament.skill_levels ?? []).length > 0 && (
-          <View style={{ flexDirection: 'row', gap: 6, flexWrap: 'wrap' }}>
-            {(tournament.skill_levels ?? []).map(s => (
-              <View key={s} style={{ paddingHorizontal: 10, paddingVertical: 3, borderRadius: 999, backgroundColor: theme.colors.primary + '30' }}>
-                <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: theme.colors.primaryText }}>{SKILL_LEVEL_LABELS[s] ?? s}</Text>
-              </View>
-            ))}
-          </View>
-        )}
+    <View style={{ position: 'relative' }}>
+      <CoverHero
+        color={theme.colors.coverTournament}
+        chip={tournamentChip(tournament, Date.now())}
+        title={tournament.title}
+        topInset={topInset}
+        titleTestID="tournament-hero-title"
+        chipTestID="tournament-status"
+      />
+      <View
+        pointerEvents="box-none"
+        style={[shared.coverActions, { top: Platform.OS === 'web' ? theme.spacing.md : insets.top + 8 }]}
+      >
+        <IconButton icon="chevron-back" label="Go back" size={44} onPress={onBack} testID="tournament-back-button" />
+        <View style={shared.coverActionsRight}>{actions}</View>
       </View>
     </View>
   )
