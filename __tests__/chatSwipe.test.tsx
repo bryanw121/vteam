@@ -67,9 +67,18 @@ describe('MessageBubble width (Messenger-like)', () => {
     return out
   }
 
-  it('keeps no avatar column in a direct message, so bubbles reach the edges', () => {
+  it('keeps no avatar column beside your own messages, so they reach the edge', () => {
     const { toJSON } = render(bubble)
     expect(widths(toJSON())).toHaveLength(0)
+  })
+
+  it('puts the other person\'s picture beside the last message of a run in a DM, and keeps the space on the others', () => {
+    const them = { ...msg, sender_id: 'them' }
+    const props = { onLongPress: () => {}, onReplyPress: () => {}, onImagePress: () => {}, onRetryPress: () => {} }
+    const shown = render(<MessageBubble message={them} isOwn={false} showAvatar={false} peerAvatar="show" {...props} />).toJSON()
+    expect(widths(shown).length).toBeGreaterThan(1) // the column and the round picture
+    const spaced = render(<MessageBubble message={them} isOwn={false} showAvatar={false} peerAvatar="space" {...props} />).toJSON()
+    expect(widths(spaced)).toHaveLength(1) // the column only
   })
 
   it('keeps the avatar column for other people in club chats', () => {
@@ -80,5 +89,28 @@ describe('MessageBubble width (Messenger-like)', () => {
       />,
     )
     expect(widths(toJSON()).length).toBeGreaterThan(0)
+  })
+})
+
+import { chatSwipeHandlers } from '../hooks/chat/useChatSwipe'
+
+describe('swiping again quickly', () => {
+  const g = (dx: number) => ({ dx, dy: 0 }) as never
+  const ev = {} as never
+
+  it('keeps the times showing when a second swipe starts before the first has sprung back', () => {
+    jest.useFakeTimers()
+    const offset = new Animated.Value(0)
+    let active = false
+    const h = chatSwipeHandlers(offset, on => { active = on })
+    h.onPanResponderGrant!(ev, g(0)); h.onPanResponderMove!(ev, g(-60)); h.onPanResponderRelease!(ev, g(-60))
+    jest.advanceTimersByTime(30) // still springing back
+    h.onPanResponderGrant!(ev, g(0)); h.onPanResponderMove!(ev, g(-40))
+    jest.advanceTimersByTime(1000)
+    expect(active).toBe(true)
+    h.onPanResponderRelease!(ev, g(-40))
+    jest.advanceTimersByTime(2000)
+    expect(active).toBe(false)
+    jest.useRealTimers()
   })
 })
