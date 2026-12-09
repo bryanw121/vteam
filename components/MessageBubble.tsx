@@ -12,6 +12,7 @@ import type { ViewInstance } from 'react-native'
 import { cityTime } from '../utils/cityTime'
 import { hitV, TAP_MIN } from '../utils/hitArea'
 import { ChatGameCard } from './chat/ChatGameCard'
+import { InitialsTile } from './club/ClubListParts'
 import { useChatReveal } from '../hooks/chat/useChatSwipe'
 import { SWIPE_REVEAL } from '../utils/chatSwipe'
 
@@ -24,6 +25,11 @@ type Props = {
   message: MessageWithDetails
   isOwn: boolean
   showAvatar: boolean
+  /**
+   * Direct messages, like Messenger: the other person's picture beside the last message of each run
+   * of theirs ('show'), and the same space kept empty beside the others so their bubbles line up ('space').
+   */
+  peerAvatar?: 'show' | 'space'
   /** When true (incoming only), hide body/media/reactions — user silenced sender. */
   contentSuppressed?: boolean
   /** When true, reply quote text is hidden (quoted author is silenced). */
@@ -48,6 +54,7 @@ export function MessageBubble({
   message,
   isOwn,
   showAvatar,
+  peerAvatar,
   contentSuppressed = false,
   replyContentSuppressed = false,
   onViewPeerProfilePress,
@@ -80,6 +87,8 @@ export function MessageBubble({
     reactionGroups[r.emoji] = (reactionGroups[r.emoji] ?? 0) + 1
   }
   const reactions = Object.entries(reactionGroups)
+  // Room under the bubble for the reactions that hang off it, when no status or time line is there.
+  const reactionRoom = !hiddenIncoming && reactions.length > 0 && !(message._failed || message._sending || timeShown)
 
   const bubbleBg = isOwn ? theme.colors.primary : theme.colors.card
   const bubbleText = isOwn ? theme.colors.white : theme.colors.text
@@ -274,8 +283,8 @@ export function MessageBubble({
       }}>
         {failed ? 'Not sent · Tap to retry' : message._sending ? 'Sending…' : messageTime(message.created_at)}
       </Text>
-      ) : !hiddenIncoming && reactions.length > 0 ? (
-        <View style={{ height: 14 }} />
+      ) : reactionRoom ? (
+        <View style={{ height: REACTION_ROOM }} />
       ) : null}
     </Pressable>
   )
@@ -300,9 +309,10 @@ export function MessageBubble({
         transform: isOwn && reveal ? [{ translateX: reveal.offset }] : [],
       }}
     >
-      {!isOwn && showAvatar ? (
-      <View style={{ width: 28 }}>
-        {(
+      {!isOwn && (showAvatar || peerAvatar) ? (
+      // Level with the bubble's bottom, not with the room kept under it for reactions.
+      <View style={{ width: 28, marginBottom: reactionRoom ? REACTION_ROOM : 0 }}>
+        {(showAvatar || peerAvatar === 'show') && (
           <Pressable
             disabled={!openAuthor}
             onPress={openAuthor}
@@ -311,18 +321,22 @@ export function MessageBubble({
             accessibilityRole={openAuthor ? 'link' : undefined}
             accessibilityLabel={openAuthor ? authorLinkLabel : undefined}
           >
+          {!hiddenIncoming && message.profiles ? (
+            // Their photo, else their initials on their colour, like the chat list (and Messenger).
+            <InitialsTile
+              name={displayName(message.profiles)}
+              uri={profileAvatarSmallUri(message.profiles.avatar_url) ?? null}
+              size={28} radius={14} initialsSize={theme.font.size.xs}
+            />
+          ) : (
           <View style={{
             width: 28, height: 28, borderRadius: 14,
             backgroundColor: theme.colors.border,
             alignItems: 'center', justifyContent: 'center',
-            overflow: 'hidden',
           }}>
-            {!hiddenIncoming && profileAvatarSmallUri(message.profiles?.avatar_url) ? (
-              <Image source={{ uri: profileAvatarSmallUri(message.profiles?.avatar_url)! }} style={{ width: 28, height: 28 }} />
-            ) : (
-              <Ionicons name="person" size={14} color={theme.colors.subtext} />
-            )}
+            <Ionicons name="person" size={14} color={theme.colors.subtext} />
           </View>
+          )}
           </Pressable>
         )}
       </View>
@@ -409,6 +423,8 @@ export function MessageBubble({
 
 /** Space between the bubbles and the screen's edges (Messenger and iMessage keep it small). */
 const CHAT_EDGE = 12
+/** Height the reactions hang below a bubble. */
+const REACTION_ROOM = 14
 /** How wide a bubble may grow. */
 const BUBBLE_MAX_WIDTH = '80%'
 
