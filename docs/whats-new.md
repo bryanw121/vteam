@@ -18,3 +18,4 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Mark all read: one tap on the Chat tab clears every unread chat.
 - Tournament pages look like game pages now: a cover, the key facts at the top, when and where with directions, and once it's over, the podium and how your team did.
 - Paying on a host's Squarespace site doesn't put you in a game by itself anymore: join the game in VTeam first, then pay. Hosts see store payments from people who didn't join under Payments.
+- Every game says its day: Search, Games I played, Games I host and club pages group games under the day, like Events. Games that are over say who went instead of spots left.
