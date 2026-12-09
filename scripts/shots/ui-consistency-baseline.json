@@ -131,16 +131,6 @@
       "card-outline": 2
     }
   },
-  "search": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "search-guest": {
-    "mobile": {
-      "page-gutter": 2
-    }
-  },
   "chat-read-all": {
     "mobile": {
       "page-gutter": 3
@@ -285,42 +275,9 @@
       "page-gutter": 1
     }
   },
-  "tournament-schedule-link": {
-    "mobile": {
-      "card-outline": 2,
-      "page-gutter": 2
-    },
-    "desktop": {
-      "card-outline": 2
-    }
-  },
-  "tournament-overview": {
-    "mobile": {
-      "page-gutter": 2
-    }
-  },
-  "tournament-teams": {
-    "mobile": {
-      "card-outline": 1,
-      "page-gutter": 2
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
-  "tournament-schedule": {
-    "mobile": {
-      "card-outline": 2,
-      "page-gutter": 2
-    },
-    "desktop": {
-      "card-outline": 2
-    }
-  },
   "tournament-results": {
     "mobile": {
-      "card-outline": 3,
-      "page-gutter": 2
+      "card-outline": 3
     },
     "desktop": {
       "card-outline": 3
@@ -328,22 +285,7 @@
   },
   "tournament-discussion": {
     "mobile": {
-      "tap-target-44": 1,
-      "page-gutter": 2
-    }
-  },
-  "tournament-public-guest": {
-    "mobile": {
-      "page-gutter": 2
-    }
-  },
-  "tournament-public-member-of-none": {
-    "mobile": {
-      "card-outline": 2,
-      "page-gutter": 2
-    },
-    "desktop": {
-      "card-outline": 2
+      "tap-target-44": 1
     }
   },
   "tournament-create": {
@@ -360,11 +302,6 @@
     },
     "desktop": {
       "card-outline": 1
-    }
-  },
-  "tournament-solo-overview": {
-    "mobile": {
-      "page-gutter": 2
     }
   },
   "tournament-make-teams": {
