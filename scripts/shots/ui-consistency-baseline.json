@@ -1,6 +1,6 @@
 {
   "_notes": {
-    "about": "Accepted UI consistency findings (#377): screen → viewport → rule → count. Shrink-only: run `npm run ui:baseline` after a fix; never raise a count to get a PR through."
+    "about": "Accepted UI consistency findings (#377): screen \u2192 viewport \u2192 rule \u2192 count. Shrink-only: run `npm run ui:baseline` after a fix; never raise a count to get a PR through."
   },
   "chat-club": {
     "mobile": {
@@ -215,28 +215,12 @@
       "card-outline": 8
     }
   },
-  "tournament-schedule-link": {
-    "mobile": {
-      "card-outline": 2
-    },
-    "desktop": {
-      "card-outline": 2
-    }
-  },
   "tournament-teams": {
     "mobile": {
       "card-outline": 1
     },
     "desktop": {
       "card-outline": 1
-    }
-  },
-  "tournament-schedule": {
-    "mobile": {
-      "card-outline": 2
-    },
-    "desktop": {
-      "card-outline": 2
     }
   },
   "tournament-results": {

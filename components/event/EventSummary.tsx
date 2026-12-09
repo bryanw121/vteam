@@ -29,7 +29,7 @@ const AVATARS = 5
 const NOTE_CLAMP_CHARS = 140
 
 /** A small tinted square with an icon: each block's colour, so the eye finds it without reading. */
-function IconTile({ icon, color, label }: { icon: IoniconName; color: string; label: string }) {
+export function IconTile({ icon, color, label }: { icon: IoniconName; color: string; label: string }) {
   return (
     <View style={[shared.evIconTile, { backgroundColor: color + '1F' }]} accessibilityLabel={label}>
       <Ionicons name={icon} size={18} color={color} />
