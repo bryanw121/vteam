@@ -1,13 +1,14 @@
-import { Platform } from 'react-native'
-import type { QuerySnapshot } from '../types'
+import { deviceStore } from './deviceStore'
+import type { DeviceStore, QuerySnapshot } from '../types'
 import { getQueryData, invalidate, removeQueries, setQueryData, subscribeQueryCache } from './query'
 
 /**
  * Last visit's small, per-viewer reads (own profile, points, badges, settings,
  * ad-free status, chat list...), kept on the device so a cold start paints them
  * at once instead of waiting on the network. The Events feed has its own
- * snapshot (utils/feedSnapshot); this is everything around it. Web only for now:
- * localStorage is synchronous, so the cache is seeded before the first render.
+ * snapshot (utils/feedSnapshot); this is everything around it. Web keeps it in
+ * localStorage and the phone apps in a file (#625, lib/deviceStore): both read
+ * synchronously, so the cache is seeded before the first render.
  *
  * Like the feed snapshot it is a display hint, never a source of truth: every
  * seeded entry is stale, so its first reader refetches at once; it is dropped
@@ -67,13 +68,9 @@ export function snapshotValue(key: string, data: unknown): unknown {
   return trim ? trim(data) : data
 }
 
-function storage(): Storage | null {
-  if (Platform.OS !== 'web') return null
-  try {
-    return typeof window !== 'undefined' ? window.localStorage : null
-  } catch {
-    return null
-  }
+/** localStorage on web, a file on the phone apps (#625: native kept no copy before). */
+function storage(): DeviceStore | null {
+  return deviceStore()
 }
 
 export function isSnapshotKey(key: string): boolean {
