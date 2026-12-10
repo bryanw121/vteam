@@ -190,7 +190,7 @@ export const SCREENS = {
   'scorekeeper-simple': { route: '/scorekeeper', ready: 'serves first', sources: ['app/(app)/scorekeeper/index.tsx', 'components/scoresheet/SimpleScorePanel.tsx', 'hooks/useSimpleScore.ts', 'lib/simpleScore.ts'] },
   'scorekeeper-simple-play': { route: '/scorekeeper', ready: 'serves first', actions: [{ tap: 'simple-point-A' }, { tap: 'simple-point-A' }, { tap: 'simple-point-B' }, { wait: 300 }], sources: ['app/(app)/scorekeeper/index.tsx', 'components/scoresheet/SimpleScorePanel.tsx', 'hooks/useSimpleScore.ts', 'lib/simpleScore.ts'] },
   'scorekeeper-new': { route: '/scorekeeper/new', ready: 'NET', sources: ['app/(app)/scorekeeper/new.tsx', 'components/scoresheet/CourtLayout.tsx', 'components/scoresheet/CourtSpot.tsx', 'components/scoresheet/PlayerSheet.tsx', 'lib/scoresheet/rules.ts'] },
-  'settings-display': { route: '/settings/display', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/display.tsx', 'contexts/textScale.tsx', 'lib/appearance.ts', 'lib/appearance.web.ts', 'constants/colorScheme.ts'] },
+  'settings-display': { route: '/settings/display', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/display.tsx', 'contexts/textScale.tsx', 'lib/appearance.ts', 'lib/appearance.web.ts', 'constants/colorScheme.ts', 'components/settings/**', 'utils/textSizeSlider.ts'] },
   'settings-notifications': {
     route: '/settings/notifications', ready: 'Clubs and tournaments',
     sources: [...SETTINGS, 'app/(app)/(tabs)/settings/notifications.tsx', 'components/settings/NotificationGroupRows.tsx', 'constants/notifications.ts', 'utils/notificationPrefs.ts', 'utils/reminders.ts', 'hooks/useUserSettings.ts'],

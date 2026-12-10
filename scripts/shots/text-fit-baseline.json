@@ -2,12 +2,73 @@
   "_notes": {
     "about": "Accepted text size findings (#605): screen → \"<viewport>@<text size>\" → rule → count. Shrink-only: run `npm run text:baseline` after a fix; never raise a count to get a PR through."
   },
+  "admin-metrics": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "admin-metrics-events": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "admin-metrics-live": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 5
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
   "admin-metrics-people": {
     "small@large": {
       "text-clamped": 1
     },
     "small@xlarge": {
       "text-clamped": 3
+    },
+    "small@huge": {
+      "text-clamped": 13,
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-clamped": 23,
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 4
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "admin-metrics-person": {
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "admin-metrics-refunds": {
@@ -19,11 +80,102 @@
     },
     "small@xlarge": {
       "text-clamped": 6
+    },
+    "small@huge": {
+      "text-clamped": 9
+    },
+    "small@largest": {
+      "text-clamped": 9
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 7
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "admin-metrics-retention": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "admin-metrics-search": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "chat-club": {
     "small@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "chat-conversation": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "chat-delete-dialog": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "chat-game": {
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "chat-list": {
@@ -62,6 +214,24 @@
     },
     "desktop@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 5
+    },
+    "small@largest": {
+      "text-clamped": 6
+    },
+    "mobile@huge": {
+      "text-clamped": 4
+    },
+    "mobile@largest": {
+      "text-clamped": 5
+    },
+    "desktop@huge": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 3
     }
   },
   "chat-read-all": {
@@ -100,6 +270,94 @@
     },
     "desktop@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 4
+    },
+    "small@largest": {
+      "text-clamped": 6
+    },
+    "mobile@huge": {
+      "text-clamped": 4
+    },
+    "mobile@largest": {
+      "text-clamped": 4
+    },
+    "desktop@huge": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 3
+    }
+  },
+  "club-create": {
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "club-delete-dialog": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "club-detail": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "club-detail-guest": {
+    "small@largest": {
+      "text-clamped": 1
+    }
+  },
+  "club-edit": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "club-leave-dialog": {
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "club-poll-composer": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "club-style": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "clubs-list": {
@@ -114,6 +372,24 @@
     },
     "small@xlarge": {
       "text-clamped": 4
+    },
+    "small@huge": {
+      "text-clamped": 6
+    },
+    "small@largest": {
+      "text-clamped": 7
+    },
+    "mobile@huge": {
+      "text-clamped": 6
+    },
+    "mobile@largest": {
+      "text-clamped": 7
+    },
+    "desktop@huge": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 3
     }
   },
   "event-bring-list": {
@@ -140,6 +416,25 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2,
+      "text-spill": 2
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 4
     }
   },
   "event-bring-list-guest": {
@@ -166,6 +461,39 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2,
+      "text-spill": 4
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 1
+    }
+  },
+  "event-cheers": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 3
     }
   },
   "event-details": {
@@ -181,6 +509,13 @@
     "small@xlarge": {
       "text-clamped": 1
     },
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2,
+      "text-spill": 2
+    },
     "mobile@small": {
       "text-clamped": 1
     },
@@ -192,6 +527,80 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 4
+    }
+  },
+  "event-details-noshow": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "event-discussion": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 4
+    }
+  },
+  "event-join-intent-sheet": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "event-leave-sheet": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "event-paid-bottom": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "event-pass-picker": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "event-past-recap": {
+    "small@huge": {
+      "text-clamped": 1,
+      "text-spill": 4
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 3
+    }
+  },
+  "event-pay-before": {
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "event-pay-held": {
@@ -203,6 +612,21 @@
     },
     "small@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "event-people": {
@@ -229,6 +653,24 @@
     },
     "mobile@xlarge": {
       "text-clamped": 13
+    },
+    "small@huge": {
+      "text-clamped": 23
+    },
+    "small@largest": {
+      "text-clamped": 25
+    },
+    "mobile@huge": {
+      "text-clamped": 14
+    },
+    "mobile@largest": {
+      "text-clamped": 16
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 4
     }
   },
   "event-people-balanced": {
@@ -255,6 +697,32 @@
     },
     "mobile@xlarge": {
       "text-clamped": 13
+    },
+    "small@huge": {
+      "text-clamped": 23
+    },
+    "small@largest": {
+      "text-clamped": 25
+    },
+    "mobile@huge": {
+      "text-clamped": 14
+    },
+    "mobile@largest": {
+      "text-clamped": 16
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 4
+    }
+  },
+  "event-request": {
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "event-send-picked": {
@@ -281,6 +749,25 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2,
+      "text-spill": 2
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 4
     }
   },
   "event-send-sheet": {
@@ -307,6 +794,214 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2,
+      "text-spill": 2
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 4
+    }
+  },
+  "event-team-card": {
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "event-team-spot-sheet": {
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "events-day-range": {
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 5
+    },
+    "mobile@huge": {
+      "text-clamped": 3
+    },
+    "mobile@largest": {
+      "text-clamped": 5
+    },
+    "desktop@huge": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 7
+    }
+  },
+  "events-day-sheet": {
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 5
+    },
+    "mobile@huge": {
+      "text-clamped": 3
+    },
+    "mobile@largest": {
+      "text-clamped": 5
+    },
+    "desktop@huge": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 7
+    }
+  },
+  "events-feed": {
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 5
+    },
+    "mobile@huge": {
+      "text-clamped": 3
+    },
+    "mobile@largest": {
+      "text-clamped": 5
+    },
+    "desktop@huge": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 7
+    }
+  },
+  "events-feed-club": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 3
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 3
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 5
+    }
+  },
+  "events-feed-guest": {
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 3
+    },
+    "mobile@huge": {
+      "text-clamped": 3
+    },
+    "mobile@largest": {
+      "text-clamped": 3
+    },
+    "desktop@huge": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 3
+    }
+  },
+  "events-feed-link": {
+    "small@largest": {
+      "text-clamped": 2
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 4
+    }
+  },
+  "events-feed-tournaments": {
+    "small@largest": {
+      "text-clamped": 2
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 4
+    }
+  },
+  "events-filter-hosts": {
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 5
+    },
+    "mobile@huge": {
+      "text-clamped": 3
+    },
+    "mobile@largest": {
+      "text-clamped": 5
+    },
+    "desktop@huge": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 7
+    }
+  },
+  "events-saved-filters": {
+    "small@largest": {
+      "text-clamped": 2
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 4
+    }
+  },
+  "events-session-sheet": {
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 3
+    },
+    "mobile@huge": {
+      "text-clamped": 3
+    },
+    "mobile@largest": {
+      "text-clamped": 3
+    },
+    "desktop@huge": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 3
     }
   },
   "find-a-team": {
@@ -322,6 +1017,12 @@
     "small@xlarge": {
       "text-clamped": 3
     },
+    "small@huge": {
+      "text-clamped": 5
+    },
+    "small@largest": {
+      "text-clamped": 5
+    },
     "mobile@small": {
       "text-clamped": 1
     },
@@ -333,6 +1034,15 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 5
+    },
+    "desktop@largest": {
+      "text-clamped": 3
     }
   },
   "find-a-team-guest": {
@@ -358,6 +1068,21 @@
       "text-clamped": 1
     },
     "mobile@xlarge": {
+      "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
       "text-clamped": 1
     }
   },
@@ -385,6 +1110,26 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 5
+    },
+    "small@largest": {
+      "text-clamped": 5
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 5
+    },
+    "desktop@largest": {
+      "text-clamped": 3
+    }
+  },
+  "host-create": {
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "host-create-bring": {
@@ -405,6 +1150,23 @@
     },
     "mobile@xlarge": {
       "text-spill": 1
+    },
+    "small@huge": {
+      "text-clamped": 2,
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-clamped": 3,
+      "text-spill": 1
+    },
+    "mobile@huge": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "host-edit": {
@@ -426,6 +1188,74 @@
     },
     "mobile@xlarge": {
       "text-spill": 1
+    },
+    "small@huge": {
+      "text-clamped": 3,
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-clamped": 4,
+      "text-spill": 1
+    },
+    "mobile@huge": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1,
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "host-edit-squarespace": {
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "leagues": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "login": {
+    "desktop@largest": {
+      "text-spill": 1
+    }
+  },
+  "login-code": {
+    "desktop@largest": {
+      "text-spill": 1
+    }
+  },
+  "notifications": {
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 4
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "profile-edit-link": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "profile-other": {
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "profile-own": {
@@ -437,6 +1267,21 @@
     },
     "small@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "profile-sign-out-dialog": {
@@ -448,6 +1293,41 @@
     },
     "small@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "register": {
+    "desktop@largest": {
+      "text-spill": 1
+    }
+  },
+  "register-join-context": {
+    "desktop@largest": {
+      "text-spill": 1
+    }
+  },
+  "reset-password": {
+    "desktop@largest": {
+      "text-spill": 1
+    }
+  },
+  "reset-password-expired": {
+    "desktop@largest": {
+      "text-spill": 1
     }
   },
   "scorekeeper": {
@@ -462,6 +1342,21 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "scorekeeper-new": {
@@ -469,6 +1364,21 @@
       "text-clamped": 1
     },
     "small@xlarge": {
+      "text-clamped": 2
+    },
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
       "text-clamped": 2
     }
   },
@@ -484,6 +1394,21 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 3
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "scorekeeper-simple-play": {
@@ -498,11 +1423,68 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 3
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "search": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 2
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 3
+    }
+  },
+  "search-empty": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "search-guest": {
+    "small@largest": {
+      "text-clamped": 1
     }
   },
   "settings-account": {
     "small@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "settings-badge-link": {
@@ -541,6 +1523,24 @@
     },
     "desktop@xlarge": {
       "text-clamped": 10
+    },
+    "small@huge": {
+      "text-clamped": 13
+    },
+    "small@largest": {
+      "text-clamped": 16
+    },
+    "mobile@huge": {
+      "text-clamped": 13
+    },
+    "mobile@largest": {
+      "text-clamped": 16
+    },
+    "desktop@huge": {
+      "text-clamped": 13
+    },
+    "desktop@largest": {
+      "text-clamped": 18
     }
   },
   "settings-badges": {
@@ -579,16 +1579,144 @@
     },
     "desktop@xlarge": {
       "text-clamped": 10
+    },
+    "small@huge": {
+      "text-clamped": 13
+    },
+    "small@largest": {
+      "text-clamped": 16
+    },
+    "mobile@huge": {
+      "text-clamped": 13
+    },
+    "mobile@largest": {
+      "text-clamped": 16
+    },
+    "desktop@huge": {
+      "text-clamped": 13
+    },
+    "desktop@largest": {
+      "text-clamped": 18
+    }
+  },
+  "settings-cheers": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "settings-display": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "settings-experimental": {
+    "small@huge": {
+      "text-clamped": 1,
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-clamped": 1,
+      "text-spill": 2
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "settings-feedback": {
     "small@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "settings-feedback-errors": {
     "small@xlarge": {
       "text-clamped": 1
+    },
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "settings-friends": {
+    "small@huge": {
+      "text-spill": 11
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "settings-hidden": {
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 4
+    },
+    "mobile@largest": {
+      "text-clamped": 2
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "settings-history": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1,
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "settings-hosted": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "settings-notifications": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1,
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "settings-payments": {
@@ -597,6 +1725,21 @@
     },
     "small@xlarge": {
       "text-clamped": 3
+    },
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 3
+    },
+    "mobile@huge": {
+      "text-clamped": 3
+    },
+    "mobile@largest": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 2
     }
   },
   "settings-silenced": {
@@ -608,6 +1751,253 @@
     },
     "small@xlarge": {
       "text-clamped": 3
+    },
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 3
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-create": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-discussion": {
+    "small@huge": {
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-edit": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-edit-save": {
+    "small@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-make-teams": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-make-teams-drawn": {
+    "mobile@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-overview": {
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-public-guest": {
+    "small@huge": {
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    }
+  },
+  "tournament-public-member-of-none": {
+    "small@huge": {
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-results": {
+    "small@small": {
+      "text-clamped": 1
+    },
+    "small@default": {
+      "text-clamped": 1
+    },
+    "small@large": {
+      "text-clamped": 2
+    },
+    "small@xlarge": {
+      "text-clamped": 2
+    },
+    "small@huge": {
+      "text-clamped": 3,
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-clamped": 4,
+      "text-spill": 1
+    },
+    "mobile@huge": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 2,
+      "text-spill": 1
+    },
+    "desktop@huge": {
+      "text-clamped": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 3
+    }
+  },
+  "tournament-schedule": {
+    "small@huge": {
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-schedule-link": {
+    "small@huge": {
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-solo-overview": {
+    "small@huge": {
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournament-teams": {
+    "small@huge": {
+      "text-spill": 1
+    },
+    "small@largest": {
+      "text-spill": 1
+    },
+    "mobile@largest": {
+      "text-spill": 1
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournaments-list": {
+    "small@huge": {
+      "text-clamped": 5
+    },
+    "small@largest": {
+      "text-clamped": 7
+    },
+    "mobile@largest": {
+      "text-clamped": 5
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournaments-list-past": {
+    "small@huge": {
+      "text-clamped": 3
+    },
+    "small@largest": {
+      "text-clamped": 4
+    },
+    "mobile@largest": {
+      "text-clamped": 3
+    },
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "tournaments-program-sheet": {
+    "small@huge": {
+      "text-clamped": 1
+    },
+    "small@largest": {
+      "text-clamped": 1
+    },
+    "mobile@largest": {
+      "text-clamped": 1
+    }
+  },
+  "welcome-city": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "welcome-level": {
+    "desktop@largest": {
+      "text-clamped": 2
+    }
+  },
+  "welcome-position": {
+    "desktop@largest": {
+      "text-clamped": 2
     }
   }
 }

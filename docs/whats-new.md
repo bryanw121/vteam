@@ -20,3 +20,4 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Paying on a host's Squarespace site doesn't put you in a game by itself anymore: join the game in VTeam first, then pay. Hosts see store payments from people who didn't join under Payments.
 - Every game says its day: Search, Games I played, Games I host and club pages group games under the day, like Events. Games that are over say who went instead of spots left.
 - Hosting a game: the venue list shows places in your city only, and picking one puts the game in your city's feed. Book a court shows where we have court calendars (Austin for now).
+- Text can go much bigger: Profile > Display has a slider up to 200%, with a preview that changes as you slide.
