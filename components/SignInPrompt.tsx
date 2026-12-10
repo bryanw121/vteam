@@ -7,6 +7,7 @@ import { shared, theme } from '../constants'
 import { useGoToSignIn } from '../hooks/useRequireSignIn'
 import { useIsNarrowWeb } from '../hooks/useIsNarrowWeb'
 import { preloadAuthScreens } from '../lib/authPrefetch'
+import { useTextScale } from '../contexts/textScale'
 
 type Props = {
   icon: keyof typeof Ionicons.glyphMap
@@ -17,6 +18,10 @@ type Props = {
 }
 
 const BODY_LINES = 3
+/** Past Extra large (#605: Huge, Largest) the copy wraps more: room for this many body and title lines. */
+const BIG_BODY_LINES = 5
+const BIG_TITLE_LINES = 3
+const BIG_TEXT = 1.3
 const TOP_SHARE = 0.16
 
 /** Shown in place of account-only tabs (Chat, Profile) while browsing as a guest. */
@@ -25,7 +30,10 @@ export function SignInPrompt({ icon, title, body, extra }: Props) {
   useEffect(preloadAuthScreens, [])
   // The body keeps room for three lines, so the buttons sit at the same height
   // on every tab whether its copy wraps to two lines or three.
-  const bodyLines = useScaledFontSize(theme.font.lineHeight.tight) * BODY_LINES
+  const { appScale, osScale } = useTextScale()
+  const big = appScale * osScale > BIG_TEXT + 0.01
+  const bodyLines = useScaledFontSize(theme.font.lineHeight.tight) * (big ? BIG_BODY_LINES : BODY_LINES)
+  const titleLine = useScaledFontSize(Math.round(theme.font.size.xl * 1.3))
   // Space above: a share of the window, not of the parent, which is a scrolling
   // page on some tabs (its height is its content's) and the screen on others.
   const { height } = useWindowDimensions()
@@ -40,7 +48,9 @@ export function SignInPrompt({ icon, title, body, extra }: Props) {
       <View style={shared.signInPromptIcon}>
         <Ionicons name={icon} size={30} color={theme.colors.primaryText} />
       </View>
-      <Text style={shared.signInPromptTitle} accessibilityRole="header">{title}</Text>
+      <View style={{ minHeight: big ? titleLine * BIG_TITLE_LINES : 0 }}>
+        <Text style={shared.signInPromptTitle} accessibilityRole="header">{title}</Text>
+      </View>
       <View style={{ minHeight: bodyLines, alignItems: 'center' }}>
         <Text style={shared.signInPromptBody}>{body}</Text>
       </View>

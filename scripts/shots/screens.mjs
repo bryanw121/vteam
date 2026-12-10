@@ -32,7 +32,7 @@ const EVENT_DETAIL = [
   'components/VenmoPayButton.tsx', 'components/LinkedText.tsx',
   'hooks/useForecast.ts', 'utils/forecast.ts', 'constants/weather.ts', 'scripts/shots/fixtures/forecast.mjs',
 ]
-const TOURNAMENT_DETAIL = ['app/(app)/tournament/[id].tsx', 'components/tournament/**', 'hooks/tournament/**', 'lib/tournament*.ts', 'constants/tournamentCopy.ts', 'types/tournament.ts']
+const TOURNAMENT_DETAIL = ['app/(app)/tournament/[id].tsx', 'components/tournament/**', 'hooks/tournament/**', 'lib/tournament*.ts', 'constants/tournamentCopy.ts', 'types/tournament.ts', 'utils/tournamentHero.ts', 'components/event/EventHero.tsx']
 // settings/index.tsx only bounces back (settings live under Profile), so it has no screen of its own.
 const SETTINGS = ['app/(app)/(tabs)/settings/_layout.tsx', 'app/(app)/(tabs)/settings/index.tsx']
 const METRICS = [...SETTINGS, 'app/(app)/(tabs)/settings/metrics/**', 'components/metrics/**', 'hooks/useAdminMetrics.ts', 'utils/metrics.ts', 'types/metrics.ts']
@@ -190,7 +190,7 @@ export const SCREENS = {
   'scorekeeper-simple': { route: '/scorekeeper', ready: 'serves first', sources: ['app/(app)/scorekeeper/index.tsx', 'components/scoresheet/SimpleScorePanel.tsx', 'hooks/useSimpleScore.ts', 'lib/simpleScore.ts'] },
   'scorekeeper-simple-play': { route: '/scorekeeper', ready: 'serves first', actions: [{ tap: 'simple-point-A' }, { tap: 'simple-point-A' }, { tap: 'simple-point-B' }, { wait: 300 }], sources: ['app/(app)/scorekeeper/index.tsx', 'components/scoresheet/SimpleScorePanel.tsx', 'hooks/useSimpleScore.ts', 'lib/simpleScore.ts'] },
   'scorekeeper-new': { route: '/scorekeeper/new', ready: 'NET', sources: ['app/(app)/scorekeeper/new.tsx', 'components/scoresheet/CourtLayout.tsx', 'components/scoresheet/CourtSpot.tsx', 'components/scoresheet/PlayerSheet.tsx', 'lib/scoresheet/rules.ts'] },
-  'settings-display': { route: '/settings/display', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/display.tsx', 'contexts/textScale.tsx', 'lib/appearance.ts', 'lib/appearance.web.ts', 'constants/colorScheme.ts'] },
+  'settings-display': { route: '/settings/display', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/display.tsx', 'contexts/textScale.tsx', 'lib/appearance.ts', 'lib/appearance.web.ts', 'constants/colorScheme.ts', 'components/settings/**', 'utils/textSizeSlider.ts'] },
   'settings-notifications': {
     route: '/settings/notifications', ready: 'Clubs and tournaments',
     sources: [...SETTINGS, 'app/(app)/(tabs)/settings/notifications.tsx', 'components/settings/NotificationGroupRows.tsx', 'constants/notifications.ts', 'utils/notificationPrefs.ts', 'utils/reminders.ts', 'hooks/useUserSettings.ts'],
@@ -226,6 +226,7 @@ export const SCREENS = {
   'tournament-overview': { route: `/tournament/${T.upcoming}`, ready: 'Halloween Sand Classic', sources: TOURNAMENT_DETAIL },
   'tournament-teams': { route: `/tournament/${T.upcoming}`, ready: 'Halloween Sand Classic', actions: [{ tap: 'tournament-tab-teams', text: 'Teams' }], sources: TOURNAMENT_DETAIL },
   'tournament-schedule': { route: `/tournament/${T.upcoming}`, ready: 'Halloween Sand Classic', actions: [{ tap: 'tournament-tab-schedule', text: 'Schedule' }], sources: TOURNAMENT_DETAIL },
+  'tournament-overview-past': { route: `/tournament/${T.past}`, ready: 'Fall Doubles Cup', sources: TOURNAMENT_DETAIL },
   'tournament-results': { route: `/tournament/${T.past}`, ready: 'Fall Doubles Cup', actions: [{ tap: 'tournament-tab-results', text: 'Results' }], sources: TOURNAMENT_DETAIL },
   'tournament-discussion': { route: `/tournament/${T.upcoming}`, ready: 'Halloween Sand Classic', actions: [{ tap: 'tournament-tab-discussion', text: 'Discussion' }], sources: TOURNAMENT_DETAIL },
   // The public, read-only page (#282): a guest, and a signed-in player outside the club.

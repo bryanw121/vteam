@@ -37,7 +37,7 @@ for (const viewport of [{ width: 390, height: 844 }, { width: 1280, height: 800 
       await page.goto(`${BASE_URL}/`)
       const banner = page.getByTestId(`banner-${BANNER_ID}`).locator('visible=true')
       await expect(banner).toBeVisible({ timeout: 20_000 })
-      await expect(banner).toContainText("We're piloting in Austin!")
+      await expect(banner).toContainText(BANNERS.austinPilot.title)
 
       await page.getByTestId(`banner-${BANNER_ID}-action`).locator('visible=true').click()
       await expect(page.getByTestId('tour-overlay')).toBeVisible()

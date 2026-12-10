@@ -24,7 +24,6 @@ export function ClubLocationField({ value, onChange, userId }: Props) {
         onChange={loc => onChange(loc.display ? loc : null)}
         userId={userId}
         placeholder="Search any gym, park or address"
-        hideOtherVenue
         triggerStyle={{
           marginTop: 0, minHeight: 48,
           paddingHorizontal: theme.spacing.md, paddingVertical: 12,

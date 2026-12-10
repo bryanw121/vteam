@@ -1778,6 +1778,17 @@ export type ScreenStateProps = {
   children?: import('react').ReactNode
 }
 
+/** `DayHeader` (#659): one day's title over its games. */
+export type DayHeaderProps = {
+  /** "Today", "Tomorrow" or "Sat, Dec 12" (`dayLabel`). */
+  label: string
+  /** Games under it; leave out to show no count. */
+  count?: number
+  testID?: string
+  style?: import('react-native').StyleProp<import('react-native').ViewStyle>
+  onLayout?: (e: import('react-native').LayoutChangeEvent) => void
+}
+
 export type EmptyStateProps = {
   icon?: IoniconName
   title: string
@@ -2087,6 +2098,24 @@ export type TournamentMatchRow = Pick<
 > & {
   /** Set scores, in set order. */
   sets: SetScore[]
+}
+
+/** One of the viewer's team's games on the Your team card (#623). */
+export type MyTournamentGame = { id: string; won: boolean | null; opponentId: string | null; stage: string; score: string }
+/** How the viewer's team did (#623): the Your team card on a tournament's Overview. */
+export type MyTournamentResult = {
+  /** "Champion", "Runner-up", "Third place", or null when the team didn't reach the podium. */
+  place: string | null
+  placeIndex: 0 | 1 | 2 | null
+  wins: number
+  losses: number
+  setsWon: number
+  setsLost: number
+  pointDiff: number
+  /** "2nd · Pool A", or null outside pool formats. */
+  poolFinish: string | null
+  /** Played games, latest first. */
+  games: MyTournamentGame[]
 }
 
 /** Which destructive action the confirm dialog is asking about. */
@@ -2512,7 +2541,7 @@ export type CourtsResponse = {
 export type CourtsData = CourtsResponse & { source: 'live' | 'static' }
 
 /** "Now" in Austin, whatever the device's time zone. */
-export type AustinNow = { iso: string; minutes: number }
+export type CityNow = { iso: string; minutes: number }
 
 export type CourtLane = {
   name: string
@@ -2620,7 +2649,7 @@ export type VenmoLinks = {
 // ─── Text size (#43) ──────────────────────────────────────────────────────────
 
 /** The in-app text size setting (Settings → Display). Stored on the device. */
-export type TextSizeId = 'small' | 'default' | 'large' | 'xlarge'
+export type TextSizeId = 'small' | 'default' | 'large' | 'xlarge' | 'huge' | 'largest'
 
 export type TextSizeOption = {
   id: TextSizeId
@@ -3180,6 +3209,8 @@ export type ProgramSheetProps = {
   onClosed?: () => void
   onFindTeam: (program: ExternalProgram) => void
   onScores: (program: ExternalProgram) => void
+  /** Hide from the feed (#624): the card's ⋯ choices; only where the screen has a hide menu (Events). */
+  onHide?: () => void
 }
 
 // ─── Pay to join with Squarespace (#448) ────────────────────────────────────

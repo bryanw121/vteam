@@ -23,7 +23,8 @@ import { useEventBringList } from '../../hooks/event/useEventBringList'
 import { eventDateMs } from '../../hooks/event/derive'
 import { eventScrollKey } from '../../utils/scrollMemory'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
-import { shared, theme, LOCATIONS } from '../../constants'
+import { shared, theme } from '../../constants'
+import { venueByName } from '../../constants/feedRegions'
 import type { EventWithDetails, Profile, AttendanceStatus } from '../../types'
 import type { EventData, EventPaymentsApi, PayToJoinApi } from '../../types'
 import { profileDisplayName, formatPriceAmount, isSurface } from '../../utils'
@@ -179,7 +180,7 @@ export function DetailsTab({
           event.title,
           event.event_date,
           event.duration_minutes ?? 120,
-          LOCATIONS.find(l => l.id === event.location)?.address,
+          venueByName(event.location)?.address,
         )}
       />
       <EventWhoIsIn

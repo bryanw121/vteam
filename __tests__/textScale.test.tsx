@@ -5,13 +5,13 @@ import { MAX_TEXT_SCALE, TEXT_SIZE_OPTIONS, TIGHT_TEXT_SCALE } from '../constant
 describe('text size setting', () => {
   it('has four options from Small to Extra large', () => {
     expect(TEXT_SIZE_OPTIONS.map(o => [o.id, o.scale])).toEqual([
-      ['small', 0.9], ['default', 1], ['large', 1.15], ['xlarge', 1.3],
+      ['small', 0.9], ['default', 1], ['large', 1.15], ['xlarge', 1.3], ['huge', 1.6], ['largest', 2],
     ])
   })
 
   it('parses stored values, falling back to Default', () => {
     expect(parseTextSize('large')).toBe('large')
-    expect(parseTextSize('huge')).toBe('default')
+    expect(parseTextSize('enormous')).toBe('default')
     expect(parseTextSize(null)).toBe('default')
     expect(textSizeScale('xlarge')).toBe(1.3)
   })
@@ -65,10 +65,15 @@ describe('scaleTextStyle', () => {
     expect(scaleTextStyle(style, 1.3)).toBe(style)
   })
 
-  it('keeps sizes that start at the floor at or above it (web inputs ≥16px)', () => {
+  it('floors every size at every factor (web inputs ≥16px, #641)', () => {
     expect(StyleSheet.flatten(scaleTextStyle({ fontSize: 16 }, 0.9, 16))).toMatchObject({ fontSize: 16 })
-    expect(StyleSheet.flatten(scaleTextStyle({ fontSize: 14 }, 0.9, 16))).toMatchObject({ fontSize: 12.6 })
+    expect(StyleSheet.flatten(scaleTextStyle({ fontSize: 14 }, 0.9, 16))).toMatchObject({ fontSize: 16 })
     expect(StyleSheet.flatten(scaleTextStyle({ fontSize: 16, lineHeight: 20 }, 0.9, 16))).toMatchObject({ fontSize: 16, lineHeight: 20 })
+    // Default text size floors too (it used to return the style untouched).
+    expect(StyleSheet.flatten(scaleTextStyle({ fontSize: 14, lineHeight: 20 }, 1, 16))).toMatchObject({ fontSize: 16, lineHeight: 22.9 })
+    const big = { fontSize: 18 }
+    expect(scaleTextStyle(big, 1, 16)).toBe(big)
+    expect(StyleSheet.flatten(scaleTextStyle({ fontSize: 20 }, 1.3, 16))).toMatchObject({ fontSize: 26 })
   })
 })
 

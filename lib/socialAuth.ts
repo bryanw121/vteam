@@ -1,10 +1,9 @@
 import { Platform } from 'react-native'
-import * as WebBrowser from 'expo-web-browser'
-import * as AuthSession from 'expo-auth-session'
 import { supabase } from './supabase'
 
-// Required to complete the auth session on Android / web
-WebBrowser.maybeCompleteAuthSession()
+// expo-web-browser and expo-auth-session load when a phone starts an OAuth sign-in, not with the
+// app (Dec 9 2026): login, register and delete-account all import this file, so Metro put them in
+// the web's first-load scripts. Web signs in by redirect and never needs them.
 
 // ─── OAuth callback parser ─────────────────────────────────────────────────
 
@@ -43,6 +42,8 @@ async function signInWithOAuthProvider(provider: 'google' | 'apple') {
     return
   }
 
+  const [WebBrowser, AuthSession] = await Promise.all([import('expo-web-browser'), import('expo-auth-session')])
+  WebBrowser.maybeCompleteAuthSession()
   const redirectTo = AuthSession.makeRedirectUri()
   const { data, error } = await supabase.auth.signInWithOAuth({
     provider,

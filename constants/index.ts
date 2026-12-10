@@ -33,8 +33,6 @@ export {
 export type { Tab, TabKey, CreateMenuOption, CreateMenuSection } from './navigation'
 export { formatEventDate, eventAttendeeDisplayCount } from '../utils'
 export {
-  LOCATIONS,
-  EVENT_TEMPLATES,
   DAY_LABELS_SHORT,
   SURFACE_OPTIONS,
   SURFACE_LABELS,
@@ -59,7 +57,7 @@ export {
   teamTint,
   SURFACE_ACCENTS,
 } from './events'
-export type { VenueLocation, EventTemplate, RecurrenceCadence, CheerTypeConfig } from './events'
+export type { RecurrenceCadence, CheerTypeConfig } from './events'
 export {
   BETA_ACTIVE,
   BADGE_DEFINITIONS,

@@ -111,7 +111,7 @@ function AuthPanel() {
         <BetaTag onPurple />
       </View>
       <View>
-        <Text style={shared.authPanelTitle}>Volleyball around Austin, in one place.</Text>
+        <Text style={shared.authPanelTitle}>Volleyball near you, in one place.</Text>
         <Text style={shared.authPanelBody}>Open play, tournaments and leagues. Save your spot, give cheers, earn points.</Text>
       </View>
     </View>

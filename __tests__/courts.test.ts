@@ -1,6 +1,6 @@
 import fixture from './fixtures/courts.json'
 import {
-  addDays, austinNow, bookedMinutes, clipFrom, courtLabel, coversDate, dayOptions, dowOf, facilityDays,
+  addDays, cityNow, bookedMinutes, clipFrom, courtLabel, coversDate, dayOptions, dowOf, facilityDays,
   formatAge, formatClock, formatFreeSummary, formatRange, freeWindows, gridSpan, gridTicks, isCourtsOld,
   openingMinutes, pickDay, splitCityPrice, toMin, unionRanges, venueCalendarUrl, zonedToIso,
 } from '../utils/courts'
@@ -11,9 +11,9 @@ const data = { ...(fixture as unknown as CourtsData), source: 'live' } as Courts
 describe('Austin time', () => {
   it('reads today and the minute of the day in Austin, whatever the device zone', () => {
     // 2026-10-26 03:30 UTC is 22:30 on Oct 25 in Austin (CDT, UTC-5)
-    expect(austinNow(new Date('2026-10-26T03:30:00Z'))).toEqual({ iso: '2026-10-25', minutes: 22 * 60 + 30 })
+    expect(cityNow(new Date('2026-10-26T03:30:00Z'))).toEqual({ iso: '2026-10-25', minutes: 22 * 60 + 30 })
     // After the DST change (CST, UTC-6)
-    expect(austinNow(new Date('2026-11-10T06:05:00Z'))).toEqual({ iso: '2026-11-10', minutes: 5 })
+    expect(cityNow(new Date('2026-11-10T06:05:00Z'))).toEqual({ iso: '2026-11-10', minutes: 5 })
   })
 
   it('turns an Austin local time into an instant across DST', () => {

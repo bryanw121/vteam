@@ -42,7 +42,7 @@ export const ALIGN_SURFACES = [
   { name: 'small phone', viewport: { width: 320, height: 640 } },
   { name: 'desktop', viewport: { width: 1280, height: 800 } },
 ]
-export const ALIGN_TEXT_SIZES = ['default', 'xlarge']
+export const ALIGN_TEXT_SIZES = ['default', 'xlarge', 'largest']
 
 /**
  * @param {{ group: string, surface: string, textSize: string, tops: Record<string, Record<string, number | null>> }} m

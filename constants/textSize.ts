@@ -1,11 +1,13 @@
 import type { TextSizeId, TextSizeOption } from '../types'
 
-/** Settings → Display → Text size. Order is the order shown. */
+/** Settings → Display → Text size, the stops on its slider, smallest first (#605: Huge and Largest added). */
 export const TEXT_SIZE_OPTIONS: readonly TextSizeOption[] = [
   { id: 'small',   label: 'Small',       scale: 0.9 },
   { id: 'default', label: 'Default',     scale: 1 },
   { id: 'large',   label: 'Large',       scale: 1.15 },
   { id: 'xlarge',  label: 'Extra large', scale: 1.3 },
+  { id: 'huge',    label: 'Huge',        scale: 1.6 },
+  { id: 'largest', label: 'Largest',     scale: 2 },
 ]
 
 export const DEFAULT_TEXT_SIZE: TextSizeId = 'default'
