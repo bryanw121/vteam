@@ -35,7 +35,7 @@ export function WaitlistList({ eventStatus, profiles, guests, onApprove, onRemov
                 <View style={shared.peopleListMain}>
                   <Text style={shared.body}>{name}</Text>
                   {eventStatus.isOwner ? (
-                    <Text style={[shared.caption, shared.peopleListDetail]} numberOfLines={2}>{hostRosterSkillAndPositionsLine(profile)}</Text>
+                    <Text style={[shared.caption, shared.peopleListDetail]}>{hostRosterSkillAndPositionsLine(profile)}</Text>
                   ) : null}
                 </View>
                 {eventStatus.isOwner && (
