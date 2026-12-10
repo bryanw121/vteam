@@ -509,6 +509,13 @@
     "small@xlarge": {
       "text-clamped": 1
     },
+    "small@huge": {
+      "text-clamped": 2
+    },
+    "small@largest": {
+      "text-clamped": 2,
+      "text-spill": 2
+    },
     "mobile@small": {
       "text-clamped": 1
     },
@@ -520,13 +527,6 @@
     },
     "mobile@xlarge": {
       "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 2
-    },
-    "small@largest": {
-      "text-clamped": 2,
-      "text-spill": 2
     },
     "mobile@huge": {
       "text-clamped": 1
@@ -1823,14 +1823,8 @@
     }
   },
   "tournament-overview": {
-    "small@huge": {
-      "text-spill": 1
-    },
     "small@largest": {
-      "text-spill": 1
-    },
-    "mobile@largest": {
-      "text-spill": 1
+      "text-clamped": 1
     },
     "desktop@largest": {
       "text-clamped": 2
