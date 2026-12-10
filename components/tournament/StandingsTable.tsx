@@ -56,7 +56,7 @@ export function StandingsTable({ title, rows, teamName, advanceCount, myTeamId, 
             <Text style={[cell, { width: 28, color: theme.colors.subtext }]}>{r.tied ? `=${r.rank}` : r.rank}</Text>
             <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               {advancing && <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: theme.colors.cool }} />}
-              <Text numberOfLines={1} style={[cell, { flexShrink: 1, fontFamily: theme.fonts.bodySemiBold }]}>{teamName(r.teamId)}</Text>
+              <Text style={[cell, { flexShrink: 1, fontFamily: theme.fonts.bodySemiBold }]}>{teamName(r.teamId)}</Text>
             </View>
             <Text style={[cell, { width: recordWidth, textAlign: 'center' }]}>{r.wins}-{r.losses}{showTies ? `-${r.ties ?? 0}` : ''}</Text>
             <Text style={[cell, { width: 48, textAlign: 'center', color: theme.colors.subtext }]}>{r.setsWon}-{r.setsLost}</Text>

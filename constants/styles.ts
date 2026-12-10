@@ -2,6 +2,9 @@ import { Platform, StyleSheet } from 'react-native'
 import { theme } from './theme'
 import { TAB_BAR } from './layout'
 
+/** A text field's size: 16 on web (iOS Safari zooms the page on smaller fields, #641), its own on native. */
+const fieldSize = (native: number) => (Platform.OS === 'web' ? theme.font.size.base : native)
+
 const { colors, spacing, font, radius, shadow, fonts } = theme
 
 /** Club page (#305): cover photo height and the avatar that overlaps its bottom edge. */
@@ -62,7 +65,7 @@ export const shared = StyleSheet.create({
     borderRadius: radius.md,
     paddingVertical: spacing.md,
     paddingHorizontal: spacing.md + 2,
-    fontSize: font.size.md,
+    fontSize: fieldSize(font.size.md),
     color: colors.text,
   },
   inputMultiline:  { height: 100, textAlignVertical: 'top' },
@@ -534,6 +537,15 @@ export const shared = StyleSheet.create({
     marginTop: theme.spacing.xs,
     marginBottom: theme.spacing.sm,
   },
+  // Cheers (#626): two equal columns that fill the row to the gutter; a Party invite card until picked.
+  cheerGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm },
+  cheerTile: {
+    flexBasis: '48%', flexGrow: 1,
+    backgroundColor: theme.colors.card, borderRadius: theme.radius.lg, borderWidth: 1.5, borderColor: 'transparent',
+    padding: theme.spacing.md, alignItems: 'center', gap: theme.spacing.xs, ...theme.shadow.card,
+  },
+  cheerTilePicked: { backgroundColor: theme.colors.primary + '12', borderColor: theme.colors.primary },
+  cheerTileCapped: { opacity: 0.4 },
   sessionSheetRow: {
     flexDirection: 'row',
     gap: theme.spacing.md,
@@ -916,6 +928,9 @@ export const shared = StyleSheet.create({
     position: 'absolute', left: -40, bottom: -70, width: 180, height: 180, borderRadius: radius.full,
     backgroundColor: colors.onPrimaryLine, opacity: 0.35,
   },
+  /** Back and the page's actions floating over a cover (#623: the tournament page, like the event page's). */
+  coverActions: { position: 'absolute', left: spacing.md, right: spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  coverActionsRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   /** Settings → Display's text size slider (#605): small A, the track with a stop per size, big A. */
   textSizeSlider: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
   textSizeEndSmall: { fontFamily: fonts.bodySemiBold, fontSize: font.size.sm, color: colors.subtext },
@@ -1542,7 +1557,7 @@ export const shared = StyleSheet.create({
   hostSwitchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
   hostFieldInput: {
     fontFamily: fonts.body,
-    fontSize: font.size.lgs,
+    fontSize: fieldSize(font.size.lgs),
     color: colors.text,
     fontWeight: '500',
     paddingVertical: 2,
@@ -1753,7 +1768,7 @@ export const shared = StyleSheet.create({
     backgroundColor: colors.card, borderRadius: 22, borderWidth: 1, borderColor: colors.border,
     paddingLeft: 14, paddingRight: spacing.xs, paddingVertical: spacing.xs, minHeight: 40, maxHeight: 120,
   },
-  chatInput: { flex: 1, paddingTop: 7, paddingBottom: 7, fontFamily: fonts.body, fontSize: font.size.md, color: colors.text, minHeight: 32 },
+  chatInput: { flex: 1, paddingTop: 7, paddingBottom: 7, fontFamily: fonts.body, fontSize: fieldSize(font.size.md), color: colors.text, minHeight: 32 },
   chatSend: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' },
   chatSendOn: { backgroundColor: colors.primary },
   chatImageViewer: { flex: 1, backgroundColor: colors.black, alignItems: 'center', justifyContent: 'center' },
@@ -1802,6 +1817,10 @@ export const shared = StyleSheet.create({
   ecHeroWhere: { fontFamily: fonts.bodyMedium, fontSize: font.size.md, color: colors.subtext },
   ecHeroWho: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8, minHeight: 26 },
   ecHeroClub: { marginTop: 6, fontFamily: fonts.body, fontSize: font.size.sm, color: colors.subtext },
+  // Day header over a list of games (#659): the Events feed, Search, your games and club pages.
+  dayHeader: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: spacing.sm, paddingTop: spacing.md + 4, paddingBottom: spacing.xs },
+  dayHeaderTitle: { flexShrink: 1, fontFamily: fonts.display, fontSize: font.heading.sm, color: colors.text, letterSpacing: -0.3 },
+  dayHeaderCount: { fontFamily: fonts.body, fontSize: font.size.sm, fontWeight: font.weight.semibold, color: colors.subtext },
   ecHeroSpots: { flexShrink: 1, fontFamily: fonts.bodyMedium, fontSize: font.size.sm, color: colors.subtext },
   ecHeroBar: { marginTop: 10, height: 4, backgroundColor: colors.borderSoft, borderRadius: 2, overflow: 'hidden' },
   ecBarFill: { height: '100%', borderRadius: 2 },

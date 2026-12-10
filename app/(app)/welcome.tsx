@@ -7,7 +7,8 @@ import { ScreenContainer } from '../../components/ui'
 import { Button } from '../../components/Button'
 import { MajorCityAutocomplete } from '../../components/MajorCityAutocomplete'
 import { VOLLEYBALL_POSITION_OPTIONS, VOLLEYBALL_SKILL_LEVEL_OPTIONS } from '../../components/profile/options'
-import { shared, theme, ANALYTICS_EVENTS, DEFAULT_FEED_REGION, tourCompletionId } from '../../constants'
+import { shared, theme, ANALYTICS_EVENTS, tourCompletionId } from '../../constants'
+import { coveredCityNames } from '../../constants/feedRegions'
 import { PLAYER_SETUP_COPY as COPY, SKILL_LEVEL_HINTS } from '../../constants/copy'
 import { useSession } from '../../contexts/session'
 import { useTour } from '../../contexts/tour'
@@ -101,8 +102,8 @@ export default function WelcomeScreen() {
       : prev.length >= MAX_POSITIONS ? prev : [...prev, value])
   }
 
-  // The pilot region (outside sessions in the feed today), named for people.
-  const liveCity = DEFAULT_FEED_REGION === 'austin' ? 'Austin' : null
+  // The covered cities (outside sessions in the feed today), named from FEED_REGIONS (#658).
+  const liveCity = coveredCityNames()
 
   return (
     <View style={[shared.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>

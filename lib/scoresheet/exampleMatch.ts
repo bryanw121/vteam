@@ -40,7 +40,7 @@ export function exampleMatch(now = Date.now()): MatchDoc {
         competition: 'Example: Fall Classic',
         matchNo: '7',
         division: '18 Open',
-        city: 'Austin, TX',
+        city: 'Example City',
         court: '3',
         date: iso,
         gender: 'women',

@@ -1143,7 +1143,6 @@
       "text-spill": 1
     },
     "small@xlarge": {
-      "text-clamped": 1,
       "text-spill": 1
     },
     "mobile@large": {
@@ -1181,7 +1180,7 @@
       "text-spill": 1
     },
     "small@xlarge": {
-      "text-clamped": 2,
+      "text-clamped": 1,
       "text-spill": 1
     },
     "mobile@large": {

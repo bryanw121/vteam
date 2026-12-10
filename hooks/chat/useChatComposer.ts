@@ -1,10 +1,10 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
-import * as ImagePicker from 'expo-image-picker'
 import type { RefObject } from 'react'
 import type { TextInputInstance } from 'react-native'
 import { chatAlert } from '../../utils/chatUtils'
 import { applyMention, canSend as canSendNow, detectMention, mentionIdsIn, mentionSuggestions } from '../../utils/chatComposer'
 import type { ActiveMention, MentionUser, MessageWithDetails } from '../../types'
+import { loadImagePicker } from '../../lib/imagePicker'
 
 type Deps = {
   inputRef: RefObject<TextInputInstance | null>
@@ -117,7 +117,8 @@ export function useChatComposer({ inputRef, mentionableUsers, sendMessage, editM
   }, [text, editingMessage, imageUri, replyTo, mentionableUsers, clearInput, editMessage, uploadImage, sendMessage])
 
   const pickImage = useCallback(async () => {
-    const result = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, allowsEditing: false })
+    const Picker = await loadImagePicker()
+    const result = await Picker.launchImageLibraryAsync({ mediaTypes: ['images'], quality: 0.8, allowsEditing: false })
     if (!result.canceled && result.assets[0]) setImageUri(result.assets[0].uri)
   }, [])
 

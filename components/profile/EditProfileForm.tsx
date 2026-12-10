@@ -15,6 +15,7 @@ import type { Profile, ProfilePatch, UserBadge, VolleyballPosition, VolleyballSk
 import { MajorCityAutocomplete } from '../MajorCityAutocomplete'
 import { useUserSettings } from '../../hooks/useUserSettings'
 import { SKILL_LEVEL_HINTS } from '../../constants/copy'
+import { coveredCityNames } from '../../constants/feedRegions'
 
 type Props = {
   profile: Profile
@@ -106,7 +107,7 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
       <View style={[shared.card, { marginTop: theme.spacing.md }]}>
         <Text style={shared.subheading}>Home city</Text>
         <Text style={[shared.caption, shared.mt_sm]}>
-          The Events feed shows sessions from other venues near you. We're piloting in Austin.
+          {`The Events feed shows games from other venues near you, in ${coveredCityNames()} for now.`}
         </Text>
         <MajorCityAutocomplete label="City" value={settings?.home_city ?? null} onChange={city => void setHomeCity(city)} />
       </View>

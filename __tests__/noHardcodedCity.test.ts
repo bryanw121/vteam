@@ -14,17 +14,11 @@ const ALLOWED = new Set<string>([
   'constants/legal.ts',
 ])
 
-/** Files that still assume Austin, with why. Only shrinks. */
-const NOT_YET_CITY_AWARE = new Set<string>([
-  'app/(app)/welcome.tsx', // "live in Austin" line for new players
-  'constants/banners.ts', // the "piloting in Austin" one-time banner
-  'constants/events.ts', // a fixed venue list with Austin addresses
-  'app/(app)/book.tsx', // Book a court is Austin-only (Skelly's court calendars); header and time note
-  'components/auth/AuthScreen.tsx', // wide-web panel copy
-  'components/profile/EditProfileForm.tsx', // "piloting in Austin" note
-  'lib/scoresheet/exampleMatch.ts', // the example match's venue
-  'utils/courts.ts', // austinNow(): court times in Austin's zone
-])
+/**
+ * Files that still assume Austin, with why. Empty since #658 (Dec 9 2026): venues, copy and court
+ * times come from the viewer's city. Only shrinks; a file never joins it.
+ */
+const NOT_YET_CITY_AWARE = new Set<string>([])
 
 function sources(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {

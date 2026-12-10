@@ -69,6 +69,8 @@ export const VIEW = {
   profile: { edit: flag },
   badges: { badge: text(40) },
   feedback: { type: oneOf<FeedbackKind>(['feature', 'bug'], 'feature') },
+  /** Games I played (#659): `/settings/history?filter=hosted`. */
+  history: { filter: oneOf(['attended', 'hosted'] as const, 'attended') },
   metrics: {
     tab: oneOf<MetricsTab>(['overview', 'live', 'people', 'retention', 'search', 'refunds', 'reports'], 'overview'),
     range: {

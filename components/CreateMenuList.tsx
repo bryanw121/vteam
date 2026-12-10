@@ -3,6 +3,9 @@ import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { CREATE_MENU, shared, theme } from '../constants'
 import type { CreateMenuOption } from '../constants'
+import { courtRegions } from '../constants/feedRegions'
+import { useFeedRegion } from '../hooks/useFeedCity'
+import { createMenuFor } from '../utils/navShell'
 
 type Props = {
   onSelect: (option: CreateMenuOption) => void
@@ -14,9 +17,11 @@ type Props = {
  * and what selecting does.
  */
 export function CreateMenuList({ onSelect }: Props) {
+  const region = useFeedRegion()
+  const sections = createMenuFor(CREATE_MENU, courtRegions().some(r => r.id === region))
   return (
     <View style={shared.createMenuSheet} testID="create-menu">
-      {CREATE_MENU.map(section => (
+      {sections.map(section => (
         <View key={section.key} style={shared.createMenuSection}>
           <Text style={shared.createMenuCaption} accessibilityRole="header">{section.title}</Text>
           {section.options.map(opt => (

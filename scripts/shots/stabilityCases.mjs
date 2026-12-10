@@ -52,6 +52,7 @@ export const LINK_CASES = [
   { view: 'book', path: '/book?day={day2}&surface=sand', keep: { day: '{day2}', surface: 'sand' } },
   { view: 'profile', path: '/profile?edit=1', keep: { edit: '1' }, expectText: 'First Name', tabSwitch: 'events' },
   { view: 'badges', path: '/settings/badges?badge=event_host', keep: { badge: 'event_host' } },
+  { view: 'history', path: '/settings/history?filter=hosted', keep: { filter: 'hosted' }, change: { testId: 'history-filter-attended' }, after: { filter: null } },
   { view: 'feedback', path: '/settings/feedback?type=bug', keep: { type: 'bug' }, change: { text: 'Feature', exact: false }, after: { type: null } },
   { view: 'metrics', path: '/settings/metrics?tab=people&range=7&sort=active', keep: { tab: 'people', range: '7', sort: 'active' }, change: { text: 'Live' }, after: { tab: 'live' } },
   // No Sheet URL in the mock, so the scores screen draws its empty state: the link is only checked to stay.
