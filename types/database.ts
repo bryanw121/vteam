@@ -1002,6 +1002,7 @@ export type Database = {
           denial_reason: string | null
           event_id: string
           joined_at: string | null
+          joined_via: string | null
           no_show: boolean
           no_show_marked_at: string | null
           no_show_marked_by: string | null
@@ -1017,6 +1018,7 @@ export type Database = {
           denial_reason?: string | null
           event_id: string
           joined_at?: string | null
+          joined_via?: string | null
           no_show?: boolean
           no_show_marked_at?: string | null
           no_show_marked_by?: string | null
@@ -1031,6 +1033,7 @@ export type Database = {
           denial_reason?: string | null
           event_id?: string
           joined_at?: string | null
+          joined_via?: string | null
           no_show?: boolean
           no_show_marked_at?: string | null
           no_show_marked_by?: string | null
@@ -2926,6 +2929,28 @@ export type Database = {
         }
         Relationships: []
       }
+      schema_fingerprint_cache: {
+        Row: {
+          computed_at: string
+          id: boolean
+          ledger_key: string
+          map: NonNullable<Json>
+        }
+        ComputedFields: never
+        Insert: {
+          computed_at: string
+          id?: boolean
+          ledger_key: string
+          map: NonNullable<Json>
+        }
+        Update: {
+          computed_at?: string
+          id?: boolean
+          ledger_key?: string
+          map?: NonNullable<Json>
+        }
+        Relationships: []
+      }
       search_terms: {
         Row: {
           created_at: string
@@ -4081,6 +4106,7 @@ export type Database = {
           notification_prefs: Json | null
           reminder_lead_minutes: number
           reminder_leads: number[]
+          saved_feed_filters: NonNullable<Json>
           seen_banners: string[]
           updated_at: string
           user_id: string
@@ -4093,6 +4119,7 @@ export type Database = {
           notification_prefs?: Json | null
           reminder_lead_minutes?: number
           reminder_leads?: number[]
+          saved_feed_filters?: NonNullable<Json>
           seen_banners?: string[]
           updated_at?: string
           user_id: string
@@ -4104,6 +4131,7 @@ export type Database = {
           notification_prefs?: Json | null
           reminder_lead_minutes?: number
           reminder_leads?: number[]
+          saved_feed_filters?: NonNullable<Json>
           seen_banners?: string[]
           updated_at?: string
           user_id?: string
@@ -4461,6 +4489,7 @@ export type Database = {
       can_read_chat_image: { Args: { p_name: string }; Returns: boolean }
       can_use_payment_store: { Args: { p_store_id: string }; Returns: boolean }
       cancel_friend_request: { Args: { p_user_id: string }; Returns: string }
+      chat_topic_allowed: { Args: { p_topic: string }; Returns: boolean }
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
@@ -4474,6 +4503,8 @@ export type Database = {
         Args: { p_item_id: string; p_quantity?: number }
         Returns: number
       }
+      club_color_readable: { Args: { p_hex: string }; Returns: boolean }
+      club_colors_valid: { Args: { p_colors: string[] }; Returns: boolean }
       club_successor: {
         Args: { p_club: string; p_user: string }
         Returns: string
@@ -4627,6 +4658,20 @@ export type Database = {
           unread_count: number
         }[]
       }
+      get_played_with: {
+        Args: { p_days?: number; p_event_id?: string; p_limit?: number }
+        Returns: {
+          avatar_url: string
+          first_name: string
+          games_together: number
+          last_name: string
+          last_played_at: string
+          request_pending: boolean
+          selected_border: string
+          user_id: string
+          username: string
+        }[]
+      }
       get_public_tournament: { Args: { p_id: string }; Returns: Json }
       health_problems: {
         Args: { p_probe_site?: boolean }
@@ -4637,6 +4682,10 @@ export type Database = {
       }
       ingest_schelagg_feed: {
         Args: Record<PropertyKey, never>
+        Returns: number
+      }
+      ingest_schelagg_program_rows: {
+        Args: { feed: Json; run_at?: string }
         Returns: number
       }
       ingest_schelagg_programs: {
@@ -4677,7 +4726,10 @@ export type Database = {
         Args: { p_event_id: string; p_post_id: string }
         Returns: undefined
       }
-      mark_all_conversations_read: { Args: Record<PropertyKey, never>; Returns: number }
+      mark_all_conversations_read: {
+        Args: Record<PropertyKey, never>
+        Returns: number
+      }
       mark_all_notifications_read: {
         Args: Record<PropertyKey, never>
         Returns: undefined
@@ -4689,6 +4741,35 @@ export type Database = {
       mark_notification_read: {
         Args: { p_notification_id: string }
         Returns: undefined
+      }
+      metrics_bot_session: { Args: { p_session: string }; Returns: boolean }
+      metrics_engaged_session: {
+        Args: { p_heartbeats: number; p_session: string; p_user: string }
+        Returns: boolean
+      }
+      metrics_passive_events: {
+        Args: Record<PropertyKey, never>
+        Returns: string[]
+      }
+      metrics_person: {
+        Args: { p_anon: string; p_user: string }
+        Returns: string
+      }
+      metrics_sessions: {
+        Args: { p_from: string; p_to: string }
+        Returns: {
+          anon_id: string
+          app_version: string
+          engaged: boolean
+          heartbeats: number
+          id: string
+          last_seen: string
+          person: string
+          platform: string
+          screen: string
+          started_at: string
+          user_id: string
+        }[]
       }
       metrics_storage_mb: { Args: Record<PropertyKey, never>; Returns: number }
       my_credit_expiry_for_event: {
@@ -4772,6 +4853,15 @@ export type Database = {
       }
       payment_store_key: { Args: { p_store_id: string }; Returns: string }
       payment_sync_work: { Args: { p_event_id?: string }; Returns: Json }
+      plan_limit_problems: {
+        Args: { p_usage?: Json }
+        Returns: {
+          check_name: string
+          detail: string
+        }[]
+      }
+      plan_limits: { Args: Record<PropertyKey, never>; Returns: Json }
+      plan_usage: { Args: Record<PropertyKey, never>; Returns: Json }
       post_solo_teams: {
         Args: { p_teams: Json; p_tournament_id: string }
         Returns: number
@@ -4846,6 +4936,13 @@ export type Database = {
       rollup_app_events_hourly: { Args: { p_hours?: number }; Returns: number }
       rollup_app_online: { Args: { p_days?: number }; Returns: number }
       rollup_app_online_hourly: { Args: { p_hours?: number }; Returns: number }
+      roster_problems: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          check_name: string
+          detail: string
+        }[]
+      }
       run_health_alerts: { Args: { p_probe_site?: boolean }; Returns: number }
       sample_app_online: {
         Args: Record<PropertyKey, never>
@@ -4892,6 +4989,10 @@ export type Database = {
       }
       schelagg_safe_date: { Args: { v: string }; Returns: string }
       schema_fingerprint: { Args: Record<PropertyKey, never>; Returns: Json }
+      schema_fingerprint_uncached: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       schema_pending_changes: {
         Args: Record<PropertyKey, never>
         Returns: Json
@@ -4986,6 +5087,11 @@ export type Database = {
         Args: { p_hold_id: string; p_reason: string }
         Returns: undefined
       }
+      skelly_api_key: { Args: Record<PropertyKey, never>; Returns: string }
+      skelly_api_key_hash: { Args: Record<PropertyKey, never>; Returns: string }
+      skelly_cities: { Args: Record<PropertyKey, never>; Returns: string[] }
+      skelly_v1: { Args: { path: string }; Returns: Json }
+      skelly_v1_all: { Args: { path: string }; Returns: Json }
       store_open_credits: { Args: { p_store_id: string }; Returns: Json }
       tournament_open_to_me: { Args: { p_id: string }; Returns: boolean }
       tournament_registration_check: {

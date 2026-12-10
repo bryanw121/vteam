@@ -144,6 +144,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
               team_number: null,
               team_pinned: false,
               status,
+              joined_via: 'self',
               // The brief profile has no position/skill; the server row from
               // onSuccess fills them in.
               profiles: viewerProfile ? { ...viewerProfile, position: [], skill_level: null, created_at: '' } : null,
