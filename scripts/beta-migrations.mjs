@@ -73,7 +73,7 @@ async function main() {
   const token = process.env.SUPABASE_ACCESS_TOKEN
   if (!pr) throw new Error('--pr is required')
   if (!token) {
-    say(`::notice::No SUPABASE_ACCESS_TOKEN: beta not changed. Apply #${pr}'s migrations to beta by hand (CLAUDE.md, Schema migrations).`)
+    say(`::notice::No SUPABASE_ACCESS_TOKEN: beta not changed. Apply #${pr}'s migrations to beta by hand (docs/agents/ops.md, Schema migrations).`)
     return
   }
   const onBeta = await ledgerFor(pr, token)
