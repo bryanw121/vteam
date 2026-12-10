@@ -341,11 +341,13 @@ export const shared = StyleSheet.create({
   // TimePill: event start time, its own high-contrast colour
   timePill: {
     flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start',
+    flexShrink: 1, maxWidth: '100%',
     paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.full,
     backgroundColor: theme.colors.time,
     borderWidth: 1, borderColor: theme.colors.timeBorder,
   },
   timePillLabel: {
+    flexShrink: 1,
     fontFamily: theme.fonts.bodySemiBold, fontWeight: '800', fontSize: theme.font.size.lgs,
     color: theme.colors.timeInk, letterSpacing: -0.2,
   },
@@ -931,6 +933,17 @@ export const shared = StyleSheet.create({
   /** Back and the page's actions floating over a cover (#623: the tournament page, like the event page's). */
   coverActions: { position: 'absolute', left: spacing.md, right: spacing.md, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   coverActionsRight: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  /** Settings → Display's text size slider (#605): small A, the track with a stop per size, big A. */
+  textSizeSlider: { flexDirection: 'row', alignItems: 'center', gap: spacing.md },
+  textSizeEndSmall: { fontFamily: fonts.bodySemiBold, fontSize: font.size.sm, color: colors.subtext },
+  textSizeEndBig: { fontFamily: fonts.bodySemiBold, fontSize: font.size.xl, color: colors.text },
+  textSizeTrackArea: { flex: 1, height: 44, justifyContent: 'center', marginHorizontal: spacing.sm },
+  textSizeTrack: { height: 6, borderRadius: 3, backgroundColor: colors.border, overflow: 'hidden' },
+  textSizeTrackFill: { height: 6, backgroundColor: colors.primary },
+  textSizeStopHit: { position: 'absolute', top: 0, width: 44, height: 44, marginLeft: -22, alignItems: 'center', justifyContent: 'center' },
+  textSizeStop: { width: 10, height: 10, borderRadius: 5, backgroundColor: colors.border },
+  textSizeStopOn: { backgroundColor: colors.primary },
+  textSizeThumb: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.white, borderWidth: 3, borderColor: colors.primary, ...shadow.card },
   eventHeroChip: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.white },
   eventHeroChipText: { fontFamily: fonts.bodyBold, fontSize: font.size.sm },
   eventHeroTitle: { fontFamily: fonts.display, fontSize: font.heading.xxl, lineHeight: 38, letterSpacing: -1, color: colors.white },
@@ -1089,6 +1102,7 @@ export const shared = StyleSheet.create({
 
   // ─── People tab pieces (#332, components/event/people) ───────────────────
   peopleCellHalf:         { width: '50%' },
+  peopleCellFull:         { width: '100%' },
   peopleCardRow:          { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   peopleCardGrab:         { flex: 1, minWidth: 0 },
   peopleCardText:         { flex: 1, minWidth: 0 },

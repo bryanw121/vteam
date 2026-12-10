@@ -16,13 +16,26 @@ const fontPx = (page: Page, testId: string) =>
     return text ? parseFloat(getComputedStyle(text).fontSize) : NaN
   })
 
+/**
+ * Tap a stop. The stops pass touches to the slider's track (#605), so click the track where the stop
+ * sits, without `force`: Playwright then waits until the track is what's under the pointer (Dec 9
+ * 2026: a forced click landed on the loading screen still fading out, and the size never changed).
+ */
+async function tapStop(page: Page, id: string) {
+  const track = page.getByTestId('text-size-slider')
+  await expect(track).toBeVisible({ timeout: 20_000 })
+  const [t, s] = await Promise.all([track.boundingBox(), page.getByTestId(`text-size-${id}`).boundingBox()])
+  if (!t || !s) throw new Error(`text size stop ${id} has no box`)
+  await track.click({ position: { x: s.x + s.width / 2 - t.x, y: t.height / 2 } })
+}
+
 test('Extra large scales text, persists, and fits a 320px screen', async ({ page }) => {
   await page.goto(`${BASE_URL}/settings/display`)
   await expect(page.getByTestId('text-size-preview')).toBeVisible({ timeout: 20_000 })
   const before = await fontPx(page, 'text-size-preview')
   expect(before).toBeGreaterThan(0)
 
-  await page.getByTestId('text-size-xlarge').click()
+  await tapStop(page, 'xlarge')
   await expect(page.getByTestId('text-size-xlarge')).toHaveAttribute('aria-checked', 'true')
   await expect.poll(() => fontPx(page, 'text-size-preview')).toBeCloseTo(before * 1.3, 0)
 
@@ -39,6 +52,6 @@ test('Extra large scales text, persists, and fits a 320px screen', async ({ page
 
   // Back to Default.
   await page.goto(`${BASE_URL}/settings/display`)
-  await page.getByTestId('text-size-default').click({ timeout: 20_000 })
+  await tapStop(page, 'default')
   await expect.poll(() => fontPx(page, 'text-size-preview')).toBeCloseTo(before, 0)
 })

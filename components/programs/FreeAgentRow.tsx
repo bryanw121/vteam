@@ -25,7 +25,7 @@ export function FreeAgentRow({ agent, mine, onMessage, onReport, onEdit, messagi
         <ProfileAvatar uri={profileAvatarSmallUri(p?.avatar_url)} border={null} size={40} />
       </Pressable>
       <View style={{ flex: 1, minWidth: 0, gap: theme.spacing.xxs }}>
-        <Text style={shared.freeAgentName} numberOfLines={1}>{name}{mine ? ' (you)' : ''}</Text>
+        <Text style={shared.freeAgentName}>{name}{mine ? ' (you)' : ''}</Text>
         <View style={shared.freeAgentTags}>
           {tags.map(t => <Text key={t} style={shared.freeAgentTag}>{t}</Text>)}
           <Text style={shared.caption}>{wantRowLabel(agent.want)}</Text>

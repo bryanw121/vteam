@@ -288,7 +288,7 @@ function BadgeDetailPanel({ def, badge, onClose, bottomInset, animStyle }: Badge
           <Text style={{ fontSize: theme.font.size.lg, fontWeight: theme.font.weight.bold, color: theme.colors.text }}>
             {badgeTitle(def.type)}
           </Text>
-          <Text style={[shared.caption, { color: theme.colors.subtext, marginTop: 2 }]} numberOfLines={2}>
+          <Text style={[shared.caption, { color: theme.colors.subtext, marginTop: 2 }]}>
             {def.description}
           </Text>
         </View>
