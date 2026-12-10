@@ -1093,5 +1093,29 @@
     "issue": 660,
     "note": "Approved for design only (Bryan, Dec 9); build waits.",
     "design": "https://github.com/bryanw121/vteam/issues/660#issuecomment-7562925632"
+  },
+  {
+    "date": "2026-12-10",
+    "n": 1,
+    "title": "One header for every screen you open: the Settings header on every pushed screen, checked in CI",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Tabs keep big titles; 35 pushed screens move to ScreenHeader compact (44 pt pill on the gutter, centred title). Today four kinds: pill+centred (Settings), text-row+34px (Search, Tournaments…), off-gutter row with a cut title (Find a team, Scorekeeper), bare chevron (chat). Drops BackButton's row variant; header-kind and title-cut UI rules."
+  },
+  {
+    "date": "2026-12-10",
+    "n": 2,
+    "title": "Your games: upcoming and past on one screen, and Games I host gets a way in",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Profile's Games I played becomes Your games with Upcoming | Past; hosting shown on cards. /settings/hosted has no link anywhere today; it folds in and redirects. Day headers get counts. New everyRouteHasAWayIn test."
+  },
+  {
+    "date": "2026-12-10",
+    "n": 3,
+    "title": "Every metric says which build sent it: build, update and commit on events, sessions and crashes",
+    "bucket": "testing",
+    "status": "proposed",
+    "summary": "All 3,008 app_events in 30 days say app_version 1.0.0; Sentry has no release; min_version can never trigger on iPhone. Add app_build (columns + heartbeat arg), Sentry release/dist, Person 'Running' fact and Live 'On which build' card (admin_builds), app_config.min_build."
   }
 ]
