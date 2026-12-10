@@ -165,7 +165,7 @@
       "text-clamped": 1
     },
     "desktop@largest": {
-      "text-clamped": 4
+      "text-clamped": 3
     }
   },
   "event-bring-list-guest": {
@@ -255,7 +255,7 @@
       "text-clamped": 1
     },
     "desktop@largest": {
-      "text-clamped": 4
+      "text-clamped": 3
     }
   },
   "event-pay-held": {
@@ -310,16 +310,16 @@
       "text-clamped": 1
     },
     "small@huge": {
-      "text-clamped": 5
+      "text-clamped": 1
     },
     "small@largest": {
-      "text-clamped": 5
+      "text-clamped": 1
     },
     "mobile@huge": {
       "text-clamped": 1
     },
     "mobile@largest": {
-      "text-clamped": 5
+      "text-clamped": 1
     },
     "desktop@largest": {
       "text-clamped": 3
@@ -700,22 +700,22 @@
       "text-clamped": 2
     },
     "small@huge": {
-      "text-clamped": 13
+      "text-clamped": 2
     },
     "small@largest": {
-      "text-clamped": 16
+      "text-clamped": 2
     },
     "mobile@huge": {
-      "text-clamped": 13
+      "text-clamped": 2
     },
     "mobile@largest": {
-      "text-clamped": 16
+      "text-clamped": 2
     },
     "desktop@huge": {
-      "text-clamped": 13
+      "text-clamped": 2
     },
     "desktop@largest": {
-      "text-clamped": 18
+      "text-clamped": 4
     }
   },
   "settings-badges": {
@@ -756,22 +756,22 @@
       "text-clamped": 2
     },
     "small@huge": {
-      "text-clamped": 13
+      "text-clamped": 2
     },
     "small@largest": {
-      "text-clamped": 16
+      "text-clamped": 2
     },
     "mobile@huge": {
-      "text-clamped": 13
+      "text-clamped": 2
     },
     "mobile@largest": {
-      "text-clamped": 16
+      "text-clamped": 2
     },
     "desktop@huge": {
-      "text-clamped": 13
+      "text-clamped": 2
     },
     "desktop@largest": {
-      "text-clamped": 18
+      "text-clamped": 4
     }
   },
   "settings-feedback": {
@@ -1185,27 +1185,8 @@
     }
   },
   "clubs-list": {
-    "small@small": {},
-    "small@default": {},
-    "small@large": {},
-    "small@xlarge": {},
-    "small@huge": {
-      "text-clamped": 6
-    },
-    "small@largest": {
-      "text-clamped": 7
-    },
-    "mobile@huge": {
-      "text-clamped": 6
-    },
-    "mobile@largest": {
-      "text-clamped": 7
-    },
-    "desktop@huge": {
-      "text-clamped": 2
-    },
     "desktop@largest": {
-      "text-clamped": 3
+      "text-clamped": 2
     }
   },
   "event-cheers": {
@@ -1219,7 +1200,7 @@
       "text-clamped": 1
     },
     "desktop@largest": {
-      "text-clamped": 3
+      "text-clamped": 2
     }
   },
   "event-details-noshow": {
@@ -1241,7 +1222,7 @@
       "text-clamped": 1
     },
     "desktop@largest": {
-      "text-clamped": 4
+      "text-clamped": 3
     }
   },
   "event-join-intent-sheet": {
@@ -1276,7 +1257,7 @@
       "text-clamped": 1
     },
     "desktop@largest": {
-      "text-clamped": 3
+      "text-clamped": 2
     }
   },
   "event-pay-before": {
@@ -1285,59 +1266,37 @@
     }
   },
   "event-people": {
-    "small@small": {},
-    "small@default": {},
-    "small@large": {},
-    "small@xlarge": {},
-    "mobile@small": {},
-    "mobile@default": {},
-    "mobile@large": {},
-    "mobile@xlarge": {},
     "small@huge": {
-      "text-clamped": 23
+      "text-clamped": 1
     },
     "small@largest": {
-      "text-clamped": 25
-    },
-    "mobile@huge": {
-      "text-clamped": 14
+      "text-clamped": 1
     },
     "mobile@largest": {
-      "text-clamped": 16
+      "text-clamped": 1
     },
     "desktop@huge": {
       "text-clamped": 1
     },
     "desktop@largest": {
-      "text-clamped": 4
+      "text-clamped": 3
     }
   },
   "event-people-balanced": {
-    "small@small": {},
-    "small@default": {},
-    "small@large": {},
-    "small@xlarge": {},
-    "mobile@small": {},
-    "mobile@default": {},
-    "mobile@large": {},
-    "mobile@xlarge": {},
     "small@huge": {
-      "text-clamped": 23
+      "text-clamped": 1
     },
     "small@largest": {
-      "text-clamped": 25
-    },
-    "mobile@huge": {
-      "text-clamped": 14
+      "text-clamped": 1
     },
     "mobile@largest": {
-      "text-clamped": 16
+      "text-clamped": 1
     },
     "desktop@huge": {
       "text-clamped": 1
     },
     "desktop@largest": {
-      "text-clamped": 4
+      "text-clamped": 3
     }
   },
   "event-request": {
