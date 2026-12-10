@@ -28,14 +28,35 @@ export function EventHero({ event, topInset = 0 }: EventHeroProps) {
   const label = [host, ...typeTags.map(et => et.tags.name)].join(' · ')
 
   return (
-    <View testID="event-hero" style={[shared.eventHero, { backgroundColor: cover, paddingTop: topInset + EVENT_HERO_TOP }]}>
+    <CoverHero color={cover} chip={label} title={event.title} topInset={topInset} titleTestID="event-hero-title">
       {club ? <ClubPaint colors={club.colors} layout={club.layout} /> : null}
+    </CoverHero>
+  )
+}
+
+/**
+ * The Party invite cover, edge to edge: a colour block with rings, a white chip and the title.
+ * The event page and the tournament page (#623) both open on it, so the two read as one app.
+ * `children` draws under the rings (a club's paint).
+ */
+export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipTestID, children }: {
+  color: string
+  chip: string
+  chipTestID?: string
+  title: string
+  topInset?: number
+  titleTestID?: string
+  children?: React.ReactNode
+}) {
+  return (
+    <View testID="event-hero" style={[shared.eventHero, { backgroundColor: color, paddingTop: topInset + EVENT_HERO_TOP }]}>
+      {children}
       <View pointerEvents="none" style={shared.eventHeroRing} />
       <View pointerEvents="none" style={shared.eventHeroDot} />
       <View style={shared.eventHeroChip}>
-        <Text style={[shared.eventHeroChipText, { color: cover }]} numberOfLines={1}>{label}</Text>
+        <Text testID={chipTestID} style={[shared.eventHeroChipText, { color }]} numberOfLines={1}>{chip}</Text>
       </View>
-      <Text testID="event-hero-title" style={shared.eventHeroTitle} numberOfLines={3}>{event.title}</Text>
+      <Text testID={titleTestID} style={shared.eventHeroTitle} numberOfLines={3}>{title}</Text>
     </View>
   )
 }

@@ -142,7 +142,7 @@ export default function MakeTeamsScreen() {
           emptyBody="Teams can be made once two or more players have signed up solo."
         >
           {!draft ? (
-            <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 200 }}>
+            <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: insets.bottom + 200 }}>
               <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.md, color: theme.colors.subtext, marginBottom: 14 }}>
                 {players.length} players → {teamCount} teams of {sizes.length && sizes[0] !== sizes[sizes.length - 1] ? `${sizes[sizes.length - 1]}–${sizes[0]}` : sizes[0]}. Tap players to keep them together.
               </Text>
@@ -182,7 +182,7 @@ export default function MakeTeamsScreen() {
                       accessibilityLabel={`${p.name}${pinnedIds.has(p.id) ? ', kept with friends' : ''}`}
                       style={{
                         flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 56, paddingHorizontal: 12, paddingVertical: 8,
-                        borderRadius: theme.radius.lg, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: on ? theme.colors.primary : theme.colors.border,
+                        borderRadius: theme.radius.lg, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: on ? theme.colors.primary : 'transparent', ...theme.shadow.card,
                       }}
                     >
                       <View style={{ width: 24, height: 24, borderRadius: 7, alignItems: 'center', justifyContent: 'center', borderWidth: 2, borderColor: on ? theme.colors.primary : theme.colors.border, backgroundColor: on ? theme.colors.primary : 'transparent' }}>
@@ -199,7 +199,7 @@ export default function MakeTeamsScreen() {
               </View>
             </ScrollView>
           ) : (
-            <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: insets.bottom + 160 }}>
+            <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: insets.bottom + 160 }}>
               <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.smd, color: theme.colors.subtext, marginBottom: 14 }}>
                 {groups.length ? 'Pins kept. ' : ''}Tap two players on different teams to swap them. ★ = captain.
               </Text>
@@ -207,7 +207,7 @@ export default function MakeTeamsScreen() {
                 {draft.map(t => {
                   const level = soloTeamLevel(t.members, players)
                   return (
-                    <View key={t.name} testID="drafted-team" style={{ flexGrow: 1, flexBasis: 160, padding: 12, borderRadius: theme.radius.lg, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border }}>
+                    <View key={t.name} testID="drafted-team" style={{ flexGrow: 1, flexBasis: 160, padding: 12, borderRadius: theme.radius.lg, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: 'transparent', ...theme.shadow.card }}>
                       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
                         <Text style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.base, color: theme.colors.text }}>{t.name}</Text>
                         {level && <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>avg {SKILL_LEVEL_LABELS[level]}</Text>}
@@ -247,7 +247,7 @@ export default function MakeTeamsScreen() {
           )}
 
           {/* Bottom actions */}
-          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: 16, paddingBottom: insets.bottom + 16, gap: 10, backgroundColor: theme.colors.background, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
+          <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: theme.spacing.lg, paddingBottom: insets.bottom + 16, gap: 10, backgroundColor: theme.colors.background, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
             {!draft ? (
               <>
                 {selected.length >= 2 && (

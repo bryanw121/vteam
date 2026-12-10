@@ -1,55 +1,6 @@
 import type { Surface } from '../types'
 import { colorScheme, theme } from './theme'
-// ─── Venues ───────────────────────────────────────────────────────────────────
-// Add new locations here — the form picker reads from this array automatically.
-
-export type VenueLocation = { id: string; label: string; address?: string }
-
-export const LOCATIONS: VenueLocation[] = [
-  { id: 'roots',       label: 'Roots',       address: '15407 Long Vista Dr Suite 100, Austin, TX 78728'          },
-  { id: 'volleyworld', label: 'VolleyWorld',  address: '21419 Martin Ln Suite 240, Pflugerville, TX 78660'        },
-  { id: 'crossover',  label: 'Crossover',   address: '1717 Scottsdale Dr, Leander, TX 78641'                    },
-  { id: 'other',      label: 'Other'                                                                             },
-]
-
-// ─── Templates ────────────────────────────────────────────────────────────────
-// Add new templates here — they appear as quick-fill chips in the create form.
-
-export type EventTemplate = {
-  id: string
-  label: string
-  title: string
-  description: string
-  locationId: string        // must match a LOCATIONS[*].id, or '' for none
-  maxAttendees: number | null
-}
-
-export const EVENT_TEMPLATES: EventTemplate[] = [
-  {
-    id: 'open-play',
-    label: 'Open Play',
-    title: 'Open Play',
-    description: 'Come join us for open play! All skill levels welcome.',
-    locationId: 'roots',
-    maxAttendees: 18,
-  },
-  {
-    id: 'tournament',
-    label: 'Tournament',
-    title: 'Tournament',
-    description: 'Competitive tournament. Teams will be assigned before play.',
-    locationId: 'volleyworld',
-    maxAttendees: null,
-  },
-  {
-    id: 'practice',
-    label: 'Practice',
-    title: 'Team Practice',
-    description: 'Focused skill-development session.',
-    locationId: 'crossover',
-    maxAttendees: 12,
-  },
-]
+// Venues hosts pick from live per city in constants/feedRegions.ts (`venues`, #658).
 
 // ─── Duration ─────────────────────────────────────────────────────────────────
 

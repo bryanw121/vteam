@@ -12,7 +12,6 @@ const ROOT = resolve(__dirname, '..')
 
 /** numberOfLines per file (Dec 7 2026). */
 const CLAMPS: Record<string, number> = {
-  'app/(app)/(tabs)/settings/badges.tsx': 1,
   'app/(app)/(tabs)/settings/feedback.tsx': 1,
   'app/(app)/(tabs)/settings/hidden.tsx': 2,
   'app/(app)/(tabs)/settings/metrics/[id].tsx': 1,
@@ -27,7 +26,6 @@ const CLAMPS: Record<string, number> = {
   'app/(app)/search.tsx': 4,
   'app/(app)/tournament/make-teams/[id].tsx': 1,
   'app/(app)/tournaments.tsx': 3,
-  'components/BadgeIcon.tsx': 1,
   'components/ClubLocationCard.tsx': 2,
   'components/ClubLocationField.tsx': 1,
   'components/ClubPostCard.tsx': 2,
@@ -50,7 +48,6 @@ const CLAMPS: Record<string, number> = {
   'components/chat/ChatListParts.tsx': 4,
   'components/chat/ChatRoomHeader.tsx': 1,
   'components/club/ClubEditForm.tsx': 1,
-  'components/club/ClubListParts.tsx': 4,
   'components/club/ClubMembersList.tsx': 1,
   'components/club/ClubStyleEditor.tsx': 1,
   'components/club/ClubSummary.tsx': 1,
@@ -63,15 +60,11 @@ const CLAMPS: Record<string, number> = {
   'components/event/EventTabBar.tsx': 1,
   'components/event/JoinIntentSheet.tsx': 1,
   'components/event/PayToJoinPanel.tsx': 1,
-  'components/event/PlayerPicker.tsx': 2,
   'components/event/TeamPassCard.tsx': 1,
   'components/event/people/CourtQueueCard.tsx': 1,
-  'components/event/people/RequestList.tsx': 1,
-  'components/event/people/RosterCard.tsx': 4,
-  'components/event/people/WaitlistList.tsx': 1,
+  'components/event/people/RosterCard.tsx': 1,
   'components/events/CalendarPagers.tsx': 5,
   'components/events/FeedHiding.tsx': 1,
-  'components/host/BringItemsSection.tsx': 1,
   'components/host/DetailsSection.tsx': 3,
   'components/host/MoreOptionsSection.tsx': 1,
   'components/host/PayProductSheet.tsx': 1,
@@ -85,8 +78,6 @@ const CLAMPS: Record<string, number> = {
   'components/profile/DeletionPlanList.tsx': 1,
   'components/profile/EditProfileForm.tsx': 2,
   'components/profile/ProfileHero.tsx': 4,
-  'components/profile/TrophyCase.tsx': 2,
-  'components/programs/FreeAgentRow.tsx': 1,
   'components/programs/FreeAgentSheet.tsx': 2,
   'components/programs/SheetScoringPanel.tsx': 1,
   'components/programs/SheetTeamsView.tsx': 3,
@@ -102,10 +93,9 @@ const CLAMPS: Record<string, number> = {
   'components/scoresheet/TextSheet.tsx': 1,
   'components/scoresheet/TimelineSheet.tsx': 1,
   'components/scoresheet/TimeoutTimer.tsx': 1,
-  'components/tournament/BracketView.tsx': 4,
+  'components/tournament/BracketView.tsx': 3,
   'components/tournament/MatchResultSheet.tsx': 3,
   'components/tournament/SeedSheet.tsx': 1,
-  'components/tournament/StandingsTable.tsx': 1,
   'components/tournament/TournamentSheets.tsx': 1,
   'components/ui/ScreenHeader.tsx': 2,
   'components/ui/Text.tsx': 1,
@@ -114,7 +104,6 @@ const CLAMPS: Record<string, number> = {
 /** Style objects with both a fixed height and a fontSize, per file (Dec 7 2026). */
 const FIXED_HEIGHT_TEXT: Record<string, number> = {
   'app/(app)/(tabs)/(main)/chat.tsx': 1,
-  'components/BadgeIcon.tsx': 1,
   'constants/styles.ts': 1,
 }
 

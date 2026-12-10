@@ -2,7 +2,7 @@ import {
   COURTS_API_TIMEOUT_MS, COURTS_DAYS, SCHELAGG_API_BASE, SCHELAGG_SITE_BASE, SESSION_CHECK_TIMEOUT_MS,
 } from '../constants/schelagg'
 import { formatSessionTimeRange } from '../utils/feedItems'
-import { AUSTIN_TZ, addDays, zonedToIso } from '../utils/courts'
+import { COURTS_DEFAULT_TZ, addDays, zonedToIso } from '../utils/courts'
 import type { CourtsData, CourtsResponse, SessionCheckResult, SessionCheckStatus, SessionLinkDecision } from '../types'
 import { cityParts } from '../utils/cityTime'
 
@@ -106,7 +106,7 @@ function newTimes(result: SessionCheckResult): { startsAt: string | null; endsAt
   if (occ?.starts_at) return { startsAt: occ.starts_at, endsAt: occ.ends_at ?? null }
   const s = result.session
   if (!s?.date || !s.start) return { startsAt: null, endsAt: null }
-  const tz = s.timezone || AUSTIN_TZ
+  const tz = s.timezone || COURTS_DEFAULT_TZ
   const startsAt = zonedToIso(s.date, s.start, tz)
   let endsAt = s.end ? zonedToIso(s.date, s.end, tz) : null
   // An end before the start runs past midnight.

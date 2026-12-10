@@ -34,6 +34,8 @@ export type RosterCardShellProps = DraggableCardCallbacks & {
 export type RosterCardContext = {
   isOwner: boolean
   isMobileWeb: boolean
+  /** Two cards per row (rosterTwoColumns): narrow web with room for the names at this text size. */
+  twoColumns: boolean
   assignments: EventTeamsApi['assignments']
   drag: TeamDragApi
   onTogglePin: (id: string) => void

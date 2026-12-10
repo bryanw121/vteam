@@ -58,7 +58,7 @@ export function RosterCardShell(p: RosterCardShellProps) {
             <View style={shared.peopleCardRow}>
               <View style={p.noShow ? shared.peopleCardDimmed : undefined}>{p.avatar}</View>
               <View style={shared.peopleCardText}>
-                <Text style={shared.playerCardName} numberOfLines={1}>{p.title}</Text>
+                <Text style={shared.playerCardName}>{p.title}</Text>
                 {p.details}
               </View>
               {p.isOwner && p.locked && <Ionicons name="lock-closed" size={13} color={theme.colors.subtext} />}
@@ -93,7 +93,11 @@ function dragProps(ctx: RosterCardContext, id: string) {
   }
 }
 
-const cellStyle = (ctx: RosterCardContext) => [shared.playerCell, ctx.isMobileWeb && shared.peopleCellHalf]
+/** Phones get two cards a row when the names fit, else one; never the desktop's three. */
+const cellStyle = (ctx: RosterCardContext) => [
+  shared.playerCell,
+  ctx.isMobileWeb && (ctx.twoColumns ? shared.peopleCellHalf : shared.peopleCellFull),
+]
 
 /** A player's card in its grid cell. Non-owners tap it to open the profile. */
 export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: RosterCardContext }) {
@@ -111,7 +115,7 @@ export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: Rost
       title={name}
       details={(
         <>
-          {ctx.isOwner ? <Text style={shared.peopleCardDetail} numberOfLines={2}>{hostRosterSkillAndPositionsLine(profile)}</Text> : null}
+          {ctx.isOwner ? <Text style={shared.peopleCardDetail}>{hostRosterSkillAndPositionsLine(profile)}</Text> : null}
           {noShow && (
             <View testID="roster-no-show-badge" accessibilityLabel="Marked as a no-show" style={shared.noShowBadge}>
               <Text style={shared.noShowBadgeText} numberOfLines={1}>{NO_SHOW_BADGE}</Text>
@@ -169,7 +173,7 @@ export function GuestRosterCell({ guest, ctx }: { guest: EventGuest; ctx: Roster
         locked={team.pinned && !!team.color}
         avatar={avatar}
         title={guestShortName(guest)}
-        details={<Text style={shared.peopleCardGuestDetail} numberOfLines={1}>{ctx.adderUsernames[guest.added_by] ?? '?'}'s +1</Text>}
+        details={<Text style={shared.peopleCardGuestDetail}>{ctx.adderUsernames[guest.added_by] ?? '?'}'s +1</Text>}
         onOpenMenu={ctx.guestMenu(guest)}
         onRemove={() => ctx.onRemoveGuest(guest)}
         menuLabel={`Actions for guest ${full}`}

@@ -76,3 +76,7 @@ export const TOURNAMENT_LIST_SELECT =
   'id, title, location, start_date, status, format, club_id, max_teams, clubs!tournaments_club_id_fkey(name), tournament_teams(count)'
 export const TOURNAMENT_FEED_SELECT =
   'id, created_by, club_id, title, location, start_date, max_teams, price, skill_levels, status, created_at, profiles!tournaments_created_by_fkey(id, username, first_name, last_name, avatar_url), clubs!tournaments_club_id_fkey(id, name, avatar_url)'
+
+/** A game sent in chat (Dec 8 2026): what its card draws. Read alone, or embedded in the messages read (#643). */
+export const CHAT_GAME_SELECT =
+  'id, title, event_date, duration_minutes, location, surface, max_attendees, price, requires_approval, cancelled_at, created_by, event_attendees_attending(count)'

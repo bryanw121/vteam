@@ -1,7 +1,7 @@
 import { EVENT_TIME_ZONE } from '../constants/time'
 import { COURT_GRID_START_MIN, COURT_MIN_FREE_MIN, COURTS_OLD_AFTER_MS } from '../constants/schelagg'
 import type {
-  AustinNow, CourtsData, CourtsFacility, CourtsVenue, DayOption, FacilityDay, HHMMRange, MinuteRange,
+  CityNow, CourtsData, CourtsFacility, CourtsVenue, DayOption, FacilityDay, HHMMRange, MinuteRange,
 } from '../types'
 import { formatWith } from './dateFormat'
 
@@ -12,7 +12,8 @@ import { formatWith } from './dateFormat'
  * reads the same whatever time zone the device is in.
  */
 
-export const AUSTIN_TZ = EVENT_TIME_ZONE
+/** The courts' zone when a court calendar names none: the city whose calendars Skelly reads (#658 passes the city's). */
+export const COURTS_DEFAULT_TZ = EVENT_TIME_ZONE
 const DAY_MIN = 24 * 60
 
 /** "07:30" → 450; "24:00" → 1440. NaN for anything else. */
@@ -27,11 +28,11 @@ export function toMin(hhmm: string): number {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** Today's date and the minute of the day in Austin. Falls back to device time if the engine lacks time zones. */
-export function austinNow(now: Date = new Date()): AustinNow {
+/** Today's date and the minute of the day in the courts' city (`timeZone`). Falls back to device time if the engine lacks time zones. */
+export function cityNow(now: Date = new Date(), timeZone: string = COURTS_DEFAULT_TZ): CityNow {
   try {
     const text = formatWith(now, {
-      timeZone: AUSTIN_TZ, year: 'numeric', month: '2-digit', day: '2-digit',
+      timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
       hour: '2-digit', minute: '2-digit', hour12: false,
     })
     // "10/25/2026, 14:05" (some engines print "24:05" just after midnight)
@@ -59,7 +60,7 @@ function offsetMinutes(instant: Date, timeZone: string): number {
  * "2026-10-25" + "20:30" local to `timeZone` (default Austin) → ISO instant;
  * "24:00" rolls to the next day. Null for malformed input or no time zone support.
  */
-export function zonedToIso(dateIso: string, hhmm: string, timeZone: string = AUSTIN_TZ): string | null {
+export function zonedToIso(dateIso: string, hhmm: string, timeZone: string = COURTS_DEFAULT_TZ): string | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(dateIso ?? '')) return null
   const minutes = toMin(hhmm)
   if (!Number.isFinite(minutes)) return null
@@ -226,7 +227,7 @@ export function coversDate(data: Pick<CourtsData, 'from' | 'days'>, iso: string)
 }
 
 function facilityDay(
-  data: CourtsData, venue: CourtsVenue, facility: CourtsFacility, iso: string, now: AustinNow,
+  data: CourtsData, venue: CourtsVenue, facility: CourtsFacility, iso: string, now: CityNow,
 ): FacilityDay {
   const { city, price } = splitCityPrice(facility.city)
   const hours = openingMinutes(venue.hours?.[dowOf(iso)])
@@ -252,7 +253,7 @@ function facilityDay(
 }
 
 /** Every facility on `iso`, optionally only one surface, in the order Schelagg lists them. */
-export function facilityDays(data: CourtsData, iso: string, now: AustinNow, surface: string = 'any'): FacilityDay[] {
+export function facilityDays(data: CourtsData, iso: string, now: CityNow, surface: string = 'any'): FacilityDay[] {
   return data.venues.flatMap(venue =>
     (venue.facilities ?? [])
       .filter(f => surface === 'any' || f.surface === surface)

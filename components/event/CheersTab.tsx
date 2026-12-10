@@ -125,17 +125,16 @@ export function CheersTab({ cheers, isEventOver, isAttending, isOwner, data, tea
           refreshControl={refresh}
         >
           <View style={[shared.rowBetween, { marginBottom: theme.spacing.xs }]}>
-            <Text style={shared.subheading}>Give Cheers</Text>
+            <Text style={shared.subheading}>Give cheers</Text>
             {(myCheersGiven.length > 0 || pendingCheers.length > 0) && (
-              <TouchableOpacity onPress={resetCheers} hitSlop={8}>
-                <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>Reset</Text>
-              </TouchableOpacity>
+              // A 44-pt ghost button (#626): hitSlop does nothing on the web.
+              <Button label="Reset" variant="ghost" size="sm" fullWidth={false} onPress={resetCheers} testID="cheers-reset" />
             )}
           </View>
           <Text style={[shared.caption, { marginBottom: theme.spacing.lg }]}>
             {myCheersGiven.length + pendingCheers.length}/{CHEERS_MAX_PER_EVENT} selected · What do you want to recognize?
           </Text>
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+          <View style={shared.cheerGrid}>
             {CHEER_TYPES.map(kt => {
               const submittedCount = myCheersGiven.filter(k => k.cheer_type === kt.type).length
               const pendingCount = pendingCheers.filter(p => p.cheerType === kt.type).length
@@ -147,17 +146,7 @@ export function CheersTab({ cheers, isEventOver, isAttending, isOwner, data, tea
                   key={kt.type}
                   onPress={() => !atCap ? setSelectedCheerType(kt.type) : null}
                   disabled={atCap}
-                  style={{
-                    width: '47%',
-                    backgroundColor: totalCount > 0 ? theme.colors.primary + '12' : theme.colors.card,
-                    borderWidth: 1.5,
-                    borderColor: totalCount > 0 ? theme.colors.primary : theme.colors.border,
-                    borderRadius: theme.radius.lg,
-                    padding: theme.spacing.md,
-                    alignItems: 'center',
-                    gap: theme.spacing.xs,
-                    opacity: atCap ? 0.4 : 1,
-                  }}
+                  style={[shared.cheerTile, totalCount > 0 && shared.cheerTilePicked, atCap && shared.cheerTileCapped]}
                 >
                   <Ionicons
                     name={kt.icon as IoniconName}

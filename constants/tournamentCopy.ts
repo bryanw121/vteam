@@ -75,3 +75,13 @@ export const tournamentSaveLabel = (players: number) =>
 export const TOURNAMENT_EDIT_NOTE = 'Everyone signed up gets a message saying what changed.'
 export const tournamentSavedMessage = (told: number) =>
   told === 0 ? 'Changes saved.' : `Changes saved. We told ${told} ${told === 1 ? 'player' : 'players'}.`
+
+/** The tournament page's status, in the cover chip (#623, sentence case like every label). */
+export const TOURNAMENT_STATUS_COPY: Record<string, string> = {
+  draft: 'Draft',
+  published: 'Sign-ups open',
+  registration_closed: 'Sign-ups closed',
+  in_progress: 'In progress',
+  completed: 'Completed',
+  cancelled: 'Cancelled',
+}

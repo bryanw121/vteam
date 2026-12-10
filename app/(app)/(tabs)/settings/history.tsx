@@ -1,32 +1,31 @@
 import React, { useState } from 'react'
-import { ScrollView, TouchableOpacity, View } from 'react-native'
-import { Text } from '../../../../components/ui/Text'
+import { ScrollView, View } from 'react-native'
+import { useRouter } from 'expo-router'
 import { RefreshControl } from '../../../../components/RefreshControl'
-import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useFocusRefetch } from '../../../../lib/query'
 import { useSession } from '../../../../contexts/session'
 import { eventHistoryKey, useEventHistory } from '../../../../hooks/useEventHistory'
-import { ScreenState } from '../../../../components/ui'
+import { useUrlParam } from '../../../../hooks/useUrlParam'
+import { Chip, DayHeader, EmptyState, ScreenState } from '../../../../components/ui'
 // Imported directly, not from the ui index: the index is on every first load (budget).
 import { LoadMore } from '../../../../components/ui/LoadMore'
 import { HISTORY_LOAD_ERROR } from '../../../../constants/copy'
 import { EventCard } from '../../../../components/EventCard'
 import { shared } from '../../../../constants'
 import { theme } from '../../../../constants/theme'
+import { dayLabel, groupByDay } from '../../../../utils'
+import { cityToday } from '../../../../utils/cityTime'
+import { VIEW } from '../../../../utils/urlViews'
+import { routes } from '../../../../utils/routes'
 
-type HistoryFilter = 'attended' | 'hosted'
-
+/**
+ * Games I played: the games you went to, or hosted, newest first, under the same day headers as
+ * the Events feed (#659). The Attended / Hosted choice is in the address (`?filter=hosted`).
+ */
 export default function ProfileHistoryScreen() {
   const router = useRouter()
   const { userId } = useSession()
-  const { filter } = useLocalSearchParams<{ filter?: HistoryFilter }>()
-  const [historyFilter, setHistoryFilter] = useState<HistoryFilter>(filter === 'hosted' ? 'hosted' : 'attended')
-
-  // Keep URL in sync with active filter so router.back() restores the correct tab on remount
-  function switchFilter(next: HistoryFilter) {
-    setHistoryFilter(next)
-    router.setParams({ filter: next })
-  }
+  const [historyFilter, setHistoryFilter] = useUrlParam('filter', VIEW.history.filter)
   const attended = useEventHistory('attended')
   // Hosted loads the first time its tab is opened, then stays cached.
   const hosted = useEventHistory('hosted-past', { enabled: historyFilter === 'hosted' })
@@ -43,10 +42,8 @@ export default function ProfileHistoryScreen() {
     }
   }
 
-  const events = active.items
-  const emptyMessage = historyFilter === 'attended'
-    ? 'No games yet. Join one from Events.'
-    : 'No games hosted yet.'
+  const today = cityToday()
+  const days = groupByDay(active.items)
 
   return (
     <View style={shared.screen}>
@@ -59,71 +56,49 @@ export default function ProfileHistoryScreen() {
           if (contentSize.height - contentOffset.y - layoutMeasurement.height < 600) active.loadMore()
         }}
       >
-        <View style={shared.card}>
-          <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-            <HistoryChip
-              label="Attended"
-              active={historyFilter === 'attended'}
-              onPress={() => switchFilter('attended')}
-            />
-            <HistoryChip
-              label="Hosted"
-              active={historyFilter === 'hosted'}
-              onPress={() => switchFilter('hosted')}
-            />
-          </View>
-
-          <View style={shared.mt_md} />
-
-          <ScreenState
-            loading={active.isLoading}
-            ready={active.ready}
-            error={active.error ? HISTORY_LOAD_ERROR : null}
-            onRetry={() => void active.refetch({ force: true })}
-          >
-            {events.length === 0 ? (
-              <Text style={shared.caption}>{emptyMessage}</Text>
-            ) : (
-              <>
-                {events.map(event => (
-                  <EventCard
-                    key={event.id}
-                    event={event}
-                    from={`/settings/history?filter=${historyFilter}`}
-                  />
-                ))}
-                <LoadMore hasMore={active.hasMore} loading={active.loadingMore} onPress={active.loadMore} />
-              </>
-            )}
-          </ScreenState>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
+          <Chip label="Attended" role="radio" active={historyFilter === 'attended'} onPress={() => setHistoryFilter('attended')} testID="history-filter-attended" />
+          <Chip label="Hosted" role="radio" active={historyFilter === 'hosted'} onPress={() => setHistoryFilter('hosted')} testID="history-filter-hosted" />
         </View>
+
+        <ScreenState
+          loading={active.isLoading}
+          ready={active.ready}
+          error={active.error ? HISTORY_LOAD_ERROR : null}
+          onRetry={() => void active.refetch({ force: true })}
+        >
+          {days.length === 0 ? (
+            <EmptyState
+              icon="time-outline"
+              title={historyFilter === 'attended' ? 'No games yet' : 'No games hosted yet'}
+              actionLabel={historyFilter === 'attended' ? 'Find a game' : 'Host a game'}
+              onAction={() => router.push(historyFilter === 'attended' ? routes.events() : routes.host())}
+              testID="history-empty"
+            />
+          ) : (
+            <>
+              {days.map(day => (
+                <View key={day.date}>
+                  <DayHeader label={dayLabel(day.date, today)} testID={`history-day-${day.date}`} />
+                  <View>
+                    {day.items.map(event => (
+                      <EventCard
+                        key={event.id}
+                        event={event}
+                        currentUserId={userId}
+                        from={`/settings/history?filter=${historyFilter}`}
+                        underDayHeader
+                        viewerWent={historyFilter === 'attended'}
+                      />
+                    ))}
+                  </View>
+                </View>
+              ))}
+              <LoadMore hasMore={active.hasMore} loading={active.loadingMore} onPress={active.loadMore} />
+            </>
+          )}
+        </ScreenState>
       </ScrollView>
     </View>
-  )
-}
-
-function HistoryChip({ label, active, onPress }: { label: string; active: boolean; onPress: () => void }) {
-  return (
-    <TouchableOpacity
-      onPress={onPress}
-      accessibilityRole="button"
-      style={{
-        borderRadius: theme.radius.full,
-        borderWidth: 1,
-        borderColor: active ? theme.colors.primary : theme.colors.border,
-        backgroundColor: active ? theme.colors.primary + '14' : theme.colors.card,
-        paddingHorizontal: theme.spacing.md,
-        paddingVertical: theme.spacing.sm,
-      }}
-    >
-      <Text style={{
-        fontSize: theme.font.size.md,
-        lineHeight: theme.font.lineHeight.normal,
-        fontWeight: active ? theme.font.weight.semibold : theme.font.weight.regular,
-        color: active ? theme.colors.primaryText : theme.colors.text,
-      }}>
-        {label}
-      </Text>
-    </TouchableOpacity>
   )
 }

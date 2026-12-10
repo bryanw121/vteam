@@ -1,4 +1,4 @@
-import { DEFAULT_FEED_REGION, FEED_REGIONS, NEAREST_REGION_MAX_KM } from '../constants/feedRegions'
+import { DEFAULT_FEED_REGION, FEED_REGIONS, NEAREST_REGION_MAX_KM, venueByName } from '../constants/feedRegions'
 import type { FeedRegionId, FeedRegionSource } from '../types/feedRegion'
 
 /**
@@ -83,9 +83,13 @@ export function parseStoredPick(raw: string | null | undefined): { region: FeedR
  * shows everywhere; one far from every covered city shows nowhere. The viewer's own games always
  * show (the caller checks that).
  */
-export function gameInFeedRegion(game: { latitude?: number | null; longitude?: number | null }, region: string): boolean {
-  if (game.latitude == null || game.longitude == null) return true
-  return nearestFeedRegion(game.latitude, game.longitude) === region
+export function gameInFeedRegion(game: { latitude?: number | null; longitude?: number | null; location?: string | null }, region: string): boolean {
+  // Games picked from a city's venue list before #658 were saved without coordinates: place them by the venue's.
+  const venue = game.latitude == null || game.longitude == null ? venueByName(game.location) : null
+  const lat = game.latitude ?? venue?.latitude
+  const lng = game.longitude ?? venue?.longitude
+  if (lat == null || lng == null) return true
+  return nearestFeedRegion(lat, lng) === region
 }
 
 /**

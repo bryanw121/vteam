@@ -2,6 +2,8 @@
 
 # dependencies
 node_modules/
+# a symlinked node_modules (git worktrees) is a file, which "node_modules/" doesn't match
+/node_modules
 
 # Expo
 .expo/
@@ -16,6 +18,8 @@ web-build/
 /startup-report/
 /first-visit-report/
 /ui-report/
+# Text size check (scripts/shots/text-fit-flow.mjs) report
+/text-fit/
 *-report/
 expo-env.d.ts
 

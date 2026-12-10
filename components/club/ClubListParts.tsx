@@ -75,8 +75,8 @@ export function ClubTile({ club, owner, onPress }: { club: ClubListItem; owner: 
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.tile, (pressed || hovered) && { opacity: 0.85 }]}
     >
       <ClubAvatarTile club={club} size={TILE} radius={28} />
-      <Text style={styles.tileName} numberOfLines={2}>{club.name}</Text>
-      <Text style={styles.tileMeta} numberOfLines={1}>{owner ? 'You run it' : `${count} ${count === 1 ? 'member' : 'members'}`}</Text>
+      <Text style={styles.tileName}>{club.name}</Text>
+      <Text style={styles.tileMeta}>{owner ? 'You run it' : `${count} ${count === 1 ? 'member' : 'members'}`}</Text>
     </Pressable>
   )
 }
@@ -110,8 +110,8 @@ export function ClubRow({ club, userId, listKey, isMember, isOwner, onPress }: R
     >
       <ClubAvatarTile club={club} size={52} radius={16} />
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={styles.rowName} numberOfLines={1}>{club.name}</Text>
-        <Text style={styles.rowMeta} numberOfLines={1}>
+        <Text style={styles.rowName}>{club.name}</Text>
+        <Text style={styles.rowMeta}>
           {[`${count} ${count === 1 ? 'member' : 'members'}`, city, isOwner ? 'Owner' : null].filter(Boolean).join(' · ')}
         </Text>
       </View>
