@@ -133,7 +133,7 @@ function main() {
     console.error(`\n${bad} migration(s) need attention. A destructive one would break the app that is deployed`)
     console.error('when it is applied: make it additive (expand), or, if no deployed code uses the old shape any more,')
     console.error('add a line "-- contract: <reason>". Every migration needs a .down.sql, records itself (note_migration),')
-    console.error('and comes with a pgTAP scenario when it changes a function. See CLAUDE.md "Schema migrations".')
+    console.error('and comes with a pgTAP scenario when it changes a function. See docs/agents/ops.md, "Schema migrations".')
     process.exitCode = 1
   } else {
     console.log(`Migration safety: ${files.length} changed migration(s), nothing destructive, all have rollbacks.`)

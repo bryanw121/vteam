@@ -23,7 +23,7 @@
  * are merged and whose merge commit is in <sha>'s history, compares just their
  * objects, and with `--wait <minutes>` polls every 2 minutes until live has them
  * (schema-ready.yml, the "Live schema ready" check Vercel waits on). Read-only.
- * See CLAUDE.md, "Schema migrations".
+ * See docs/agents/ops.md, "Schema migrations".
  *
  * Migration files (#439 guard): every migration from 20261202240000 on records itself in
  * public.applied_migrations (note_migration), and older ones were recorded when the ledger began.
@@ -312,7 +312,7 @@ async function main() {
   }
   console.error(`Schema drift: ${errors.length} problem(s) between live and beta:`)
   for (const e of errors) console.error(`  ${e}`)
-  console.error('\nSee CLAUDE.md, "Schema migrations".')
+  console.error('\nSee docs/agents/ops.md, "Schema migrations".')
   if (process.env.GITHUB_ACTIONS) {
     console.log(`::error title=Schema drift::${errors.length} problem(s) between live and beta: ${errors.slice(0, 5).join(' | ')}`)
   }
