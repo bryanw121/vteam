@@ -41,6 +41,7 @@ export const RLS_MATRIX: Record<TableName, RlsExpectation> = {
   ad_free_passes: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'user_id', ownRowsOnly: true, noInsertAsOther: true } },
   app_admins: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'no client access; checked server-side by current_user_is_admin() (#102)' },
   app_config: { anonSelect: 'all', anonInsert: 'none', why: 'min-version gate is read before sign-in' },
+  schema_fingerprint_cache: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'saved copy behind schema_fingerprint() (#596); no client grants' },
   applied_migrations: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'migration ledger: written by the migration files, names read through applied_migration_names()' },
   search_terms: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'written only through note_search_term(), read only through admin_search_terms() (#574); no client grants' },
   app_events: { anonSelect: 'none', anonInsert: 'allowed', signedInSelect: 'none', why: 'usage metrics are insert-only for everyone (user_id null or own)' },
