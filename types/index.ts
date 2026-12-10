@@ -302,7 +302,9 @@ type EventAttendeeRow = Override<Tables<'event_attendees'>, {
  * `team_number` is 1-based (null = unassigned); `team_pinned` is true when the
  * host placed the player manually (skipped by randomize).
  */
-export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | 'added_by' | 'pass_hold_id' | keyof NoShowColumns> & {
+export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | 'added_by' | 'pass_hold_id' | 'joined_via' | keyof NoShowColumns> & {
+  /** How the spot was filled (set by the server's trigger, #650); the app never writes it. */
+  joined_via?: string | null
   /** Who brought them as a +1, when someone did (Dec 5 2026). Read only where a screen asks for it. */
   added_by?: string | null
   /** The Team pass whose spot they fill, if any. */

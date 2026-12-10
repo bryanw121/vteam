@@ -105,6 +105,7 @@ export const RLS_MATRIX: Record<TableName, RlsExpectation> = {
   profiles: { anonSelect: 'all', anonInsert: 'none', why: 'public profile columns (PROFILE_BRIEF_SELECT)' },
   push_receipts: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only (server jobs)' },
   push_tokens: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'user_id', ownRowsOnly: true, noInsertAsOther: true } },
+  schema_fingerprint_cache: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only saved copy of schema_fingerprint() for the drift check (#596)' },
   rate_limits: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only counters behind check_rate_limit (#102)' },
   sponsored_events: { anonSelect: 'some', anonInsert: 'none', why: 'guests see sponsorships inside their window; admins write' },
   tags: { anonSelect: 'all', anonInsert: 'none', why: 'reference list' },
