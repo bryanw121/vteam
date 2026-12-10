@@ -341,11 +341,13 @@ export const shared = StyleSheet.create({
   // TimePill: event start time, its own high-contrast colour
   timePill: {
     flexDirection: 'row', alignItems: 'center', gap: 5, alignSelf: 'flex-start',
+    flexShrink: 1, maxWidth: '100%',
     paddingHorizontal: 10, paddingVertical: 4, borderRadius: theme.radius.full,
     backgroundColor: theme.colors.time,
     borderWidth: 1, borderColor: theme.colors.timeBorder,
   },
   timePillLabel: {
+    flexShrink: 1,
     fontFamily: theme.fonts.bodySemiBold, fontWeight: '800', fontSize: theme.font.size.lgs,
     color: theme.colors.timeInk, letterSpacing: -0.2,
   },
