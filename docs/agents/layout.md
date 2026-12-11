@@ -81,3 +81,16 @@ Also **user_settings** (private per-user settings: home city, seen banners, remi
 
 Custom RPCs include `get_my_conversations`,
 `get_event_card_attendee_previews`, `get_feed_span` (the Events feed for a date range in one call; `useMonthEvents` falls back to separate queries if it is missing), `mark_conversation_read`, `mark_notification_read`.
+
+## Layers: UI apart from business logic (Dec 11 2026)
+Changing a component must never change business logic, and changing a rule must never mean editing a component. Four layers, one direction:
+
+| Layer | Holds | May not |
+| --- | --- | --- |
+| `app/` screens | wiring: pick hooks, pass data and callbacks to components, navigate | call Supabase |
+| `hooks/<area>/use*.ts` | view-model: `lib/query` over the api and the rules, plain state and actions, toasts | call Supabase directly (new code) |
+| `hooks/<area>/api.ts` | every Supabase call for the area: explicit columns, throws on `{ error }`, typed results (model: `hooks/tournament/api.ts`) | hold rules or React |
+| `hooks/<area>/rules.ts` | pure business rules (who can join, prices, statuses, what a viewer may do), unit-tested | import React, react-native or `lib/supabase` |
+| `components/` | rendering: props in, callbacks out | import `lib/supabase`, `lib/query`, `lib/realtime`, `lib/toast`, `expo-router` or a data hook |
+
+Only `hooks/**/api.ts`, `lib/supabase.ts`, `lib/realtime.ts` and `contexts/session.tsx` import `lib/supabase`. `__tests__/layers.test.ts` enforces this: the files that broke a rule on Dec 11 2026 sit in its shrink-only lists (`SUPABASE_IMPORTERS`, `COMPONENTS_WITH_DATA`); a new file that breaks one fails, and a file you fix comes off its list in the same PR. A "data hook" is any `hooks/` file that imports `lib/supabase`, `lib/query`, `lib/realtime` or `lib/toast`, directly or through another hooks file. The move happens one area per PR, each a pure move with 0 changed screens and the same requests (`ideas/refactor-plan.md` on the `ideas` branch).
