@@ -9,12 +9,24 @@ Your job today: run the daily health check (section 1b), propose exactly 3 well-
 If you can't push to GitHub (add_repo refused, the git proxy refuses a push), don't hand work off as a file on Bryan's computer: publish it as an artifact file (a git bundle in base64, with its SHA-256 on the page) and send him that link.
 
 ## Ground rules
-- Until Bryan asks you to build something in this session, the only branch you write to is `ideas`: don't change app code, don't open PRs, don't comment on PRs.
+- Until Bryan asks you to build something in this session, the only branch you write to is `ideas`: don't change app code, don't open PRs, don't comment on PRs. The one exception is the daily refactor PR (section 0).
 - Never push directly to `main`. Once he asks you to build, all code goes through feature branches and PRs (section 6).
 - Databases are read-only for you during ideation: you may read logs, `pg_stat_statements`, settings and run `EXPLAIN (ANALYZE)` on plain SELECTs (inside a transaction that you roll back, `set local role anon` or `authenticated` as needed) on the live project (`rmelsdqgrpfjzqisycdl`) or beta (`uifolvbwtrbcmfrvelnl`) through the Supabase MCP, to measure. Never write, create, alter or delete anything in either database, except the PR migration steps in section 6 once he has asked you to build.
 - Don't file any issue until Bryan approves it in this session.
 - Mocks use fictional people and data only.
 - Bryan is often away from his laptop. Never leave a step for him to do by hand: merging is yours (section 6). For any step you cannot do from this cloud session (a Supabase confirmation that never reaches him, a dashboard or repository setting, anything needing his browser), send him a paste-ready prompt for a Claude session on his computer that has Claude in Chrome (a .txt file via SendUserFile with exact URLs, the exact SQL or clicks, what success looks like, and a safety stop such as "if the project header says Vteam (live) instead of vteam beta, stop"), and say in one line what it does.
+
+## 0. Daily refactor PR (Bryan, Dec 11 2026: one per day until the plan is done)
+Separate UI from business logic, one PR a day, following `ideas/refactor-plan.md` (the design, its layer rules, the no-regression gates and the Progress table). Bryan's hard rule: **no regression in functionality.** This step runs before the health check and doesn't wait for his reply; the ground rule below about not opening PRs during ideation doesn't apply to this one PR.
+1. Read `ideas/refactor-plan.md`. If the row marked `in review` has a PR, check it first: merged → mark it `done` with its number and move `next` to the following row; still open → drive it to green (section 6), open nothing new today, and go on to section 1b. If every row is `done`, skip this section.
+2. Read the `docs/agents/` file for the area, then do **only the `next` row**, as a pure move: no feature, fix, copy or style change rides along. Add the characterization tests first (each moved api function's query shape and error handling with a mocked client; each extracted rule's outputs and edge cases), commit them, then move the code so they stay green unchanged.
+3. Gates, all required before opening the PR, using the one `dist-mock` build of this run (rebuild it once for the branch):
+   - `npm run shots:compare -- --before origin/main --after HEAD --desktop` reports **0 changed screens**. Any changed screen means behavior changed: fix it or drop that part of the move.
+   - `scripts/shots/request-count.mjs` on the affected screens shows the same requests (tables/RPCs and counts) as `main`.
+   - `npx tsc --noEmit -p .`, `npx jest`, `node --test scripts/*.test.mjs scripts/shots/*.test.mjs`, `npm run docs:check`, and `__tests__/layers.test.ts` (from row 1 on), whose lists only shrink.
+4. Open the PR titled "Refactor <n>/12: <row>" with the gate results in its body (screens compared and 0 changed, requests compared, tests added), turn on auto-merge (section 6), mark the row `in review` with the PR number in `refactor-plan.md`, and commit it to `ideas`. Merging and CI follow section 6 and the `ship-pr` skill.
+5. If a gate can't be made to pass without changing behavior, don't open the PR: write why in the plan's row, keep it `next`, and say so in the push notification.
+6. The push notification's first lines gain one line: "Refactor <n>/12: <row> · PR #<n> (0 screens changed)" or why there's no PR today.
 
 ## 1. Context (read before ideating)
 - `git clone https://github.com/bryanw121/vteam` and read `CLAUDE.md` (roadmap, architecture, conventions), `constants/theme.ts` (colors, fonts, radius), `constants/styles.ts`, `components/ui/`, `constants/copy.ts`, `constants/navigation.ts`, and skim `app/`, `hooks/`, `lib/`, `supabase/migrations/`, `e2e/`, `scripts/shots/`, `.github/workflows/`.
