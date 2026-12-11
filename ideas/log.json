@@ -1123,16 +1123,18 @@
     "n": 1,
     "title": "Paid join in CI: the shots mock holds a paid spot like the server, and a pay-flow check runs on every PR that touches join or pay",
     "bucket": "testing",
-    "status": "proposed",
-    "summary": "The shots mock joins a Squarespace game straight in (no hold), so check 6 cannot be judged; teach the mock the server hold rule and add scripts/shots/pay-join-flow.mjs (phone/desktop, 0/800 ms) to Browser: flows and the nightly."
+    "status": "approved",
+    "summary": "The shots mock joins a Squarespace game straight in (no hold), so check 6 cannot be judged; teach the mock the server hold rule and add scripts/shots/pay-join-flow.mjs (phone/desktop, 0/800 ms) to Browser: flows and the nightly.",
+    "issue": 669
   },
   {
     "date": "2026-12-11",
     "n": 2,
     "title": "Every control 44 pt on phones: the last 32 small ones, without changing how they look",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "Wrap the 32 non-switch controls under 44 pt (chat message menu 16x17, Close editor, Like, Show comments, Sign in, make-teams chips...) in hitV/hitSquare; tap-target-44 baseline 39 -> 7; a noHitSlop guard."
+    "status": "approved",
+    "summary": "Wrap the 32 non-switch controls under 44 pt (chat message menu 16x17, Close editor, Like, Show comments, Sign in, make-teams chips...) in hitV/hitSquare; tap-target-44 baseline 39 -> 7; a noHitSlop guard.",
+    "issue": 670
   },
   {
     "date": "2026-12-11",
