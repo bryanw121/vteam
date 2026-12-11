@@ -157,8 +157,12 @@ function ResultRow({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
-/** The plain trigger (no `triggerStyle`) is one ~19 pt line: reach 44 pt without moving it (#670). */
-const TRIGGER_HIT = hitV(18)
+/**
+ * The plain trigger (no `triggerStyle`) is one ~19 pt line: reach 44 pt without moving it (#670).
+ * Its own marginTop (2) is folded in: marginTop beats marginVertical, so hitV's alone would push it down.
+ */
+const TRIGGER_PAD = hitV(18).paddingVertical as number
+const TRIGGER_HIT = { paddingVertical: TRIGGER_PAD, marginTop: 2 - TRIGGER_PAD, marginBottom: -TRIGGER_PAD }
 
 export function LocationPickerField({ value, onChange, recentVenues = [], placeholder = 'Search for a venue…', triggerStyle }: Props) {
   // The viewer's city's venues (#658): a Dallas host never sees Austin gyms; a city without a list shows Recent and search.
