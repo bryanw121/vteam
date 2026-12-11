@@ -3,6 +3,7 @@ import { TouchableOpacity, View } from 'react-native'
 import { Text, TextInput } from '../ui/Text'
 import { shared, theme } from '../../constants'
 import type { HostPlayersSectionProps, Tag } from '../../types'
+import { hitV } from '../../utils/hitArea'
 
 /** Skill tags best first, like every level list (#401); the table's own order is D first. Unknown names go last. */
 const SKILL_TAG_ORDER = ['Open', 'AA+', 'A', 'BB', 'B', 'C', 'Newbie/D', 'None']
@@ -35,15 +36,16 @@ export function PlayersSection({ form, setField }: Pick<HostPlayersSectionProps,
           />
           <TouchableOpacity
             onPress={() => setField('maxAttendees', form.maxAttendees === null ? 18 : null)}
-            style={[shared.hostChip, form.maxAttendees === null && shared.hostChipActive]}
-            hitSlop={8}
+            style={hitV(29)}
             accessibilityRole="button"
             accessibilityState={{ selected: form.maxAttendees === null }}
             accessibilityLabel="Unlimited players"
           >
-            <Text style={[shared.hostChipText, form.maxAttendees === null && shared.hostChipTextActive]}>
-              Unlimited
-            </Text>
+            <View style={[shared.hostChip, form.maxAttendees === null && shared.hostChipActive]}>
+              <Text style={[shared.hostChipText, form.maxAttendees === null && shared.hostChipTextActive]}>
+                Unlimited
+              </Text>
+            </View>
           </TouchableOpacity>
         </View>
       </View>

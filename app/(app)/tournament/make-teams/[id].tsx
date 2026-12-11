@@ -13,6 +13,7 @@ import { toast } from '../../../../lib/toast'
 import { useMakeTeams } from '../../../../hooks/tournament/useMakeTeams'
 import { profileDisplayName, volleyballPositionsAbbreviated } from '../../../../utils'
 import { routes } from '../../../../utils/routes'
+import { hitSquare, hitV } from '../../../../utils/hitArea'
 import {
   addPinGroup, cleanPins, drawSoloTeams, removePinGroup, soloTeamCount, soloTeamLevel, soloTeamSizes,
 } from '../../../../utils/soloTeams'
@@ -159,7 +160,7 @@ export default function MakeTeamsScreen() {
                         onPress={() => changePins(removePinGroup(groups, i))}
                         accessibilityRole="button"
                         accessibilityLabel={`Stop keeping ${g.map(pid => byId.get(pid)?.first ?? '').join(' and ')} together`}
-                        style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}
+                        style={[{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }, hitSquare(36)]}
                       >
                         <Ionicons name="close" size={16} color={theme.colors.primaryText} />
                       </TouchableOpacity>
@@ -225,16 +226,18 @@ export default function MakeTeamsScreen() {
                               accessibilityRole="button"
                               accessibilityState={{ selected: picked, disabled: pinned }}
                               accessibilityLabel={`${p?.name ?? 'Player'}${t.captain === pid ? ', captain' : ''}${pinned ? ', kept with friends' : ''}`}
-                              style={{
+                              style={hitV(36)}
+                            >
+                              <View style={{
                                 flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8, borderRadius: theme.radius.sm,
                                 backgroundColor: picked || pinned ? theme.colors.primarySoft : theme.colors.background,
                                 borderWidth: 1, borderColor: picked ? theme.colors.primary : 'transparent',
-                              }}
-                            >
+                              }}>
                               <Text style={{ flex: 1, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.smd, color: pinned ? theme.colors.primaryText : theme.colors.text }}>
                                 {p?.first ?? 'Player'}{t.captain === pid ? ' ★' : ''}
                               </Text>
                               {!!p?.pos && <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>{p.pos}</Text>}
+                              </View>
                             </TouchableOpacity>
                           )
                         })}

@@ -8,6 +8,7 @@ import { EXTERNAL_ARROW, OUTSIDE_SESSION_COPY } from '../../constants/copy'
 import { routes } from '../../utils/routes'
 import { formatSessionTimeRange, signupHost } from '../../utils/feedItems'
 import { sessionShareText } from '../../utils/outsideShare'
+import { hitV } from '../../utils/hitArea'
 import { directionsQuery, listedLine, signupButtonLabel } from '../../utils/outsideSession'
 import { sessionConfirmation } from '../../utils/externalFreshness'
 import { describeNewTime } from '../../lib/schelagg'
@@ -84,7 +85,7 @@ function SessionDetails({ session, alsoOn, onPickOther, onHide }: {
             onPress={() => openInMaps(place)}
             accessibilityRole="link"
             accessibilityLabel={`${OUTSIDE_SESSION_COPY.directions} to ${place}`}
-            style={{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }}
+            style={[{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }, hitV(32)]}
             testID="outside-session-directions"
           >
             <Text style={shared.sessionSheetLink}>{OUTSIDE_SESSION_COPY.directions} {EXTERNAL_ARROW}</Text>

@@ -38,6 +38,7 @@ import { useIsAdmin } from '../../../../../hooks/useAdminMetrics'
 import type { Profile, ProfilePatch, UserBadge } from '../../../../../types'
 import { useUrlParam } from '../../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../../utils/urlViews'
+import { hitSquare } from '../../../../../utils/hitArea'
 import { ShareLinkButton } from '../../../../../components/ShareLinkButton'
 import { APP_NAME } from '../../../../../constants/copy'
 
@@ -124,7 +125,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
       >
         {section === 'edit' && (
           <View style={{ alignItems: 'flex-start', marginBottom: theme.spacing.sm }}>
-            <Pressable onPress={() => setSection('menu')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close editor">
+            <Pressable onPress={() => setSection('menu')} style={hitSquare(22)} accessibilityRole="button" accessibilityLabel="Close editor">
               <Ionicons name="close" size={22} color={theme.colors.subtext} />
             </Pressable>
           </View>
