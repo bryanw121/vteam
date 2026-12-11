@@ -1143,7 +1143,9 @@
     "n": 3,
     "title": "They picked the time, so they hear first: a time poll's voters get told the moment its game is posted",
     "bucket": "competitor-gap",
-    "status": "proposed",
-    "summary": "Spond-style availability loop: link_poll_event notifies members who voted for the winning time (poll_game kind, push + inbox) and logs them in game_alert_log so the new-game cron skips them; host form row on by default."
+    "status": "approved",
+    "summary": "Spond-style availability loop: link_poll_event notifies members who voted for the winning time (poll_game kind, push + inbox) and logs them in game_alert_log so the new-game cron skips them; host form row on by default.",
+    "issue": 673,
+    "notes": "Bryan: tell owners when a poll closes; title club + day; just tell voters (no held spots)"
   }
 ]
