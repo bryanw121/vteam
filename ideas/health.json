@@ -3,7 +3,7 @@
   "date": "2026-12-11",
   "findings": [
     "text size: nightly failed Dec 8, 10, 11 (53 new clamps, tournament date tile \"19-20\"); fixed by #667 merged Dec 11, confirm on the Dec 12 nightly",
-    "check 6 not judgeable on the shots mock: no hold on a paid join (idea 2026-12-11 #1); with a hand-simulated hold the flow passed",
-    "UI consistency: 0 new; accepted 107 card-outline, 69 page-gutter (#626), 39 tap-target-44 (idea 2026-12-11 #2; worst chat message menu 16x17)"
+    "check 6 now in CI: scripts/shots/pay-join-flow.mjs (#672, nightly too); it found and fixed a \"You're going\" flash before paying",
+    "UI consistency: tap-target-44 39 -> 8, only switches (#671)"
   ]
 }
