@@ -9,6 +9,7 @@ import { useConfirmDialog } from './ui/useConfirmDialog'
 import type { EventCommentWithAuthor } from '../types'
 import { profileAvatarSmallUri, profileDisplayName, formatCommentTime } from '../utils'
 import { ProfileAvatar } from './ProfileAvatar'
+import { hitSquare } from '../utils/hitArea'
 
 const SEGMENT_RE = /(https?:\/\/[^\s]+|@\w+)/g
 
@@ -141,7 +142,7 @@ export function EventCommentRow({
     <View style={[styles.container, indent > 0 && styles.replyContainer]}>
       <View style={[styles.row, isAnnouncement && styles.rowAnnouncement]}>
         {indent > 0 && <View style={styles.replyLine} />}
-        <TouchableOpacity onPress={goProfile} accessibilityRole="button" accessibilityLabel={`${name} profile`}>
+        <TouchableOpacity onPress={goProfile} accessibilityRole="button" accessibilityLabel={`${name} profile`} style={hitSquare(indent > 0 ? 34 : 42)}>
           <ProfileAvatar uri={avatarUri} border={p?.selected_border ?? null} size={indent > 0 ? 28 : 36} />
         </TouchableOpacity>
         <View style={styles.content}>

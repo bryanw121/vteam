@@ -7,6 +7,7 @@ import { profileFullName, volleyballSkillLevelLabel } from '../../utils'
 import { BadgeIcon } from '../BadgeIcon'
 import { shortPositionLabel } from './options'
 import type { Profile, UserBadge } from '../../types'
+import { hitV } from '../../utils/hitArea'
 
 type Props = {
   profile: Profile
@@ -89,6 +90,9 @@ export function ProfileHero({ profile, avatar, actions, trailing, totalCheers, t
   )
 }
 
+/** The pill is drawn 32 pt tall; its touchable reaches 44 pt without moving it (#670). */
+const EDIT_HIT = hitV(32)
+
 /** The small "Edit profile" pill under your own name. */
 export function EditProfilePill({ onPress }: { onPress: () => void }) {
   return (
@@ -96,11 +100,14 @@ export function EditProfilePill({ onPress }: { onPress: () => void }) {
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel="Edit profile"
-      hitSlop={6}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.editPill, (pressed || hovered) && styles.editPillActive]}
+      style={EDIT_HIT}
     >
-      <Ionicons name="create-outline" size={15} color={theme.colors.primaryText} />
-      <Text style={styles.editText}>Edit profile</Text>
+      {({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (
+        <View style={[styles.editPill, (pressed || hovered) && styles.editPillActive]}>
+          <Ionicons name="create-outline" size={15} color={theme.colors.primaryText} />
+          <Text style={styles.editText}>Edit profile</Text>
+        </View>
+      )}
     </Pressable>
   )
 }

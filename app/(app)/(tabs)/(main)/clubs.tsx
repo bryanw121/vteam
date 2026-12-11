@@ -18,6 +18,7 @@ import { CLUBS_TAB_INDEX, STALE, shared, theme } from '../../../../constants'
 import { DocScrollView } from '../../../../components/DocScrollView'
 import { useTabsActive, useTabsShell } from '../../../../contexts/tabs'
 import { routes } from '../../../../utils/routes'
+import { hitV } from '../../../../utils/hitArea'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../utils/urlViews'
 import type { ClubListItem } from '../../../../types'
@@ -131,7 +132,9 @@ export default function ClubsScreen() {
           onPress={() => router.push(routes.clubCreate())}
           accessibilityRole="button"
           accessibilityLabel="Create a new club"
-          style={{
+          style={hitV(39)}
+        >
+          <View style={{
             flexDirection: 'row',
             alignItems: 'center',
             gap: 6,
@@ -139,10 +142,10 @@ export default function ClubsScreen() {
             paddingVertical: 8,
             borderRadius: theme.radius.full,
             backgroundColor: theme.colors.primary,
-          }}
-        >
+          }}>
           <Ionicons name="add" size={20} color={theme.colors.white} />
           <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: theme.colors.white }}>Create</Text>
+          </View>
         </TouchableOpacity>
         )}
       />
