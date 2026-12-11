@@ -58,9 +58,9 @@ export default function HiddenFeedScreen() {
                           testID="hidden-feed-row"
                         >
                           <View style={styles.rowText}>
-                            <Text style={styles.rowLabel} numberOfLines={2}>{row.label}</Text>
+                            <Text style={styles.rowLabel}>{row.label}</Text>
                             {row.kind === 'item' && row.until ? (
-                              <Text style={shared.caption} numberOfLines={1}>{formatEventDate(row.until)}</Text>
+                              <Text style={shared.caption}>{formatEventDate(row.until)}</Text>
                             ) : null}
                           </View>
                           <Pressable

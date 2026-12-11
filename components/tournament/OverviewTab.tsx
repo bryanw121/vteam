@@ -91,8 +91,8 @@ export function OverviewTab(p: Props) {
         />
       )}
       {solo && isCreator && soloSignups >= 2 && (
-        <View style={[ts.card, { flexDirection: 'row', alignItems: 'center', gap: 12 }]}>
-          <View style={{ flex: 1 }}>
+        <View style={[ts.card, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }]}>
+          <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0 }}>
             <Text style={ts.sectionTitle}>{soloSignups} players signed up</Text>
             <Text style={ts.muted13}>Pin friends together, then shuffle and post the teams.</Text>
           </View>

@@ -31,7 +31,7 @@ export function MoreOptionsSection({ open, onToggle, summary, children }: Props)
         >
           <View style={{ flex: 1 }}>
             <Text style={[shared.hostFieldLabel, { marginBottom: 0 }]}>More options</Text>
-            <Text style={shared.caption} numberOfLines={2}>{summary}</Text>
+            <Text style={shared.caption}>{summary}</Text>
           </View>
           <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={theme.colors.subtext} />
         </Pressable>

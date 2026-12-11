@@ -43,7 +43,7 @@ function RailRow({ label, onPress, testID, children }: { label: string; onPress:
       style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.leftRailRow, hovered && styles.leftRailRowHover]}
     >
       {children}
-      <Text style={styles.leftRailLabel} numberOfLines={1}>{label}</Text>
+      <Text style={styles.leftRailLabel}>{label}</Text>
     </Pressable>
   )
 }

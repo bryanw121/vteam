@@ -30,6 +30,19 @@ export function defaultNow(real = new Date()) {
   return wallToDate(y, m, d, 10, 0)
 }
 
+/**
+ * The text size check's frozen "now": 10:00 in Austin on the 22nd of this month (Dec 11 2026).
+ * Fixture dates are relative to now, so measuring "today" made the check depend on the day it ran:
+ * a tournament tile reading "5–6" fit and passed, the same tile reading "19–20" a week later was cut
+ * off and turned the nightly run red with no code change. A fixed late-month day makes every run
+ * (PR and nightly) measure the same words, and the near-term dates it produces are the wide ones
+ * (two-digit days, ranges that cross a month end).
+ */
+export function textFitNow(real = new Date()) {
+  const { y, m } = localParts(real, TIME_ZONE)
+  return wallToDate(y, m, 22, 10, 0)
+}
+
 function wallToDate(y, m, d, hh, mm) {
   const guess = new Date(Date.UTC(y, m - 1, d, hh, mm))
   const off = offsetMinutes(guess, TIME_ZONE)

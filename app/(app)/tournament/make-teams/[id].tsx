@@ -231,7 +231,7 @@ export default function MakeTeamsScreen() {
                                 borderWidth: 1, borderColor: picked ? theme.colors.primary : 'transparent',
                               }}
                             >
-                              <Text numberOfLines={1} style={{ flex: 1, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.smd, color: pinned ? theme.colors.primaryText : theme.colors.text }}>
+                              <Text style={{ flex: 1, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.smd, color: pinned ? theme.colors.primaryText : theme.colors.text }}>
                                 {p?.first ?? 'Player'}{t.captain === pid ? ' ★' : ''}
                               </Text>
                               {!!p?.pos && <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>{p.pos}</Text>}

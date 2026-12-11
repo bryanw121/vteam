@@ -50,3 +50,18 @@ test('the baseline is kept per viewport and text size', () => {
   const md = renderTextFitMarkdown({ results, diff: worse, sizes: ['default', 'xlarge'] })
   assert.match(md, /text-clamped \| 0 \| 3/)
 })
+
+// Dec 11 2026: the nightly text size check went red for four nights with no code change, because
+// fixture dates follow "now" and a tournament tile that fit "5–6" was cut off at "19–20". The check
+// now always measures one fixed late-month day, so its result can't depend on the day it runs.
+test('the text size check measures a fixed late-month day, whatever day it runs', async () => {
+  const { textFitNow, TIME_ZONE } = await import('./fixtures/time.mjs')
+  const day = d => new Intl.DateTimeFormat('en-US', { timeZone: TIME_ZONE, day: 'numeric', hour: 'numeric', hourCycle: 'h23' }).format(d)
+  for (const real of ['2026-12-01T12:00:00Z', '2026-12-11T15:00:00Z', '2026-12-31T23:00:00Z', '2027-03-08T12:00:00Z', '2027-07-04T12:00:00Z']) {
+    assert.equal(day(textFitNow(new Date(real))), '22, 10', `run on ${real}`)
+  }
+  // Runs on different days of one month measure the same instant.
+  assert.equal(textFitNow(new Date('2026-12-02T12:00:00Z')).getTime(), textFitNow(new Date('2026-12-30T12:00:00Z')).getTime())
+  const flow = readFileSync('scripts/shots/text-fit-flow.mjs', 'utf8')
+  assert.match(flow, /visitScreens\(\s*\{[^}]*now: textFitNow\(\)/, 'text-fit-flow.mjs passes textFitNow() to visitScreens')
+})
