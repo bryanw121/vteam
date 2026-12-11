@@ -205,7 +205,8 @@ export function CheersTab({ cheers, isEventOver, isAttending, isOwner, data, tea
                 </View>
               )}
               <Button
-                label={submittingCheers ? 'Submitting…' : `Submit Cheers (${pendingCheers.length})`}
+                label={submittingCheers ? 'Submitting…' : `Submit cheers (${pendingCheers.length})`}
+                testID="cheers-submit"
                 onPress={submitCheers}
                 loading={submittingCheers}
               />
@@ -330,6 +331,29 @@ export function CheersTab({ cheers, isEventOver, isAttending, isOwner, data, tea
                 )
               })()}
             </ScrollView>
+          )}
+          {pendingCheers.length > 0 && (
+            // Picks only send from the cheers screen, so say they're waiting and lead back there.
+            <View
+              testID="cheers-unsent-bar"
+              style={{
+                gap: theme.spacing.sm,
+                paddingHorizontal: theme.spacing.lg,
+                paddingTop: theme.spacing.md,
+                paddingBottom: bottomInset + theme.spacing.md,
+                borderTopWidth: 1,
+                borderTopColor: theme.colors.border,
+                backgroundColor: theme.colors.card,
+              }}
+            >
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+                <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: theme.colors.warning }} />
+                <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.text }}>
+                  {pendingCheers.length === 1 ? '1 cheer not sent yet' : `${pendingCheers.length} cheers not sent yet`}
+                </Text>
+              </View>
+              <Button label="Back to cheers" onPress={() => setSelectedCheerType(null)} testID="cheers-back" />
+            </View>
           )}
         </View>
       )}
