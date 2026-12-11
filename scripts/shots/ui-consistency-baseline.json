@@ -1,15 +1,9 @@
 {
   "_notes": {
-    "about": "Accepted UI consistency findings (#377): screen \u2192 viewport \u2192 rule \u2192 count. Shrink-only: run `npm run ui:baseline` after a fix; never raise a count to get a PR through."
-  },
-  "events-session-sheet": {
-    "mobile": {
-      "tap-target-44": 1
-    }
+    "about": "Accepted UI consistency findings (#377): screen → viewport → rule → count. Shrink-only: run `npm run ui:baseline` after a fix; never raise a count to get a PR through."
   },
   "tournaments-program-sheet": {
     "mobile": {
-      "tap-target-44": 1,
       "page-gutter": 7
     }
   },
@@ -28,7 +22,7 @@
   },
   "event-discussion": {
     "mobile": {
-      "tap-target-44": 6
+      "tap-target-44": 1
     },
     "desktop": {
       "card-outline": 1
@@ -41,7 +35,6 @@
   },
   "host-create": {
     "mobile": {
-      "tap-target-44": 2,
       "card-outline": 1
     },
     "desktop": {
@@ -50,7 +43,6 @@
   },
   "host-edit": {
     "mobile": {
-      "tap-target-44": 2,
       "card-outline": 1
     },
     "desktop": {
@@ -58,11 +50,6 @@
     }
   },
   "host-edit-squarespace": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
-  "clubs-list": {
     "mobile": {
       "tap-target-44": 1
     }
@@ -96,7 +83,6 @@
   },
   "club-leave-dialog": {
     "mobile": {
-      "tap-target-44": 2,
       "page-gutter": 2
     }
   },
@@ -155,18 +141,7 @@
   },
   "chat-club": {
     "mobile": {
-      "tap-target-44": 1,
       "page-gutter": 1
-    }
-  },
-  "profile-own": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
-  "profile-edit-link": {
-    "mobile": {
-      "tap-target-44": 1
     }
   },
   "scorekeeper": {
@@ -301,14 +276,8 @@
       "card-outline": 1
     }
   },
-  "tournament-make-teams": {
-    "mobile": {
-      "tap-target-44": 1
-    }
-  },
   "tournament-make-teams-drawn": {
     "mobile": {
-      "tap-target-44": 13,
       "page-gutter": 1
     }
   },
