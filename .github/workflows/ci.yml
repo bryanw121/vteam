@@ -433,6 +433,12 @@ jobs:
       - name: Join sync browser check
         if: success() || failure()
         run: node scripts/shots/join-sync-flow.mjs --dist dist-mock --out a11y-report/join-sync
+      # Pay to join as a second player (#669): on a game paid on Squarespace, Join never says
+      # "You're going" before paying, the pay sheet opens, closing it leaves Pay · countdown and
+      # Give up spot, and giving up shows no pay sheet. Phone and desktop, at 0 and 800 ms.
+      - name: Pay to join browser check
+        if: success() || failure()
+        run: node scripts/shots/pay-join-flow.mjs --dist dist-mock --out a11y-report/pay-join
       # Text size slider (#605): the preview follows the finger, release applies and saves the size,
       # taps and arrow keys work, and Largest doesn't scroll a 320-px phone sideways.
       - name: Text size slider browser check

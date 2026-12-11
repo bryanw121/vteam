@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import { supabase } from '../../lib/supabase'
-import { useMutation } from '../../lib/query'
+import { setQueryData, useMutation } from '../../lib/query'
 import { applySelf, selfStatusOf, writeSelf } from '../../lib/attendance'
 import { useGoToSignIn, useRequireSignIn } from '../useRequireSignIn'
 import { setPendingAction } from '../../utils/pendingAction'
@@ -12,6 +12,7 @@ import type {
   SelfAttendanceAction, SetNoShowArgs,
 } from '../../types'
 import { eventKeys, patchQuery } from './keys'
+import { fetchHold, payKeys } from './usePayToJoin'
 import { attendeeRowsWithProfiles } from './derive'
 import { eventBreadcrumb, reportEventError } from './telemetry'
 import type { EventData } from '../../types'
@@ -117,8 +118,16 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
         case 'cancelRequest':
           await deleteMine()
           return null
-        case 'join':
-          return insertMine('join')
+        case 'join': {
+          const row = await insertMine('join')
+          // A paid game (#669): the server held the spot in the same write. Read the hold before the
+          // roster shows the player in, so no frame says "You're going" before the pay sheet.
+          if (!joinAtOnceRef.current && row?.status === 'attending') {
+            const hold = await fetchHold(id, uid).catch(() => undefined)
+            if (hold !== undefined) setQueryData(payKeys.hold(id, uid), hold)
+          }
+          return row
+        }
         case 'joinWaitlist':
           return insertMine('joinWaitlist')
         case 'requestToJoin':
