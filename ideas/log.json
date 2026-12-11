@@ -1117,5 +1117,29 @@
     "bucket": "testing",
     "status": "proposed",
     "summary": "All 3,008 app_events in 30 days say app_version 1.0.0; Sentry has no release; min_version can never trigger on iPhone. Add app_build (columns + heartbeat arg), Sentry release/dist, Person 'Running' fact and Live 'On which build' card (admin_builds), app_config.min_build."
+  },
+  {
+    "date": "2026-12-11",
+    "n": 1,
+    "title": "Paid join in CI: the shots mock holds a paid spot like the server, and a pay-flow check runs on every PR that touches join or pay",
+    "bucket": "testing",
+    "status": "proposed",
+    "summary": "The shots mock joins a Squarespace game straight in (no hold), so check 6 cannot be judged; teach the mock the server hold rule and add scripts/shots/pay-join-flow.mjs (phone/desktop, 0/800 ms) to Browser: flows and the nightly."
+  },
+  {
+    "date": "2026-12-11",
+    "n": 2,
+    "title": "Every control 44 pt on phones: the last 32 small ones, without changing how they look",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Wrap the 32 non-switch controls under 44 pt (chat message menu 16x17, Close editor, Like, Show comments, Sign in, make-teams chips...) in hitV/hitSquare; tap-target-44 baseline 39 -> 7; a noHitSlop guard."
+  },
+  {
+    "date": "2026-12-11",
+    "n": 3,
+    "title": "They picked the time, so they hear first: a time poll's voters get told the moment its game is posted",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "Spond-style availability loop: link_poll_event notifies members who voted for the winning time (poll_game kind, push + inbox) and logs them in game_alert_log so the new-game cron skips them; host form row on by default."
   }
 ]

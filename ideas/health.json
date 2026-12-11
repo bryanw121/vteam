@@ -1,0 +1,9 @@
+{
+  "last_sha": "b66c829659a6bde613f0c2af0eb9c53049deeab8",
+  "date": "2026-12-11",
+  "findings": [
+    "text size: nightly failed Dec 8, 10, 11 (53 new clamps, tournament date tile \"19-20\"); fixed by #667 merged Dec 11, confirm on the Dec 12 nightly",
+    "check 6 not judgeable on the shots mock: no hold on a paid join (idea 2026-12-11 #1); with a hand-simulated hold the flow passed",
+    "UI consistency: 0 new; accepted 107 card-outline, 69 page-gutter (#626), 39 tap-target-44 (idea 2026-12-11 #2; worst chat message menu 16x17)"
+  ]
+}
