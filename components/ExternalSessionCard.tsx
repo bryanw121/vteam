@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { shared, theme, SURFACE_ACCENTS, SURFACE_LABELS } from '../constants'
+import { shared, theme, SURFACE_ACCENTS, SURFACE_LABELS, TIGHT_TEXT_SCALE } from '../constants'
 import { TimePill } from './ui'
 import type { ExternalSession, SessionLinkDecision, SessionLinkNotice } from '../types'
 import { formatSessionTimeRange, signupHost } from '../utils/feedItems'
@@ -120,8 +120,8 @@ function ExternalSessionCardInner({ session, menuInset = false, onOpen }: Props)
       accessibilityLabel={`${session.title} at ${session.venue}, ${timeRange}. ${finding ? `${finding}. ` : confirmation.note ? `${confirmation.note}. ` : ''}${signupLabel ?? ''}`}
       testID="external-session-card"
     >
-      <View style={[shared.externalDateBlock, { width: 64, backgroundColor: venueColor(session.venue) }]} testID="external-session-time">
-        <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.onPrimary }]} numberOfLines={1}>{startLabel}</Text>
+      <View style={[shared.externalDateBlock, { width: undefined, minWidth: 64, paddingHorizontal: 6, backgroundColor: venueColor(session.venue) }]} testID="external-session-time">
+        <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.onPrimary }]} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{startLabel}</Text>
       </View>
 
       <View style={[shared.externalBody, { paddingRight: 36 }]}>

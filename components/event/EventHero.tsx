@@ -54,9 +54,9 @@ export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipT
       <View pointerEvents="none" style={shared.eventHeroRing} />
       <View pointerEvents="none" style={shared.eventHeroDot} />
       <View style={shared.eventHeroChip}>
-        <Text testID={chipTestID} style={[shared.eventHeroChipText, { color }]} numberOfLines={1}>{chip}</Text>
+        <Text testID={chipTestID} style={[shared.eventHeroChipText, { color }]}>{chip}</Text>
       </View>
-      <Text testID={titleTestID} style={shared.eventHeroTitle} numberOfLines={3}>{title}</Text>
+      <Text testID={titleTestID} style={shared.eventHeroTitle}>{title}</Text>
     </View>
   )
 }

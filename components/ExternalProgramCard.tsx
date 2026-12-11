@@ -65,7 +65,7 @@ function ExternalProgramCardInner({ program: p, compact = false, menuInset = fal
       {badge ? (
         <View style={[shared.programDateBlock, { backgroundColor: fill, borderColor: fill }]} testID="external-program-date">
           <Text style={[shared.programDateMonth, shared.onVenueFill]} maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.month}</Text>
-          <Text style={[shared.programDateDays, shared.onVenueFill]} numberOfLines={1} adjustsFontSizeToFit maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.days}</Text>
+          <Text style={[shared.programDateDays, shared.onVenueFill]} maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.days}</Text>
           {badge.weekdays ? <Text style={[shared.programDateWeekdays, shared.onVenueFill]} maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{badge.weekdays}</Text> : null}
         </View>
       ) : !compact && (

@@ -418,7 +418,7 @@ export const shared = StyleSheet.create({
   },
   /** A tournament's date block: month, every day it's on, and their weekdays. */
   programDateBlock: {
-    width: 68,
+    minWidth: 68,
     flexShrink: 0,
     alignSelf: 'flex-start',
     borderRadius: 14,
@@ -819,7 +819,7 @@ export const shared = StyleSheet.create({
   // text); when the right slot doesn't fit beside it, the slot wraps under it (screenHeader wraps).
   // Title and right slot each sit on a fixed 44-pt line: a wrapping row is as tall as its tallest
   // item, so Chat's taller New button moved its title 2-3 px below Events and Clubs (Dec 5 2026).
-  screenHeaderText:  { flexShrink: 0, maxWidth: '100%', minHeight: 44, justifyContent: 'center' },
+  screenHeaderText:  { flexShrink: 1, maxWidth: '100%', minHeight: 44, justifyContent: 'center' },
   // ScreenHeader `compact` (Settings): Back pill | centred title | right slot, one row.
   screenHeaderCompact: {
     flexDirection: 'row',
@@ -1536,7 +1536,10 @@ export const shared = StyleSheet.create({
   bringStepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   bringStepperValue: { minWidth: 20, textAlign: 'center', fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.text },
   bringToggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
-  bringAddRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
+  bringToggleCell: { maxWidth: '100%' },
+  // The Add button drops under the field when both don't fit on one line (large text sizes, #605).
+  bringAddRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
+  bringAddInput: { flexGrow: 1, flexBasis: 180, minWidth: 0 },
   // ── Host form (app/(app)/host.tsx and components/host/*Section, #188) ──
   hostFieldCard: {
     backgroundColor: colors.card,

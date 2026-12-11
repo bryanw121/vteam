@@ -87,8 +87,13 @@ export function BringItemsSection({ drafts, onChange, surface, cardStyle, labelS
             <IconButton icon="close" size={44} label={`Remove ${d.label}`} onPress={() => remove(i)} testID="host-bring-remove" />
           </View>
           <View style={shared.bringToggleRow}>
-            <Chip label={BRING_COPY.required} active={d.required} variant="tint" onPress={() => update(i, { required: !d.required })} testID="host-bring-required" />
-            <Chip label={BRING_COPY.mine} active={d.mine} variant="tint" onPress={() => update(i, { mine: !d.mine })} testID="host-bring-mine" />
+            {/* Each chip stays inside the card at the largest text sizes: its words wrap instead of spilling (#605). */}
+            <View style={shared.bringToggleCell}>
+              <Chip label={BRING_COPY.required} active={d.required} variant="tint" onPress={() => update(i, { required: !d.required })} testID="host-bring-required" />
+            </View>
+            <View style={shared.bringToggleCell}>
+              <Chip label={BRING_COPY.mine} active={d.mine} variant="tint" onPress={() => update(i, { mine: !d.mine })} testID="host-bring-mine" />
+            </View>
           </View>
         </View>
       ))}
@@ -103,7 +108,7 @@ export function BringItemsSection({ drafts, onChange, surface, cardStyle, labelS
             accessibilityLabel="Add an item to bring"
             returnKeyType="done"
             maxLength={BRING_LIMITS.label}
-            style={[shared.input, { flex: 1, fontSize: theme.font.size.base, marginBottom: 0 }]}
+            style={[shared.input, shared.bringAddInput, { fontSize: theme.font.size.base, marginBottom: 0 }]}
             testID="host-bring-input"
           />
           <Button label="Add" size="touch" variant="secondary" fullWidth={false} onPress={submitText} disabled={!text.trim()} testID="host-bring-add" />

@@ -22,6 +22,7 @@ import { join, resolve } from 'node:path'
 import { parseArgs, reportReadyFailures, visitScreens } from './capture.mjs'
 import { affectedScreens } from './affected.mjs'
 import { baselineFrom, diffBaseline } from './lib/uiConsistency.mjs'
+import { textFitNow } from './fixtures/time.mjs'
 import { MEASURE_TEXT_FIT, TEXT_FIT_VIEWPORTS, judgeTextFit, renderTextFitMarkdown, textSizesFrom, variantKey } from './lib/textFit.mjs'
 
 const TEXT_SIZE_KEY = 'vteam.textSize'
@@ -55,7 +56,7 @@ const partial = !!screens || !!args.sizes
  */
 async function measure(names) {
   const { results } = await visitScreens(
-    { dist, screens: names, sizes: TEXT_FIT_VIEWPORTS, concurrency: Number(args.concurrency ?? 4), label: 'text', localStorage: { [TEXT_SIZE_KEY]: sizes[0] } },
+    { dist, now: textFitNow(), screens: names, sizes: TEXT_FIT_VIEWPORTS, concurrency: Number(args.concurrency ?? 4), label: 'text', localStorage: { [TEXT_SIZE_KEY]: sizes[0] } },
     async (page, r) => {
       const bySize = {}
       for (const [i, size] of sizes.entries()) {

@@ -217,7 +217,7 @@ function HostRow({ host, onPress }: SearchHostRowProps) {
     <TouchableOpacity onPress={onPress} style={shared.searchResultRow} accessibilityRole="link" accessibilityLabel={`${name}, ${host.upcoming} upcoming`} testID={`search-host-${host.id}`}>
       <Ionicons name="person-circle-outline" size={28} color={theme.colors.primaryText} />
       <View style={{ flex: 1 }}>
-        <Text style={shared.body} numberOfLines={1}>{name}</Text>
+        <Text style={shared.body}>{name}</Text>
         <Text style={shared.caption}>{host.upcoming === 1 ? '1 upcoming game' : `${host.upcoming} upcoming games`}</Text>
       </View>
       <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} />
@@ -231,8 +231,8 @@ function ClubRow({ club, onPress }: SearchClubRowProps) {
     <TouchableOpacity onPress={onPress} style={shared.searchResultRow} accessibilityRole="link" accessibilityLabel={`${club.name}, ${meta}`} testID={`search-club-${club.id}`}>
       <Ionicons name="people-circle-outline" size={28} color={theme.colors.primaryText} />
       <View style={{ flex: 1 }}>
-        <Text style={shared.body} numberOfLines={1}>{club.name}</Text>
-        <Text style={shared.caption} numberOfLines={1}>{meta}</Text>
+        <Text style={shared.body}>{club.name}</Text>
+        <Text style={shared.caption}>{meta}</Text>
       </View>
       <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} />
     </TouchableOpacity>

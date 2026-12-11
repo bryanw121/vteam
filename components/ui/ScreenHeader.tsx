@@ -2,7 +2,7 @@ import { View } from 'react-native'
 import { Text } from './Text'
 import { BackButton } from './BackButton'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { shared, theme } from '../../constants'
+import { shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import type { ScreenHeaderProps } from '../../types'
 
 /**
@@ -31,7 +31,8 @@ export function ScreenHeader({ kicker, title, titleDot, right, onBack, backLabel
       <View style={shared.screenHeader}>
         <View style={shared.screenHeaderText}>
           {!!kicker && <Text style={shared.screenHeaderKicker}>{kicker}</Text>}
-          <Text style={shared.screenHeaderTitle} accessibilityRole="header" numberOfLines={1} testID="screen-title">
+          {/* The 34-pt display title grows at most 1.3× so one long word ("Tournaments") stays whole on a 320-px phone; longer titles wrap (#605). */}
+          <Text style={shared.screenHeaderTitle} accessibilityRole="header" maxFontSizeMultiplier={TIGHT_TEXT_SCALE} testID="screen-title">
             {title}
             {titleDot && <Text style={{ color: theme.colors.primaryText }}>.</Text>}
           </Text>

@@ -91,12 +91,12 @@ function TournamentRow({ item, onPress }: { item: TournamentListItem; onPress: (
     >
       <View style={[styles.cover, { backgroundColor: cover }]}>
         <View style={styles.coverPill}><Text style={styles.coverPillText}>{STATUS_LABEL[item.status] ?? item.status}</Text></View>
-        <Text style={styles.coverTitle} numberOfLines={1}>{item.title}</Text>
+        <Text style={styles.coverTitle}>{item.title}</Text>
       </View>
       <View style={styles.body}>
-        <Text style={styles.meta} numberOfLines={1}>{meta}</Text>
+        <Text style={styles.meta}>{meta}</Text>
         <View style={styles.bar}>{fill !== null && <View style={[styles.barFill, { width: `${Math.round(fill * 100)}%`, backgroundColor: cover }]} />}</View>
-        <Text style={styles.teams} numberOfLines={1}>{`${FORMAT_LABELS[item.format] ?? item.format} · ${teams}`}</Text>
+        <Text style={styles.teams}>{`${FORMAT_LABELS[item.format] ?? item.format} · ${teams}`}</Text>
       </View>
     </TouchableOpacity>
   )
@@ -253,7 +253,7 @@ const styles = StyleSheet.create({
     marginBottom: theme.spacing.md,
     ...theme.shadow.card,
   },
-  cover: { height: 92, paddingHorizontal: 14, paddingVertical: 12, justifyContent: 'space-between' },
+  cover: { minHeight: 92, gap: 8, paddingHorizontal: 14, paddingVertical: 12, justifyContent: 'space-between' },
   coverPill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 3, borderRadius: theme.radius.full, backgroundColor: theme.colors.black + '33' },
   coverPillText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: theme.colors.white },
   coverTitle: { fontFamily: theme.fonts.display, fontSize: theme.font.size.lg, letterSpacing: -0.3, color: theme.colors.white },

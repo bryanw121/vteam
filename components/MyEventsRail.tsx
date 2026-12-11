@@ -75,7 +75,7 @@ const RailCard = memo(function RailCard({ item, nowMs, onPress }: CardProps) {
       style={({ pressed }) => [styles.card, pressed && { opacity: 0.78 }]}
     >
       <View style={[styles.band, { backgroundColor: bandBg }]}>
-        <Text style={styles.when} numberOfLines={1}>
+        <Text style={styles.when}>
           {railTimeLabel(event.event_date, event.duration_minutes ?? 0, nowMs)}
         </Text>
       </View>
@@ -182,7 +182,8 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   band: {
-    height: 34,
+    minHeight: 34,
+    paddingVertical: 6,
     paddingHorizontal: theme.spacing.sm + 2,
     justifyContent: 'center',
   },
