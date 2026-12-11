@@ -3,7 +3,7 @@
  * `page.route` (and `routeWebSocket` for Realtime). Nothing reaches the network:
  * requests to any other host are aborted, so a capture is the same every run.
  *
- * - /rest/v1/<table>       fake PostgREST (lib/postgrest.mjs)
+ * - /rest/v1/<table>       fake PostgREST (lib/postgrest.mjs), with the pay-to-join triggers (lib/paymentTriggers.mjs)
  * - /rest/v1/rpc/<fn>      the app's RPCs below; unknown ones answer []
  * - /auth/v1/*             a signed-in user or a signed-out 401
  * - /functions/v1/*        {} (places-proxy gets an empty prediction list)
@@ -18,6 +18,7 @@ import { buildFixtures, IDS, VIEWS, ME } from '../fixtures/index.mjs'
 import { PEOPLE } from '../fixtures/people.mjs'
 import { buildForecast } from '../fixtures/forecast.mjs'
 import { metricsRpc } from '../fixtures/metrics.mjs'
+import { afterAttendeesWrite, attendingKeys } from './paymentTriggers.mjs'
 
 export const MOCK_SUPABASE_URL = 'https://shotsmock.supabase.co'
 export const MOCK_ANON_KEY = 'shots-mock-anon-key'
@@ -260,6 +261,7 @@ export async function installSupabaseMock(page, { now, signedIn, seenIds = [], r
   const rpc = rpcHandlers(db, signedIn, now)
   const session = fakeSession(now)
   const misses = new Set()
+  const startedAt = Date.now()
 
   await page.addInitScript(({ key, session, seen }) => {
     try {
@@ -331,7 +333,10 @@ export async function installSupabaseMock(page, { now, signedIn, seenIds = [], r
           }
           return json(route, 200, rows, extra)
         }
+        // The server's pay-to-join triggers (#669): a paid game's join holds the spot until paid.
+        const before = table === 'event_attendees' ? attendingKeys(db) : null
         const { rows } = db.write(method, table, url.searchParams, parseBody(), prefer)
+        if (before) afterAttendeesWrite(db, before, new Date(now).getTime() + (Date.now() - startedAt))
         if (rows === null) return route.fulfill({ status: method === 'POST' ? 201 : 204, headers: cors })
         if ((headers['accept'] ?? '').includes('vnd.pgrst.object')) return json(route, method === 'POST' ? 201 : 200, rows[0] ?? null)
         return json(route, method === 'POST' ? 201 : 200, rows)

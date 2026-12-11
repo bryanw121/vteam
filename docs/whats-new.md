@@ -22,3 +22,4 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Hosting a game: the venue list shows places in your city only, and picking one puts the game in your city's feed. Book a court shows where we have court calendars (Austin for now).
 - Text can go much bigger: Profile > Display has a slider up to 200%, with a preview that changes as you slide.
 - With large text on, nothing gets cut off with "…" anymore on tournament cards, page titles, game times, club names and settings: the words wrap onto another line instead.
+- Joining a paid game no longer flashes "You're going" before you've paid: the pay sheet comes up first.

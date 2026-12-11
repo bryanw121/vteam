@@ -50,7 +50,7 @@ async function fetchTeamSpots(holdId: string): Promise<TeamSpot[]> {
   ]
 }
 
-async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRow | null> {
+export async function fetchHold(eventId: string, userId: string): Promise<PaymentHoldRow | null> {
   const { data, error } = await db.from('event_payment_holds').select(HOLD_COLUMNS).eq('event_id', eventId).eq('user_id', userId).maybeSingle()
   if (error) throw error
   return (data as PaymentHoldRow | null) ?? null

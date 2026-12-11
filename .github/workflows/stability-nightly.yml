@@ -48,6 +48,10 @@ jobs:
         run: scripts/ci/install-playwright-deps.sh
       - name: Stability check (full)
         run: node scripts/shots/stability-flow.mjs --dist dist-mock --out stability-report --full
+      # Pay to join as a second player (#669): the daily health check's check 6, read from here.
+      - name: Pay to join check
+        if: success() || failure()
+        run: node scripts/shots/pay-join-flow.mjs --dist dist-mock --out stability-report/pay-join
       # Every screen at every text size (#605); PRs check only the screens they can affect.
       - name: Text size check (every screen)
         if: always()
