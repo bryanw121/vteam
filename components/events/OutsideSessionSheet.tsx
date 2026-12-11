@@ -8,7 +8,7 @@ import { EXTERNAL_ARROW, OUTSIDE_SESSION_COPY } from '../../constants/copy'
 import { routes } from '../../utils/routes'
 import { formatSessionTimeRange, signupHost } from '../../utils/feedItems'
 import { sessionShareText } from '../../utils/outsideShare'
-import { hitV } from '../../utils/hitArea'
+import { TAP_MIN } from '../../utils/hitArea'
 import { directionsQuery, listedLine, signupButtonLabel } from '../../utils/outsideSession'
 import { sessionConfirmation } from '../../utils/externalFreshness'
 import { describeNewTime } from '../../lib/schelagg'
@@ -18,6 +18,9 @@ import { useToday } from '../../hooks/useToday'
 import type { ExternalSession, OutsideSessionSheetProps, SessionLinkNotice } from '../../types'
 import { cityDate, cityDateKey } from '../../utils/cityTime'
 import { programRelative } from '../../utils/externalPrograms'
+
+/** Directions takes 32 pt of the row; its touchable reaches 44 without moving anything (#670). */
+const DIRECTIONS_HIT = { alignSelf: 'flex-start', justifyContent: 'center', minHeight: TAP_MIN, marginVertical: -(TAP_MIN - 32) / 2 } as const
 
 /** The venue-check dialog's copy, as on the card (the sheet's button runs the same check). */
 function noticeCopy(notice: SessionLinkNotice, host: string) {
@@ -85,7 +88,7 @@ function SessionDetails({ session, alsoOn, onPickOther, onHide }: {
             onPress={() => openInMaps(place)}
             accessibilityRole="link"
             accessibilityLabel={`${OUTSIDE_SESSION_COPY.directions} to ${place}`}
-            style={[{ alignSelf: 'flex-start', minHeight: 32, justifyContent: 'center' }, hitV(32)]}
+            style={DIRECTIONS_HIT}
             testID="outside-session-directions"
           >
             <Text style={shared.sessionSheetLink}>{OUTSIDE_SESSION_COPY.directions} {EXTERNAL_ARROW}</Text>

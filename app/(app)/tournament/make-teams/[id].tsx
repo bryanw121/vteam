@@ -13,7 +13,7 @@ import { toast } from '../../../../lib/toast'
 import { useMakeTeams } from '../../../../hooks/tournament/useMakeTeams'
 import { profileDisplayName, volleyballPositionsAbbreviated } from '../../../../utils'
 import { routes } from '../../../../utils/routes'
-import { hitSquare, hitV } from '../../../../utils/hitArea'
+import { hitV } from '../../../../utils/hitArea'
 import {
   addPinGroup, cleanPins, drawSoloTeams, removePinGroup, soloTeamCount, soloTeamLevel, soloTeamSizes,
 } from '../../../../utils/soloTeams'
@@ -160,7 +160,7 @@ export default function MakeTeamsScreen() {
                         onPress={() => changePins(removePinGroup(groups, i))}
                         accessibilityRole="button"
                         accessibilityLabel={`Stop keeping ${g.map(pid => byId.get(pid)?.first ?? '').join(' and ')} together`}
-                        style={[{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }, hitSquare(36)]}
+                        style={{ width: 44, height: 44, margin: -4, alignItems: 'center', justifyContent: 'center' }}
                       >
                         <Ionicons name="close" size={16} color={theme.colors.primaryText} />
                       </TouchableOpacity>
