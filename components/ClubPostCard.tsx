@@ -18,6 +18,7 @@ import { Spinner } from './ui/Spinner'
 import { SheetGrabber } from './ui/SheetGrabber'
 import { useSheetDrag } from '../hooks/useSheetDrag'
 import { cityDateTime } from '../utils/cityTime'
+import { hitSquare } from '../utils/hitArea'
 
 function formatPostTime(iso: string): string {
   const normalized = /[Z+]/.test(iso) ? iso : iso + 'Z'
@@ -134,11 +135,11 @@ export function ClubPostCard({
         <TouchableOpacity
           onPress={() => void toggleLike()}
           disabled={!currentUserId || !isClubMember || likeBusy}
-          style={styles.actionBtn}
-          hitSlop={8}
+          style={ACTION_HIT}
           accessibilityRole="button"
           accessibilityLabel={likedByMe ? 'Unlike' : 'Like'}
         >
+          <View style={styles.actionBtn}>
           {likeBusy ? (
             <Spinner size="small" color={theme.colors.primaryText} />
           ) : (
@@ -151,19 +152,21 @@ export function ClubPostCard({
           <Text style={[styles.actionLabel, likedByMe && { color: theme.colors.error }]}>
             {likeCount === 0 ? 'Like' : String(likeCount)}
           </Text>
+          </View>
         </TouchableOpacity>
 
         <TouchableOpacity
           onPress={() => setCommentsOpen(o => !o)}
-          style={styles.actionBtn}
-          hitSlop={8}
+          style={ACTION_HIT}
           accessibilityRole="button"
           accessibilityLabel={commentsOpen ? 'Hide comments' : 'Show comments'}
         >
+          <View style={styles.actionBtn}>
           <Ionicons name="chatbubble-outline" size={18} color={theme.colors.subtext} />
           <Text style={styles.actionLabel}>
             {comments.length === 0 ? 'Comment' : `${comments.length}`}
           </Text>
+          </View>
         </TouchableOpacity>
       </View>
 
@@ -355,6 +358,8 @@ export function ClubPostComposerModal({ visible, clubId, onClose, onCreated }: C
   )
 }
 
+const ACTION_HIT = hitSquare(28)
+
 const styles = StyleSheet.create({
   card: {
     backgroundColor: theme.colors.card,
@@ -393,6 +398,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: theme.colors.border,
   },
+  /** Like and Comment are drawn 28 pt tall; the touchable reaches 44 without moving them (#670). */
   actionBtn: {
     flexDirection: 'row',
     alignItems: 'center',

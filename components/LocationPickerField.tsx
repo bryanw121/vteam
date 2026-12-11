@@ -12,6 +12,7 @@ import { formatVenueDisplay } from '../utils'
 import { placeAddress } from '../utils/clubLocation'
 import type { GooglePlacePrediction, LocationValue } from '../types'
 import { Spinner } from './ui/Spinner'
+import { hitV } from '../utils/hitArea'
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -156,6 +157,13 @@ function ResultRow({
 
 // ─── Main component ───────────────────────────────────────────────────────────
 
+/**
+ * The plain trigger (no `triggerStyle`) is one ~19 pt line: reach 44 pt without moving it (#670).
+ * Its own marginTop (2) is folded in: marginTop beats marginVertical, so hitV's alone would push it down.
+ */
+const TRIGGER_PAD = hitV(18).paddingVertical as number
+const TRIGGER_HIT = { paddingVertical: TRIGGER_PAD, marginTop: 2 - TRIGGER_PAD, marginBottom: -TRIGGER_PAD }
+
 export function LocationPickerField({ value, onChange, recentVenues = [], placeholder = 'Search for a venue…', triggerStyle }: Props) {
   // The viewer's city's venues (#658): a Dallas host never sees Austin gyms; a city without a list shows Recent and search.
   const city = useFeedCity()
@@ -247,7 +255,7 @@ export function LocationPickerField({ value, onChange, recentVenues = [], placeh
   return (
     <>
       {/* ── Trigger ── */}
-      <TouchableOpacity testID="location-picker-trigger" onPress={openSheet} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={value?.display || placeholder} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }, triggerStyle]}>
+      <TouchableOpacity testID="location-picker-trigger" onPress={openSheet} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={value?.display || placeholder} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }, triggerStyle ?? TRIGGER_HIT]}>
         <Ionicons
           name="location-outline"
           size={16}

@@ -38,8 +38,13 @@ import { useIsAdmin } from '../../../../../hooks/useAdminMetrics'
 import type { Profile, ProfilePatch, UserBadge } from '../../../../../types'
 import { useUrlParam } from '../../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../../utils/urlViews'
+import { TAP_MIN } from '../../../../../utils/hitArea'
 import { ShareLinkButton } from '../../../../../components/ShareLinkButton'
 import { APP_NAME } from '../../../../../constants/copy'
+
+/** Close editor is a 22-pt icon on the left gutter: grow it up, down and right only, so it stays on the gutter (#670). */
+const CLOSE_PAD = (TAP_MIN - 22) / 2
+const CLOSE_HIT = { paddingVertical: CLOSE_PAD, marginVertical: -CLOSE_PAD, paddingRight: TAP_MIN - 22, marginRight: -(TAP_MIN - 22) }
 
 type Props = {
   profile: Profile
@@ -124,7 +129,7 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
       >
         {section === 'edit' && (
           <View style={{ alignItems: 'flex-start', marginBottom: theme.spacing.sm }}>
-            <Pressable onPress={() => setSection('menu')} hitSlop={10} accessibilityRole="button" accessibilityLabel="Close editor">
+            <Pressable onPress={() => setSection('menu')} style={CLOSE_HIT} accessibilityRole="button" accessibilityLabel="Close editor">
               <Ionicons name="close" size={22} color={theme.colors.subtext} />
             </Pressable>
           </View>

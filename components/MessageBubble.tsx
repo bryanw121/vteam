@@ -10,7 +10,7 @@ import { profileAvatarSmallUri } from '../utils'
 import { useChatImageUrl } from '../hooks/useChatImageUrl'
 import type { ViewInstance } from 'react-native'
 import { cityTime } from '../utils/cityTime'
-import { hitV, TAP_MIN } from '../utils/hitArea'
+import { hitSquare, hitV, TAP_MIN } from '../utils/hitArea'
 import { ChatGameCard } from './chat/ChatGameCard'
 import { InitialsTile } from './club/ClubListParts'
 import { useChatReveal } from '../hooks/chat/useChatSwipe'
@@ -375,7 +375,7 @@ export function MessageBubble({
               <View ref={peerKebabWrapRef} collapsable={false}>
                 <Pressable
                   onPress={openPeerKebabMenu}
-                  hitSlop={10}
+                  style={hitSquare(16)}
                   accessibilityRole="button"
                   accessibilityLabel="Open menu for this person"
                 >

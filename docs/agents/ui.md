@@ -71,3 +71,6 @@ Never hard-code tab indexes; use `TABS`, `tabIndexOf`, or the `*_TAB_INDEX` cons
 Drop a file in `app/(app)/` (Expo Router picks it up), add a `routes.*` builder, and navigate with `router.push(routes.thing())` or `<Link href={routes.thing()}>`.
 ### Adding a new shared style
 Add to `constants/styles.ts` inside the existing `StyleSheet.create({})` call, then reference as `shared.newStyle`.
+
+## No hitSlop (#670, Dec 11 2026)
+`hitSlop` does nothing on the web. A control drawn under 44 pt gets a touchable grown with `hitV(drawn)` / `hitSquare(drawn)` (`utils/hitArea.ts`, #386) and its drawn look (background, border, radius, pressed state) on a child View, or is an `IconButton` / `Chip`. `__tests__/noHitSlop.test.ts` holds each file's remaining `hitSlop` count; it only shrinks. The UI consistency check's `tap-target-44` rule counts what is still small (only switches, on Dec 11).
