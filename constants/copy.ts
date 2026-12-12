@@ -353,6 +353,11 @@ export const FEED_FILTER_COPY = {
   signedUpTitle: "You're signed up",
 } as const
 
+/** Status pills on the "You're signed up" rail: each says what it's waiting on, not a bare "Pending". */
+export const MY_EVENT_STATUS_COPY = {
+  requested: 'Waiting on host',
+} as const
+
 /** Events feed day picker (Dec 4 2026): the "Any day" pill and its calendar sheet. */
 export const FEED_DAY_COPY = {
   any: 'Any day',

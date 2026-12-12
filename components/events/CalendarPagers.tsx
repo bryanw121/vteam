@@ -270,8 +270,10 @@ export const UpcomingDaysStrip = memo(function UpcomingDaysStrip({
     >
       {days.map(day => {
         const dateStr = localDateKey(day)
-        const isSelected = dateStr === selectedDate
+        // Today unpicked is the "Any day" state: ringed, not filled, so the strip and the
+        // day pill never disagree (Dec 11 2026: "Any day" showed beside a filled Fri 11).
         const isToday = dateStr === today
+        const isSelected = dateStr === selectedDate && !isToday
         const isFirst = day.getDate() === 1
         const beyond = dateStr > lastDay
         const hasGames = !beyond && !!markedDates[dateStr]?.marked
@@ -285,7 +287,7 @@ export const UpcomingDaysStrip = memo(function UpcomingDaysStrip({
             accessibilityLabel={formatDate(day, { weekday: 'long', month: 'long', day: 'numeric' })} // wall clock: calendar cells built from y, m, d
             accessibilityState={{ selected: isSelected, disabled: beyond }}
             testID={`strip-day-${dateStr}`}
-            style={[weekNavStyles.stripDay, isSelected && weekNavStyles.stripDaySelected, beyond && weekNavStyles.stripDayBeyond]}
+            style={[weekNavStyles.stripDay, isToday && weekNavStyles.stripDayToday, isSelected && weekNavStyles.stripDaySelected, beyond && weekNavStyles.stripDayBeyond]}
           >
             {beyond && <Hatch radius={25} />}
             <Text
@@ -472,6 +474,11 @@ export const weekNavStyles = StyleSheet.create({
   },
   stripDaySelected: {
     backgroundColor: theme.colors.primary,
+  },
+  /** Today, when no day is picked: a ring, not the filled "picked" look. */
+  stripDayToday: {
+    borderWidth: 2,
+    borderColor: theme.colors.primary,
   },
   /** Past the feed window: struck through (Hatch), no card, faded. */
   stripDayBeyond: {

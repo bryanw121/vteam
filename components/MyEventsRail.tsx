@@ -2,7 +2,7 @@ import React, { memo, useMemo, useState } from 'react'
 import { View, ScrollView, Pressable, StyleSheet } from 'react-native'
 import { Text } from './ui/Text'
 import { theme } from '../constants'
-import { FEED_FILTER_COPY } from '../constants/copy'
+import { FEED_FILTER_COPY, MY_EVENT_STATUS_COPY } from '../constants/copy'
 import { parseEventDate } from '../utils'
 import { isTournamentTag } from '../utils/eventCardModel'
 import { MY_EVENTS_RAIL_CAP } from '../hooks/useMyUpcomingEvents'
@@ -15,22 +15,23 @@ import { cityDate, cityDateKey, cityTime, cityToday, nextDateKey } from '../util
  * normal-case heading and status pill).
  */
 
-type StatusStyle = { label: string; tint: string; bg: string }
+/** Every status pill is drawn the same way: its tint as the outline and text over a faint wash of it. */
+type StatusStyle = { label: string; tint: string }
 
 function statusStyle(status: MyEventStatus, waitlistPosition: number | null): StatusStyle {
   switch (status) {
     case 'hosting':
-      return { label: 'Hosting', tint: theme.colors.primaryText, bg: theme.colors.primarySoft }
+      return { label: 'Hosting', tint: theme.colors.primaryText }
     case 'attending':
-      return { label: 'Going', tint: theme.colors.cool, bg: theme.colors.background }
+      return { label: 'Going', tint: theme.colors.cool }
     case 'waitlisted':
       return {
         label: waitlistPosition !== null ? `Waitlist #${waitlistPosition}` : 'Waitlist',
         tint: theme.colors.warning,
-        bg: theme.colors.background,
       }
     case 'requested':
-      return { label: 'Pending', tint: theme.colors.subtext, bg: theme.colors.background }
+      // Asked to join; the host hasn't let them in yet (Dec 11 2026: "Pending" didn't say pending what).
+      return { label: MY_EVENT_STATUS_COPY.requested, tint: theme.colors.subtext }
   }
 }
 
@@ -85,7 +86,7 @@ const RailCard = memo(function RailCard({ item, nowMs, onPress }: CardProps) {
           <Text style={styles.location}>{event.location}</Text>
         )}
         <View style={styles.pillRow}>
-          <View style={[styles.pill, { backgroundColor: s.bg, borderColor: s.tint }]}>
+          <View style={[styles.pill, { backgroundColor: s.tint + '1F', borderColor: s.tint }]}>
             <Text style={[styles.pillText, { color: s.tint }]} numberOfLines={1}>{s.label}</Text>
           </View>
         </View>
@@ -99,12 +100,16 @@ export type MyEventsRailProps = {
   onPressEvent: (eventId: string) => void
   /** Pinned by tests; defaults to wall-clock. */
   nowMs?: number
+  /** The screen's side padding. The cards scroll to the screen's edge (not clipped flat at the
+   *  padding, Dec 11 2026) and start in line with the content above. */
+  inset?: number
 }
 
 export const MyEventsRail = memo(function MyEventsRail({
   items,
   onPressEvent,
   nowMs,
+  inset = 0,
 }: MyEventsRailProps) {
   const now = nowMs ?? Date.now()
   const [expanded, setExpanded] = useState(false)
@@ -115,7 +120,7 @@ export const MyEventsRail = memo(function MyEventsRail({
 
   return (
     <View testID="my-events-rail" style={styles.wrap}>
-      <View style={styles.header}>
+      <View style={[styles.header, { paddingHorizontal: inset }]}>
         <View style={styles.headerLeft}>
           <Text style={styles.headerLabel}>{FEED_FILTER_COPY.signedUpTitle} · {items.length}</Text>
         </View>
@@ -137,7 +142,7 @@ export const MyEventsRail = memo(function MyEventsRail({
       <ScrollView
         horizontal
         showsHorizontalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[styles.scrollContent, { paddingHorizontal: inset }]}
       >
         {visible.map(item => (
           <RailCard key={item.event.id} item={item} nowMs={now} onPress={onPressEvent} />
@@ -150,8 +155,9 @@ export const MyEventsRail = memo(function MyEventsRail({
 const CARD_WIDTH = 196
 
 const styles = StyleSheet.create({
+  // No bottom margin: the day header under it brings its own top padding (Dec 11 2026: the two
+  // stacked into a ~40-pt gap above "Today").
   wrap: {
-    marginBottom: theme.spacing.md,
     paddingBottom: theme.spacing.xs,
   },
   header: {
@@ -172,7 +178,7 @@ const styles = StyleSheet.create({
     fontSize: theme.font.size.sm,
     color: theme.colors.primaryText,
   },
-  scrollContent: { gap: theme.spacing.sm, paddingRight: theme.spacing.xs },
+  scrollContent: { gap: theme.spacing.sm },
   card: {
     width: CARD_WIDTH,
     minHeight: 44,
