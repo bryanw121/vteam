@@ -98,8 +98,8 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .play-submitted
-          key: play-submitted-${{ github.run_id }}
-          restore-keys: play-submitted-
+          key: play-sent-${{ github.run_id }}
+          restore-keys: play-sent-
       - name: Put the Android build for this update on Google Play's closed test
         if: always() && steps.ready.outputs.ok == 'true'
         run: node scripts/play-reach.mjs "$RUNNER_TEMP/updates.json" --submitted-dir .play-submitted
@@ -108,4 +108,4 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: .play-submitted
-          key: play-submitted-${{ github.run_id }}
+          key: play-sent-${{ github.run_id }}
