@@ -32,7 +32,7 @@
     "title": "No-show flag: hosts mark who didn't come, and only they miss out on points",
     "bucket": "competitor-gap",
     "status": "approved",
-    "summary": "Revised at review: everyone counts as present; hosts/co-hosts flag no-shows from the roster ⋯ menu (set_no_show RPC + guard trigger) between start and end+2h. award_event_points pays unflagged attendees at end+2h. Flagged player sees a notice. Replaced the per-player check-in design (too much host work).",
+    "summary": "Revised at review: everyone counts as present; hosts/co-hosts flag no-shows from the roster \u22ef menu (set_no_show RPC + guard trigger) between start and end+2h. award_event_points pays unflagged attendees at end+2h. Flagged player sees a notice. Replaced the per-player check-in design (too much host work).",
     "issue": 151
   },
   {
@@ -95,7 +95,7 @@
     "title": "Calendar sync: a private feed of your games that stays up to date in Apple / Google / Outlook",
     "bucket": "competitor-gap",
     "status": "tabled",
-    "summary": "Per-user secret iCal URL (calendar_feeds table + SECURITY DEFINER calendar_feed(token) RPC served by Vercel api/calendar.ts) listing attending/waitlisted/hosted events; moves and cancellations propagate. Settings → Calendar sync, reset/stop. TeamSnap, Spond, Meetup, Luma.",
+    "summary": "Per-user secret iCal URL (calendar_feeds table + SECURITY DEFINER calendar_feed(token) RPC served by Vercel api/calendar.ts) listing attending/waitlisted/hosted events; moves and cancellations propagate. Settings \u2192 Calendar sync, reset/stop. TeamSnap, Spond, Meetup, Luma.",
     "reason": "Bryan skipped it for now at review on 2026-11-02, after asking whether sync is one-time (setup is one tap, then automatic), cost (free for players; well within Vercel/Supabase limits) and permissions (none in-app; one confirm in the calendar app). Not rejected on merit: don't re-propose unless he raises it. If revived, add a one-time 'add your games to your calendar' prompt on first join."
   },
   {
@@ -104,7 +104,7 @@
     "title": "Weather on outdoor games: forecast chip on sand and grass cards, hourly row on the event",
     "bucket": "new-feature",
     "status": "approved",
-    "summary": "NWS hourly forecast via a cached Vercel Edge proxy (api/forecast.ts), useForecast keyed by rounded coords; chip on EventCard and ForecastRow in DetailsTab for sand/grass events within 7 days; rain ≥40% / heat index ≥95°F warnings. No schema.",
+    "summary": "NWS hourly forecast via a cached Vercel Edge proxy (api/forecast.ts), useForecast keyed by rounded coords; chip on EventCard and ForecastRow in DetailsTab for sand/grass events within 7 days; rain \u226540% / heat index \u226595\u00b0F warnings. No schema.",
     "issue": 165
   },
   {
@@ -734,7 +734,7 @@
     "title": "Screens that prove what they show: a shots screen that never gets ready fails, and the four stale ones are fixed",
     "bucket": "testing",
     "status": "approved",
-    "summary": "7 screen×viewport pairs never reach their ready text and screenshots/axe/UI checks pass them anyway; fail on a ready miss, fix event-past-recap (no-show fixture hides the recap card), feed-link, profile-edit and session sheet, and fix 'Also on' missing next month's dates on phones in the last week of every month; nightly capture at two clocks.",
+    "summary": "7 screen\u00d7viewport pairs never reach their ready text and screenshots/axe/UI checks pass them anyway; fail on a ready miss, fix event-past-recap (no-show fixture hides the recap card), feed-link, profile-edit and session sheet, and fix 'Also on' missing next month's dates on phones in the last week of every month; nightly capture at two clocks.",
     "issue": 421
   },
   {
@@ -1013,7 +1013,7 @@
     "title": "Outside games read the same: the session sheet and the tournament sheet in one shape",
     "bucket": "end-user-experience",
     "status": "approved",
-    "summary": "Shared FactRow with the event page's coloured tiles, same row order, Hide on both, Share last, one 'Listed on … · checked …' footer.",
+    "summary": "Shared FactRow with the event page's coloured tiles, same row order, Hide on both, Share last, one 'Listed on \u2026 \u00b7 checked \u2026' footer.",
     "issue": 624
   },
   {
@@ -1078,7 +1078,7 @@
     "title": "Every game card says its day: Search, your games and club pages get the feed's day headers",
     "bucket": "end-user-experience",
     "status": "approved",
-    "summary": "Shared DayHeader + one dayLabel; EventCard showDay defaults true (only the feed turns it off); finished games say 'You played · 12 went'; Games I played on Chip and VIEW; guard test and a card-day UI rule.",
+    "summary": "Shared DayHeader + one dayLabel; EventCard showDay defaults true (only the feed turns it off); finished games say 'You played \u00b7 12 went'; Games I played on Chip and VIEW; guard test and a card-day UI rule.",
     "issue": 659,
     "pr": 661,
     "built": "merged 2026-12-09"
@@ -1100,7 +1100,7 @@
     "title": "One header for every screen you open: the Settings header on every pushed screen, checked in CI",
     "bucket": "end-user-experience",
     "status": "proposed",
-    "summary": "Tabs keep big titles; 35 pushed screens move to ScreenHeader compact (44 pt pill on the gutter, centred title). Today four kinds: pill+centred (Settings), text-row+34px (Search, Tournaments…), off-gutter row with a cut title (Find a team, Scorekeeper), bare chevron (chat). Drops BackButton's row variant; header-kind and title-cut UI rules."
+    "summary": "Tabs keep big titles; 35 pushed screens move to ScreenHeader compact (44 pt pill on the gutter, centred title). Today four kinds: pill+centred (Settings), text-row+34px (Search, Tournaments\u2026), off-gutter row with a cut title (Find a team, Scorekeeper), bare chevron (chat). Drops BackButton's row variant; header-kind and title-cut UI rules."
   },
   {
     "date": "2026-12-10",
@@ -1148,5 +1148,29 @@
     "issue": 673,
     "notes": "Bryan: tell owners when a poll closes; title club + day; just tell voters (no held spots)",
     "pr": 676
+  },
+  {
+    "date": "2026-12-12",
+    "n": 1,
+    "title": "Every screen you can open is checked for a blank flash, and the check stops seeing blanks that aren't there",
+    "bucket": "testing",
+    "status": "proposed",
+    "summary": "Generate nav trips from MENU_GROUPS plus club/game/tournament child screens (8 trips today, 9 Profile rows never walked) and judge 'drawn' by the content area instead of the centre pixel, which falsely flagged Profile -> Display (desktop) as blank for 1441 ms."
+  },
+  {
+    "date": "2026-12-12",
+    "n": 2,
+    "title": "The text-size preview is a real game card: your city, next Saturday, the right weekday",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Settings -> Display previews text size on a hand-built card dated 'Sat, Nov 1' (a Sunday) at an Austin venue; render the feed card with a sample game next Saturday in the viewer's city, and guard city/venue names and typed date literals app-wide."
+  },
+  {
+    "date": "2026-12-12",
+    "n": 3,
+    "title": "Chat opens without loading Profile: trophies and friends wait until Profile is open",
+    "bucket": "latency",
+    "status": "proposed",
+    "summary": "/chat sends 8 reads, 3 of them Profile's (tournament_trophies, friendships, friend_requests) because the pager keeps Profile mounted and those hooks aren't gated on the active tab; gate them and add a TAB_TABLES owner rule to the startup budget."
   }
 ]

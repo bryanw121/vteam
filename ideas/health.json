@@ -1,9 +1,10 @@
 {
-  "last_sha": "b66c829659a6bde613f0c2af0eb9c53049deeab8",
-  "date": "2026-12-11",
+  "last_sha": "60bb3cee61088c6db3e94229b657c81f036bf4b9",
+  "date": "2026-12-12",
   "findings": [
-    "text size: nightly failed Dec 8, 10, 11 (53 new clamps, tournament date tile \"19-20\"); fixed by #667 merged Dec 11, confirm on the Dec 12 nightly",
-    "check 6 now in CI: scripts/shots/pay-join-flow.mjs (#672, nightly too); it found and fixed a \"You're going\" flash before paying",
-    "UI consistency: tap-target-44 39 -> 8, only switches (#671)"
+    "nav check: Profile -> Display (desktop) false 'blank 1441 ms' from the centre-pixel sampler; 9 Profile menu rows never walked (idea 1)",
+    "UX/UI: Display text-size preview is a hand-built card, 'Sat, Nov 1' (a Sunday), Austin venue literal (idea 2)",
+    "UI consistency baseline: 75 card outlines (admin metrics only), 8 tap-target-44 (switches only); 0 new",
+    "Chat first visit reads Profile's trophies/friendships/friend_requests (8 reads, idea 3)"
   ]
 }
