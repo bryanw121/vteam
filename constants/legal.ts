@@ -17,17 +17,17 @@ import { APP_NAME } from './copy'
  * `profiles.terms_version` with `terms_accepted_at`. Google sign-in can't send
  * metadata, so the trigger falls back to a copy of this value: bump both.
  */
-export const TERMS_VERSION = '2026-10-27'
+export const TERMS_VERSION = '2026-12-12'
 
 export const TERMS_MARKDOWN = String.raw`# ${APP_NAME} Terms and Conditions
 
-Oct 27, 2026
+Dec 12, 2026
 
 ## Agreement
 
 By creating an account or using ${APP_NAME}, you agree to these Terms and to our Privacy Policy. If you don't agree, don't use ${APP_NAME}. ${APP_NAME} (the mobile apps and vteamvolleyball.com) is operated from Austin, Texas ("we", "us").
 
-**Effective date:** Oct 27, 2026
+**Effective date:** Dec 12, 2026
 
 ## Eligibility and accounts
 
@@ -41,12 +41,28 @@ By creating an account or using ${APP_NAME}, you agree to these Terms and to our
 ${APP_NAME} is a platform for finding and organizing volleyball events. We don't run, supervise or insure the events listed on it.
 
 - **Hosts** are responsible for their events: accurate details, the venue and any permission to use it, capacity, and how they treat attendees. Hosts may approve, decline or remove attendees.
-- **Players** should RSVP honestly and cancel in the app if plans change.
+- **Players** should join games they mean to play and leave in the app if plans change. A spot you add for a friend (a +1 or a team spot) is your responsibility.
+- **Clubs** are run by their owners, who decide who can join, what gets posted and how polls are used.
 - **External listings** (open-play sessions from other organizers' public schedules) are shown for convenience. We don't control them and can't promise they're accurate; check with the organizer.
 
 ## Payments
 
-${APP_NAME} does not process payments. When a host lists a price and a Venmo handle, any payment happens directly between you and the host, outside ${APP_NAME}. Refunds, disputes and missed payments are between you and the host. We're not a party to those transactions and aren't responsible for them.
+${APP_NAME} is not a payment processor and never sees your card or bank details. Some games have a price. Depending on the host, you pay in one of two ways:
+
+- **Through the host's online store.** A host can connect their own store (currently Squarespace) to ${APP_NAME}. When you pay, you check out on the host's store, under that store's terms and its payment processor's terms. ${APP_NAME} reads the order from the host's store to confirm your spot.
+- **Directly to the host**, for example with Venmo, outside ${APP_NAME}.
+
+The sale is between you and the host. The host sets the price, what a pass covers, and their own refund rules, and is responsible for refunds, taxes and the laws that apply to their sales. We're not a party to that sale, and we aren't responsible for it, for a host's store, or for a missed or disputed payment.
+
+How paid games work in ${APP_NAME}:
+
+- When you start paying, your spot is held for a short time. If payment doesn't arrive in that time, the hold ends and the spot opens up again.
+- You're in the game once ${APP_NAME} confirms your payment. If a game fills before your payment is confirmed, you won't be added, and the host is expected to refund you.
+- **Credits.** If you leave an open-play game early enough, or a host gives you one, you may get a credit for a spot in a later game from the same host or club. A credit is a spot, not money: it has no cash value, can't be transferred or exchanged for cash, and expires one year after it's given. We'll try to remind you before it expires, but you're responsible for using it in time.
+- **Refund requests** you make in ${APP_NAME} are passed to the host, who decides them. Tournaments and leagues don't give credits; their refunds go through the organizer.
+- **Hosts** who connect a store let ${APP_NAME} read its products, orders and refunds so it can match payments to players. Only connect a store you're allowed to manage, and keep your store's listings and refund rules consistent with what you post in ${APP_NAME}.
+
+We may change, pause or remove payment features at any time.
 
 ## Assumption of risk
 
@@ -61,6 +77,14 @@ Don't use ${APP_NAME} to:
 - Create fake events, spam, or mislead people about an event, price or venue
 - Scrape, overload, reverse-engineer or get around the Service's security or limits
 - Collect other users' personal information for purposes unrelated to playing volleyball
+
+## Points, badges and cheers
+
+Points, badges and cheers are for fun and recognition. They have no cash value, can't be sold or transferred, and we may change how they're earned, reset them or remove them at any time.
+
+## Notifications
+
+${APP_NAME} sends notifications about your games, clubs, chats and new games you may like. You can turn them off in the app or in your phone or browser settings. We can't promise a notification will arrive, or arrive on time, so don't rely on one alone for anything important, like a game's start time.
 
 ## Your content
 
@@ -101,7 +125,7 @@ We may update these Terms. We'll change the effective date and, for material cha
 
 export const PRIVACY_MARKDOWN = String.raw`# ${APP_NAME} Privacy Policy
 
-Nov 20, 2026
+Dec 12, 2026
 
 ## About this policy
 
@@ -109,7 +133,7 @@ This Privacy Policy describes how ${APP_NAME} generally collects, uses and share
 
 ${APP_NAME} is operated from Austin, Texas ("we", "us"). ${APP_NAME} is in beta, and our practices may change as the Service changes. This policy is a description of our practices, not a contract, and does not create rights for any third party. Your use of ${APP_NAME} is also governed by our Terms and Conditions, which control if the two conflict.
 
-**Effective date:** Dec 6, 2026
+**Effective date:** Dec 12, 2026
 
 ## Information we collect
 
@@ -117,20 +141,22 @@ ${APP_NAME} is operated from Austin, Texas ("we", "us"). ${APP_NAME} is in beta,
 | --- | --- | --- |
 | Account details | First and last name, username, email, password (stored hashed by our auth provider) | You, at sign-up |
 | Sign-in with Google or Apple | Name and email shared by that provider | Google or Apple, with your permission |
-| Profile | Photo, bio, position, skill level, badges, home city, display settings | You |
-| Events, clubs and tournaments | Events you host or join, RSVP and approval status, guests you add, teams, club membership, results | Your activity |
-| Messages and social activity | Chats and photos sent in chat, reactions, event comments, club posts, kudos | You |
+| Profile | Photo, bio, position, skill level, badges, points, home city, display settings | You and your activity |
+| Games, clubs and tournaments | Games you host or join, how you got your spot (for example, you paid or a friend added you), waitlist and approval status, +1s and team spots you add, teams, club membership, poll votes, results | Your activity |
+| Messages and social activity | Chats and photos sent in chat, reactions, game comments, club posts and polls, games you share, cheers, friends | You |
 | Feedback | Bug reports and feature requests you submit | You |
-| Host payment info | A host's Venmo handle and the event price they set | Hosts |
+| Payments for games | For a game paid through a host's store: the order number, the email on the order (or another email you give us to match it), the amount, what you bought, and whether it was paid, refunded or turned into a credit. Also your credits and refund requests. We never receive card or bank details | The host's store, and you |
+| Host payment details | Prices, passes, a host's Venmo handle, and for a connected store its name, web address and an access key (kept encrypted) | Hosts |
+| Settings | Notification and reminder choices, new-game alerts, saved filters, games you hide | You |
 | Event locations | Venue address and map coordinates | Hosts |
 | Approximate location | The city ${APP_NAME} covers that is nearest to you, worked out from your network's approximate location or, if you tap "Use my location", from your device's location (see below) | Your device, automatically |
 | Guest names | First and last name of a guest a member adds to an event (guests may not have a ${APP_NAME} account) | The member who adds them |
-| Device and usage data | Platform (iOS, Android or web), app version, push notification token, a random device ID, when the app is open and the types of screens you use (for example "an event page", not which event), in-app actions (for example, tutorial steps viewed), notification preferences | Your device, automatically |
+| Device and usage data | Platform (iOS, Android or web), type of device (phone or computer), operating system and browser, app version, push notification token or browser push subscription, a random device ID, when the app is open and the types of screens you use (for example "an event page", not which event), in-app actions (for example, tutorial steps viewed), notification preferences | Your device, automatically |
 | Crash and error reports | Error details, device model, OS version, your account ID, and your IP address | Your device, via our crash reporter |
 
 To show games near you, ${APP_NAME} works out the nearest city it covers from your network's approximate location. If you tap "Use my location", your device's location is used once for the same purpose. Neither is saved to your account or kept on our servers; only the chosen city is remembered on your device. Event addresses are entered by hosts. If you add an event to your calendar, ${APP_NAME} writes that event to your device calendar but does not read it. If you choose a profile photo, ${APP_NAME} accesses only the photo you pick.
 
-${APP_NAME} does not process payments. Payments between players and hosts happen outside ${APP_NAME} (for example, in Venmo) under that service's own terms, and ${APP_NAME} is not designed to collect card or bank details.
+${APP_NAME} is not a payment processor. When you pay for a game through a host's store, you check out on that store, and the store and its payment processor handle your card details under their own privacy policies. ${APP_NAME} then reads the order from the host's store (the details in the table above) to confirm your spot and track credits and refunds. Payments made directly to a host, for example in Venmo, happen outside ${APP_NAME}.
 
 We may also receive other information you choose to give us, such as when you contact us.
 
@@ -140,9 +166,11 @@ We may also receive other information you choose to give us, such as when you co
 
 We may use information to operate, maintain and improve the Service and to develop new features; create and manage accounts; show and manage events; connect players with hosts; send notifications; communicate with you; understand how the Service is used; detect, prevent and respond to fraud, abuse, security issues and violations of our Terms; and comply with law.
 
-**What is public.** ${APP_NAME} is a community app, so much of your activity is visible to other users and to anyone browsing without an account: your full name, username, profile photo, bio, position, skill level, badges, clubs, kudos you receive, and the events you join with your RSVP status. Signed-in members can also see kudos you give. Event details are public too, including the venue address and the host's Venmo handle. Names of guests added to an event are shown to signed-in members on that event. Profile and club photos are stored at links that anyone who has the link can open. Photos sent in chat are private to the people in that conversation. Messages are visible to the people in that conversation.
+**What is public.** ${APP_NAME} is a community app, so much of your activity is visible to other users and to anyone browsing without an account: your full name, username, profile photo, bio, position, skill level, badges, clubs, cheers you receive, and the games you join. Signed-in members can also see cheers you give. Game details are public too, including the venue address, the price and the host's Venmo handle. Names of guests added to an event are shown to signed-in members on that event. Profile and club photos are stored at links that anyone who has the link can open. Photos sent in chat are private to the people in that conversation. Messages are visible to the people in that conversation. Club posts, comments and poll votes may be visible to the club's members.
 
-**Push notifications.** Notifications are delivered through Apple Push Notification service (iOS) and Firebase Cloud Messaging (Android). Chat notifications include the sender's name and the message text.
+**Hosts.** When you join a host's game, the host and co-hosts can see how you got your spot. For a paid game they can also see whether and when you paid, the amount, your credits with them, and refund requests you send them. When you share a game with someone in ${APP_NAME}, they see that it came from you.
+
+**Push notifications.** Notifications are delivered through Apple Push Notification service (iOS), Firebase Cloud Messaging (Android) and, on the web, your browser's push service. Notifications can include details shown on your lock screen, such as a chat sender's name and message, or a game's name, time and place.
 
 **Service providers.** We use service providers to help operate ${APP_NAME}. They may process information on our behalf under their own terms, and currently include:
 
@@ -153,6 +181,8 @@ We may use information to operate, maintain and improve the Service and to devel
 | Expo (650 Industries) | App updates and push notification delivery |
 | Apple and Google (Firebase) | Deliver push notifications to your device |
 | Google Maps Platform | Venue search: what a host types to find a venue is sent to Google |
+| Squarespace | Hosts' online stores: checkout for paid games, and the orders ${APP_NAME} reads to confirm spots |
+| National Weather Service | Forecasts for a game's venue (only the venue's location is sent) |
 | Sentry | Crash and error reporting |
 | Google Cloud | Long-term usage totals (without account or device ids), and weekly database backups kept for 35 days |
 | Google and Apple | Sign-in, if you choose it; app distribution |
@@ -171,7 +201,7 @@ These providers may process data in the United States and other countries.
 
 - **Edit your profile** in the app.
 - **Turn off push notifications** in the app or your phone's settings.
-- **Delete your account** in the app (Profile > Account Settings > Delete account), or by emailing us. Instructions: vteamvolleyball.com/delete-account.
+- **Delete your account** in the app (Profile > Account settings > Delete account), or by emailing us. Instructions: vteamvolleyball.com/delete-account.
 - **Request access to your data** by emailing us. We may need to verify your identity, and will respond as required by applicable law.
 
 Depending on where you live, you may have additional rights under applicable law, such as to correct your data or appeal a decision about your request. Where those laws apply, email us to make a request. Some rights are subject to exceptions and limits under those laws.
@@ -203,7 +233,7 @@ export const DELETE_ACCOUNT_MARKDOWN = String.raw`# Delete your ${APP_NAME} acco
 ## In the app
 
 - Open ${APP_NAME} and sign in.
-- Go to **Profile > Account Settings > Delete account**.
+- Go to **Profile > Account settings > Delete account**.
 - If you signed in more than 10 minutes ago, confirm it's you with your password or an emailed code.
 - Check what will happen to your clubs, tournaments and events, type DELETE, and tap **Delete my account**.
 
@@ -215,8 +245,9 @@ If you can't sign in, email **privacy@vteamvolleyball.com** from the address on 
 
 ## What happens to your data
 
-- Your profile, photos, messages, comments, RSVPs, settings and push notification tokens are deleted.
-- Kudos you gave stay with the people who received them, without your name.
+- Your profile, photos, messages, comments, the games you joined, settings and push notification tokens are deleted.
+- Cheers you gave stay with the people who received them, without your name.
+- Records of payments for games may be kept, as hosts need them for their own records and refunds, and as the law requires.
 - Clubs you created go to another owner of the club if there is one. Otherwise they are deleted, with their group chat, posts and tournaments (finished ones too).
 - Tournaments you created go to an owner of their club if there is one. Otherwise they are deleted.
 - Upcoming events you host go to your co-host if you have one. Otherwise they are cancelled, and players who joined are notified.
