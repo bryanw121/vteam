@@ -34,7 +34,7 @@ export function NotificationRow({ item, onPress, now, compact }: NotificationRow
       </View>
       <View style={styles.main}>
         <Text style={[styles.title, unread && styles.titleUnread]}>{item.title}</Text>
-        <Text style={styles.body} numberOfLines={3}>{inboxBody(item)}</Text>
+        <Text style={styles.body}>{inboxBody(item)}</Text>
         <NotificationCheerChips data={item.data} />
       </View>
       <View style={styles.side}>

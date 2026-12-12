@@ -8,8 +8,7 @@ What's new to try:
 - Every time is shown on the city's clock, with "your time" added when your phone is somewhere else.
 - Larger text settings now grow the cards and the game page too.
 - Played with: add people from your games as friends.
-- New look for the inbox.
-- Notifications are sorted by day: Today, Yesterday and Earlier this week, with a short time like "3h" or "Fri" on each one.
+- The inbox is sorted by day: Today, Yesterday, this week.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
 - Share a game with friends on vteam: tap Share on a game, pick people or a club chat, and they get the game in chat with a Join button. Texting someone not on vteam is still one tap below.
 - Come back after 10 minutes or more and the app picks up the newest update by itself.

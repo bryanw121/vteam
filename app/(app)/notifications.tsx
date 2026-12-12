@@ -109,7 +109,7 @@ export default function NotificationsScreen() {
           onEndReachedThreshold={0.5}
           ListFooterComponent={<LoadMore hasMore={hasMore} loading={loadingMore} onPress={loadMore} />}
           contentContainerStyle={{
-            paddingHorizontal: theme.spacing.md,
+            paddingHorizontal: theme.spacing.lg,
             paddingBottom: theme.spacing.xl,
             flexGrow: 1,
           }}
