@@ -3561,3 +3561,8 @@ export type DeviceStore = {
   setItem: (key: string, value: string) => void
   removeItem: (key: string) => void
 }
+
+/** The app's App Store listing (iTunes lookup): its version and page. */
+export type StoreListing = { version: string; url: string }
+/** A newer version on the App Store than this install (the Events nudge). */
+export type StoreUpdate = { version: string; url: string }

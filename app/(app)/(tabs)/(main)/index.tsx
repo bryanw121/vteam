@@ -29,6 +29,7 @@ import { ANALYTICS_EVENTS } from '../../../../constants/analytics'
 import { TourTarget } from '../../../../components/tour/TourTarget'
 import { useTourWants } from '../../../../contexts/tour'
 import { OneTimeBanner } from '../../../../components/ui'
+import { UpdateBanner } from '../../../../components/UpdateBanner'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
 import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, SavedFeedFilter, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
@@ -406,6 +407,7 @@ export default function EventsScreen() {
 
   const filterChips = (
     <>
+      <UpdateBanner style={isMobile ? shared.feedStaleNoticeMobile : undefined} />
       <OneTimeBanner banner={BANNERS.austinPilot} style={isMobile ? shared.feedStaleNoticeMobile : undefined} />
       <View
         style={{
