@@ -1,0 +1,47 @@
+name: Android Play submit
+
+# Waits for the Android build started by android-play-build.yml to finish on Expo,
+# then uploads it to Google Play's closed test (eas.json submit.production.android:
+# track "alpha"). Uses the Google service account key stored on Expo.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-play-build]
+    paths: [.github/workflows/android-play-submit.yml]
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Wait for the newest Android store build
+        id: wait
+        run: |
+          for i in $(seq 1 80); do
+            eas build:list -p android --build-profile production --limit 1 --non-interactive --json > b.json
+            status=$(node -p "require('./b.json')[0]?.status ?? ''")
+            id=$(node -p "require('./b.json')[0]?.id ?? ''")
+            # Only the build started today by android-play-build.yml, never the Dec 8 one.
+            fresh=$(node -p "new Date(require('./b.json')[0]?.createdAt ?? 0) > new Date('2026-12-12T21:00:00Z')")
+            [ "$fresh" = "true" ] || status=WAITING
+            echo "build $id: $status"
+            case "$status" in
+              FINISHED) echo "id=$id" >> "$GITHUB_OUTPUT"; exit 0 ;;
+              ERRORED|CANCELED) echo "::error::Android build $id $status"; exit 1 ;;
+            esac
+            sleep 60
+          done
+          exit 1
+      - name: Upload to the closed test
+        run: eas submit -p android --profile production --id "${{ steps.wait.outputs.id }}" --non-interactive --wait
