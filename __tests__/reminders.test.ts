@@ -70,7 +70,7 @@ describe('event reminders migration', () => {
 
   // Friends (#15, migration 20261028203837_friends) was applied after this one and adds its own two types;
   // What to bring (#256) and Reports (#243) add more.
-  const LATER_TYPES: readonly string[] = ['friend_request', 'friend_accepted', 'bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold', 'refund_request', 'refund_resolved', 'added_to_game', 'removed_from_game', 'teammate_left', 'team_spots_open', 'credit_expiring', 'credit_expired', 'event_discussion']
+  const LATER_TYPES: readonly string[] = ['friend_request', 'friend_accepted', 'bring_item_uncovered', 'report_resolved', 'moderation_warning', 'new_game', 'club_poll', 'tournament_updated', 'payment_hold', 'refund_request', 'refund_resolved', 'added_to_game', 'removed_from_game', 'teammate_left', 'team_spots_open', 'credit_expiring', 'credit_expired', 'event_discussion', 'poll_game', 'club_poll_closed']
   const typesBefore = NOTIFICATION_TYPES.filter(t => !LATER_TYPES.includes(t))
 
   it('widens the type constraint to exactly NOTIFICATION_TYPES of the time', () => {

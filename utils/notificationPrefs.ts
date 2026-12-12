@@ -9,6 +9,9 @@ import { NOTIFICATION_PREF_TYPES, type NotificationGroup, type NotificationPrefs
  */
 export const PREF_FOLLOWS: Partial<Record<NotificationType, NotificationType>> = {
   event_discussion: 'event_announcement',
+  // #673: a poll's game and "your poll closed" follow Club polls.
+  poll_game: 'club_poll',
+  club_poll_closed: 'club_poll',
 }
 
 /** Merged view: explicit false in stored prefs turns a type off; missing keys count as enabled (or follow `PREF_FOLLOWS`). */

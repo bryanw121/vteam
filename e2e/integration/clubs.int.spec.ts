@@ -67,6 +67,15 @@ test('a poll: the owner posts it, a member votes, a new vote replaces the old on
   await refused('two picks on a single-choice poll', () => me.db.rpc('vote_club_poll', { p_post_id: pollId, p_option_ids: options.map(o => o.id) }))
 })
 
+test('a poll\'s game (#673): an option that isn\'t in the poll is refused, and only the cron tells owners it closed', async () => {
+  test.skip(!pollId)
+  // A text poll's option on a game the caller doesn't host for this club: refused before anyone is told.
+  await refused('link a game the owner does not host', () => me.db.rpc('link_poll_event', {
+    p_post_id: pollId, p_event_id: crypto.randomUUID(), p_option_id: crypto.randomUUID(), p_notify_voters: true,
+  }))
+  await refused('players cannot run the closed-poll job', () => me.db.rpc('notify_closed_polls'))
+})
+
 test('game alerts: the bell turns on and off', async () => {
   test.skip(!clubId)
   await ok('alerts on', () => me.db.rpc('set_club_game_alerts', { p_club_id: clubId, p_on: true }))

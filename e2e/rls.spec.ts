@@ -584,6 +584,11 @@ test.describe('club polls (#175)', () => {
     expect(vote.error?.code).toBe(RLS_DENIED)
     const link = await q(() => anon.rpc('link_poll_event', { p_post_id: crypto.randomUUID(), p_event_id: crypto.randomUUID() }), 'anon link_poll_event')
     expect(link.error?.code).toBe(RLS_DENIED)
+    // #673: the version that tells voters, and the closed-poll job, are refused too.
+    const tell = await q(() => anon.rpc('link_poll_event', { p_post_id: crypto.randomUUID(), p_event_id: crypto.randomUUID(), p_option_id: crypto.randomUUID(), p_notify_voters: true }), 'anon link_poll_event tell')
+    expect(tell.error?.code).toBe(RLS_DENIED)
+    const closed = await q(() => anon.rpc('notify_closed_polls'), 'anon notify_closed_polls')
+    expect(closed.error?.code).toBe(RLS_DENIED)
   })
 
   test('a signed-in user cannot write the tables or post a poll in a club they do not own', async () => {
@@ -593,6 +598,8 @@ test.describe('club polls (#175)', () => {
     expect(vote.error?.code).toBe(RLS_DENIED)
     const create = await q(() => me.rpc('create_club_poll', { p_club_id: crypto.randomUUID(), p_question: 'Q?', p_kind: 'text', p_options: [{ label: 'a' }, { label: 'b' }] }), 'create_club_poll not owner')
     expect(create.error?.code).toBe(RLS_DENIED)
+    const closed = await q(() => me.rpc('notify_closed_polls'), 'signed-in notify_closed_polls')
+    expect(closed.error?.code).toBe(RLS_DENIED)
   })
 })
 

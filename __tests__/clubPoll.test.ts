@@ -1,4 +1,5 @@
-import { nextPicks, parsePrefillDate, pollDraftProblem, pollOf, pollOptionsPayload, tallyPoll, winningTimeOptions, withMyVotes } from '../utils/clubPoll'
+import { nextPicks, parsePrefillDate, pollDraftProblem, pollOf, pollOptionsPayload, tallyPoll, winningTimeOptions, withMyVotes, pollGameTitle, pollVotersToTell } from '../utils/clubPoll'
+import { POLL_GAME_COPY } from '../constants/copy'
 import { routes } from '../utils/routes'
 import type { ClubPoll } from '../types'
 
@@ -79,4 +80,27 @@ it('Host takes the poll\'s club, time and question, and only a future time', () 
   expect(parsePrefillDate('2026-11-20T01:00:00Z', NOW)?.toISOString()).toBe('2026-11-20T01:00:00.000Z')
   expect(parsePrefillDate('2026-11-01T01:00:00Z', NOW)).toBeNull()
   expect(parsePrefillDate('nope', NOW)).toBeNull()
+})
+
+// #673: a game made from a time poll is named after the club and day, and its voters hear first.
+describe('a game from a poll', () => {
+  it('is titled "<club>: <day>" in the club\'s zone, plus the surface once picked', () => {
+    // 2026-12-12 22:00 UTC is Sat 4:00 PM in Chicago.
+    expect(pollGameTitle('Eastside Sand Social', '2026-12-12T22:00:00Z')).toBe('Eastside Sand Social: Sat')
+    expect(pollGameTitle('Eastside Sand Social', '2026-12-12T22:00:00Z', 'sand')).toBe('Eastside Sand Social: Sat sand')
+    expect(pollGameTitle('Eastside Sand Social', null)).toBe('Eastside Sand Social:')
+  })
+
+  it('tells everyone who picked the time but the host', () => {
+    const option = { club_poll_votes: [{ user_id: 'host' }, { user_id: 'amy' }, { user_id: 'bo' }] }
+    expect(pollVotersToTell(option, 'host')).toEqual(['amy', 'bo'])
+    expect(pollVotersToTell(option, null)).toHaveLength(3)
+  })
+
+  it('says how many hear first, in sentence case', () => {
+    expect(POLL_GAME_COPY.heardFirst(1)).toBe('The 1 who picked it hears first')
+    expect(POLL_GAME_COPY.heardFirst(6)).toBe('The 6 who picked it hear first')
+    expect(POLL_GAME_COPY.tell(6, 'Sat · 4:00 PM')).toBe('Tell the 6 who picked Sat · 4:00 PM')
+    expect(POLL_GAME_COPY.posted(6)).toBe('Game posted. 6 players told.')
+  })
 })

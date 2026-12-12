@@ -398,3 +398,12 @@ export const SAVED_FILTER_COPY = {
 } as const
 
 export const SETTINGS_KICKER = 'Settings'
+
+/** A game made from a club time poll (#673): its voters hear first. */
+export const POLL_GAME_COPY = {
+  heardFirst: (n: number) => (n === 1 ? 'The 1 who picked it hears first' : `The ${n} who picked it hear first`),
+  tell: (n: number, label: string) => (n === 1 ? `Tell the 1 who picked ${label}` : `Tell the ${n} who picked ${label}`),
+  tellOn: 'They hear the moment you post, before the rest of the club.',
+  tellOff: 'They hear with the rest of the club.',
+  posted: (n: number) => (n === 1 ? 'Game posted. 1 player told.' : `Game posted. ${n} players told.`),
+} as const

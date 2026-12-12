@@ -26,3 +26,4 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Small buttons are easier to hit on phones: the menu next to a name in chat, Like and Comment on club posts, Edit profile and a few more now catch a tap a bit around them. They look the same.
 - Joining a paid game no longer flashes "You're going" before you've paid: the pay sheet comes up first.
 - Events is easier to read: today is ringed in the day strip until you pick a day, your signed-up games scroll all the way across, a game you asked to join says "Waiting on host", and nothing shows through under the tab bar.
+- Club polls: when a club posts the game for the time that won, the people who picked that time hear about it first. Club owners also get a heads-up when their poll closes.

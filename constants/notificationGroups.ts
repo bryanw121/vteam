@@ -33,7 +33,7 @@ export const NOTIFICATION_GROUPS: readonly NotificationGroup[] = [
   },
   {
     id: 'clubs', label: 'Clubs and tournaments', subtitle: 'Polls, tournament changes',
-    icon: 'trophy-outline', color: 'warm', types: ['club_poll', 'tournament_updated'],
+    icon: 'trophy-outline', color: 'warm', types: ['club_poll', 'poll_game', 'club_poll_closed', 'tournament_updated'],
   },
   { id: 'badges', label: 'Badges', icon: 'ribbon-outline', color: 'primaryText', types: ['badge_earned'] },
 ]

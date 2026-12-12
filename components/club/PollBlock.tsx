@@ -7,7 +7,8 @@ import { BottomSheet } from '../ui'
 import { shared, theme } from '../../constants'
 import { useClubPollActions } from '../../hooks/useClubPollActions'
 import { useNow } from '../../hooks/useNow'
-import { nextPicks, tallyPoll, winningTimeOptions } from '../../utils/clubPoll'
+import { nextPicks, pollVotersToTell, tallyPoll, winningTimeOptions } from '../../utils/clubPoll'
+import { POLL_GAME_COPY } from '../../constants/copy'
 import { routes } from '../../utils/routes'
 import type { ClubPollOption, PollBlockProps } from '../../types'
 import { cityDateTime } from '../../utils/cityTime'
@@ -78,17 +79,23 @@ export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwn
           <Text style={shared.emptyStateAction}>Game posted →</Text>
         </TouchableOpacity>
       ) : isOwner && tally.closed && poll.kind === 'time' ? (
-        winningTimeOptions(tally).map(o => (
-          <TouchableOpacity
-            key={o.id}
-            onPress={() => router.push(routes.host({ clubId, date: o.starts_at ?? undefined, title: question, pollId: postId }))}
-            style={[shared.buttonBase, shared.buttonPrimary, { marginTop: theme.spacing.sm }]}
-            accessibilityRole="button"
-            testID="poll-create-event"
-          >
-            <Text style={shared.buttonLabelPrimary}>Create game for {o.label}</Text>
-          </TouchableOpacity>
-        ))
+        winningTimeOptions(tally).map(o => {
+          // Its voters hear first once the game is posted (#673); the host form names the game.
+          const toTell = pollVotersToTell(o, currentUserId).length
+          return (
+            <View key={o.id}>
+              <TouchableOpacity
+                onPress={() => router.push(routes.host({ clubId, date: o.starts_at ?? undefined, pollId: postId, pollOptionId: o.id }))}
+                style={[shared.buttonBase, shared.buttonPrimary, { marginTop: theme.spacing.sm }]}
+                accessibilityRole="button"
+                testID="poll-create-event"
+              >
+                <Text style={shared.buttonLabelPrimary}>Create game for {o.label}</Text>
+              </TouchableOpacity>
+              {toTell > 0 ? <Text style={[shared.caption, { marginTop: theme.spacing.xs }]} testID="poll-heard-first">{POLL_GAME_COPY.heardFirst(toTell)}</Text> : null}
+            </View>
+          )
+        })
       ) : null}
 
       <BottomSheet visible={!!voters} onDismiss={() => setVoters(null)} title={voters ? `Picked ${voters.label}` : undefined}>

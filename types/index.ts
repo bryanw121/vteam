@@ -103,6 +103,8 @@ export const NOTIFICATION_PREF_TYPES = [
   'club_poll',
   'tournament_updated',
   'event_discussion',
+  'poll_game',
+  'club_poll_closed',
 ] as const
 
 /** Must match the `notifications_notification_type_check` constraint in Supabase exactly. */
@@ -1017,6 +1019,24 @@ export type ClubPollTally = { options: ClubPollOptionTally[]; myOptionIds: strin
 
 /** A draft option in the poll composer. */
 export type ClubPollDraftOption = { label: string; startsAt: Date | null }
+
+/** A club poll option with who picked it, for the host form opened from a poll (#673). */
+export type PollOptionVoters = {
+  id: string
+  label: string
+  starts_at: string | null
+  club_poll_votes: Array<{
+    user_id: string
+    profiles: Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> | null
+  }>
+}
+
+export type HostPollVotersSectionProps = {
+  label: string
+  voters: PollOptionVoters['club_poll_votes']
+  value: boolean
+  onChange: (value: boolean) => void
+}
 
 export type PollBlockProps = {
   postId: string

@@ -1,5 +1,6 @@
 import type { ClubPoll, ClubPollDraftOption, ClubPollOption, ClubPollTally, ClubPostWithFeed } from '../types'
 import { formatDate, formatTime } from './dateFormat'
+import { cityDate } from './cityTime'
 
 export const POLL_QUESTION_MAX = 140
 export const POLL_OPTION_MAX = 80
@@ -100,4 +101,18 @@ export function parsePrefillDate(raw: unknown, nowMs: number = Date.now()): Date
 /** The option a "Create event" button uses. */
 export function winningTimeOptions(tally: ClubPollTally): ClubPollOption[] {
   return tally.winners.filter(o => !!o.starts_at)
+}
+
+/**
+ * A game made from a time poll is titled after the club and day (#673): "Eastside Sand Social: Sat",
+ * plus the surface once the host picks one ("…: Sat sand"). The day is in the club's city zone.
+ */
+export function pollGameTitle(clubName: string, startsAt: string | null | undefined, surface?: string | null): string {
+  const day = startsAt ? cityDate(new Date(startsAt), { weekday: 'short' }) : ''
+  return [`${clubName}:`, day, surface ?? ''].filter(Boolean).join(' ')
+}
+
+/** The voters of an option who hear first when its game is posted: everyone who picked it but the host. */
+export function pollVotersToTell(option: Pick<ClubPollOption, 'club_poll_votes'>, hostId: string | null): string[] {
+  return option.club_poll_votes.map(v => v.user_id).filter(id => id !== hostId)
 }

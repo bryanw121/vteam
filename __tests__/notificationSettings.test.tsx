@@ -126,7 +126,7 @@ describe('notification settings (Layout A)', () => {
     await flush()
     expect(mockUpdates).toHaveLength(2)
     const latest = mockUpdates[1].patch.notification_prefs as { in_app: Record<string, boolean> }
-    expect(latest.in_app).toEqual({ club_poll: false, tournament_updated: false, badge_earned: false })
+    expect(latest.in_app).toEqual({ club_poll: false, poll_game: false, club_poll_closed: false, tournament_updated: false, badge_earned: false })
 
     await act(async () => { mockUpdates[1].release({ error: null }) })
     await flush()
