@@ -539,14 +539,6 @@
       "text-spill": 1
     }
   },
-  "notifications": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 3
-    }
-  },
   "profile-sign-out-dialog": {
     "small@default": {
       "text-clamped": 1
