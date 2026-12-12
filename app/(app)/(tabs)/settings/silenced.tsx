@@ -86,11 +86,11 @@ export default function SilencedPeopleScreen() {
                     )}
                   </View>
                   <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text }} numberOfLines={1}>
+                    <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text }}>
                       {displayName(p)}
                     </Text>
                     {p?.username ? (
-                      <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }} numberOfLines={1}>
+                      <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>
                         @{p.username}
                       </Text>
                     ) : null}

@@ -55,7 +55,7 @@ export function ClubMembersList({ members }: ClubMembersListProps) {
                 <View style={shared.clubMemberInitial}>
                   <Text style={shared.clubMemberInitialText}>{name.charAt(0).toUpperCase()}</Text>
                 </View>
-                <Text style={[shared.body, { flex: 1 }]} numberOfLines={1}>{name}</Text>
+                <Text style={[shared.body, { flex: 1 }]}>{name}</Text>
                 {m.role === 'owner' && (
                   <View style={shared.clubOwnerBadge}>
                     <Text style={shared.clubOwnerBadgeText}>Owner</Text>

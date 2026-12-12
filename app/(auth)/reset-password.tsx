@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { Text, TextInput } from '../../components/ui/Text'
 import { useRouter } from 'expo-router'
-import { recoveryLinkAtStart, supabase } from '../../lib/supabase'
+import { recoveryLinkAtStart, setNewPassword, watchRecoverySession } from '../../hooks/accounts/api'
 import { sendPasswordReset } from '../../lib/passwordReset'
 import { Sentry } from '../../lib/sentry'
 import { Input } from '../../components/Input'
@@ -41,14 +41,10 @@ export default function ResetPassword() {
   useEffect(() => {
     if (stage !== 'verifying') return
     const toForm = () => setStage(s => (s === 'verifying' ? 'form' : s))
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(event => {
-      if (event === 'PASSWORD_RECOVERY' || event === 'SIGNED_IN') toForm()
-    })
-    // The session may already exist (the client signed in before this mounted).
-    void supabase.auth.getSession().then(({ data: { session } }) => { if (session) toForm() })
+    const stop = watchRecoverySession(toForm)
     const timer = setTimeout(() => setStage(s => (s === 'verifying' ? 'expired' : s)), VERIFY_TIMEOUT_MS)
     return () => {
-      subscription.unsubscribe()
+      stop()
       clearTimeout(timer)
     }
   }, [stage])
@@ -61,10 +57,7 @@ export default function ResetPassword() {
 
     setLoading(true)
     try {
-      const { error: updateError } = await supabase.auth.updateUser({ password })
-      if (updateError) throw updateError
-      // Whoever had the old password is signed out everywhere else.
-      await supabase.auth.signOut({ scope: 'others' }).catch(() => {})
+      await setNewPassword(password)
       setStage('done')
       setTimeout(() => router.replace(routes.app()), 2000)
     } catch (e: unknown) {

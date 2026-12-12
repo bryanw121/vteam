@@ -12,7 +12,7 @@ import { useMyCredits, useRefundRequests, useStoreOpenCredits } from '../../../.
 import { creditExpiresSoon } from '../../../../utils/creditExpiry'
 import { cityDate } from '../../../../utils/cityTime'
 import { creditLabel } from '../../../../utils/creditLabel'
-import { supabase } from '../../../../lib/supabase'
+import { fetchOwnedClubs } from '../../../../hooks/club/api'
 import { queryKey, useQuery } from '../../../../lib/query'
 import { STALE } from '../../../../constants'
 import type { OwnedClubOption } from '../../../../types'
@@ -29,11 +29,7 @@ export default function PaymentsScreen() {
   // Clubs the host runs (a club can have its own store). Same key as the host form's read.
   const clubs = useQuery<OwnedClubOption[]>(
     userId ? queryKey('clubs', 'owned', userId) : null,
-    async () => {
-      const { data, error } = await supabase.from('club_members').select('club_id, clubs (id, name)').eq('user_id', userId as string).eq('role', 'owner')
-      if (error) throw error
-      return ((data ?? []) as { clubs: OwnedClubOption | null }[]).map(m => m.clubs).filter((c): c is OwnedClubOption => !!c)
-    },
+    () => fetchOwnedClubs(userId as string),
     { staleMs: STALE.feed },
   ).data ?? []
   const unmatched = useUnmatchedPayments()
@@ -231,7 +227,7 @@ function OpenCreditsCard({ storeId, storeName }: { storeId: string; storeName: s
         {soon > 0 && <Text style={[shared.caption, styles.soon]}>{PAY_SETTINGS_COPY.expiringSoon(soon)}</Text>}
         {data.players.map(p => (
           <View key={p.user_id} style={styles.holder} testID="payment-open-credit-holder">
-            <Text style={styles.storeName} numberOfLines={1}>{p.name}</Text>
+            <Text style={styles.storeName}>{p.name}</Text>
             <Text style={[shared.caption, p.expiring_soon > 0 && styles.soon]}>
               {PAY_SETTINGS_COPY.holder(p.credits, cityDate(new Date(p.next_expires_at), EXPIRY_DATE))}
             </Text>

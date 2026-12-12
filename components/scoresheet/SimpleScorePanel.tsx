@@ -41,7 +41,7 @@ export function SimpleScorePanel({ top }: { top: ReactNode }) {
   if (!s.loaded || !s.match) {
     return (
       <View style={shared.screen}>
-        <ScrollView contentContainerStyle={{ padding: theme.spacing.md }}>
+        <ScrollView contentContainerStyle={{ padding: theme.spacing.lg }}>
           <ScreenContainer>
             {top}
             <View style={{ paddingVertical: theme.spacing.xl, alignItems: 'center' }}><Spinner color={theme.colors.primaryText} /></View>
@@ -66,7 +66,7 @@ export function SimpleScorePanel({ top }: { top: ReactNode }) {
 
   return (
     <View style={shared.screen}>
-      <ScrollView contentContainerStyle={{ padding: theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xl }}>
+      <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: insets.bottom + theme.spacing.xl }}>
         <ScreenContainer>
           {top}
           <Text style={[shared.subheading, { marginTop: theme.spacing.md }]} accessibilityRole="header" testID="simple-set-title">

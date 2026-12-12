@@ -190,7 +190,28 @@ export type TournamentResultWrites = {
   blocked: string | null
   /** Double elimination: add the grand-final reset, or remove one a correction made unneeded. */
   reset?: Pick<BracketResetChange, 'add' | 'removeId'>
+  /** With divisions (#623): every division's podium once all are decided (trophies follow them); `podium` stays null. */
+  divisionPodiums?: DivisionPodium[]
 }
+
+/** A tournament division as the page reads it (#623). */
+export type TournamentDivisionRow = {
+  id: string
+  name: string
+  display_order: number
+  bracket_type: string | null
+  third_place_match: boolean | null
+}
+
+export type TournamentPodiumsProps = {
+  podium: Podium | null
+  divisionPodiums: DivisionPodium[]
+  myTeamId: string | null
+  teamName: (id: string | null) => string
+}
+
+/** One division's podium (#623); null until its bracket is decided. */
+export type DivisionPodium = { division: { id: string; name: string }; podium: Podium | null }
 
 /** A tournament row as the Tournaments list shows it. */
 export type TournamentListItem = Pick<Tournament, 'id' | 'title' | 'location' | 'start_date' | 'status' | 'format' | 'club_id' | 'max_teams'> & {
@@ -206,6 +227,8 @@ export type UserTrophy = {
   tournament_title: string
   tournament_date: string
   team_name: string
+  /** The division it was won in (#623), e.g. "Gold"; null without divisions. */
+  division_name?: string | null
 }
 
 // ─── Public read (guests, non-members, the embed widget) ─────────────────────

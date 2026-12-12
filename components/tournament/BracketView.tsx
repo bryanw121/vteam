@@ -51,8 +51,9 @@ function MatchBox({ match, teamName, myTeamId, onPress, onPressTeam }: { match: 
   }
   const body = (
     <View style={{
-      backgroundColor: theme.colors.card, borderRadius: theme.radius.md, borderWidth: 1,
-      borderColor: live ? theme.colors.hot : playable && !done ? theme.colors.primary : theme.colors.border, paddingHorizontal: 10, paddingVertical: 6,
+      // A live or playable match is outlined in its colour; the rest sit on the page like cards (#626).
+      backgroundColor: theme.colors.card, borderRadius: theme.radius.md, paddingHorizontal: 10, paddingVertical: 6,
+      ...(live || (playable && !done) ? { borderWidth: 1, borderColor: live ? theme.colors.hot : theme.colors.primary } : theme.shadow.card),
     }}>
       {row(match.team_a_id)}
       <View style={{ height: 1, backgroundColor: theme.colors.borderSoft }} />

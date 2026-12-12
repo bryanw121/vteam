@@ -5,7 +5,7 @@ import { COMMENTS_PAGE, keepLoadedOlder, mergeComments, missingParentIds, pageFr
 import { searchMembers } from '../../lib/memberSearch'
 import { publicTournamentView } from '../../utils/publicTournament'
 import type {
-  PublicTournamentPayload, PublicTournamentView, GeneratedSchedule, MyRegistration, PendingInvite, Podium, SetScore, UserTrophy, TablesInsert, TimedBracketMatch, Tournament, TournamentCommentWithAuthor,
+  PublicTournamentPayload, PublicTournamentView, GeneratedSchedule, MyRegistration, PendingInvite, Podium, DivisionPodium, TournamentDivisionRow, SetScore, UserTrophy, TablesInsert, TimedBracketMatch, Tournament, TournamentCommentWithAuthor,
   TournamentCommentsPage, TournamentCore, TournamentInviteCandidate, TournamentJoinRequestWithRequester, TournamentMatchRow,
   TournamentPoolWithTeams, TournamentPrize, TournamentResultWrites, TournamentRules, TournamentStatus, TournamentTeam,
   TournamentTeamWithRoster, TournamentViewer,
@@ -27,6 +27,8 @@ export const tournamentKeys = {
   comments: (id: string) => queryKey('tournament', id, 'comments'),
   matches: (id: string) => queryKey('tournament', id, 'matches'),
   pools: (id: string) => queryKey('tournament', id, 'pools'),
+  /** Divisions (#623): Gold, Silver… each with a bracket and podium of its own. */
+  divisions: (id: string) => queryKey('tournament', id, 'divisions'),
   /** The public copy (guests and players outside the club). */
   public: (id: string) => queryKey('tournament', id, 'public'),
   mine: (id: string, userId: string | null) => queryKey('tournament', id, 'mine', userId),
@@ -66,7 +68,7 @@ const COMMENT_SELECT =
   'id, tournament_id, user_id, body, parent_id, mentions, is_announcement, edited_at, deleted_at, created_at, profiles!tournament_comments_user_id_fkey(id, username, first_name, last_name, avatar_url, selected_border)'
 
 const MATCH_COLUMNS =
-  'id, tournament_id, pool_id, stage, round, match_number, team_a_id, team_b_id, court, scheduled_at, status, winner_id, bracket_round_name, is_losers_bracket, ref_team_id, tournament_sets(set_number, team_a_score, team_b_score)'
+  'id, tournament_id, pool_id, stage, round, match_number, team_a_id, team_b_id, court, scheduled_at, status, winner_id, bracket_round_name, is_losers_bracket, ref_team_id, division_id, tournament_sets(set_number, team_a_score, team_b_score)'
 
 const POOL_SELECT = 'id, name, display_order, tournament_pool_teams(team_id)'
 
@@ -195,6 +197,15 @@ export async function fetchMatches(id: string): Promise<TournamentMatchRow[]> {
     ...m,
     sets: [...(tournament_sets ?? [])].sort((a, b) => a.set_number - b.set_number),
   })) as TournamentMatchRow[]
+}
+
+/** The tournament's divisions in display order (#623); empty for most tournaments. */
+export async function fetchDivisions(id: string): Promise<TournamentDivisionRow[]> {
+  const data = await ok(
+    supabase.from('tournament_divisions').select('id, name, display_order, bracket_type, third_place_match')
+      .eq('tournament_id', id).order('display_order'),
+  )
+  return (data ?? []) as TournamentDivisionRow[]
 }
 
 export async function fetchPools(id: string): Promise<TournamentPoolWithTeams[]> {
@@ -470,7 +481,8 @@ export async function recordResult(args: {
       tournament_id: tournamentId, stage: 'bracket', is_losers_bracket: false, ...writes.reset.add,
     }))
   }
-  if (writes.podium?.first) await completeTournament(tournamentId, writes.podium)
+  if (writes.divisionPodiums?.length) await completeTournamentDivisions(tournamentId, writes.divisionPodiums)
+  else if (writes.podium?.first) await completeTournament(tournamentId, writes.podium)
   else if (writes.nextStatus) await setTournamentStatus(tournamentId, writes.nextStatus)
 }
 
@@ -480,18 +492,31 @@ export async function recordResult(args: {
  * final rewrites the trophies. Before that RPC exists, only the status is set.
  */
 export async function completeTournament(tournamentId: string, podium: Podium): Promise<void> {
-  const entries = [
-    ...(podium.first ? [{ team_id: podium.first, place: 1 }] : []),
-    ...(podium.second ? [{ team_id: podium.second, place: 2 }] : []),
-    ...podium.thirds.map(team_id => ({ team_id, place: 3 })),
+  await completeWith(tournamentId, podiumEntries(podium, null))
+}
+
+/** One podium per division (#623): every entry names its division, so each trophy does too. */
+export async function completeTournamentDivisions(tournamentId: string, podiums: readonly DivisionPodium[]): Promise<void> {
+  await completeWith(tournamentId, podiums.flatMap(d => (d.podium ? podiumEntries(d.podium, d.division.id) : [])))
+}
+
+function podiumEntries(podium: Podium, divisionId: string | null) {
+  const div = divisionId ? { division_id: divisionId } : {}
+  return [
+    ...(podium.first ? [{ team_id: podium.first, place: 1, ...div }] : []),
+    ...(podium.second ? [{ team_id: podium.second, place: 2, ...div }] : []),
+    ...podium.thirds.map(team_id => ({ team_id, place: 3, ...div })),
   ]
+}
+
+async function completeWith(tournamentId: string, entries: { team_id: string; place: number; division_id?: string }[]): Promise<void> {
   const { error } = await supabase.rpc('complete_tournament', { p_tournament_id: tournamentId, p_podium: entries })
   if (!error) return
   if (!isMissingSchema(error)) throw error
   await setTournamentStatus(tournamentId, 'completed')
 }
 
-const TROPHY_COLUMNS = 'id, tournament_id, place, tournament_title, tournament_date, team_name'
+const TROPHY_COLUMNS = 'id, tournament_id, place, tournament_title, tournament_date, team_name, division_name'
 
 /** A player's trophies, newest tournament first. Empty (not an error) before the trophies table exists. */
 export async function fetchUserTrophies(userId: string): Promise<UserTrophy[]> {
@@ -501,7 +526,8 @@ export async function fetchUserTrophies(userId: string): Promise<UserTrophy[]> {
     if (error.code === '42P01' || error.code === 'PGRST205') return []
     throw error
   }
-  return (data ?? []) as UserTrophy[]
+  // TEMPORARY cast: division_name isn't in types/database.ts until it is regenerated from live after merge (#623).
+  return (data ?? []) as unknown as UserTrophy[]
 }
 
 export async function setTournamentStatus(id: string, status: TournamentStatus): Promise<void> {

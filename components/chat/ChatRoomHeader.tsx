@@ -36,7 +36,7 @@ export function ChatRoomHeader({ title, avatarUri, isClub, onBack, onOpenMenu, o
             <Ionicons name={isClub ? 'people' : 'person'} size={18} color={theme.colors.subtext} />
           )}
         </View>
-        <Text style={shared.chatRoomTitle} numberOfLines={1} accessibilityRole="header">{title}</Text>
+        <Text style={shared.chatRoomTitle} accessibilityRole="header">{title}</Text>
       </TouchableOpacity>
       {onOpenMenu ? (
         <View ref={menuRef} collapsable={false}>
