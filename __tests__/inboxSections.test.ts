@@ -80,6 +80,19 @@ describe('inboxSections', () => {
     expect(s.find(x => x.key === 'today')!.data).toHaveLength(2)
   })
 
+  it('sections and rows come out newest first even when rows arrive out of order', () => {
+    const shuffled = [rows[3], rows[0], rows[4], rows[2], rows[1]]
+    const s = inboxSections(shuffled, NOW)
+    expect(s.map(x => x.key)).toEqual(['today', 'yesterday', 'week', 'earlier'])
+    expect(s.flatMap(x => x.data.map(i => i.id))).toEqual(['a', 'b', 'c', 'd', 'e'])
+  })
+
+  it('a grouped row goes by its latest activity, not when it was first written', () => {
+    const bumped = { ...item('g', cityWall(2026, 12, 9, 8, 0)), last_activity_at: cityWall(2026, 12, 12, 12, 30).toISOString() } as NotificationItem
+    const s = inboxSections([...rows, bumped], NOW)
+    expect(s[0].data.map(i => i.id)).toEqual(['g', 'a', 'b'])
+  })
+
   it('the bell dropdown keeps only Today and Earlier', () => {
     const s = inboxSections(rows, NOW, true)
     expect(s.map(x => x.title)).toEqual(['Today', 'Earlier'])

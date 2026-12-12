@@ -125,7 +125,7 @@ describe('NotificationPopup', () => {
 
   it('groups rows under Today and Earlier', () => {
     const old = new Date(Date.now() - 5 * 86_400_000).toISOString()
-    const items = [makeNotification({ id: 'a' }), makeNotification({ id: 'b', created_at: old })]
+    const items = [makeNotification({ id: 'a' }), makeNotification({ id: 'b', created_at: old, last_activity_at: old })]
     render(<NotificationPopup {...BASE_PROPS} items={items} />)
     expect(screen.getAllByTestId('notifications-section').map(h => h.props.children)).toEqual(['Today · 1 new', 'Earlier'])
   })

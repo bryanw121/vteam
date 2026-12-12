@@ -7,7 +7,7 @@ import { NOTIFICATION_ICONS, NOTIFICATION_ICON_FALLBACK } from '../../constants/
 import { TONE_COLOR } from '../../constants/tones'
 import { NotificationCheerChips } from '../NotificationCheerChips'
 import { inboxBody } from '../../utils/notificationGroups'
-import { inboxTimeLabel } from '../../utils/notificationUtils'
+import { inboxActivityAt, inboxTimeLabel } from '../../utils/notificationUtils'
 import type { NotificationRowProps, NotificationType } from '../../types'
 
 /**
@@ -20,7 +20,7 @@ export function NotificationRow({ item, onPress, now, compact }: NotificationRow
   const unread = !item.read_at
   const kind = NOTIFICATION_ICONS[item.notification_type as NotificationType] ?? NOTIFICATION_ICON_FALLBACK
   const hue = TONE_COLOR[kind.tone]
-  const time = inboxTimeLabel(item.created_at, now ?? Date.now())
+  const time = inboxTimeLabel(inboxActivityAt(item), now ?? Date.now())
   return (
     <TouchableOpacity
       onPress={() => onPress(item)}

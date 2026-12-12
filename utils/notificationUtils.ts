@@ -65,25 +65,34 @@ export function inboxTimeLabel(iso: string, now: Date | number = Date.now()): st
   return cityDate(d, { weekday: 'short' })
 }
 
+/** When a row last changed: grouped rows (cheers, chat) bump `last_activity_at`; the inbox is ordered by it. */
+export function inboxActivityAt(item: Pick<NotificationItem, 'created_at'> & { last_activity_at?: string | null }): string {
+  return item.last_activity_at ?? item.created_at
+}
+
+const BUCKET_ORDER: InboxBucket[] = ['today', 'yesterday', 'week', 'earlier']
+
 /**
  * The inbox split into day sections (#692), newest first, from every loaded page at once so a
  * page boundary inside a day never repeats that day's header. `coarse` (the bell dropdown) keeps
  * only Today and Earlier. Empty sections are left out.
  */
 export function inboxSections(items: NotificationItem[], now: Date | number = Date.now(), coarse = false): InboxSection[] {
-  const sections: InboxSection[] = []
-  for (const item of items) {
-    let key = inboxBucket(item.created_at, now)
+  const byKey = new Map<InboxBucket, InboxSection>()
+  // Newest activity first even if rows arrive out of order (a realtime insert, a stale page).
+  const sorted = [...items].sort((a, b) => parse(inboxActivityAt(b)).getTime() - parse(inboxActivityAt(a)).getTime())
+  for (const item of sorted) {
+    let key = inboxBucket(inboxActivityAt(item), now)
     if (coarse && key !== 'today') key = 'earlier'
-    let section = sections.find(s => s.key === key)
+    let section = byKey.get(key)
     if (!section) {
       section = { key, title: INBOX_BUCKET_TITLES[key], unread: 0, data: [] }
-      sections.push(section)
+      byKey.set(key, section)
     }
     section.data.push(item)
     if (!item.read_at) section.unread += 1
   }
-  return sections
+  return BUCKET_ORDER.flatMap(k => byKey.get(k) ?? [])
 }
 
 /** The header text: "Today · 3 new" when Today has unread rows, otherwise just the day. */
