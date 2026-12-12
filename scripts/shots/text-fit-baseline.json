@@ -99,31 +99,6 @@
       "text-clamped": 1
     }
   },
-  "chat-club": {
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
-  "chat-conversation": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
   "chat-delete-dialog": {
     "small@huge": {
       "text-clamped": 1
@@ -433,29 +408,6 @@
       "text-spill": 4
     }
   },
-  "event-pay-held": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@huge": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
   "event-people": {
     "desktop@huge": {
       "text-clamped": 1
@@ -595,34 +547,6 @@
       "text-clamped": 3
     }
   },
-  "profile-other": {
-    "small@largest": {
-      "text-clamped": 1
-    }
-  },
-  "profile-own": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@huge": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
   "profile-sign-out-dialog": {
     "small@default": {
       "text-clamped": 1
@@ -666,32 +590,6 @@
       "text-spill": 1
     }
   },
-  "scorekeeper": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@xlarge": {
-      "text-clamped": 1
-    },
-    "mobile@huge": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
   "scorekeeper-new": {
     "small@xlarge": {
       "text-clamped": 1
@@ -704,55 +602,25 @@
     }
   },
   "scorekeeper-simple": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
-    },
     "small@huge": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "small@largest": {
-      "text-clamped": 2
-    },
-    "mobile@xlarge": {
-      "text-clamped": 1
-    },
-    "mobile@huge": {
       "text-clamped": 1
     },
     "mobile@largest": {
-      "text-clamped": 2
+      "text-clamped": 1
     }
   },
   "scorekeeper-simple-play": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
-    },
     "small@huge": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "small@largest": {
-      "text-clamped": 2
-    },
-    "mobile@xlarge": {
-      "text-clamped": 1
-    },
-    "mobile@huge": {
       "text-clamped": 1
     },
     "mobile@largest": {
-      "text-clamped": 2
+      "text-clamped": 1
     }
   },
   "settings-account": {
@@ -958,55 +826,8 @@
     }
   },
   "settings-notifications": {
-    "small@huge": {
-      "text-clamped": 1
-    },
     "small@largest": {
-      "text-clamped": 1,
       "text-spill": 1
-    }
-  },
-  "settings-payments": {
-    "small@large": {
-      "text-clamped": 3
-    },
-    "small@xlarge": {
-      "text-clamped": 3
-    },
-    "small@huge": {
-      "text-clamped": 3
-    },
-    "small@largest": {
-      "text-clamped": 3
-    },
-    "mobile@huge": {
-      "text-clamped": 3
-    },
-    "mobile@largest": {
-      "text-clamped": 3
-    }
-  },
-  "settings-silenced": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 3
-    },
-    "small@huge": {
-      "text-clamped": 3
-    },
-    "small@largest": {
-      "text-clamped": 3
-    },
-    "mobile@huge": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 3
     }
   },
   "tournament-edit-save": {
