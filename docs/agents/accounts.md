@@ -41,3 +41,6 @@ Everyone (including signed-out visitors) can read `profiles`, `event_attendees`,
 - Triggers move values old app builds still write to the legacy columns. A later contract PR drops those columns.
 - +1 guests' names are for signed-in users only; signed-out visitors read the name-free `event_guests_attending` view (`fetchEventGuests`). Signed-out visitors can't see who gave a kudo (`cheers.giver_id`).
 - `chat-images` is a private bucket: `messages.image_url` stores the object path (older rows a former public URL), and `useChatImageUrl` signs it. Storage only signs for the uploader or a member of a conversation with a message from that uploader referencing the object (`can_read_chat_image`).
+
+### Auth email sender (Dec 12 2026)
+Live sends auth emails through Resend SMTP as `VTeam <support@vteamvolleyball.com>` (Supabase → Authentication → Emails → SMTP Settings; DNS records on Vercel). Supabase's built-in mailer only reaches the Supabase team, 2 an hour, so real players got no confirm email before this. `auth-mail-health.yml` (every 6 h, `scripts/auth-mail-health.mjs`) fails when live's auth logs show a mail from any other sender or a sending error. Templates live in `supabase/templates/` and are pasted into the dashboard.
