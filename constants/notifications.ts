@@ -20,6 +20,8 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationPrefType, string> = {
   bring_item_uncovered: 'Gear still needed (hosts)',
   new_game: 'New game posted',
   club_poll: 'Club polls',
+  poll_game: 'Games from polls you voted in',
+  club_poll_closed: 'Your polls closing',
   tournament_updated: 'Tournament changes',
   event_discussion: 'Game discussions',
   friend_request: 'Friend requests',

@@ -13,7 +13,7 @@ const LINK_HIT = hitV(15)
 const HIT = { top: 12, bottom: 12, left: 12, right: 12 }
 
 /** "Club updates" (members only): owners post and start polls (#175); everyone reads, likes and comments. */
-export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, member, owner, memberName, onChanged }: ClubUpdatesProps) {
+export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, member, owner, memberName, onChanged, clubName = null }: ClubUpdatesProps) {
   const [composer, setComposer] = useState<'post' | 'poll' | null>(null)
   return (
     <>
@@ -52,6 +52,7 @@ export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, memb
               isClubMember={member}
               isClubOwner={owner}
               memberName={memberName}
+              clubName={clubName}
               onDataChanged={onChanged}
             />
           ))}

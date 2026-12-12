@@ -10,6 +10,7 @@ from cron.job j
 join (values
   ('sample-app-online', '*/30 * * * *'),
   ('new-game-alerts',   '5 * * * *'),
+  ('poll-closed',       '25 * * * *'),
   ('event-reminders',   '35 * * * *'),
   ('award-event-points','7 * * * *'),
   ('payment-holds',     '*/30 * * * *'),

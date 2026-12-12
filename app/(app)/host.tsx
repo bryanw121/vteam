@@ -36,6 +36,10 @@ import { draftsFromTemplate, templateBringItems } from '../../utils/bringList'
 import { defaultRecurrenceEndDate } from '../../utils/recurrence'
 import type { HostSaveOutcome, UserEventTemplate } from '../../types'
 import { navigateBack } from '../../lib/backNav'
+import { PollVotersSection } from '../../components/host/PollVotersSection'
+import { usePollVoters } from '../../hooks/host/usePollVoters'
+import { linkPollGame } from '../../hooks/club/api'
+import { POLL_GAME_COPY } from '../../constants/copy'
 
 /**
  * Create or edit an event (#188): composition only. The form's state and edit
@@ -49,10 +53,10 @@ export default function HostEventScreen() {
     navigateBack(router, routes.app())
   }
   const {
-    mode: modeParam, edit: editParam, maxAttendees, location, surface, clubId: clubIdParam, date, title, pollId: pollIdParam,
+    mode: modeParam, edit: editParam, maxAttendees, location, surface, clubId: clubIdParam, date, title, pollId: pollIdParam, pollOptionId: pollOptionParam,
   } = useLocalSearchParams<{
     mode?: string; edit?: string; maxAttendees?: string; location?: string; surface?: string
-    clubId?: string; date?: string; title?: string; pollId?: string
+    clubId?: string; date?: string; title?: string; pollId?: string; pollOptionId?: string
   }>()
   const editId = typeof editParam === 'string' && editParam ? editParam : null
   const isEdit = !!editId
@@ -79,6 +83,10 @@ export default function HostEventScreen() {
   const [moreOpened, setMoreOpened] = useState<boolean | null>(null)
   /** The poll this new event answers; cleared once linked (or if the club changes). */
   const pollIdRef = useRef(!isEdit && typeof pollIdParam === 'string' && pollIdParam ? pollIdParam : null)
+  // #673: the members who picked this poll time hear as soon as the game is posted (on by default).
+  const pollOptionId = !isEdit && pollIdRef.current && typeof pollOptionParam === 'string' && pollOptionParam ? pollOptionParam : null
+  const pollVoters = usePollVoters(pollOptionId, userId)
+  const [tellVoters, setTellVoters] = useState(true)
 
   // A blank title saves as the game type's name ("Open Play"), so a host can publish with just the basics.
   const typeName = availableTags.find(t => t.category === 'event_type' && selectedTagIds.includes(t.id))?.name ?? null
@@ -119,12 +127,12 @@ export default function HostEventScreen() {
    * host came from with the toast on top; failed stays on the form with Try again.
    * save_event is one transaction, so it is all or nothing.
    */
-  function showResult(outcome: HostSaveOutcome, message: string) {
+  function showResult(outcome: HostSaveOutcome, message: string, detail?: string) {
     if (outcome === 'failed') {
       toast.show({ title: message, message: HOST_SAVE_FAILED_MESSAGE, variant: 'error', action: { label: 'Try again', onPress: () => void handleSubmit() } })
       return
     }
-    toast.show({ title: message, message: isEdit ? 'Your changes have been saved.' : 'Your game is live for players to join.', variant: 'success' })
+    toast.show({ title: message, message: detail ?? (isEdit ? 'Your changes have been saved.' : 'Your game is live for players to join.'), variant: 'success' })
     goBack()
   }
 
@@ -162,10 +170,14 @@ export default function HostEventScreen() {
 
       // Answered a club poll (#175): link the first game to it, so the poll shows "Game posted".
       const pollId = pollIdRef.current
+      let told = 0
       if (pollId && selectedClubId && selectedClubId === clubFromLink) {
-        const { error: linkError } = await supabase.rpc('link_poll_event', { p_post_id: pollId, p_event_id: ids[0] })
-        if (linkError) Sentry.captureException(linkError)
-        else invalidate(queryKey('club', selectedClubId))
+        try {
+          told = await linkPollGame(pollId, ids[0], pollOptionId, tellVoters && pollVoters.voters.length > 0)
+          invalidate(queryKey('club', selectedClubId))
+        } catch (linkError) {
+          Sentry.captureException(linkError)
+        }
         pollIdRef.current = null
       }
 
@@ -188,7 +200,7 @@ export default function HostEventScreen() {
         }
       }
 
-      showResult('saved', ids.length > 1 ? `${ids.length} games created` : 'Game created')
+      showResult('saved', ids.length > 1 ? `${ids.length} games created` : 'Game created', told > 0 ? POLL_GAME_COPY.told(told) : undefined)
       reset()
       bring.reset()
       pay.reset()
@@ -279,6 +291,9 @@ export default function HostEventScreen() {
           }}
         />
         <PlayersSection form={form} setField={setField} />
+        {pollOptionId ? (
+          <PollVotersSection voters={pollVoters.voters} optionLabel={pollVoters.label} enabled={tellVoters} onToggle={setTellVoters} />
+        ) : null}
         <PriceSection form={form} setField={setField} pay={pay} />
         <MoreOptionsSection open={moreOpen} onToggle={() => setMoreOpened(!moreOpen)} summary={moreOptionsSummary(moreOptions)}>
           <SurfaceSection form={form} setField={setField} />

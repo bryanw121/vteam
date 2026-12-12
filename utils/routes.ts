@@ -68,6 +68,8 @@ export type HostRouteOptions = {
   date?: string
   /** Prefill the title. */
   title?: string
+  /** The poll option this game answers (#673): its voters are told when it's posted. */
+  pollOptionId?: string
   /** The club poll this event answers (#175): linked to it once saved. */
   pollId?: string
 }
@@ -122,6 +124,7 @@ export const routes = {
     if (opts.date) query.push(`date=${encodeURIComponent(opts.date)}`)
     if (opts.title) query.push(`title=${encodeURIComponent(opts.title)}`)
     if (opts.pollId) query.push(`pollId=${encodeURIComponent(opts.pollId)}`)
+    if (opts.pollOptionId) query.push(`pollOptionId=${encodeURIComponent(opts.pollOptionId)}`)
     return href(query.length ? `/host?${query.join('&')}` : '/host')
   },
 

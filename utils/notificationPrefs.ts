@@ -8,6 +8,9 @@ import { NOTIFICATION_PREF_TYPES, type NotificationGroup, type NotificationPrefs
  * fails on a type that joins a group without an entry here.
  */
 export const PREF_FOLLOWS: Partial<Record<NotificationType, NotificationType>> = {
+  // #673: games from polls you voted in, and your polls closing, follow Club polls.
+  poll_game: 'club_poll',
+  club_poll_closed: 'club_poll',
   event_discussion: 'event_announcement',
 }
 

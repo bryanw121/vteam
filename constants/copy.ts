@@ -393,3 +393,15 @@ export const SAVED_FILTER_COPY = {
 } as const
 
 export const SETTINGS_KICKER = 'Settings'
+
+/** A game made from a club time poll (#673): its voters hear first. */
+export const POLL_GAME_COPY = {
+  /** Under Create game on a closed poll (owners). */
+  hearFirst: (n: number) => (n === 1 ? 'The 1 who picked it hears first' : `The ${n} who picked it hear first`),
+  /** The host form's card: its label, and the switch. */
+  kicker: 'From your poll',
+  tell: (n: number, time: string) => `Tell the ${n} who picked ${time}`,
+  tellHint: 'They hear as soon as you post. The rest of the club gets the usual new game alert.',
+  /** The saved toast's line when voters were told. */
+  told: (n: number) => (n === 1 ? 'Your game is live, and 1 player who picked this time was told.' : `Your game is live, and ${n} players who picked this time were told.`),
+} as const

@@ -11,6 +11,8 @@ import { nextPicks, tallyPoll, winningTimeOptions } from '../../utils/clubPoll'
 import { routes } from '../../utils/routes'
 import type { ClubPollOption, PollBlockProps } from '../../types'
 import { cityDateTime } from '../../utils/cityTime'
+import { pollGameTitle, votersOtherThan } from '../../hooks/club/rules'
+import { POLL_GAME_COPY } from '../../constants/copy'
 
 /**
  * A club poll inside its post (#175): one row per option with the count and a
@@ -18,7 +20,7 @@ import { cityDateTime } from '../../utils/cityTime'
  * closes. Closed: the winner(s); a closed time poll gives owners "Create event
  * for <time>", and once that event exists everyone gets "Game posted".
  */
-export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwner, memberName }: PollBlockProps) {
+export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwner, memberName, clubName = null }: PollBlockProps) {
   const router = useRouter()
   const now = useNow(60_000)
   const { vote } = useClubPollActions(clubId)
@@ -78,17 +80,25 @@ export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwn
           <Text style={shared.emptyStateAction}>Game posted →</Text>
         </TouchableOpacity>
       ) : isOwner && tally.closed && poll.kind === 'time' ? (
-        winningTimeOptions(tally).map(o => (
-          <TouchableOpacity
-            key={o.id}
-            onPress={() => router.push(routes.host({ clubId, date: o.starts_at ?? undefined, title: question, pollId: postId }))}
-            style={[shared.buttonBase, shared.buttonPrimary, { marginTop: theme.spacing.sm }]}
-            accessibilityRole="button"
-            testID="poll-create-event"
-          >
-            <Text style={shared.buttonLabelPrimary}>Create game for {o.label}</Text>
-          </TouchableOpacity>
-        ))
+        winningTimeOptions(tally).map(o => {
+          // #673: the game is titled after the club and day, and the people who picked this time hear first.
+          const voters = votersOtherThan(o, currentUserId)
+          return (
+            <View key={o.id}>
+              <TouchableOpacity
+                onPress={() => router.push(routes.host({
+                  clubId, date: o.starts_at ?? undefined, title: pollGameTitle(clubName, o.starts_at) ?? question, pollId: postId, pollOptionId: o.id,
+                }))}
+                style={[shared.buttonBase, shared.buttonPrimary, { marginTop: theme.spacing.sm }]}
+                accessibilityRole="button"
+                testID="poll-create-event"
+              >
+                <Text style={shared.buttonLabelPrimary}>Create game for {o.label}</Text>
+              </TouchableOpacity>
+              {voters > 0 ? <Text style={[shared.caption, { textAlign: 'center', marginTop: theme.spacing.xs }]} testID="poll-hear-first">{POLL_GAME_COPY.hearFirst(voters)}</Text> : null}
+            </View>
+          )
+        })
       ) : null}
 
       <BottomSheet visible={!!voters} onDismiss={() => setVoters(null)} title={voters ? `Picked ${voters.label}` : undefined}>

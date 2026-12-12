@@ -24,3 +24,4 @@ Tell us if anything looks off: Profile > Help & feedback.
 - With large text on, nothing gets cut off with "…" anymore on tournament cards, page titles, game times, club names and settings: the words wrap onto another line instead.
 - Small buttons are easier to hit on phones: the menu next to a name in chat, Like and Comment on club posts, Edit profile and a few more now catch a tap a bit around them. They look the same.
 - Joining a paid game no longer flashes "You're going" before you've paid: the pay sheet comes up first.
+- Club polls: when a time poll closes, the club's owners hear which time won. When they post the game, everyone who picked that time hears right away, before the rest of the club.

@@ -444,7 +444,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 ### Direct table and view calls
 
 <details>
-<summary>62 tables/views referenced by code</summary>
+<summary>63 tables/views referenced by code</summary>
 
 | Table or view | Frontend/server call sites |
 |---|---|
@@ -456,6 +456,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `chat_silences` | [`hooks/useSilencedUsers.ts`](../hooks/useSilencedUsers.ts)<br>[`supabase/functions/send-chat-push/handler.ts`](../supabase/functions/send-chat-push/handler.ts) |
 | `cheers` | [`hooks/event/useEventCheers.ts`](../hooks/event/useEventCheers.ts)<br>[`hooks/useCheersSummary.ts`](../hooks/useCheersSummary.ts)<br>[`hooks/useMyGameRecap.ts`](../hooks/useMyGameRecap.ts)<br>[`hooks/useMyProfile.ts`](../hooks/useMyProfile.ts)<br>[`hooks/useUserProfile.ts`](../hooks/useUserProfile.ts) |
 | `club_members` | [`app/(app)/(tabs)/settings/payments.tsx`](../app/%28app%29/%28tabs%29/settings/payments.tsx)<br>[`hooks/chat/useClubMentionables.ts`](../hooks/chat/useClubMentionables.ts)<br>[`hooks/club/useClubMembership.ts`](../hooks/club/useClubMembership.ts)<br>[`hooks/host/useHostContext.ts`](../hooks/host/useHostContext.ts)<br>[`hooks/tournament/useTournamentDraft.ts`](../hooks/tournament/useTournamentDraft.ts)<br>[`hooks/useMyClubsBrief.ts`](../hooks/useMyClubsBrief.ts)<br>+1 more files |
+| `club_poll_options` | [`hooks/club/api.ts`](../hooks/club/api.ts) |
 | `club_post_comments` | [`hooks/club/clubPostWrites.ts`](../hooks/club/clubPostWrites.ts) |
 | `club_post_likes` | [`hooks/club/clubPostWrites.ts`](../hooks/club/clubPostWrites.ts) |
 | `club_posts` | [`hooks/club/clubPostWrites.ts`](../hooks/club/clubPostWrites.ts)<br>[`hooks/useClub.ts`](../hooks/useClub.ts) |
@@ -555,7 +556,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `join_with_credit` | [`hooks/event/usePayToJoin.ts`](../hooks/event/usePayToJoin.ts) | [`supabase/migrations/20261202170000_payment_credit.sql`](../supabase/migrations/20261202170000_payment_credit.sql)<br>[`supabase/migrations/20261202190000_payment_sync_guards.down.sql`](../supabase/migrations/20261202190000_payment_sync_guards.down.sql)<br>[`supabase/migrations/20261202190000_payment_sync_guards.sql`](../supabase/migrations/20261202190000_payment_sync_guards.sql) |
 | `join_with_team_pass` | [`hooks/event/usePayToJoin.ts`](../hooks/event/usePayToJoin.ts) | [`supabase/migrations/20261205220000_team_pass.sql`](../supabase/migrations/20261205220000_team_pass.sql) |
 | `leave_paid_game` | [`hooks/event/usePayToJoin.ts`](../hooks/event/usePayToJoin.ts) | [`supabase/migrations/20261202170000_payment_credit.sql`](../supabase/migrations/20261202170000_payment_credit.sql)<br>[`supabase/migrations/20261205220000_team_pass.down.sql`](../supabase/migrations/20261205220000_team_pass.down.sql)<br>[`supabase/migrations/20261205220000_team_pass.sql`](../supabase/migrations/20261205220000_team_pass.sql) |
-| `link_poll_event` | [`app/(app)/host.tsx`](../app/%28app%29/host.tsx) | [`supabase/migrations/20261113180000_club_polls.sql`](../supabase/migrations/20261113180000_club_polls.sql) |
+| `link_poll_event` | [`hooks/club/api.ts`](../hooks/club/api.ts) | [`supabase/migrations/20261113180000_club_polls.sql`](../supabase/migrations/20261113180000_club_polls.sql)<br>[`supabase/migrations/20261211120000_poll_game_notify.sql`](../supabase/migrations/20261211120000_poll_game_notify.sql) |
 | `mark_all_conversations_read` | [`hooks/useConversations.ts`](../hooks/useConversations.ts) | [`supabase/migrations/20261208090000_mark_all_conversations_read.sql`](../supabase/migrations/20261208090000_mark_all_conversations_read.sql) |
 | `mark_all_notifications_read` | [`hooks/useNotifications.ts`](../hooks/useNotifications.ts) | [`supabase/migrations/20260402120000_notifications_inbox.sql`](../supabase/migrations/20260402120000_notifications_inbox.sql) |
 | `mark_conversation_read` | [`hooks/useConversations.ts`](../hooks/useConversations.ts) | Not checked in |

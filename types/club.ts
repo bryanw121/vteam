@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import type { TextInput } from '../components/ui/Text'
-import type { ClubListItem, ClubPostWithFeed, ClubWithDetails, EventWithDetails, LocationValue, MajorCity } from './index'
+import type { ClubListItem, ClubPostWithFeed, ClubWithDetails, EventWithDetails, LocationValue, MajorCity, Profile } from './index'
 
 /** The owner's edit form on a club page (#305). */
 export type ClubForm = {
@@ -79,8 +79,19 @@ export type ClubUpdatesProps = {
   owner: boolean
   memberName: (userId: string) => string
   onChanged: () => void
+  /** The club's name: a game made from a poll is titled after it (#673). */
+  clubName?: string | null
 }
 
 export type ClubEventsProps = { events: EventWithDetails[] }
 
 export type ClubMembersListProps = { members: ClubWithDetails['club_members'] }
+
+/** A member who picked a poll option, with what an avatar needs (#673). */
+export type PollVoter = {
+  user_id: string
+  profiles: Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> | null
+}
+
+/** A poll option with who picked it (#673). */
+export type PollOptionWithVoters = { id: string; label: string; starts_at: string | null; voters: PollVoter[] }
