@@ -74,3 +74,6 @@ Add to `constants/styles.ts` inside the existing `StyleSheet.create({})` call, t
 
 ## No hitSlop (#670, Dec 11 2026)
 `hitSlop` does nothing on the web. A control drawn under 44 pt gets a touchable grown with `hitV(drawn)` / `hitSquare(drawn)` (`utils/hitArea.ts`, #386) and its drawn look (background, border, radius, pressed state) on a child View, or is an `IconButton` / `Chip`. `__tests__/noHitSlop.test.ts` holds each file's remaining `hitSlop` count; it only shrinks. The UI consistency check's `tap-target-44` rule counts what is still small (only switches, on Dec 11).
+
+### Text field focus (Dec 12 2026)
+Browsers draw a focus box inside a focused text field; on desktop it showed as a white (dark mode) or black rectangle inside the chat pill while typing. `app/+html.tsx` turns the outline off for `textarea` and text-type `input`s (buttons, links and checkboxes keep their keyboard focus ring), and a field shows focus on its own box instead: the chat pill colours its border `primaryText` (`shared.chatInputPillFocused`). The UI consistency check's `field-focus-box` rule focuses every visible text field and counts any that still draw the browser box.

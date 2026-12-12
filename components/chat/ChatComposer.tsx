@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
 import { Image, Platform, ScrollView, TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -41,6 +41,8 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
   const busy = c.sending || c.uploadingImage
   // Offline (#556): the message stays typed; Send waits for a connection.
   const offline = useNeedsConnection()
+  // The pill's border shows focus (the browser's own focus box is off for text fields, app/+html.tsx).
+  const [focused, setFocused] = useState(false)
   return (
     <>
       {c.replyTo ? (
@@ -89,7 +91,7 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
         <TouchableOpacity onPress={() => void c.pickImage()} style={shared.chatAttach} accessibilityRole="button" accessibilityLabel="Attach image">
           <Ionicons name="image-outline" size={22} color={theme.colors.subtext} />
         </TouchableOpacity>
-        <View style={shared.chatInputPill}>
+        <View style={[shared.chatInputPill, focused && shared.chatInputPillFocused]} testID="chat-input-pill">
           <TextInput
             ref={inputRef}
             value={c.text}
@@ -99,6 +101,8 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
             placeholderTextColor={theme.colors.subtext}
             accessibilityLabel="Message"
             multiline
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             style={shared.chatInput}
             // Web: Enter sends, Shift+Enter inserts a newline. onSubmitEditing
             // doesn't fire reliably for multiline <textarea> on RNW, so handle
