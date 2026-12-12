@@ -36,10 +36,15 @@ export async function fetchPollOption(optionId: string): Promise<PollOptionWithV
  * (`link_poll_event`, 4 arguments). Returns how many were told.
  */
 export async function linkPollGame(postId: string, eventId: string, optionId: string | null, notify: boolean): Promise<number> {
-  // TEMPORARY cast: the 4-argument link_poll_event isn't in types/database.ts until it is regenerated from live after merge (#673).
-  const { data, error } = await supabase.rpc('link_poll_event' as never, {
+  if (!optionId) {
+    // No option (an older link): link only, as the 2-argument version always has.
+    const { error } = await supabase.rpc('link_poll_event', { p_post_id: postId, p_event_id: eventId })
+    if (error) throw error
+    return 0
+  }
+  const { data, error } = await supabase.rpc('link_poll_event', {
     p_post_id: postId, p_event_id: eventId, p_option_id: optionId, p_notify_voters: notify,
-  } as never)
+  })
   if (error) throw error
   return typeof data === 'number' ? data : 0
 }
