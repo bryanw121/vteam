@@ -1146,6 +1146,7 @@
     "status": "approved",
     "summary": "Spond-style availability loop: link_poll_event notifies members who voted for the winning time (poll_game kind, push + inbox) and logs them in game_alert_log so the new-game cron skips them; host form row on by default.",
     "issue": 673,
-    "notes": "Bryan: tell owners when a poll closes; title club + day; just tell voters (no held spots)"
+    "notes": "Bryan: tell owners when a poll closes; title club + day; just tell voters (no held spots)",
+    "pr": 676
   }
 ]
