@@ -42,7 +42,7 @@ export default function ScorekeeperScreen() {
             style={[shared.segment, mode === m.id && shared.segmentOn]}
             testID={`scorekeeper-mode-${m.id}`}
           >
-            <Text style={[shared.segmentText, mode === m.id && shared.segmentTextOn]} numberOfLines={1}>{m.label}</Text>
+            <Text style={[shared.segmentText, mode === m.id && shared.segmentTextOn]}>{m.label}</Text>
           </Pressable>
         ))}
       </View>
