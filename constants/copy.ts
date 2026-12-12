@@ -29,6 +29,9 @@ export const EVENT_JUST_FILLED_BODY =
 
 /** Alert body for a failed write that is almost certainly a connectivity problem. */
 export const NETWORK_ERROR_MESSAGE = 'Check your connection and try again.'
+
+/** The server refused text with a word VTeam doesn't allow (objectionable_content, App Review 1.2). */
+export const BLOCKED_WORDS_MESSAGE = "That has words VTeam doesn't allow. Change them and try again."
 /** Body of the toast when save_event fails: it is one transaction, so nothing landed (#389). */
 export const HOST_SAVE_FAILED_MESSAGE = 'Nothing was saved. Check your connection and try again.'
 /** A write failed because vteam's server isn't answering (timeouts, gateway errors: #289), not the player's connection. */

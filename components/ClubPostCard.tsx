@@ -2,13 +2,13 @@ import React, { useState } from 'react'
 import { PollBlock } from './club/PollBlock'
 import { pollOf } from '../utils/clubPoll'
 import { Animated, View, TouchableOpacity, ScrollView, StyleSheet, Platform, Modal, Pressable, KeyboardAvoidingView } from 'react-native'
-import { isNetworkError, toast } from '../lib/toast'
+import { failedWriteMessage, toast } from '../lib/toast'
 import { getSessionUser } from '../lib/sessionUser'
 import { Text, TextInput } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter } from 'expo-router'
 import { addClubPostComment, createClubPost, setClubPostLike } from '../hooks/club/clubPostWrites'
-import { shared, theme, CLUB_POST_COMMENT_MAX, CLUB_POST_BODY_MAX, GENERIC_ERROR_MESSAGE, NETWORK_ERROR_MESSAGE } from '../constants'
+import { shared, theme, CLUB_POST_COMMENT_MAX, CLUB_POST_BODY_MAX } from '../constants'
 import { routes } from '../utils/routes'
 import type { ClubPostCommentWithAuthor, ClubPostWithFeed } from '../types'
 import { profileAvatarSmallUri, profileDisplayName } from '../utils'
@@ -271,7 +271,7 @@ export function ClubPostComposerModal({ visible, clubId, onClose, onCreated }: C
       onCreated()
       onClose()
     } catch (e: unknown) {
-      setError(isNetworkError(e) ? `Couldn't post. ${NETWORK_ERROR_MESSAGE}` : `Couldn't post. ${GENERIC_ERROR_MESSAGE}`)
+      setError(`Couldn't post. ${failedWriteMessage(e)}`)
     } finally {
       setBusy(false)
     }
