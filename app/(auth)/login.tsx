@@ -9,7 +9,7 @@ import { isUnknownEmailOtpError } from '../../utils/authErrors'
 import { signInWithUsername } from '../../lib/usernameAuth'
 import { Input } from '../../components/Input'
 import { shared } from '../../constants'
-import { INCORRECT_EMAIL_OR_PASSWORD } from '../../constants/copy'
+import { EMAIL_CODE_LENGTH, INCORRECT_EMAIL_OR_PASSWORD } from '../../constants/copy'
 import { routes } from '../../utils/routes'
 import { hitV } from '../../utils/hitArea'
 import { AgreementLine } from '../../components/legal/AgreementLine'
@@ -131,7 +131,7 @@ export default function Login() {
 
   async function handleVerifyOtp() {
     const code = otpCode.trim()
-    if (!code) { setOtpError('Enter the 6-digit code'); return }
+    if (!code) { setOtpError(`Enter the ${EMAIL_CODE_LENGTH}-digit code`); return }
     setOtpError('')
     setOtpLoading(true)
     try {
@@ -189,7 +189,7 @@ export default function Login() {
     return (
       <AuthScreen
         heading="Sign in with a code"
-        sub={otpCodeSent ? `If ${obfuscateEmail(otpEmail)} has an account, a code is on its way.` : "We'll email you a 6-digit code. No password needed."}
+        sub={otpCodeSent ? `If ${obfuscateEmail(otpEmail)} has an account, a code is on its way.` : `We'll email you a ${EMAIL_CODE_LENGTH}-digit code. No password needed.`}
       >
         {!otpCodeSent ? (
           <>
@@ -214,10 +214,10 @@ export default function Login() {
           <>
             <Input
               ref={otpCodeRef}
-              label="6-digit code"
+              label={`${EMAIL_CODE_LENGTH}-digit code`}
               value={otpCode}
-              onChangeText={text => setOtpCode(text.replace(/\D/g, '').slice(0, 6))}
-              placeholder="123456"
+              onChangeText={text => setOtpCode(text.replace(/\D/g, '').slice(0, EMAIL_CODE_LENGTH))}
+              placeholder={'123456789'.slice(0, EMAIL_CODE_LENGTH)}
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="number-pad"

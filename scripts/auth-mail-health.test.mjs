@@ -37,3 +37,24 @@ test('summary names the problems', () => {
   assert.match(text, /❌/)
   assert.match(text, /custom SMTP off/)
 })
+
+import { appCodeLength, judgeAuthConfig } from './auth-mail-health.mjs'
+const good = { mailer_otp_length: 6, smtp_host: 'smtp.resend.com', smtp_admin_email: EXPECTED_FROM }
+
+test('app code length is read from constants/copy.ts', () => {
+  assert.equal(appCodeLength('export const EMAIL_CODE_LENGTH = 6\n'), 6)
+  assert.equal(typeof appCodeLength(), 'number')
+})
+
+test('live config matching the app passes', () => {
+  assert.deepEqual(judgeAuthConfig(good, 6), [])
+})
+
+test('8-digit codes against a 6-digit app (the Dec 12 problem) fail', () => {
+  assert.match(judgeAuthConfig({ ...good, mailer_otp_length: 8 }, 6)[0], /8-digit/)
+})
+
+test('custom SMTP off or a different sender fails', () => {
+  assert.equal(judgeAuthConfig({ ...good, smtp_host: null }, 6).length, 1)
+  assert.equal(judgeAuthConfig({ ...good, smtp_admin_email: 'noreply@x.com' }, 6).length, 1)
+})

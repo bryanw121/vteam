@@ -421,3 +421,11 @@ export const POLL_GAME_COPY = {
   /** The saved toast's line when voters were told. */
   told: (n: number) => (n === 1 ? 'Your game is live, and 1 player who picked this time was told.' : `Your game is live, and ${n} players who picked this time were told.`),
 } as const
+
+/**
+ * Digits in the emailed sign-in / confirm code. Must match live's Supabase
+ * setting (Authentication → Sign In / Providers → Email → Email OTP length):
+ * on Dec 12 2026 live sent 8 digits while the app cut input at 6, so code
+ * sign-in couldn't work. scripts/auth-mail-health.mjs fails when they differ.
+ */
+export const EMAIL_CODE_LENGTH = 6
