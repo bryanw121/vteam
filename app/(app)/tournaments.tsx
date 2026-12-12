@@ -196,7 +196,7 @@ export default function TournamentsScreen() {
           // switching to the guest prompt pushed the list down 40-100 px on reload (#387).
           <Spinner label="Loading tournaments" style={{ marginVertical: theme.spacing.lg }} color={theme.colors.primaryText} />
         ) : isGuest ? (
-          <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }}>
+          <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.xl }}>
             <EmptyState
               icon="trophy-outline"
               title={`Sign in to see tournaments on ${APP_NAME}`}
@@ -232,7 +232,7 @@ export default function TournamentsScreen() {
               ListHeaderComponent={(clubHeader) ?? undefined}
               ListEmptyComponent={(clubEmpty) ?? undefined}
               ListFooterComponent={(outsideNode ?? outsideLoading) ?? undefined}
-              contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }}
+              contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.xl }}
               refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void refresh() }} tintColor={theme.colors.primary} />}
               testID="tournaments-list"
             />

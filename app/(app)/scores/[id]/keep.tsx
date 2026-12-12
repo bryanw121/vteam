@@ -136,7 +136,7 @@ export default function SheetScorekeeperScreen() {
           emptyTitle="Scored at the tournament desk"
           emptyBody={`The organizers keep this tournament's scores. ${APP_NAME} only shows them.`}
         >
-          <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+          <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.xl }} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
             {!keeper && state ? (
               <View style={ts.card} testID="sheet-keeper-signin">
                 <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.text }}>

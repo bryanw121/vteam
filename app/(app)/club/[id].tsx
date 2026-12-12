@@ -151,6 +151,9 @@ export default function ClubDetailScreen() {
             onDelete={deletion.open}
             onPickImage={media.pick}
           />
+          {/* Everything under the cover sits on the 24-pt page gutter (#626: the stats and About
+              cards ran edge to edge, rows and headers at 16). */}
+          <View style={styles.body}>
           <ClubSummary club={club} upcomingCount={detail.data?.upcomingEvents.length ?? 0} pastCount={detail.data?.pastCount ?? 0} />
 
           {userId && (member || !owner) && (
@@ -207,6 +210,7 @@ export default function ClubDetailScreen() {
               <Text style={styles.reportText}>Report club</Text>
             </Pressable>
           )}
+          </View>
         </DocScrollView>
       )}
 
@@ -230,6 +234,7 @@ export default function ClubDetailScreen() {
 }
 
 const styles = StyleSheet.create({
+  body: { paddingHorizontal: theme.spacing.lg },
   report: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs, alignSelf: 'center', minHeight: 44, paddingHorizontal: theme.spacing.md, marginTop: theme.spacing.md },
   reportText: { fontSize: theme.font.size.smd, fontWeight: theme.font.weight.semibold, color: theme.colors.error },
 })

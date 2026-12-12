@@ -136,6 +136,9 @@ test('card-outline: an outlined card without a shadow counts; inputs, pills, til
     { label: '', color: line, radius: 10, w: 40, h: 40 },
     { label: 'Error', color: 'rgb(190, 24, 93)', radius: 16, w: 340, h: 60 },
     { label: 'Table', color: line, radius: 4, w: 340, h: 200 },
+    // #626: a field (time picker, location search) and an option to pick are outlined on purpose.
+    { label: '12 1 2 3 : 00 05', color: line, radius: 16, w: 312, h: 46, field: true },
+    { label: 'Invite only Owner adds members', color: line, radius: 16, w: 167, h: 70, field: true },
   ], docWidth: 0, viewportWidth: 0 }
   const { counts, examples } = judge(m, { viewport: 'mobile', tokens, outlineColor: line })
   assert.deepEqual(counts, { 'card-outline': 1 })

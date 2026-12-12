@@ -81,7 +81,7 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
         </View>
       ) : null}
 
-      <View style={[shared.chatInputBar, { paddingBottom: insets.bottom + theme.spacing.sm }]}>
+      <View testID="chat-composer" style={[shared.chatInputBar, { paddingBottom: insets.bottom + theme.spacing.sm }]}>
         <TouchableOpacity onPress={() => void c.pickImage()} style={shared.chatAttach} accessibilityRole="button" accessibilityLabel="Attach image">
           <Ionicons name="image-outline" size={22} color={theme.colors.subtext} />
         </TouchableOpacity>

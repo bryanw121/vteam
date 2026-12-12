@@ -142,19 +142,19 @@
   },
   "chat-list": {
     "small@small": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "small@default": {
-      "text-clamped": 3
+      "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 3
+      "text-clamped": 1
     },
     "small@xlarge": {
-      "text-clamped": 3
+      "text-clamped": 2
     },
     "small@huge": {
-      "text-clamped": 5
+      "text-clamped": 3
     },
     "small@largest": {
       "text-clamped": 6
@@ -166,16 +166,16 @@
       "text-clamped": 1
     },
     "mobile@large": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "mobile@xlarge": {
-      "text-clamped": 3
+      "text-clamped": 1
     },
     "mobile@huge": {
-      "text-clamped": 4
+      "text-clamped": 2
     },
     "mobile@largest": {
-      "text-clamped": 5
+      "text-clamped": 3
     },
     "desktop@small": {
       "text-clamped": 1
@@ -198,19 +198,19 @@
   },
   "chat-read-all": {
     "small@small": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "small@default": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "small@large": {
-      "text-clamped": 3
+      "text-clamped": 1
     },
     "small@xlarge": {
-      "text-clamped": 3
+      "text-clamped": 2
     },
     "small@huge": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "small@largest": {
       "text-clamped": 6
@@ -222,16 +222,16 @@
       "text-clamped": 1
     },
     "mobile@large": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "mobile@xlarge": {
-      "text-clamped": 2
+      "text-clamped": 1
     },
     "mobile@huge": {
-      "text-clamped": 4
+      "text-clamped": 2
     },
     "mobile@largest": {
-      "text-clamped": 4
+      "text-clamped": 3
     },
     "desktop@small": {
       "text-clamped": 1
@@ -263,11 +263,6 @@
       "text-clamped": 1
     }
   },
-  "club-detail-guest": {
-    "small@largest": {
-      "text-clamped": 1
-    }
-  },
   "club-edit": {
     "small@huge": {
       "text-clamped": 1
@@ -276,11 +271,6 @@
       "text-clamped": 1
     },
     "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
-  "club-leave-dialog": {
-    "small@largest": {
       "text-clamped": 1
     }
   },

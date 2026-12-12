@@ -255,7 +255,7 @@ export function LocationPickerField({ value, onChange, recentVenues = [], placeh
   return (
     <>
       {/* ── Trigger ── */}
-      <TouchableOpacity testID="location-picker-trigger" onPress={openSheet} activeOpacity={0.7} accessibilityRole="button" accessibilityLabel={value?.display || placeholder} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }, triggerStyle ?? TRIGGER_HIT]}>
+      <TouchableOpacity testID="location-picker-trigger" onPress={openSheet} activeOpacity={0.7} accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={value?.display || placeholder} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }, triggerStyle ?? TRIGGER_HIT]}>
         <Ionicons
           name="location-outline"
           size={16}
