@@ -10,7 +10,6 @@ import { markAllConversationsRead, useConversations } from '../../../../hooks/us
 import { toast } from '../../../../lib/toast'
 import { track } from '../../../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../../../constants/analytics'
-import { supabase } from '../../../../lib/supabase'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { useOpenDm } from '../../../../hooks/useOpenDm'
 import { useTabsActive, useTabsShell } from '../../../../contexts/tabs'

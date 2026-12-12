@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { View } from 'react-native'
 import { Text, TextInput } from '../../components/ui/Text'
 import { useRouter } from 'expo-router'
-import { supabase } from '../../lib/supabase'
+import { isUsernameTaken, saveProfileNames, signUpWithEmail } from '../../hooks/accounts/api'
 import { signInWithApple, signInWithGoogle } from '../../lib/socialAuth'
 import { Input } from '../../components/Input'
 import { shared } from '../../constants'
@@ -63,22 +63,14 @@ export default function Register() {
 
       // Check username availability. Usernames are stored lower-case, so an exact
       // match is enough (ilike treated `_` as a wildcard: `a_b` looked taken if `axb` existed).
-      const { data: existingUsername } = await supabase
-        .from('profiles')
-        .select('id')
-        .eq('username', normalizedUsername)
-        .maybeSingle()
-
-      if (existingUsername) {
+      if (await isUsernameTaken(normalizedUsername)) {
         setErrors({ username: 'Username already taken' })
         return
       }
 
-      const { data, error } = await supabase.auth.signUp({
-        email: normalizedEmail,
-        password,
-        // terms_version: the Terms shown by the agreement line under the button (passive clickwrap).
-        options: { data: { username: normalizedUsername, first_name: trimmedFirst, last_name: trimmedLast, terms_version: TERMS_VERSION } },
+      // terms_version: the Terms shown by the agreement line under the button (passive clickwrap).
+      const { data, error } = await signUpWithEmail(normalizedEmail, password, {
+        username: normalizedUsername, first_name: trimmedFirst, last_name: trimmedLast, terms_version: TERMS_VERSION,
       })
 
       if (error) {
@@ -100,9 +92,7 @@ export default function Register() {
 
       // Also update the profile row directly in case the trigger doesn't set names
       if (data.user) {
-        await supabase.from('profiles')
-          .update({ first_name: trimmedFirst, last_name: trimmedLast })
-          .eq('id', data.user.id)
+        await saveProfileNames(data.user.id, trimmedFirst, trimmedLast)
       }
 
       // With a session (email confirmation off) the root layout already takes

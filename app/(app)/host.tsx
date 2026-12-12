@@ -3,7 +3,7 @@ import { ScrollView, View } from 'react-native'
 import { Text } from '../../components/ui/Text'
 import { RefreshControl } from '../../components/RefreshControl'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
-import { supabase } from '../../lib/supabase'
+import { insertEventTemplate } from '../../hooks/host/api'
 import { Sentry } from '../../lib/sentry'
 import { invalidate, queryKey } from '../../lib/query'
 import { toast } from '../../lib/toast'
@@ -182,21 +182,21 @@ export default function HostEventScreen() {
       }
 
       if (saveAsTemplate && (templateName.trim() || saveForm.title)) {
-        const { error: templateError } = await supabase.from('user_event_templates').insert({
-          user_id: userId,
-          name: templateName.trim() || saveForm.title,
-          title: saveForm.title,
-          description: form.description || null,
-          location: form.location || null,
-          max_attendees: form.maxAttendees,
-          // TEMPORARY cast: bring_items isn't in types/database.ts until it is regenerated from live after merge (#256).
-          ...({ bring_items: templateBringItems(bring.drafts) } as object),
-        })
-        if (templateError) {
+        try {
+          await insertEventTemplate({
+            user_id: userId,
+            name: templateName.trim() || saveForm.title,
+            title: saveForm.title,
+            description: form.description || null,
+            location: form.location || null,
+            max_attendees: form.maxAttendees,
+            // TEMPORARY cast: bring_items isn't in types/database.ts until it is regenerated from live after merge (#256).
+            ...({ bring_items: templateBringItems(bring.drafts) } as object),
+          })
+          invalidate(queryKey('templates'))
+        } catch (templateError) {
           Sentry.captureException(templateError)
           toast.error("Game saved, but the template wasn't", templateError)
-        } else {
-          invalidate(queryKey('templates'))
         }
       }
 
