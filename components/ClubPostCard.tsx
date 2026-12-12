@@ -41,6 +41,8 @@ type ClubPostCardProps = {
   /** Club polls (#175): the viewer owns the club (Create event), and member names for "who picked". */
   isClubOwner?: boolean
   memberName?: (userId: string) => string
+  /** The club's name, for the game a time poll creates (#673). */
+  clubName?: string | null
 }
 
 export function ClubPostCard({
@@ -51,6 +53,7 @@ export function ClubPostCard({
   onDataChanged,
   isClubOwner = false,
   memberName = () => 'Member',
+  clubName = null,
 }: ClubPostCardProps) {
   const poll = pollOf(post)
   const router = useRouter()
@@ -128,6 +131,7 @@ export function ClubPostCard({
           currentUserId={isClubMember ? currentUserId : null}
           isOwner={isClubOwner}
           memberName={memberName}
+          clubName={clubName}
         />
       ) : null}
 

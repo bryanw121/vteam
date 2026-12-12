@@ -1,5 +1,6 @@
 /** Props of the host form's sections (#188 part 3; components/host/*Section). */
 import type { CreateEventForm, HostRecurrence, LocationValue, OwnedClubOption, Tag, HostPayApi, Surface } from './index'
+import type { PollVoter } from './club'
 
 export type SetHostField = <K extends keyof CreateEventForm>(key: K, value: CreateEventForm[K]) => void
 
@@ -96,4 +97,12 @@ export type HostMoreOptions = {
   repeatCount: number | null
   clubName: string | null
   saveAsTemplate: boolean
+}
+
+/** "Tell the N who picked <time>" on a game made from a club poll (#673). */
+export type HostPollVotersSectionProps = {
+  voters: PollVoter[]
+  optionLabel: string
+  enabled: boolean
+  onToggle: (enabled: boolean) => void
 }

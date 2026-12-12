@@ -135,7 +135,9 @@ test('a job another open PR is testing on beta is noted, not failed; the PR addi
 
 test('the database alerts use the same job limits as this script (#health-alerts)', async () => {
   const { readFileSync, readdirSync } = await import('node:fs')
-  const file = readdirSync('supabase/migrations').filter(f => /_health_alerts\.sql$/.test(f)).sort().pop()
+  // The newest migration that writes the full list (a migration adding a job carries it, #673).
+  const file = readdirSync('supabase/migrations').filter(f => !f.endsWith('.down.sql') && f.endsWith('.sql')).sort()
+    .filter(f => readFileSync(`supabase/migrations/${f}`, 'utf8').includes('insert into public.alert_job_expectations')).pop()
   const sql = readFileSync(`supabase/migrations/${file}`, 'utf8')
   const seeded = Object.fromEntries([...sql.matchAll(/\('([a-z0-9-]+)', (\d+)\)/g)].map(m => [m[1], Number(m[2])]))
   const expected = Object.fromEntries(Object.entries(EXPECTATIONS).map(([job, e]) => [job, e.maxAgeMs / 60_000]))

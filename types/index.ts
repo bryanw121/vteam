@@ -103,6 +103,8 @@ export const NOTIFICATION_PREF_TYPES = [
   'club_poll',
   'tournament_updated',
   'event_discussion',
+  'poll_game',
+  'club_poll_closed',
 ] as const
 
 /** Must match the `notifications_notification_type_check` constraint in Supabase exactly. */
@@ -1027,6 +1029,8 @@ export type PollBlockProps = {
   isOwner: boolean
   /** A member's display name, from the club's member list. */
   memberName: (userId: string) => string
+  /** The club's name: the game made from a time poll is titled after it (#673). */
+  clubName?: string | null
 }
 
 export type PollComposerProps = {

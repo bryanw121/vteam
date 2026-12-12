@@ -191,6 +191,7 @@ export default function ClubDetailScreen() {
                   member={member}
                   owner={owner}
                   memberName={memberName}
+                  clubName={club.name}
                   onChanged={refetchPosts}
                 />
               )}

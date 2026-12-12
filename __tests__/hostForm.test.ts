@@ -131,7 +131,8 @@ describe('More options (Dec 2 2026: the form shows only what most games need)', 
     const outside = src.replace(/<MoreOptionsSection[\s\S]*?<\/MoreOptionsSection>/, '')
     const sections = [...outside.matchAll(/<(\w+Section)\b/g)].map(m => m[1])
     // A new field goes inside More options unless nearly every game needs it.
-    expect(sections).toEqual(['TypeSection', 'BasicsSection', 'PlayersSection', 'PriceSection'])
+    // PollVotersSection shows only on a game made from a club poll (#673), where telling its voters is the point.
+    expect(sections).toEqual(['TypeSection', 'BasicsSection', 'PlayersSection', 'PollVotersSection', 'PriceSection'])
     expect(src).toMatch(/<MoreOptionsSection/)
   })
 })
