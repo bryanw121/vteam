@@ -1,0 +1,43 @@
+name: Android Play build
+
+# Builds the Android App Bundle (.aab) for Google Play with the store profile
+# (eas.json `production`, live database) on Expo, and writes the build's download
+# link to android-build.json on this branch. Used for the first Play upload, which
+# Google only allows by hand; after that .eas/workflows/google-play.yml uploads.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [android-play-build]
+    paths: [.github/workflows/android-play-build.yml]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Build the .aab on Expo
+        run: eas build -p android --profile production --non-interactive --wait --json > "$RUNNER_TEMP/build.json"
+      - name: Save the download link
+        if: always()
+        run: |
+          if [ -s "$RUNNER_TEMP/build.json" ]; then cp "$RUNNER_TEMP/build.json" android-build.json; else echo '{"failed":true}' > android-build.json; fi
+          cat android-build.json
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git add android-build.json
+          git commit -m "Android build result"
+          git push
