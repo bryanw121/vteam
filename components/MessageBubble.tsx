@@ -15,6 +15,7 @@ import { ChatGameCard } from './chat/ChatGameCard'
 import { InitialsTile } from './club/ClubListParts'
 import { useChatReveal } from '../hooks/chat/useChatSwipe'
 import { SWIPE_REVEAL } from '../utils/chatSwipe'
+import { BLOCK_COPY } from '../constants/copy'
 
 /** The author line's drawn height (font xs, one line): its link pads up to 44 pt from this. */
 const AUTHOR_LINE = 14
@@ -98,7 +99,7 @@ export function MessageBubble({
     if (!peerUserId) return []
     const o: { key: string; label: string; destructive?: boolean; onPress: () => void }[] = []
     if (onSilencePeerPress) {
-      o.push({ key: 'silence', label: 'Silence user', destructive: true, onPress: () => onSilencePeerPress(peerUserId) })
+      o.push({ key: 'silence', label: BLOCK_COPY.menu, destructive: true, onPress: () => onSilencePeerPress(peerUserId) })
     }
     return o
   }, [peerUserId, onSilencePeerPress])
@@ -165,7 +166,7 @@ export function MessageBubble({
           </Text>
           <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext }}>
             {replyContentSuppressed
-              ? 'Hidden — you silenced this person'
+              ? 'Hidden — you blocked this person'
               : message.reply_to.deleted_at
                 ? 'Deleted message'
                 : message.reply_to.image_url && !message.reply_to.content
@@ -368,7 +369,7 @@ export function MessageBubble({
                 }}
                 numberOfLines={1}
               >
-                {hiddenIncoming ? 'Silenced user' : displayName(message.profiles)}
+                {hiddenIncoming ? 'Blocked user' : displayName(message.profiles)}
               </Text>
             </Pressable>
             {showPeerKebab ? (
