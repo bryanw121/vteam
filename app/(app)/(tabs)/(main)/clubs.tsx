@@ -9,7 +9,7 @@ import { Text, TextInput } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Stack, useRouter } from 'expo-router'
-import { supabase } from '../../../../lib/supabase'
+import { fetchClubList } from '../../../../hooks/club/api'
 import { queryKey, useFocusRefetch, useQuery } from '../../../../lib/query'
 import { useSession } from '../../../../contexts/session'
 import { SignInButton } from '../../../../components/SignInButton'
@@ -24,12 +24,6 @@ import { VIEW } from '../../../../utils/urlViews'
 import type { ClubListItem } from '../../../../types'
 import { ClubRow, ClubTile, memberCount, resolvedMajorCity } from '../../../../components/club/ClubListParts'
 import { useFeedCity } from '../../../../hooks/useFeedCity'
-
-/** List payload: member count; membership embed is added when signed in. */
-const CLUB_LIST_SELECT_BASE =
-  'id, name, description, membership_type, created_by, avatar_url, cover_url, colors, color_layout, created_at, major_city_id, major_cities (id, display_name, city_name, admin_region, country_code), club_members(count)'
-
-const CLUB_LIST_MY_MEMBERSHIP = 'my_membership:club_members(club_id, user_id, role, joined_at)'
 
 const EMPTY_CLUBS: ClubListItem[] = []
 
@@ -62,16 +56,7 @@ export default function ClubsScreen() {
   const listKey = queryKey('clubs', userId)
   const clubsQuery = useQuery<ClubListItem[]>(
     listKey,
-    async () => {
-      let query = supabase
-        .from('clubs')
-        .select(userId ? `${CLUB_LIST_SELECT_BASE}, ${CLUB_LIST_MY_MEMBERSHIP}` : CLUB_LIST_SELECT_BASE)
-        .order('created_at', { ascending: false })
-      if (userId) query = query.eq('my_membership.user_id', userId)
-      const { data, error } = await query
-      if (error) throw error
-      return (data ?? []) as unknown as ClubListItem[]
-    },
+    () => fetchClubList(userId),
     { staleMs: STALE.feed, enabled: isActive && !sessionLoading },
   )
   useFocusRefetch(isActive && !sessionLoading ? listKey : null)
