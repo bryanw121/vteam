@@ -32,7 +32,6 @@ const CLAMPS: Record<string, number> = {
   'components/LocationPickerField.tsx': 2,
   'components/MessageBubble.tsx': 2,
   'components/MyEventsRail.tsx': 1,
-  'components/NotificationPopup.tsx': 2,
   'components/ads/FeedBanner.tsx': 2,
   'components/auth/JoinContextCard.tsx': 1,
   'components/book/CourtGrid.tsx': 1,
