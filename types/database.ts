@@ -3766,6 +3766,8 @@ export type Database = {
       tournament_trophies: {
         Row: {
           awarded_at: string
+          division_id: string | null
+          division_name: string | null
           id: string
           place: number
           team_id: string | null
@@ -3778,6 +3780,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           awarded_at?: string
+          division_id?: string | null
+          division_name?: string | null
           id?: string
           place: number
           team_id?: string | null
@@ -3789,6 +3793,8 @@ export type Database = {
         }
         Update: {
           awarded_at?: string
+          division_id?: string | null
+          division_name?: string | null
           id?: string
           place?: number
           team_id?: string | null
@@ -3799,6 +3805,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tournament_trophies_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_divisions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tournament_trophies_team_id_fkey"
             columns: ["team_id"]
