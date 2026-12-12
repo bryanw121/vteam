@@ -1,11 +1,3 @@
-do $$
-begin
-  if exists (select 1 from pg_extension where extname = 'pg_cron') then
-    perform cron.unschedule(jobid) from cron.job where jobname = 'poll-closed';
-  end if;
-end
-$$;
-
 drop function if exists public.notify_closed_polls();
 drop function if exists public.link_poll_event(uuid, uuid, uuid, boolean);
 drop function if exists public.poll_time_text(timestamptz, text);

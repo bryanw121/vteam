@@ -206,17 +206,6 @@ $$;
 
 revoke all on function public.notify_closed_polls() from public, anon, authenticated;
 
-do $$
-begin
-  if not exists (select 1 from pg_extension where extname = 'pg_cron') then
-    raise notice 'pg_cron not installed; schedule poll-closed manually';
-    return;
-  end if;
-  perform cron.unschedule(jobid) from cron.job where jobname = 'poll-closed';
-  perform cron.schedule('poll-closed', '*/10 * * * *', 'select public.notify_closed_polls()');
-end
-$$;
-
--- The phone and email alerts learn the job in 20261211230100_poll_closed_health_alerts.sql.
+-- The job is scheduled, and the phone and email alerts learn it, in 20261211230100_poll_closed_health_alerts.sql.
 
 select public.note_migration('20261211230000_poll_game_notify.sql');
