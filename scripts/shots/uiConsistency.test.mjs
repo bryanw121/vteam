@@ -163,3 +163,12 @@ test('strict: a count under the baseline fails, and the summary says what to com
   assert.match(md, /ui-consistency-baseline\.next\.json/)
   assert.equal(diffBaseline([r('settings', 'mobile', { 'tap-target-44': 3 })], baseline, { strict: true }).slack, false)
 })
+
+test('field-focus-box: a text field drawing the browser focus box counts, on phone and desktop', () => {
+  const m = { fields: [{ label: 'Message', size: 16, focusBox: true }, { label: 'Search', size: 16, focusBox: false }] }
+  for (const viewport of ['mobile', 'desktop']) {
+    const { counts, examples } = judge(m, { viewport, tokens: [] })
+    assert.deepEqual(counts, { 'field-focus-box': 1 })
+    assert.match(examples['field-focus-box'][0], /Message/)
+  }
+})

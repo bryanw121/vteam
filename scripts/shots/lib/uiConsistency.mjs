@@ -20,6 +20,7 @@ export const RULES = {
   'input-zoom': 'On a phone, a visible text field under 16 px: iPhone Safari zooms the page when it gets focus and stays zoomed (#641). Draw TextInput from components/ui/Text (it floors web fields at 16) and size field styles with font.size.base on web.',
   'card-overflow': 'Something spills out of a card (Nov 30 2026: the share button hung over the card edge and covered the ⋯ menu): a control laid over a card that reaches its edge, two laid-over controls that cover each other, or text wider than its own box. Keep overlays inside the card (8 pt from the edge), give the card room for them, and give text room.',
   'button-shape': 'A filled action (primary, ink or lavender fill, up to 60 pt tall, with a label) that is not a pill. Use Button, or radius.full on the drawn control.',
+  'field-focus-box': 'A text field that draws the browser focus box when focused (Dec 12 2026: a white or black rectangle inside the chat pill while typing on desktop). app/+html.tsx turns it off for text fields; the field shows focus on its own box (the chat pill colours its border).',
   'card-outline': 'A card drawn with a 1 px border-coloured outline and no shadow (#443: the inbox was the last outlined list). Cards sit on the page with theme.shadow.card and no outline (shared.card); inputs, pickers, choices (radio, checkbox), chips and pills are not cards.',
 }
 
@@ -123,6 +124,7 @@ export function judge(m, { viewport, tokens, actionFills = [], outlineColor = nu
     for (const g of m.gutters ?? []) add('page-gutter', `"${g.label}" at ${g.x} px`)
     for (const f of m.fields ?? []) if (f.size < 16) add('input-zoom', `"${f.label}" ${f.size}px`)
   }
+  for (const f of m.fields ?? []) if (f.focusBox) add('field-focus-box', `"${f.label}"`)
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
 }
@@ -342,7 +344,14 @@ export const MEASURE_IN_PAGE = () => {
     const cs = getComputedStyle(el)
     if (cs.visibility === 'hidden' || cs.display === 'none' || Number(cs.opacity) === 0) continue
     const label = (el.getAttribute('aria-label') || el.getAttribute('placeholder') || el.getAttribute('data-testid') || el.tagName).slice(0, 40)
-    fields.push({ label, size: Math.round(parseFloat(cs.fontSize) * 10) / 10 })
+    // The outline it draws when focused (field-focus-box): focus it, read, put focus back.
+    const before = document.activeElement
+    el.focus({ preventScroll: true })
+    const fs = getComputedStyle(el)
+    const focusBox = document.activeElement === el && fs.outlineStyle !== 'none' && parseFloat(fs.outlineWidth) > 0
+    el.blur()
+    if (before && before !== document.body && typeof before.focus === 'function') before.focus({ preventScroll: true })
+    fields.push({ label, size: Math.round(parseFloat(cs.fontSize) * 10) / 10, focusBox })
   }
   return { texts, controls, backs, nativeTitles, cardOverflows, outlined, gutters, fields, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }
