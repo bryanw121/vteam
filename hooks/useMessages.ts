@@ -3,6 +3,7 @@ import { supabase } from '../lib/supabase'
 import { getQueryData, setQueryData, useMutation } from '../lib/query'
 import { useRealtimeChannel } from '../lib/realtime'
 import { CHAT_IMAGES_BUCKET, NETWORK_ERROR_MESSAGE } from '../constants'
+import { failedWriteMessage, isBlockedByRecipientError, isObjectionableError } from '../lib/toast'
 import { useSession } from '../contexts/session'
 import {
   applyMessageUpdate,
@@ -336,6 +337,13 @@ export function useMessages(conversationId: string) {
     }
 
     if (gen !== generation.current) return !sendError
+    if (sendError && (isObjectionableError(sendError) || isBlockedByRecipientError(sendError))) {
+      // Retrying can't help: take it out of the list and say why.
+      pendingSends.current.delete(tempId)
+      setMessages(prev => prev.filter(m => m.id !== tempId))
+      chatAlert('Message not sent', failedWriteMessage(sendError))
+      return false
+    }
     if (sendError || !data) {
       console.error('[useMessages] send error:', sendError?.message)
       setMessages(prev => prev.map(m => (m.id === tempId ? { ...m, _sending: false, _failed: true } : m)))

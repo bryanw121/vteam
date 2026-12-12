@@ -82,11 +82,11 @@ export function ReportSheet({ visible, onDismiss, target, kind, contextId, offer
               accessibilityRole="switch"
               accessibilityState={{ checked: silence }}
             >
-              <Text style={{ flex: 1, fontFamily: theme.fonts.body, fontSize: theme.font.size.md, color: theme.colors.text }}>{`Also silence ${firstName}`}</Text>
+              <Text style={{ flex: 1, fontFamily: theme.fonts.body, fontSize: theme.font.size.md, color: theme.colors.text }}>{`Also block ${firstName}`}</Text>
               <Switch
                 value={silence}
                 onValueChange={setSilence}
-                accessibilityLabel={`Also silence ${firstName}`}
+                accessibilityLabel={`Also block ${firstName}`}
                 testID="report-silence"
                 trackColor={{ false: theme.colors.border, true: theme.colors.primary + '99' }}
               />

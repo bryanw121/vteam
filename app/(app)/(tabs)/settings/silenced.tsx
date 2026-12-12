@@ -40,7 +40,7 @@ export default function SilencedPeopleScreen() {
         }
       >
         <Text style={[shared.caption, { marginBottom: theme.spacing.md }]}>
-          Messages from these people are hidden in chat. They can still message you; this only affects what you see.
+          These people can't message you or send you friend requests, and you don't see their messages, comments or posts.
         </Text>
 
         {loading && entries.length === 0 ? (
@@ -51,7 +51,7 @@ export default function SilencedPeopleScreen() {
           <View style={[shared.card, { alignItems: 'center', paddingVertical: theme.spacing.xl, gap: theme.spacing.sm }]}>
             <Ionicons name="eye-outline" size={40} color={theme.colors.subtext} />
             <Text style={[shared.body, { textAlign: 'center', color: theme.colors.subtext }]}>
-              No silenced users. Long-press a message (or use the ⋮ menu) → Silence user.
+              No one blocked. Long-press a message (or use the ⋮ menu) → Block user, or block from someone's profile.
             </Text>
           </View>
         ) : (
@@ -106,7 +106,7 @@ export default function SilencedPeopleScreen() {
                     })}
                   >
                     <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText }}>
-                      Unsilence
+                      Unblock
                     </Text>
                   </Pressable>
                 </View>

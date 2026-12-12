@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants/theme'
 import { REACTION_EMOJIS } from './MessageBubble'
 import type { MessageWithDetails } from '../types'
+import { BLOCK_COPY } from '../constants/copy'
 
 type Props = {
   visible: boolean
@@ -120,7 +121,7 @@ export function ReactionPicker({
                 style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 }}
               >
                 <Ionicons name="eye-off-outline" size={18} color={theme.colors.error} />
-                <Text style={{ fontSize: theme.font.size.md, color: theme.colors.error }}>Silence user</Text>
+                <Text style={{ fontSize: theme.font.size.md, color: theme.colors.error }}>{BLOCK_COPY.menu}</Text>
               </TouchableOpacity>
             )}
           </View>
