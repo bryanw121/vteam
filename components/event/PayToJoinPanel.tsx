@@ -158,7 +158,7 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
         <View style={{ gap: 6 }}>
           <Text style={styles.label}>{PAY_COPY.emailLabel}</Text>
           <View style={styles.emailRow}>
-            <Text testID="pay-email" style={styles.email} numberOfLines={1} selectable>{pay.email}</Text>
+            <Text testID="pay-email" style={styles.email} selectable>{pay.email}</Text>
             <Pressable
               testID="pay-copy-email"
               onPress={() => { void copy() }}

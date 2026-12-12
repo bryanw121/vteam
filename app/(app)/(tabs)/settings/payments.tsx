@@ -231,7 +231,7 @@ function OpenCreditsCard({ storeId, storeName }: { storeId: string; storeName: s
         {soon > 0 && <Text style={[shared.caption, styles.soon]}>{PAY_SETTINGS_COPY.expiringSoon(soon)}</Text>}
         {data.players.map(p => (
           <View key={p.user_id} style={styles.holder} testID="payment-open-credit-holder">
-            <Text style={styles.storeName} numberOfLines={1}>{p.name}</Text>
+            <Text style={styles.storeName}>{p.name}</Text>
             <Text style={[shared.caption, p.expiring_soon > 0 && styles.soon]}>
               {PAY_SETTINGS_COPY.holder(p.credits, cityDate(new Date(p.next_expires_at), EXPIRY_DATE))}
             </Text>

@@ -16,7 +16,7 @@ export function ScreenHeader({ kicker, title, titleDot, right, onBack, backLabel
     return (
       <View style={[shared.screenHeaderCompact, { paddingTop: (safeTop ? insets.top : 0) + theme.spacing.sm }]}>
         {onBack ? <BackButton onPress={onBack} label={backLabel} variant="pill" testID="screen-header-back" /> : <View style={shared.screenHeaderCompactSide} />}
-        <Text style={shared.screenHeaderCompactTitle} accessibilityRole="header" numberOfLines={1} testID="screen-title">{title}</Text>
+        <Text style={shared.screenHeaderCompactTitle} accessibilityRole="header" testID="screen-title">{title}</Text>
         {right ? <View style={shared.screenHeaderCompactSide}>{right}</View> : <View style={shared.screenHeaderCompactSide} />}
       </View>
     )
