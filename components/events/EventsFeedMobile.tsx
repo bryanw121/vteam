@@ -113,7 +113,8 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
     ) : null
   )
 
-  const railRow = <View style={PAD}>{p.rail}</View>
+  // The rail pads itself (`inset`) so its cards scroll to the screen's edge.
+  const railRow = <>{p.rail}</>
 
   const headerBlock = (
     <View

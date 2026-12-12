@@ -13,6 +13,10 @@ import type { TabBarProps } from '../../types'
  * the page it belongs to (Host on Events, v2 #470), so the bar is the four tabs only.
  * Native and narrow web; wide web has the top bar (components/nav/TopBar).
  */
+/** Fade stops behind the pill: solid from the pill's lower half down, so no feed text shows under it
+ *  (Dec 11 2026: the 8:30pm card read faintly under the bar). `__tests__/tabBarFade.test.ts`. */
+export const TAB_BAR_FADE_STOPS = [0, 0.3, 0.55] as const
+
 export function TabBar({ activeTabIndex, chatUnread, onTabPress, translateY, onLayout, bottomInset }: TabBarProps) {
   return (
     <>
@@ -22,8 +26,8 @@ export function TabBar({ activeTabIndex, chatUnread, onTabPress, translateY, onL
         <View style={[shared.navBarInner, { paddingBottom: Math.max(bottomInset, 10) + 10 }]}>
           <LinearGradient
             pointerEvents="none"
-            colors={[theme.colors.background + '00', theme.colors.background + 'E6', theme.colors.background]}
-            locations={[0, 0.5, 1]}
+            colors={[theme.colors.background + '00', theme.colors.background + 'F2', theme.colors.background]}
+            locations={TAB_BAR_FADE_STOPS}
             style={StyleSheet.absoluteFill}
           />
           <View style={shared.navPill}>

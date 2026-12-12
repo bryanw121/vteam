@@ -339,6 +339,7 @@ export default function EventsScreen() {
     <MyEventsRail
       items={myUpcoming}
       onPressEvent={eventId => router.push(routes.event(eventId))}
+      inset={isMobile ? theme.spacing.lg : 0}
     />
   )
 

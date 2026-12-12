@@ -1,5 +1,6 @@
 What's new to try:
 
+- Cheers: after you pick people, a bar shows how many cheers aren't sent yet, with a button back to the cheers screen to send them.
 - Games near you: the first time you open the app it asks for your location (only while the app is open) and shows games in the nearest city. Say no and it still picks a city for you. Pick a city yourself and it stays.
 - Events only shows vteam games in the city you're looking at.
 - Filter Events by club or host. Your filters are saved for next time.
@@ -24,4 +25,5 @@ Tell us if anything looks off: Profile > Help & feedback.
 - With large text on, nothing gets cut off with "…" anymore on tournament cards, page titles, game times, club names and settings: the words wrap onto another line instead.
 - Small buttons are easier to hit on phones: the menu next to a name in chat, Like and Comment on club posts, Edit profile and a few more now catch a tap a bit around them. They look the same.
 - Joining a paid game no longer flashes "You're going" before you've paid: the pay sheet comes up first.
+- Events is easier to read: today is ringed in the day strip until you pick a day, your signed-up games scroll all the way across, a game you asked to join says "Waiting on host", and nothing shows through under the tab bar.
 - Club polls: when a time poll closes, the club's owners hear which time won. When they post the game, everyone who picked that time hears right away, before the rest of the club.

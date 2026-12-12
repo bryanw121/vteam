@@ -116,7 +116,7 @@ describe('MyEventsRail', () => {
         nowMs={NOW}
       />,
     )
-    expect(screen.getByText('Pending')).toBeTruthy()
+    expect(screen.getByText('Waiting on host')).toBeTruthy()
     expect(screen.getByText('Hosting')).toBeTruthy()
   })
 })
