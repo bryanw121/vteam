@@ -30,6 +30,7 @@ import { TourTarget } from '../../../../components/tour/TourTarget'
 import { useTourWants } from '../../../../contexts/tour'
 import { OneTimeBanner } from '../../../../components/ui'
 import { UpdateBanner } from '../../../../components/UpdateBanner'
+import { useStoreUpdate } from '../../../../hooks/useStoreUpdate'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
 import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, SavedFeedFilter, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
@@ -114,6 +115,7 @@ export default function EventsScreen() {
   // on the happy path, and it re-derives whenever the feed does, so an RSVP made
   // from a feed card lands in the rail without a manual refresh.
   const myUpcoming = useMyUpcomingEvents(events, currentUserId)
+  const storeUpdate = useStoreUpdate()
   const activeFilter = chosenFilter
 
   const filtersTouchedRef = useRef(typeInLink || surfaceInLink)
@@ -407,7 +409,7 @@ export default function EventsScreen() {
 
   const filterChips = (
     <>
-      <UpdateBanner style={isMobile ? shared.feedStaleNoticeMobile : undefined} />
+      <UpdateBanner update={storeUpdate.update} onDismiss={storeUpdate.dismiss} style={isMobile ? shared.feedStaleNoticeMobile : undefined} />
       <OneTimeBanner banner={BANNERS.austinPilot} style={isMobile ? shared.feedStaleNoticeMobile : undefined} />
       <View
         style={{
