@@ -97,7 +97,7 @@ export default function ProgramScoresScreen() {
         >
           <ScrollView
             ref={scrollRef}
-            contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }}
+            contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.xl }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void refresh() }} tintColor={theme.colors.primary} />}
           >
             <View style={{ flexDirection: 'row', gap: theme.spacing.sm, marginBottom: theme.spacing.md }} accessibilityRole="radiogroup">

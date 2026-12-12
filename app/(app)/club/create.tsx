@@ -137,7 +137,7 @@ export default function CreateClubScreen() {
         />
 
         <Text style={[shared.label, { marginBottom: theme.spacing.xs }]}>Who can join?</Text>
-        <View style={{ flexDirection: 'row', gap: theme.spacing.sm, marginBottom: theme.spacing.lg }}>
+        <View role="radiogroup" aria-label="Who can join" style={{ flexDirection: 'row', gap: theme.spacing.sm, marginBottom: theme.spacing.lg }}>
           {([
             { value: 'open' as const, title: 'Open', subtitle: 'Anyone can join' },
             { value: 'invite' as const, title: 'Invite only', subtitle: 'Owner adds members' },
@@ -147,6 +147,8 @@ export default function CreateClubScreen() {
               <TouchableOpacity
                 key={opt.value}
                 onPress={() => setMembershipType(opt.value)}
+                role="radio"
+                aria-checked={active}
                 style={{
                   flex: 1,
                   padding: theme.spacing.md,

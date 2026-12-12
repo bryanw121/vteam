@@ -20,7 +20,7 @@ export const RULES = {
   'input-zoom': 'On a phone, a visible text field under 16 px: iPhone Safari zooms the page when it gets focus and stays zoomed (#641). Draw TextInput from components/ui/Text (it floors web fields at 16) and size field styles with font.size.base on web.',
   'card-overflow': 'Something spills out of a card (Nov 30 2026: the share button hung over the card edge and covered the ⋯ menu): a control laid over a card that reaches its edge, two laid-over controls that cover each other, or text wider than its own box. Keep overlays inside the card (8 pt from the edge), give the card room for them, and give text room.',
   'button-shape': 'A filled action (primary, ink or lavender fill, up to 60 pt tall, with a label) that is not a pill. Use Button, or radius.full on the drawn control.',
-  'card-outline': 'A card drawn with a 1 px border-coloured outline and no shadow (#443: the inbox was the last outlined list). Cards sit on the page with theme.shadow.card and no outline (shared.card); inputs, chips and pills are not cards.',
+  'card-outline': 'A card drawn with a 1 px border-coloured outline and no shadow (#443: the inbox was the last outlined list). Cards sit on the page with theme.shadow.card and no outline (shared.card); inputs, pickers, choices (radio, checkbox), chips and pills are not cards.',
 }
 
 /** Icon fonts draw glyphs, not text: their family and size aren't type choices. */
@@ -116,7 +116,7 @@ export function judge(m, { viewport, tokens, actionFills = [], outlineColor = nu
   for (const o of m.cardOverflows ?? []) add('card-overflow', o)
   for (const b of m.outlined ?? []) {
     // A pill (chip, search field) or a small box (an icon tile) is not a card.
-    if (b.color !== outlineColor || b.radius < 10 || b.radius >= b.h / 2 - 1 || b.w < 120 || b.h < 40) continue
+    if (b.field || b.color !== outlineColor || b.radius < 10 || b.radius >= b.h / 2 - 1 || b.w < 120 || b.h < 40) continue
     add('card-outline', `"${b.label}" ${b.w}×${b.h}, radius ${b.radius}`)
   }
   if (viewport === 'mobile') {
@@ -284,7 +284,12 @@ export const MEASURE_IN_PAGE = () => {
     if (s.borderBottomWidth !== '1px' || s.borderLeftWidth !== '1px' || s.borderRightWidth !== '1px') continue
     if (el.querySelector(':scope > input, :scope > textarea') || el.closest('[role=textbox]') || !visible(el)) continue
     const b = el.getBoundingClientRect()
-    outlined.push({ label: short(el.innerText || el.getAttribute('aria-label') || ''), color: s.borderTopColor, radius: parseFloat(s.borderTopLeftRadius) || 0, w: Math.round(b.width), h: Math.round(b.height) })
+    // A field or a choice is drawn outlined on purpose (#626): a box holding a select or input (the web
+    // time picker), a control that opens a picker (aria-haspopup: the location search), and an option
+    // the player picks (radio, checkbox, aria-checked). Marked so judge() leaves it out.
+    const field = !!el.querySelector('select, input, textarea') || el.matches('[aria-haspopup]')
+      || el.matches('[role=radio], [role=checkbox], [role=switch], [aria-checked]')
+    outlined.push({ field, label: short(el.innerText || el.getAttribute('aria-label') || ''), color: s.borderTopColor, radius: parseFloat(s.borderTopLeftRadius) || 0, w: Math.round(b.width), h: Math.round(b.height) })
   }
 
   // Page gutter (#626): text or a control whose box starts between 2 and 22 px from the window's
@@ -293,8 +298,9 @@ export const MEASURE_IN_PAGE = () => {
   const gutters = []
   const outOfFlow = el => {
     // A full-bleed cover keeps its own padding, a chat room its own bubble edges (Messenger-like),
-    // and a Back control its 44-pt touchable around a smaller chevron.
-    if (el.closest('[data-testid="event-hero"], [data-testid="chat-swipe-area"]')) return true
+    // a Back control its 44-pt touchable around a smaller chevron (whatever its label: Make teams'
+    // "Pins"), and the chat composer its bar's spacing (a bottom bar, fixed on phones).
+    if (el.closest('[data-testid="event-hero"], [data-testid="chat-swipe-area"], [data-testid="screen-header-back"], [data-testid="chat-composer"]')) return true
     for (let a = el; a && a !== document.body; a = a.parentElement) {
       const cs = getComputedStyle(a)
       if (cs.position === 'fixed' || cs.position === 'sticky') return true

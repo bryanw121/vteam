@@ -2,30 +2,9 @@
   "_notes": {
     "about": "Accepted UI consistency findings (#377): screen → viewport → rule → count. Shrink-only: run `npm run ui:baseline` after a fix; never raise a count to get a PR through."
   },
-  "tournaments-program-sheet": {
-    "mobile": {
-      "page-gutter": 7
-    }
-  },
-  "event-people": {
-    "mobile": {
-      "card-outline": 1
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
-  "event-people-balanced": {
-    "desktop": {
-      "card-outline": 1
-    }
-  },
   "event-discussion": {
     "mobile": {
       "tap-target-44": 1
-    },
-    "desktop": {
-      "card-outline": 1
     }
   },
   "host-create-bring": {
@@ -33,139 +12,14 @@
       "tap-target-44": 3
     }
   },
-  "host-create": {
-    "mobile": {
-      "card-outline": 1
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
-  "host-edit": {
-    "mobile": {
-      "card-outline": 1
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
   "host-edit-squarespace": {
     "mobile": {
       "tap-target-44": 1
     }
   },
-  "club-detail": {
-    "mobile": {
-      "page-gutter": 2
-    }
-  },
   "club-poll-composer": {
     "mobile": {
-      "tap-target-44": 2,
-      "page-gutter": 2
-    }
-  },
-  "club-style": {
-    "mobile": {
-      "page-gutter": 4
-    }
-  },
-  "club-edit": {
-    "mobile": {
-      "card-outline": 1,
-      "page-gutter": 1
-    }
-  },
-  "club-delete-dialog": {
-    "mobile": {
-      "page-gutter": 2
-    }
-  },
-  "club-leave-dialog": {
-    "mobile": {
-      "page-gutter": 2
-    }
-  },
-  "find-a-team": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "find-a-team-sheet": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "find-a-team-guest": {
-    "mobile": {
-      "page-gutter": 2
-    }
-  },
-  "club-detail-guest": {
-    "mobile": {
-      "page-gutter": 2
-    }
-  },
-  "club-create": {
-    "mobile": {
-      "card-outline": 2
-    },
-    "desktop": {
-      "card-outline": 2
-    }
-  },
-  "chat-read-all": {
-    "mobile": {
-      "page-gutter": 3
-    }
-  },
-  "chat-list": {
-    "mobile": {
-      "page-gutter": 3
-    }
-  },
-  "chat-conversation": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "chat-delete-dialog": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "chat-game": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "chat-club": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "scorekeeper": {
-    "mobile": {
-      "page-gutter": 3
-    }
-  },
-  "scorekeeper-simple": {
-    "mobile": {
-      "page-gutter": 7
-    }
-  },
-  "scorekeeper-simple-play": {
-    "mobile": {
-      "page-gutter": 7
-    }
-  },
-  "scorekeeper-new": {
-    "mobile": {
-      "card-outline": 1,
-      "page-gutter": 1
-    },
-    "desktop": {
-      "card-outline": 1
+      "tap-target-44": 2
     }
   },
   "admin-metrics": {
@@ -232,61 +86,9 @@
       "card-outline": 8
     }
   },
-  "tournaments-list": {
-    "mobile": {
-      "page-gutter": 6
-    }
-  },
-  "leagues": {
-    "mobile": {
-      "page-gutter": 7
-    }
-  },
-  "tournaments-list-past": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "tournament-results": {
-    "mobile": {
-      "card-outline": 3
-    },
-    "desktop": {
-      "card-outline": 3
-    }
-  },
   "tournament-discussion": {
     "mobile": {
       "tap-target-44": 1
-    }
-  },
-  "tournament-create": {
-    "mobile": {
-      "card-outline": 2
-    },
-    "desktop": {
-      "card-outline": 2
-    }
-  },
-  "tournament-edit": {
-    "mobile": {
-      "card-outline": 1
-    },
-    "desktop": {
-      "card-outline": 1
-    }
-  },
-  "tournament-make-teams-drawn": {
-    "mobile": {
-      "page-gutter": 1
-    }
-  },
-  "privacy": {
-    "mobile": {
-      "card-outline": 2
-    },
-    "desktop": {
-      "card-outline": 3
     }
   }
 }

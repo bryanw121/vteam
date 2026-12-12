@@ -320,7 +320,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
           data={directChats}
           keyExtractor={r => r.conversation_id}
           renderItem={({ item }) => <ConversationListRow {...rowProps(item)} />}
-          contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: tabBarHeight + 16 }}
+          contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: tabBarHeight + 16 }}
           refreshControl={
             <RefreshControl
               refreshing={listRefreshing}

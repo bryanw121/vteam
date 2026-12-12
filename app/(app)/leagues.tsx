@@ -80,7 +80,7 @@ export default function LeaguesScreen() {
           emptyBody="Organizers post new seasons every month or two. This checks their sign-up pages twice a day."
         >
           <ScrollView
-            contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: theme.spacing.xl }}
+            contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.xl }}
             refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => { void refresh() }} tintColor={theme.colors.primary} />}
           >
             <ProgramHostChips programs={all} host={host} onSelect={setHost} />

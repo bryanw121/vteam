@@ -65,7 +65,7 @@ function OfficialHome({ top }: { top: ReactNode }) {
 
   return (
     <View style={shared.screen}>
-      <ScrollView contentContainerStyle={{ padding: theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xxl }}>
+      <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: insets.bottom + theme.spacing.xxl }}>
         <ScreenContainer>
           {top}
           <Text style={[shared.body, { color: theme.colors.subtextStrong, marginTop: theme.spacing.md }]}>

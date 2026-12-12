@@ -178,7 +178,7 @@ export default function NewScoreMatchScreen() {
     <View style={shared.screen}>
       <Stack.Screen options={{ headerShown: false }} />
       <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
-        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xxl }} keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={{ flexGrow: 1, padding: theme.spacing.lg, paddingBottom: insets.bottom + theme.spacing.xxl }} keyboardShouldPersistTaps="handled">
           <ScreenContainer>
             <ScreenHeader safeTop kicker={step === 'numbers' ? 'New match · 1 of 2' : 'New match · 2 of 2'} title={step === 'numbers' ? 'Team numbers' : 'Who serves first?'} onBack={back} />
 
