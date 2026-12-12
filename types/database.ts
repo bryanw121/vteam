@@ -1944,7 +1944,9 @@ export type Database = {
           city: string | null
           ends_at: string | null
           id: string
+          latitude: number | null
           level: string | null
+          longitude: number | null
           note: string | null
           price: string | null
           region: string
@@ -1965,7 +1967,9 @@ export type Database = {
           city?: string | null
           ends_at?: string | null
           id: string
+          latitude?: number | null
           level?: string | null
+          longitude?: number | null
           note?: string | null
           price?: string | null
           region?: string
@@ -1985,7 +1989,9 @@ export type Database = {
           city?: string | null
           ends_at?: string | null
           id?: string
+          latitude?: number | null
           level?: string | null
+          longitude?: number | null
           note?: string | null
           price?: string | null
           region?: string
