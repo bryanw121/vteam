@@ -1775,6 +1775,7 @@ export const shared = StyleSheet.create({
     backgroundColor: colors.card, borderRadius: 22, borderWidth: 1, borderColor: colors.border,
     paddingLeft: 14, paddingRight: spacing.xs, paddingVertical: spacing.xs, minHeight: 40, maxHeight: 120,
   },
+  chatInputPillFocused: { borderColor: colors.primaryText },
   chatInput: { flex: 1, paddingTop: 7, paddingBottom: 7, fontFamily: fonts.body, fontSize: fieldSize(font.size.md), color: colors.text, minHeight: 32 },
   chatSend: { width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', alignSelf: 'flex-end' },
   chatSendOn: { backgroundColor: colors.primary },

@@ -116,6 +116,14 @@ export default function Root({ children }: { children: React.ReactNode }) {
           */
           body { overscroll-behavior-y: contain; }
 
+          /*
+            No browser focus box inside text fields (Dec 12 2026: a white or black rectangle
+            showed inside the chat pill while typing on desktop). Every field draws its own
+            box, the caret shows where you are typing, and fields like chat's colour their
+            border on focus. Buttons, links and checkboxes keep their focus ring for keyboards.
+          */
+          textarea, input:not([type]), input:is([type=text], [type=search], [type=email], [type=password], [type=tel], [type=url], [type=number]) { outline: none; }
+
           html, body { background: ${DOCUMENT_BACKGROUND.light}; color-scheme: light; }
           html[data-theme=dark], html[data-theme=dark] body { background: ${DOCUMENT_BACKGROUND.dark}; color-scheme: dark; }
 
