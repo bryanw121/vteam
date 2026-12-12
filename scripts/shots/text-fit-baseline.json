@@ -1,6 +1,6 @@
 {
   "_notes": {
-    "about": "Accepted text size findings (#605): screen → \"<viewport>@<text size>\" → rule → count. Shrink-only: run `npm run text:baseline` after a fix; never raise a count to get a PR through."
+    "about": "Accepted text size findings (#605): screen \u2192 \"<viewport>@<text size>\" \u2192 rule \u2192 count. Shrink-only: run `npm run text:baseline` after a fix; never raise a count to get a PR through."
   },
   "admin-metrics": {
     "small@huge": {
@@ -760,34 +760,6 @@
     },
     "mobile@largest": {
       "text-spill": 1
-    }
-  },
-  "settings-feedback": {
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
-  "settings-feedback-errors": {
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
     }
   },
   "settings-friends": {
