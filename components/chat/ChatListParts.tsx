@@ -75,7 +75,7 @@ export function ConversationListRow({ row, title, preview, time, avatarUri, onPr
           <Text style={[styles.time, unread > 0 && styles.timeUnread]}>{time}</Text>
         </View>
         <View style={[styles.line, { marginTop: 2 }]}>
-          <Text style={[styles.preview, unread > 0 && styles.previewUnread]} numberOfLines={1}>{preview}</Text>
+          <Text style={[styles.preview, unread > 0 && styles.previewUnread]} numberOfLines={2}>{preview}</Text>
           {unread > 0 && <RowUnread count={unread} />}
         </View>
       </View>

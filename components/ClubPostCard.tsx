@@ -115,7 +115,7 @@ export function ClubPostCard({
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
           <TouchableOpacity onPress={() => author && router.push(routes.profileOf(author.id))}>
-            <Text style={styles.authorName} numberOfLines={1}>{authorName}</Text>
+            <Text style={styles.authorName}>{authorName}</Text>
           </TouchableOpacity>
           <Text style={styles.meta}>{formatPostTime(post.created_at)}</Text>
         </View>
