@@ -26,5 +26,6 @@ alter table public.notifications add constraint notifications_notification_type_
 );
 
 alter table public.club_polls drop column if exists closed_notified_at;
+delete from public.alert_job_expectations where jobname = 'poll-closed';
 
 select public.unnote_migration('20261211120000_poll_game_notify.sql');
