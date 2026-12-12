@@ -91,7 +91,27 @@
       "expo-apple-authentication",
       "expo-notifications",
       "expo-web-browser",
-      "@sentry/react-native"
+      "@sentry/react-native",
+      [
+        "expo-widgets",
+        {
+          "widgets": [
+            {
+              "name": "VTeamNextGame",
+              "displayName": "VTeam",
+              "description": "Your next game, and games near you today.",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./widgets/NextGame.tsx"
+              },
+              "android": null
+            }
+          ]
+        }
+      ]
     ],
     "runtimeVersion": {
       "policy": "fingerprint"

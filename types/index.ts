@@ -3561,3 +3561,8 @@ export type DeviceStore = {
   setItem: (key: string, value: string) => void
   removeItem: (key: string) => void
 }
+
+/** What the home screen widget shows (Dec 12 2026): written by the app, drawn by widgets/NextGame. */
+export type WidgetGame = { title: string; day: string; time: string; place: string; url: string }
+export type WidgetNearby = { title: string; time: string; spots: string; url: string }
+export type WidgetSnapshot = { next: WidgetGame | null; nearby: WidgetNearby[]; nearbyCount: number; findUrl: string }
