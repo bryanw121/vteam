@@ -1,3 +1,4 @@
+-- (Dec 12 2026) Re-applied to beta by #NEXT: closing the duplicate PR #677 rolled back its own down migration on beta, which dropped this file's functions, column, cron job and type check there (same names). Live was never touched.
 -- They picked the time, so they hear first (#673, Dec 11 2026).
 --
 -- Before: a time poll closed with nothing telling its owner, and the game made from it reached the
