@@ -2100,6 +2100,8 @@ export type TournamentMatchRow = Pick<
   | 'id' | 'tournament_id' | 'pool_id' | 'stage' | 'round' | 'match_number' | 'team_a_id' | 'team_b_id'
   | 'court' | 'scheduled_at' | 'status' | 'winner_id' | 'bracket_round_name' | 'is_losers_bracket' | 'ref_team_id'
 > & {
+  /** The division whose bracket this game is in (#623); absent on rows from the public read. */
+  division_id?: string | null
   /** Set scores, in set order. */
   sets: SetScore[]
 }

@@ -1,7 +1,7 @@
-import { isTournamentDecided, parseSets, poolTables, resultWrites, tournamentPodium, winnerFromSets } from '../lib/tournamentResults'
+import { championOf, isTournamentDecided, parseSets, podiumsByDivision, podiumsToShow, podiumWithTeam, poolTables, resultWrites, tournamentPodium, winnerFromSets } from '../lib/tournamentResults'
 import { generateBracket } from '../lib/tournamentBracket'
 import { splitTournaments } from '../utils/tournamentList'
-import type { Tournament, TournamentListItem, TournamentMatchRow } from '../types'
+import type { Tournament, TournamentDivisionRow, TournamentListItem, TournamentMatchRow } from '../types'
 
 const T = (over: Partial<Pick<Tournament, 'format' | 'bracket_type' | 'status'>> = {}) =>
   ({ format: 'bracket', bracket_type: 'single', status: 'published', ...over }) as Pick<Tournament, 'format' | 'bracket_type' | 'status'>
@@ -243,5 +243,71 @@ describe('splitTournaments', () => {
     ], now)
     expect(upcoming.map(t => t.id)).toEqual(['live', 'today', 'later'])
     expect(past.map(t => t.id)).toEqual(['cancelled', 'stale', 'old'])
+  })
+})
+
+// #623 revision: a tournament with divisions (Gold, Silver) runs a bracket per division and
+// crowns a podium in each; one division's games never move teams in another's bracket.
+describe('divisions', () => {
+  const DIVS: TournamentDivisionRow[] = [
+    { id: 'silver', name: 'Silver', display_order: 1, bracket_type: null, third_place_match: null },
+    { id: 'gold', name: 'Gold', display_order: 0, bracket_type: null, third_place_match: null },
+  ]
+  const tagged = (prefix: string, division: string) => bracketMatches(4).map(m => ({
+    ...m, id: `${prefix}${m.id}`, division_id: division,
+    team_a_id: m.team_a_id ? `${prefix}${m.team_a_id}` : null, team_b_id: m.team_b_id ? `${prefix}${m.team_b_id}` : null,
+  }))
+
+  function play(matches: TournamentMatchRow[], tournament: ReturnType<typeof T>) {
+    for (let guard = 0; guard < 20; guard++) {
+      const next = matches.find(m => m.team_a_id && m.team_b_id && !m.winner_id)
+      if (!next) return matches
+      const w = resultWrites({ match: next, winnerId: next.team_a_id as string, matches, tournament, divisions: DIVS })
+      expect(w.blocked).toBeNull()
+      matches = apply(matches, next.id, next.team_a_id as string, w)
+    }
+    return matches
+  }
+
+  it('a semifinal winner moves into its own division\'s final only', () => {
+    const matches = [...tagged('g', 'gold'), ...tagged('s', 'silver')]
+    const semi = matches.find(m => m.division_id === 'silver' && m.round === 1 && m.match_number === 1)!
+    const w = resultWrites({ match: semi, winnerId: semi.team_a_id as string, matches, tournament: T({ status: 'in_progress' }), divisions: DIVS })
+    const silverFinal = matches.find(m => m.division_id === 'silver' && m.round === 2)!
+    expect(w.advances).toEqual([{ matchId: silverFinal.id, column: 'team_a_id', teamId: 'ss1' }])
+  })
+
+  it('is decided once every division is, with a podium per division in display order', () => {
+    const tournament = T({ status: 'in_progress' })
+    let matches = play(tagged('g', 'gold'), tournament)
+    matches = [...matches, ...tagged('s', 'silver')]
+    // Gold is done, Silver isn't: not decided, no podiums to write yet.
+    expect(podiumsByDivision(matches, DIVS, tournament).map(d => [d.division.name, d.podium?.first ?? null])).toEqual([['Gold', 'gs1'], ['Silver', null]])
+    const silverSemi = matches.find(m => m.division_id === 'silver' && m.round === 1)!
+    expect(resultWrites({ match: silverSemi, winnerId: silverSemi.team_a_id as string, matches, tournament, divisions: DIVS }).nextStatus).toBeNull()
+
+    let last: ReturnType<typeof resultWrites> | null = null
+    for (let guard = 0; guard < 20; guard++) {
+      const next = matches.find(m => m.team_a_id && m.team_b_id && !m.winner_id)
+      if (!next) break
+      last = resultWrites({ match: next, winnerId: next.team_a_id as string, matches, tournament, divisions: DIVS })
+      matches = apply(matches, next.id, next.team_a_id as string, last)
+    }
+    expect(last?.nextStatus).toBe('completed')
+    expect(last?.podium).toBeNull()
+    expect(last?.divisionPodiums?.map(d => [d.division.id, d.podium?.first])).toEqual([['gold', 'gs1'], ['silver', 'ss1']])
+  })
+
+  it('shows decided podiums, the viewer\'s division first, and names a champion for the facts', () => {
+    const podiums = [
+      { division: { id: 'gold', name: 'Gold' }, podium: { first: 'a', second: 'b', thirds: [] } },
+      { division: { id: 'silver', name: 'Silver' }, podium: { first: 'c', second: 'd', thirds: ['e'] } },
+      { division: { id: 'bronze', name: 'Bronze' }, podium: null },
+    ]
+    expect(podiumsToShow(podiums, 'e').map(d => d.division.id)).toEqual(['silver', 'gold'])
+    expect(podiumsToShow(podiums, null).map(d => d.division.id)).toEqual(['gold', 'silver'])
+    expect(podiumWithTeam(podiums, 'd')?.first).toBe('c')
+    expect(podiumWithTeam(podiums, 'z')).toBeNull()
+    expect(championOf(null, podiums)).toBe('a')
   })
 })

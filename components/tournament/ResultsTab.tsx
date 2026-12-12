@@ -5,10 +5,10 @@ import type { RefreshControlProps } from 'react-native'
 import { shared, theme } from '../../constants'
 import { Button } from '../Button'
 import { EmptyState } from '../ui'
-import type { Podium, PoolStandings, StandingRow, Tournament, TournamentMatchRow, TournamentTeam } from '../../types'
+import type { DivisionPodium, Podium, PoolStandings, StandingRow, Tournament, TournamentMatchRow, TournamentTeam } from '../../types'
 import { BracketView } from './BracketView'
 import { StandingsTable } from './StandingsTable'
-import { PodiumCard } from './PodiumCard'
+import { Podiums } from './Podiums'
 import { ts } from './tournamentStyles'
 import { Spinner } from '../ui/Spinner'
 
@@ -27,6 +27,9 @@ type Props = {
   /** Whole-field table (round robin), or null. */
   overall: StandingRow[] | null
   podium: Podium | null
+  /** One per division when the tournament has them (#623). */
+  divisionPodiums?: DivisionPodium[]
+  myTeamId?: string | null
   /** Organizer, pool + bracket format: the seeds the bracket would get now, or null when not offered. */
   seedPreview: { teamId: string; label: string }[] | null
   /** Pool matches still unplayed (warns before seeding). */
@@ -61,7 +64,7 @@ export function ResultsTab(p: Props) {
         <EmptyState icon="podium-outline" title="No results yet" body="Standings and the bracket show up here once the schedule is out." />
       )}
 
-      {visible && p.podium && <PodiumCard podium={p.podium} teamName={p.teamName} />}
+      {visible && <Podiums podium={p.podium} divisionPodiums={p.divisionPodiums ?? []} myTeamId={p.myTeamId ?? null} teamName={p.teamName} />}
 
       {p.seedPreview && (
         <View style={[ts.card, { gap: theme.spacing.sm }]} testID="seed-bracket-card">

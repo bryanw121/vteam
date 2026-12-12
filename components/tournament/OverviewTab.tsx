@@ -12,9 +12,10 @@ import { Button } from '../Button'
 import type {
   MyTournamentResult, Podium, Tournament, TournamentBracketType, TournamentCommentWithAuthor, TournamentFormat, TournamentPrize, TournamentRules, TournamentTeam, TournamentTeamWithRoster,
 } from '../../types'
-import type { PendingInvite } from '../../types'
+import type { DivisionPodium, PendingInvite } from '../../types'
 import { MiniButton } from './TournamentBits'
-import { PodiumCard } from './PodiumCard'
+import { Podiums } from './Podiums'
+import { championOf } from '../../lib/tournamentResults'
 import { TournamentFacts, TournamentWhenWhere, YourTeamCard } from './TournamentSummary'
 import { ts } from './tournamentStyles'
 import { VenmoPayButton } from '../VenmoPayButton'
@@ -55,6 +56,9 @@ type Props = {
   /** The facts at the top (#623). */
   registeredTeams: number
   podium: Podium | null
+  /** One per division when the tournament has them (#623). */
+  divisionPodiums?: DivisionPodium[]
+  myTeamId?: string | null
   teamName: (id: string | null) => string
   /** How the viewer's team did, once it has played. */
   myResult: MyTournamentResult | null
@@ -73,9 +77,9 @@ export function OverviewTab(p: Props) {
   const phases = phasesFor(tournament.format as TournamentFormat, tournament.bracket_type as TournamentBracketType | null)
   return (
     <ScrollView contentContainerStyle={ts.scrollContent} showsVerticalScrollIndicator={false} refreshControl={p.refreshControl}>
-      <TournamentFacts tournament={tournament} registeredTeams={p.registeredTeams} champion={p.podium?.first ? p.teamName(p.podium.first) : null} />
+      <TournamentFacts tournament={tournament} registeredTeams={p.registeredTeams} champion={championOf(p.podium, p.divisionPodiums) ? p.teamName(championOf(p.podium, p.divisionPodiums)) : null} />
       <TournamentWhenWhere tournament={tournament} now={Date.now()} />
-      {tournament.status === 'completed' && p.podium && <PodiumCard podium={p.podium} teamName={p.teamName} />}
+      {tournament.status === 'completed' && <Podiums podium={p.podium} divisionPodiums={p.divisionPodiums ?? []} myTeamId={p.myTeamId ?? null} teamName={p.teamName} />}
       {myTeam && p.myResult && <YourTeamCard teamName={myTeam.name} result={p.myResult} nameOf={p.teamName} />}
 
       {/* Solo sign-up (#282): players join alone; the organizer makes the teams. */}
