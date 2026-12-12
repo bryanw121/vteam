@@ -5,6 +5,8 @@ import { Spinner } from '../ui/Spinner'
 import { shared, theme } from '../../constants'
 import { hitV } from '../../utils/hitArea'
 import type { EventCardVariant } from '../../types'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 
 type Props = {
   variant: EventCardVariant
@@ -21,6 +23,8 @@ const HIT_ROW = hitV(28)
 /** The card's Join / Going ✓ button (the same word as the event page's footer), or the status pill that replaces it. */
 export function RsvpButton({ variant, isAttending, awaiting, loading, onToggle }: Props) {
   const hero = variant === 'hero'
+  // Offline (#556): Join / Going stay visible but can't be tapped; nothing is queued.
+  const offline = useNeedsConnection()
   const box = hero ? shared.ecRsvpHero : shared.ecRsvpRow
   const text = hero ? shared.ecRsvpTextHero : shared.ecRsvpTextRow
   if (awaiting) {
@@ -41,14 +45,16 @@ export function RsvpButton({ variant, isAttending, awaiting, loading, onToggle }
         e.stopPropagation?.()
         onToggle()
       }}
-      disabled={loading}
+      disabled={loading || offline}
       accessibilityRole="button"
-      accessibilityState={{ disabled: loading, busy: loading }}
+      accessibilityState={{ disabled: loading || offline, busy: loading }}
+      accessibilityHint={offline ? NEEDS_CONNECTION_COPY.hint : undefined}
+      testID={offline ? 'rsvp-needs-connection' : undefined}
       activeOpacity={0.75}
       // 44-pt tap target around the drawn pill (#386, #388).
       style={hero ? HIT_HERO : HIT_ROW}
     >
-      <View style={[box, isAttending ? shared.ecRsvpOff : { backgroundColor: onFill, borderColor: onFill }]}>
+      <View style={[box, isAttending ? shared.ecRsvpOff : { backgroundColor: onFill, borderColor: onFill }, offline && { opacity: 0.45 }]}>
         {loading
           ? <Spinner size="small" color={ink} />
           : <Text style={[text, { color: ink }]}>{isAttending ? 'Going ✓' : 'Join'}</Text>}

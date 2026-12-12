@@ -8,6 +8,8 @@ import { Spinner } from '../ui/Spinner'
 import { shared, theme } from '../../constants'
 import type { ChatComposerBandProps, ChatComposerProps } from '../../types'
 import type { TextInputInstance } from 'react-native'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 
 /** The strip above the input for a reply or an edit: icon, what it is, the quoted text, and ✕. */
 function ComposerBand({ icon, title, body, cancelLabel, onCancel }: ChatComposerBandProps) {
@@ -37,6 +39,8 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
   const insets = useSafeAreaInsets()
   const c = composer
   const busy = c.sending || c.uploadingImage
+  // Offline (#556): the message stays typed; Send waits for a connection.
+  const offline = useNeedsConnection()
   return (
     <>
       {c.replyTo ? (
@@ -110,11 +114,12 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
           />
           <TouchableOpacity
             onPress={() => void c.send()}
-            disabled={!c.canSend}
+            disabled={!c.canSend || offline}
             style={[hitSquare(32), { alignSelf: 'flex-end' }]}
             accessibilityRole="button"
             accessibilityLabel={c.editingMessage ? 'Save edit' : 'Send'}
-            accessibilityState={{ disabled: !c.canSend, busy }}
+            accessibilityState={{ disabled: !c.canSend || offline, busy }}
+            accessibilityHint={offline ? NEEDS_CONNECTION_COPY.hint : undefined}
           >
             <View style={[shared.chatSend, c.canSend && shared.chatSendOn]}>
             {busy ? (

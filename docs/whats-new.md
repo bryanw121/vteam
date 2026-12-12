@@ -22,11 +22,11 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Every game says its day: Search, Games I played, Games I host and club pages group games under the day, like Events. Games that are over say who went instead of spots left.
 - Hosting a game: the venue list shows places in your city only, and picking one puts the game in your city's feed. Book a court shows where we have court calendars (Austin for now).
 - Text can go much bigger: Profile > Display has a slider up to 200%, with a preview that changes as you slide.
-- With large text on, nothing gets cut off with "…" anymore on tournament cards, page titles, game times, club names and settings: the words wrap onto another line instead.
+- With large text on, nothing gets cut off with "…" anymore on names, tournament cards, page and chat titles, your profile line, game times, club names and settings: the words wrap onto another line instead.
 - Small buttons are easier to hit on phones: the menu next to a name in chat, Like and Comment on club posts, Edit profile and a few more now catch a tap a bit around them. They look the same.
 - Joining a paid game no longer flashes "You're going" before you've paid: the pay sheet comes up first.
 - Events is easier to read: today is ringed in the day strip until you pick a day, your signed-up games scroll all the way across, a game you asked to join says "Waiting on host", and nothing shows through under the tab bar.
 - Club polls: when a time poll closes, the club's owners hear which time won. When they post the game, everyone who picked that time hears right away, before the rest of the club.
 - Pages line up: clubs, leagues, tournaments, chats and the scorekeeper now keep the same space from the screen edge as everywhere else, and club pages no longer run cards edge to edge.
 - Tournaments with divisions (Gold, Silver…) now crown a champion in each, and trophies on your profile say which division you won in. Live-score tournaments show each division's podium once its final is in.
-- Bigger text sizes: names, page titles, your profile line and a few labels now wrap instead of getting cut off.
+- Offline: the bar says so and how old the screen is; Join, Leave, Send and cheers wait for a connection, then "Back online".
