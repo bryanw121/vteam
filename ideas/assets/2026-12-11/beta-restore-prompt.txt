@@ -1,0 +1,40 @@
+Paste this into a Claude session on your computer that has Claude in Chrome.
+
+GOAL: put the merged #676 migration back on the vteam BETA Supabase project. A duplicate PR (#677, closed without merging) rolled its own copy back on beta at 04:33 UTC Dec 12 and dropped the same objects, so beta is now missing what live has and every PR's CI fails the drift check.
+
+SAFETY STOP: only ever run SQL on the project named "vteam beta" (ref uifolvbwtrbcmfrvelnl). If the project header says "Vteam" (ref rmelsdqgrpfjzqisycdl, live), STOP and do nothing.
+
+1. Open https://supabase.com/dashboard/project/uifolvbwtrbcmfrvelnl/sql/new in Chrome. If it asks you to sign in, ask me to take control and sign in; never type a password.
+2. Confirm the page header says "vteam beta". If not, stop.
+3. Paste this SQL exactly and click Run. It fetches the merged migration files from GitHub, pinned to the merge commit, so nothing is retyped:
+
+do $do$
+declare
+  base text := 'https://raw.githubusercontent.com/bryanw121/vteam/5bf25f1d6833f5a0cf8121ae2e55b9d0bb0bc056/supabase/migrations/';
+  up text;
+  down text;
+begin
+  select content into up from extensions.http_get(base || '20261211120000_poll_game_notify.sql');
+  select content into down from extensions.http_get(base || '20261211120000_poll_game_notify.down.sql');
+  if up is null or position('notify_closed_polls' in up) = 0 then
+    raise exception 'could not fetch the migration';
+  end if;
+  perform beta_meta.apply_pr_migration(676, '20261211120000_poll_game_notify.sql', up, down);
+  perform beta_meta.complete_pr(676);
+end
+$do$;
+
+4. Then run this check and read the result:
+
+select (select count(*) from pg_proc where proname = 'link_poll_event') as link_fns,
+       (select count(*) from pg_proc where proname = 'notify_closed_polls') as close_fn,
+       (select count(*) from information_schema.columns where table_name = 'club_polls' and column_name = 'closed_notified_at') as col,
+       (select count(*) from cron.job where jobname = 'poll-closed') as cron_job;
+
+SUCCESS looks like: link_fns = 2, close_fn = 1, col = 1, cron_job = 1, and no error in step 3.
+If step 3 errors with "changed no schema objects", the objects are already there: just run step 4.
+Afterwards tell me the four numbers. Then the beta schedule for the new job: run
+
+select cron.alter_job((select jobid from cron.job where jobname = 'poll-closed'), schedule := '25 * * * *');
+
+(beta runs timers less often; scripts/beta-cron-schedules.sql has the same line).
