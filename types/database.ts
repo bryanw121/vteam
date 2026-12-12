@@ -657,6 +657,7 @@ export type Database = {
       }
       club_polls: {
         Row: {
+          closed_notified_at: string | null
           closes_at: string | null
           created_at: string
           event_id: string | null
@@ -666,6 +667,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          closed_notified_at?: string | null
           closes_at?: string | null
           created_at?: string
           event_id?: string | null
@@ -674,6 +676,7 @@ export type Database = {
           post_id: string
         }
         Update: {
+          closed_notified_at?: string | null
           closes_at?: string | null
           created_at?: string
           event_id?: string | null
@@ -4722,10 +4725,20 @@ export type Database = {
         Args: { p_choice: string; p_event_id: string }
         Returns: number
       }
-      link_poll_event: {
-        Args: { p_event_id: string; p_post_id: string }
-        Returns: undefined
-      }
+      link_poll_event:
+        | {
+            Args: { p_event_id: string; p_post_id: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              p_event_id: string
+              p_notify_voters: boolean
+              p_option_id: string
+              p_post_id: string
+            }
+            Returns: number
+          }
       mark_all_conversations_read: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4838,6 +4851,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      notify_closed_polls: { Args: Record<PropertyKey, never>; Returns: number }
       payment_credit_lifetime: {
         Args: Record<PropertyKey, never>
         Returns: string
