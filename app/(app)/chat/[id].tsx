@@ -5,6 +5,7 @@ import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import type { TextInputInstance } from 'react-native'
 import { ReportSheet } from '../../../components/ReportSheet'
 import { theme, shared } from '../../../constants'
+import { BLOCK_COPY } from '../../../constants/copy'
 import { Text } from '../../../components/ui/Text'
 import { useSession } from '../../../contexts/session'
 import { useMessages } from '../../../hooks/useMessages'
@@ -105,9 +106,9 @@ export default function ChatRoomScreen() {
   const { ask } = confirmDialog
   const confirmSilenceUser = useCallback((senderId: string) => {
     setTimeout(() => ask({
-      title: 'Silence this user?',
-      body: 'Their chat messages will be hidden. Games and club activity stay the same. Undo anytime under Profile → Silenced people.',
-      confirmLabel: 'Silence',
+      title: 'Block this user?',
+      body: BLOCK_COPY.body,
+      confirmLabel: BLOCK_COPY.confirm,
       onConfirm: () => { void silenceUser(senderId) },
     }), 0)
   }, [ask, silenceUser])
@@ -130,7 +131,7 @@ export default function ChatRoomScreen() {
     return [
       { key: 'profile', label: 'View profile', onPress: () => router.push(routes.profileOf(oid)) },
       { key: 'report', label: 'Report player', destructive: true, onPress: () => setReportOpen(true) },
-      { key: 'silence', label: 'Silence user', destructive: true, onPress: () => confirmSilenceUser(oid) },
+      { key: 'silence', label: BLOCK_COPY.menu, destructive: true, onPress: () => confirmSilenceUser(oid) },
     ]
   }, [convRow, myId, router, confirmSilenceUser])
 

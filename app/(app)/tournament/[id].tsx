@@ -7,6 +7,7 @@ import { PODIUM_LABELS, publicViewCopy, TOURNAMENT_TABS } from '../../../constan
 import type { TournamentTabName } from '../../../types'
 import { useSession } from '../../../contexts/session'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
+import { useHideBlocked } from '../../../hooks/useHideBlocked'
 import { notifyInfo } from '../../../utils/notify'
 import { useTournamentActions } from '../../../hooks/tournament/useTournamentActions'
 import { useTournamentData } from '../../../hooks/tournament/useTournamentData'
@@ -95,11 +96,13 @@ export default function TournamentDetailScreen() {
   const [showSeeds, setShowSeeds] = useState(false)
 
   // ── Derived ────────────────────────────────────────────────────────────────
+  const hideBlocked = useHideBlocked()
   const tournament = core.data?.tournament ?? null
   const rules = core.data?.rules ?? null
   const prizes = core.data?.prizes ?? []
   const teams = teamsQ.data ?? []
-  const comments = commentsQ.data?.rows ?? EMPTY_COMMENTS
+  const commentRows = commentsQ.data?.rows
+  const comments = useMemo(() => hideBlocked(commentRows ?? EMPTY_COMMENTS, c => c.user_id), [commentRows, hideBlocked])
   const myTeam = mine.data?.team ?? null
   const isCreator = !!(userId && tournament?.created_by === userId)
   const registrationOpen = !!tournament

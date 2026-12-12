@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ScrollViewInstance } from 'react-native'
 import { useEventComments } from './useEventComments'
+import { useHideBlocked } from '../useHideBlocked'
 import { useKeyboardInset } from './useKeyboardInset'
 import { mentionTargets } from '../../utils/eventDetail'
 import type { EventData, Profile } from '../../types'
@@ -20,7 +21,11 @@ export function useEventDiscussion(data: EventData, opts: { isHostOrCohost: bool
     // scrollToEnd can fail before layout; delay a frame.
     requestAnimationFrame(() => scrollRef.current?.scrollToEnd({ animated }))
   }, [])
-  const discussion = useEventComments(data, { isHostOrCohost: opts.isHostOrCohost, onPosted: () => scrollToBottom(true) })
+  const comments = useEventComments(data, { isHostOrCohost: opts.isHostOrCohost, onPosted: () => scrollToBottom(true) })
+  // Blocked people's comments are hidden (App Review 1.2); the blocks are read only once the tab opens.
+  const hideBlocked = useHideBlocked(opts.active)
+  const shownComments = useMemo(() => hideBlocked(comments.comments, c => c.user_id), [comments.comments, hideBlocked])
+  const discussion = useMemo(() => ({ ...comments, comments: shownComments }), [comments, shownComments])
   useEffect(() => {
     if (keyboardInset <= 0) return
     const t = setTimeout(() => scrollRef.current?.scrollToEnd({ animated: true }), 64)

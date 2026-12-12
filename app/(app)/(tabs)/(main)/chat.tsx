@@ -6,6 +6,7 @@ import { Image } from 'expo-image'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter, Stack } from 'expo-router'
 import { theme, shared, CHAT_TAB_INDEX } from '../../../../constants'
+import { BLOCK_COPY } from '../../../../constants/copy'
 import { markAllConversationsRead, useConversations } from '../../../../hooks/useConversations'
 import { toast } from '../../../../lib/toast'
 import { track } from '../../../../lib/analytics'
@@ -216,9 +217,9 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
   const silenceConfirm = useConfirmDialog('silence-dialog')
   function confirmSilenceFromList(otherUserId: string, label: string) {
     silenceConfirm.ask({
-      title: `Silence ${label}?`,
-      body: 'Their chat messages will be hidden. Games and club activity stay the same. Undo anytime under Profile → Silenced people.',
-      confirmLabel: 'Silence',
+      title: `Block ${label}?`,
+      body: BLOCK_COPY.body,
+      confirmLabel: BLOCK_COPY.confirm,
       onConfirm: () => { void silenceUser(otherUserId) },
     })
   }
@@ -277,7 +278,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
           <Ionicons name="chatbubbles-outline" size={48} color={theme.colors.border} />
           <Text style={[shared.body, { marginTop: theme.spacing.md, color: theme.colors.subtext, textAlign: 'center', paddingHorizontal: theme.spacing.xl }]}>
             {conversations.length > 0
-              ? 'No conversations here. Direct chats with people you silenced stay hidden until you unsilence them under Profile → Silenced people.'
+              ? 'No conversations here. Direct chats with people you blocked stay hidden until you unblock them under Profile → Blocked people.'
               : 'No messages yet.\nTap New to start a conversation.'}
           </Text>
         </View>
