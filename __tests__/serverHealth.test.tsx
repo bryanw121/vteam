@@ -176,10 +176,22 @@ describe('ServerStatusBar and ScreenState (#289)', () => {
     expect(queryByTestId('server-status-bar')).toBeNull()
   })
 
-  it('says offline when the connection is the problem', () => {
+  it('says offline when the connection is the problem, and how old the screen is (#556)', () => {
     const { getByText } = render(<ServerStatusBar />)
     act(() => { reportRequest('network'); reportRequest('network') })
-    expect(getByText(SERVER_DOWN_COPY.barOffline)).toBeTruthy()
+    expect(getByText(SERVER_DOWN_COPY.barOfflineTitle)).toBeTruthy()
+    expect(getByText(/^Showing what was saved (at .+|on this device)\. Times and spots may be out of date\.$/)).toBeTruthy()
+  })
+
+  it('says "Back online · updated" for a moment when the connection returns (#556)', () => {
+    jest.useFakeTimers()
+    const { queryByTestId } = render(<ServerStatusBar />)
+    act(() => { reportRequest('network'); reportRequest('network') })
+    act(() => { reportRequest('ok') })
+    expect(queryByTestId('server-status-back-online')).not.toBeNull()
+    act(() => { jest.advanceTimersByTime(2100) })
+    expect(queryByTestId('server-status-back-online')).toBeNull()
+    jest.useRealTimers()
   })
 
   it('ScreenState replaces the generic error with the server-down state and Try again', () => {

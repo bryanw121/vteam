@@ -30,3 +30,4 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Pages line up: clubs, leagues, tournaments, chats and the scorekeeper now keep the same space from the screen edge as everywhere else, and club pages no longer run cards edge to edge.
 - Tournaments with divisions (Gold, Silver…) now crown a champion in each, and trophies on your profile say which division you won in. Live-score tournaments show each division's podium once its final is in.
 - Bigger text sizes: names, page titles, your profile line and a few labels now wrap instead of getting cut off.
+- Offline: the bar says you're offline and when the screen was saved; Join, Leave, Send and Submit cheers wait for a connection instead of failing; "Back online · updated" when it returns.

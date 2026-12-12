@@ -50,6 +50,17 @@ export const SERVER_DOWN_COPY = {
   stateBody: "It's our server, not your connection. We'll keep trying and show this as soon as it's back.",
   stateOfflineTitle: "You're offline",
   stateOfflineBody: 'Check your connection. This will load as soon as you are back online.',
+  /** The bar while offline (#556): what's on screen is what this device saved. */
+  barOfflineTitle: "You're offline",
+  savedAt: (time: string) => `Showing what was saved at ${time}. Times and spots may be out of date.`,
+  savedEarlier: 'Showing what was saved on this device. Times and spots may be out of date.',
+  backOnline: 'Back online · updated',
+} as const
+
+/** Write controls while offline (#556): disabled, never queued. */
+export const NEEDS_CONNECTION_COPY = {
+  action: 'Needs a connection',
+  hint: 'You are offline. Try again when you are back online.',
 } as const
 /** The error screen after a render error (#316). */
 export const CRASH_COPY = {
