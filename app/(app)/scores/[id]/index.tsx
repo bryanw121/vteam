@@ -17,7 +17,8 @@ import { VIEW } from '../../../../utils/urlViews'
 import { routes } from '../../../../utils/routes'
 import { openExternalUrl } from '../../../../lib/openExternalUrl'
 import { Button } from '../../../../components/Button'
-import { bracketGroups, bracketRows, liveMatches, poolStandings, sheetExecUrl, upNext } from '../../../../utils/sheetScores'
+import { bracketGroups, bracketRows, liveMatches, poolStandings, sheetExecUrl, sheetPodium, upNext } from '../../../../utils/sheetScores'
+import { PodiumCard } from '../../../../components/tournament/PodiumCard'
 import type { SheetScoresView } from '../../../../types'
 import type { ScrollViewInstance } from 'react-native'
 import { cityTime } from '../../../../utils/cityTime'
@@ -66,6 +67,8 @@ export default function ProgramScoresScreen() {
   const groups = useMemo(() => (state ? bracketGroups(state) : []), [state])
   const division = groups.includes(divisionParam) ? divisionParam : groups[0] ?? ''
   const bracket = useMemo(() => (state && division ? bracketRows(state, division) : []), [state, division])
+  // The division's podium once its final is in (#623): display only, no trophies.
+  const podium = useMemo(() => (state && division ? sheetPodium(state, division) : null), [state, division])
 
   const title = program?.title ?? state?.settings.tournament_name ?? 'Scores'
   const updated = state?.serverTime ? cityTime(new Date(state.serverTime)) : null
@@ -184,6 +187,7 @@ export default function ProgramScoresScreen() {
                         <Chip key={g} label={g} variant="tint" role="radio" active={division === g} onPress={() => setDivision(g)} testID={`scores-division-${g}`} />
                       ))}
                     </View>
+                    {podium ? <PodiumCard podium={podium} teamName={teamName} title={division} testID="scores-podium" /> : null}
                     <BracketView matches={bracket} teamName={teamName} onPressTeam={openTeam} />
                   </>
                 )}

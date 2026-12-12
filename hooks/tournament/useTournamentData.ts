@@ -4,7 +4,7 @@ import { getQueryData, setQueryData, useFocusRefetch, useQuery } from '../../lib
 import { withOlderPage } from '../../utils/commentPages'
 import type { MentionUser, TournamentCommentsPage, TournamentTeamWithRoster } from '../../types'
 import {
-  fetchComments, fetchCommentsPage, fetchMatches, fetchMyRegistration, fetchPools, fetchPublicTournament, fetchTeams,
+  fetchComments, fetchCommentsPage, fetchDivisions, fetchMatches, fetchMyRegistration, fetchPools, fetchPublicTournament, fetchTeams,
   fetchTournamentCore, tournamentKeys,
 } from './api'
 
@@ -61,6 +61,12 @@ export function useTournamentData(id: string, userId: string | null, opts: { loa
     enabled: opts.loadMatches,
   })
 
+  // Divisions load with the matches too (#623); the public copy has none (one podium there).
+  const divisions = useQuery(tournamentKeys.divisions(id), () => fetchDivisions(id), {
+    staleMs: STALE.detail,
+    enabled: opts.loadMatches && !hidden,
+  })
+
   useFocusRefetch(tournamentKeys.core(id))
   useFocusRefetch(hidden ? tournamentKeys.public(id) : null)
   useFocusRefetch(tournamentKeys.teams(id))
@@ -108,6 +114,7 @@ export function useTournamentData(id: string, userId: string | null, opts: { loa
   return {
     core: shown?.core ?? core, teams: shown?.teams ?? teams, comments, mine,
     matches: shown?.matches ?? matches, pools: shown?.pools ?? pools,
+    divisions: hidden ? null : divisions.data ?? null,
     /** Set when the page is the public copy: read-only, with the club to join. */
     publicView,
     mentionableUsers, loadEarlierComments, loadingEarlierComments,

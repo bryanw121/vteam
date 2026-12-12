@@ -444,7 +444,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 ### Direct table and view calls
 
 <details>
-<summary>63 tables/views referenced by code</summary>
+<summary>64 tables/views referenced by code</summary>
 
 | Table or view | Frontend/server call sites |
 |---|---|
@@ -497,6 +497,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `tags` | [`hooks/useTags.ts`](../hooks/useTags.ts) |
 | `tournament_clubs` | [`hooks/tournament/useTournamentDraft.ts`](../hooks/tournament/useTournamentDraft.ts) |
 | `tournament_comments` | [`hooks/tournament/api.ts`](../hooks/tournament/api.ts) |
+| `tournament_divisions` | [`hooks/tournament/api.ts`](../hooks/tournament/api.ts) |
 | `tournament_matches` | [`hooks/tournament/api.ts`](../hooks/tournament/api.ts) |
 | `tournament_pools` | [`hooks/tournament/api.ts`](../hooks/tournament/api.ts) |
 | `tournament_prizes` | [`hooks/tournament/api.ts`](../hooks/tournament/api.ts) |
@@ -536,7 +537,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `cancel_friend_request` | [`hooks/useFriends.ts`](../hooks/useFriends.ts) | [`supabase/migrations/20261028203837_friends.sql`](../supabase/migrations/20261028203837_friends.sql) |
 | `check_rate_limit` | [`supabase/functions/login-with-username/handler.ts`](../supabase/functions/login-with-username/handler.ts)<br>[`supabase/functions/squarespace-store/handler.ts`](../supabase/functions/squarespace-store/handler.ts)<br>[`supabase/functions/squarespace-sync/handler.ts`](../supabase/functions/squarespace-sync/handler.ts) | [`supabase/migrations/20261028120200_rate_limit_core.sql`](../supabase/migrations/20261028120200_rate_limit_core.sql) |
 | `claim_bring_item` | [`hooks/event/useEventBringList.ts`](../hooks/event/useEventBringList.ts) | [`supabase/migrations/20261112190000_event_bring_items.sql`](../supabase/migrations/20261112190000_event_bring_items.sql) |
-| `complete_tournament` | [`hooks/tournament/api.ts`](../hooks/tournament/api.ts) | [`supabase/migrations/20261028205312_tournament_trophies.sql`](../supabase/migrations/20261028205312_tournament_trophies.sql) |
+| `complete_tournament` | [`hooks/tournament/api.ts`](../hooks/tournament/api.ts) | [`supabase/migrations/20261028205312_tournament_trophies.sql`](../supabase/migrations/20261028205312_tournament_trophies.sql)<br>[`supabase/migrations/20261212010000_division_trophies.down.sql`](../supabase/migrations/20261212010000_division_trophies.down.sql)<br>[`supabase/migrations/20261212010000_division_trophies.sql`](../supabase/migrations/20261212010000_division_trophies.sql) |
 | `create_club_poll` | [`hooks/useClubPollActions.ts`](../hooks/useClubPollActions.ts) | [`supabase/migrations/20261113180000_club_polls.sql`](../supabase/migrations/20261113180000_club_polls.sql) |
 | `credit_team_spot` | [`hooks/event/usePayToJoin.ts`](../hooks/event/usePayToJoin.ts) | [`supabase/migrations/20261206010000_team_spot_credit.sql`](../supabase/migrations/20261206010000_team_spot_credit.sql) |
 | `current_user_is_admin` | [`hooks/useAdminMetrics.ts`](../hooks/useAdminMetrics.ts) | [`supabase/migrations/20261028170100_ads.sql`](../supabase/migrations/20261028170100_ads.sql) |

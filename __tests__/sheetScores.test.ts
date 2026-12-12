@@ -1,7 +1,7 @@
 import type { SheetState } from '../types'
 import {
   bracketGroups, bracketRows, clockMinutes, isLosersBracket, liveMatches, parseSheetState, poolStandings, record, roundLabel, setsOf, sheetScoresUrl, teamDetail,
-  teamList, upNext,
+  sheetPodium, teamList, upNext,
 } from '../utils/sheetScores'
 
 /** A trimmed copy of what the Sheet app's `?format=json` returns mid-bracket. */
@@ -218,5 +218,26 @@ describe('double elimination (Texas AO Sunday)', () => {
       ['ref-Gold-SF1', 'upcoming', 'Ref · Gold · Semifinal 1', '12:00 PM · Court 5'],
     ])
     expect(aces.games[2].ref).toBe(true)
+  })
+})
+
+// #623: a Sheet division's podium shows once its final is in (display only, no trophies).
+describe('sheetPodium', () => {
+  const withMatches = (patch: (m: Record<string, unknown>) => Record<string, unknown>) =>
+    parseSheetState({ ...raw, matches: raw.matches.map(m => patch({ ...m })) })
+
+  it('is null while the final is being played', () => {
+    expect(sheetPodium(state, 'Gold')).toBeNull()
+  })
+
+  it('names champion and runner-up from the final, and the semifinal losers third', () => {
+    const done = withMatches(m => (m.match_id === 'Gold-F' ? { ...m, status: 'final', winner: 'Setters' } : m))
+    expect(sheetPodium(done, 'Gold')).toEqual({ first: 'Setters', second: 'Aces', thirds: ['Spikers'] })
+  })
+
+  it('takes third from a third-place game when the desk played one', () => {
+    const done = withMatches(m => (m.match_id === 'Gold-F' ? { ...m, status: 'final', winner: 'Aces' }
+      : m.match_id === 'Gold-3rd place' ? { ...m, team_b: 'Blockers', status: 'final', winner: 'Blockers' } : m))
+    expect(sheetPodium(done, 'Gold')).toEqual({ first: 'Aces', second: 'Setters', thirds: ['Blockers'] })
   })
 })

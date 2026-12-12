@@ -14,7 +14,7 @@ import { RefreshControl } from '../../../components/RefreshControl'
 import { generateSchedule, nextStageStart, scheduleBracket } from '../../../lib/tournamentSchedule'
 import { generateBracket } from '../../../lib/tournamentBracket'
 import { avoidPoolRematches, computeStandings, DEFAULT_TIEBREAKERS, seedsFromPools } from '../../../lib/tournamentStandings'
-import { poolTables as buildPoolTables, myTournamentResult, resultWrites, tournamentPodium } from '../../../lib/tournamentResults'
+import { poolTables as buildPoolTables, myTournamentResult, podiumsByDivision, podiumWithTeam, resultWrites, tournamentPodium } from '../../../lib/tournamentResults'
 import { profileDisplayName } from '../../../utils'
 import { routes } from '../../../utils/routes'
 import { ConfirmDialog, EmptyState, IconButton, ScreenHeader, ScreenState } from '../../../components/ui'
@@ -60,7 +60,7 @@ export default function TournamentDetailScreen() {
   useEffect(() => { if (wantsMatches) setScheduleOpened(true) }, [wantsMatches])
 
   const {
-    core, teams: teamsQ, comments: commentsQ, mine, matches: matchesQ, pools: poolsQ, mentionableUsers,
+    core, teams: teamsQ, comments: commentsQ, mine, matches: matchesQ, pools: poolsQ, divisions: divisionRows, mentionableUsers,
     loadEarlierComments, loadingEarlierComments, publicView,
   } = useTournamentData(
     id, userId, { loadMatches: scheduleOpened || wantsMatches },
@@ -120,6 +120,7 @@ export default function TournamentDetailScreen() {
   // ── Results (pure, from the cached rows) ───────────────────────────────────
   const matches = useMemo(() => matchesQ.data ?? [], [matchesQ.data])
   const pools = useMemo(() => poolsQ.data ?? [], [poolsQ.data])
+  const divisions = useMemo(() => divisionRows ?? [], [divisionRows])
   const teamName = useCallback((tid: string | null) => teams.find(t => t.id === tid)?.name ?? 'TBD', [teams])
   const tiebreakers = rules?.tiebreakers ?? DEFAULT_TIEBREAKERS
   const results = useMemo(() => {
@@ -143,16 +144,18 @@ export default function TournamentDetailScreen() {
     return {
       tables,
       overall,
-      podium: tournamentPodium(matches, tournament, registeredIds, tiebreakers),
+      // With divisions (#623) there is a podium per division instead of one for the tournament.
+      podium: divisions.length > 0 ? null : tournamentPodium(matches, tournament, registeredIds, tiebreakers),
+      divisionPodiums: divisions.length > 0 ? podiumsByDivision(matches, divisions, tournament) : [],
       seedPreview,
       poolMatchesLeft: poolStage.filter(m => !m.winner_id).length,
       bracketExists: bracketRows.length > 0,
     }
-  }, [tournament, teams, matches, pools, isCreator, tiebreakers])
+  }, [tournament, teams, matches, pools, divisions, isCreator, tiebreakers])
 
   const myResult = useMemo(
     () => (myTeam && myTeam.status === 'registered' && results
-      ? myTournamentResult(myTeam.id, matches, results.podium, results.tables, PODIUM_LABELS)
+      ? myTournamentResult(myTeam.id, matches, results.podium ?? podiumWithTeam(results.divisionPodiums, myTeam.id), results.tables, PODIUM_LABELS)
       : null),
     [myTeam, matches, results],
   )
@@ -238,7 +241,7 @@ export default function TournamentDetailScreen() {
 
   async function submitResult(v: { winnerId: string; sets: SetScore[]; forfeit: boolean }): Promise<boolean> {
     if (!tournament || !resultMatch) return false
-    const writes = resultWrites({ match: resultMatch, winnerId: v.winnerId, matches, tournament, teamIds: registeredTeams.map(t => t.id), tiebreakers })
+    const writes = resultWrites({ match: resultMatch, winnerId: v.winnerId, matches, tournament, teamIds: registeredTeams.map(t => t.id), tiebreakers, divisions })
     if (writes.blocked) {
       notifyInfo('Result not saved', writes.blocked)
       return false
@@ -405,6 +408,8 @@ export default function TournamentDetailScreen() {
                 onPublish={() => { void actions.publishTournament.mutate() }}
                 registeredTeams={registeredTeams.length}
                 podium={results?.podium ?? null}
+                divisionPodiums={results?.divisionPodiums ?? []}
+                myTeamId={myTeam?.id ?? null}
                 teamName={teamName}
                 myResult={myResult}
               />
@@ -465,6 +470,8 @@ export default function TournamentDetailScreen() {
                 poolTables={results.tables}
                 overall={results.overall}
                 podium={results.podium}
+                divisionPodiums={results.divisionPodiums}
+                myTeamId={myTeam?.id ?? null}
                 seedPreview={results.seedPreview}
                 poolMatchesLeft={results.poolMatchesLeft}
                 bracketExists={results.bracketExists}
