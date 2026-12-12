@@ -10,7 +10,6 @@ import { markAllConversationsRead, useConversations } from '../../../../hooks/us
 import { toast } from '../../../../lib/toast'
 import { track } from '../../../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../../../constants/analytics'
-import { supabase } from '../../../../lib/supabase'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { useOpenDm } from '../../../../hooks/useOpenDm'
 import { useTabsActive, useTabsShell } from '../../../../contexts/tabs'
@@ -320,7 +319,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
           data={directChats}
           keyExtractor={r => r.conversation_id}
           renderItem={({ item }) => <ConversationListRow {...rowProps(item)} />}
-          contentContainerStyle={{ paddingHorizontal: theme.spacing.md, paddingBottom: tabBarHeight + 16 }}
+          contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: tabBarHeight + 16 }}
           refreshControl={
             <RefreshControl
               refreshing={listRefreshing}

@@ -33,7 +33,7 @@ export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, memb
       {loading ? (
         <Spinner color={theme.colors.primaryText} style={{ marginVertical: theme.spacing.lg }} />
       ) : posts.length === 0 ? (
-        <View style={[shared.card, { marginHorizontal: theme.spacing.md, marginBottom: theme.spacing.md, alignItems: 'center', paddingVertical: theme.spacing.lg, gap: theme.spacing.sm }]}>
+        <View style={[shared.card, { marginBottom: theme.spacing.md, alignItems: 'center', paddingVertical: theme.spacing.lg, gap: theme.spacing.sm }]}>
           <Text style={shared.caption}>No updates yet.</Text>
           {owner && (
             <TouchableOpacity onPress={() => setComposer('post')} accessibilityRole="button">
@@ -42,7 +42,7 @@ export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, memb
           )}
         </View>
       ) : (
-        <View style={{ paddingHorizontal: theme.spacing.md, marginBottom: theme.spacing.md }}>
+        <View style={{ marginBottom: theme.spacing.md }}>
           {posts.map(p => (
             <ClubPostCard
               key={p.id}

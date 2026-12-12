@@ -4,7 +4,7 @@ import { Text, TextInput } from '../../../components/ui/Text'
 import { toast } from '../../../lib/toast'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { useRouter } from 'expo-router'
-import { supabase } from '../../../lib/supabase'
+import { createClub } from '../../../hooks/club/api'
 import { invalidate } from '../../../lib/query'
 import { routes } from '../../../utils/routes'
 import { Input } from '../../../components/Input'
@@ -63,9 +63,9 @@ export default function CreateClubScreen() {
     if (!userId) { requireSignIn(); return }
     setSubmitting(true)
 
-    const { data, error } = await supabase
-      .from('clubs')
-      .insert({
+    let id: string | null
+    try {
+      id = await createClub({
         name: trimmedName,
         description: description.trim() || null,
         membership_type: membershipType,
@@ -73,20 +73,18 @@ export default function CreateClubScreen() {
         major_city_id: majorCity.id,
         ...clubLocationFromPicker(location),
       })
-      .select('id')
-      .single()
-
-    setSubmitting(false)
-
-    if (error) {
+    } catch (error) {
+      setSubmitting(false)
       toast.error("Couldn't create the club", error)
       return
     }
 
-    if (data?.id) {
+    setSubmitting(false)
+
+    if (id) {
       // The Clubs tab caches its list; the new club (and your ownership) must show up there.
       invalidate('clubs')
-      router.replace(routes.club(data.id))
+      router.replace(routes.club(id))
     }
   }
 
@@ -137,7 +135,7 @@ export default function CreateClubScreen() {
         />
 
         <Text style={[shared.label, { marginBottom: theme.spacing.xs }]}>Who can join?</Text>
-        <View style={{ flexDirection: 'row', gap: theme.spacing.sm, marginBottom: theme.spacing.lg }}>
+        <View role="radiogroup" aria-label="Who can join" style={{ flexDirection: 'row', gap: theme.spacing.sm, marginBottom: theme.spacing.lg }}>
           {([
             { value: 'open' as const, title: 'Open', subtitle: 'Anyone can join' },
             { value: 'invite' as const, title: 'Invite only', subtitle: 'Owner adds members' },
@@ -147,6 +145,8 @@ export default function CreateClubScreen() {
               <TouchableOpacity
                 key={opt.value}
                 onPress={() => setMembershipType(opt.value)}
+                role="radio"
+                aria-checked={active}
                 style={{
                   flex: 1,
                   padding: theme.spacing.md,

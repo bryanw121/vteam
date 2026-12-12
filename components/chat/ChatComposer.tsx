@@ -1,4 +1,4 @@
-import { forwardRef } from 'react'
+import { forwardRef, useState } from 'react'
 import { Image, Platform, ScrollView, TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -8,6 +8,8 @@ import { Spinner } from '../ui/Spinner'
 import { shared, theme } from '../../constants'
 import type { ChatComposerBandProps, ChatComposerProps } from '../../types'
 import type { TextInputInstance } from 'react-native'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 
 /** The strip above the input for a reply or an edit: icon, what it is, the quoted text, and ✕. */
 function ComposerBand({ icon, title, body, cancelLabel, onCancel }: ChatComposerBandProps) {
@@ -37,6 +39,10 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
   const insets = useSafeAreaInsets()
   const c = composer
   const busy = c.sending || c.uploadingImage
+  // Offline (#556): the message stays typed; Send waits for a connection.
+  const offline = useNeedsConnection()
+  // The pill's border shows focus (the browser's own focus box is off for text fields, app/+html.tsx).
+  const [focused, setFocused] = useState(false)
   return (
     <>
       {c.replyTo ? (
@@ -81,11 +87,11 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
         </View>
       ) : null}
 
-      <View style={[shared.chatInputBar, { paddingBottom: insets.bottom + theme.spacing.sm }]}>
+      <View testID="chat-composer" style={[shared.chatInputBar, { paddingBottom: insets.bottom + theme.spacing.sm }]}>
         <TouchableOpacity onPress={() => void c.pickImage()} style={shared.chatAttach} accessibilityRole="button" accessibilityLabel="Attach image">
           <Ionicons name="image-outline" size={22} color={theme.colors.subtext} />
         </TouchableOpacity>
-        <View style={shared.chatInputPill}>
+        <View style={[shared.chatInputPill, focused && shared.chatInputPillFocused]} testID="chat-input-pill">
           <TextInput
             ref={inputRef}
             value={c.text}
@@ -95,6 +101,8 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
             placeholderTextColor={theme.colors.subtext}
             accessibilityLabel="Message"
             multiline
+            onFocus={() => setFocused(true)}
+            onBlur={() => setFocused(false)}
             style={shared.chatInput}
             // Web: Enter sends, Shift+Enter inserts a newline. onSubmitEditing
             // doesn't fire reliably for multiline <textarea> on RNW, so handle
@@ -110,11 +118,12 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
           />
           <TouchableOpacity
             onPress={() => void c.send()}
-            disabled={!c.canSend}
+            disabled={!c.canSend || offline}
             style={[hitSquare(32), { alignSelf: 'flex-end' }]}
             accessibilityRole="button"
             accessibilityLabel={c.editingMessage ? 'Save edit' : 'Send'}
-            accessibilityState={{ disabled: !c.canSend, busy }}
+            accessibilityState={{ disabled: !c.canSend || offline, busy }}
+            accessibilityHint={offline ? NEEDS_CONNECTION_COPY.hint : undefined}
           >
             <View style={[shared.chatSend, c.canSend && shared.chatSendOn]}>
             {busy ? (

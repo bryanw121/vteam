@@ -53,16 +53,16 @@ export function ProfileHero({ profile, avatar, actions, trailing, totalCheers, t
       {centered ? (
         <View style={styles.headCentered}>
           {avatar}
-          <Text style={[styles.name, styles.textCentered]} numberOfLines={2}>{profileFullName(profile)}</Text>
-          {line ? <Text style={[styles.subline, styles.textCentered]} numberOfLines={1}>{line}</Text> : null}
+          <Text style={[styles.name, styles.textCentered]}>{profileFullName(profile)}</Text>
+          {line ? <Text style={[styles.subline, styles.textCentered]}>{line}</Text> : null}
           {actions || trailing ? <View style={[styles.headActions, styles.headActionsCentered]}>{actions}{trailing}</View> : null}
         </View>
       ) : (
         <View style={styles.head}>
           {avatar}
           <View style={styles.headText}>
-            <Text style={styles.name} numberOfLines={2}>{profileFullName(profile)}</Text>
-            {line ? <Text style={styles.subline} numberOfLines={1}>{line}</Text> : null}
+            <Text style={styles.name}>{profileFullName(profile)}</Text>
+            {line ? <Text style={styles.subline}>{line}</Text> : null}
             {actions ? <View style={styles.headActions}>{actions}</View> : null}
           </View>
           {trailing ? <View style={styles.trailing}>{trailing}</View> : null}

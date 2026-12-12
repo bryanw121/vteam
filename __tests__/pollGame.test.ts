@@ -65,12 +65,13 @@ describe('club poll api (#673)', () => {
     await expect(fetchPollOption('o')).rejects.toEqual({ message: 'boom' })
   })
 
-  it('links with all four arguments (never the 2-argument version) and returns how many were told', async () => {
+  it('links with all four arguments and returns how many were told; without an option, links only', async () => {
     mockRpc.mockResolvedValue({ data: 6, error: null })
     await expect(linkPollGame('post', 'game', 'opt', true)).resolves.toBe(6)
     expect(mockRpc).toHaveBeenCalledWith('link_poll_event', { p_post_id: 'post', p_event_id: 'game', p_option_id: 'opt', p_notify_voters: true })
     mockRpc.mockResolvedValue({ data: null, error: null })
-    await expect(linkPollGame('post', 'game', null, false)).resolves.toBe(0)
+    await expect(linkPollGame('post', 'game', null, true)).resolves.toBe(0)
+    expect(mockRpc).toHaveBeenLastCalledWith('link_poll_event', { p_post_id: 'post', p_event_id: 'game' })
   })
 
   it('throws on an rpc error', async () => {

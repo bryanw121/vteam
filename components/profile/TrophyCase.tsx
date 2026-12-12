@@ -19,6 +19,8 @@ type Props = {
   own?: boolean
 }
 
+const ORDINALS: Record<number, string> = { 1: '1st', 2: '2nd', 3: '3rd' }
+
 /** Trophies: a medal count per place beside the heading, then the latest trophies as tiles. */
 export function TrophyCase({ trophies = [], own = false }: Props) {
   const place = (n: number) => PLACES.find(p => p.place === n)
@@ -49,7 +51,7 @@ export function TrophyCase({ trophies = [], own = false }: Props) {
               key={t.id}
               style={styles.tile}
               accessible
-              accessibilityLabel={`${place(t.place)?.label ?? ''}, ${t.tournament_title}, with ${t.team_name}`}
+              accessibilityLabel={`${place(t.place)?.label ?? ''}${t.division_name ? ` in ${t.division_name}` : ''}, ${t.tournament_title}, with ${t.team_name}`}
             >
               <View style={[styles.medal, { backgroundColor: place(t.place)?.color ?? theme.colors.border }]}>
                 <Text style={styles.medalText}>{t.place}</Text>
@@ -57,7 +59,8 @@ export function TrophyCase({ trophies = [], own = false }: Props) {
               <View style={{ flex: 1, minWidth: 0 }}>
                 <Text style={styles.tileTitle}>{t.tournament_title}</Text>
                 <Text style={styles.tileSub}>
-                  {cityDate(new Date(t.tournament_date), { month: 'short', year: 'numeric' })}
+                  {/* "1st · Gold · Dec 2026" when it was won in a division (#623). */}
+                  {t.division_name ? `${ORDINALS[t.place]} · ${t.division_name} · ` : ''}{cityDate(new Date(t.tournament_date), { month: 'short', year: 'numeric' })}
                 </Text>
               </View>
             </View>

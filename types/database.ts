@@ -657,6 +657,7 @@ export type Database = {
       }
       club_polls: {
         Row: {
+          closed_notified_at: string | null
           closes_at: string | null
           created_at: string
           event_id: string | null
@@ -666,6 +667,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          closed_notified_at?: string | null
           closes_at?: string | null
           created_at?: string
           event_id?: string | null
@@ -674,6 +676,7 @@ export type Database = {
           post_id: string
         }
         Update: {
+          closed_notified_at?: string | null
           closes_at?: string | null
           created_at?: string
           event_id?: string | null
@@ -1941,7 +1944,9 @@ export type Database = {
           city: string | null
           ends_at: string | null
           id: string
+          latitude: number | null
           level: string | null
+          longitude: number | null
           note: string | null
           price: string | null
           region: string
@@ -1962,7 +1967,9 @@ export type Database = {
           city?: string | null
           ends_at?: string | null
           id: string
+          latitude?: number | null
           level?: string | null
+          longitude?: number | null
           note?: string | null
           price?: string | null
           region?: string
@@ -1982,7 +1989,9 @@ export type Database = {
           city?: string | null
           ends_at?: string | null
           id?: string
+          latitude?: number | null
           level?: string | null
+          longitude?: number | null
           note?: string | null
           price?: string | null
           region?: string
@@ -3763,6 +3772,8 @@ export type Database = {
       tournament_trophies: {
         Row: {
           awarded_at: string
+          division_id: string | null
+          division_name: string | null
           id: string
           place: number
           team_id: string | null
@@ -3775,6 +3786,8 @@ export type Database = {
         ComputedFields: never
         Insert: {
           awarded_at?: string
+          division_id?: string | null
+          division_name?: string | null
           id?: string
           place: number
           team_id?: string | null
@@ -3786,6 +3799,8 @@ export type Database = {
         }
         Update: {
           awarded_at?: string
+          division_id?: string | null
+          division_name?: string | null
           id?: string
           place?: number
           team_id?: string | null
@@ -3796,6 +3811,13 @@ export type Database = {
           user_id?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "tournament_trophies_division_id_fkey"
+            columns: ["division_id"]
+            isOneToOne: false
+            referencedRelation: "tournament_divisions"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "tournament_trophies_team_id_fkey"
             columns: ["team_id"]
@@ -4722,10 +4744,20 @@ export type Database = {
         Args: { p_choice: string; p_event_id: string }
         Returns: number
       }
-      link_poll_event: {
-        Args: { p_event_id: string; p_post_id: string }
-        Returns: undefined
-      }
+      link_poll_event:
+        | {
+            Args: { p_event_id: string; p_post_id: string }
+            Returns: undefined
+          }
+        | {
+            Args: {
+              p_event_id: string
+              p_notify_voters: boolean
+              p_option_id: string
+              p_post_id: string
+            }
+            Returns: number
+          }
       mark_all_conversations_read: {
         Args: Record<PropertyKey, never>
         Returns: number
@@ -4838,6 +4870,7 @@ export type Database = {
         }
         Returns: undefined
       }
+      notify_closed_polls: { Args: Record<PropertyKey, never>; Returns: number }
       payment_credit_lifetime: {
         Args: Record<PropertyKey, never>
         Returns: string

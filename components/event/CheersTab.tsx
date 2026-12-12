@@ -11,6 +11,7 @@ import type { Profile, CheerType, Cheer, IoniconName, PendingCheer, TeamAssignme
 import { profileAvatarSmallUri, profileDisplayName, profileInitial } from '../../utils'
 import type { EventCheersApi, EventData, EventTeamsApi } from '../../types'
 import { Spinner } from '../ui/Spinner'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 
 type CheerPersonCardProps = {
   profile: Profile
@@ -83,6 +84,8 @@ export function CheersTab({ cheers, isEventOver, isAttending, isOwner, data, tea
     cheersSent, cheerSubmitError, submittingCheers, submitCheers, resetCheers, toggleCheer,
   } = cheers
   const { refreshing, refresh: onRefresh, userId } = data
+  // Offline (#556): picks stay; Submit waits for a connection.
+  const offline = useNeedsConnection()
   const { attendees } = data.roster
   const { hasTeams, assignments, numTeams } = teams
   const refresh = <RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.primary} />
@@ -209,6 +212,7 @@ export function CheersTab({ cheers, isEventOver, isAttending, isOwner, data, tea
                 testID="cheers-submit"
                 onPress={submitCheers}
                 loading={submittingCheers}
+                disabled={offline}
               />
             </View>
           ) : null}
