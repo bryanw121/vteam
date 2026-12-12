@@ -40,6 +40,57 @@ export function betaPlan({ prFiles, onBeta, changedNow }) {
   return { rollback: false, apply: files.filter(f => !have.has(f)), why: [] }
 }
 
+const norm = name => name.replace(/^public\./, '').replace(/"/g, '').toLowerCase()
+
+/** Argument types of a function's parameter list ("p_a uuid, p_b boolean default true" → "uuid,boolean"). */
+function argTypes(list) {
+  return list.split(',').map(a => a.trim()).filter(Boolean)
+    .map(a => a.replace(/\s+default\s+.*$/i, '').replace(/^(in|out|inout|variadic)\s+/i, '').split(/\s+/))
+    .map(w => (w.length > 1 ? w.slice(1).join(' ') : w[0]).toLowerCase())
+    .join(',')
+}
+
+/**
+ * Pure: the schema objects a migration's SQL drops, or creates, as keys: `function:name(types)`,
+ * `table:name`, `column:table.col`, `cron:job`. Enough to see one PR's .down.sql reaching for
+ * another migration's objects (below).
+ */
+export function droppedObjects(sql) {
+  const out = new Set()
+  for (const m of sql.matchAll(/drop\s+function\s+(?:if\s+exists\s+)?([\w."]+)\s*\(([^)]*)\)/gi)) out.add(`function:${norm(m[1])}(${argTypes(m[2])})`)
+  for (const m of sql.matchAll(/drop\s+table\s+(?:if\s+exists\s+)?([\w."]+)/gi)) out.add(`table:${norm(m[1])}`)
+  for (const m of sql.matchAll(/alter\s+table\s+(?:only\s+)?([\w."]+)([^;]*);/gi)) {
+    for (const c of m[2].matchAll(/drop\s+column\s+(?:if\s+exists\s+)?([\w"]+)/gi)) out.add(`column:${norm(m[1])}.${norm(c[1])}`)
+  }
+  for (const m of sql.matchAll(/cron\.unschedule\s*\(\s*'([^']+)'/gi)) out.add(`cron:${m[1]}`)
+  for (const m of sql.matchAll(/jobname\s*(?:=|in)\s*\(?\s*'([^']+)'/gi)) if (/unschedule/i.test(sql)) out.add(`cron:${m[1]}`)
+  return out
+}
+
+export function createdObjects(sql) {
+  const out = new Set()
+  for (const m of sql.matchAll(/create\s+(?:or\s+replace\s+)?function\s+([\w."]+)\s*\(([^)]*)\)/gi)) out.add(`function:${norm(m[1])}(${argTypes(m[2])})`)
+  for (const m of sql.matchAll(/create\s+(?:unlogged\s+)?table\s+(?:if\s+not\s+exists\s+)?([\w."]+)/gi)) out.add(`table:${norm(m[1])}`)
+  for (const m of sql.matchAll(/alter\s+table\s+(?:only\s+)?([\w."]+)([^;]*);/gi)) {
+    for (const c of m[2].matchAll(/add\s+column\s+(?:if\s+not\s+exists\s+)?([\w"]+)/gi)) out.add(`column:${norm(m[1])}.${norm(c[1])}`)
+  }
+  for (const m of sql.matchAll(/cron\.schedule\s*\(\s*'([^']+)'/gi)) out.add(`cron:${m[1]}`)
+  return out
+}
+
+/**
+ * Pure (Dec 12 2026): what rolling back a PR would take from other migrations. Closing #677, a
+ * duplicate of #676 that created the same functions, column and cron job, ran #677's .down.sql on
+ * beta and dropped #676's objects there; beta then drifted from live and every PR's checks failed.
+ * `prDowns` are the closing PR's .down.sql texts; `others` the up SQL of migrations on main and in
+ * other PRs on beta. Returns the objects both name, sorted; any means "don't roll back by script".
+ */
+export function rollbackConflicts(prDowns, others) {
+  const dropped = new Set(prDowns.flatMap(sql => [...droppedObjects(sql)]))
+  const created = new Set(others.flatMap(sql => [...createdObjects(sql)]))
+  return [...dropped].filter(k => created.has(k)).sort()
+}
+
 /** Pure: a dollar-quote tag that doesn't occur in any of the texts. */
 export function dollarTag(texts, rand = () => randomBytes(4).toString('hex')) {
   for (;;) {
@@ -66,6 +117,30 @@ async function ledgerFor(pr, token) {
   return [...new Set(all.filter(p => String(p.pr) === String(pr)).map(p => p.migration))]
 }
 
+/** The closing PR's .down.sql texts, from the checkout (the PR's head). */
+function prDownsFor(files) {
+  return files.map(f => {
+    try { return readFileSync(`${DIR}/${f.replace(/\.sql$/, '.down.sql')}`, 'utf8') } catch { return '' }
+  })
+}
+
+/** Up SQL of every migration on main and in the other PRs beta holds (fetched from GitHub's pull refs). */
+async function otherUps(pr, own, token) {
+  const texts = []
+  const show = (ref, file) => { try { return execFileSync('git', ['show', `${ref}:${DIR}/${file}`], { encoding: 'utf8' }) } catch { return '' } }
+  try { execFileSync('git', ['fetch', '--quiet', 'origin', 'main']) } catch { /* the checkout's own copy */ }
+  for (const f of git(['ls-tree', '--name-only', 'origin/main', `${DIR}/`]).map(baseName).filter(f => f.endsWith('.sql') && !f.endsWith('.down.sql') && !own.includes(f))) {
+    texts.push(show('origin/main', f))
+  }
+  const rows = await query(REFS.beta, 'select public.schema_pending_changes() as p', token)
+  for (const p of (rows[0]?.p ?? []).filter(p => String(p.pr) !== String(pr))) {
+    const ref = `refs/remotes/pr/${Number(p.pr)}`
+    try { execFileSync('git', ['fetch', '--quiet', 'origin', `+refs/pull/${Number(p.pr)}/head:${ref}`]) } catch { continue }
+    texts.push(show(ref, p.migration))
+  }
+  return texts
+}
+
 async function main() {
   const mode = process.argv[2]
   const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined }
@@ -79,6 +154,11 @@ async function main() {
   const onBeta = await ledgerFor(pr, token)
   if (mode === 'rollback') {
     if (!onBeta.length) { say(`#${pr} has nothing on beta.`); return }
+    const conflicts = rollbackConflicts(prDownsFor(onBeta), await otherUps(pr, onBeta, token))
+    if (conflicts.length) {
+      say(`::error::Not rolling back #${pr} on beta: its .down.sql drops what another migration on main or in an open PR also creates (${conflicts.join(', ')}). Undo only #${pr}'s own changes by hand (docs/agents/ops.md).`)
+      process.exit(1)
+    }
     await query(REFS.beta, `select beta_meta.rollback_pr(${Number(pr)});`, token)
     say(`### Beta: rolled back #${pr} (${onBeta.join(', ')})`)
     return

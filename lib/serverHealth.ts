@@ -45,9 +45,14 @@ function set(next: ServerHealth): void {
   }
 }
 
+let lastAnsweredMs: number | null = null
+/** When the server last answered (#556), for "Showing what was saved at 4:12 PM". Null before the first answer this run. */
+export function lastAnsweredAt(): number | null { return lastAnsweredMs }
+
 /** Record one request's outcome. Called by `timedFetch`. */
 export function reportRequest(outcome: RequestOutcome): void {
   ensureStarted()
+  if (outcome === 'ok') lastAnsweredMs = Date.now()
   set(nextHealth(state, outcome, Date.now()))
 }
 
@@ -209,6 +214,7 @@ export function __resetServerHealth(): void {
   probeAttempt = 0
   wakeAttempt = null
   probing = false
+  lastAnsweredMs = null
   listeners.clear()
   recoveredListeners.clear()
 }

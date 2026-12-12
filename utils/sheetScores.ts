@@ -1,5 +1,6 @@
 import { LIVE_SCORE_SHEETS, SCOREKEEPING_OFF } from '../constants/liveScores'
 import type {
+  Podium,
   PoolStandings,
   SetScore,
   SheetLiveMatch,
@@ -280,5 +281,34 @@ export function teamDetail(state: SheetState, name: string): SheetTeamDetail | n
     poolSize: state.standings[standing.pool]?.length ?? 0,
     seed: seed ? { division: seed.division, seed: seed.seed } : null,
     games: [...played, ...refs, ...upcoming],
+  }
+}
+
+/**
+ * A Sheet division's podium once its final is decided (#623), for display only (those teams aren't
+ * vteam accounts, so no trophies): the grand final (its second game when played) or the final names
+ * the champion and runner-up; a third-place game's winner is third, else the losers final's loser
+ * (double elimination), else the semifinal losers share third. null until the deciding game is final.
+ */
+export function sheetPodium(state: SheetState, group: string): Podium | null {
+  const games = state.matches.filter(m => m.stage === 'bracket' && m.group === group)
+  const byId = (id: string) => games.find(m => shortId(m) === id)
+  const decided = (m: SheetMatch | undefined) => !!m && m.status === 'final' && !!m.winner && m.winner !== 'TIE'
+  // A played reset (GF2) decides it; otherwise the grand final, or a single-elimination final.
+  const deciding = byId('GF2') ?? byId('GF') ?? byId('F')
+  if (!deciding || !decided(deciding)) return null
+  const loser = (m: SheetMatch) => (m.winner === m.team_a ? m.team_b : m.team_a) ?? null
+  const lf = byId('LF')
+  // A third-place game the desk typed in ("3rd place") names third; else the losers final; else the semifinal losers.
+  const thirdGame = games.find(m => /3rd/i.test(shortId(m)))
+  const thirds = decided(thirdGame)
+    ? [(thirdGame as SheetMatch).winner as string]
+    : decided(lf)
+      ? [loser(lf as SheetMatch)]
+      : games.filter(m => /^SF-?\d*$/.test(shortId(m)) && decided(m)).map(loser)
+  return {
+    first: deciding.winner as string,
+    second: loser(deciding),
+    thirds: thirds.filter((t): t is string => !!t && t !== 'BYE'),
   }
 }

@@ -2,7 +2,7 @@ import { useState, useRef } from 'react'
 import { View, TouchableOpacity } from 'react-native'
 import { Text, TextInput } from '../../components/ui/Text'
 import { useRouter } from 'expo-router'
-import { supabase } from '../../lib/supabase'
+import { signInWithEmail } from '../../hooks/accounts/api'
 import { obfuscateEmail, sendPasswordReset } from '../../lib/passwordReset'
 import { signInWithApple, signInWithGoogle, sendEmailOtp, verifyEmailOtp } from '../../lib/socialAuth'
 import { isUnknownEmailOtpError } from '../../utils/authErrors'
@@ -85,7 +85,7 @@ export default function Login() {
         return
       }
 
-      const { error } = await supabase.auth.signInWithPassword({ email: normalized, password })
+      const error = await signInWithEmail(normalized, password)
       if (error) setErrors({ password: error.status === 429 ? error.message : INCORRECT_EMAIL_OR_PASSWORD })
     } finally {
       setLoading(false)

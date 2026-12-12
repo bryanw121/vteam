@@ -86,7 +86,7 @@ export default function FindATeamScreen() {
   return (
     <View style={shared.screen}>
       <Stack.Screen options={{ headerShown: false }} />
-      <ScrollView contentContainerStyle={{ padding: theme.spacing.md, paddingBottom: theme.spacing.xxl }}>
+      <ScrollView contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: theme.spacing.xxl }}>
         <ScreenContainer>
           <ScreenHeader safeTop kicker={program ? programKicker(program) : 'Find a team'} title={program?.title ?? 'Find a team'} onBack={back} />
           <ScreenState

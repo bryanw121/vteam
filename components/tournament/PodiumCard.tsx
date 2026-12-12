@@ -10,15 +10,16 @@ import { ts } from './tournamentStyles'
 /** Champion, runner-up and third place: on Results, and at the top of Overview once a tournament is finished (#623). */
 const MEDALS = [theme.colors.medalGold, theme.colors.medalSilver, theme.colors.medalBronze]
 
-export function PodiumCard({ podium, teamName }: { podium: Podium; teamName: (id: string | null) => string }) {
+/** `title`: the division's name when the tournament has divisions (#623); else "Podium". */
+export function PodiumCard({ podium, teamName, title, testID = 'tournament-podium' }: { podium: Podium; teamName: (id: string | null) => string; title?: string; testID?: string }) {
   const places: { label: string; ids: string[] }[] = [
     { label: PODIUM_LABELS[0], ids: podium.first ? [podium.first] : [] },
     { label: PODIUM_LABELS[1], ids: podium.second ? [podium.second] : [] },
     { label: PODIUM_LABELS[2], ids: podium.thirds },
   ]
   return (
-    <View style={ts.card} testID="tournament-podium">
-      <Text style={[ts.sectionTitle, { marginBottom: theme.spacing.sm }]}>Podium</Text>
+    <View style={ts.card} testID={testID}>
+      <Text style={[ts.sectionTitle, { marginBottom: theme.spacing.sm }]}>{title ? `Podium · ${title}` : 'Podium'}</Text>
       {places.filter(p => p.ids.length > 0).map((p, i) => (
         <View key={p.label} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 8 }}>
           <View style={{ width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: MEDALS[i] }}>

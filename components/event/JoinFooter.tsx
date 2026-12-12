@@ -10,6 +10,8 @@ import type { AttendanceStatus } from '../../types'
 import type { EventAttendanceApi } from '../../types'
 import { formatCents } from '../../utils/price'
 import { PAY_COPY } from '../../constants/payCopy'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { cityDate, cityTime } from '../../utils/cityTime'
 
 type Props = {
@@ -47,6 +49,9 @@ type Props = {
  */
 export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendance, onLeave, onAddGuest, docScrollActive, bottomInset, onHeightChange, payPriceCents = null, creditJoinLabel = null, onJoinWithCredit, payHeld = null, onJoinPick, joinPickLabel = null, hideAddGuest = false }: Props) {
   const { joining } = attendance
+  // Offline (#556): Join, Leave, waitlist and +1 wait for a connection (never queued: a queued join
+  // could land in a full or paid game later).
+  const offline = useNeedsConnection()
   const action = resolveJoinAction({ ...eventStatus, requiresApproval })
   const signingUp = action === 'join' || action === 'request' || action === 'waitlist' || action === 'rerequest'
   const start = new Date(eventDateMs(eventDate))
@@ -67,7 +72,9 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
       )}
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm }}>
         <View style={{ flex: 1 }}>
-          {action === 'leave' && payHeld ? (
+          {offline ? (
+            <Button label={NEEDS_CONNECTION_COPY.action} onPress={() => {}} disabled style={shared.evFooterButton} variant="secondary" testID="join-needs-connection" />
+          ) : action === 'leave' && payHeld ? (
             <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
               <Button label={payHeld.label} onPress={payHeld.onPress} style={[shared.evFooterButton, { flex: 1.6 }]} variant={payHeld.pending ? 'secondary' : 'primary'} testID="pay-held-button" />
               <Button label={payHeld.giveUpLabel ?? PAY_COPY.giveUp} onPress={onLeave} loading={joining} style={[shared.evFooterButton, { flex: 1 }]} variant="secondary" testID="give-up-spot" />
@@ -114,7 +121,7 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
             />
           )}
         </View>
-        {(eventStatus.isAttending || eventStatus.isOwner) && !payHeld && !hideAddGuest && (
+        {(eventStatus.isAttending || eventStatus.isOwner) && !payHeld && !hideAddGuest && !offline && (
           <TouchableOpacity
             onPress={onAddGuest}
             hitSlop={8}

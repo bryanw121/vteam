@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { ScrollView, View } from 'react-native'
 import { Text, TextInput } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
-import { supabase } from '../../../../lib/supabase'
+import { insertFeedback } from '../../../../hooks/settings/api'
 import { getSessionUser } from '../../../../lib/sessionUser'
 import { emailFeedback } from '../../../../lib/feedback'
 import { toast } from '../../../../lib/toast'
@@ -69,17 +69,16 @@ export default function FeedbackScreen() {
         ? `${bugMeta}\n\n${description.trim()}`
         : description.trim()
 
-      const { data: row, error } = await supabase.from('feedback_submissions').insert({
+      const id = await insertFeedback({
         user_id: user.id,
         kind,
         priority,
         title: title.trim(),
         description: fullDescription,
-      }).select('id').single()
-      if (error) throw error
+      })
       // Saved: that's what the person sees as success. Emailing it to the team
       // happens server-side and never blocks or fails the form.
-      emailFeedback(row.id)
+      emailFeedback(id)
 
       setKind('feature')
       setPriority('medium')
