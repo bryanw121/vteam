@@ -7,6 +7,7 @@ import { TourTarget } from '../tour/TourTarget'
 import { SignInButton } from '../SignInButton'
 import { shared, theme, TABS, TOUR_TARGETS } from '../../constants'
 import { routes } from '../../utils/routes'
+import { SHOW_BETA_TAG } from '../../utils/betaTag'
 import { useSession } from '../../contexts/session'
 import { useGoToSignIn } from '../../hooks/useRequireSignIn'
 import type { TopBarProps } from '../../types'
@@ -25,9 +26,11 @@ export function TopBar({ activeIndex, chatUnread, onSelect }: TopBarProps) {
     <View style={shared.topBar} accessibilityRole="banner">
       <View style={shared.topBarBrand}>
         <Text style={shared.topBarWordmark}>{APP_NAME}</Text>
-        <View style={shared.topBarBeta}>
-          <Text style={shared.topBarBetaText}>BETA</Text>
-        </View>
+        {SHOW_BETA_TAG && (
+          <View style={shared.topBarBeta}>
+            <Text style={shared.topBarBetaText}>BETA</Text>
+          </View>
+        )}
       </View>
 
       <View style={shared.topBarMiddle}>
