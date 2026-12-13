@@ -33,7 +33,7 @@ export function feedFilterButtonLabel(
   else if (hostNames.length) parts.push(hostNames.length === 1 ? '1 club or host' : `${hostNames.length} clubs or hosts`)
   if (filter !== 'all') parts.push(TYPE_LABELS[filter])
   if (surface !== 'any') parts.push(SURFACE_LABELS[surface])
-  if (within && within.value !== 'any') parts.push(`${within.value} ${within.unit}`)
+  if (within && within.value !== 'any') parts.push(FEED_FILTER_COPY.distanceChip(within.value, within.unit))
   if (parts.length === 0) return { label: FEED_FILTER_COPY.filter, active: false }
   return { label: parts.join(' · '), active: true }
 }

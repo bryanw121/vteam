@@ -6,6 +6,7 @@
 import { SURFACE_LABELS } from '../constants/events'
 import { cleanHostKey } from './feedHosts'
 import { DISTANCE_CHOICES } from '../constants/feedRegions'
+import { FEED_FILTER_COPY } from '../constants/copy'
 import type { DistanceUnit, FeedDistance } from '../types/feedRegion'
 import type { FeedFilter, FeedHostChoice, FeedViewFilters, SavedFeedFilter, SurfaceFilter } from '../types'
 
@@ -43,7 +44,7 @@ export function canNotify(f: FeedViewFilters): boolean {
 export function defaultFilterName(f: FeedViewFilters, choices: readonly FeedHostChoice[], unit: DistanceUnit = 'mi'): string {
   const names = f.hosts.map(k => choices.find(c => c.key === k)?.label).filter((n): n is string => !!n)
   const who = names.length > 2 ? `${names.slice(0, 2).join(', ')} +${names.length - 2}` : names.join(', ')
-  const parts = [who, f.surface !== 'any' ? SURFACE_LABELS[f.surface] : '', TYPE_NAMES[f.type], f.within !== 'any' ? `${f.within} ${unit}` : ''].filter(Boolean)
+  const parts = [who, f.surface !== 'any' ? SURFACE_LABELS[f.surface] : '', TYPE_NAMES[f.type], f.within !== 'any' ? FEED_FILTER_COPY.distanceChip(f.within, unit) : ''].filter(Boolean)
   return (parts.join(' · ') || 'My filter').slice(0, 40)
 }
 

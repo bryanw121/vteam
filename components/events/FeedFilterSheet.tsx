@@ -122,8 +122,7 @@ export function FeedFilterSheet({
             {DISTANCE_CHOICES.map(n => (
               <Chip
                 key={n}
-                label={FEED_FILTER_COPY.within(n, distance.unit)}
-                variant="tint"
+                label={FEED_FILTER_COPY.distanceChip(n, distance.unit)}
                 active={distance.value === n}
                 onPress={() => distance.onSelect(distance.value === n ? 'any' : n)}
                 testID={`distance-${n}`}
