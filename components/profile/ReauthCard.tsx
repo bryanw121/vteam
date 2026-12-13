@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Button } from '../Button'
 import { Input } from '../Input'
 import { shared, theme } from '../../constants'
+import { EMAIL_CODE_LENGTH } from '../../constants/copy'
 
 type Props = {
   email: string | null
@@ -82,12 +83,12 @@ export function ReauthCard({ email, onPassword, onSendCode, onVerifyCode }: Prop
       ) : (
         <>
           <Input
-            label="6-digit code"
+            label={`${EMAIL_CODE_LENGTH}-digit code`}
             value={code}
-            onChangeText={t => setCode(t.replace(/\D/g, '').slice(0, 6))}
+            onChangeText={t => setCode(t.replace(/\D/g, '').slice(0, EMAIL_CODE_LENGTH))}
             keyboardType="number-pad"
             autoCapitalize="none"
-            placeholder="123456"
+            placeholder={'123456789'.slice(0, EMAIL_CODE_LENGTH)}
             testID="reauth-code"
           />
           <Button label="Confirm" onPress={() => void run(() => onVerifyCode(code))} loading={busy} disabled={code.length < 6 || busy} />

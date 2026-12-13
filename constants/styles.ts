@@ -721,31 +721,36 @@ export const shared = StyleSheet.create({
     fontSize: theme.font.size.md,
     color: theme.colors.white,
   },
+  // Update required (Dec 12 2026): icon, title and body in the middle, the button at the bottom.
   updateRequiredContainer: {
     flex: 1,
     alignItems: 'center',
-    justifyContent: 'center',
-    padding: theme.spacing.xl,
+    paddingHorizontal: theme.spacing.lg,
     backgroundColor: theme.colors.background,
-    gap: theme.spacing.sm,
   },
+  updateRequiredMiddle: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: theme.spacing.md },
+  updateRequiredIcon: { width: 96, height: 96, borderRadius: 24 },
   updateRequiredTitle: {
     fontFamily: theme.fonts.display,
     fontSize: theme.font.size.xl,
     color: theme.colors.text,
     textAlign: 'center',
+    marginTop: theme.spacing.sm,
   },
   updateRequiredBody: {
     fontFamily: theme.fonts.body,
-    fontSize: theme.font.size.md,
-    color: theme.colors.text,
+    fontSize: theme.font.size.base,
+    lineHeight: 23,
+    color: theme.colors.subtextStrong,
     textAlign: 'center',
-    maxWidth: 360,
+    maxWidth: 320,
   },
+  updateRequiredFooter: { alignSelf: 'stretch', alignItems: 'center', gap: theme.spacing.sm, maxWidth: 480, width: '100%' },
   updateRequiredVersion: {
     fontFamily: theme.fonts.body,
     fontSize: theme.font.size.sm,
     color: theme.colors.subtext,
+    textAlign: 'center',
   },
 
   // ═══ UI primitives (components/ui) ═══════════════════════════════════════
@@ -1271,6 +1276,8 @@ export const shared = StyleSheet.create({
     borderColor: theme.colors.primary,
     backgroundColor: theme.colors.card,
   },
+  /** The App Store nudge (UpdateBanner): the banner's look, its button centred on the row. */
+  updateBanner: { alignItems: 'center' },
   oneTimeBannerText: { flex: 1, paddingVertical: theme.spacing.sm, gap: theme.spacing.xxs },
   oneTimeBannerTitle: { color: theme.colors.text, fontSize: theme.font.size.smd, fontFamily: theme.fonts.bodySemiBold },
   oneTimeBannerBody: { color: theme.colors.subtext, fontSize: theme.font.size.sm, fontFamily: theme.fonts.body, lineHeight: 18 },

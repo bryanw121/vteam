@@ -1,0 +1,29 @@
+name: Auth email health
+
+# Every 6 hours: are live's sign-up, sign-in-code and reset emails going out
+# through Resend as support@vteamvolleyball.com? Reads live's auth logs through
+# the Management API (scripts/auth-mail-health.mjs) and fails, so GitHub emails
+# the repo owner, when a mail came from Supabase's built-in mailer (custom SMTP
+# reset or off) or when sending failed. Until Dec 12 2026 real players never got
+# their confirm email. Skipped with a notice until SUPABASE_ACCESS_TOKEN exists.
+on:
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  mail:
+    name: Live auth email sender
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/auth-mail-health.mjs --hours 6
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
