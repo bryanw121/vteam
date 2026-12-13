@@ -19,7 +19,7 @@ export const MENU_GROUPS: readonly MenuGroup[] = [
       { title: 'Notifications', icon: 'notifications-outline', tone: 'primary', section: 'notifications' },
       { title: 'Display', icon: 'contrast-outline', tone: 'primary', section: 'display' },
       { title: 'Hidden in feed', icon: 'funnel-outline', tone: 'primary', section: 'hidden' },
-      { title: 'Silenced people', icon: 'eye-off-outline', tone: 'primary', section: 'silenced' },
+      { title: 'Blocked people', icon: 'eye-off-outline', tone: 'primary', section: 'silenced' },
       { title: 'Payments', icon: 'card-outline', tone: 'cool', section: 'payments' },
       { title: 'Account settings', icon: 'settings-outline', tone: 'primary', section: 'account' },
       ...(ADS_LAUNCHED ? [{ title: 'Go ad-free', icon: 'sparkles-outline', tone: 'warning', section: 'ad-free' } as const] : []),

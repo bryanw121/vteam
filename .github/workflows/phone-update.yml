@@ -92,3 +92,20 @@ jobs:
         with:
           path: .testflight-submitted
           key: testflight-submitted-${{ github.run_id }}
+      # Android the same way (Dec 12 2026: only iPhones got builds, so Android stayed on Dec 8's).
+      - name: Remember builds already sent to Google Play
+        if: always() && steps.ready.outputs.ok == 'true'
+        uses: actions/cache/restore@v4
+        with:
+          path: .play-submitted
+          key: play-sent-${{ github.run_id }}
+          restore-keys: play-sent-
+      - name: Put the Android build for this update on Google Play's closed test
+        if: always() && steps.ready.outputs.ok == 'true'
+        run: node scripts/play-reach.mjs "$RUNNER_TEMP/updates.json" --submitted-dir .play-submitted
+      - name: Save which Android builds were sent
+        if: always() && steps.ready.outputs.ok == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .play-submitted
+          key: play-sent-${{ github.run_id }}
