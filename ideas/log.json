@@ -1178,23 +1178,26 @@
     "n": 1,
     "title": "Text that never gets cut: the Cheers chart and the club form fit, and the checks see what they missed",
     "bucket": "testing",
-    "status": "proposed",
-    "summary": "Cheers radar cuts Passing/Serving 11 px outside its SVG on every width; nightly text size red on club-edit/club-style at 320 px (helper line clamp after #678's gutter). Fix both; text-fit learns to judge SVG text; affected.mjs adds each screen's route file (16 of 121 screens lack one)."
+    "status": "approved",
+    "summary": "Cheers radar cuts Passing/Serving 11 px outside its SVG on every width; nightly text size red on club-edit/club-style at 320 px (helper line clamp after #678's gutter). Fix both; text-fit learns to judge SVG text; affected.mjs adds each screen's route file (16 of 121 screens lack one).",
+    "issue": 707
   },
   {
     "date": "2026-12-13",
     "n": 2,
     "title": "Three create forms, one look: Create club and Create tournament on the New game form's field cards",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "New game, Create club and Create Tournament use three label/field/title styles. Promote hostFieldCard/Label to a FormField primitive, move club and tournament forms onto it, add a form-label rule to the UI consistency check."
+    "status": "approved",
+    "summary": "New game, Create club and Create Tournament use three label/field/title styles. Promote hostFieldCard/Label to a FormField primitive, move club and tournament forms onto it, add a form-label rule to the UI consistency check.",
+    "issue": 708
   },
   {
     "date": "2026-12-13",
     "n": 3,
     "title": "How far is it: every game says its distance, and a Distance filter",
     "bucket": "competitor-gap",
-    "status": "proposed",
-    "summary": "Reclub filters by distance; vteam has none though city feeds span 36-45 mi and 115/116 sessions have coordinates. Show '· 6.8 mi' on cards when the phone's location is already known (stays on device), and a Within 5/10/25 mi filter; units from FEED_REGIONS."
+    "status": "approved",
+    "summary": "Reclub filters by distance; vteam has none though city feeds span 36-45 mi and 115/116 sessions have coordinates. Show '· 6.8 mi' on cards when the phone's location is already known (stays on device), and a Within 5/10/25 mi filter; units from FEED_REGIONS.",
+    "issue": 709
   }
 ]
