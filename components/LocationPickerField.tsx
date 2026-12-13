@@ -62,7 +62,7 @@ async function setCache(key: string, data: GooglePrediction[]) {
   } catch {}
 }
 
-function newSessionToken() {
+export function newSessionToken() {
   return Math.random().toString(36).slice(2) + Date.now().toString(36)
 }
 
@@ -72,7 +72,7 @@ async function callProxy(body: Record<string, string>): Promise<unknown> {
   return data
 }
 
-async function autocomplete(q: string, sessionToken: string): Promise<GooglePrediction[]> {
+export async function autocomplete(q: string, sessionToken: string): Promise<GooglePrediction[]> {
   const cacheKey = q.toLowerCase().trim()
   const cached = await getCached(cacheKey)
   if (cached) return cached // cached — no API call, session token not consumed
@@ -83,7 +83,7 @@ async function autocomplete(q: string, sessionToken: string): Promise<GooglePred
   return data
 }
 
-async function getPlaceCoords(placeId: string, sessionToken: string): Promise<{ lat: number; lng: number } | null> {
+export async function getPlaceCoords(placeId: string, sessionToken: string): Promise<{ lat: number; lng: number } | null> {
   // Passing the same sessionToken closes the session — autocomplete + details billed as one
   const json = await callProxy({ action: 'details', place_id: placeId, sessiontoken: sessionToken }) as { result?: { geometry?: { location?: { lat: number; lng: number } } } }
   return json.result?.geometry?.location ?? null
