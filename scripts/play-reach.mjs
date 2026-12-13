@@ -59,9 +59,15 @@ function main() {
     summary(`\nAndroid build ${build.appBuildVersion} (native version \`${short}\`) was already sent to Google Play.`)
     return
   }
-  // Marked sent even when the upload fails, like the iPhone side: one failed job, not one per merge.
+  // Marked sent only once the upload worked (Dec 12 2026: the first upload failed because the Google
+  // key wasn't on Expo yet, but the marker was already written, so no later merge would retry it).
+  try {
+    execFileSync('eas', submitArgs(build.id), { stdio: 'inherit' })
+  } catch (err) {
+    console.log(`::error::Android build ${build.appBuildVersion} didn't reach Google Play. Check the Google service account key on expo.dev (Credentials > Android). The next merge tries again.`)
+    throw err
+  }
   writeFileSync(marker, new Date().toISOString())
-  execFileSync('eas', submitArgs(build.id), { stdio: 'inherit' })
   console.log(`::notice::Sent Android build ${build.appBuildVersion} to Google Play's closed test: it runs this update.`)
   summary(`\nSent Android build ${build.appBuildVersion} (native version \`${short}\`) to Google Play's closed test.`)
 }

@@ -1,22 +1,21 @@
 What's new to try:
 
+- Block someone from their profile or a chat: they can't message you or send you friend requests, and you won't see their messages, comments or posts. Undo it under Profile > Blocked people.
+- Updated Terms and Privacy Policy: they now cover paid games, credits, points and notifications.
+- Hateful slurs and explicit words can't be posted anywhere in VTeam. If something you write has one, you'll be told so you can change it.
 - Cheers: after you pick people, a bar shows how many cheers aren't sent yet, with a button back to the cheers screen to send them.
 - Games near you: the first time you open the app it asks for your location (only while the app is open) and shows games in the nearest city. Say no and it still picks a city for you. Pick a city yourself and it stays.
 - Events only shows vteam games in the city you're looking at.
 - Filter Events by club or host. Your filters are saved for next time.
-- Pick days like on Google Flights: tap a start day and an end day.
 - Every time is shown on the city's clock, with "your time" added when your phone is somewhere else.
 - Larger text settings now grow the cards and the game page too.
 - Played with: add people from your games as friends.
+- The inbox is sorted by day: Today, Yesterday, this week.
 - New look for the inbox.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
 - Share a game with friends on vteam: tap Share on a game, pick people or a club chat, and they get the game in chat with a Join button. Texting someone not on vteam is still one tap below.
-- Come back after 10 minutes or more and the app picks up the newest update by itself.
 
 Tell us if anything looks off: Profile > Help & feedback.
-- Chat is tidier: the time shows once for each stretch of messages instead of under every message. Swipe left on a chat to see every message's time, or tap one message to see its own.
-- Chat bubbles are wider and reach closer to the edges of the screen, like Messenger, with the other person's picture beside their messages.
-- Mark all read: one tap on the Chat tab clears every unread chat.
 - Tournament pages look like game pages now: a cover, the key facts at the top, when and where with directions, and once it's over, the podium and how your team did.
 - Paying on a host's Squarespace site doesn't put you in a game by itself anymore: join the game in VTeam first, then pay. Hosts see store payments from people who didn't join under Payments.
 - Every game says its day: Search, Games I played, Games I host and club pages group games under the day, like Events. Games that are over say who went instead of spots left.

@@ -6,6 +6,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { BREAKPOINTS, DESKTOP, shared, theme } from '../../../constants'
+import { BLOCK_COPY } from '../../../constants/copy'
 import { ProfileAvatar } from '../../../components/ProfileAvatar'
 import { toast } from '../../../lib/toast'
 import { userProfileKey, useUserProfile } from '../../../hooks/useUserProfile'
@@ -79,17 +80,17 @@ export default function UserProfileDetail() {
   function handleSilenceToggle() {
     if (isSilenced) {
       void unsilenceUser(id)
-      showToast(`${displayName || 'Player'} is no longer silenced.`, 'success')
+      showToast(`${displayName || 'Player'} is unblocked.`, 'success')
       return
     }
 
     silenceConfirm.ask({
-      title: `Silence ${displayName || 'this player'}?`,
-      body: 'Their chat messages will be hidden. Games and club activity stay the same.',
-      confirmLabel: 'Silence',
+      title: `Block ${displayName || 'this player'}?`,
+      body: BLOCK_COPY.body,
+      confirmLabel: BLOCK_COPY.confirm,
       onConfirm: () => {
         void silenceUser(id)
-        showToast(`${displayName || 'Player'} has been silenced.`, 'success')
+        showToast(`${displayName || 'Player'} is blocked.`, 'success')
       },
     })
   }
@@ -187,13 +188,13 @@ export default function UserProfileDetail() {
                   borderBottomColor: theme.colors.border,
                 }}
               >
-                <Ionicons name={isSilenced ? 'volume-high-outline' : 'volume-mute-outline'} size={18} color={theme.colors.text} />
+                <Ionicons name={isSilenced ? 'person-add-outline' : 'ban-outline'} size={18} color={theme.colors.text} />
                 <View style={{ flex: 1 }}>
                   <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.text }}>
-                    {isSilenced ? 'Unsilence player' : 'Silence player'}
+                    {isSilenced ? 'Unblock player' : 'Block player'}
                   </Text>
                   <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>
-                    {isSilenced ? 'Show their chat messages again.' : 'Hide their chat messages from your view.'}
+                    {isSilenced ? 'Let them message you again and see what they post.' : "They can't message you, and you won't see what they post."}
                   </Text>
                 </View>
               </TouchableOpacity>

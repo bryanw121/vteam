@@ -189,7 +189,15 @@ export type NotificationItem = Notification & { groupIds?: string[] }
 export type NotificationRowProps = {
   item: NotificationItem
   onPress: (item: NotificationItem) => void
+  /** Clock for the time label; tests pin it. */
+  now?: number
+  /** The bell dropdown: unread rows on a lavender tint instead of a card. */
+  compact?: boolean
 }
+
+/** Inbox day sections (#692). */
+export type InboxBucket = 'today' | 'yesterday' | 'week' | 'earlier'
+export type InboxSection = { key: InboxBucket; title: string; unread: number; data: NotificationItem[] }
 
 /** The `data` of a push as the app receives it (send-notification-push / send-chat-push). */
 export type PushData = {
@@ -3561,3 +3569,8 @@ export type DeviceStore = {
   setItem: (key: string, value: string) => void
   removeItem: (key: string) => void
 }
+
+/** The app's App Store listing (iTunes lookup): its version and page. */
+export type StoreListing = { version: string; url: string }
+/** A newer version on the App Store than this install (the Events nudge). */
+export type StoreUpdate = { version: string; url: string }

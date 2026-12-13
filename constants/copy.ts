@@ -29,6 +29,12 @@ export const EVENT_JUST_FILLED_BODY =
 
 /** Alert body for a failed write that is almost certainly a connectivity problem. */
 export const NETWORK_ERROR_MESSAGE = 'Check your connection and try again.'
+
+/** The server refused text with a word VTeam doesn't allow (objectionable_content, App Review 1.2). */
+export const BLOCKED_WORDS_MESSAGE = `That has words ${APP_NAME} doesn't allow. Change them and try again.`
+
+/** The server refused a direct message: the other person blocked the sender (blocked_by_recipient). */
+export const BLOCKED_BY_RECIPIENT_MESSAGE = "This person isn't taking messages from you."
 /** Body of the toast when save_event fails: it is one transaction, so nothing landed (#389). */
 export const HOST_SAVE_FAILED_MESSAGE = 'Nothing was saved. Check your connection and try again.'
 /** A write failed because vteam's server isn't answering (timeouts, gateway errors: #289), not the player's connection. */
@@ -351,7 +357,7 @@ export const SETTINGS_SCREENS: Record<string, { title: string; kicker?: string }
   'metrics/[id]': { title: 'Person', kicker: 'Admin metrics' },
   notifications: { title: 'Notifications' },
   payments: { title: 'Payments' },
-  silenced: { title: 'Silenced people' },
+  silenced: { title: 'Blocked people' },
 }
 /** Events feed filter button & sheet, and "You're signed up" rail (#423). */
 export const FEED_FILTER_COPY = {
@@ -429,3 +435,10 @@ export const POLL_GAME_COPY = {
  * sign-in couldn't work. scripts/auth-mail-health.mjs fails when they differ.
  */
 export const EMAIL_CODE_LENGTH = 6
+
+/** Blocking a player (App Review 1.2). Stored as a chat silence; the server refuses their DMs and friend requests. */
+export const BLOCK_COPY = {
+  body: "They can't message you or send you friend requests, and you won't see their messages, comments or posts. Undo anytime under Profile → Blocked people.",
+  confirm: 'Block',
+  menu: 'Block user',
+} as const
