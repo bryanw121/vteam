@@ -449,3 +449,10 @@ export const FORM_COPY = {
   /** "Step 1 of 5 · Basics" under the tournament wizard's title. */
   step: (n: number, of: number, name: string) => `Step ${n} of ${of} · ${name}`,
 } as const
+
+/** New club and Edit club (#708). */
+export const CLUB_FORM_COPY = {
+  createTitle: 'New club.',
+  editTitle: 'Edit club.',
+  whoCanJoinHint: 'Open: players join with one tap. Invite only: everyone can find the club, and an owner adds members.',
+} as const

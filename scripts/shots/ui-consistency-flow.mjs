@@ -16,6 +16,7 @@ import { mkdir, readFile, writeFile, appendFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { parseArgs, readyFailures, reportReadyFailures, visitScreens } from './capture.mjs'
+import { SCREENS } from './screens.mjs'
 import { MEASURE_IN_PAGE, actionFillsFrom, outlineColorFrom, baselineFrom, diffBaseline, fontTokensFrom, judge, renderMarkdown } from './lib/uiConsistency.mjs'
 
 const args = parseArgs(process.argv.slice(2))
@@ -44,7 +45,7 @@ const skipped = []
 const results = []
 for (const v of visits) {
   if (!v.output) { skipped.push(`${v.screen} (${v.size})`); continue }
-  const { counts, examples } = judge(v.output, { viewport: v.size, tokens, actionFills, outlineColor })
+  const { counts, examples } = judge(v.output, { viewport: v.size, tokens, actionFills, outlineColor, form: !!SCREENS[v.screen]?.form })
   results.push({ screen: v.screen, viewport: v.size, counts, examples, png: v.png })
 }
 
@@ -79,7 +80,7 @@ if (diff.failures.length) {
     const r = results.find(x => x.screen === v.screen && x.viewport === v.size)
     const p = plain.find(x => x.screen === v.screen && x.viewport === v.size)
     if (!r || !p) continue
-    const { counts, examples } = judge(v.output, { viewport: v.size, tokens, actionFills, outlineColor })
+    const { counts, examples } = judge(v.output, { viewport: v.size, tokens, actionFills, outlineColor, form: !!SCREENS[v.screen]?.form })
     for (const rule of new Set([...Object.keys(p.counts), ...Object.keys(counts)])) {
       const lower = Math.min(p.counts[rule] ?? 0, counts[rule] ?? 0)
       if (lower < (p.counts[rule] ?? 0)) { p.counts[rule] = lower; r.counts[rule] = lower; p.examples[rule] = examples[rule] ?? []; r.png = v.png }
@@ -101,7 +102,7 @@ if (diff.slack) {
     if (!v.output) continue
     const p = plain.find(x => x.screen === v.screen && x.viewport === v.size)
     if (!p) continue
-    const { counts } = judge(v.output, { viewport: v.size, tokens, actionFills, outlineColor })
+    const { counts } = judge(v.output, { viewport: v.size, tokens, actionFills, outlineColor, form: !!SCREENS[v.screen]?.form })
     for (const [rule, n] of Object.entries(counts)) if (n > (p.counts[rule] ?? 0)) p.counts[rule] = n
   }
   diff = diffBaseline(plain, baseline, { strict })

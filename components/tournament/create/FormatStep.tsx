@@ -5,16 +5,18 @@ import { Text } from '../../ui/Text'
 import { theme, shared } from '../../../constants'
 import { TOURNAMENT_FORMAT_OPTIONS, formatHasBracket, formatHasPools } from '../../../utils/tournamentDraft'
 import { NumericStepper, SectionLabel, Toggle } from './CreateBits'
+import { FormField } from '../../ui/FormField'
 import type { TournamentBracketType, TournamentStepProps } from '../../../types'
 
 /** Wizard step 2: format, bracket type, pool advancement, refs. */
-export function FormatStep({ draft, update }: TournamentStepProps) {
+export function FormatStep({ draft, heading, update }: TournamentStepProps) {
   const hasBracket = formatHasBracket(draft.format)
   const hasPool    = formatHasPools(draft.format)
 
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }} showsVerticalScrollIndicator={false}>
-      <SectionLabel icon="grid-outline" label="Tournament Format" />
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
+      {heading}
+      <SectionLabel label="Tournament format" />
       <View style={{ gap: 10, marginBottom: 20 }}>
         {TOURNAMENT_FORMAT_OPTIONS.map(opt => {
           const active = draft.format === opt.id
@@ -44,7 +46,7 @@ export function FormatStep({ draft, update }: TournamentStepProps) {
 
       {hasBracket && (
         <>
-          <SectionLabel icon="git-network-outline" label="Bracket Type" />
+          <SectionLabel label="Bracket type" />
           <View style={{ flexDirection: 'row', gap: 10, marginBottom: 20 }}>
             {([
               { id: 'single' as TournamentBracketType, icon: '→', label: 'Single Elimination', sub: 'One loss and you\'re out' },
@@ -74,8 +76,7 @@ export function FormatStep({ draft, update }: TournamentStepProps) {
 
       {hasPool && (
         <>
-          <SectionLabel icon="podium-outline" label="Pool Advancement" />
-          <View style={[shared.card, { marginBottom: 20 }]}>
+          <FormField label="Pool advancement">
             {/* #403: pools can just set the seeds, with every team playing the bracket. */}
             <Toggle
               value={draft.teamsAdvancePerPool === 0}
@@ -92,17 +93,18 @@ export function FormatStep({ draft, update }: TournamentStepProps) {
                 <NumericStepper value={draft.teamsAdvancePerPool} onChange={v => update({ teamsAdvancePerPool: v })} min={1} max={8} />
               </View>
             )}
-          </View>
+          </FormField>
         </>
       )}
 
-      <SectionLabel icon="flag-outline" label="Officiating" />
-      <Toggle
-        value={draft.hasRefs}
-        onChange={v => update({ hasRefs: v })}
-        label="Enable referee rotation"
-        sub="3 teams per match slot — 2 playing, 1 reffing"
-      />
+      <FormField label="Officiating">
+        <Toggle
+          value={draft.hasRefs}
+          onChange={v => update({ hasRefs: v })}
+          label="Enable referee rotation"
+          sub="3 teams per match slot — 2 playing, 1 reffing"
+        />
+      </FormField>
     </ScrollView>
   )
 }

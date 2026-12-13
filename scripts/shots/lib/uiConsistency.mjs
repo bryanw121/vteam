@@ -21,6 +21,7 @@ export const RULES = {
   'card-overflow': 'Something spills out of a card (Nov 30 2026: the share button hung over the card edge and covered the ⋯ menu): a control laid over a card that reaches its edge, two laid-over controls that cover each other, or text wider than its own box. Keep overlays inside the card (8 pt from the edge), give the card room for them, and give text room.',
   'button-shape': 'A filled action (primary, ink or lavender fill, up to 60 pt tall, with a label) that is not a pill. Use Button, or radius.full on the drawn control.',
   'field-focus-box': 'A text field that draws the browser focus box when focused (Dec 12 2026: a white or black rectangle inside the chat pill while typing on desktop). app/+html.tsx turns it off for text fields; the field shows focus on its own box (the chat pill colours its border).',
+  'form-label': 'On a form (a screen marked `form` in screens.mjs: New game, New club, Edit club, the tournament wizard), a field whose label is not drawn like FormField\'s (#708: the three create forms used three label styles). Put the field in <FormField label="…"> (components/ui), or draw the label with shared.formFieldLabel.',
   'card-outline': 'A card drawn with a 1 px border-coloured outline and no shadow (#443: the inbox was the last outlined list). Cards sit on the page with theme.shadow.card and no outline (shared.card); inputs, pickers, choices (radio, checkbox), chips and pills are not cards.',
 }
 
@@ -78,7 +79,7 @@ export function fontTokensFrom(themeSource) {
  * Counts per rule for one measured screen (`m` from MEASURE_IN_PAGE), with a few
  * examples each for the summary. `viewport` is 'mobile' or 'desktop'.
  */
-export function judge(m, { viewport, tokens, actionFills = [], outlineColor = null }) {
+export function judge(m, { viewport, tokens, actionFills = [], outlineColor = null, form = false }) {
   const counts = {}
   const examples = {}
   // Each distinct instance counts once (the same label on ten roster rows is one finding), so a
@@ -125,6 +126,7 @@ export function judge(m, { viewport, tokens, actionFills = [], outlineColor = nu
     for (const f of m.fields ?? []) if (f.size < 16) add('input-zoom', `"${f.label}" ${f.size}px`)
   }
   for (const f of m.fields ?? []) if (f.focusBox) add('field-focus-box', `"${f.label}"`)
+  if (form) for (const l of m.formLabels ?? []) if (!l.ok) add('form-label', `"${l.text}" ${l.size}px ${l.weight} ${l.spacing} ${l.transform}`)
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
 }
@@ -353,5 +355,29 @@ export const MEASURE_IN_PAGE = () => {
     if (before && before !== document.body && typeof before.focus === 'function') before.focus({ preventScroll: true })
     fields.push({ label, size: Math.round(parseFloat(cs.fontSize) * 10) / 10, focusBox })
   }
-  return { texts, controls, backs, nativeTitles, cardOverflows, outlined, gutters, fields, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+  // Field labels (#708 form-label): the label of each field on screen is the nearest short text above it
+  // in its card or block. It is right when it is FormField's label (data-testid form-field-label) or
+  // drawn exactly like it. Only judged on screens marked `form`.
+  const sig = el => { const cs = getComputedStyle(el); return [cs.fontSize, cs.fontWeight, cs.letterSpacing, cs.textTransform, cs.color].join('|') }
+  const ref = [...document.querySelectorAll('[data-testid="form-field-label"]')].find(visible)
+  const refSig = ref ? sig(ref) : null
+  const formLabels = []
+  const labelSeen = new Set()
+  for (const field of document.querySelectorAll('input, textarea, [aria-haspopup]')) {
+    if (field instanceof HTMLInputElement && /^(checkbox|radio|range|hidden|button|submit|file|color)$/i.test(field.type)) continue
+    if (!visible(field) || field.closest('[role=dialog], [aria-modal=true]')) continue
+    let found = null
+    for (let a = field.parentElement, depth = 0; a && depth < 5 && !found; a = a.parentElement, depth++) {
+      const leaves = [...a.querySelectorAll('div, span')].filter(el => !el.children.length && el.textContent.trim()
+        && (el.compareDocumentPosition(field) & Node.DOCUMENT_POSITION_FOLLOWING) && !field.contains(el) && visible(el))
+      const near = leaves.reverse().find(el => el.textContent.trim().length <= 40 && parseFloat(getComputedStyle(el).fontSize) <= 13.5)
+      if (near) found = near
+    }
+    if (!found || labelSeen.has(found)) continue
+    labelSeen.add(found)
+    const cs = getComputedStyle(found)
+    const ok = !!found.closest('[data-testid="form-field-label"]') || (refSig !== null && sig(found) === refSig)
+    formLabels.push({ text: short(found.textContent), size: parseFloat(cs.fontSize), weight: cs.fontWeight, spacing: cs.letterSpacing, transform: cs.textTransform, ok })
+  }
+  return { texts, controls, backs, nativeTitles, cardOverflows, outlined, gutters, fields, formLabels, docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }

@@ -1649,7 +1649,7 @@ export type TournamentEditState = {
 
 /** The wizard's small form pieces (`components/tournament/create/CreateBits.tsx`). */
 export type WizardStepIndicatorProps = { current: number }
-export type WizardSectionLabelProps = { icon: IoniconName; label: string }
+export type WizardSectionLabelProps = { label: string }
 export type WizardFieldProps = { label: string; children: React.ReactNode }
 export type WizardTextBoxProps = {
   value: string
@@ -1667,6 +1667,8 @@ export type WizardPreviewRowProps = { icon: IoniconName; label: string; value: s
 export type TournamentStepProps = {
   draft: TournamentDraft
   update: (patch: Partial<TournamentDraft>) => void
+  /** The wizard's title ("New tournament." and the step), drawn at the top of the step so it scrolls (#708). */
+  heading?: React.ReactNode
 }
 
 export type TournamentBasicsStepProps = TournamentStepProps & {
@@ -1678,6 +1680,7 @@ export type TournamentBasicsStepProps = TournamentStepProps & {
 
 export type TournamentPreviewStepProps = {
   draft: TournamentDraft
+  heading?: React.ReactNode
   clubs: readonly TournamentClubOption[]
   /** Set when editing: one Save that tells the players, and the host picker. */
   edit?: TournamentEditState
