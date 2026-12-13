@@ -3,16 +3,17 @@ import { View, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-na
 import { useRouter, Stack } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text } from '../../ui/Text'
-import { BackButton, ScreenHeader, ScreenState } from '../../ui'
+import { BackButton, FormHeader, ScreenHeader, ScreenState } from '../../ui'
 import { useSession } from '../../../contexts/session'
-import { theme } from '../../../constants'
+import { shared, theme } from '../../../constants'
+import { FORM_COPY } from '../../../constants/copy'
 import { routes } from '../../../utils/routes'
 import { toast } from '../../../lib/toast'
-import { firstInvalidStep } from '../../../utils/tournamentDraft'
+import { TOURNAMENT_STEP_LABELS, firstInvalidStep } from '../../../utils/tournamentDraft'
 import { useTournamentDraft } from '../../../hooks/tournament/useTournamentDraft'
 import { useSaveTournament, useUpdateTournament } from '../../../hooks/tournament/useSaveTournament'
 import { useTournamentEdit } from '../../../hooks/tournament/useTournamentEdit'
-import { tournamentSavedMessage } from '../../../constants/tournamentCopy'
+import { TOURNAMENT_FORM_COPY, tournamentSavedMessage } from '../../../constants/tournamentCopy'
 import { StepIndicator } from './CreateBits'
 import { BasicsStep } from './BasicsStep'
 import { FormatStep } from './FormatStep'
@@ -81,6 +82,13 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
     )
   }
 
+  const heading = (
+    <FormHeader
+      title={editId ? TOURNAMENT_FORM_COPY.editTitle : TOURNAMENT_FORM_COPY.createTitle}
+      subtitle={FORM_COPY.step(step + 1, TOURNAMENT_STEP_LABELS.length, TOURNAMENT_STEP_LABELS[step])}
+    />
+  )
+
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: theme.colors.background }}
@@ -88,19 +96,14 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
     >
       <Stack.Screen options={{ headerShown: false }} />
 
-      {/* Custom header */}
+      {/* Back and the steps stay on top; the form's own title scrolls with the step, like the host form's (#708). */}
       <View style={{
-        paddingTop: insets.top + 8, paddingBottom: 4,
-        paddingHorizontal: 16,
+        paddingTop: insets.top, paddingBottom: 4,
         borderBottomWidth: 1, borderBottomColor: theme.colors.border,
         backgroundColor: theme.colors.background,
       }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 4 }}>
-          <BackButton variant="pill" onPress={goBack} />
-          <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.base, color: theme.colors.text }}>
-            {editId ? 'Edit tournament' : 'Create Tournament'}
-          </Text>
-          <View style={{ width: 44 }} />
+        <View style={shared.screenHeaderBack}>
+          <BackButton onPress={goBack} testID="screen-header-back" />
         </View>
         <StepIndicator current={step} />
       </View>
@@ -109,18 +112,20 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
         <BasicsStep
           draft={draft}
           update={update}
+          heading={heading}
           clubs={clubs}
           clubsLoading={wizard.clubsLoading}
           clubsError={wizard.clubsError}
           onRetryClubs={wizard.retryClubs}
         />
       )}
-      {step === 1 && <FormatStep draft={draft} update={update} />}
-      {step === 2 && <RegistrationStep draft={draft} update={update} />}
-      {step === 3 && <RulesStep draft={draft} update={update} />}
+      {step === 1 && <FormatStep draft={draft} update={update} heading={heading} />}
+      {step === 2 && <RegistrationStep draft={draft} update={update} heading={heading} />}
+      {step === 3 && <RulesStep draft={draft} update={update} heading={heading} />}
       {step === 4 && (
         <PreviewStep
           draft={draft}
+          heading={heading}
           clubs={clubs}
           onSaveDraft={() => void handleSave('draft')}
           onPublish={() => void handleSave('published')}

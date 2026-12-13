@@ -1,6 +1,7 @@
 What's new to try:
 
 - On phones, the bell on Events opens your full inbox.
+- New club, Edit club and New tournament now look like the New game form: one card per field with its label on top, so every form fills in the same way.
 - iPhone home screen widget: your next game, and games near you today. Long-press your home screen, tap +, and add VTeam.
 - Profile is regrouped so settings are easier to find.
 - Block someone from their profile or a chat: they can't message you or send you friend requests, and you won't see their messages, comments or posts. Undo it under Profile > Blocked people.

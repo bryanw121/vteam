@@ -21,7 +21,7 @@ import { ClubSection } from '../../components/host/ClubSection'
 import { SaveTemplateSection } from '../../components/host/SaveTemplateSection'
 import { HostSubmitButton } from '../../components/host/HostSubmitButton'
 import { ScreenState } from '../../components/ui'
-import { BackButton } from '../../components/ui'
+import { BackButton, FormHeader } from '../../components/ui'
 import { shared, theme, GENERIC_ERROR_MESSAGE, HOST_SAVE_FAILED_MESSAGE } from '../../constants'
 import { routes } from '../../utils/routes'
 import { useSession } from '../../contexts/session'
@@ -39,7 +39,7 @@ import { navigateBack } from '../../lib/backNav'
 import { PollVotersSection } from '../../components/host/PollVotersSection'
 import { usePollVoters } from '../../hooks/host/usePollVoters'
 import { linkPollGame } from '../../hooks/club/api'
-import { POLL_GAME_COPY } from '../../constants/copy'
+import { FORM_COPY, POLL_GAME_COPY } from '../../constants/copy'
 
 /**
  * Create or edit an event (#188): composition only. The form's state and edit
@@ -269,14 +269,7 @@ export default function HostEventScreen() {
         }
       >
         {/* Header */}
-        <View style={{ marginBottom: 20 }}>
-          <Text style={{ fontFamily: theme.fonts.display, fontWeight: '700', fontSize: theme.font.size.xxl, letterSpacing: -1.1, color: theme.colors.text }}>
-            {isEdit ? 'Edit game.' : 'New game.'}
-          </Text>
-          <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.smd, color: theme.colors.subtext, marginTop: 3 }}>
-            Fill in the basics — you can edit later.
-          </Text>
-        </View>
+        <FormHeader title={isEdit ? 'Edit game.' : 'New game.'} subtitle={FORM_COPY.subtitle} />
 
         <TypeSection loading={tagsLoading} tags={availableTags} selectedTagIds={selectedTagIds} onChangeTags={setSelectedTagIds} />
         <BasicsSection
@@ -304,8 +297,8 @@ export default function HostEventScreen() {
             drafts={bring.drafts}
             onChange={bring.change}
             surface={form.surface}
-            cardStyle={shared.hostFieldCard}
-            labelStyle={shared.hostFieldLabel}
+            cardStyle={shared.formField}
+            labelStyle={shared.formFieldLabel}
           />
           <ApprovalSection value={form.requiresApproval} onChange={v => setField('requiresApproval', v)} />
           {!isEdit && <RepeatSection recurrence={recurrence} onChange={setRecurrence} eventCount={eventCount} />}

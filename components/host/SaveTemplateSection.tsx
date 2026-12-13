@@ -7,9 +7,9 @@ import type { HostSaveTemplateSectionProps } from '../../types'
 /** Save as template (create only), with an optional name. */
 export function SaveTemplateSection({ enabled, onToggle, name, onChangeName, placeholder }: HostSaveTemplateSectionProps) {
   return (
-    <View style={shared.hostFieldCard}>
+    <View style={shared.formField}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={shared.hostFieldLabel}>Save as template</Text>
+        <Text style={shared.formFieldLabel}>Save as template</Text>
         <Switch
           accessibilityLabel="Save as template"
           value={enabled}
@@ -24,7 +24,7 @@ export function SaveTemplateSection({ enabled, onToggle, name, onChangeName, pla
           onChangeText={onChangeName}
           placeholder={placeholder}
           placeholderTextColor={theme.colors.subtext}
-          style={[shared.hostFieldInput, { marginTop: 10 }]}
+          style={[shared.formFieldInput, { marginTop: 10 }]}
         />
       )}
     </View>

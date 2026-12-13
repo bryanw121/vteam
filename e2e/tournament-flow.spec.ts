@@ -103,7 +103,7 @@ test.describe('Tournament flow', () => {
     await gotoReady(page, tournamentUrl, page.getByTestId('tournament-edit-button'))
     await press(page, 'tournament-edit-button')
     const description = page.getByPlaceholder('What should players know?')
-    await expect(page.getByText('Edit tournament', { exact: true })).toBeVisible({ timeout: 20_000 })
+    await expect(page.getByText(/^Edit tournament\.?$/).first()).toBeVisible({ timeout: 20_000 })
     // Seeded from the saved tournament, not a blank draft.
     await expect(page.getByPlaceholder('e.g. Summer Slam 2026')).toHaveValue(TOURNAMENT_TITLE, { timeout: 20_000 })
     await description.fill(EDITED_NOTE)

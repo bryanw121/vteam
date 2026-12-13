@@ -1,6 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 import { Text } from '../ui/Text'
+import { FormField } from '../ui/FormField'
 import { AttendeeStack } from '../eventCard/AttendeeStack'
 import { NotificationSettingRow } from '../profile/NotificationSettingRow'
 import { shared, theme } from '../../constants'
@@ -17,8 +18,7 @@ const SHOWN = 5
 export function PollVotersSection({ voters, optionLabel, enabled, onToggle }: HostPollVotersSectionProps) {
   if (voters.length === 0) return null
   return (
-    <View style={shared.hostFieldCard} testID="host-poll-voters">
-      <Text style={shared.hostFieldLabel}>{POLL_GAME_COPY.kicker}</Text>
+    <FormField label={POLL_GAME_COPY.kicker} testID="host-poll-voters">
       <NotificationSettingRow
         label={POLL_GAME_COPY.tell(voters.length, optionLabel)}
         subtitle={POLL_GAME_COPY.tellHint}
@@ -29,6 +29,6 @@ export function PollVotersSection({ voters, optionLabel, enabled, onToggle }: Ho
       <View style={{ marginTop: theme.spacing.xs }}>
         <AttendeeStack previews={voters.slice(0, SHOWN)} overflow={Math.max(0, voters.length - SHOWN)} variant="row" />
       </View>
-    </View>
+    </FormField>
   )
 }

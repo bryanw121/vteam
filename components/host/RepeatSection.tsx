@@ -20,9 +20,9 @@ export function RepeatSection({ recurrence, onChange, eventCount }: HostRepeatSe
     return { ...prev, days: already ? prev.days.filter(d => d !== dayIdx) : [...prev.days, dayIdx] }
   })
   return (
-    <View style={shared.hostFieldCard}>
+    <View style={shared.formField}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={shared.hostFieldLabel}>Repeat</Text>
+        <Text style={shared.formFieldLabel}>Repeat</Text>
         <Switch
           accessibilityLabel="Repeat this game"
           value={recurrence.enabled}

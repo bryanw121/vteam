@@ -1,8 +1,9 @@
 import React from 'react'
-import { View, TouchableOpacity, Platform } from 'react-native'
+import { View, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../../ui/Text'
-import { theme } from '../../../constants'
+import { shared, theme } from '../../../constants'
+import { FormField } from '../../ui/FormField'
 import { TOURNAMENT_STEP_LABELS } from '../../../utils/tournamentDraft'
 import type {
   WizardFieldProps, WizardPreviewRowProps, WizardSectionLabelProps, WizardStepIndicatorProps, WizardStepperProps,
@@ -46,26 +47,20 @@ export function StepIndicator({ current }: WizardStepIndicatorProps) {
   )
 }
 
-export function SectionLabel({ icon, label }: WizardSectionLabelProps) {
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 10, marginTop: 6 }}>
-      <Ionicons name={icon} size={13} color={theme.colors.subtext} />
-      <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, letterSpacing: 1, textTransform: 'uppercase', color: theme.colors.subtext }}>
-        {label}
-      </Text>
-    </View>
-  )
+/**
+ * A heading over a group of choices (formats, team modes, scoring phases): the FormField label's
+ * look (#708), so every label in the wizard reads like the host form's.
+ */
+export function SectionLabel({ label }: WizardSectionLabelProps) {
+  return <Text style={[shared.formFieldLabel, { marginTop: 6, marginBottom: 8, marginLeft: 4 }]} testID="form-field-label">{label}</Text>
 }
 
+/** One field: a FormField card (#708), the host form's. */
 export function Field({ label, children }: WizardFieldProps) {
-  return (
-    <View style={{ marginBottom: theme.spacing.md }}>
-      <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.sm, color: theme.colors.subtext, marginBottom: 6 }}>{label}</Text>
-      {children}
-    </View>
-  )
+  return <FormField label={label}>{children}</FormField>
 }
 
+/** A text field inside a Field: the host form's borderless input. */
 export function TextBox({ value, onChangeText, placeholder, multiline, keyboardType, style }: WizardTextBoxProps) {
   return (
     <TextInput
@@ -75,20 +70,8 @@ export function TextBox({ value, onChangeText, placeholder, multiline, keyboardT
       placeholderTextColor={theme.colors.subtext}
       multiline={multiline}
       keyboardType={keyboardType ?? 'default'}
-      style={[{
-        backgroundColor: theme.colors.card,
-        borderRadius: 12,
-        borderWidth: 1,
-        borderColor: theme.colors.border,
-        paddingHorizontal: 14,
-        paddingVertical: 11,
-        fontFamily: theme.fonts.body,
-        fontSize: theme.font.size.md,
-        color: theme.colors.text,
-        minHeight: multiline ? 80 : undefined,
-        textAlignVertical: multiline ? 'top' : undefined,
-        ...(Platform.OS === 'web' ? { outlineStyle: 'none' } as any : {}),
-      }, style]}
+      accessibilityLabel={placeholder}
+      style={[shared.formFieldInput, multiline && shared.formFieldInputMultiline, style]}
     />
   )
 }
@@ -113,12 +96,13 @@ export function NumericStepper({ value, onChange, min = 0, max = 99 }: WizardSte
   )
 }
 
+/** A switch row inside a FormField card (#708). */
 export function Toggle({ value, onChange, label, sub }: WizardToggleProps) {
   return (
     <TouchableOpacity
       onPress={() => onChange(!value)}
       activeOpacity={0.8}
-      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', backgroundColor: theme.colors.card, borderRadius: 20, padding: 14, borderWidth: 1, borderColor: theme.colors.border, marginBottom: 10 }}
+      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md, paddingVertical: 4 }}
     >
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>{label}</Text>

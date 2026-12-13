@@ -21,7 +21,6 @@ const CLAMPS: Record<string, number> = {
   'app/(app)/scores/[id]/keep.tsx': 2,
   'app/(app)/search.tsx': 1,
   'components/ClubLocationCard.tsx': 2,
-  'components/ClubLocationField.tsx': 1,
   'components/ClubPostCard.tsx': 1,
   'components/DiscussionComposer.tsx': 2,
   'components/EventCommentRow.tsx': 1,
