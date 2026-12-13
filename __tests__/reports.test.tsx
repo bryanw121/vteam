@@ -33,11 +33,11 @@ describe('ReportSheet (#243)', () => {
     expect(screen.getByText(/won't know who reported them/)).toBeTruthy()
   })
 
-  it('silences too when asked', async () => {
+  it('blocks too when asked', async () => {
     mockRpc.mockResolvedValue({ data: 'r-1', error: null })
     const onSilence = jest.fn()
     render(<ReportSheet visible onDismiss={jest.fn()} target={target} kind="dm" offerSilence silenceByDefault onSilence={onSilence} />)
-    expect(screen.getByText('Also silence Ana')).toBeTruthy()
+    expect(screen.getByText('Also block Ana')).toBeTruthy()
     fireEvent.press(screen.getByTestId(`report-reason-${REPORT_REASONS[0].key}`))
     await act(async () => { fireEvent.press(screen.getByTestId('report-send')) })
     expect(onSilence).toHaveBeenCalled()

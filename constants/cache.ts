@@ -28,6 +28,8 @@ export const STALE = {
   forecast: 30 * 60_000,
   /** The covered city nearest the viewer's network (useFeedCity, /api/where): a network rarely moves within a visit. */
   where: 6 * 60 * 60_000,
+  /** The app's App Store listing (useStoreUpdate): a new version is out at most once a day or so. */
+  storeVersion: 6 * 60 * 60_000,
   /** Outside leagues and tournaments (useExternalPrograms): Schelagg refreshes them twice a day. */
   programs: 30 * 60_000,
   /** Live scores from a tournament's Google Sheet (useSheetScores); the open screen also polls. */
