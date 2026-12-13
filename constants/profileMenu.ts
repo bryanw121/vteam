@@ -2,28 +2,43 @@ import { ADS_LAUNCHED } from './ads'
 import type { SettingsSection } from '../utils/routes'
 import type { MenuGroup } from '../types/profileMenu'
 
-/** The Profile tab's shortcuts: what you did first, then settings, then help. */
+/**
+ * The Profile tab's shortcuts, grouped by what people look for (Dec 13 2026): what you've done,
+ * who you play with, how the app behaves, your account, then help. A row belongs to the group
+ * that names its subject (Friends is about people, not your games).
+ */
 export const MENU_GROUPS: readonly MenuGroup[] = [
   {
-    title: 'Your games',
+    title: 'Your activity',
     rows: [
       { title: 'Games I played', icon: 'time-outline', tone: 'primary', section: 'history' },
-      { title: 'Friends', icon: 'people-outline', tone: 'cool', section: 'friends' },
       { title: 'Cheers', icon: 'star-outline', tone: 'hot', section: 'cheers' },
       { title: 'Badges', icon: 'ribbon-outline', tone: 'warning', section: 'badges' },
     ],
   },
   {
-    title: 'Settings',
+    title: 'People',
+    rows: [
+      { title: 'Friends', icon: 'people-outline', tone: 'cool', section: 'friends' },
+      { title: 'Blocked people', icon: 'eye-off-outline', tone: 'cool', section: 'silenced' },
+    ],
+  },
+  {
+    title: 'App settings',
     rows: [
       { title: 'Notifications', icon: 'notifications-outline', tone: 'primary', section: 'notifications' },
       { title: 'Display', icon: 'contrast-outline', tone: 'primary', section: 'display' },
       { title: 'Hidden in feed', icon: 'funnel-outline', tone: 'primary', section: 'hidden' },
-      { title: 'Blocked people', icon: 'eye-off-outline', tone: 'primary', section: 'silenced' },
-      { title: 'Payments', icon: 'card-outline', tone: 'cool', section: 'payments' },
-      { title: 'Account settings', icon: 'settings-outline', tone: 'primary', section: 'account' },
+      { title: 'Experiments', icon: 'flask-outline', tone: 'primary', section: 'experimental' },
+    ],
+  },
+  {
+    title: 'Account',
+    rows: [
+      { title: 'Account settings', icon: 'settings-outline', tone: 'sub', section: 'account' },
+      { title: 'Payments', icon: 'card-outline', tone: 'sub', section: 'payments' },
       ...(ADS_LAUNCHED ? [{ title: 'Go ad-free', icon: 'sparkles-outline', tone: 'warning', section: 'ad-free' } as const] : []),
-      { title: 'Experiments', icon: 'flask-outline', tone: 'cool', section: 'experimental' },
+      { title: 'Delete account', icon: 'trash-outline', tone: 'sub', section: 'delete-account' },
     ],
   },
   {
