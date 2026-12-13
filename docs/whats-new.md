@@ -1,5 +1,6 @@
 What's new to try:
 
+- The Cheers chart on your profile shows every skill name in full ("Passing" and "Serving" were cut off).
 - On phones, the bell on Events opens your full inbox.
 - iPhone home screen widget: your next game, and games near you today. Long-press your home screen, tap +, and add VTeam.
 - Profile is regrouped so settings are easier to find.
