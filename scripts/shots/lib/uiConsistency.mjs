@@ -358,7 +358,7 @@ export const MEASURE_IN_PAGE = () => {
   // Field labels (#708 form-label): the label of each field on screen is the nearest short text above it
   // in its card or block. It is right when it is FormField's label (data-testid form-field-label) or
   // drawn exactly like it. Only judged on screens marked `form`.
-  const sig = el => { const cs = getComputedStyle(el); return [cs.fontSize, cs.fontWeight, cs.letterSpacing, cs.textTransform, cs.color].join('|') }
+  const sig = el => { const cs = getComputedStyle(el); return [cs.fontFamily, cs.fontSize, cs.fontWeight, cs.letterSpacing, cs.textTransform, cs.color].join('|') }
   const ref = [...document.querySelectorAll('[data-testid="form-field-label"]')].find(visible)
   const refSig = ref ? sig(ref) : null
   const formLabels = []
@@ -366,6 +366,24 @@ export const MEASURE_IN_PAGE = () => {
   for (const field of document.querySelectorAll('input, textarea, [aria-haspopup]')) {
     if (field instanceof HTMLInputElement && /^(checkbox|radio|range|hidden|button|submit|file|color)$/i.test(field.type)) continue
     if (!visible(field) || field.closest('[role=dialog], [aria-modal=true]')) continue
+    // Inside a field card (FormField's: 20 px corners and the card shadow), the card's first text is its
+    // label, whatever smaller controls sit between it and this field (the bring list's toggles).
+    let card = null
+    for (let a = field.parentElement, depth = 0; a && depth < 7 && !card; a = a.parentElement, depth++) {
+      const cs = getComputedStyle(a)
+      if (cs.borderTopLeftRadius === '20px' && cs.boxShadow !== 'none') card = a
+    }
+    if (card) {
+      // Its first text, even when scrolled out of view above the field (the field itself is on screen).
+      const first = [...card.querySelectorAll('div, span')].find(el => !el.children.length && el.textContent.trim())
+      if (first && !labelSeen.has(first)) {
+        labelSeen.add(first)
+        const cs = getComputedStyle(first)
+        const ok = !!first.closest('[data-testid="form-field-label"]') || (refSig !== null && sig(first) === refSig)
+        formLabels.push({ text: short(first.textContent), size: parseFloat(cs.fontSize), weight: cs.fontWeight, spacing: cs.letterSpacing, transform: cs.textTransform, ok })
+      }
+      continue
+    }
     let found = null
     for (let a = field.parentElement, depth = 0; a && depth < 5 && !found; a = a.parentElement, depth++) {
       const leaves = [...a.querySelectorAll('div, span')].filter(el => !el.children.length && el.textContent.trim()

@@ -78,8 +78,9 @@ export function BasicsStep({ draft, heading, update, clubs, clubsLoading, clubsE
           {Object.entries(SKILL_LEVEL_LABELS).map(([id, label]) => ({ id: id as (typeof draft.skillLevels)[number], label })).map(opt => {
             const active = draft.skillLevels.includes(opt.id)
             return (
+              // At least 44 pt wide, so a one-letter level ("A") is as easy to tap as the rest.
+              <View key={opt.id} style={{ minWidth: 44 }}>
               <Chip
-                key={opt.id}
                 label={opt.label}
                 active={active}
                 onPress={() => update({
@@ -89,6 +90,7 @@ export function BasicsStep({ draft, heading, update, clubs, clubsLoading, clubsE
                 })}
                 testID={`tournament-skill-${opt.id}`}
               />
+              </View>
             )
           })}
         </View>
