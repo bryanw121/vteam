@@ -9,6 +9,7 @@ import { routes, toRoute } from '../../utils/routes'
 import { takeGuestReturnPath } from '../../utils/authGate'
 import type { AuthScreenProps, AuthTab } from '../../types'
 import { APP_NAME } from '../../constants/copy'
+import { SHOW_BETA_TAG } from '../../utils/betaTag'
 
 /** Wide enough for the purple panel (480) beside the form (400). */
 const PANEL_MIN_WIDTH = 1000
@@ -120,6 +121,7 @@ function AuthPanel() {
 
 /** The BETA tag that sits beside the vteam name everywhere (loading screen, sidebar). */
 function BetaTag({ onPurple = false }: { onPurple?: boolean }) {
+  if (!SHOW_BETA_TAG) return null
   return (
     <View style={onPurple ? shared.authBetaOnPurple : shared.authBeta}>
       <Text style={onPurple ? shared.authBetaTextOnPurple : shared.authBetaText} maxFontSizeMultiplier={1.3}>BETA</Text>

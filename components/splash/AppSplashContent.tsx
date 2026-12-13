@@ -7,6 +7,7 @@ import { SPLASH_CAPTION, SPLASH_TIPS } from '../../constants/copy'
 import { useReducedMotion } from '../../hooks/useReducedMotion'
 import { BALL_SEAMS, LOGO_TILE, LOGO_V_POINTS, LOGO_V_TRANSFORM, WORDMARK } from './logo'
 import { APP_NAME } from '../../constants/copy'
+import { SHOW_BETA_TAG } from '../../utils/betaTag'
 
 const DROP = 110
 const TIP_MS = 3000
@@ -80,7 +81,7 @@ export function AppSplashContent() {
             </Animated.View>
           ))}
         </View>
-        <View style={styles.beta}><Text style={styles.betaText} maxFontSizeMultiplier={1}>BETA</Text></View>
+        {SHOW_BETA_TAG && <View style={styles.beta}><Text style={styles.betaText} maxFontSizeMultiplier={1}>BETA</Text></View>}
       </View>
       <Text style={styles.caption}>{SPLASH_CAPTION}</Text>
       <View style={styles.tips}>

@@ -1,11 +1,12 @@
-import React from 'react'
-import { FlatList, Modal, Pressable, TouchableOpacity, View } from 'react-native'
+import React, { useMemo } from 'react'
+import { SectionList, Modal, Pressable, TouchableOpacity, View } from 'react-native'
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants'
 import type { NotificationItem } from '../types'
-import { NotificationCheerChips } from './NotificationCheerChips'
-import { inboxBody } from '../utils/notificationGroups'
+import { NotificationRow } from './notifications/NotificationRow'
+import { NotificationSectionHeader } from './notifications/NotificationSectionHeader'
+import { inboxSections } from '../utils/notificationUtils'
 import { Spinner } from './ui/Spinner'
 
 type Props = {
@@ -33,6 +34,8 @@ export function NotificationPopup({
   onMarkAllRead,
   onSeeAll,
 }: Props) {
+  // Today and Earlier (#692), the same rows as the inbox.
+  const sections = useMemo(() => inboxSections(items.slice(0, 15), Date.now(), true), [items])
   return (
     <Modal
       visible={visible}
@@ -50,10 +53,10 @@ export function NotificationPopup({
           position: 'absolute',
           top: insetTop + 48,
           right: theme.spacing.lg,
-          width: Math.min(320, windowWidth - theme.spacing.lg * 2),
-          maxHeight: 400,
+          width: Math.min(380, windowWidth - theme.spacing.lg * 2),
+          maxHeight: 520,
           backgroundColor: theme.colors.card,
-          borderRadius: theme.radius.md,
+          borderRadius: theme.radius.lg,
           borderWidth: 1,
           borderColor: theme.colors.border,
           shadowColor: theme.colors.black,
@@ -90,10 +93,13 @@ export function NotificationPopup({
         </View>
 
         {/* Scrollable list */}
-        <FlatList
-          data={items.slice(0, 15)}
+        <SectionList
+          sections={sections}
           keyExtractor={item => item.id}
-          style={{ maxHeight: 320 }}
+          style={{ maxHeight: 420 }}
+          contentContainerStyle={{ padding: theme.spacing.sm }}
+          stickySectionHeadersEnabled={false}
+          initialNumToRender={20}
           scrollEnabled
           nestedScrollEnabled
           keyboardShouldPersistTaps="handled"
@@ -112,26 +118,8 @@ export function NotificationPopup({
               </View>
             )
           }
-          renderItem={({ item }) => (
-            <TouchableOpacity
-              onPress={() => onOpenItem(item)}
-              style={{
-                paddingHorizontal: theme.spacing.md,
-                paddingVertical: theme.spacing.sm,
-                borderBottomWidth: 1,
-                borderBottomColor: theme.colors.border,
-                opacity: item.read_at ? 0.65 : 1,
-              }}
-            >
-              <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.text }} numberOfLines={1}>
-                {item.title}
-              </Text>
-              <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext, marginTop: 2 }} numberOfLines={2}>
-                {inboxBody(item)}
-              </Text>
-              <NotificationCheerChips data={item.data} />
-            </TouchableOpacity>
-          )}
+          renderSectionHeader={({ section }) => <NotificationSectionHeader section={section} first={section === sections[0]} />}
+          renderItem={({ item }) => <NotificationRow item={item} onPress={onOpenItem} compact />}
         />
       </View>
     </Modal>

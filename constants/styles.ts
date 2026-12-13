@@ -1486,7 +1486,7 @@ export const shared = StyleSheet.create({
   legalBullet:      { fontFamily: fonts.body, fontSize: font.size.lgs, lineHeight: 23, color: colors.primaryText },
   legalTableRow:    { backgroundColor: colors.card, borderRadius: radius.md, ...theme.shadow.card, padding: spacing.md, gap: spacing.xs },
   legalTableLabel:  { fontFamily: fonts.bodyMedium, fontSize: font.size.sm, color: colors.subtext, textTransform: 'uppercase', letterSpacing: 0.5 },
-  agreementLine:    { fontFamily: fonts.body, fontSize: font.size.xs, lineHeight: 16, color: colors.subtext, textAlign: 'center', marginTop: spacing.md },
+  agreementLine:    { fontFamily: fonts.body, fontSize: font.size.sm, lineHeight: 18, color: colors.subtext, textAlign: 'center', marginTop: spacing.md },
   agreementLink:    { color: colors.primaryText, textDecorationLine: 'underline' },
 
   // Settings → Display (text size)
