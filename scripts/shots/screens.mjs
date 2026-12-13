@@ -62,6 +62,16 @@ export const SCREENS = {
     route: '/', ready: 'Eastside sand', actions: [{ tap: 'saved-filter-sf1' }, { wait: 400 }],
     sources: ['components/events/SavedFilters.tsx', 'hooks/useSavedFeedFilters.ts', 'utils/savedFeedFilters.ts', 'utils/feedHosts.ts'],
   },
+  // How far it is (#709): location allowed at a fixed spot in the fixtures' city, so cards say "6.8 mi"
+  // and the Filter sheet shows Distance.
+  'events-feed-distance': {
+    route: '/', ready: 'Lunchtime Pepper', geolocation: { latitude: 30.2672, longitude: -97.7431 },
+    sources: ['utils/distance.ts', 'lib/hereLocation.ts', 'hooks/useHereLocation.ts', 'lib/deviceLocation*.ts', 'components/EventCard.tsx', 'components/ExternalSessionCard.tsx'],
+  },
+  'events-filter-distance': {
+    route: '/?within=10', ready: 'Lunchtime Pepper', geolocation: { latitude: 30.2672, longitude: -97.7431 }, actions: [{ tap: 'feed-filter-button' }, { wait: 400 }],
+    sources: ['components/events/FeedFilterSheet.tsx', 'utils/distance.ts', 'utils/feedFilterLabel.ts', 'utils/feedFilters.ts'],
+  },
   'events-filter-hosts': {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'feed-filter-button' }, { wait: 400 }],
     sources: ['components/events/SavedFilters.tsx', 'components/events/FeedFilterSheet.tsx', 'utils/feedHosts.ts'],

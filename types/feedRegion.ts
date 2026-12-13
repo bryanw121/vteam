@@ -27,3 +27,15 @@ export type DeviceRegionResult =
   | { kind: 'too-far' }
   | { kind: 'denied' }
   | { kind: 'unavailable' }
+
+/** Miles or kilometres: a city's unit for how far a game is (#709, `FEED_REGIONS[].distanceUnit`). */
+export type DistanceUnit = 'mi' | 'km'
+
+/** The Events Distance filter (#709): any, or within 5 / 10 / 25 of the city's unit. */
+export type FeedDistance = 'any' | '5' | '10' | '25'
+
+/** Where the device is, rounded to about 1 km (#709); kept in memory only, never stored or sent. */
+export type HereLocation = { latitude: number; longitude: number }
+
+/** The Distance section of the Filter sheet (#709), present only when the device's location is known. */
+export type FeedDistanceSection = { value: FeedDistance; unit: DistanceUnit; onSelect: (value: FeedDistance) => void }

@@ -1,4 +1,6 @@
 import type { FeedFilter, SurfaceFilter, FeedbackKind, UrlCodec } from '../types'
+import type { FeedDistance } from '../types/feedRegion'
+import { DISTANCE_CHOICES } from '../constants/feedRegions'
 import type { MetricsRangeDays, AdminUserSort, MetricsTab, TrafficSpan } from '../types/metrics'
 import { hostsCodec } from './feedHosts'
 import { flag, oneOf, optionalOneOf, rowId, tabIndexCodec, text } from './urlState'
@@ -25,6 +27,8 @@ export const VIEW = {
   feed: {
     type: oneOf<FeedFilter>(['all', 'open_play', 'tournament'], 'all'),
     surface: oneOf<SurfaceFilter>(SURFACES, 'any'),
+    /** How far (#709), in the city's unit: `within=10`. Applies only once the device's location is known. */
+    within: oneOf<FeedDistance>(['any', ...DISTANCE_CHOICES], 'any'),
     /** Clubs and hosts (#557): `club=c:<club id>,h:<host id>,v:<venue>`. */
     club: hostsCodec,
     day: text(21),

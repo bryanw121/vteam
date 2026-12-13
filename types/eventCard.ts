@@ -32,6 +32,8 @@ export type EventCardModel = {
 /** Props both cards take. */
 export type EventCardProps = {
   event: EventWithDetails
+  /** "6.8 mi" from the viewer (#709), on the venue line; absent when unknown. */
+  distance?: string
   /** Where Back from the event goes (defaults to the current path). */
   from?: string
   currentUserId?: string | null

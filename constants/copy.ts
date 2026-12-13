@@ -367,6 +367,12 @@ export const FEED_FILTER_COPY = {
   surfaceHeading: 'Surface',
   clear: 'Clear',
   showGames: (n: number) => `Show ${n} ${n === 1 ? 'game' : 'games'}`,
+  /** The Distance section (#709), shown once the device's location is known. */
+  distanceHeading: 'Distance',
+  distanceAny: 'Any',
+  /** A Distance chip, like the Filter pill and a saved filter's name: "10 mi". */
+  distanceChip: (n: string, unit: string) => `${n} ${unit}`,
+  distanceHint: 'Games within this distance of where you are now. Your location stays on this phone.',
   signedUpTitle: "You're signed up",
 } as const
 

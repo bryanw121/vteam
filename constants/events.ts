@@ -102,7 +102,7 @@ export const EVENT_CARD_MY_ATTENDANCE_SELECT_ATTENDING_ONLY =
 
 /** Columns the Events feed reads from `external_sessions` (Schelagg data). */
 export const EXTERNAL_SESSION_SELECT =
-  'id, source_id, region, title, venue, city, surface, session_type, level, price, starts_at, ends_at, signup_url, signup_label, note, verified_at'
+  'id, source_id, region, title, venue, city, surface, session_type, level, price, starts_at, ends_at, signup_url, signup_label, note, verified_at, latitude, longitude'
 
 /** Columns the app reads from `external_programs` (Schelagg's leagues and tournaments). */
 export const EXTERNAL_PROGRAM_SELECT =
