@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState } from 'react'
 import { View } from 'react-native'
 import { Text, useScaledFontSize } from './ui/Text'
 import Svg, { Circle, Line, Polygon, Text as SvgText } from 'react-native-svg'
@@ -7,29 +7,14 @@ import { theme, CHEER_TYPES } from '../constants'
 import { TIGHT_TEXT_SCALE } from '../constants/textSize'
 import type { CheerCounts, CheerType, IoniconName } from '../types'
 
+import { radarGeometry } from '../utils/radarGeometry'
+
+/** The drawing's height never changes (no jump when its width is measured); its width follows the card. */
 const CHART_SIZE = 280
-const CX = CHART_SIZE / 2
-const CY = CHART_SIZE / 2
-const R = 88
-const LABEL_R = 116
 const N = CHEER_TYPES.length
 
 const CHART_LABEL_OVERRIDES: Partial<Record<string, string>> = { Communication: 'Comm.' }
-
-function angleAt(i: number) { return (2 * Math.PI * i / N) - Math.PI / 2 }
-
-function polarXY(radius: number, i: number) {
-  const a = angleAt(i)
-  return { x: CX + radius * Math.cos(a), y: CY + radius * Math.sin(a) }
-}
-
-function buildPolygonPoints(values: number[]) {
-  return values.map((v, i) => { const { x, y } = polarXY(v * R, i); return `${x},${y}` }).join(' ')
-}
-
-function buildRingPoints(level: number) {
-  return Array.from({ length: N }, (_, i) => { const { x, y } = polarXY(level * R, i); return `${x},${y}` }).join(' ')
-}
+const CHART_LABELS = CHEER_TYPES.map(kt => CHART_LABEL_OVERRIDES[kt.label] ?? kt.label)
 
 type Props = { counts: CheerCounts }
 
@@ -37,6 +22,15 @@ export function CheerRadarChart({ counts }: Props) {
   const values = CHEER_TYPES.map(kt => counts[kt.type] ?? 0)
   // Labels sit at fixed points around a fixed-size chart, so they grow only a little.
   const svgLabelSize = useScaledFontSize(theme.font.size.xs, TIGHT_TEXT_SCALE)
+  // Labels must stay inside the drawing, which clips them (#707: "Passing" and "Serving" were cut
+  // 11 px at every width): the chart shrinks to leave room for the widest label at this text size.
+  const [measured, setWidth] = useState<number | null>(null)
+  const width = measured ?? CHART_SIZE
+  const drawing = { width, height: CHART_SIZE }
+  const g = radarGeometry({ ...drawing, count: N, labels: CHART_LABELS, fontSize: svgLabelSize })
+  const polarXY = (radius: number, i: number) => g.point(radius, i)
+  const buildPolygonPoints = (vals: number[]) => vals.map((v, i) => { const { x, y } = polarXY(v * g.r, i); return `${x},${y}` }).join(' ')
+  const buildRingPoints = (level: number) => Array.from({ length: N }, (_, i) => { const { x, y } = polarXY(level * g.r, i); return `${x},${y}` }).join(' ')
   const maxCount = Math.max(...values, 1)
   const normalized = values.map(v => v / maxCount)
 
@@ -46,8 +40,10 @@ export function CheerRadarChart({ counts }: Props) {
     .sort((a, b) => b.count - a.count)
 
   return (
-    <View style={{ alignItems: 'center' }}>
-      <Svg width={CHART_SIZE} height={CHART_SIZE}>
+    <View style={{ alignItems: 'center', alignSelf: 'stretch' }}>
+      {/* The drawing waits for its width (one layout pass), in a box of its final height, so nothing moves when it appears. */}
+      <View style={{ alignSelf: 'stretch', alignItems: 'center', minHeight: CHART_SIZE }} onLayout={e => setWidth(Math.min(CHART_SIZE, Math.floor(e.nativeEvent.layout.width)) || CHART_SIZE)}>
+      {measured !== null && <Svg width={width} height={CHART_SIZE}>
         {/* Grid rings */}
         {[0.25, 0.5, 0.75, 1].map(level => (
           <Polygon key={level} points={buildRingPoints(level)} fill="none"
@@ -56,8 +52,8 @@ export function CheerRadarChart({ counts }: Props) {
 
         {/* Axis spokes */}
         {CHEER_TYPES.map((kt, i) => {
-          const { x, y } = polarXY(R, i)
-          return <Line key={kt.type} x1={CX} y1={CY} x2={x} y2={y} stroke={theme.colors.border} strokeWidth={1} />
+          const { x, y } = polarXY(g.r, i)
+          return <Line key={kt.type} x1={g.cx} y1={g.cy} x2={x} y2={y} stroke={theme.colors.border} strokeWidth={1} />
         })}
 
         {/* Filled polygon */}
@@ -67,7 +63,7 @@ export function CheerRadarChart({ counts }: Props) {
 
         {/* Dots */}
         {normalized.map((v, i) => {
-          const { x, y } = polarXY(v * R, i)
+          const { x, y } = polarXY(v * g.r, i)
           return <Circle key={i} cx={x} cy={y} r={3.5} fill={theme.colors.primary} />
         })}
 
@@ -76,7 +72,7 @@ export function CheerRadarChart({ counts }: Props) {
           const value = maxCount * level
           if (!Number.isInteger(value) || value === 0) return null
           return (
-            <SvgText key={`r${level}`} x={CX + 4} y={CY - level * R} alignmentBaseline="middle"
+            <SvgText key={`r${level}`} x={g.cx + 4} y={g.cy - level * g.r} alignmentBaseline="middle"
               fontSize={svgLabelSize} fontFamily={theme.fonts.body} fill={theme.colors.subtext}>
               {String(value)}
             </SvgText>
@@ -85,18 +81,16 @@ export function CheerRadarChart({ counts }: Props) {
 
         {/* Labels */}
         {CHEER_TYPES.map((kt, i) => {
-          const angle = angleAt(i)
-          const { x, y } = polarXY(LABEL_R, i)
-          const cos = Math.cos(angle)
-          const anchor = cos > 0.15 ? 'start' : cos < -0.15 ? 'end' : 'middle'
+          const { x, y } = polarXY(g.labelR, i)
           return (
-            <SvgText key={kt.type} x={x} y={y} textAnchor={anchor} alignmentBaseline="middle"
+            <SvgText key={kt.type} x={x} y={y} textAnchor={g.anchor(i)} alignmentBaseline="middle"
               fontSize={svgLabelSize} fontFamily={theme.fonts.bodySemiBold} fill={theme.colors.subtext}>
-              {CHART_LABEL_OVERRIDES[kt.label] ?? kt.label}
+              {CHART_LABELS[i]}
             </SvgText>
           )
         })}
-      </Svg>
+      </Svg>}
+      </View>
 
       {/* Legend */}
       {legend.length > 0 && (

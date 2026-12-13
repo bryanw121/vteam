@@ -1,5 +1,6 @@
 What's new to try:
 
+- The Cheers chart on your profile shows every skill name in full ("Passing" and "Serving" were cut off).
 - On phones, the bell on Events opens your full inbox.
 - New club, Edit club and New tournament now look like the New game form: one card per field with its label on top, so every form fills in the same way.
 - See how far each game is: when you allow location, cards say "6.8 mi", and Filter has a Distance choice (within 5, 10 or 25 miles). Your location stays on your phone.

@@ -11,6 +11,7 @@ export const TEXT_FIT_RULES = {
   'text-clamped': 'Text cut short with "…" (numberOfLines). Let titles, venues, prices and button labels wrap; only previews that offer "More" keep a clamp.',
   'text-spill': 'Text wider or taller than its own box, cut off by a box that hides overflow, or running outside its card. Use minHeight instead of a fixed height, and let the row wrap (flexWrap) instead of squeezing.',
   'text-covered': 'Text with a separate button or link in the same flow drawn over it (layers placed over others on purpose, like a footer, a sheet or the ⋯ on a card, are not counted) (Dec 7 2026: at Extra large the feed card squeezed the place into a sliver and Join covered it). Let the row wrap so the button drops underneath.',
+  'svg-text-cut': 'A label inside a chart or drawing (SVG text) that runs past its <svg>, which clips it (Dec 13 2026: the Cheers chart showed "ssing" and "Servi" at every width). Pull the labels in, anchor them toward the middle, or give the drawing room for them.',
   'page-overflow': 'The page scrolls sideways (wider than the window) at this text size.',
 }
 
@@ -51,6 +52,7 @@ export function judgeTextFit(m) {
   }
   for (const t of m.clamped ?? []) add('text-clamped', `"${t.text}"`)
   for (const t of m.spills ?? []) add('text-spill', `"${t.text}" ${t.how}`, `text-spill|${t.text}`)
+  for (const t of m.svgCut ?? []) add('svg-text-cut', `"${t.text}" past its drawing by ${t.by}px`, `svg-text-cut|${t.text}`)
   for (const t of m.covered ?? []) add('text-covered', `"${t.text}" under "${t.by}"`, `text-covered|${t.text}`)
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
@@ -210,5 +212,18 @@ export const MEASURE_TEXT_FIT = () => {
       if (card) { const out = over(ab, ink); if (out) spills.push({ text, how: `outside its card by ${out}` }); break }
     }
   }
-  return { clamped, spills, covered, fontSum: Math.round(fontSum), docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+  // Text drawn inside an <svg> (chart labels): the walk above skips it, and the <svg> box clips
+  // whatever runs past it, so a label is measured against its own drawing (#707).
+  const svgCut = []
+  for (const t of document.querySelectorAll('svg text')) {
+    if (!t.textContent.trim() || t.closest('[aria-hidden="true"]') || !shown(t)) continue
+    let svg = t.ownerSVGElement
+    while (svg && svg.ownerSVGElement) svg = svg.ownerSVGElement
+    if (!svg || getComputedStyle(svg).overflow === 'visible') continue
+    const b = t.getBoundingClientRect()
+    const o = svg.getBoundingClientRect()
+    const by = Math.max(o.left - b.left, b.right - o.right, o.top - b.top, b.bottom - o.bottom)
+    if (by > 1) svgCut.push({ text: short(t.textContent), by: Math.round(by) })
+  }
+  return { clamped, spills, covered, svgCut, fontSum: Math.round(fontSum), docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }

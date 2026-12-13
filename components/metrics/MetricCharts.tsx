@@ -119,7 +119,7 @@ function useWidth(): [number, (e: LayoutChangeEvent) => void] {
   return [width, e => setWidth(Math.round(e.nativeEvent.layout.width))]
 }
 
-/** Room above the top gridline and below the bottom one, so the end labels aren't clipped. */
+/** Room beside the plot, and the least room above the top gridline and below the bottom one. */
 const PAD = 7
 
 /**
@@ -132,8 +132,11 @@ function useAxis(max: number, width: number, height: number) {
   const ticks = axisTicks(max)
   // Digits are about 0.6 em wide; leave a gap between the label and the plot.
   const gutter = Math.ceil(String(top).length * fontSize * 0.62) + theme.spacing.sm
-  const plotH = height - PAD * 2
-  const y = (v: number) => PAD + plotH * (1 - v / top)
+  // Above the top gridline and below the bottom one: half a label's line, so the end labels
+  // aren't clipped at bigger text sizes (#707: "20" was cut 4 px at Extra large).
+  const padY = Math.max(PAD, Math.ceil(fontSize * 0.8))
+  const plotH = height - padY * 2
+  const y = (v: number) => padY + plotH * (1 - v / top)
   const grid = ticks.map(t => (
     <Line key={`g${t}`} x1={gutter} y1={y(t)} x2={width} y2={y(t)}
       stroke={t === 0 ? theme.colors.border : theme.colors.borderSoft} strokeWidth={1} strokeDasharray={t === 0 ? undefined : '3 4'} />
@@ -144,7 +147,7 @@ function useAxis(max: number, width: number, height: number) {
       {String(t)}
     </SvgText>
   ))
-  return { gutter, y, plotH, grid, labels }
+  return { gutter, y, plotH, padY, grid, labels }
 }
 
 function XLabels({ labels, gutter }: { labels?: readonly [string, string]; gutter: number }) {
@@ -185,7 +188,7 @@ export function MetricLineChart({ values, height, color, label, markMax, markLas
               strokeLinejoin="round"
               strokeLinecap="round"
             />
-            {at && <Line x1={at.x} y1={PAD} x2={at.x} y2={height - PAD} stroke={theme.colors.subtext} strokeWidth={1} strokeDasharray="4 4" />}
+            {at && <Line x1={at.x} y1={axis.padY} x2={at.x} y2={height - axis.padY} stroke={theme.colors.subtext} strokeWidth={1} strokeDasharray="4 4" />}
             {mark && <Circle cx={mark.x} cy={mark.y} r={at ? 5 : 4} fill={color} />}
           </Svg>
         )}
@@ -219,7 +222,7 @@ export function MetricBarChart({ values, height, color, label, xLabels, pointLab
               // The picked bar stays solid; the others fade (#604).
               return <Rect key={i} x={axis.gutter + i * slot + (slot - barW) / 2} y={axis.y(0) - h} width={barW} height={h} rx={2} fill={color} opacity={active === null || active === i ? 1 : 0.35} />
             })}
-            {active !== null && <Line x1={axis.gutter + active * slot + slot / 2} y1={PAD} x2={axis.gutter + active * slot + slot / 2} y2={height - PAD} stroke={theme.colors.subtext} strokeWidth={1} strokeDasharray="4 4" />}
+            {active !== null && <Line x1={axis.gutter + active * slot + slot / 2} y1={axis.padY} x2={axis.gutter + active * slot + slot / 2} y2={height - axis.padY} stroke={theme.colors.subtext} strokeWidth={1} strokeDasharray="4 4" />}
           </Svg>
         )}
         {scrub && width > 0 ? <ScrubLayer plotLeft={axis.gutter} plotWidth={width - axis.gutter} count={values.length} kind="bar" index={picked} onPick={setPicked} name={name} /> : null}

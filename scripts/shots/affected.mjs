@@ -4,13 +4,17 @@
  *
  *   node scripts/shots/affected.mjs <file> [<file> ...]      (or file names on stdin)
  *
- * Prints screen names, one per line. Files a screen lists in `sources` select
- * that screen; shared files (components/ui, theme, layouts, lib, ...) and
+ * Prints screen names, one per line. Files a screen lists in `sources`, and the
+ * app/ file that draws its route (lib/routeFile.mjs, #707), select that screen; shared files (components/ui, theme, layouts, lib, ...) and
  * frontend files no screen claims select DEFAULT_SCREENS; tests, docs, scripts,
  * migrations and the like select nothing.
  */
 import { fileURLToPath } from 'node:url'
+import { dirname, resolve } from 'node:path'
 import { SCREENS, DEFAULT_SCREENS, SHARED_SOURCES, IGNORED_SOURCES } from './screens.mjs'
+import { appRouteFiles, routeFilesFor } from './lib/routeFile.mjs'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 
 /** Glob → RegExp. Only `**`, `*`, `?` and `{a,b}` are special; `[`, `(` and the rest are literal (route files are full of them). */
 export function globToRegExp(glob) {
@@ -41,7 +45,12 @@ const FRONTEND = /^(app|components|hooks|lib|contexts|constants|utils|types|asse
 export function affectedScreens(files) {
   const shared = matcher(SHARED_SOURCES)
   const ignored = matcher(IGNORED_SOURCES)
-  const perScreen = Object.entries(SCREENS).map(([name, s]) => [name, matcher(s.sources ?? [])])
+  const appFiles = appRouteFiles(ROOT)
+  const perScreen = Object.entries(SCREENS).map(([name, s]) => {
+    const own = matcher(s.sources ?? [])
+    const page = new Set(routeFilesFor(s.route, appFiles))
+    return [name, file => own(file) || page.has(file)]
+  })
   const out = new Set()
   let useDefaults = false
   for (const raw of files) {
