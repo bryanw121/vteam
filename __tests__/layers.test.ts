@@ -35,7 +35,6 @@ const COMPONENT_EXCEPTIONS: Record<string, string> = {
 
 /** Files outside an api module that import lib/supabase (rule 1). */
 const SUPABASE_IMPORTERS: string[] = [
-  'components/LocationPickerField.tsx',
   'hooks/chat/useChatGame.ts',
   'hooks/chat/useClubMentionables.ts',
   'hooks/chat/useSendGame.ts',

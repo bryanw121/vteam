@@ -3,8 +3,7 @@ import { Modal, Platform, ScrollView, TouchableOpacity, View } from 'react-nativ
 import type { StyleProp, ViewStyle } from 'react-native'
 import { Text, TextInput } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import AsyncStorage from '@react-native-async-storage/async-storage'
-import { supabase } from '../lib/supabase'
+import { autocomplete, getPlaceCoords, newSessionToken } from '../hooks/places/api'
 import { theme } from '../constants'
 import { regionVenues } from '../constants/feedRegions'
 import { useFeedCity } from '../hooks/useFeedCity'
@@ -31,63 +30,8 @@ type Props = {
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
-const CACHE_V     = 'v3'
-const CACHE_TTL   = 24 * 60 * 60 * 1000 // 24 hours
 const MIN_LEN     = 3
 const DEBOUNCE_MS = 600
-
-// Module-level session cache — survives re-mounts, cleared on app restart
-const sessionCache = new Map<string, GooglePrediction[]>()
-
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-async function getCached(key: string): Promise<GooglePrediction[] | null> {
-  if (sessionCache.has(key)) return sessionCache.get(key)!
-  try {
-    const raw = await AsyncStorage.getItem(`gmaps:${CACHE_V}:${key}`)
-    if (!raw) return null
-    const { data, ts } = JSON.parse(raw) as { data: GooglePrediction[]; ts: number }
-    if (Date.now() - ts > CACHE_TTL) return null
-    sessionCache.set(key, data)
-    return data
-  } catch {
-    return null
-  }
-}
-
-async function setCache(key: string, data: GooglePrediction[]) {
-  sessionCache.set(key, data)
-  try {
-    await AsyncStorage.setItem(`gmaps:${CACHE_V}:${key}`, JSON.stringify({ data, ts: Date.now() }))
-  } catch {}
-}
-
-function newSessionToken() {
-  return Math.random().toString(36).slice(2) + Date.now().toString(36)
-}
-
-async function callProxy(body: Record<string, string>): Promise<unknown> {
-  const { data, error } = await supabase.functions.invoke('places-proxy', { body })
-  if (error) throw error
-  return data
-}
-
-async function autocomplete(q: string, sessionToken: string): Promise<GooglePrediction[]> {
-  const cacheKey = q.toLowerCase().trim()
-  const cached = await getCached(cacheKey)
-  if (cached) return cached // cached — no API call, session token not consumed
-
-  const json = await callProxy({ action: 'autocomplete', input: q, sessiontoken: sessionToken }) as { predictions?: GooglePrediction[] }
-  const data = json.predictions ?? []
-  await setCache(cacheKey, data)
-  return data
-}
-
-async function getPlaceCoords(placeId: string, sessionToken: string): Promise<{ lat: number; lng: number } | null> {
-  // Passing the same sessionToken closes the session — autocomplete + details billed as one
-  const json = await callProxy({ action: 'details', place_id: placeId, sessiontoken: sessionToken }) as { result?: { geometry?: { location?: { lat: number; lng: number } } } }
-  return json.result?.geometry?.location ?? null
-}
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
