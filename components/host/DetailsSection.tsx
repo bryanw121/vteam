@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Text, TextInput } from '../ui/Text'
+import { FormField } from '../ui/FormField'
 import { Chip, IconButton } from '../ui'
 import { SURFACE_OPTIONS, shared, theme } from '../../constants'
 import { normalizePriceText, parsePrice, sanitizePriceInput } from '../../utils'
@@ -18,8 +19,7 @@ export function DescriptionSection({ form, setField }: Pick<HostDetailsSectionPr
   return (
     <>
       {/* ── Description ── */}
-      <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>Description (optional)</Text>
+      <FormField label="Description (optional)">
         <TextInput
           value={form.description}
           onChangeText={v => setField('description', v)}
@@ -27,9 +27,9 @@ export function DescriptionSection({ form, setField }: Pick<HostDetailsSectionPr
           placeholderTextColor={theme.colors.subtext}
           multiline
           numberOfLines={3}
-          style={[shared.hostFieldInput, { minHeight: 64, textAlignVertical: 'top' }]}
+          style={[shared.formFieldInput, { minHeight: 64, textAlignVertical: 'top' }]}
         />
-      </View>
+      </FormField>
     </>
   )
 }
@@ -45,8 +45,7 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
   return (
     <>
       {/* ── Price: Free | Squarespace | Venmo (#448) ── */}
-      <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>{PAY_FORM_COPY.priceHeading}</Text>
+      <FormField label={PAY_FORM_COPY.priceHeading}>
         <View style={[shared.segments, { marginTop: 4 }]} accessibilityRole="radiogroup" aria-label={PAY_FORM_COPY.priceHeading}>
           {(['free', 'squarespace', 'venmo'] as const).map(m => (
             <Pressable
@@ -101,12 +100,12 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
                 placeholderTextColor={theme.colors.subtext}
                 keyboardType="decimal-pad"
                 inputMode="decimal"
-                style={[shared.hostFieldInput, { flex: 1 }]}
+                style={[shared.formFieldInput, { flex: 1 }]}
               />
             </View>
             {(parsePrice(form.priceText) ?? 0) > 0 && (
               <View style={{ marginTop: 12, borderTopWidth: 1, borderTopColor: theme.colors.border, paddingTop: 12 }}>
-                <Text style={shared.hostFieldLabel}>Venmo handle (optional)</Text>
+                <Text style={shared.formFieldLabel}>Venmo handle (optional)</Text>
                 <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 2 }}>
                   <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.subtext }}>@</Text>
                   <TextInput
@@ -116,14 +115,14 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
                     placeholderTextColor={theme.colors.subtext}
                     autoCapitalize="none"
                     autoCorrect={false}
-                    style={[shared.hostFieldInput, { flex: 1 }]}
+                    style={[shared.formFieldInput, { flex: 1 }]}
                   />
                 </View>
               </View>
             )}
           </>
         )}
-      </View>
+      </FormField>
       <PayProductSheet visible={picking} stores={stores} current={pay.link} onPick={pay.pick} onDismiss={() => setPicking(false)} />
       <PayProductSheet
         visible={pickingTeam}
@@ -146,7 +145,7 @@ function TeamPassBlock({ pay, storeName, onPick }: { pay: HostDetailsSectionProp
   const team = pay.team
   return (
     <View style={styles.team} testID="event-pay-team">
-      <Text style={shared.hostFieldLabel}>{PAY_FORM_COPY.teamHeading}</Text>
+      <Text style={shared.formFieldLabel}>{PAY_FORM_COPY.teamHeading}</Text>
       {team ? (
         <>
           <View style={styles.picked}>
@@ -181,8 +180,7 @@ export function SurfaceSection({ form, setField }: Pick<HostDetailsSectionProps,
   return (
     <>
       {/* ── Surface ── optional; lets the Events feed's surface filter include this event. */}
-      <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>Surface</Text>
+      <FormField label="Surface">
         <View style={shared.chipRowWrap}>
           {SURFACE_OPTIONS.map(opt => (
             <Chip
@@ -196,7 +194,7 @@ export function SurfaceSection({ form, setField }: Pick<HostDetailsSectionProps,
           ))}
         </View>
         <Text style={shared.caption}>Players can filter the Events feed by surface.</Text>
-      </View>
+      </FormField>
     </>
   )
 }

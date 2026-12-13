@@ -13,7 +13,12 @@ import { useNotifications } from './useNotifications'
 import { routes, isAppPath, toRoute } from '../utils/routes'
 import type { NotificationItem } from '../types'
 
-export function useEventsNotifications() {
+/**
+ * `opensInbox` (phones: native, and web under the sidebar width; Dec 13 2026): the bell goes
+ * straight to the full inbox, which has room to read, instead of a panel over the feed.
+ * Wider screens keep the panel.
+ */
+export function useEventsNotifications({ opensInbox = false }: { opensInbox?: boolean } = {}) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const [notifOpen, setNotifOpen] = useState(false)
@@ -49,11 +54,15 @@ export function useEventsNotifications() {
   )
 
   const toggleNotifPanel = useCallback(() => {
+    if (opensInbox) {
+      router.push(routes.notifications())
+      return
+    }
     setNotifOpen(o => {
       if (!o) void refetchNotifs(true)
       return !o
     })
-  }, [refetchNotifs])
+  }, [opensInbox, refetchNotifs, router])
 
   const button = (
     <IconButton
@@ -65,7 +74,7 @@ export function useEventsNotifications() {
     />
   )
 
-  const popup = (
+  const popup = opensInbox ? null : (
     <NotificationPopup
       visible={notifOpen}
       items={notifItems}

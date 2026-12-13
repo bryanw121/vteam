@@ -172,3 +172,16 @@ test('field-focus-box: a text field drawing the browser focus box counts, on pho
     assert.match(examples['field-focus-box'][0], /Message/)
   }
 })
+
+// #708: New game, Create club and Create tournament each labelled their fields a different way.
+test('form-label: on a form, a field label not drawn like FormField counts; elsewhere it does not', () => {
+  const m = { formLabels: [
+    { text: 'Title', size: 11, weight: '700', spacing: '0.8px', transform: 'uppercase', ok: true },
+    { text: 'Club name', size: 12, weight: '500', spacing: 'normal', transform: 'none', ok: false },
+  ] }
+  const onForm = judge(m, { viewport: 'mobile', tokens: [], form: true })
+  assert.deepEqual(onForm.counts, { 'form-label': 1 })
+  assert.match(onForm.examples['form-label'][0], /Club name.*12px/)
+  assert.deepEqual(judge(m, { viewport: 'desktop', tokens: [], form: false }).counts, {})
+  assert.ok(RULES['form-label'])
+})

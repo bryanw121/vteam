@@ -7,6 +7,7 @@ import { Chip, IconButton } from '../../ui'
 import { formatHasBracket, moveItem } from '../../../utils/tournamentDraft'
 import { baseScoring, describeScoring, phasesFor, type PhaseTab } from '../../../utils/tournamentPhases'
 import { NumericStepper, SectionLabel, Toggle } from './CreateBits'
+import { FormField } from '../../ui/FormField'
 import type { PhaseScoring, TournamentPhase, TournamentStepProps } from '../../../types'
 
 const STEPPERS: { key: keyof PhaseScoring; label: string; sub: string; min: number; max: number }[] = [
@@ -56,7 +57,7 @@ function ScoringFields({ value, onChange, disabled }: { value: PhaseScoring; onC
 }
 
 /** Wizard step 4: scoring per phase (pool play, bracket, losers bracket, final; #404), tiebreakers. */
-export function RulesStep({ draft, update }: TournamentStepProps) {
+export function RulesStep({ draft, heading, update }: TournamentStepProps) {
   const tabs = phasesFor(draft.format, formatHasBracket(draft.format) ? draft.bracketType : null)
   const [tabKey, setTabKey] = useState<PhaseTab['key']>('base')
   const tab = tabs.find(t => t.key === tabKey) ?? tabs[0]
@@ -71,8 +72,9 @@ export function RulesStep({ draft, update }: TournamentStepProps) {
   }
 
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }} showsVerticalScrollIndicator={false}>
-      <SectionLabel icon="book-outline" label="Scoring" />
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
+      {heading}
+      <SectionLabel label="Scoring" />
       {tabs.length > 1 && (
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }} role="tablist">
           {tabs.map(t => (
@@ -86,7 +88,7 @@ export function RulesStep({ draft, update }: TournamentStepProps) {
           ))}
         </View>
       )}
-      <View style={[shared.card, { marginBottom: 16 }]}>
+      <FormField>
         {tab.key === 'base' ? (
           <ScoringFields value={base} onChange={v => update(v)} />
         ) : (
@@ -104,11 +106,10 @@ export function RulesStep({ draft, update }: TournamentStepProps) {
             )}
           </>
         )}
-      </View>
+      </FormField>
 
-      <SectionLabel icon="podium-outline" label="Tie Rules" />
-      <View style={[shared.card, { marginBottom: 16 }]}>
-        <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, marginBottom: 8 }}>
+      <FormField label="Tie rules">
+        <Text style={[shared.formFieldHint, { marginTop: 0, marginBottom: 8 }]}>
           Teams rank by wins. When they're level, these break the tie, top first. Teams level on all of them share the place.
         </Text>
         {draft.tiebreakers.map((key, i) => (
@@ -129,7 +130,7 @@ export function RulesStep({ draft, update }: TournamentStepProps) {
             />
           </View>
         )}
-      </View>
+      </FormField>
     </ScrollView>
   )
 }

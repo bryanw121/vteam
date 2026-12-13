@@ -88,11 +88,12 @@ export default function EventsScreen() {
   const { events, loading, error, loadMonth, loadMonthSpan, refresh, loadedMonths, reachedEnd } = useMonthEvents()
   const { rsvp, isPending: isRsvpPending } = useFeedRsvp()
   // The header's bell and its popup.
-  const notifs = useEventsNotifications()
   const { pagerBlocked, setTabBarHidden, tabBarHeight, eventsRefreshTick, docScrollActive } = useTabsShell()
   // Native is always the mobile layout; web flips at the sidebar breakpoint.
   const narrowWeb = useIsNarrowWeb(BREAKPOINTS.sidebar)
   const isMobile = Platform.OS !== 'web' || narrowWeb
+  // Phones: the bell opens the full inbox. Wider screens: a panel over the feed.
+  const notifs = useEventsNotifications({ opensInbox: isMobile })
 
   const today = useToday()
   // The view is in the URL (`/?type=tournament&surface=sand&day=2026-11-14`, utils/urlViews) so a

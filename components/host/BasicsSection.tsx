@@ -2,6 +2,7 @@ import React, { useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../ui/Text'
+import { FormField } from '../ui/FormField'
 import { DatePickerField } from '../DatePickerField'
 import { LocationPickerField } from '../LocationPickerField'
 import { BottomSheet } from '../ui/BottomSheet'
@@ -16,21 +17,19 @@ export function BasicsSection({ form, setField, userId, recentVenues, onChangeDa
   return (
     <>
       {/* ── Title ── */}
-      <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>Title</Text>
+      <FormField label="Title">
         <TextInput
           testID="host-title-input"
           value={form.title}
           onChangeText={v => setField('title', v)}
           placeholder={titlePlaceholder ?? 'Friday Night Round Robin'}
           placeholderTextColor={theme.colors.subtext}
-          style={shared.hostFieldInput}
+          style={shared.formFieldInput}
         />
-      </View>
+      </FormField>
 
       {/* ── Location ── */}
-      <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>Location</Text>
+      <FormField label="Location">
         <LocationPickerField
           value={form.location ? { display: form.location, latitude: form.locationLatitude, longitude: form.locationLongitude } : null}
           onChange={loc => {
@@ -41,19 +40,17 @@ export function BasicsSection({ form, setField, userId, recentVenues, onChangeDa
           userId={userId}
           recentVenues={recentVenues}
         />
-      </View>
+      </FormField>
 
       {/* ── Date + Time (DatePickerField handles both) ── */}
-      <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>Date & time</Text>
+      <FormField label="Date & time">
         <DatePickerField value={form.date} onChange={onChangeDate} label={null} />
         {/* Every date in the app says its day (the picker's own field can't): "Sat, Dec 5". */}
         {form.date && <Text style={shared.caption} testID="host-date-weekday">{cityDate(formStart(form))}</Text>}
-      </View>
+      </FormField>
 
       {/* ── Duration ── */}
-      <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>Duration</Text>
+      <FormField label="Duration">
         <TouchableOpacity
           onPress={() => setDurationModalOpen(true)}
           activeOpacity={0.7}
@@ -88,7 +85,7 @@ export function BasicsSection({ form, setField, userId, recentVenues, onChangeDa
             })}
           </View>
         </BottomSheet>
-      </View>
+      </FormField>
     </>
   )
 }

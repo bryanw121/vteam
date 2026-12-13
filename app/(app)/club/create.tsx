@@ -1,20 +1,21 @@
 import React, { useRef, useState } from 'react'
-import { View, ScrollView, TouchableOpacity } from 'react-native'
-import { Text, TextInput } from '../../../components/ui/Text'
+import { View, ScrollView } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { TextInput } from '../../../components/ui/Text'
 import { toast } from '../../../lib/toast'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { useRouter } from 'expo-router'
 import { createClub } from '../../../hooks/club/api'
 import { invalidate } from '../../../lib/query'
 import { routes } from '../../../utils/routes'
-import { Input } from '../../../components/Input'
 import { Button } from '../../../components/Button'
-import { ScreenHeader } from '../../../components/ui'
+import { BackButton, Chip, FormField, FormHeader } from '../../../components/ui'
 import { MajorCityAutocomplete } from '../../../components/MajorCityAutocomplete'
 import { ClubLocationField } from '../../../components/ClubLocationField'
 import { useMajorCities } from '../../../hooks/useMajorCities'
 import { useSession } from '../../../contexts/session'
 import { shared, theme } from '../../../constants'
+import { CLUB_FORM_COPY, FORM_COPY } from '../../../constants/copy'
 import { clubLocationFromPicker, matchMajorCity } from '../../../utils/clubLocation'
 import type { LocationValue, MajorCity, MembershipType } from '../../../types'
 import { navigateBack } from '../../../lib/backNav'
@@ -35,6 +36,7 @@ export default function CreateClubScreen() {
   const [errors, setErrors] = useState<{ name?: string; metro?: string }>({})
   const nameRef = useRef<TextInput>(null)
   const requireSignIn = useRequireSignIn()
+  const insets = useSafeAreaInsets()
 
   /** Picking a place pre-fills the metro when it's a curated city, unless the host already chose one. */
   function onLocationChange(next: LocationValue | null) {
@@ -90,83 +92,73 @@ export default function CreateClubScreen() {
 
   return (
     <View style={[shared.screen, { backgroundColor: theme.colors.background }]}>
-      <ScreenHeader
-        kicker="Clubs"
-        title="Create club"
-        safeTop
-        onBack={() => (navigateBack(router, routes.clubs()))}
-      />
+      {/* The host form's frame (#708): Back, then the form's own title and one card per field. */}
+      <View style={[shared.screenHeaderBack, { paddingTop: insets.top }]}>
+        <BackButton onPress={() => navigateBack(router, routes.clubs())} testID="screen-header-back" />
+      </View>
       <ScrollView
         style={shared.screen}
-        contentContainerStyle={{ padding: theme.spacing.lg, paddingBottom: theme.spacing.xl * 2 }}
+        contentContainerStyle={[shared.scrollContent, { paddingBottom: theme.spacing.xl * 2 }]}
         automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
       >
-        <Text style={[shared.body, { color: theme.colors.subtext, marginBottom: theme.spacing.md }]}>
-          Anyone can browse clubs. Open clubs let players join with one tap; invite-only clubs are visible but joining is by invitation from an owner.
-        </Text>
+        <FormHeader title={CLUB_FORM_COPY.createTitle} subtitle={FORM_COPY.subtitle} />
 
-        <Input
-          ref={nameRef}
-          label="Club name"
-          value={name}
-          onChangeText={v => { setName(v); setErrors(e => ({ ...e, name: undefined })) }}
-          placeholder="e.g. Eastside Volleyball"
-          autoCapitalize="words"
-          error={errors.name}
-          testID="club-name"
-        />
+        <FormField label="Club name" error={errors.name} errorTestID="club-name-error">
+          <TextInput
+            ref={nameRef}
+            value={name}
+            onChangeText={v => { setName(v); setErrors(e => ({ ...e, name: undefined })) }}
+            placeholder="e.g. Eastside Volleyball"
+            placeholderTextColor={theme.colors.subtext}
+            autoCapitalize="words"
+            accessibilityLabel="Club name"
+            style={shared.formFieldInput}
+            testID="club-name"
+          />
+        </FormField>
 
         <ClubLocationField value={location} onChange={onLocationChange} userId={userId} />
 
-        <MajorCityAutocomplete
-          label="Metro area"
-          value={majorCity}
-          onChange={c => { setMajorCity(c); setMetroFromLocation(false); setErrors(e => ({ ...e, metro: undefined })) }}
-        />
-        {errors.metro ? <Text style={[shared.errorText, { marginTop: -theme.spacing.sm, marginBottom: theme.spacing.md }]} testID="club-metro-error">{errors.metro}</Text> : null}
+        <FormField label="Metro area" error={errors.metro} errorTestID="club-metro-error">
+          <MajorCityAutocomplete
+            bare
+            value={majorCity}
+            onChange={c => { setMajorCity(c); setMetroFromLocation(false); setErrors(e => ({ ...e, metro: undefined })) }}
+          />
+        </FormField>
 
-        <Input
-          label="Description (optional)"
-          value={description}
-          onChangeText={setDescription}
-          placeholder="What makes this club different?"
-          multiline
-          numberOfLines={4}
-        />
+        <FormField label="Description (optional)">
+          <TextInput
+            value={description}
+            onChangeText={setDescription}
+            placeholder="What makes this club different?"
+            placeholderTextColor={theme.colors.subtext}
+            multiline
+            numberOfLines={4}
+            accessibilityLabel="Description"
+            style={[shared.formFieldInput, shared.formFieldInputMultiline]}
+          />
+        </FormField>
 
-        <Text style={[shared.label, { marginBottom: theme.spacing.xs }]}>Who can join?</Text>
-        <View role="radiogroup" aria-label="Who can join" style={{ flexDirection: 'row', gap: theme.spacing.sm, marginBottom: theme.spacing.lg }}>
-          {([
-            { value: 'open' as const, title: 'Open', subtitle: 'Anyone can join' },
-            { value: 'invite' as const, title: 'Invite only', subtitle: 'Owner adds members' },
-          ]).map(opt => {
-            const active = membershipType === opt.value
-            return (
-              <TouchableOpacity
+        <FormField label="Who can join" hint={CLUB_FORM_COPY.whoCanJoinHint}>
+          <View role="radiogroup" aria-label="Who can join" style={shared.chipRowWrap}>
+            {([
+              { value: 'open' as const, label: 'Open' },
+              { value: 'invite' as const, label: 'Invite only' },
+            ]).map(opt => (
+              <Chip
                 key={opt.value}
+                label={opt.label}
+                active={membershipType === opt.value}
                 onPress={() => setMembershipType(opt.value)}
                 role="radio"
-                aria-checked={active}
-                style={{
-                  flex: 1,
-                  padding: theme.spacing.md,
-                  borderRadius: theme.radius.md,
-                  borderWidth: 1,
-                  borderColor: active ? theme.colors.primary : theme.colors.border,
-                  backgroundColor: active ? theme.colors.primary + '14' : theme.colors.card,
-                }}
-                activeOpacity={0.85}
-              >
-                <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.text }}>
-                  {opt.title}
-                </Text>
-                <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext, marginTop: 4 }}>{opt.subtitle}</Text>
-              </TouchableOpacity>
-            )
-          })}
-        </View>
+                testID={`club-membership-${opt.value}`}
+              />
+            ))}
+          </View>
+        </FormField>
 
-        <Button label="Create club" onPress={() => void handleCreate()} loading={submitting} />
+        <Button label="Create club" onPress={() => void handleCreate()} loading={submitting} style={{ marginTop: theme.spacing.sm }} />
       </ScrollView>
     </View>
   )

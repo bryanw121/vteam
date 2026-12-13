@@ -1656,7 +1656,7 @@ export type TournamentEditState = {
 
 /** The wizard's small form pieces (`components/tournament/create/CreateBits.tsx`). */
 export type WizardStepIndicatorProps = { current: number }
-export type WizardSectionLabelProps = { icon: IoniconName; label: string }
+export type WizardSectionLabelProps = { label: string }
 export type WizardFieldProps = { label: string; children: React.ReactNode }
 export type WizardTextBoxProps = {
   value: string
@@ -1674,6 +1674,8 @@ export type WizardPreviewRowProps = { icon: IoniconName; label: string; value: s
 export type TournamentStepProps = {
   draft: TournamentDraft
   update: (patch: Partial<TournamentDraft>) => void
+  /** The wizard's title ("New tournament." and the step), drawn at the top of the step so it scrolls (#708). */
+  heading?: React.ReactNode
 }
 
 export type TournamentBasicsStepProps = TournamentStepProps & {
@@ -1685,6 +1687,7 @@ export type TournamentBasicsStepProps = TournamentStepProps & {
 
 export type TournamentPreviewStepProps = {
   draft: TournamentDraft
+  heading?: React.ReactNode
   clubs: readonly TournamentClubOption[]
   /** Set when editing: one Save that tells the players, and the host picker. */
   edit?: TournamentEditState
@@ -1795,6 +1798,29 @@ export type ScreenStateProps = {
   emptyActionLabel?: string
   onEmptyAction?: () => void
   children?: import('react').ReactNode
+}
+
+/** `FormField` (#708): one field of a form, drawn as the host form's card with its uppercase label. */
+export type FormFieldProps = {
+  /** Written in sentence case; the label draws it in capitals. Leave out for a card with no label. */
+  label?: string
+  /** A line under the control ("Where the club usually plays…"). */
+  hint?: string | null
+  /** An error under the control, in place of the hint. */
+  error?: string | null
+  /** Drawn to the right of the label (a switch, a count). */
+  labelRight?: import('react').ReactNode
+  testID?: string
+  errorTestID?: string
+  style?: import('react-native').StyleProp<import('react-native').ViewStyle>
+  children?: import('react').ReactNode
+}
+
+/** `FormHeader` (#708): a form's own title ("New club.") and the line under it. */
+export type FormHeaderProps = {
+  title: string
+  subtitle?: string | null
+  testID?: string
 }
 
 /** `DayHeader` (#659): one day's title over its games. */

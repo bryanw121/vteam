@@ -20,7 +20,7 @@ type Props = {
 export function MoreOptionsSection({ open, onToggle, summary, children }: Props) {
   return (
     <>
-      <View style={shared.hostFieldCard}>
+      <View style={shared.formField}>
         <Pressable
           onPress={onToggle}
           accessibilityRole="button"
@@ -30,7 +30,7 @@ export function MoreOptionsSection({ open, onToggle, summary, children }: Props)
           style={{ minHeight: 44, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}
         >
           <View style={{ flex: 1 }}>
-            <Text style={[shared.hostFieldLabel, { marginBottom: 0 }]}>More options</Text>
+            <Text style={[shared.formFieldLabel, { marginBottom: 0 }]}>More options</Text>
             <Text style={shared.caption}>{summary}</Text>
           </View>
           <Ionicons name={open ? 'chevron-up' : 'chevron-down'} size={20} color={theme.colors.subtext} />

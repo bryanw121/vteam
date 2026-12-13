@@ -7,6 +7,8 @@ import type { MajorCity } from '../types'
 
 type Props = {
   label?: string
+  /** Inside a FormField (#708): no label or box of its own, the field card's input style, errors left to the card. */
+  bare?: boolean
   value: MajorCity | null
   onChange: (city: MajorCity | null) => void
   error?: string
@@ -15,7 +17,7 @@ type Props = {
 const MAX_SUGGESTIONS = 12
 const NO_CITIES: MajorCity[] = []
 
-export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, error }: Props) {
+export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, error, bare }: Props) {
   const cities = useMajorCities()
   const catalog = cities.data ?? NO_CITIES
   const loadError = cities.error && !cities.data ? cities.error.message : null
@@ -57,8 +59,8 @@ export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, e
   const showList = open && suggestions.length > 0
 
   return (
-    <View style={shared.inputContainer}>
-      {label ? <Text style={shared.label}>{label}</Text> : null}
+    <View style={bare ? undefined : shared.inputContainer}>
+      {label && !bare ? <Text style={shared.label}>{label}</Text> : null}
       <TextInput
         value={inputText}
         onChangeText={t => {
@@ -75,7 +77,8 @@ export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, e
         }}
         placeholder="Search major cities…"
         placeholderTextColor={theme.colors.subtext}
-        style={[
+        accessibilityLabel={bare ? label : undefined}
+        style={bare ? shared.formFieldInput : [
           shared.input,
           !!error && shared.inputError,
           Platform.OS === 'web' && { fontSize: theme.font.size.base },
@@ -115,8 +118,8 @@ export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, e
           ))}
         </View>
       )}
-      {error || loadError ? (
-        <Text style={{ color: theme.colors.error, fontSize: theme.font.size.sm, marginTop: 4 }}>{error || loadError}</Text>
+      {(!bare && error) || loadError ? (
+        <Text style={{ color: theme.colors.error, fontSize: theme.font.size.sm, marginTop: 4 }}>{(!bare && error) || loadError}</Text>
       ) : null}
     </View>
   )

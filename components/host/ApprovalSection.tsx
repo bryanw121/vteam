@@ -11,10 +11,10 @@ import type { HostApprovalSectionProps } from '../../types'
  */
 export function ApprovalSection({ value, onChange }: HostApprovalSectionProps) {
   return (
-    <View style={shared.hostFieldCard}>
+    <View style={shared.formField}>
       <View style={shared.hostSwitchRow}>
         <View style={{ flex: 1 }}>
-          <Text style={shared.hostFieldLabel}>Require approval to join</Text>
+          <Text style={shared.formFieldLabel}>Require approval to join</Text>
           <Text style={shared.caption}>
             {value
               ? 'Players request a spot and you approve each one.'

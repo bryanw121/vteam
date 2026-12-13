@@ -1551,8 +1551,18 @@ export const shared = StyleSheet.create({
   // The Add button drops under the field when both don't fit on one line (large text sizes, #605).
   bringAddRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.sm, marginTop: spacing.sm },
   bringAddInput: { flexGrow: 1, flexBasis: 180, minWidth: 0 },
-  // ── Host form (app/(app)/host.tsx and components/host/*Section, #188) ──
-  hostFieldCard: {
+  // ── Form fields (#708): every form a player or host fills in (New game, New club, Edit club, the
+  // tournament wizard) draws each field as this card with this label (FormField in components/ui). They
+  // began as the host form's (#188). The UI consistency check's form-label rule holds the other forms to them.
+  /** The form's own title ("New game.") and the line under it (FormHeader). */
+  formTitle: { fontFamily: fonts.display, fontWeight: '700', fontSize: font.size.xxl, letterSpacing: -1.1, color: colors.text },
+  formSubtitle: { fontFamily: fonts.body, fontSize: font.size.smd, color: colors.subtext, marginTop: 3 },
+  formHeader: { marginBottom: 20 },
+  /** A hint under a field's control ("Where the club usually plays…"). */
+  formFieldHint: { fontFamily: fonts.body, fontSize: font.size.sm, lineHeight: 16, color: colors.subtext, marginTop: spacing.xs },
+  /** A multi-line text field inside a FormField. */
+  formFieldInputMultiline: { minHeight: 64, textAlignVertical: 'top' },
+  formField: {
     backgroundColor: colors.card,
     borderRadius: 20,
     paddingHorizontal: 14,
@@ -1562,7 +1572,7 @@ export const shared = StyleSheet.create({
     marginBottom: 10,
     ...shadow.card,
   },
-  hostFieldLabel: {
+  formFieldLabel: {
     fontFamily: fonts.bodySemiBold,
     fontSize: font.size.xs,
     fontWeight: '700',
@@ -1572,7 +1582,7 @@ export const shared = StyleSheet.create({
     marginBottom: 2,
   },
   hostSwitchRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.md },
-  hostFieldInput: {
+  formFieldInput: {
     fontFamily: fonts.body,
     fontSize: fieldSize(font.size.lgs),
     color: colors.text,
