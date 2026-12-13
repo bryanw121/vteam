@@ -26,7 +26,8 @@ export function CheerRadarChart({ counts }: Props) {
   // 11 px at every width): the chart shrinks to leave room for the widest label at this text size.
   const [measured, setWidth] = useState<number | null>(null)
   const width = measured ?? CHART_SIZE
-  const g = radarGeometry({ width, height: CHART_SIZE, count: N, labels: CHART_LABELS, fontSize: svgLabelSize })
+  const drawing = { width, height: CHART_SIZE }
+  const g = radarGeometry({ ...drawing, count: N, labels: CHART_LABELS, fontSize: svgLabelSize })
   const polarXY = (radius: number, i: number) => g.point(radius, i)
   const buildPolygonPoints = (vals: number[]) => vals.map((v, i) => { const { x, y } = polarXY(v * g.r, i); return `${x},${y}` }).join(' ')
   const buildRingPoints = (level: number) => Array.from({ length: N }, (_, i) => { const { x, y } = polarXY(level * g.r, i); return `${x},${y}` }).join(' ')
