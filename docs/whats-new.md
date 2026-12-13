@@ -1,12 +1,16 @@
 What's new to try:
 
 - Block someone from their profile or a chat: they can't message you or send you friend requests, and you won't see their messages, comments or posts. Undo it under Profile > Blocked people.
+- Updated Terms and Privacy Policy: they now cover paid games, credits, points and notifications.
 - Hateful slurs and explicit words can't be posted anywhere in VTeam. If something you write has one, you'll be told so you can change it.
 - Cheers: after you pick people, a bar shows how many cheers aren't sent yet, with a button back to the cheers screen to send them.
 - Games near you: the first time you open the app it asks for your location (only while the app is open) and shows games in the nearest city. Say no and it still picks a city for you. Pick a city yourself and it stays.
 - Events only shows vteam games in the city you're looking at.
 - Filter Events by club or host. Your filters are saved for next time.
 - Every time is shown on the city's clock, with "your time" added when your phone is somewhere else.
+- Larger text settings now grow the cards and the game page too.
+- Played with: add people from your games as friends.
+- The inbox is sorted by day: Today, Yesterday, this week.
 - New look for the inbox.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
 - Share a game with friends on vteam: tap Share on a game, pick people or a club chat, and they get the game in chat with a Join button. Texting someone not on vteam is still one tap below.

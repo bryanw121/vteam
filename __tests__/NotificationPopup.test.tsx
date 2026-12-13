@@ -78,18 +78,17 @@ describe('NotificationPopup', () => {
     )
     render(<NotificationPopup {...BASE_PROPS} items={items} />)
 
-    const list = screen.getByTestId('notification-list')
-    expect(list.props.data).toHaveLength(15)
+    expect(screen.getAllByTestId('notification-row-unread')).toHaveLength(15)
   })
 
-  it('constrains the list height to maxHeight 320', () => {
+  it('constrains the list height to maxHeight 420', () => {
     const items = Array.from({ length: 5 }, (_, i) =>
       makeNotification({ id: `n-${i}` })
     )
     render(<NotificationPopup {...BASE_PROPS} items={items} />)
 
     const list = screen.getByTestId('notification-list')
-    expect(list.props.style).toMatchObject({ maxHeight: 320 })
+    expect(list.props.style).toMatchObject({ maxHeight: 420 })
   })
 
   // ── Empty states ────────────────────────────────────────────────────────────
@@ -101,7 +100,8 @@ describe('NotificationPopup', () => {
 
   it('shows a loading indicator when loading and items are empty', () => {
     render(<NotificationPopup {...BASE_PROPS} items={[]} loading />)
-    expect(screen.getByTestId('notification-list').props.data).toHaveLength(0)
+    expect(screen.queryByTestId('notification-row-unread')).toBeNull()
+    expect(screen.queryByText("You're all caught up")).toBeNull()
   })
 
   // ── Item rendering ──────────────────────────────────────────────────────────
@@ -112,19 +112,22 @@ describe('NotificationPopup', () => {
     expect(screen.getByText('You got kudos')).toBeTruthy()
   })
 
-  it('dims read notifications', () => {
-    const items = [makeNotification({ id: 'a', read_at: new Date().toISOString() })]
+  it('read rows sit flat, unread rows on a tint (#692)', () => {
+    const items = [
+      makeNotification({ id: 'a', title: 'Read one', read_at: new Date().toISOString() }),
+      makeNotification({ id: 'b', title: 'New one', read_at: null }),
+    ]
     render(<NotificationPopup {...BASE_PROPS} items={items} />)
-    // The row TouchableOpacity should have opacity 0.65
-    const row = screen.getByText('Test notification').parent?.parent
-    expect(row?.props.style).toMatchObject({ opacity: 0.65 })
+    const flat = (style: unknown) => Object.assign({}, ...[style].flat(Infinity).filter(Boolean))
+    expect(flat(screen.getByTestId('notification-row').props.style).backgroundColor).toBeUndefined()
+    expect(flat(screen.getByTestId('notification-row-unread').props.style).backgroundColor).toBeDefined()
   })
 
-  it('does not dim unread notifications', () => {
-    const items = [makeNotification({ id: 'a', read_at: null })]
+  it('groups rows under Today and Earlier', () => {
+    const old = new Date(Date.now() - 5 * 86_400_000).toISOString()
+    const items = [makeNotification({ id: 'a' }), makeNotification({ id: 'b', created_at: old, last_activity_at: old })]
     render(<NotificationPopup {...BASE_PROPS} items={items} />)
-    const row = screen.getByText('Test notification').parent?.parent
-    expect(row?.props.style).toMatchObject({ opacity: 1 })
+    expect(screen.getAllByTestId('notifications-section').map(h => h.props.children)).toEqual(['Today · 1 new', 'Earlier'])
   })
 
   // ── Interactions ────────────────────────────────────────────────────────────

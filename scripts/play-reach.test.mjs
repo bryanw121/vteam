@@ -28,3 +28,17 @@ test('every phone platform gets a build for each new native version', () => {
     assert.ok(at > update, `${script} runs after the update is published`)
   }
 })
+
+// Dec 12 2026: the first upload failed (no Google key on Expo yet) but the build was already marked
+// sent, and the marker was cached, so no later merge would ever retry it. A build is marked sent only
+// after `eas submit` returns, and the marker cache is restored only from keys written that way.
+test('a failed Play upload is never recorded as sent', () => {
+  const src = readFileSync(new URL('./play-reach.mjs', import.meta.url), 'utf8')
+  const submit = src.indexOf("execFileSync('eas', submitArgs(")
+  const mark = src.indexOf('writeFileSync(marker')
+  assert.ok(submit > 0 && mark > 0)
+  assert.ok(mark > submit, 'the marker is written after the upload succeeds')
+  const wf = readFileSync(new URL('../.github/workflows/phone-update.yml', import.meta.url), 'utf8')
+  assert.ok(!wf.includes('play-submitted-'), 'old markers (written before uploads were confirmed) are not restored')
+  assert.match(wf, /restore-keys: play-sent-/)
+})
