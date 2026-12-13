@@ -22,3 +22,13 @@ describe('refused text', () => {
     expect(failedWriteMessage({ code: '42501', message: 'denied' })).toBe(GENERIC_ERROR_MESSAGE)
   })
 })
+
+describe('a direct message to someone who blocked you', () => {
+  it('says the person is not taking messages', () => {
+    const { failedWriteMessage, isBlockedByRecipientError } = require('../lib/toast')
+    const { BLOCKED_BY_RECIPIENT_MESSAGE } = require('../constants/copy')
+    const refused = { code: 'PT403', message: 'blocked_by_recipient' }
+    expect(isBlockedByRecipientError(refused)).toBe(true)
+    expect(failedWriteMessage(refused)).toBe(BLOCKED_BY_RECIPIENT_MESSAGE)
+  })
+})

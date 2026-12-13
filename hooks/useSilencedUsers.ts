@@ -89,7 +89,7 @@ export function useSilencedUsers() {
         ])
         return () => setQueryData(key, prev)
       },
-      onError: () => chatAlert("Couldn't silence", NETWORK_ERROR_MESSAGE),
+      onError: () => chatAlert("Couldn't block", NETWORK_ERROR_MESSAGE),
       invalidates: key ? [key] : [],
     },
   )
@@ -111,7 +111,7 @@ export function useSilencedUsers() {
         setQueryData<ChatSilenceWithProfile[]>(key, prev.filter(e => e.silenced_user_id !== silencedUserId))
         return () => setQueryData(key, prev)
       },
-      onError: () => chatAlert("Couldn't unsilence", NETWORK_ERROR_MESSAGE),
+      onError: () => chatAlert("Couldn't unblock", NETWORK_ERROR_MESSAGE),
       invalidates: key ? [key] : [],
     },
   )

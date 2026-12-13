@@ -99,22 +99,6 @@
       "text-clamped": 1
     }
   },
-  "chat-delete-dialog": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
-  "chat-game": {
-    "small@largest": {
-      "text-clamped": 1
-    }
-  },
   "chat-list": {
     "small@small": {
       "text-clamped": 1

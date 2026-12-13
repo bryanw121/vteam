@@ -18,6 +18,7 @@ import { invalidate, queryKey, useFocusRefetch } from '../../../lib/query'
 import { useSession } from '../../../contexts/session'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { clubDetailKey, clubPostsKey, useClubDetail, useClubPosts } from '../../../hooks/useClub'
+import { useHideBlocked } from '../../../hooks/useHideBlocked'
 import { useClubGameAlerts, useClubMembership } from '../../../hooks/club/useClubMembership'
 import { useClubEdit } from '../../../hooks/club/useClubEdit'
 import { useClubMedia } from '../../../hooks/club/useClubMedia'
@@ -49,7 +50,12 @@ export default function ClubDetailScreen() {
   useFocusRefetch(clubDetailKey(id, userId))
   useFocusRefetch(userId ? clubPostsKey(id, userId) : null)
   const club = detail.data?.club ?? null
-  const posts = postsQuery.data?.posts ?? []
+  const hideBlocked = useHideBlocked()
+  const rawPosts = postsQuery.data?.posts
+  const posts = useMemo(
+    () => hideBlocked(rawPosts ?? [], p => p.created_by).map(p => ({ ...p, club_post_comments: hideBlocked(p.club_post_comments ?? [], c => c.user_id) })),
+    [rawPosts, hideBlocked],
+  )
   const likedPostIds = useMemo(() => new Set(postsQuery.data?.likedPostIds ?? []), [postsQuery.data])
   const [pullRefreshing, setPullRefreshing] = useState(false)
 
