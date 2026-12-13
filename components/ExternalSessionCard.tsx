@@ -21,6 +21,8 @@ import { venueColor } from '../utils/venueColor'
 
 type Props = {
   session: ExternalSession
+  /** "6.8 mi" from the viewer (#709), after the venue; absent when unknown. */
+  distance?: string
   /** Leave room top-right for the feed's ⋯ button (`FeedItemShell`). */
   menuInset?: boolean
   /** Leave out the date block: the desktop feed's day header already says the day. */
@@ -90,14 +92,14 @@ function findingLabel(finding: Exclude<SessionLinkDecision, { action: 'open' }>)
  * (≤1.5s), and asks first if it was cancelled, moved or dropped.
  */
 
-function ExternalSessionCardInner({ session, menuInset = false, onOpen }: Props) {
+function ExternalSessionCardInner({ session, distance, menuInset = false, onOpen }: Props) {
   const surface = session.surface ? { label: SURFACE_LABELS[session.surface], color: SURFACE_ACCENTS[session.surface] } : null
   const timeRange = formatSessionTimeRange(session.starts_at, session.ends_at)
   // Cards show when it starts; the end is in the session sheet (Nov 30 2026).
   const startLabel = cardStartTime(session.starts_at)
   const kind = [surface?.label, session.session_type].filter(Boolean).join(' ').toLowerCase()
   const kindLabel = kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : null
-  const metaLine = [session.venue, kindLabel, session.price].filter(Boolean).join(' · ')
+  const metaLine = [session.venue, distance, kindLabel, session.price].filter(Boolean).join(' · ')
   const directLabel = signupButtonLabel(session)
   const signupLabel = onOpen ? null : directLabel
 

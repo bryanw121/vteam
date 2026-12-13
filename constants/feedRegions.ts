@@ -1,4 +1,5 @@
 import { APP_NAME } from './copy'
+import type { DistanceUnit, FeedDistance } from '../types/feedRegion'
 
 /**
  * The cities whose outside games vteam shows (Schelagg / Skelly regions: `external_sessions.region`,
@@ -19,6 +20,8 @@ type FeedRegionDef = {
   name: string
   center: readonly [number, number]
   timeZone: string
+  /** How far a game is, on cards and the Distance filter (#709): this city's unit. */
+  distanceUnit: DistanceUnit
   /** Venues offered first when a host picks a place (#658); a city without any shows Recent and search only. */
   venues?: readonly FeedRegionVenue[]
   /** Book a court has this city's court calendars (#658): the Host menu offers it only here. */
@@ -28,15 +31,15 @@ type FeedRegionDef = {
 export const FEED_REGIONS = [
   // timeZone (#527): every game time in this city is shown in it, whatever the viewer's phone is set to.
   {
-    id: 'austin', name: 'Austin', center: [30.2672, -97.7431], timeZone: 'America/Chicago', courts: true,
+    id: 'austin', name: 'Austin', center: [30.2672, -97.7431], timeZone: 'America/Chicago', distanceUnit: 'mi', courts: true,
     venues: [
       { id: 'roots', label: 'Roots', address: '15407 Long Vista Dr Suite 100, Austin, TX 78728', latitude: 30.45395, longitude: -97.67648 },
       { id: 'volleyworld', label: 'VolleyWorld', address: '21419 Martin Ln Suite 240, Pflugerville, TX 78660', latitude: 30.48951, longitude: -97.55618 },
       { id: 'crossover', label: 'Crossover', address: '1717 Scottsdale Dr, Leander, TX 78641', latitude: 30.55084, longitude: -97.81646 },
     ],
   },
-  { id: 'dallas', name: 'Dallas', center: [32.7767, -96.797], timeZone: 'America/Chicago' },
-  { id: 'houston', name: 'Houston', center: [29.7604, -95.3698], timeZone: 'America/Chicago' },
+  { id: 'dallas', name: 'Dallas', center: [32.7767, -96.797], timeZone: 'America/Chicago', distanceUnit: 'mi' },
+  { id: 'houston', name: 'Houston', center: [29.7604, -95.3698], timeZone: 'America/Chicago', distanceUnit: 'mi' },
 ] as const satisfies readonly FeedRegionDef[]
 
 /** A city's venues for the host's location sheet (#658); none for a city without a list. */
@@ -58,6 +61,24 @@ export function venueByName(name: string | null | undefined): FeedRegionVenue | 
   }
   return null
 }
+
+/** The unit a city's distances are in (#709); km for a city not configured. */
+export function regionDistanceUnit(id: string): DistanceUnit {
+  const r: FeedRegionDef | undefined = FEED_REGIONS.find(x => x.id === id)
+  return r?.distanceUnit ?? 'km'
+}
+
+/** The Distance filter's choices (#709), in the city's unit: "Within 5 / 10 / 25". */
+export const DISTANCE_CHOICES: readonly Exclude<FeedDistance, 'any'>[] = ['5', '10', '25']
+
+/** Kilometres in a mile. */
+export const KM_PER_MILE = 1.609344
+
+/**
+ * The device's position is rounded to this many decimals of a degree before the app keeps it
+ * (#709): 2 decimals is about 1 km, enough to say "6.8 mi" and too coarse to pin a home.
+ */
+export const HERE_DECIMALS = 2
 
 /** The cities with Book a court's calendars (#658). */
 export function courtRegions(): readonly FeedRegionDef[] {

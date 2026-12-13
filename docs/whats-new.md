@@ -1,5 +1,6 @@
 What's new to try:
 
+- See how far each game is: when you allow location, cards say "6.8 mi", and Filter has a Distance choice (within 5, 10 or 25 miles). Your location stays on your phone.
 - iPhone home screen widget: your next game, and games near you today. Long-press your home screen, tap +, and add VTeam.
 - Profile is regrouped so settings are easier to find.
 - Block someone from their profile or a chat: they can't message you or send you friend requests, and you won't see their messages, comments or posts. Undo it under Profile > Blocked people.

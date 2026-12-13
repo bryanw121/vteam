@@ -34,10 +34,11 @@ function spotsText(m: ReturnType<typeof eventCardModel>, maxAttendees: number | 
 
 // ─── EventCard: phone feed, search, history, hosted, club page, recap ─────────
 
-function EventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hosted = false, underDayHeader = false, viewerWent = false }: EventCardProps) {
+function EventCardInner({ event, distance, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hosted = false, underDayHeader = false, viewerWent = false }: EventCardProps) {
   const m = useMemo(() => eventCardModel(event, currentUserId), [event, currentUserId])
   const { open, rsvp, rsvpLoading } = useEventCardActions(event, { from, onRsvp, rsvpPending })
-  const place = [event.location, m.surfaceLabel].filter(Boolean).join(' · ')
+  // "Venue · 6.8 mi · Sand": the distance (#709) right after the place it measures.
+  const place = [event.location, event.location ? distance : null, m.surfaceLabel].filter(Boolean).join(' · ')
   const club = clubStyleOf(event.clubs)
 
   return (
@@ -99,7 +100,7 @@ export const EventCard = memo(EventCardInner) as typeof EventCardInner
 
 // ─── RowEventCard: desktop feed ───────────────────────────────────────────────
 
-function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hideDate = false, hosted = false }: RowEventCardProps) {
+function RowEventCardInner({ event, distance, from, currentUserId, onRsvp, rsvpPending, friendsGoing, menuInset = false, hideDate = false, hosted = false }: RowEventCardProps) {
   const m = useMemo(() => eventCardModel(event, currentUserId), [event, currentUserId])
   const { open, rsvp, rsvpLoading } = useEventCardActions(event, { from, onRsvp, rsvpPending })
   const club = clubStyleOf(event.clubs)
@@ -140,7 +141,7 @@ function RowEventCardInner({ event, from, currentUserId, onRsvp, rsvpPending, fr
           <View style={shared.ecRowLocation}>
             <Ionicons name="location-outline" size={11} color={theme.colors.subtext} />
             <Text style={shared.ecRowLocationText}>
-              {event.location}{m.surfaceLabel ? ` · ${m.surfaceLabel}` : ''}
+              {event.location}{distance ? ` · ${distance}` : ''}{m.surfaceLabel ? ` · ${m.surfaceLabel}` : ''}
             </Text>
           </View>
         )}

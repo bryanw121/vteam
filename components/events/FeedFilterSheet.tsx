@@ -2,7 +2,7 @@ import React from 'react'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
-import { BottomSheet } from '../ui'
+import { BottomSheet, Chip } from '../ui'
 import { Button } from '../Button'
 import { FilterChips } from './FilterChips'
 import { SurfaceFilter } from './SurfaceFilter'
@@ -12,7 +12,9 @@ import { theme } from '../../constants'
 import { FEED_FILTER_COPY } from '../../constants/copy'
 import { hitV } from '../../utils/hitArea'
 import { feedFilterButtonLabel } from '../../utils/feedFilterLabel'
+import { DISTANCE_CHOICES } from '../../constants/feedRegions'
 import type { FeedFilter, FeedFilterChip, SurfaceFilter as SurfaceFilterValue } from '../../types'
+import type { FeedDistanceSection } from '../../types/feedRegion'
 
 const PILL_HIT = hitV(36)
 
@@ -70,6 +72,8 @@ type FilterSheetProps = {
   onClear: () => void
   /** Extra filter section rendered inside the sheet (e.g. When filter in #419). */
   extraSection?: React.ReactNode
+  /** Distance (#709): only when the device's location is known this visit. */
+  distance?: FeedDistanceSection | null
 }
 
 /**
@@ -92,6 +96,7 @@ export function FeedFilterSheet({
   hasActiveFilters,
   onClear,
   extraSection,
+  distance,
 }: FilterSheetProps) {
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} title={FEED_FILTER_COPY.sheetTitle}>
@@ -108,6 +113,26 @@ export function FeedFilterSheet({
           <SurfaceFilter active={surfaceFilter} onSelect={onSelectSurface} wide bare />
         </View>
       </View>
+
+      {distance ? (
+        <View style={styles.section} testID="feed-filter-distance">
+          <Text style={styles.heading}>{FEED_FILTER_COPY.distanceHeading}</Text>
+          <View style={styles.chipsWrap}>
+            <Chip label={FEED_FILTER_COPY.distanceAny} active={distance.value === 'any'} onPress={() => distance.onSelect('any')} testID="distance-any" />
+            {DISTANCE_CHOICES.map(n => (
+              <Chip
+                key={n}
+                label={FEED_FILTER_COPY.within(n, distance.unit)}
+                variant="tint"
+                active={distance.value === n}
+                onPress={() => distance.onSelect(distance.value === n ? 'any' : n)}
+                testID={`distance-${n}`}
+              />
+            ))}
+          </View>
+          <Text style={styles.hint}>{FEED_FILTER_COPY.distanceHint}</Text>
+        </View>
+      ) : null}
 
       {extraSection}
 
@@ -186,6 +211,12 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     columnGap: 10,
     rowGap: 14,
+  },
+  hint: {
+    fontFamily: theme.fonts.body,
+    fontSize: theme.font.size.sm,
+    color: theme.colors.subtext,
+    marginTop: theme.spacing.sm,
   },
   linkWrap: {
     marginBottom: theme.spacing.sm,

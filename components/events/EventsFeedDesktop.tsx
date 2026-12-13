@@ -32,6 +32,7 @@ function RowCard({ event, cards, menuInset = false }: { event: EventWithDetails;
     <RowEventCard
       hideDate
       event={event}
+      distance={cards.distances?.get(event.id)}
       currentUserId={cards.currentUserId}
       onRsvp={event._isTournament ? undefined : cards.onRsvp}
       rsvpPending={cards.isRsvpPending(event.id)}
@@ -47,7 +48,7 @@ function DesktopFeedItem({ item, cards }: { item: EventWithDetails; cards: FeedC
   const { currentUserId } = cards
   const withMenu = !(currentUserId && myStatusFor(item, currentUserId) !== null)
   const card = item._external
-    ? <ExternalSessionCard session={item._external} menuInset={withMenu} hideDate onOpen={cards.onOpenSession} />
+    ? <ExternalSessionCard session={item._external} distance={cards.distances?.get(item.id)} menuInset={withMenu} hideDate onOpen={cards.onOpenSession} />
     : item._program
       ? <ExternalProgramCard program={item._program} menuInset={withMenu} onOpen={cards.onOpenProgram} />
       : <RowCard event={item} cards={cards} menuInset={withMenu} />

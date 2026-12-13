@@ -1,7 +1,9 @@
 import { Platform } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { SURFACE_OPTIONS } from '../constants/events'
+import { DISTANCE_CHOICES } from '../constants/feedRegions'
 import type { FeedFilter, StoredFeedFilters, SurfaceFilter } from '../types'
+import type { FeedDistance } from '../types/feedRegion'
 
 /**
  * The Events tab's type and surface filters (the time-of-week "When" filter was removed Dec 7 2026:
@@ -13,11 +15,12 @@ import type { FeedFilter, StoredFeedFilters, SurfaceFilter } from '../types'
  */
 const STORAGE_KEY = 'vteam.feedFilters'
 
-export const DEFAULT_FEED_FILTERS: StoredFeedFilters = { filter: 'all', surface: 'any' }
+export const DEFAULT_FEED_FILTERS: StoredFeedFilters = { filter: 'all', surface: 'any', within: 'any' }
 
 /** Chip ids the feed understands today. A stored id not in here (e.g. the removed 'austin', 'mine' or 'not_full') is dropped. */
 const FEED_FILTERS: readonly FeedFilter[] = ['all', 'open_play', 'tournament']
 const SURFACE_FILTERS: readonly SurfaceFilter[] = ['any', ...SURFACE_OPTIONS.map(o => o.id)]
+const DISTANCES: readonly FeedDistance[] = ['any', ...DISTANCE_CHOICES]
 
 let cached: StoredFeedFilters | null = null
 let loading: Promise<StoredFeedFilters> | null = null
@@ -35,6 +38,7 @@ export function parseFeedFilters(raw: string | null | undefined): StoredFeedFilt
   return {
     filter: FEED_FILTERS.includes(v.filter as FeedFilter) ? (v.filter as FeedFilter) : DEFAULT_FEED_FILTERS.filter,
     surface: SURFACE_FILTERS.includes(v.surface as SurfaceFilter) ? (v.surface as SurfaceFilter) : DEFAULT_FEED_FILTERS.surface,
+    within: DISTANCES.includes(v.within as FeedDistance) ? (v.within as FeedDistance) : DEFAULT_FEED_FILTERS.within,
   }
 }
 

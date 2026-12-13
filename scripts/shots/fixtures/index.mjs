@@ -187,10 +187,10 @@ export function buildFixtures(now) {
   ]
 
   // Other venues' sessions (Schelagg feed).
-  const ext = (n, f) => ({ id: id('e6000000', n), source_id: `shots-${n}`, region: 'austin', city: 'Austin', canceled: false, updated_at: t.ago(20), verified_at: t.ago(60 * 3), signup_label: 'Sign up', note: null, level: null, ...f })
+  const ext = (n, f) => ({ id: id('e6000000', n), source_id: `shots-${n}`, region: 'austin', city: 'Austin', canceled: false, updated_at: t.ago(20), verified_at: t.ago(60 * 3), signup_label: 'Sign up', note: null, level: null, latitude: null, longitude: null, ...f })
   const external_sessions = [
-    ext(1, { title: 'Open Gym', venue: 'Volleyworld Austin', surface: 'indoor', session_type: 'open play', price: '$12', starts_at: t.iso(0, 18, 0), ends_at: t.iso(0, 21, 0), signup_url: 'https://example.com/volleyworld', level: 'All levels' }),
-    ext(2, { title: 'Sand Open Play', venue: 'ATX Beach Volleyball', surface: 'sand', session_type: 'open play', price: '$8', starts_at: t.iso(2, 18, 30), ends_at: t.iso(2, 21, 0), signup_url: 'https://example.com/atxbeach', note: 'First come, first served; courts not guaranteed.' }),
+    ext(1, { title: 'Open Gym', venue: 'Volleyworld Austin', surface: 'indoor', session_type: 'open play', price: '$12', starts_at: t.iso(0, 18, 0), ends_at: t.iso(0, 21, 0), signup_url: 'https://example.com/volleyworld', level: 'All levels', latitude: 30.4895, longitude: -97.5562 }),
+    ext(2, { title: 'Sand Open Play', venue: 'ATX Beach Volleyball', surface: 'sand', session_type: 'open play', price: '$8', starts_at: t.iso(2, 18, 30), ends_at: t.iso(2, 21, 0), signup_url: 'https://example.com/atxbeach', note: 'First come, first served; courts not guaranteed.', latitude: 30.2310, longitude: -97.7410 }),
     ext(3, { title: 'Intermediate Clinic', venue: 'ACES Volleyball', surface: 'indoor', session_type: 'clinic', price: '$25', starts_at: t.iso(3, 19, 0), ends_at: t.iso(3, 20, 30), signup_url: 'https://example.com/aces', level: 'B / BB' }),
     ext(4, { title: 'Reverse Co-ed 4s', venue: 'Volleyworld Austin', surface: 'indoor', session_type: 'open play', price: '$12', starts_at: t.iso(5, 19, 0), ends_at: t.iso(5, 22, 0), signup_url: 'https://example.com/volleyworld' }),
     // The same weekly session a week later: the sheet's "Also on" (#348).

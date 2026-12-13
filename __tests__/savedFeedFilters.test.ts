@@ -42,7 +42,7 @@ describe('Club or host filter (#557)', () => {
 })
 
 describe('saved filters (#557)', () => {
-  const view: FeedViewFilters = { type: 'open_play', surface: 'sand', hosts: [`c:${CLUB}`] }
+  const view: FeedViewFilters = { type: 'open_play', surface: 'sand', hosts: [`c:${CLUB}`], within: '10' }
   const saved: SavedFeedFilter = { id: 's1', name: 'Sand Social', filters: view, notify: false }
 
   it('bring back every field of the feed view except the day (a new filter field fails here until it is kept)', () => {
@@ -54,7 +54,9 @@ describe('saved filters (#557)', () => {
   })
 
   it('names itself from what is picked', () => {
-    expect(defaultFilterName(view, [{ key: `c:${CLUB}`, label: 'ATX Sand Social', games: 3, mine: true }])).toBe('ATX Sand Social · Sand · Open play')
+    expect(defaultFilterName({ ...view, within: 'any' }, [{ key: `c:${CLUB}`, label: 'ATX Sand Social', games: 3, mine: true }])).toBe('ATX Sand Social · Sand · Open play')
+    expect(defaultFilterName({ ...view, hosts: [] }, [])).toBe('Sand · Open play · 10 mi')
+    expect(defaultFilterName({ ...EMPTY_FEED_VIEW, within: '5' }, [], 'km')).toBe('5 km')
     expect(defaultFilterName(EMPTY_FEED_VIEW, [])).toBe('My filter')
   })
 
@@ -62,6 +64,9 @@ describe('saved filters (#557)', () => {
     expect(activeSaved([saved], { ...view, hosts: [...view.hosts] })?.id).toBe('s1')
     expect(activeSaved([saved], EMPTY_FEED_VIEW)).toBeNull()
     expect(hasFilters(EMPTY_FEED_VIEW)).toBe(false)
+    expect(hasFilters({ ...EMPTY_FEED_VIEW, within: '25' })).toBe(true)
+    // Distance is part of what makes two saved filters the same (#709).
+    expect(activeSaved([saved], { ...view, within: 'any' })).toBeNull()
     expect(canNotify(view)).toBe(true)
     expect(canNotify({ ...view, hosts: ['v:volleyworld'] })).toBe(false)
   })
@@ -78,7 +83,7 @@ describe('saved filters (#557)', () => {
 
   it('drops anything malformed from storage', () => {
     expect(parseSavedFilters('nope')).toEqual([])
-    expect(parseSavedFilters([{ id: 1 }, { id: 'a', name: '' }, { id: 'b', name: 'B', filters: { type: 'x', surface: 'mud', hosts: ['bad', 'v:ok'] } }]))
-      .toEqual([{ id: 'b', name: 'B', notify: false, filters: { type: 'all', surface: 'any', hosts: ['v:ok'] } }])
+    expect(parseSavedFilters([{ id: 1 }, { id: 'a', name: '' }, { id: 'b', name: 'B', filters: { type: 'x', surface: 'mud', hosts: ['bad', 'v:ok'], within: '7' } }]))
+      .toEqual([{ id: 'b', name: 'B', notify: false, filters: { type: 'all', surface: 'any', hosts: ['v:ok'], within: 'any' } }])
   })
 })

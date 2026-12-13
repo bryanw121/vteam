@@ -33,6 +33,10 @@ import { OneTimeBanner } from '../../../../components/ui'
 import { UpdateBanner } from '../../../../components/UpdateBanner'
 import { useStoreUpdate } from '../../../../hooks/useStoreUpdate'
 import { useFeedRegion } from '../../../../hooks/useFeedCity'
+import { useHereLocation } from '../../../../hooks/useHereLocation'
+import { regionDistanceUnit } from '../../../../constants/feedRegions'
+import { feedDistances, withinKm } from '../../../../utils/distance'
+import type { FeedDistance } from '../../../../types/feedRegion'
 import { FeedCityPill } from '../../../../components/events/FeedCity'
 import type { EventCardRsvpHandler, EventWithDetails, FeedCardContext, FeedFilter, FeedFilterChip, SavedFeedFilter, StoredFeedFilters, SurfaceFilter as SurfaceFilterValue } from '../../../../types'
 import { feedDayValue } from '../../../../utils/urlState'
@@ -100,9 +104,18 @@ export default function EventsScreen() {
   const [surfaceFilter, setSurfaceFilter, surfaceInLink] = useUrlParam('surface', VIEW.feed.surface, {
     tab: 'events', fallback: () => feedFiltersNow()?.surface ?? DEFAULT_FEED_FILTERS.surface,
   })
+  // How far (#709): `?within=10`, remembered with type and surface. It applies, and the sheet
+  // offers it, only once the device's location is known this visit (lib/hereLocation).
+  const [withinFilter, setWithinFilter, withinInLink] = useUrlParam('within', VIEW.feed.within, {
+    tab: 'events', fallback: () => feedFiltersNow()?.within ?? DEFAULT_FEED_FILTERS.within,
+  })
   // Clubs and hosts (#557): in the link only (`?club=`), and in saved filters.
   const [hostFilter, setHostFilter] = useUrlParam('club', VIEW.feed.club, { tab: 'events' })
   const feedRegion = useFeedRegion()
+  const here = useHereLocation()
+  const distanceUnit = regionDistanceUnit(feedRegion)
+  // The Distance filter counts only while the location is known; otherwise it is as if Any.
+  const within: FeedDistance = here ? withinFilter : 'any'
   // What this player hid from the feed (Settings → Hidden in feed), the ⋯ menu and revealed days.
   const {
     isHiddenForMe, revealedKeys, toggleReveal,
@@ -121,7 +134,7 @@ export default function EventsScreen() {
   const storeUpdate = useStoreUpdate()
   const activeFilter = chosenFilter
 
-  const filtersTouchedRef = useRef(typeInLink || surfaceInLink)
+  const filtersTouchedRef = useRef(typeInLink || surfaceInLink || withinInLink)
   useEffect(() => {
     if (filtersTouchedRef.current || feedFiltersNow()) return
     let live = true
@@ -129,6 +142,7 @@ export default function EventsScreen() {
       if (!live || filtersTouchedRef.current) return
       setChosenFilter(saved.filter)
       setSurfaceFilter(saved.surface)
+      setWithinFilter(saved.within)
     })
     return () => { live = false }
   }, [])
@@ -138,10 +152,12 @@ export default function EventsScreen() {
     track(ANALYTICS_EVENTS.feedFilterChanged, { filter: next.filter, surface: next.surface, from: 'sheet' })
     setChosenFilter(next.filter)
     setSurfaceFilter(next.surface)
+    setWithinFilter(next.within)
     saveFeedFilters(next)
   }, [])
-  const selectFilter = useCallback((filter: FeedFilter) => selectFilters({ filter, surface: surfaceFilter }), [selectFilters, surfaceFilter])
-  const selectSurface = useCallback((surface: SurfaceFilterValue) => selectFilters({ filter: chosenFilter, surface }), [selectFilters, chosenFilter])
+  const selectFilter = useCallback((filter: FeedFilter) => selectFilters({ filter, surface: surfaceFilter, within: withinFilter }), [selectFilters, surfaceFilter, withinFilter])
+  const selectSurface = useCallback((surface: SurfaceFilterValue) => selectFilters({ filter: chosenFilter, surface, within: withinFilter }), [selectFilters, chosenFilter, withinFilter])
+  const selectWithin = useCallback((next: FeedDistance) => selectFilters({ filter: chosenFilter, surface: surfaceFilter, within: next }), [selectFilters, chosenFilter, surfaceFilter])
 
   const handleRsvp: EventCardRsvpHandler = useCallback(async (eventId, action) => {
     if (!currentUserId) {
@@ -238,9 +254,12 @@ export default function EventsScreen() {
       region: feedRegion,
       isHidden: isHiddenForMe,
       revealed: revealedKeys,
+      near: here && within !== 'any' ? { here, km: withinKm(within, distanceUnit) ?? Infinity } : null,
     }),
-    [feedEvents, activeFilter, surfaceFilter, hostFilter, isOwnEvent, feedRegion, isHiddenForMe, revealedKeys],
+    [feedEvents, activeFilter, surfaceFilter, hostFilter, isOwnEvent, feedRegion, isHiddenForMe, revealedKeys, here, within, distanceUnit],
   )
+  // "6.8 mi" on each card (#709), only while the device's location is known.
+  const distances = useMemo(() => feedDistances(feedEvents, here, distanceUnit), [feedEvents, here, distanceUnit])
 
   // The Filter sheet's Club or host row (#557): read only while the sheet is open (the clubs read
   // stays off the first load), from this city's games.
@@ -251,7 +270,8 @@ export default function EventsScreen() {
     return hostChoices(here, myClubs)
   }, [filterSheetOpen, hostFilter.length, feedEvents, feedRegion, isOwnEvent, myClubs])
   const hostNames = useMemo(() => hostFilter.map(k => hostChoiceList.find(c => c.key === k)?.label ?? ''), [hostFilter, hostChoiceList])
-  const currentView = useMemo(() => ({ type: activeFilter, surface: surfaceFilter, hosts: hostFilter }), [activeFilter, surfaceFilter, hostFilter])
+  const currentView = useMemo(() => ({ type: activeFilter, surface: surfaceFilter, hosts: hostFilter, within }), [activeFilter, surfaceFilter, hostFilter, within])
+  const narrowed = activeFilter !== 'all' || surfaceFilter !== 'any' || hostFilter.length > 0 || within !== 'any'
 
   // Saved filters (#557): a row of chips under the pills once one is saved.
   const saved = useSavedFeedFilters()
@@ -261,9 +281,10 @@ export default function EventsScreen() {
     filtersTouchedRef.current = true
     setChosenFilter(f.filters.type)
     setSurfaceFilter(f.filters.surface)
+    setWithinFilter(f.filters.within)
     setHostFilter(f.filters.hosts)
     track(ANALYTICS_EVENTS.savedFeedFilter, { action: 'applied', notify: f.notify })
-  }, [setChosenFilter, setSurfaceFilter, setHostFilter])
+  }, [setChosenFilter, setSurfaceFilter, setWithinFilter, setHostFilter])
   const clearFilters = useCallback(() => {
     selectFilters(DEFAULT_FEED_FILTERS)
     setHostFilter([])
@@ -375,10 +396,10 @@ export default function EventsScreen() {
   const sponsoredIds = useMemo(() => new Set(showAds ? feedAds?.sponsoredEventIds ?? [] : []), [showAds, feedAds])
 
   // Share appears once the view is more than the plain feed: a filter or a day other than today.
-  const viewFiltered = activeFilter !== 'all' || surfaceFilter !== 'any' || hostFilter.length > 0 || selectedDate !== today || !!rangeEnd
+  const viewFiltered = narrowed || selectedDate !== today || !!rangeEnd
   const shareButton = viewFiltered ? (
     <ShareLinkButton
-      path={routes.events({ type: activeFilter, surface: surfaceFilter, club: hostFilter, day: feedDayValue(selectedDate, rangeEnd, today) })}
+      path={routes.events({ type: activeFilter, surface: surfaceFilter, within, club: hostFilter, day: feedDayValue(selectedDate, rangeEnd, today) })}
       title={`Volleyball games on ${APP_NAME}`}
       screen="events"
       filtered
@@ -430,7 +451,7 @@ export default function EventsScreen() {
           <FeedFilterButton
             filter={activeFilter}
             surface={surfaceFilter}
-            labelOverride={feedFilterButtonLabel(activeFilter, surfaceFilter, hostNames)}
+            labelOverride={feedFilterButtonLabel(activeFilter, surfaceFilter, hostNames, { value: within, unit: distanceUnit })}
             onPress={() => setFilterSheetOpen(true)}
           />
         </TourTarget>
@@ -459,7 +480,7 @@ export default function EventsScreen() {
       loading={loading || (tournamentsOnly && programs.isLoading && !programs.data)}
       error={events.length === 0 ? error : null}
       onRetry={() => void refresh()}
-      filterActive={activeFilter !== 'all' || surfaceFilter !== 'any' || hostFilter.length > 0}
+      filterActive={narrowed}
       isGuest={isGuest}
       onClearFilter={clearFilters}
     />
@@ -471,8 +492,8 @@ export default function EventsScreen() {
 
   const cards = useMemo((): FeedCardContext => ({
     currentUserId, onRsvp: handleRsvp, isRsvpPending, forecasts, friendsGoing, sponsoredIds, adPlan, hiddenItemIds,
-    onMore: openHideMenu, onUnhide: unhideItem, onOpenSession: outside.openSession, onOpenProgram: programSheet.openProgram,
-  }), [currentUserId, handleRsvp, isRsvpPending, forecasts, friendsGoing, sponsoredIds, adPlan, hiddenItemIds, openHideMenu, unhideItem, outside.openSession, programSheet.openProgram])
+    onMore: openHideMenu, onUnhide: unhideItem, onOpenSession: outside.openSession, onOpenProgram: programSheet.openProgram, distances,
+  }), [currentUserId, handleRsvp, isRsvpPending, forecasts, friendsGoing, sponsoredIds, adPlan, hiddenItemIds, openHideMenu, unhideItem, outside.openSession, programSheet.openProgram, distances])
 
   const overlays = (
     <>
@@ -491,7 +512,8 @@ export default function EventsScreen() {
         onPressLeagues={() => router.push(routes.leagues())}
         onPressTournaments={() => router.push(routes.tournaments())}
         matchCount={allEvents.length}
-        hasActiveFilters={activeFilter !== 'all' || surfaceFilter !== 'any' || hostFilter.length > 0}
+        hasActiveFilters={narrowed}
+        distance={here ? { value: within, unit: distanceUnit, onSelect: selectWithin } : null}
         onClear={clearFilters}
         extraSection={(
           <>
@@ -503,7 +525,7 @@ export default function EventsScreen() {
       <SavedFilterSheet
         visible={!!savedSheet}
         mode={savedSheet?.mode ?? 'new'}
-        initialName={savedSheet?.mode === 'edit' ? savedSheet.filter.name : defaultFilterName(currentView, hostChoiceList)}
+        initialName={savedSheet?.mode === 'edit' ? savedSheet.filter.name : defaultFilterName(currentView, hostChoiceList, distanceUnit)}
         initialNotify={savedSheet?.mode === 'edit' ? savedSheet.filter.notify : false}
         canNotify={canNotify(savedSheet?.mode === 'edit' ? savedSheet.filter.filters : currentView)}
         onSave={finishSave}

@@ -508,7 +508,7 @@ export type ExternalSession = Pick<
   Override<Tables<'external_sessions'>, { surface: 'indoor' | 'sand' | 'grass' | null }>,
   | 'id' | 'source_id' | 'title' | 'venue' | 'city' | 'surface' | 'session_type' | 'level' | 'price'
   | 'starts_at' | 'ends_at' | 'signup_url' | 'signup_label' | 'note' | 'verified_at' | 'region'
->
+> & Partial<Pick<Tables<'external_sessions'>, 'latitude' | 'longitude'>>
 
 /** Search (#176): what to search. `mine_past` = the viewer's own attended games of the last year. */
 export type SearchScope = 'upcoming' | 'mine_past'
@@ -719,7 +719,7 @@ export type FeedHostKey = string
 export type FeedHostChoice = { key: FeedHostKey; label: string; games: number; mine: boolean }
 
 /** The filters a saved filter brings back; every field of the Events feed's view except the day. */
-export type FeedViewFilters = { type: FeedFilter; surface: SurfaceFilter; hosts: FeedHostKey[] }
+export type FeedViewFilters = { type: FeedFilter; surface: SurfaceFilter; hosts: FeedHostKey[]; within: import('./feedRegion').FeedDistance }
 
 /** A saved Events filter (#557). */
 export type SavedFeedFilter = { id: string; name: string; filters: FeedViewFilters; notify: boolean }
@@ -1114,6 +1114,8 @@ export type FeedCardContext = {
   onOpenSession: (session: ExternalSession) => void
   /** Open an outside tournament's sheet (#395). */
   onOpenProgram: (program: ExternalProgram) => void
+  /** Item id → "6.8 mi" (#709), only while the device's location is known. */
+  distances?: ReadonlyMap<string, string>
 }
 /** What both Events layouts take from the screen (#217 part 4). The screen builds the shared pieces once. */
 type EventsFeedLayoutBase = {
@@ -1227,6 +1229,11 @@ export type FeedSectionOptions = {
   isHidden: (event: EventWithDetails) => boolean
   /** Days (`YYYY-MM-DD`) or months (`YYYY-MM`) whose hidden items are shown. */
   revealed: ReadonlySet<string>
+  /**
+   * The Distance filter (#709): games farther than `km` from `here` drop out. Games with no
+   * coordinates always stay. Absent when the device's location isn't known or the filter is Any.
+   */
+  near?: { here: import('./feedRegion').HereLocation; km: number } | null
 }
 
 /** Events-tab time-of-week filter (#419): reuses `GameAlertTime` buckets. */
@@ -2492,6 +2499,8 @@ export type FeedSpanRows = {
 export type StoredFeedFilters = {
   filter: FeedFilter
   surface: SurfaceFilter
+  /** How far (#709), in the city's unit; 'any' when unset. */
+  within: import('./feedRegion').FeedDistance
 }
 
 export type TournamentTabName = (typeof import('../constants/tournamentCopy').TOURNAMENT_TABS)[number]

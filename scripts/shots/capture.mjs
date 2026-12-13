@@ -124,7 +124,9 @@ async function runAction(page, action, now) {
  */
 export async function visitScreen(browser, baseUrl, name, screen, size, opts, onReady) {
   const result = { screen: name, size, file: null, ready: null, misses: [], errors: [] }
-  const context = await browser.newContext({ ...VIEWPORTS[size], locale: 'en-US', timezoneId: TIME_ZONE, reducedMotion: 'reduce', colorScheme: opts?.scheme === 'dark' ? 'dark' : 'light', serviceWorkers: 'block' })
+  // A screen with `geolocation` (#709) runs with location allowed at that fixed spot.
+  const located = screen.geolocation ? { geolocation: screen.geolocation, permissions: ['geolocation'] } : {}
+  const context = await browser.newContext({ ...VIEWPORTS[size], ...located, locale: 'en-US', timezoneId: TIME_ZONE, reducedMotion: 'reduce', colorScheme: opts?.scheme === 'dark' ? 'dark' : 'light', serviceWorkers: 'block' })
   try {
     // Start the page clock at the fixture "now" and let it run (a frozen clock would stall Animated timings).
     await context.clock.install({ time: opts.now })
@@ -139,6 +141,8 @@ export async function visitScreen(browser, baseUrl, name, screen, size, opts, on
     // Per-tab state a screen needs before it loads (e.g. a guest's saved join, #229). A function gets `opts` (for `now`).
     const seed = typeof screen.sessionStorage === 'function' ? screen.sessionStorage(opts) : screen.sessionStorage
     if (seed) await page.addInitScript(entries => { for (const [k, v] of Object.entries(entries)) sessionStorage.setItem(k, v) }, seed)
+    // Automated browsers skip the open-time location check unless they opt in (useFeedCity).
+    if (screen.geolocation) await page.addInitScript(() => { try { localStorage.setItem('vteam.locateOnOpen', 'on') } catch {} })
     // Device settings for every screen of a run (the text size check, #605, sets vteam.textSize).
     if (opts.localStorage) await page.addInitScript(entries => { for (const [k, v] of Object.entries(entries)) { try { localStorage.setItem(k, v) } catch {} } }, opts.localStorage)
     await page.goto(baseUrl + screen.route, { waitUntil: 'load', timeout: 30000 })

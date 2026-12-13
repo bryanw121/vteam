@@ -39,6 +39,8 @@ export const SCROLL_SCREENS = [
 export const LINK_CASES = [
   { view: 'feed', path: '/?type=tournament&surface=sand&day={day2}..{day4}', keep: { type: 'tournament', surface: 'sand', day: '{day2}..{day4}' }, tabSwitch: 'clubs' },
   { view: 'feed', path: `/?club=c:${IDS.club.eastside}`, keep: { club: `c:${IDS.club.eastside}` } },
+  // Distance (#709): the link keeps `within` even before the device's location is known.
+  { view: 'feed', path: '/?within=10&surface=sand', keep: { within: '10', surface: 'sand' } },
   { view: 'event', path: `/event/${IDS.event.sundaySand}?tab=people`, keep: { tab: 'people' }, change: { testId: 'event-tab-discussion' }, after: { tab: 'discussion' } },
   { view: 'tournament', path: `/tournament/${IDS.tournament.upcoming}?tab=schedule`, keep: { tab: 'schedule' }, change: { role: 'tab', text: 'Teams' }, after: { tab: 'teams' } },
   { view: 'tournaments', path: '/tournaments?view=past', keep: { view: 'past' }, change: { testId: 'tournaments-upcoming' }, after: { view: null } },
