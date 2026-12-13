@@ -24,7 +24,8 @@ export function CheerRadarChart({ counts }: Props) {
   const svgLabelSize = useScaledFontSize(theme.font.size.xs, TIGHT_TEXT_SCALE)
   // Labels must stay inside the drawing, which clips them (#707: "Passing" and "Serving" were cut
   // 11 px at every width): the chart shrinks to leave room for the widest label at this text size.
-  const [width, setWidth] = useState(CHART_SIZE)
+  const [measured, setWidth] = useState<number | null>(null)
+  const width = measured ?? CHART_SIZE
   const g = radarGeometry({ width, height: CHART_SIZE, count: N, labels: CHART_LABELS, fontSize: svgLabelSize })
   const polarXY = (radius: number, i: number) => g.point(radius, i)
   const buildPolygonPoints = (vals: number[]) => vals.map((v, i) => { const { x, y } = polarXY(v * g.r, i); return `${x},${y}` }).join(' ')
@@ -39,8 +40,9 @@ export function CheerRadarChart({ counts }: Props) {
 
   return (
     <View style={{ alignItems: 'center', alignSelf: 'stretch' }}>
-      <View style={{ alignSelf: 'stretch', alignItems: 'center' }} onLayout={e => setWidth(Math.min(CHART_SIZE, Math.floor(e.nativeEvent.layout.width)) || CHART_SIZE)}>
-      <Svg width={width} height={CHART_SIZE}>
+      {/* The drawing waits for its width (one layout pass), in a box of its final height, so nothing moves when it appears. */}
+      <View style={{ alignSelf: 'stretch', alignItems: 'center', height: CHART_SIZE }} onLayout={e => setWidth(Math.min(CHART_SIZE, Math.floor(e.nativeEvent.layout.width)) || CHART_SIZE)}>
+      {measured !== null && <Svg width={width} height={CHART_SIZE}>
         {/* Grid rings */}
         {[0.25, 0.5, 0.75, 1].map(level => (
           <Polygon key={level} points={buildRingPoints(level)} fill="none"
@@ -86,7 +88,7 @@ export function CheerRadarChart({ counts }: Props) {
             </SvgText>
           )
         })}
-      </Svg>
+      </Svg>}
       </View>
 
       {/* Legend */}
