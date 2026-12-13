@@ -15,15 +15,15 @@
       "text-clamped": 3
     },
     "small@huge": {
-      "text-clamped": 13,
+      "text-clamped": 12,
       "text-spill": 1
     },
     "small@largest": {
-      "text-clamped": 23,
+      "text-clamped": 22,
       "text-spill": 1
     },
     "mobile@largest": {
-      "text-clamped": 4
+      "text-clamped": 3
     }
   },
   "admin-metrics-refunds": {
@@ -37,38 +37,16 @@
       "text-clamped": 6
     },
     "small@huge": {
-      "text-clamped": 9
+      "text-clamped": 8
     },
     "small@largest": {
-      "text-clamped": 9
+      "text-clamped": 8
     },
     "mobile@huge": {
       "text-clamped": 1
     },
     "mobile@largest": {
-      "text-clamped": 7
-    }
-  },
-  "admin-metrics-retention": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
-  "admin-metrics-search": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
+      "text-clamped": 6
     }
   },
   "chat-list": {
