@@ -22,6 +22,7 @@ import { FeedEmpty } from '../../../../components/events/FeedEmpty'
 import { useExternalPrograms } from '../../../../hooks/useExternalPrograms'
 import { normalizeProgramTournaments } from '../../../../utils/feedItems'
 import { myStatusFor, useMyUpcomingEvents } from '../../../../hooks/useMyUpcomingEvents'
+import { useWidgetSync } from '../../../../hooks/useWidgetSync'
 import { useEventsNotifications } from '../../../../hooks/useEventsNotifications'
 import { BANNERS, BREAKPOINTS, FEED_STALE_NOTICE, TOUR_TARGETS, shared, theme } from '../../../../constants'
 import { track } from '../../../../lib/analytics'
@@ -115,6 +116,8 @@ export default function EventsScreen() {
   // on the happy path, and it re-derives whenever the feed does, so an RSVP made
   // from a feed card lands in the rail without a manual refresh.
   const myUpcoming = useMyUpcomingEvents(events, currentUserId)
+  // The home screen widget (iPhone) shows the next of these and today's games near you.
+  useWidgetSync(events, myUpcoming, !loading)
   const storeUpdate = useStoreUpdate()
   const activeFilter = chosenFilter
 

@@ -1,5 +1,6 @@
 What's new to try:
 
+- iPhone home screen widget: your next game, and games near you today. Long-press your home screen, tap +, and add VTeam.
 - Profile is regrouped so settings are easier to find.
 - Block someone from their profile or a chat: they can't message you or send you friend requests, and you won't see their messages, comments or posts. Undo it under Profile > Blocked people.
 - Updated Terms and Privacy Policy: they now cover paid games, credits, points and notifications.
@@ -28,5 +29,3 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Events is easier to read: today is ringed in the day strip until you pick a day, your signed-up games scroll all the way across, a game you asked to join says "Waiting on host", and nothing shows through under the tab bar.
 - Club polls: when a time poll closes, the club's owners hear which time won. When they post the game, everyone who picked that time hears right away, before the rest of the club.
 - Pages line up: clubs, leagues, tournaments, chats and the scorekeeper now keep the same space from the screen edge as everywhere else, and club pages no longer run cards edge to edge.
-- Tournaments with divisions (Gold, Silver…) now crown a champion in each, and trophies on your profile say which division you won in. Live-score tournaments show each division's podium once its final is in.
-- Offline: the bar says so and how old the screen is; Join, Leave, Send and cheers wait for a connection, then "Back online".

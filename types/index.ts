@@ -3570,6 +3570,10 @@ export type DeviceStore = {
   removeItem: (key: string) => void
 }
 
+/** What the home screen widget shows (Dec 12 2026): written by the app, drawn by widgets/NextGame. */
+export type WidgetGame = { title: string; day: string; time: string; place: string; url: string }
+export type WidgetNearby = { title: string; time: string; spots: string; url: string }
+export type WidgetSnapshot = { next: WidgetGame | null; nearby: WidgetNearby[]; nearbyCount: number; findUrl: string }
 /** The app's App Store listing (iTunes lookup): its version and page. */
 export type StoreListing = { version: string; url: string }
 /** A newer version on the App Store than this install (the Events nudge). */
