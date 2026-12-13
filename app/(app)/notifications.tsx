@@ -1,7 +1,9 @@
-import React, { useCallback, useState } from 'react'
+import React, { useCallback, useMemo, useState } from 'react'
 import { useFocusEffect } from 'expo-router'
-import { FlatList, TouchableOpacity, View } from 'react-native'
+import { SectionList, TouchableOpacity, View } from 'react-native'
 import { NotificationRow } from '../../components/notifications/NotificationRow'
+import { NotificationSectionHeader } from '../../components/notifications/NotificationSectionHeader'
+import { inboxSections } from '../../utils/notificationUtils'
 import { Text } from '../../components/ui/Text'
 import { RefreshControl } from '../../components/RefreshControl'
 import { useRouter } from 'expo-router'
@@ -20,6 +22,8 @@ export default function NotificationsScreen() {
   const router = useRouter()
   const { notifications, loading, ready, error, refetch, markRead, markAllRead, hasMore, loadMore, loadingMore } = useNotifications()
   const [refreshing, setRefreshing] = useState(false)
+  // Day sections (#692) from every loaded page at once, so a page boundary never repeats a header.
+  const sections = useMemo(() => inboxSections(notifications), [notifications])
 
   // Coming back to the inbox shows the cached rows at once and reads again only when they are stale
   // (Dec 3 2026: every open used to start empty and read the list twice).
@@ -68,7 +72,6 @@ export default function NotificationsScreen() {
   return (
     <View style={shared.screen}>
       <ScreenHeader
-        kicker="Inbox"
         title="Notifications"
         safeTop
         onBack={() => (navigateBack(router, routes.app()))}
@@ -94,10 +97,11 @@ export default function NotificationsScreen() {
         emptyTitle="No notifications yet"
         emptyBody="Cheers, game updates and messages from hosts show up here."
       >
-        <FlatList
-          data={notifications}
+        <SectionList
+          sections={sections}
           keyExtractor={item => item.id}
           style={{ flex: 1, width: '100%' }}
+          stickySectionHeadersEnabled={false}
           refreshControl={
             <RefreshControl refreshing={refreshing} onRefresh={() => void pullToRefresh()} tintColor={theme.colors.primary} />
           }
@@ -105,10 +109,11 @@ export default function NotificationsScreen() {
           onEndReachedThreshold={0.5}
           ListFooterComponent={<LoadMore hasMore={hasMore} loading={loadingMore} onPress={loadMore} />}
           contentContainerStyle={{
-            padding: theme.spacing.lg,
+            paddingHorizontal: theme.spacing.lg,
             paddingBottom: theme.spacing.xl,
             flexGrow: 1,
           }}
+          renderSectionHeader={({ section }) => <NotificationSectionHeader section={section} first={section === sections[0]} />}
           renderItem={({ item }) => <NotificationRow item={item} onPress={i => void openItem(i)} />}
         />
       </ScreenState>
