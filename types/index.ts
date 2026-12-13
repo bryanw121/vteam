@@ -1790,6 +1790,29 @@ export type ScreenStateProps = {
   children?: import('react').ReactNode
 }
 
+/** `FormField` (#708): one field of a form, drawn as the host form's card with its uppercase label. */
+export type FormFieldProps = {
+  /** Written in sentence case; the label draws it in capitals. Leave out for a card with no label. */
+  label?: string
+  /** A line under the control ("Where the club usually plays…"). */
+  hint?: string | null
+  /** An error under the control, in place of the hint. */
+  error?: string | null
+  /** Drawn to the right of the label (a switch, a count). */
+  labelRight?: import('react').ReactNode
+  testID?: string
+  errorTestID?: string
+  style?: import('react-native').StyleProp<import('react-native').ViewStyle>
+  children?: import('react').ReactNode
+}
+
+/** `FormHeader` (#708): a form's own title ("New club.") and the line under it. */
+export type FormHeaderProps = {
+  title: string
+  subtitle?: string | null
+  testID?: string
+}
+
 /** `DayHeader` (#659): one day's title over its games. */
 export type DayHeaderProps = {
   /** "Today", "Tomorrow" or "Sat, Dec 12" (`dayLabel`). */

@@ -442,3 +442,10 @@ export const BLOCK_COPY = {
   confirm: 'Block',
   menu: 'Block user',
 } as const
+
+/** Forms a host fills in (#708): New game, New club and the tournament wizard share one header. */
+export const FORM_COPY = {
+  subtitle: 'Fill in the basics — you can edit later.',
+  /** "Step 1 of 5 · Basics" under the tournament wizard's title. */
+  step: (n: number, of: number, name: string) => `Step ${n} of ${of} · ${name}`,
+} as const
