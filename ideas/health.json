@@ -1,10 +1,11 @@
 {
-  "last_sha": "60bb3cee61088c6db3e94229b657c81f036bf4b9",
-  "date": "2026-12-12",
+  "last_sha": "4bb773bf1ac90e19b7746c711ac6ebd402cae5a3",
+  "date": "2026-12-13",
   "findings": [
-    "nav check: Profile -> Display (desktop) false 'blank 1441 ms' from the centre-pixel sampler; 9 Profile menu rows never walked (idea 1)",
-    "UX/UI: Display text-size preview is a hand-built card, 'Sat, Nov 1' (a Sunday), Austin venue literal (idea 2)",
-    "UI consistency baseline: 75 card outlines (admin metrics only), 8 tap-target-44 (switches only); 0 new",
-    "Chat first visit reads Profile's trophies/friendships/friend_requests (8 reads, idea 3)"
+    "Nightly text size red: club-edit/club-style clamp at 320 px xlarge/largest (helper line, club name); cause #678 gutter + club-edit/club-style sources lack the route file (idea 1)",
+    "Cheers radar: Passing and Serving 11 px outside the SVG at 320/390/1280 (idea 1)",
+    "UX/UI: three create forms, three label/field/title styles (idea 2); 9 uppercase-label looks app-wide",
+    "Shots mock: Blocked people shows 'Unknown' (chat_silences profiles embed not resolved)",
+    "Stability: 24 cases still skipped for fixture scroll (Clubs/Chat reload, Chat back, Tournaments back)"
   ]
 }
