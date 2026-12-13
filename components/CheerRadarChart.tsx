@@ -41,7 +41,7 @@ export function CheerRadarChart({ counts }: Props) {
   return (
     <View style={{ alignItems: 'center', alignSelf: 'stretch' }}>
       {/* The drawing waits for its width (one layout pass), in a box of its final height, so nothing moves when it appears. */}
-      <View style={{ alignSelf: 'stretch', alignItems: 'center', height: CHART_SIZE }} onLayout={e => setWidth(Math.min(CHART_SIZE, Math.floor(e.nativeEvent.layout.width)) || CHART_SIZE)}>
+      <View style={{ alignSelf: 'stretch', alignItems: 'center', minHeight: CHART_SIZE }} onLayout={e => setWidth(Math.min(CHART_SIZE, Math.floor(e.nativeEvent.layout.width)) || CHART_SIZE)}>
       {measured !== null && <Svg width={width} height={CHART_SIZE}>
         {/* Grid rings */}
         {[0.25, 0.5, 0.75, 1].map(level => (
