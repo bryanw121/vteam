@@ -85,3 +85,9 @@ export const TOURNAMENT_STATUS_COPY: Record<string, string> = {
   completed: 'Completed',
   cancelled: 'Cancelled',
 }
+
+/** The wizard's own title (#708), in the host form's style. */
+export const TOURNAMENT_FORM_COPY = {
+  createTitle: 'New tournament.',
+  editTitle: 'Edit tournament.',
+} as const

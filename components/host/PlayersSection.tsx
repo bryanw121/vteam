@@ -1,6 +1,7 @@
 import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { Text, TextInput } from '../ui/Text'
+import { FormField } from '../ui/FormField'
 import { shared, theme } from '../../constants'
 import type { HostPlayersSectionProps, Tag } from '../../types'
 import { hitV } from '../../utils/hitArea'
@@ -17,8 +18,7 @@ export function PlayersSection({ form, setField }: Pick<HostPlayersSectionProps,
   return (
     <>
       {/* ── Max players ── */}
-      <View style={shared.hostFieldCard}>
-        <Text style={shared.hostFieldLabel}>Max players</Text>
+      <FormField label="Max players">
         {/* Wraps when big text leaves no room: Unlimited drops under the field (#605). */}
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 10, marginTop: 2 }}>
           <TextInput
@@ -32,7 +32,7 @@ export function PlayersSection({ form, setField }: Pick<HostPlayersSectionProps,
             placeholder="e.g. 18"
             placeholderTextColor={theme.colors.subtext}
             keyboardType="number-pad"
-            style={[shared.hostFieldInput, { flex: 1, minWidth: 120 }]}
+            style={[shared.formFieldInput, { flex: 1, minWidth: 120 }]}
           />
           <TouchableOpacity
             onPress={() => setField('maxAttendees', form.maxAttendees === null ? 18 : null)}
@@ -48,7 +48,7 @@ export function PlayersSection({ form, setField }: Pick<HostPlayersSectionProps,
             </View>
           </TouchableOpacity>
         </View>
-      </View>
+      </FormField>
     </>
   )
 }
@@ -64,8 +64,8 @@ export function SkillLevelSection({ tags, selectedTagIds, onToggleTag }: Pick<Ho
     <>
       {/* ── Skill level tags ── */}
       {Object.entries(byCategory).map(([category, categoryTags]) => (
-        <View key={category} style={shared.hostFieldCard}>
-          <Text style={shared.hostFieldLabel}>
+        <View key={category} style={shared.formField}>
+          <Text style={shared.formFieldLabel}>
             {category.split('_').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ')}
           </Text>
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>

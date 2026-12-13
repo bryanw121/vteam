@@ -1,6 +1,7 @@
 import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
+import { FormField } from '../ui/FormField'
 import { shared, theme } from '../../constants'
 import type { HostClubSectionProps } from '../../types'
 
@@ -8,8 +9,7 @@ import type { HostClubSectionProps } from '../../types'
 export function ClubSection({ clubs, selectedClubId, onSelect }: HostClubSectionProps) {
   if (clubs.length === 0) return null
   return (
-    <View style={shared.hostFieldCard}>
-      <Text style={shared.hostFieldLabel}>Club (optional)</Text>
+    <FormField label="Club (optional)">
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
         {clubs.map(club => {
           const active = selectedClubId === club.id
@@ -29,6 +29,6 @@ export function ClubSection({ clubs, selectedClubId, onSelect }: HostClubSection
           )
         })}
       </View>
-    </View>
+    </FormField>
   )
 }

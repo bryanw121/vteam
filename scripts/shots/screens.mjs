@@ -11,6 +11,7 @@
  *                  | { click: text } | { scroll: px } | { wait: ms }
  *     fullPage,    capture the whole scroll height instead of the viewport
  *     sources,     globs of source files that change this screen (affected.mjs)
+ *     form,        a form: its field labels must look like FormField's (the UI check's form-label rule, #708)
  *   }
  *
  * Add a screen when you add a route; keep `sources` to the files specific to it.
@@ -117,11 +118,11 @@ export const SCREENS = {
   'event-guest': { route: `/event/${E.fridayNight}`, signedIn: false, ready: 'Austin Sports Center', sources: EVENT_DETAIL },
   'event-bring-list': { route: `/event/${E.sundaySand}`, ready: 'What to bring', actions: [{ scroll: 700 }, { wait: 300 }], sources: [...EVENT_DETAIL, 'components/event/BringListCard.tsx', 'hooks/event/useEventBringList.ts', 'utils/bringList.ts'] },
   'event-bring-list-guest': { route: `/event/${E.sundaySand}`, signedIn: false, ready: 'What to bring', actions: [{ scroll: 700 }, { wait: 300 }], sources: [...EVENT_DETAIL, 'components/event/BringListCard.tsx', 'utils/bringList.ts'] },
-  'host-create-bring': { route: '/host', ready: 'Title', actions: [{ tap: 'host-more-options' }, { tap: 'event-surface-sand' }, { tap: 'host-bring-open' }, { tap: 'host-bring-suggest-Net + antennas' }, { tap: 'host-bring-suggest-Game balls' }, { tap: 'host-bring-mine' }, { scroll: 900 }, { wait: 300 }], sources: ['app/(app)/host.tsx', 'components/host/MoreOptionsSection.tsx', 'components/host/BringItemsSection.tsx', 'utils/bringList.ts', 'constants/bringItems.ts'] },
-  'host-create': { route: '/host', ready: 'Title', sources: ['app/(app)/host.tsx', 'components/host/**', 'components/DatePickerField*.tsx', 'components/LocationPickerField.tsx', 'components/Input.tsx'] },
-  'host-edit': { route: `/host?edit=${E.sundaySand}`, sources: ['app/(app)/host.tsx', 'components/host/**'] },
+  'host-create-bring': { form: true, route: '/host', ready: 'Title', actions: [{ tap: 'host-more-options' }, { tap: 'event-surface-sand' }, { tap: 'host-bring-open' }, { tap: 'host-bring-suggest-Net + antennas' }, { tap: 'host-bring-suggest-Game balls' }, { tap: 'host-bring-mine' }, { scroll: 900 }, { wait: 300 }], sources: ['app/(app)/host.tsx', 'components/host/MoreOptionsSection.tsx', 'components/host/BringItemsSection.tsx', 'utils/bringList.ts', 'constants/bringItems.ts'] },
+  'host-create': { form: true, route: '/host', ready: 'Title', sources: ['app/(app)/host.tsx', 'components/host/**', 'components/DatePickerField*.tsx', 'components/LocationPickerField.tsx', 'components/Input.tsx'] },
+  'host-edit': { form: true, route: `/host?edit=${E.sundaySand}`, sources: ['app/(app)/host.tsx', 'components/host/**'] },
   // Pay to join (#448): a game paid on Squarespace opens with its product picked.
-  'host-edit-squarespace': { route: `/host?edit=${E.tuesdayIndoor}`, ready: 'Open gym drop-in', actions: [{ scroll: 700 }, { wait: 300 }], sources: ['app/(app)/host.tsx', 'components/host/**', 'hooks/host/useHostPayLink.ts', 'utils/payProducts.ts'] },
+  'host-edit-squarespace': { form: true, route: `/host?edit=${E.tuesdayIndoor}`, ready: 'Open gym drop-in', actions: [{ scroll: 700 }, { wait: 300 }], sources: ['app/(app)/host.tsx', 'components/host/**', 'hooks/host/useHostPayLink.ts', 'utils/payProducts.ts'] },
   // Player setup after sign-up (#156): the three steps.
   'welcome-position': { route: '/welcome', ready: 'What do you play?', sources: ['app/(app)/welcome.tsx', 'utils/playerSetup.ts', 'hooks/usePlayerSetupGate.ts'] },
   'welcome-level': { route: '/welcome', ready: 'What do you play?', actions: [{ tap: 'welcome-next' }, { wait: 300 }], sources: ['app/(app)/welcome.tsx', 'constants/copy.ts'] },
@@ -136,14 +137,14 @@ export const SCREENS = {
   'club-style': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', fullPage: true, actions: [{ tap: 'club-edit' }, { wait: 300 }, { scroll: 950 }, { wait: 300 }], sources: ['components/club/ClubStyleEditor.tsx', 'components/club/ClubPaint.tsx', 'utils/clubStyle.ts', 'utils/clubPalette.ts', 'lib/imagePixels.web.ts', 'hooks/club/useClubStyle.ts'] },
   // A game from a club with colors, in the feed.
   'events-feed-club': { route: '/?surface=sand', ready: 'Sand Doubles at Butler', fullPage: true, sources: ['components/EventCard.tsx', 'components/club/ClubPaint.tsx', 'utils/clubStyle.ts'] },
-  'club-edit': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', actions: [{ tap: 'club-edit' }, { wait: 300 }], sources: ['components/club/ClubEditForm.tsx', 'hooks/club/useClubEdit.ts', 'utils/clubForm.ts'] },
+  'club-edit': { form: true, route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', actions: [{ tap: 'club-edit' }, { wait: 300 }], sources: ['components/club/ClubEditForm.tsx', 'hooks/club/useClubEdit.ts', 'utils/clubForm.ts', 'components/ClubLocationField.tsx', 'components/MajorCityAutocomplete.tsx'] },
   'club-delete-dialog': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', actions: [{ tap: 'club-delete' }, { wait: 400 }], sources: ['hooks/club/useDeleteClub.ts', 'components/ui/ConfirmDialog.tsx'] },
   'club-leave-dialog': { route: `/club/${IDS.club.indoor}`, ready: 'Austin Indoor League', actions: [{ tap: 'club-leave' }, { wait: 400 }], sources: ['app/(app)/club/[id].tsx', 'components/ui/useConfirmDialog.tsx', 'components/ui/ConfirmDialog.tsx'] },
   'find-a-team': { route: '/find-a-team/shots-program-4', ready: 'Happy to be the 4th', sources: ['app/(app)/find-a-team/**', 'components/programs/FreeAgent*.tsx', 'hooks/useFreeAgents.ts', 'utils/freeAgents.ts'] },
   'find-a-team-sheet': { route: '/find-a-team/shots-program-4', ready: 'Happy to be the 4th', actions: [{ tap: 'free-agent-start' }, { wait: 400 }], sources: ['components/programs/FreeAgentSheet.tsx'] },
   'find-a-team-guest': { route: '/find-a-team/shots-program-4', signedIn: false, ready: 'looking for a team', sources: ['app/(app)/find-a-team/**'] },
   'club-detail-guest': { route: `/club/${IDS.club.indoor}`, signedIn: false, ready: 'Austin Indoor League', sources: ['app/(app)/club/[id].tsx', 'hooks/useClub.ts'] },
-  'club-create': { route: '/club/create', sources: ['app/(app)/club/create.tsx'] },
+  'club-create': { form: true, route: '/club/create', sources: ['app/(app)/club/create.tsx', 'components/ClubLocationField.tsx', 'components/MajorCityAutocomplete.tsx'] },
 
   // ── Search (#176) ──────────────────────────────────────────────────────
   'search': { route: '/search?q=sand', ready: 'Sand Doubles at Butler', sources: ['app/(app)/search.tsx', 'hooks/useSearch.ts', 'hooks/useRecentSearches.ts', 'utils/search.ts'] },
@@ -232,10 +233,10 @@ export const SCREENS = {
   // The public, read-only page (#282): a guest, and a signed-in player outside the club.
   'tournament-public-guest': { route: `/tournament/${T.shared}`, signedIn: false, ready: 'Halloween Sand Classic', sources: [...TOURNAMENT_DETAIL, 'utils/publicTournament.ts'] },
   'tournament-public-member-of-none': { route: `/tournament/${T.shared}`, ready: 'Halloween Sand Classic', actions: [{ tap: 'tournament-tab-teams', text: 'Teams' }], sources: [...TOURNAMENT_DETAIL, 'utils/publicTournament.ts'] },
-  'tournament-create': { route: '/tournament/create', ready: 'Clubs (optional)', sources: ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts'] },
+  'tournament-create': { form: true, route: '/tournament/create', ready: 'Clubs (optional)', sources: ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts'] },
   // #402: the host's edit, seeded from the saved tournament; then its last step (host picker, Save and tell N players).
-  'tournament-edit': { route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)', sources: ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts'] },
-  'tournament-edit-save': {
+  'tournament-edit': { form: true, route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)', sources: ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts'] },
+  'tournament-edit-save': { form: true,
     route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)',
     actions: [{ click: 'Continue' }, { wait: 200 }, { click: 'Continue' }, { wait: 200 }, { click: 'Continue' }, { wait: 200 }, { click: 'Continue' }, { wait: 400 }, { scroll: 4000 }, { wait: 300 }],
     sources: ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts'],

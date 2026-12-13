@@ -4,6 +4,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../../ui/Text'
 import { theme, shared } from '../../../constants'
 import { TIEBREAKER_LABELS, TOURNAMENT_EDIT_NOTE, tournamentSaveLabel } from '../../../constants/tournamentCopy'
+import { FormField } from '../../ui/FormField'
 import { Chip } from '../../ui'
 import { Spinner } from '../../ui/Spinner'
 import { TOURNAMENT_FORMAT_LABELS } from '../../../utils/tournamentDraft'
@@ -12,12 +13,13 @@ import type { TournamentPreviewStepProps } from '../../../types'
 import { formatDate } from '../../../utils/dateFormat'
 
 /** Wizard step 5: how the tournament will look, then Publish or Save as Draft; when editing (#402), the host and one Save that tells the players. */
-export function PreviewStep({ draft, clubs, onSaveDraft, onPublish, saving, edit }: TournamentPreviewStepProps) {
+export function PreviewStep({ draft, heading, clubs, onSaveDraft, onPublish, saving, edit }: TournamentPreviewStepProps) {
   const clubNames = draft.clubIds.map(id => clubs.find(c => c.id === id)?.name).filter(Boolean).join(', ')
   const fmtDate = (d: Date | null) => d ? formatDate(d, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—' // wall clock: the wizard's picker values
 
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={{ padding: 20 }} showsVerticalScrollIndicator={false}>
+    <ScrollView style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
+      {heading}
       {/* Banner card */}
       <View style={{
         backgroundColor: theme.colors.primary, borderRadius: 20, padding: 20, marginBottom: 20,
@@ -61,8 +63,7 @@ export function PreviewStep({ draft, clubs, onSaveDraft, onPublish, saving, edit
         </View>
       </View>
 
-      {/* Details */}
-      <View style={[shared.card, { marginBottom: 16 }]}>
+      <FormField label="Details">
         <PreviewRow icon="people-outline"      label="Clubs"              value={draft.clubIds.length ? (clubNames || `${draft.clubIds.length} linked`) : 'Open to everyone'} />
         <PreviewRow icon="calendar-outline"    label="Registration closes" value={fmtDate(draft.registrationDeadline)} />
         <PreviewRow icon="git-network-outline" label="Bracket"            value={draft.bracketType === 'double' ? 'Double elimination' : 'Single elimination'} />
@@ -70,10 +71,9 @@ export function PreviewStep({ draft, clubs, onSaveDraft, onPublish, saving, edit
           ? <PreviewRow icon="shuffle-outline" label="Teams" value={`You make teams of ${draft.teamSize} from solo sign-ups`} />
           : <PreviewRow icon="people-outline"  label="Roster size" value={`${draft.minRosterSize}–${draft.maxRosterSize} players`} />}
         <PreviewRow icon="flag-outline"        label="Refs"               value={draft.hasRefs ? 'Rotation enabled' : 'No refs'} />
-      </View>
+      </FormField>
 
-      <View style={[shared.card, { marginBottom: 24 }]}>
-        <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, letterSpacing: 1, textTransform: 'uppercase', color: theme.colors.subtext, marginBottom: 8 }}>Scoring Rules</Text>
+      <FormField label="Scoring rules" style={{ marginBottom: theme.spacing.lg }}>
         <PreviewRow icon="remove-outline"       label="Starting score"  value={`${draft.startingScore}–${draft.startingScore}`} />
         <PreviewRow icon="flag-outline"         label="Win a set"       value={`${draft.winningScore} pts (win by ${draft.winByMargin})`} />
         <PreviewRow icon="star-outline"         label="Deciding set"    value={`${draft.decidingSetScore} pts`} />
@@ -82,14 +82,13 @@ export function PreviewStep({ draft, clubs, onSaveDraft, onPublish, saving, edit
         {draft.pointCap !== null && (
           <PreviewRow icon="close-circle-outline" label="Point cap"     value={`${draft.pointCap} pts`} />
         )}
-      </View>
+      </FormField>
 
       {edit ? (
         <View style={{ gap: 10 }}>
           {edit.players.length > 0 && (
-            <View style={[shared.card, { gap: 10 }]}>
-              <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.md, color: theme.colors.text }}>Host</Text>
-              <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext }}>
+            <FormField label="Host">
+              <Text style={[shared.formFieldHint, { marginTop: 0, marginBottom: 8 }]}>
                 Hand the tournament to a player who's signed up. They can edit it after you save.
               </Text>
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
@@ -98,7 +97,7 @@ export function PreviewStep({ draft, clubs, onSaveDraft, onPublish, saving, edit
                   <Chip key={p.id} label={p.name} role="radio" active={edit.newHostId === p.id} onPress={() => edit.setNewHostId(p.id)} testID="tournament-host-option" />
                 ))}
               </View>
-            </View>
+            </FormField>
           )}
           <TouchableOpacity
             testID="tournament-edit-save"
@@ -135,7 +134,7 @@ export function PreviewStep({ draft, clubs, onSaveDraft, onPublish, saving, edit
           disabled={saving}
           style={{ backgroundColor: theme.colors.card, borderRadius: theme.radius.full, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: theme.colors.border }}
         >
-          <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.lgs, color: theme.colors.text }}>Save as Draft</Text>
+          <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.lgs, color: theme.colors.text }}>Save as draft</Text>
         </TouchableOpacity>
         <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, textAlign: 'center', paddingHorizontal: 20 }}>
           Drafts are only visible to you. You can publish any time from the tournament page.

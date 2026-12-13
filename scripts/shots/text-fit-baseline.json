@@ -183,25 +183,8 @@
       "text-clamped": 2
     }
   },
-  "club-create": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
   "club-edit": {
-    "small@huge": {
-      "text-clamped": 1
-    },
     "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
       "text-clamped": 1
     }
   },
