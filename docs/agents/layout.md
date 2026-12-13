@@ -35,7 +35,7 @@ hooks/
   event/                     # useEventData, useEventAttendance, useEventComments, ... (keys.ts, derive.ts)
   feed/                      # useMonthEvents (the Events feed on useQueries), useFeedRsvp; state, startup (device snapshot), fetch (batched span), fallback, previews (#343)
   tournament/                # api.ts + useTournamentData / useTournamentActions
-  club/ host/ settings/ accounts/   # api.ts: their Supabase calls (accounts: sign-in, sign-up, password reset; refactor 2/12 took every screen off lib/supabase)
+  club/ host/ settings/ accounts/ places/   # api.ts: their Supabase calls (accounts: sign-in, sign-up, password reset; refactor 2/12 took every screen off lib/supabase; places: the venue picker's places-proxy calls, 3/12)
   (top level)                # One hook per concern: useMyProfile, useMonthEvents, useConversations, useMessages, ...
 lib/
   query.ts                   # useQuery / useMutation / invalidate / setQueryData (module-level cache)

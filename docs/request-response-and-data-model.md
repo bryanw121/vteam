@@ -634,7 +634,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | Realtime table | `messages` | [`utils/chatUtils.ts`](../utils/chatUtils.ts) |
 | Storage bucket | `badges` | [`supabase/functions/generate-badge-art/index.ts`](../supabase/functions/generate-badge-art/index.ts) |
 | Storage bucket | `chat-images` | [`hooks/useChatImageUrl.ts`](../hooks/useChatImageUrl.ts)<br>[`hooks/useMessages.ts`](../hooks/useMessages.ts) |
-| Edge Function | `places-proxy` | [`components/LocationPickerField.tsx`](../components/LocationPickerField.tsx) |
+| Edge Function | `places-proxy` | [`hooks/places/api.ts`](../hooks/places/api.ts) |
 | Edge Function | `send-feedback-email` | [`lib/feedback.ts`](../lib/feedback.ts) |
 | Edge Function | `squarespace-sync` | [`hooks/event/usePayToJoin.ts`](../hooks/event/usePayToJoin.ts) |
 

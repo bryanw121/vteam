@@ -9,7 +9,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 const mockInvoke = jest.fn()
 jest.mock('../lib/supabase', () => ({ supabase: { functions: { invoke: (...a: unknown[]) => mockInvoke(...a) } } }))
 
-import { autocomplete, getPlaceCoords, newSessionToken } from '../components/LocationPickerField'
+import { autocomplete, getPlaceCoords, newSessionToken } from '../hooks/places/api'
 
 const PREDICTION = { place_id: 'p1', description: 'Zilker Park, Austin, TX', structured_formatting: { main_text: 'Zilker Park', secondary_text: 'Austin, TX' } }
 
