@@ -13,6 +13,9 @@ import { useGoToSignIn } from '../../hooks/useRequireSignIn'
 import type { TopBarProps } from '../../types'
 import { APP_NAME } from '../../constants/copy'
 
+/** Events is home: where the wordmark takes you. */
+const HOME_TAB = Math.max(0, TABS.findIndex(tab => tab.key === 'events'))
+
 /**
  * The wide-web top bar (v2, Dec 3 2026): the wordmark, search in the middle, TABS as icons,
  * and Sign up / Sign in for guests on every tab. Creating lives on the page it belongs to
@@ -24,14 +27,21 @@ export function TopBar({ activeIndex, chatUnread, onSelect }: TopBarProps) {
   const goToSignIn = useGoToSignIn()
   return (
     <View style={shared.topBar} accessibilityRole="banner">
-      <View style={shared.topBarBrand}>
+      {/* The wordmark goes home (Events), like every site's logo (Dec 13 2026). */}
+      <Pressable
+        onPress={() => onSelect(HOME_TAB)}
+        accessibilityRole="link"
+        accessibilityLabel={`${APP_NAME} home`}
+        testID="top-bar-home"
+        style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [shared.topBarBrand, hovered && shared.topBarBrandHover]}
+      >
         <Text style={shared.topBarWordmark}>{APP_NAME}</Text>
         {SHOW_BETA_TAG && (
           <View style={shared.topBarBeta}>
             <Text style={shared.topBarBetaText}>BETA</Text>
           </View>
         )}
-      </View>
+      </Pressable>
 
       <View style={shared.topBarMiddle}>
         <Pressable
