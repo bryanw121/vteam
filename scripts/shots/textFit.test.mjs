@@ -65,3 +65,13 @@ test('the text size check measures a fixed late-month day, whatever day it runs'
   const flow = readFileSync('scripts/shots/text-fit-flow.mjs', 'utf8')
   assert.match(flow, /visitScreens\(\s*\{[^}]*now: textFitNow\(\)/, 'text-fit-flow.mjs passes textFitNow() to visitScreens')
 })
+
+test('a chart label past its drawing is one finding per label (#707)', () => {
+  const { counts, examples } = judgeTextFit({
+    clamped: [], spills: [],
+    svgCut: [{ text: 'Passing', by: 11 }, { text: 'Serving', by: 11 }, { text: 'Passing', by: 12 }],
+    docWidth: 390, viewportWidth: 390,
+  })
+  assert.deepEqual(counts, { 'svg-text-cut': 2 })
+  assert.equal(examples['svg-text-cut'][0], '"Passing" past its drawing by 11px')
+})
