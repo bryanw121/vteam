@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react'
 import type { TextInput } from '../../components/ui/Text'
-import { supabase } from '../../lib/supabase'
+import { updateClub } from './api'
 import { toast } from '../../lib/toast'
 import { clubFormFromClub, clubUpdateColumns, hasClubFormErrors, validateClubForm } from '../../utils/clubForm'
 import type { ClubForm, ClubFormErrors, ClubWithDetails } from '../../types'
@@ -42,7 +42,8 @@ export function useClubEdit(club: ClubWithDetails | null, onSaved: () => void) {
     if (found.name) { nameRef.current?.focus(); return }
     if (hasClubFormErrors(found)) return
     setSaving(true)
-    const { error } = await supabase.from('clubs').update(clubUpdateColumns(form)).eq('id', club.id)
+    let error: unknown = null
+    try { await updateClub(club.id, clubUpdateColumns(form)) } catch (e) { error = e }
     setSaving(false)
     if (error) toast.error("Couldn't save the club", error)
     else { setEditing(false); onSaved() }

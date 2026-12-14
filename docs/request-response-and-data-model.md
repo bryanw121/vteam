@@ -455,12 +455,12 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `badge_art` | [`hooks/useBadgeArt.ts`](../hooks/useBadgeArt.ts)<br>[`supabase/functions/generate-badge-art/index.ts`](../supabase/functions/generate-badge-art/index.ts) |
 | `chat_silences` | [`hooks/useSilencedUsers.ts`](../hooks/useSilencedUsers.ts)<br>[`supabase/functions/send-chat-push/handler.ts`](../supabase/functions/send-chat-push/handler.ts) |
 | `cheers` | [`hooks/event/useEventCheers.ts`](../hooks/event/useEventCheers.ts)<br>[`hooks/useCheersSummary.ts`](../hooks/useCheersSummary.ts)<br>[`hooks/useMyGameRecap.ts`](../hooks/useMyGameRecap.ts)<br>[`hooks/useMyProfile.ts`](../hooks/useMyProfile.ts)<br>[`hooks/useUserProfile.ts`](../hooks/useUserProfile.ts) |
-| `club_members` | [`hooks/chat/useClubMentionables.ts`](../hooks/chat/useClubMentionables.ts)<br>[`hooks/club/api.ts`](../hooks/club/api.ts)<br>[`hooks/club/useClubMembership.ts`](../hooks/club/useClubMembership.ts)<br>[`hooks/host/useHostContext.ts`](../hooks/host/useHostContext.ts)<br>[`hooks/tournament/useTournamentDraft.ts`](../hooks/tournament/useTournamentDraft.ts)<br>[`hooks/useMyClubsBrief.ts`](../hooks/useMyClubsBrief.ts)<br>+1 more files |
+| `club_members` | [`hooks/chat/useClubMentionables.ts`](../hooks/chat/useClubMentionables.ts)<br>[`hooks/club/api.ts`](../hooks/club/api.ts)<br>[`hooks/host/useHostContext.ts`](../hooks/host/useHostContext.ts)<br>[`hooks/tournament/useTournamentDraft.ts`](../hooks/tournament/useTournamentDraft.ts)<br>[`supabase/functions/squarespace-store/handler.ts`](../supabase/functions/squarespace-store/handler.ts) |
 | `club_poll_options` | [`hooks/club/api.ts`](../hooks/club/api.ts) |
-| `club_post_comments` | [`hooks/club/clubPostWrites.ts`](../hooks/club/clubPostWrites.ts) |
-| `club_post_likes` | [`hooks/club/clubPostWrites.ts`](../hooks/club/clubPostWrites.ts) |
-| `club_posts` | [`hooks/club/clubPostWrites.ts`](../hooks/club/clubPostWrites.ts)<br>[`hooks/useClub.ts`](../hooks/useClub.ts) |
-| `clubs` | [`hooks/club/api.ts`](../hooks/club/api.ts)<br>[`hooks/club/useClubEdit.ts`](../hooks/club/useClubEdit.ts)<br>[`hooks/club/useClubMedia.ts`](../hooks/club/useClubMedia.ts)<br>[`hooks/club/useClubStyle.ts`](../hooks/club/useClubStyle.ts)<br>[`hooks/club/useDeleteClub.ts`](../hooks/club/useDeleteClub.ts)<br>[`hooks/useClub.ts`](../hooks/useClub.ts) |
+| `club_post_comments` | [`hooks/club/api.ts`](../hooks/club/api.ts) |
+| `club_post_likes` | [`hooks/club/api.ts`](../hooks/club/api.ts) |
+| `club_posts` | [`hooks/club/api.ts`](../hooks/club/api.ts) |
+| `clubs` | [`hooks/club/api.ts`](../hooks/club/api.ts) |
 | `conversation_members` | [`supabase/functions/send-chat-push/handler.ts`](../supabase/functions/send-chat-push/handler.ts) |
 | `conversations` | [`hooks/useConversations.ts`](../hooks/useConversations.ts)<br>[`supabase/functions/send-chat-push/handler.ts`](../supabase/functions/send-chat-push/handler.ts) |
 | `event_attendee_denials` | [`hooks/event/useMyDenialReason.ts`](../hooks/event/useMyDenialReason.ts) |
@@ -474,7 +474,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `event_payment_links` | [`hooks/event/paymentLink.ts`](../hooks/event/paymentLink.ts) |
 | `event_payments` | [`hooks/event/useEventPayments.ts`](../hooks/event/useEventPayments.ts) |
 | `event_team_passes` | [`hooks/event/paymentLink.ts`](../hooks/event/paymentLink.ts) |
-| `events` | [`hooks/chat/useChatGame.ts`](../hooks/chat/useChatGame.ts)<br>[`hooks/event/useDeleteEvent.ts`](../hooks/event/useDeleteEvent.ts)<br>[`hooks/event/useEventData.ts`](../hooks/event/useEventData.ts)<br>[`hooks/feed/fallback.ts`](../hooks/feed/fallback.ts)<br>[`hooks/host/useHostContext.ts`](../hooks/host/useHostContext.ts)<br>[`hooks/host/useHostForm.ts`](../hooks/host/useHostForm.ts)<br>+6 more files |
+| `events` | [`hooks/chat/useChatGame.ts`](../hooks/chat/useChatGame.ts)<br>[`hooks/club/api.ts`](../hooks/club/api.ts)<br>[`hooks/event/useDeleteEvent.ts`](../hooks/event/useDeleteEvent.ts)<br>[`hooks/event/useEventData.ts`](../hooks/event/useEventData.ts)<br>[`hooks/feed/fallback.ts`](../hooks/feed/fallback.ts)<br>[`hooks/host/useHostContext.ts`](../hooks/host/useHostContext.ts)<br>+6 more files |
 | `external_programs` | [`hooks/useExternalPrograms.ts`](../hooks/useExternalPrograms.ts) |
 | `external_sessions` | [`hooks/feed/fallback.ts`](../hooks/feed/fallback.ts)<br>[`hooks/useOutsideSession.ts`](../hooks/useOutsideSession.ts)<br>[`utils/alsoOnQuery.ts`](../utils/alsoOnQuery.ts) |
 | `feedback_submissions` | [`hooks/settings/api.ts`](../hooks/settings/api.ts)<br>[`supabase/functions/send-feedback-email/handler.ts`](../supabase/functions/send-feedback-email/handler.ts) |
@@ -538,7 +538,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `check_rate_limit` | [`supabase/functions/login-with-username/handler.ts`](../supabase/functions/login-with-username/handler.ts)<br>[`supabase/functions/squarespace-store/handler.ts`](../supabase/functions/squarespace-store/handler.ts)<br>[`supabase/functions/squarespace-sync/handler.ts`](../supabase/functions/squarespace-sync/handler.ts) | [`supabase/migrations/20261028120200_rate_limit_core.sql`](../supabase/migrations/20261028120200_rate_limit_core.sql) |
 | `claim_bring_item` | [`hooks/event/useEventBringList.ts`](../hooks/event/useEventBringList.ts) | [`supabase/migrations/20261112190000_event_bring_items.sql`](../supabase/migrations/20261112190000_event_bring_items.sql) |
 | `complete_tournament` | [`hooks/tournament/api.ts`](../hooks/tournament/api.ts) | [`supabase/migrations/20261028205312_tournament_trophies.sql`](../supabase/migrations/20261028205312_tournament_trophies.sql)<br>[`supabase/migrations/20261212010000_division_trophies.down.sql`](../supabase/migrations/20261212010000_division_trophies.down.sql)<br>[`supabase/migrations/20261212010000_division_trophies.sql`](../supabase/migrations/20261212010000_division_trophies.sql) |
-| `create_club_poll` | [`hooks/useClubPollActions.ts`](../hooks/useClubPollActions.ts) | [`supabase/migrations/20261113180000_club_polls.sql`](../supabase/migrations/20261113180000_club_polls.sql) |
+| `create_club_poll` | [`hooks/club/api.ts`](../hooks/club/api.ts) | [`supabase/migrations/20261113180000_club_polls.sql`](../supabase/migrations/20261113180000_club_polls.sql) |
 | `credit_team_spot` | [`hooks/event/usePayToJoin.ts`](../hooks/event/usePayToJoin.ts) | [`supabase/migrations/20261206010000_team_spot_credit.sql`](../supabase/migrations/20261206010000_team_spot_credit.sql) |
 | `current_user_is_admin` | [`hooks/useAdminMetrics.ts`](../hooks/useAdminMetrics.ts) | [`supabase/migrations/20261028170100_ads.sql`](../supabase/migrations/20261028170100_ads.sql) |
 | `delete_account` | [`supabase/functions/delete-account/handler.ts`](../supabase/functions/delete-account/handler.ts) | [`supabase/migrations/20261028130000_account_deletion.sql`](../supabase/migrations/20261028130000_account_deletion.sql) |
@@ -592,7 +592,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `search_members` | [`lib/memberSearch.ts`](../lib/memberSearch.ts) | [`supabase/migrations/20261028140000_rate_limits.sql`](../supabase/migrations/20261028140000_rate_limits.sql) |
 | `send_friend_request` | [`hooks/useFriends.ts`](../hooks/useFriends.ts) | [`supabase/migrations/20261028203837_friends.sql`](../supabase/migrations/20261028203837_friends.sql) |
 | `set_best_friend` | [`hooks/useFriends.ts`](../hooks/useFriends.ts) | [`supabase/migrations/20261028203837_friends.sql`](../supabase/migrations/20261028203837_friends.sql) |
-| `set_club_game_alerts` | [`hooks/club/useClubMembership.ts`](../hooks/club/useClubMembership.ts) | [`supabase/migrations/20261113120000_new_game_alerts.sql`](../supabase/migrations/20261113120000_new_game_alerts.sql) |
+| `set_club_game_alerts` | [`hooks/club/api.ts`](../hooks/club/api.ts) | [`supabase/migrations/20261113120000_new_game_alerts.sql`](../supabase/migrations/20261113120000_new_game_alerts.sql) |
 | `set_event_payment_link` | [`hooks/host/useStoreProducts.ts`](../hooks/host/useStoreProducts.ts) | [`supabase/migrations/20261201090000_squarespace_payments.sql`](../supabase/migrations/20261201090000_squarespace_payments.sql)<br>[`supabase/migrations/20261202190000_payment_sync_guards.down.sql`](../supabase/migrations/20261202190000_payment_sync_guards.down.sql)<br>[`supabase/migrations/20261202190000_payment_sync_guards.sql`](../supabase/migrations/20261202190000_payment_sync_guards.sql) |
 | `set_event_team_pass` | [`hooks/host/useStoreProducts.ts`](../hooks/host/useStoreProducts.ts) | [`supabase/migrations/20261205220000_team_pass.sql`](../supabase/migrations/20261205220000_team_pass.sql) |
 | `set_no_show` | [`hooks/event/useEventAttendance.ts`](../hooks/event/useEventAttendance.ts) | [`supabase/migrations/20261104190000_event_no_show.sql`](../supabase/migrations/20261104190000_event_no_show.sql) |
@@ -602,7 +602,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `set_team_spot_player` | [`hooks/event/usePayToJoin.ts`](../hooks/event/usePayToJoin.ts) | [`supabase/migrations/20261205230000_player_plus_ones.sql`](../supabase/migrations/20261205230000_player_plus_ones.sql) |
 | `store_open_credits` | [`hooks/useRefunds.ts`](../hooks/useRefunds.ts) | [`supabase/migrations/20261206030000_credit_expiry.sql`](../supabase/migrations/20261206030000_credit_expiry.sql) |
 | `update_tournament` | [`hooks/tournament/useSaveTournament.ts`](../hooks/tournament/useSaveTournament.ts) | [`supabase/migrations/20261126040000_tournament_hosting.sql`](../supabase/migrations/20261126040000_tournament_hosting.sql) |
-| `vote_club_poll` | [`hooks/useClubPollActions.ts`](../hooks/useClubPollActions.ts) | [`supabase/migrations/20261113180000_club_polls.sql`](../supabase/migrations/20261113180000_club_polls.sql) |
+| `vote_club_poll` | [`hooks/club/api.ts`](../hooks/club/api.ts) | [`supabase/migrations/20261113180000_club_polls.sql`](../supabase/migrations/20261113180000_club_polls.sql) |
 
 ### Other Supabase surfaces
 
