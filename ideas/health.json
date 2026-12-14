@@ -1,11 +1,11 @@
 {
-  "last_sha": "4bb773bf1ac90e19b7746c711ac6ebd402cae5a3",
-  "date": "2026-12-13",
+  "last_sha": "817bc2e33f178ec01f0eb2af180fbbc6f4acd7b2",
+  "date": "2026-12-14",
   "findings": [
-    "Nightly text size red: club-edit/club-style clamp at 320 px xlarge/largest (helper line, club name); cause #678 gutter + club-edit/club-style sources lack the route file (idea 1)",
-    "Cheers radar: Passing and Serving 11 px outside the SVG at 320/390/1280 (idea 1)",
-    "UX/UI: three create forms, three label/field/title styles (idea 2); 9 uppercase-label looks app-wide",
-    "Shots mock: Blocked people shows 'Unknown' (chat_silences profiles embed not resolved)",
+    "Nightly text size red 2 nights on slack only: 95 unbanked entries on 10 screens; affected.mjs: shared files -> 8 of 123 screens, checker -> 0 (idea 2); PR #718 banks club-style's 2",
+    "UX/UI: club edit save is silent and lands on Club updates; 4 save wordings (idea 3)",
+    "Server: health-alerts cron avg 1,008 ms, 51% of cron time, ~1 GB buffers per run (idea 1)",
+    "Shots mock: aliased profile embeds unresolved (club post authors 'Member', Blocked people 'Unknown')",
     "Stability: 24 cases still skipped for fixture scroll (Clubs/Chat reload, Chat back, Tournaments back)"
   ]
 }

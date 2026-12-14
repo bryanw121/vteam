@@ -1199,5 +1199,29 @@
     "status": "approved",
     "summary": "Reclub filters by distance; vteam has none though city feeds span 36-45 mi and 115/116 sessions have coordinates. Show '· 6.8 mi' on cards when the phone's location is already known (stays on device), and a Within 5/10/25 mi filter; units from FEED_REGIONS.",
     "issue": 709
+  },
+  {
+    "date": "2026-12-14",
+    "n": 1,
+    "title": "The 5-minute health check stops reading 1 GB a run: one pass over cron history, and a site probe that doesn't hold a connection",
+    "bucket": "latency",
+    "status": "proposed",
+    "summary": "health-alerts averages 1,008 ms (51% of all cron time, ~1 GB of buffers per run: 34 seq scans of cron history, twice). One grouped cron_job_stats(), job_health_extras() instead of the whole job_health(), an async pg_net site probe, and a new 'job: slow' alert. Target <100 ms."
+  },
+  {
+    "date": "2026-12-14",
+    "n": 2,
+    "title": "Text size judges every screen a shared change can reach, and a fix gets banked by itself",
+    "bucket": "testing",
+    "status": "proposed",
+    "summary": "Nightly text size red 2 nights on slack only (95 unbanked entries on 10 screens); affected.mjs sends shared files to 8 of 123 screens and checker changes to 0, so #711/#712 passed. Judge all screens for shared/checker changes (3 shards), print the exact bank, and the nightly opens a bank PR on slack-only."
+  },
+  {
+    "date": "2026-12-14",
+    "n": 3,
+    "title": "Saving the club says so, in the same words as every save",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Edit club → Save is silent and lands on Club updates; Profile, club colors and game edit each toast in different words. Toast 'Your club was updated.', scroll to the header, SAVED_COPY for every save, and a test that fails on a silent save."
   }
 ]
