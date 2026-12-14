@@ -25,8 +25,8 @@ type Props = { resetError: () => void; error?: unknown }
 export function ErrorFallback({ resetError, error }: Props) {
   // A screen's code that a deploy took away is not a crash (#359): move to the new build.
   const [chunk] = useState(() => isChunkLoadError(error))
-  if (chunk) return <StaleBuildFallback resetError={resetError} />
-  return <CrashFallback resetError={resetError} />
+  if (chunk) return <StaleBuildFallback resetError={resetError} error={error} />
+  return <CrashFallback resetError={resetError} error={error} />
 }
 
 /**
@@ -35,7 +35,7 @@ export function ErrorFallback({ resetError, error }: Props) {
  * says vteam is updating; offline, it says the screen couldn't load. Only a
  * missing file on the same build falls through to the crash screen.
  */
-function StaleBuildFallback({ resetError }: { resetError: () => void }) {
+function StaleBuildFallback({ resetError, error }: { resetError: () => void; error?: unknown }) {
   const [action, setAction] = useState<ChunkErrorAction | null>(null)
   useEffect(() => {
     let live = true
@@ -43,7 +43,7 @@ function StaleBuildFallback({ resetError }: { resetError: () => void }) {
     return () => { live = false }
   }, [])
 
-  if (action === 'crash') return <CrashFallback resetError={resetError} />
+  if (action === 'crash') return <CrashFallback resetError={resetError} error={error} />
   if (action === 'offline') {
     return (
       <View style={shared.crashScreen} accessibilityLiveRegion="assertive" testID="screen-load-failed">
@@ -69,9 +69,9 @@ function StaleBuildFallback({ resetError }: { resetError: () => void }) {
   )
 }
 
-function CrashFallback({ resetError }: { resetError: () => void }) {
+function CrashFallback({ resetError, error }: { resetError: () => void; error?: unknown }) {
   // Once per caught error: this screen mounts once for each one.
-  const [again] = useState(() => noteCrash() >= 2)
+  const [again] = useState(() => noteCrash(Date.now(), error) >= 2)
 
   function leave(to: Href | null) {
     recoverFromCrash()

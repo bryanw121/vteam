@@ -6,7 +6,7 @@ import { currentScreen, flush, track } from './analytics'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import { currentAppVersion } from '../utils/appVersion'
 import { BREAKPOINTS } from '../constants/layout'
-import { crashAttemptAfter, crashedRecently, parseCrashMarker, parseCrashReport, type CrashMarker } from '../utils/crashRecovery'
+import { crashAttemptAfter, crashErrorLabel, crashedRecently, parseCrashMarker, parseCrashReport, type CrashMarker } from '../utils/crashRecovery'
 import type { CrashReport } from '../types'
 
 /**
@@ -71,13 +71,13 @@ function hadSnapshot(): boolean {
 }
 
 /** Record a crash; returns how many crashes in a row this is (1, 2, ...). Never throws. */
-export function noteCrash(now = Date.now()): number {
+export function noteCrash(now = Date.now(), error?: unknown): number {
   try {
     const screen = currentScreen() ?? 'unknown'
     const { attempt, duplicate } = crashAttemptAfter(readMarker(), now)
     if (duplicate) return attempt
     writeMarker({ at: now, count: attempt, screen, recovered: false })
-    track(ANALYTICS_EVENTS.appCrash, { screen, attempt, had_snapshot: hadSnapshot() })
+    track(ANALYTICS_EVENTS.appCrash, { screen, attempt, had_snapshot: hadSnapshot(), error: crashErrorLabel(error) })
     void flush()
     return attempt
   } catch {
