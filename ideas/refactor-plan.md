@@ -98,8 +98,8 @@ The ideation task updates this table when it opens or merges a PR. `next` is the
 | 1 | done | #668 |
 | 2 | done | #691 |
 | 3 | done | #706 |
-| 4 | in review | #718 |
-| 5 | todo | |
+| 4 | done | #718 |
+| 5 | next | |
 | 6 | todo | |
 | 7 | todo | |
 | 8 | todo | |
