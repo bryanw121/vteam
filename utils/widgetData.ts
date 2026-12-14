@@ -44,7 +44,7 @@ export function widgetSnapshot(events: EventWithDetails[], myUpcoming: MyUpcomin
           url: appUrl(routes.event(mine.event.id)),
         }
       })()
-    : null
+    : undefined
   const today = cityDateKey(now)
   const mineIds = new Set(myUpcoming.map(m => m.event.id))
   const open = events
@@ -53,7 +53,7 @@ export function widgetSnapshot(events: EventWithDetails[], myUpcoming: MyUpcomin
     .filter(({ start }) => start.getTime() > now && cityDateKey(start) === today)
     .sort((a, b) => a.start.getTime() - b.start.getTime())
   return {
-    next,
+    ...(next ? { next } : {}),
     nearby: open.slice(0, WIDGET_NEARBY_MAX).map(({ e, start }) => ({
       title: e.title,
       time: cityTime(start),
@@ -63,4 +63,18 @@ export function widgetSnapshot(events: EventWithDetails[], myUpcoming: MyUpcomin
     nearbyCount: open.length,
     findUrl: appUrl(routes.events()),
   }
+}
+
+/**
+ * A copy with every `null` left out, at any depth (Dec 14 2026). The iPhone widget's native side
+ * throws on null ("Cannot cast null to non-optional 'Any'"); a missing field is fine.
+ */
+export function withoutNulls<T>(value: T): T {
+  if (Array.isArray(value)) return value.filter(v => v !== null).map(withoutNulls) as T
+  if (value && typeof value === 'object') {
+    const out: Record<string, unknown> = {}
+    for (const [k, v] of Object.entries(value)) if (v !== null && v !== undefined) out[k] = withoutNulls(v)
+    return out as T
+  }
+  return value
 }

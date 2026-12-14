@@ -9,6 +9,30 @@ export const CRASH_REPEAT_MS = 30_000
 /** For this long after a crash, opening the app seeds nothing from the device. */
 export const SAFE_START_MS = 10 * 60_000
 
+/**
+ * What went wrong, short and safe to send with `app_crash` (Dec 14 2026: build 23 crashed on
+ * start and the event said only "screen unknown", so the cause had to wait for Sentry).
+ * The error's name and the first line of its message, ids, emails, links and numbers taken
+ * out (no player data), at most 140 characters; 'unknown' when there is nothing to read.
+ */
+export function crashErrorLabel(error: unknown): string {
+  try {
+    if (error == null) return 'unknown'
+    const e = error as { name?: unknown; message?: unknown }
+    const name = typeof e.name === 'string' && e.name ? e.name : typeof error === 'string' ? 'Error' : 'unknown'
+    const raw = typeof e.message === 'string' ? e.message : typeof error === 'string' ? error : ''
+    const line = raw.split('\n')[0]
+      .replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g, '<email>')
+      .replace(/https?:\/\/\S+/g, '<url>')
+      .replace(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/gi, '<id>')
+      .replace(/\d+/g, '#')
+      .trim()
+    return (line ? `${name}: ${line}` : name).slice(0, 140)
+  } catch {
+    return 'unknown'
+  }
+}
+
 /** The stored marker, or null when it isn't one (pure, unit tested). */
 export function parseCrashMarker(raw: unknown): CrashMarker | null {
   if (!raw || typeof raw !== 'object') return null

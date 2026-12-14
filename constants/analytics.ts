@@ -116,7 +116,7 @@ export const ANALYTICS_EVENTS = {
   bringListSaved: 'bring_list_saved',
   /** The server answered again after being down (#289). props: { ms (how long), cause: server | network } */
   serverUnreachable: 'server_unreachable',
-  /** A render error reached the error screen (#316). props: { screen (pattern, never an id), attempt (1 = first, 2+ = again within 30 s), had_snapshot } */
+  /** A render error reached the error screen (#316). props: { screen (pattern, never an id), attempt (1 = first, 2+ = again within 30 s), had_snapshot, error (name: first message line, ids/emails/numbers removed, crashErrorLabel) } */
   appCrash: 'app_crash',
   /** The tab reloaded into a newer web build instead of crashing (#359). props: { how: chunk (a screen's code was gone) | resume (back after 10+ min hidden), screen (pattern) } */
   appUpdatedInTab: 'app_updated_in_tab',

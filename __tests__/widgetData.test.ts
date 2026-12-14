@@ -18,9 +18,10 @@ describe('widgetSnapshot', () => {
     expect(s.next).toEqual({ title: 'Game g', day: 'Tomorrow', time: '7:00 PM', place: 'Pease Park', url: 'vteam:///event/g' })
   })
 
-  it('no game: next is null and the widget offers Events', () => {
+  it('no game: there is no next and the widget offers Events', () => {
     const s = widgetSnapshot([], [], NOW)
-    expect(s.next).toBeNull()
+    expect(s.next).toBeUndefined()
+    expect('next' in s).toBe(false)
     expect(s.findUrl).toBe('vteam:///')
   })
 
