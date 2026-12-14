@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { deleteClub } from './api'
 import { invalidate, queryKey } from '../../lib/query'
 import { toast } from '../../lib/toast'
 
@@ -10,7 +10,8 @@ export function useDeleteClub(clubId: string, onDeleted: () => void) {
 
   async function confirm() {
     setDeleting(true)
-    const { error } = await supabase.from('clubs').delete().eq('id', clubId)
+    let error: unknown = null
+    try { await deleteClub(clubId) } catch (e) { error = e }
     setDeleting(false)
     if (error) { toast.error("Couldn't delete the club", error); return }
     setVisible(false)

@@ -25,6 +25,7 @@ import { useClubMedia } from '../../../hooks/club/useClubMedia'
 import { useClubStyle } from '../../../hooks/club/useClubStyle'
 import { ClubStyleEditor } from '../../../components/club/ClubStyleEditor'
 import { useDeleteClub } from '../../../hooks/club/useDeleteClub'
+import { clubViewer } from '../../../hooks/club/rules'
 import { memberNameLookup } from '../../../utils/clubForm'
 import { profileDisplayName } from '../../../utils'
 import { routes } from '../../../utils/routes'
@@ -34,7 +35,7 @@ import { navigateBack } from '../../../lib/backNav'
 
 /**
  * A club's page. Composes the club hooks (`hooks/club/`) and sections
- * (`components/club/`); the pure rules are in `utils/clubForm.ts` (#305).
+ * (`components/club/`); the pure rules are in `hooks/club/rules.ts` and `utils/clubForm.ts` (#305).
  */
 export default function ClubDetailScreen() {
   const { id } = useLocalSearchParams<{ id: string }>()
@@ -59,9 +60,7 @@ export default function ClubDetailScreen() {
   const likedPostIds = useMemo(() => new Set(postsQuery.data?.likedPostIds ?? []), [postsQuery.data])
   const [pullRefreshing, setPullRefreshing] = useState(false)
 
-  const owner = !!club && !!userId && club.club_members.some(m => m.user_id === userId && m.role === 'owner')
-  const member = !!club && !!userId && club.club_members.some(m => m.user_id === userId)
-  const alertsOn = club?.club_members.find(m => m.user_id === userId)?.game_alerts ?? true
+  const { owner, member, alertsOn } = clubViewer(club, userId)
   const memberName = useMemo(() => memberNameLookup(club, profileDisplayName), [club])
 
   function goBack() {

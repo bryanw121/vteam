@@ -167,13 +167,7 @@
     }
   },
   "club-style": {
-    "small@huge": {
-      "text-clamped": 1
-    },
     "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
       "text-clamped": 1
     }
   },

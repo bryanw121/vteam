@@ -1,4 +1,4 @@
-import { supabase } from '../lib/supabase'
+import { fetchMyClubsBrief } from './club/api'
 import { queryKey, useQuery } from '../lib/query'
 import { STALE } from '../constants'
 import type { ClubBrief } from '../types'
@@ -11,16 +11,7 @@ import type { ClubBrief } from '../types'
 export function useMyClubsBrief(userId: string | null, enabled: boolean): ClubBrief[] {
   const { data } = useQuery<ClubBrief[]>(
     queryKey('clubs', 'mine-brief', userId),
-    async () => {
-      const { data, error } = await supabase
-        .from('club_members')
-        .select('club:clubs(id, name, avatar_url, colors, color_layout)')
-        .eq('user_id', userId as string)
-        .order('joined_at', { ascending: true })
-        .limit(12)
-      if (error) throw error
-      return ((data ?? []) as unknown as { club: ClubBrief | null }[]).flatMap(r => (r.club ? [r.club] : []))
-    },
+    () => fetchMyClubsBrief(userId as string),
     { staleMs: STALE.feed, enabled: enabled && !!userId },
   )
   return data ?? []
