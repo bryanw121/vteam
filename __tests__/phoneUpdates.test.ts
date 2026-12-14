@@ -12,7 +12,6 @@ const live = JSON.parse(read('constants/betaSite.json')).liveSupabaseRef as stri
 /** Optional settings: the app runs without them (a missing one only turns a feature off). */
 const OPTIONAL = new Set([
   'EXPO_PUBLIC_BUILD_SHA', // web deploy-skew check
-  'EXPO_PUBLIC_SENTRY_DSN', // crash reports
   'EXPO_PUBLIC_SITE_STAGE', // the beta site badge
   'EXPO_PUBLIC_TEXASAO_SCORES_URL', // a test override for one live-scores sheet
   'EXPO_PUBLIC_VAPID_PUBLIC_KEY', // web push only
@@ -27,6 +26,8 @@ function sources(dir: string): string[] {
   })
 }
 
+// Dec 14 2026: phones had no Sentry key, so an iPhone crash on start left no stack trace anywhere.
+// The DSN is required now, like the Supabase settings.
 it('every store build profile has every setting the app needs, pointing at live', () => {
   const needed = new Set<string>()
   for (const dir of ['app', 'components', 'constants', 'contexts', 'hooks', 'lib', 'utils']) {

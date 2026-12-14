@@ -10,7 +10,7 @@ jest.mock('../lib/supabase', () => ({ supabase: { from: () => ({ insert: async (
 import { __resetQueryCache, getQueryData, setQueryData } from '../lib/query'
 import { __resetQuerySnapshot, startQuerySnapshot } from '../lib/querySnapshot'
 import { __resetCrashRecovery, isSafeStart, noteCrash, prepareCrashReport, recoverFromCrash, takeCrashReport } from '../lib/crashRecovery'
-import { CRASH_REPEAT_MS, SAFE_START_MS, crashAttemptAfter, crashedRecently, crashReportTime, parseCrashMarker, parseCrashReport } from '../utils/crashRecovery'
+import { CRASH_REPEAT_MS, SAFE_START_MS, crashAttemptAfter, crashErrorLabel, crashedRecently, crashReportTime, parseCrashMarker, parseCrashReport } from '../utils/crashRecovery'
 
 const local = new Map<string, string>()
 const tab = new Map<string, string>()
@@ -109,5 +109,30 @@ describe('on the device', () => {
     tab.set('vteam.crashReport', saved!)
     expect(takeCrashReport()).toEqual({ screen: 'unknown', at: NOW, version: '1.4.0', platform: 'Mobile web' })
     expect(takeCrashReport()).toBeNull()
+  })
+})
+
+// Dec 14 2026: an iPhone crash on start sent only "screen unknown"; every crash now says what threw.
+describe('crashErrorLabel', () => {
+  it('keeps the error name and the first message line', () => {
+    expect(crashErrorLabel(new TypeError("Cannot read property 'map' of undefined\n    at Feed"))).toBe("TypeError: Cannot read property 'map' of undefined")
+  })
+  it('takes out ids, emails, links and numbers', () => {
+    const label = crashErrorLabel(new Error('No row 69a4c76e-7712-4b4d-9bed-90848825a339 for bryan@example.com at https://x.co/a?b=1 (42)'))
+    expect(label).toBe('Error: No row <id> for <email> at <url> (#)')
+  })
+  it('handles strings, nothing and odd values', () => {
+    expect(crashErrorLabel('boom')).toBe('Error: boom')
+    expect(crashErrorLabel(undefined)).toBe('unknown')
+    expect(crashErrorLabel({})).toBe('unknown')
+    expect(crashErrorLabel(new Error('x'.repeat(500))).length).toBe(140)
+  })
+})
+
+describe('every crash screen reports what threw', () => {
+  it('ErrorFallback hands the error to noteCrash', () => {
+    const src = require('fs').readFileSync(require('path').join(__dirname, '../components/ErrorFallback.tsx'), 'utf8') as string
+    expect(src).toContain('noteCrash(Date.now(), error)')
+    expect(src.match(/noteCrash\(/g)?.length).toBe(1)
   })
 })
