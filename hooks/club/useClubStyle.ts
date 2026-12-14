@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { updateClub } from './api'
 import { invalidate } from '../../lib/query'
 import { toast } from '../../lib/toast'
 import { track } from '../../lib/analytics'
@@ -17,7 +17,8 @@ export function useClubStyle(clubId: string | null, onSaved: () => void) {
   async function save(colors: string[] | null, layout: ClubLayout) {
     if (!clubId) return
     setSaving(true)
-    const { error } = await supabase.from('clubs').update({ colors, color_layout: layout }).eq('id', clubId)
+    let error: unknown = null
+    try { await updateClub(clubId, { colors, color_layout: layout }) } catch (e) { error = e }
     setSaving(false)
     if (error) { toast.error(CLUB_STYLE_COPY.saveFailed, error); return }
     track(ANALYTICS_EVENTS.clubColorsSaved, { colors: colors?.length ?? 0, layout })

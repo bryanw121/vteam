@@ -1,4 +1,4 @@
-import { supabase } from '../../lib/supabase'
+import { setClubGameAlerts, writeMembership } from './api'
 import { getQueryData, queryKey, setQueryData, useMutation } from '../../lib/query'
 import { useSession } from '../../contexts/session'
 import { toast } from '../../lib/toast'
@@ -8,15 +8,6 @@ import { clubDetailKey } from '../useClub'
 import { myProfileKey } from '../useMyProfile'
 import { withGameAlerts, withListMembership, withMembership } from '../../utils/clubForm'
 import type { ClubDetailData, ClubListItem, ClubMemberProfile, ClubMembershipAction, ClubMembershipOptions, Profile } from '../../types'
-
-/** Write the viewer's own membership row. Throws on a Supabase error. */
-export async function writeMembership(clubId: string, userId: string, action: ClubMembershipAction): Promise<void> {
-  const { error } =
-    action === 'join'
-      ? await supabase.from('club_members').insert({ club_id: clubId, user_id: userId, role: 'member' })
-      : await supabase.from('club_members').delete().eq('club_id', clubId).eq('user_id', userId)
-  if (error) throw error
-}
 
 function myMemberProfile(userId: string): ClubMemberProfile | null {
   const me = getQueryData<Profile>(myProfileKey(userId))
@@ -65,10 +56,7 @@ export function useClubGameAlerts(clubId: string, clubName: string | undefined) 
   const { userId } = useSession()
   const name = clubName ?? 'this club'
   return useMutation<boolean, void>(
-    async on => {
-      const { error } = await supabase.rpc('set_club_game_alerts', { p_club_id: clubId, p_on: on })
-      if (error) throw error
-    },
+    on => setClubGameAlerts(clubId, on),
     {
       onMutate: on => {
         const key = clubDetailKey(clubId, userId)
