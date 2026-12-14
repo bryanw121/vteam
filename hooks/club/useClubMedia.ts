@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Platform } from 'react-native'
-import { supabase } from '../../lib/supabase'
+import { setClubMediaPath } from './api'
 import { toast } from '../../lib/toast'
 import { CLUB_AVATARS_BUCKET } from '../../constants'
 import { resolveClubAvatarUri } from '../../utils'
@@ -18,10 +18,7 @@ export async function uploadClubPhoto(club: Pick<ClubWithDetails, 'id' | 'avatar
       body: file,
       contentType: mimeType,
       oldPath: kind === 'avatar' ? club.avatar_url : club.cover_url,
-      save: async path => {
-        const { error } = await supabase.from('clubs').update({ [clubMediaColumn(kind)]: path }).eq('id', club.id)
-        if (error) throw error
-      },
+      save: path => setClubMediaPath(club.id, clubMediaColumn(kind), path),
     })
     return true
   } catch (e) {

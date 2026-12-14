@@ -1,4 +1,5 @@
-import { clubDetailKey, clubPostsKey, fetchClubDetail, fetchClubPosts } from '../hooks/useClub'
+import { clubDetailKey, clubPostsKey } from '../hooks/useClub'
+import { fetchClubDetail, fetchClubPosts } from '../hooks/club/api'
 
 jest.mock('expo-router', () => ({ useFocusEffect: () => {} }))
 
