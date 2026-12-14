@@ -87,6 +87,8 @@ function NextGame(props: WidgetSnapshot, env: WidgetEnvironment) {
   )
 }
 
-const EMPTY: WidgetSnapshot = { next: null, nearby: [], nearbyCount: 0, findUrl: 'vteam:///' }
+// No `next: null` here: the native side rejects null ("Cannot cast null to non-optional 'Any'"), and this
+// runs when the module loads, so on Dec 14 2026 it stopped every iPhone open of build 23.
+const EMPTY: WidgetSnapshot = { nearby: [], nearbyCount: 0, findUrl: 'vteam:///' }
 
 export default createWidget<WidgetSnapshot>('VTeamNextGame', NextGame, EMPTY)

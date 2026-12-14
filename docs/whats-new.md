@@ -1,5 +1,6 @@
 What's new to try:
 
+- Fixed: the iPhone app closing as soon as it opened.
 - On a computer, clicking VTeam at the top takes you back to Events.
 - The Cheers chart on your profile shows every skill name in full ("Passing" and "Serving" were cut off).
 - On phones, the bell on Events opens your full inbox.
