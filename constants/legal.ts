@@ -201,7 +201,7 @@ These providers may process data in the United States and other countries.
 
 - **Edit your profile** in the app.
 - **Turn off push notifications** in the app or your phone's settings.
-- **Delete your account** in the app (Profile > Account settings > Delete account), or by emailing us. Instructions: vteamvolleyball.com/delete-account.
+- **Delete your account** in the app (Profile > Delete account), or by emailing us. Instructions: vteamvolleyball.com/delete-account.
 - **Request access to your data** by emailing us. We may need to verify your identity, and will respond as required by applicable law.
 
 Depending on where you live, you may have additional rights under applicable law, such as to correct your data or appeal a decision about your request. Where those laws apply, email us to make a request. Some rights are subject to exceptions and limits under those laws.
@@ -233,7 +233,7 @@ export const DELETE_ACCOUNT_MARKDOWN = String.raw`# Delete your ${APP_NAME} acco
 ## In the app
 
 - Open ${APP_NAME} and sign in.
-- Go to **Profile > Account settings > Delete account**.
+- Go to **Profile > Delete account**.
 - If you signed in more than 10 minutes ago, confirm it's you with your password or an emailed code.
 - Check what will happen to your clubs, tournaments and events, type DELETE, and tap **Delete my account**.
 
