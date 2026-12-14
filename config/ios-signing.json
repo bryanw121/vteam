@@ -1,0 +1,13 @@
+{
+  "_note": "What is set up on Apple Developer (team 82WZPXAN6U) and in Expo credentials for iPhone builds. scripts/ios-signing-check.mjs compares the app's resolved config (npx expo config --type introspect) with this list and fails when a target, App Group or capability appears that isn't here. Adding one: set it up on Apple (App ID capability, App Group), regenerate that target's App Store profile, upload it to Expo (Credentials → bundle id → Provisioning profile), check the profile lists it (security cms -D -i file.mobileprovision), then add it here. Dec 13 2026: the widget (#700) added a target and an App Group that weren't set up, and the iPhone build failed at signing four times before anyone noticed.",
+  "targets": {
+    "com.vteamvolleyball.app": {
+      "capabilities": ["com.apple.security.application-groups", "aps-environment", "com.apple.developer.applesignin"],
+      "appGroups": ["group.com.vteamvolleyball.app"]
+    },
+    "com.vteamvolleyball.app.ExpoWidgetsTarget": {
+      "capabilities": ["com.apple.security.application-groups"],
+      "appGroups": ["group.com.vteamvolleyball.app"]
+    }
+  }
+}

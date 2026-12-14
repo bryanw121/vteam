@@ -83,6 +83,9 @@ jobs:
           path: .testflight-submitted
           key: testflight-submitted-${{ github.run_id }}
           restore-keys: testflight-submitted-
+      - name: iPhone signing set up for every target? (before a build is spent)
+        if: steps.ready.outputs.ok == 'true'
+        run: node scripts/ios-signing-check.mjs
       - name: Put the iPhone build for this update on TestFlight
         if: steps.ready.outputs.ok == 'true'
         run: node scripts/testflight-reach.mjs "$RUNNER_TEMP/updates.json" --submitted-dir .testflight-submitted

@@ -106,3 +106,6 @@ Schema changes are usually applied directly via the Supabase MCP (`apply_migrati
 - Auth settings (email templates, OAuth providers)
 - Edge function secrets (`GOOGLE_MAPS_KEY`, push credentials, and for web push `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT` = `https://vteamvolleyball.com`; the public key is also `EXPO_PUBLIC_VAPID_PUBLIC_KEY` in the web build's env)
 - The Vault secret `project_url` (live only), which the payment timer and the push webhook triggers (#541) need; without it they send nothing. The push triggers themselves are in migrations now, not dashboard webhooks.
+
+### iPhone signing (Dec 13 2026)
+Every iPhone target, App Group and capability the app asks for must be set up on Apple and in its Expo profile before a build: `config/ios-signing.json` lists what is, and `scripts/ios-signing-check.mjs` (CI unit job, and phone-update before `testflight-reach`) fails when the resolved config (`npx expo config --type introspect`) asks for more. The widget (#700) added `com.vteamvolleyball.app.ExpoWidgetsTarget` and `group.com.vteamvolleyball.app`; set up Dec 13 (App Group registered, App Groups on both App IDs, both App Store profiles regenerated and uploaded to Expo). Build 23 was the first with them.
