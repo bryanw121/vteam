@@ -526,20 +526,6 @@
       "text-clamped": 1
     }
   },
-  "settings-account": {
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
   "settings-badge-link": {
     "small@small": {
       "text-clamped": 2
