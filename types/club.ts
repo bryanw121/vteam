@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import type { TextInput } from '../components/ui/Text'
-import type { ClubListItem, ClubPostWithFeed, ClubWithDetails, EventWithDetails, LocationValue, MajorCity, Profile } from './index'
+import type { ClubListItem, ClubPollKind, ClubPostWithFeed, ClubWithDetails, EventWithDetails, LocationValue, MajorCity, Profile } from './index'
 
 /** The owner's edit form on a club page (#305). */
 export type ClubForm = {
@@ -95,3 +95,14 @@ export type PollVoter = {
 
 /** A poll option with who picked it (#673). */
 export type PollOptionWithVoters = { id: string; label: string; starts_at: string | null; voters: PollVoter[] }
+
+/** What a club owner sends to post a poll (#175; `create_club_poll`). */
+export type CreatePollInput = {
+  clubId: string
+  question: string
+  kind: ClubPollKind
+  options: { label: string; starts_at?: string }[]
+  multi: boolean
+  closesAt: Date | null
+  notify: boolean
+}

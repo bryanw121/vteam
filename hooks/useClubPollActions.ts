@@ -1,40 +1,18 @@
 import { useCallback } from 'react'
-import { supabase } from '../lib/supabase'
+import { createClubPoll, voteClubPoll } from './club/api'
 import { getQueryData, setQueryData, useMutation } from '../lib/query'
 import { toast } from '../lib/toast'
 import { useSession } from '../contexts/session'
 import { clubPostsKey } from './useClub'
 import { pollOf, withMyVotes } from '../utils/clubPoll'
-import type { ClubPollKind, ClubPostsData } from '../types'
-
-type CreatePollInput = {
-  clubId: string
-  question: string
-  kind: ClubPollKind
-  options: { label: string; starts_at?: string }[]
-  multi: boolean
-  closesAt: Date | null
-  notify: boolean
-}
+import type { ClubPostsData, CreatePollInput } from '../types'
 
 /** Club polls (#175): post a poll (club owners) and vote (members), through the RPCs. */
 export function useClubPollActions(clubId: string) {
   const { userId } = useSession()
 
   const create = useMutation(
-    async (input: CreatePollInput) => {
-      const { data, error } = await supabase.rpc('create_club_poll', {
-        p_club_id: input.clubId,
-        p_question: input.question.trim(),
-        p_kind: input.kind,
-        p_options: input.options,
-        p_multi: input.multi,
-        p_closes_at: input.closesAt ? input.closesAt.toISOString() : undefined,
-        p_notify: input.notify,
-      })
-      if (error) throw error
-      return data as string
-    },
+    (input: CreatePollInput) => createClubPoll(input),
     {
       // The composer is a sheet (a Modal: on native it covers toasts), so it shows the error itself.
       invalidates: userId ? [clubPostsKey(clubId, userId)] : [],
@@ -42,10 +20,7 @@ export function useClubPollActions(clubId: string) {
   )
 
   const vote = useMutation(
-    async ({ postId, picks }: { postId: string; picks: string[] }) => {
-      const { error } = await supabase.rpc('vote_club_poll', { p_post_id: postId, p_option_ids: picks })
-      if (error) throw error
-    },
+    ({ postId, picks }: { postId: string; picks: string[] }) => voteClubPoll(postId, picks),
     {
       onMutate: ({ postId, picks }) => {
         if (!userId) return
