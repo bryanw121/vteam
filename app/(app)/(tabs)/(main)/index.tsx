@@ -131,7 +131,6 @@ export default function EventsScreen() {
   // from a feed card lands in the rail without a manual refresh.
   const myUpcoming = useMyUpcomingEvents(events, currentUserId)
   // The home screen widget (iPhone) shows the next of these and today's games near you.
-  useWidgetSync(events, myUpcoming, !loading)
   const storeUpdate = useStoreUpdate()
   const activeFilter = chosenFilter
 
@@ -374,6 +373,7 @@ export default function EventsScreen() {
   // Calendar dots are the feed's own days (Dec 7 2026: the dots counted games before the Type and
   // Surface filters, so days with nothing in the feed had a dot). Hidden items never dot a day,
   // even on a day whose hidden items are shown. `__tests__/feedDots.test.ts` holds the two equal.
+  useWidgetSync(events, myUpcoming, !loading, hiddenItemIds)
   const markedDates = useMemo(() => buildMarkedDates(dotEvents(sections, hiddenItemIds), selectedDate, rangeEnd), [sections, hiddenItemIds, selectedDate, rangeEnd])
   // A picked range lists only its days (the dots above still cover every day, so the calendar can pick others).
   const shownSections = useMemo(() => (rangeEnd ? sections.filter(s => s.date >= selectedDate && s.date <= rangeEnd) : sections), [sections, selectedDate, rangeEnd])

@@ -1,7 +1,7 @@
 /** The home screen widget's content (Dec 12 2026): your next game and today's games near you, in the city's time. */
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { widgetSnapshot, WIDGET_NEARBY_MAX } from '../utils/widgetData'
+import { widgetSnapshot, widgetTimeline, WIDGET_NEARBY_MAX } from '../utils/widgetData'
 import { cityWall } from './helpers/clock'
 import type { EventWithDetails, MyUpcomingEvent } from '../types'
 
@@ -25,28 +25,76 @@ describe('widgetSnapshot', () => {
     expect(s.findUrl).toBe('vteam:///')
   })
 
-  it("today near you: later today in the city, soonest first, not yours, not cancelled or outside, at most two", () => {
+  it("today near you: later today in the city, soonest first, not yours or cancelled, at most two", () => {
     const later = ev('a', cityWall(2026, 12, 12, 19, 0))
     const sooner = ev('b', cityWall(2026, 12, 12, 17, 0), { max_attendees: 4, event_attendees_attending: [{ count: 4 }] } as never)
     const third = ev('c', cityWall(2026, 12, 12, 20, 0), { max_attendees: null } as never)
     const past = ev('p', cityWall(2026, 12, 12, 9, 0))
     const tomorrow = ev('t', cityWall(2026, 12, 13, 9, 0))
     const cancelled = ev('x', cityWall(2026, 12, 12, 18, 0), { cancelled_at: '2026-12-12T00:00:00Z' } as never)
-    const outside = ev('o', cityWall(2026, 12, 12, 18, 0), { _external: {} } as never)
+    const outside = ev('o', cityWall(2026, 12, 12, 21, 0), { _external: { id: 's1', venue: 'Austin Sports Center' } } as never)
     const minee = ev('m', cityWall(2026, 12, 12, 16, 0))
     const s = widgetSnapshot([later, sooner, third, past, tomorrow, cancelled, outside, minee], [mine(minee, 'attending')], NOW)
     expect(s.nearby.map(g => g.title)).toEqual(['Game b', 'Game a'])
     expect(s.nearby).toHaveLength(WIDGET_NEARBY_MAX)
     expect(s.nearby[0]).toEqual({ title: 'Game b', time: '5:00 PM', spots: 'Waitlist', url: 'vteam:///event/b' })
     expect(s.nearby[1].spots).toBe('4 spots')
-    expect(s.nearbyCount).toBe(3)
+    expect(s.nearbyCount).toBe(4)
   })
 
+  // Dec 14 2026: the widget said "no games" while Events listed several outside sessions (Skelly).
+  // The widget lists what Events lists for today: vteam games and outside sessions; not tournaments,
+  // programs, cancelled games, your own, or anything you hid.
+  it('lists outside sessions like Events does, with the venue, opening their sheet on Events', () => {
+    const outside = ev('o', cityWall(2026, 12, 12, 18, 0), { max_attendees: null, _external: { id: 's1', venue: 'Austin Sports Center' } } as never)
+    const s = widgetSnapshot([outside], [], NOW)
+    expect(s.nearby).toEqual([{ title: 'Game o', time: '6:00 PM', spots: 'Austin Sports Center', url: 'vteam:///?session=s1' }])
+    expect(s.nearbyCount).toBe(1)
+  })
+
+  it('leaves out what Events leaves out: tournaments, programs, cancelled, hidden', () => {
+    const at = cityWall(2026, 12, 12, 18, 0)
+    const kinds = [
+      ev('game', at),
+      ev('outside', at, { _external: { id: 's2', venue: 'Pease' } } as never),
+      ev('tournament', at, { _isTournament: true } as never),
+      ev('program', at, { _program: {} } as never),
+      ev('cancelled', at, { cancelled_at: '2026-12-12T00:00:00Z' } as never),
+      ev('hidden', at),
+    ]
+    const s = widgetSnapshot(kinds, [], NOW, new Set(['hidden']))
+    expect(s.nearbyCount).toBe(2)
+    expect(s.nearby.map(g => g.title).sort()).toEqual(['Game game', 'Game outside'])
+  })
   it('a game just before city midnight counts as today wherever the phone is', () => {
     const late = ev('l', cityWall(2026, 12, 12, 23, 30))
     expect(widgetSnapshot([late], [], NOW).nearby.map(g => g.title)).toEqual(['Game l'])
   })
 })
+
+describe('widgetTimeline', () => {
+  it('starts now, drops each game as it starts, and turns the day at city midnight', () => {
+    const six = ev('a', cityWall(2026, 12, 12, 18, 0))
+    const tomorrow = ev('t', cityWall(2026, 12, 13, 19, 0))
+    const entries = widgetTimeline([six, tomorrow], [mine(tomorrow, 'attending')], NOW)
+    expect(entries[0].date.getTime()).toBe(NOW)
+    expect(entries[0].props.nearby.map(g => g.title)).toEqual(['Game a'])
+    expect(entries[0].props.next?.day).toBe('Tomorrow')
+    const afterSix = entries.find(e => e.date.getTime() > cityWall(2026, 12, 12, 18, 0).getTime())!
+    expect(afterSix.props.nearby).toEqual([])
+    const midnight = entries.find(e => e.props.next?.day === 'Today')!
+    expect(midnight.date.getTime()).toBe(cityWall(2026, 12, 13, 0, 0).getTime())
+  })
+
+  it('sends no two entries alike and stays small', () => {
+    const many = Array.from({ length: 60 }, (_, i) => ev(String(i), new Date(NOW + (i + 1) * 20 * 60_000)))
+    const entries = widgetTimeline(many, [], NOW)
+    expect(entries.length).toBeLessThanOrEqual(24)
+    const json = entries.map(e => JSON.stringify(e.props))
+    expect(new Set(json).size).toBe(json.length)
+  })
+})
+
 
 describe('widget wiring', () => {
   it("app.json's widget name is the one createWidget registers, and its layout file exists", () => {

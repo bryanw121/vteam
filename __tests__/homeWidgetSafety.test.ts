@@ -27,6 +27,10 @@ function mockNative(opts: { failToLoad?: boolean } = {}) {
           if (hasNull(props)) throw new Error("Cannot cast null to non-optional 'Any'")
           sent.push(props)
         },
+        updateTimeline: (entries: { props: unknown }[]) => {
+          if (entries.some(e => hasNull(e.props))) throw new Error("Cannot cast null to non-optional 'Any'")
+          sent.push(...entries.map(e => e.props))
+        },
       }
     },
   }))
@@ -55,8 +59,9 @@ describe('home screen widget never takes the app down', () => {
       const widget = load()!
       widget.updateSnapshot(widgetSnapshot([], [], Date.now()))
       widget.updateSnapshot({ next: null, nearby: [null], nearbyCount: 0, findUrl: 'vteam:///' })
+      ;(widget as unknown as { updateTimeline: (e: unknown[]) => void }).updateTimeline([{ date: new Date(), props: { next: null, nearby: [], nearbyCount: 0, findUrl: 'vteam:///' } }])
     })
-    expect(sent).toHaveLength(2)
+    expect(sent).toHaveLength(3)
     expect(sent.some(hasNull)).toBe(false)
   })
 
