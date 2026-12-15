@@ -1393,6 +1393,17 @@ export type FriendsData = {
   outgoing: FriendRequest[]
 }
 
+/** A pending `friend_requests` row with both people's profiles, before it is split by direction. */
+export type FriendRequestRow = Omit<FriendRequest, 'other'> & { requester: ProfileBrief | null; addressee: ProfileBrief | null }
+
+/** hooks/useFriends: what `useFriendActions().run` takes. */
+export type FriendAction =
+  | { kind: 'send'; userId: string; profile?: ProfileBrief | null }
+  | { kind: 'cancel'; userId: string }
+  | { kind: 'respond'; requestId: string; accept: boolean }
+  | { kind: 'remove'; userId: string }
+  | { kind: 'best'; userId: string; best: boolean }
+
 /** My relationship to another player. */
 export type FriendStatus = 'none' | 'requested' | 'incoming' | 'friends'
 
@@ -2812,6 +2823,8 @@ export type UserProfileData = {
 
 /** hooks/useEventHistory: past events attended / hosted, or upcoming hosted. */
 export type EventHistoryKind = 'attended' | 'hosted-past' | 'hosted-upcoming'
+/** The two past lists, read a page at a time. */
+export type PastEventsKind = Exclude<EventHistoryKind, 'hosted-upcoming'>
 
 /** hooks/useMyProfile: cheers a player received, in all and by type (Profile total + badge check). */
 export type CheersReceived = {

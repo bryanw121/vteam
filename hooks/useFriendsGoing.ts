@@ -1,16 +1,14 @@
 import { useMemo } from 'react'
-import { supabase } from '../lib/supabase'
 import { queryKey, useQuery } from '../lib/query'
 import { STALE } from '../constants/cache'
 import { useSession } from '../contexts/session'
+import { fetchFriendsGoing } from './friends/api'
 import { useFriends, FRIENDS_PREFIX } from './useFriends'
 import { groupFriendsGoing } from '../utils/friends'
 import type { FriendGoing } from '../types'
 
 /** get_friends_going refuses more than this many ids. */
 const MAX_IDS = 500
-/** PostgREST "function not found": the friends migration isn't applied yet. */
-const MISSING_FUNCTION = 'PGRST202'
 const EMPTY = new Map<string, FriendGoing[]>()
 
 /** Short stable key part for a set of ids (djb2), so the cache key stays small. */
@@ -33,14 +31,7 @@ export function useFriendsGoing(eventIds: readonly string[]): Map<string, Friend
   const key = enabled ? queryKey(FRIENDS_PREFIX, 'going', userId, idsHash(ids)) : null
   const { data } = useQuery<Map<string, FriendGoing[]>>(
     key,
-    async () => {
-      const { data: rows, error } = await supabase.rpc('get_friends_going', { p_event_ids: ids })
-      if (error) {
-        if (error.code === MISSING_FUNCTION) return EMPTY
-        throw error
-      }
-      return groupFriendsGoing((rows ?? []) as FriendGoing[])
-    },
+    async () => groupFriendsGoing(await fetchFriendsGoing(ids)),
     { staleMs: STALE.friends, keepPreviousData: true },
   )
   return enabled ? data ?? EMPTY : EMPTY
