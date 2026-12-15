@@ -108,7 +108,7 @@ export const SCREENS = {
   'event-pay-before': { route: `/event/${E.grassTriples}`, ready: "You're in once you pay", sources: [...EVENT_DETAIL, 'utils/payToJoin.ts'] },
   // Game recap (#227): a finished game the viewer played (Your game, Share), and a guest's view of it (the host's next game).
   // pastSand: the viewer attended and wasn't flagged (pastIndoor is the no-show screen's, #421).
-  'event-past-recap': { route: `/event/${E.pastSand}`, ready: 'Your game', sources: [...EVENT_DETAIL, 'components/event/RecapFooter.tsx', 'components/event/YourGameCard.tsx', 'hooks/useMyGameRecap.ts', 'hooks/useHostNextGame.ts', 'utils/recap.ts', 'components/profile/PlayedWithCard.tsx', 'hooks/usePlayedWith.ts', 'utils/playedWith.ts'] },
+  'event-past-recap': { route: `/event/${E.pastSand}`, ready: 'Your game', sources: [...EVENT_DETAIL, 'components/event/RecapFooter.tsx', 'components/event/YourGameCard.tsx', 'hooks/useMyGameRecap.ts', 'hooks/useHostNextGame.ts', 'utils/recap.ts', 'components/profile/PlayedWithCard.tsx', 'hooks/usePlayedWith.ts', 'utils/playedWith.ts', 'hooks/friends/**'] },
   'event-past-guest': { route: `/event/${E.pastIndoor}`, signedIn: false, ready: 'plays again', sources: [...EVENT_DETAIL, 'components/event/RecapFooter.tsx', 'hooks/useHostNextGame.ts'] },
   // No-show flag (#151): what a flagged player sees on Details.
   'event-details-noshow': { route: `/event/${E.pastIndoor}`, ready: 'Marked as a no-show', sources: EVENT_DETAIL },
@@ -183,7 +183,7 @@ export const SCREENS = {
   // ── Profile ─────────────────────────────────────────────────────────────
   'profile-own': {
     route: '/profile', ready: 'Maya',
-    sources: ['app/(app)/(tabs)/(main)/profile/**', 'components/profile/**', 'components/ProfileAvatar.tsx', 'components/BadgeIcon.tsx', 'hooks/useMyProfile.ts', 'hooks/useAdminMetrics.ts', 'hooks/useBadges.ts', 'constants/badges.ts', 'constants/badgeArtwork.ts', 'assets/badges/**'],
+    sources: ['app/(app)/(tabs)/(main)/profile/**', 'components/profile/**', 'components/ProfileAvatar.tsx', 'components/BadgeIcon.tsx', 'hooks/useMyProfile.ts', 'hooks/useAdminMetrics.ts', 'hooks/useBadges.ts', 'constants/badges.ts', 'constants/badgeArtwork.ts', 'assets/badges/**', 'hooks/profile/**'],
   },
   'profile-sign-out-dialog': { route: '/profile', ready: 'Maya', actions: [{ tap: 'profile-sign-out' }, { wait: 400 }], sources: ['components/profile/ProfileMenu.tsx', 'hooks/useSignOut.ts', 'components/ui/ConfirmDialog.tsx'] },
   'profile-edit-link': { route: '/profile?edit=1', ready: 'First Name', sources: ['app/(app)/(tabs)/(main)/profile/**', 'components/profile/EditProfileForm.tsx', 'hooks/useUrlParam.ts'] },
@@ -191,7 +191,7 @@ export const SCREENS = {
   'chat-guest': { route: '/chat', signedIn: false, ready: 'Chat with your club', sources: ['app/(app)/(tabs)/(main)/chat.tsx', 'components/SignInPrompt.tsx'] },
   'profile-other': {
     route: `/profile/${P.jordanr}`, ready: 'Jordan',
-    sources: ['app/(app)/profile/**', 'app/(app)/(tabs)/profile/**', 'components/profile/**', 'components/ProfileAvatar.tsx', 'components/BadgeIcon.tsx', 'constants/badges.ts', 'constants/badgeArtwork.ts', 'assets/badges/**'],
+    sources: ['app/(app)/profile/**', 'app/(app)/(tabs)/profile/**', 'components/profile/**', 'components/ProfileAvatar.tsx', 'components/BadgeIcon.tsx', 'constants/badges.ts', 'constants/badgeArtwork.ts', 'assets/badges/**', 'hooks/profile/**', 'hooks/friends/**'],
   },
 
   // ── Settings ────────────────────────────────────────────────────────────
@@ -206,10 +206,10 @@ export const SCREENS = {
     route: '/settings/notifications', ready: 'Clubs and tournaments',
     sources: [...SETTINGS, 'app/(app)/(tabs)/settings/notifications.tsx', 'components/settings/NotificationGroupRows.tsx', 'constants/notifications.ts', 'utils/notificationPrefs.ts', 'utils/reminders.ts', 'hooks/useUserSettings.ts'],
   },
-  'settings-history': { route: '/settings/history', ready: 'Halloween Warm-up', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/history.tsx'] },
-  'settings-hosted': { route: '/settings/hosted', ready: 'Sand Doubles at Butler', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/hosted.tsx'] },
-  'settings-cheers': { route: '/settings/cheers', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/cheers.tsx', 'components/CheerRadarChart.tsx'] },
-  'settings-badges': { route: '/settings/badges', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/badges.tsx', 'components/BadgeIcon.tsx', 'constants/badges.ts', 'constants/badgeArtwork.ts', 'assets/badges/**', 'hooks/useBadges.ts'] },
+  'settings-history': { route: '/settings/history', ready: 'Halloween Warm-up', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/history.tsx', 'hooks/history/**'] },
+  'settings-hosted': { route: '/settings/hosted', ready: 'Sand Doubles at Butler', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/hosted.tsx', 'hooks/history/**', 'hooks/profile/**'] },
+  'settings-cheers': { route: '/settings/cheers', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/cheers.tsx', 'components/CheerRadarChart.tsx', 'hooks/profile/**'] },
+  'settings-badges': { route: '/settings/badges', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/badges.tsx', 'components/BadgeIcon.tsx', 'constants/badges.ts', 'constants/badgeArtwork.ts', 'assets/badges/**', 'hooks/useBadges.ts', 'hooks/profile/**'] },
   'settings-badge-link': { route: '/settings/badges?badge=event_attendee', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/badges.tsx', 'hooks/useUrlParam.ts'] },
   'settings-feedback': { route: '/settings/feedback', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/feedback.tsx'] },
   // Submit with nothing filled in: what's missing, under each field (#228).
@@ -218,7 +218,7 @@ export const SCREENS = {
   'settings-payments': { route: '/settings/payments', ready: 'Austin Sand Club', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/payments.tsx', 'hooks/usePaymentStores.ts'] },
   'settings-hidden': { route: '/settings/hidden', ready: 'ACES Volleyball', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/hidden.tsx', 'hooks/useHiddenFeed.ts', 'utils/hiddenFeed.ts', 'hooks/useUserSettings.ts'] },
   // Played with (#442): people from your recent games, each with Add friend.
-  'settings-friends': { route: '/settings/friends', ready: 'Played with recently', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/friends.tsx', 'components/profile/PlayedWithCard.tsx', 'components/profile/FriendButton.tsx', 'hooks/usePlayedWith.ts', 'utils/playedWith.ts'] },
+  'settings-friends': { route: '/settings/friends', ready: 'Played with recently', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/friends.tsx', 'components/profile/PlayedWithCard.tsx', 'components/profile/FriendButton.tsx', 'hooks/usePlayedWith.ts', 'utils/playedWith.ts', 'hooks/friends/**'] },
   'settings-silenced': { route: '/settings/silenced', ready: 'Hannah', sources: [...SETTINGS, 'app/(app)/(tabs)/settings/silenced.tsx', 'hooks/useSilencedUsers.ts'] },
   'admin-metrics': { route: '/settings/metrics', ready: 'Daily active people', sources: METRICS },
   'admin-metrics-events': { route: '/settings/metrics', ready: 'Outside sign-ups', actions: [{ scroll: 2250 }, { wait: 400 }], sources: METRICS },

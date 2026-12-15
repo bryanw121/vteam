@@ -5,10 +5,12 @@
  */
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { fetchUserProfile, userProfileKey } from '../hooks/useUserProfile'
-import { fetchEventHistoryPage, fetchUpcomingHosted, eventHistoryKey, HISTORY_PAGE } from '../hooks/useEventHistory'
+import { fetchCheersSummary, fetchUpcomingHosted, fetchUserProfile } from '../hooks/profile/api'
+import { fetchEventHistoryPage, HISTORY_PAGE } from '../hooks/history/api'
+import { userProfileKey } from '../hooks/useUserProfile'
+import { eventHistoryKey } from '../hooks/useEventHistory'
 import { encodeCursor } from '../utils/cursor'
-import { fetchCheersSummary, cheersSummaryKey } from '../hooks/useCheersSummary'
+import { cheersSummaryKey } from '../hooks/useCheersSummary'
 import { USER_SCOPED_PREFIXES } from '../hooks/useCacheUserScope'
 
 jest.mock('../lib/sentry', () => ({ Sentry: { captureException: jest.fn() } }))

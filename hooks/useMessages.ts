@@ -27,7 +27,7 @@ import {
   profileBriefKey,
 } from './useConversations'
 import type { DebouncedCall, MessageRecord, MessageWithDetails, PendingSend, ReplySnapshot, SenderProfile } from '../types'
-import { toProfileBrief } from './useMyProfile'
+import { toProfileBrief } from './profile/rules'
 import { CHAT_GAME_SELECT } from '../constants/selects'
 import { chatGameKey } from './chat/chatGameKey'
 import { chatGameFromRow, type ChatGameRow } from './chat/useChatGame'
