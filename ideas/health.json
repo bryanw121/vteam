@@ -1,11 +1,13 @@
 {
-  "last_sha": "817bc2e33f178ec01f0eb2af180fbbc6f4acd7b2",
-  "date": "2026-12-14",
+  "last_sha": "f20936f995ffbc37dbefaafa5941e6aa7160d795",
+  "date": "2026-12-15",
   "findings": [
-    "Nightly text size red 2 nights on slack only: 95 unbanked entries on 10 screens; affected.mjs: shared files -> 8 of 123 screens, checker -> 0 (idea 2); PR #718 banks club-style's 2",
-    "UX/UI: club edit save is silent and lands on Club updates; 4 save wordings (idea 3)",
-    "Server: health-alerts cron avg 1,008 ms, 51% of cron time, ~1 GB buffers per run (idea 1)",
-    "Shots mock: aliased profile embeds unresolved (club post authors 'Member', Blocked people 'Unknown')",
+    "Nightly text size red 3 nights on slack only (57 entries; PR #722 banks 23): Dec 14 idea 2",
+    "UX/UI: club edit save is silent and lands on Club updates; 4 save wordings (Dec 14 idea 3)",
+    "Phone nightlies: TestFlight watch never green (11 runs); iPhone screenshots and Safari red since Dec 7; Android header flow since Dec 9; Dec 14 SIGABRT filed as environment (Dec 15 idea 1)",
+    "Android push: register fails 5/5 (no googleServicesFile), 0 Android tokens, app says on (Dec 15 idea 2)",
+    "Server: health-alerts cron avg ~820 ms mean over 3,746 calls (Dec 14 idea 1)",
+    "Shots mock: aliased profile embeds unresolved (club post authors 'Member', Blocked people 'Unknown'); friendships, point_balances, badge_art unmocked",
     "Stability: 24 cases still skipped for fixture scroll (Clubs/Chat reload, Chat back, Tournaments back)"
   ]
 }
