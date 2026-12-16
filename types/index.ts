@@ -724,6 +724,12 @@ export type UserSettings = Pick<Tables<'user_settings'>, 'user_id' | 'home_city_
   saved_feed_filters?: SavedFeedFilter[]
 }
 
+/** A change to the cached settings row: any column but whose row it is (`mergeSettings`, #729). */
+export type SettingsPatch = Partial<Omit<UserSettings, 'user_id'>>
+
+/** One change to the settings row: the columns as the app shows them, and as the table stores them. */
+export type SettingsChange = { show: SettingsPatch; save: Omit<TablesInsert<'user_settings'>, 'user_id' | 'updated_at'> }
+
 /**
  * A club or host on the Events Filter sheet (#557): `c:<club id>`, `h:<host id>` (a vteam host's
  * games outside a club) or `v:<venue>` (an outside organizer or venue, as the feed names it).
@@ -819,9 +825,9 @@ export type HideFeedSheetProps = {
 /** Feed hiding as the Events screen sees it (`useHiddenFeed`). */
 export type HiddenFeedControls = {
   entries: HiddenFeedEntry[]
-  hide: (entry: HiddenFeedEntry) => void
-  unhide: (entry: Pick<HiddenFeedEntry, 'kind' | 'key'>) => void
-  /** Puts back exactly this list (Undo). */
+  hide: (...entries: HiddenFeedEntry[]) => void
+  unhide: (...entries: Pick<HiddenFeedEntry, 'kind' | 'key'>[]) => void
+  /** Makes it exactly this list (Show everything on Hidden). */
   restore: (entries: HiddenFeedEntry[]) => void
 }
 

@@ -25,9 +25,10 @@ test.describe('guest browsing', () => {
   test('a guest searching never looks players up (#730)', async ({ page }) => {
     const asked: string[] = []
     page.on('request', r => { if (/rpc\/search_(feed|members)/.test(r.url())) asked.push(r.url()) })
-    const answered = page.waitForResponse(r => r.url().includes('rpc/search_feed') && r.request().method() === 'POST', { timeout: 20_000 })
     await page.goto(`${BASE_URL}/search?q=e2ebud`)
-    await answered
+    // Answered: nothing matches, or the buddy is hosting something right now.
+    await expect(page.getByTestId('search-empty').or(page.getByTestId('search-players')).or(page.getByTestId('search-games')).first()).toBeVisible({ timeout: 20_000 })
+    expect(asked.some(u => u.includes('search_feed'))).toBe(true)
     expect(asked.some(u => u.includes('search_members'))).toBe(false)
   })
 

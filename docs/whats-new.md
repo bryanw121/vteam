@@ -1,6 +1,7 @@
 What's new to try:
 
 - Search finds leagues, tournaments and players by name.
+- Fixed: hiding a game could make your saved Events filters disappear.
 - Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.
 - Fixed: the iPhone app closing as soon as it opened.
 - On a computer, clicking VTeam at the top takes you back to Events.

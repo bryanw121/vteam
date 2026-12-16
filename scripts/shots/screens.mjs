@@ -61,7 +61,7 @@ export const SCREENS = {
   // Club or host filter and saved filters (#557).
   'events-saved-filters': {
     route: '/', ready: 'Eastside sand', actions: [{ tap: 'saved-filter-sf1' }, { wait: 400 }],
-    sources: ['components/events/SavedFilters.tsx', 'hooks/useSavedFeedFilters.ts', 'utils/savedFeedFilters.ts', 'utils/feedHosts.ts'],
+    sources: ['components/events/SavedFilters.tsx', 'hooks/useSavedFeedFilters.ts', 'hooks/settings/store.ts', 'hooks/settings/rules.ts', 'utils/savedFeedFilters.ts', 'utils/feedHosts.ts'],
   },
   // How far it is (#709): location allowed at a fixed spot in the fixtures' city, so cards say "6.8 mi"
   // and the Filter sheet shows Distance.
