@@ -2,16 +2,27 @@
 # The iPhone app run (#493), called by .github/workflows/ios-app.yml: boots a simulator, installs the
 # Release build, warms it up and runs the same Maestro flows as Android (e2e/android/flows). On a
 # failure it writes the visible screen to the job summary. Sets `failure` in $GITHUB_OUTPUT:
-# `environment` when the app never reached Events in warm-up, `flows` when a flow failed.
+# `crash` when the app itself crashed (#723, e2e/mobile/crash.mjs: never the environment, never
+# retried), `environment` when the app never reached Events in warm-up, `flows` when a flow failed;
+# and `detail`, the line the job's error shows.
 set -uo pipefail
 
 APP=${1:?path to the .app}
 OUT=test-results/ios
 SUMMARY=${GITHUB_STEP_SUMMARY:-/dev/stdout}
 mkdir -p "$OUT"
+touch "$OUT/started"
+# One line saying how the app crashed, from this run's logs and the simulator's crash reports; fails when it didn't.
+crashed() {
+  local reports=()
+  while IFS= read -r f; do reports+=("$f"); done < <(find "$HOME/Library/Logs/DiagnosticReports" -name 'VTeam*.ips' -newer "$OUT/started" 2>/dev/null)
+  [ ${#reports[@]} -gt 0 ] && cp "${reports[@]}" "$OUT/"
+  node e2e/mobile/crash.mjs "$@" ${reports[@]+"${reports[@]}"}
+}
 note() { echo "$1" | tee -a "$SUMMARY"; }
 fail() {
   echo "failure=$1" >> "${GITHUB_OUTPUT:-/dev/null}"
+  echo "detail=${2:-}" >> "${GITHUB_OUTPUT:-/dev/null}"
   xcrun simctl io booted screenshot "$OUT/last-screen.png" >/dev/null 2>&1 || true
   # The screen as text in the job log too (the summary and screenshot need the job page). Flow
   # failures were described as they happened (below).
@@ -38,7 +49,12 @@ xcrun simctl boot "$UDID" 2>/dev/null || true
 xcrun simctl bootstatus "$UDID" -b >/dev/null || { note "### iPhone app: the simulator never booted"; fail environment; }
 xcrun simctl install "$UDID" "$APP" || { note "### iPhone app: install failed"; fail environment; }
 
-if ! maestro --device "$UDID" test e2e/android/flows/_warmup.yaml --test-output-dir "$OUT/warmup"; then
+if ! maestro --device "$UDID" test e2e/android/flows/_warmup.yaml --test-output-dir "$OUT/warmup" 2>&1 | tee "$OUT/warmup.log"; then
+  sleep 5 # the crash report is written a moment after the crash
+  if CRASH=$(crashed "$OUT/warmup.log"); then
+    note "### iPhone app: CRASH, $CRASH"
+    fail crash "$CRASH"
+  fi
   note "### iPhone app: environment, the app never reached Events in warm-up"
   fail environment
 fi
@@ -46,11 +62,13 @@ fi
 # One flow at a time, so a failure is described (screen and app log, in the job log) while its
 # screen is still showing: run together, the description was of whichever flow ran last (Dec 4 2026).
 FAILED=0
+FAILED_FLOWS=""
 for FLOW in e2e/android/flows/0*.yaml; do
   NAME=$(basename "$FLOW" .yaml)
   if ! maestro --device "$UDID" test "$FLOW" --exclude-tags android-only -e EVENT_ID="$EVENT_ID" \
-      --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME"; then
+      --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME" 2>&1 | tee "$OUT/$NAME.log"; then
     FAILED=1
+    FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
     node -e '
       const x = require("fs").readFileSync(process.argv[1], "utf8")
       for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
@@ -62,7 +80,11 @@ for FLOW in e2e/android/flows/0*.yaml; do
   fi
 done
 if [ "$FAILED" = 1 ]; then
+  if CRASH=$(crashed "$OUT"/0*.log); then
+    note "### iPhone app: CRASH, $CRASH (during $FAILED_FLOWS)"
+    fail crash "$CRASH, during $FAILED_FLOWS"
+  fi
   note "### iPhone app: a flow failed"
-  fail flows
+  fail flows "Failed: $FAILED_FLOWS"
 fi
 note "### iPhone app: all flows passed"

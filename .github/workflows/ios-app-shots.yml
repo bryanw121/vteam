@@ -97,9 +97,7 @@ jobs:
           # The "Open in VTeam?" link prompt is tapped by shots.sh (Maestro), not skipped (#544).
           xcrun simctl privacy "$SIM" grant all com.vteamvolleyball.app || true
       - name: Install Maestro
-        run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+        run: scripts/ci/install-maestro.sh
       - name: Create the event fixture (beta)
         run: node e2e/android/fixture.mjs create >> "$GITHUB_ENV"
       - name: Screenshots

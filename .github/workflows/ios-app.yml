@@ -98,9 +98,7 @@ jobs:
           tail -5 xcodebuild.log
           echo "APP_PATH=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -1)" >> "$GITHUB_ENV"
       - name: Install Maestro
-        run: |
-          curl -fsSL "https://get.maestro.mobile.dev" | bash
-          echo "$HOME/.maestro/bin" >> "$GITHUB_PATH"
+        run: scripts/ci/install-maestro.sh
       - name: Create the event fixture (beta)
         run: node e2e/android/fixture.mjs create >> "$GITHUB_ENV"
       - name: Run the flows
@@ -121,14 +119,9 @@ jobs:
           FIRST: ${{ steps.flows.outcome }}
           FIRST_KIND: ${{ steps.flows.outputs.failure }}
           RETRY: ${{ steps.retry.outcome }}
-        run: |
-          if [ "$FIRST" = "success" ]; then exit 0; fi
-          if [ "$FIRST_KIND" = "environment" ] && [ "$RETRY" = "success" ]; then
-            echo "::warning::The first simulator never reached Events (environment); the retry passed."
-            exit 0
-          fi
-          echo "::error::iPhone flows failed (${FIRST_KIND:-unknown}${RETRY:+, retry: $RETRY}). See the job summary."
-          exit 1
+          RETRY_KIND: ${{ steps.retry.outputs.failure }}
+          DETAIL: ${{ steps.retry.outputs.detail || steps.flows.outputs.detail }}
+        run: node e2e/mobile/flows-verdict.mjs iPhone
       - name: Delete the event fixture
         if: always()
         run: node e2e/android/fixture.mjs delete || true

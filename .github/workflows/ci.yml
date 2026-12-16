@@ -98,7 +98,7 @@ jobs:
           name: coverage
           path: coverage/
           retention-days: 14
-      - run: node --test scripts/*.test.mjs scripts/shots/*.test.mjs e2e/mobile/outcome.check.mjs
+      - run: node --test scripts/*.test.mjs scripts/shots/*.test.mjs e2e/mobile/*.check.mjs
       # A new iPhone target, App Group or capability needs Apple + Expo setup first (config/ios-signing.json, Dec 13 2026).
       - run: node scripts/ios-signing-check.mjs
       # The suite again in three other zones (#195): date code that only works
