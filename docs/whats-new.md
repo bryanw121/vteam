@@ -1,5 +1,6 @@
 What's new to try:
 
+- Search finds leagues, tournaments and players by name.
 - Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.
 - Fixed: the iPhone app closing as soon as it opened.
 - On a computer, clicking VTeam at the top takes you back to Events.
@@ -19,8 +20,7 @@ What's new to try:
 - Every time is shown on the city's clock, with "your time" added when your phone is somewhere else.
 - Larger text settings now grow the cards and the game page too.
 - Played with: add people from your games as friends.
-- The inbox is sorted by day: Today, Yesterday, this week.
-- New look for the inbox.
+- New look for the inbox, sorted by day.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
 - Share a game with friends on vteam: tap Share on a game, pick people or a club chat, and they get the game in chat with a Join button. Texting someone not on vteam is still one tap below.
 

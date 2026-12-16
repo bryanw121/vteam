@@ -163,7 +163,9 @@ export const SCREENS = {
   'club-create': { form: true, route: '/club/create', sources: ['app/(app)/club/create.tsx', 'components/ClubLocationField.tsx', 'components/MajorCityAutocomplete.tsx'] },
 
   // ── Search (#176) ──────────────────────────────────────────────────────
-  'search': { route: '/search?q=sand', ready: 'Sand Doubles at Butler', sources: ['app/(app)/search.tsx', 'hooks/useSearch.ts', 'hooks/useRecentSearches.ts', 'utils/search.ts'] },
+  'search': { route: '/search?q=sand', ready: 'Sand Doubles at Butler', sources: ['app/(app)/search.tsx', 'hooks/useSearch.ts', 'hooks/useRecentSearches.ts', 'utils/search.ts', 'hooks/search/api.ts', 'hooks/search/rules.ts', 'components/search/SearchSection.tsx', 'components/search/SearchRow.tsx'] },
+  'search-league': { route: '/search?q=league', ready: 'Leagues and tournaments', sources: ['app/(app)/search.tsx', 'hooks/search/api.ts', 'hooks/search/rules.ts', 'components/search/SearchSection.tsx', 'components/ExternalProgramCard.tsx'] },
+  'search-player': { route: '/search?q=ethan', ready: 'Ethan Park', sources: ['app/(app)/search.tsx', 'hooks/search/api.ts', 'hooks/search/rules.ts', 'components/search/SearchRow.tsx', 'lib/memberSearch.ts'] },
   'search-empty': { route: '/search?q=zzzz', ready: 'Nothing matches', sources: ['app/(app)/search.tsx'] },
   'search-guest': { route: '/search?q=zilker', signedIn: false, ready: 'Grass Triples at Zilker', sources: ['app/(app)/search.tsx', 'hooks/useSearch.ts'] },
 

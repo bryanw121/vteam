@@ -126,6 +126,14 @@ function rpcHandlers(db, signedIn, now) {
           .map(c => ({ id: c.id, name: c.name, avatar_url: c.avatar_url, location_name: c.location_name, membership_type: c.membership_type, members: db.rowsOf('club_members').filter(m => m.club_id === c.id).length })),
       }
     },
+    // Players by name, signed in only (New message, Send game, Search).
+    search_members: ({ p_query, p_limit = 10 }) => {
+      const needle = String(p_query ?? '').trim().toLowerCase()
+      if (!signedIn || !needle) return []
+      return db.rowsOf('profiles').filter(p => [p.username, p.first_name, p.last_name].some(v => v?.toLowerCase().includes(needle)))
+        .sort((a, b) => a.username.localeCompare(b.username)).slice(0, p_limit)
+        .map(({ id, username, first_name, last_name, avatar_url, selected_border, position, skill_level, created_at }) => ({ id, username, first_name, last_name, avatar_url, selected_border, position, skill_level, created_at }))
+    },
     get_event_card_attendee_previews: ({ p_event_ids }) => previews(p_event_ids ?? []),
     // Played with (#442): people from the viewer's finished fixture games, most games together first.
     get_played_with: ({ p_event_id, p_limit = 8 }) => {

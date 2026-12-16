@@ -11,7 +11,7 @@ import { SHOW_BETA_TAG } from '../../utils/betaTag'
 import { useSession } from '../../contexts/session'
 import { useGoToSignIn } from '../../hooks/useRequireSignIn'
 import type { TopBarProps } from '../../types'
-import { APP_NAME } from '../../constants/copy'
+import { APP_NAME, searchPrompt } from '../../constants/copy'
 
 /** Events is home: where the wordmark takes you. */
 const HOME_TAB = Math.max(0, TABS.findIndex(tab => tab.key === 'events'))
@@ -47,12 +47,12 @@ export function TopBar({ activeIndex, chatUnread, onSelect }: TopBarProps) {
         <Pressable
           onPress={() => router.push(routes.search())}
           accessibilityRole="button"
-          accessibilityLabel="Search games, clubs and players"
+          accessibilityLabel={searchPrompt(isGuest)}
           testID="top-bar-search"
           style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [shared.topBarSearch, hovered && shared.topBarSearchHover]}
         >
           <Ionicons name="search-outline" size={18} color={theme.colors.subtext} />
-          <Text style={shared.topBarSearchText} numberOfLines={1}>Search games, clubs, players</Text>
+          <Text style={shared.topBarSearchText} numberOfLines={1}>{searchPrompt(isGuest)}</Text>
         </Pressable>
       </View>
 
