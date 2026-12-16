@@ -26,7 +26,7 @@ async function open(browser, onRead) {
   const context = await browser.newContext({ ...VIEWPORTS.mobile, timezoneId: TIME_ZONE })
   const page = await context.newPage()
   const sent = []
-  page.on('request', r => { if (SETTINGS.test(r.url()) && r.method() === 'POST') sent.push(JSON.parse(r.postData())) })
+  page.on('requestfinished', r => { if (SETTINGS.test(r.url()) && r.method() === 'POST') sent.push(JSON.parse(r.postData())) })
   await installSupabaseMock(page, { now: defaultNow(), signedIn: true, seenIds: loadSeenIds(process.cwd()), relationships: loadRelationships(process.cwd()) })
   if (onRead) await page.route(SETTINGS, route => (route.request().method() === 'GET' ? onRead(route, sent) : route.fallback()))
   await page.goto(`${server.url}/`, { waitUntil: 'load' })
@@ -38,6 +38,18 @@ async function open(browser, onRead) {
 const CHIPS = '[data-testid="saved-filters-row"] [role="button"]:not([data-testid="saved-filter-clear"])'
 const chips = page => page.locator(CHIPS).allInnerTexts().then(t => t.map(x => x.replace(/[^\w ]/g, '').trim()))
 const lastSent = (sent, column) => sent.filter(s => column in s).at(-1)?.[column]
+/** The app shows a change before its save is done, so give the save time to finish; then how long the last list sent was. */
+async function sentList(t, column, length, ms = 10_000) {
+  const until = Date.now() + ms
+  while (lastSent(t.sent, column)?.length !== length && Date.now() < until) await t.page.waitForTimeout(100)
+  return lastSent(t.sent, column)?.length
+}
+
+/** The chips once there are `n` of them (a reload first draws the copy saved on the device), or what is there after 10 s. */
+async function chipCount(page, n) {
+  await page.waitForFunction(([sel, want]) => document.querySelectorAll(sel).length === want, [CHIPS, n], { timeout: 10_000 }).catch(() => { /* the assertion says what is there */ })
+  return (await chips(page)).length
+}
 
 async function hideFirst(page) {
   await page.getByTestId('feed-item-more').first().click()
@@ -63,26 +75,24 @@ const CASES = {
     await t.page.waitForTimeout(600)
     assert.deepEqual(await chips(t.page), before, 'hiding a game leaves the saved filters')
     await saveFilter(t.page, 'grass', 3)
-    assert.equal(lastSent(t.sent, 'saved_feed_filters')?.length, 3, 'saving a third filter sends all three')
+    assert.equal(await sentList(t, 'saved_feed_filters', 3), 3, 'saving a third filter sends all three')
     await t.page.reload({ waitUntil: 'load' })
     await t.page.getByTestId('saved-filters-row').waitFor()
-    assert.equal((await chips(t.page)).length, 3, 'all three are there after a reload')
+    assert.equal(await chipCount(t.page, 3), 3, 'all three are there after a reload')
     return t
   },
   'no settings row yet': async () => {
     const t = await open(browser, route => route.fulfill({ status: 200, contentType: 'application/json', headers: CORS, body: '[]' }))
     await saveFilter(t.page, 'grass', 1)
-    assert.equal((await chips(t.page)).length, 1, 'the first saved filter shows at once')
+    assert.equal(await chipCount(t.page, 1), 1, 'the first saved filter shows at once')
     await saveFilter(t.page, 'sand', 2)
-    assert.equal(lastSent(t.sent, 'saved_feed_filters')?.length, 2, 'the second one keeps the first')
+    assert.equal(await sentList(t, 'saved_feed_filters', 2), 2, 'the second one keeps the first')
     return t
   },
   'hide before the settings have loaded': async () => {
     const t = await open(browser, async route => { await new Promise(r => setTimeout(r, 6000)); await route.fallback() })
     await hideFirst(t.page)
-    const until = Date.now() + 12_000
-    while (!t.sent.some(s => 'hidden_feed' in s) && Date.now() < until) await t.page.waitForTimeout(200)
-    assert.equal(lastSent(t.sent, 'hidden_feed')?.length, 4, 'the three things hidden earlier are kept')
+    assert.equal(await sentList(t, 'hidden_feed', 4, 15_000), 4, 'the three things hidden earlier are kept')
     return t
   },
 }
