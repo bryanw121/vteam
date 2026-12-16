@@ -1256,23 +1256,26 @@
     "n": 1,
     "title": "Settings you saved never vanish",
     "bucket": "bug-fix",
-    "status": "proposed",
-    "summary": "Hiding a game, or changing city, reminders or game alerts, drops saved_feed_filters from the cached settings row (4 hand-copied optimistic updates); the next saved filter then deletes the old ones on the server. Also when a player has no row (25 of 35 on live) or the row hasn't loaded. One mergeSettings helper, read before writing a list, a typed every-column-survives test, a settings-keep browser flow."
+    "status": "approved",
+    "summary": "Hiding a game, or changing city, reminders or game alerts, drops saved_feed_filters from the cached settings row (4 hand-copied optimistic updates); the next saved filter then deletes the old ones on the server. Also when a player has no row (25 of 35 on live) or the row hasn't loaded. One mergeSettings helper, read before writing a list, a typed every-column-survives test, a settings-keep browser flow.",
+    "issue": 729
   },
   {
     "date": "2026-12-16",
     "n": 2,
     "title": "Search finds players, leagues and tournaments",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "The box says 'Search games, clubs, players' but players are never searched, and 'league' finds 0 of 34 Austin leagues. Add Players (search_members, signed in) and Leagues and tournaments (the shared programs read), one list by day, See all N, a way out of no results, the 24 px gutter, one string for the three boxes. No database change."
+    "status": "approved",
+    "summary": "The box says 'Search games, clubs, players' but players are never searched, and 'league' finds 0 of 34 Austin leagues. Add Players (search_members, signed in) and Leagues and tournaments (the shared programs read), one list by day, See all N, a way out of no results, the 24 px gutter, one string for the three boxes. No database change.",
+    "issue": 730
   },
   {
     "date": "2026-12-16",
     "n": 3,
     "title": "One chat connection per player: the database stops polling",
     "bucket": "latency",
-    "status": "proposed",
-    "summary": "Realtime's change polling is 30% of live database time (502,023 calls at 6.1 ms since Nov 13), kept on by two per-player Postgres-changes subscriptions (read marks, blocked list). Broadcast both on the private user: topic chat already uses; drop the publication tables once old builds are gone."
+    "status": "approved",
+    "summary": "Realtime's change polling is 30% of live database time (502,023 calls at 6.1 ms since Nov 13), kept on by two per-player Postgres-changes subscriptions (read marks, blocked list). Broadcast both on the private user: topic chat already uses; drop the publication tables once old builds are gone.",
+    "issue": 731
   }
 ]
