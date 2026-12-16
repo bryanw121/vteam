@@ -77,6 +77,11 @@ for FLOW in e2e/android/flows/0*.yaml; do
     maestro --device "$UDID" hierarchy 2>/dev/null | node e2e/ios/describe-screen.js "Screen after $NAME failed" | tee -a "$SUMMARY"
     xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "VTeam"' --style compact 2>/dev/null | tail -30
     echo "::endgroup::"
+    # Each step with its time: the screen above is read by a fresh Maestro, after the flow gave up, so
+    # it can show what the flow never saw (02-guest-event-link, Dec 16 2026).
+    echo "::group::Steps of $NAME"
+    find "$OUT/$NAME" -name 'maestro.log' -exec grep -hE ' (RUNNING|COMPLETED|FAILED|SKIPPED|WARNED)$|Exception|Retry' {} + 2>/dev/null | cut -c1-240 | tail -80
+    echo "::endgroup::"
   fi
 done
 if [ "$FAILED" = 1 ]; then
