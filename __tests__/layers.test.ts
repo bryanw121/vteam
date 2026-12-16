@@ -59,7 +59,6 @@ const SUPABASE_IMPORTERS: string[] = [
   'hooks/host/useHostForm.ts',
   'hooks/host/useSaveEvent.ts',
   'hooks/host/useStoreProducts.ts',
-  'hooks/notifications/inbox.ts',
   'hooks/paymentStoreList.ts',
   'hooks/tournament/useMakeTeams.ts',
   'hooks/tournament/useSaveTournament.ts',
@@ -80,7 +79,6 @@ const SUPABASE_IMPORTERS: string[] = [
   'hooks/useMyCredits.ts',
   'hooks/useMyGameRecap.ts',
   'hooks/useMyUpcomingEvents.ts',
-  'hooks/useNotifications.ts',
   'hooks/useOpenDm.ts',
   'hooks/useOutsideSession.ts',
   'hooks/usePaymentStores.ts',
@@ -92,7 +90,6 @@ const SUPABASE_IMPORTERS: string[] = [
   'hooks/useSilencedUsers.ts',
   'hooks/useTags.ts',
   'hooks/useTournamentList.ts',
-  'hooks/useUserSettings.ts',
   'lib/analytics.ts',
   'lib/attendance.ts',
   'lib/feedPrefetch.web.ts',
@@ -106,8 +103,6 @@ const SUPABASE_IMPORTERS: string[] = [
   'lib/storedFile.ts',
   'lib/usernameAuth.ts',
   'utils/eventCardPreviews.ts',
-  'utils/pushNotifications.ts',
-  'utils/pushNotifications.web.ts',
 ]
 
 /** Components that import lib/supabase, lib/query, lib/realtime, lib/toast, expo-router or a data hook (rule 2). */

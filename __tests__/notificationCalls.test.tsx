@@ -4,9 +4,10 @@ import { join } from 'path'
 import ts from 'typescript'
 import { act, render } from '@testing-library/react-native'
 import { __resetQueryCache, getQueryData, setQueryData } from '../lib/query'
-import { inboxKey, unreadKey } from '../hooks/notifications/inbox'
+import { inboxKey, unreadKey } from '../hooks/notifications/api'
 import { useNotifications } from '../hooks/useNotifications'
-import { fetchSettings, markBannerSeenOnAccount, userSettingsKey, useUserSettings } from '../hooks/useUserSettings'
+import { fetchSettings } from '../hooks/settings/api'
+import { markBannerSeenOnAccount, userSettingsKey, useUserSettings } from '../hooks/useUserSettings'
 import type { GameAlertPrefs, MajorCity, Notification, Page, UserSettings } from '../types'
 
 /**

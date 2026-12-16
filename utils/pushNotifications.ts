@@ -1,5 +1,4 @@
 import { Platform } from 'react-native'
-import { supabase } from '../lib/supabase'
 import { getSessionUser } from '../lib/sessionUser'
 import { pushDeepLink } from './pushLinks'
 import { track } from '../lib/analytics'
@@ -11,6 +10,7 @@ import type { PushData, WebPushState } from '../types'
 import { pushSetupReason, shouldNotePushSetup } from './pushSetupReason'
 import { foregroundPushShows } from './pushForeground'
 import { isConversationOpen } from '../hooks/useConversations'
+import { deletePushToken, savePushToken } from '../hooks/notifications/api'
 
 export { pushDeepLink }
 
@@ -119,15 +119,12 @@ async function saveNativeToken(Notifications: typeof ExpoNotifications): Promise
   }
   const user = await getSessionUser()
   if (!user) return 'signed_out'
-  const { error } = await supabase
-    .from('push_tokens')
-    .upsert({
-      user_id: user.id,
-      token,
-      platform: Platform.OS as 'ios' | 'android',
-      updated_at: new Date().toISOString(),
-    }, { onConflict: 'token' })
-  return error ? `save_failed ${pushSetupReason(error)}` : 'saved'
+  try {
+    await savePushToken({ user_id: user.id, token, platform: Platform.OS as 'ios' | 'android' })
+  } catch (e) {
+    return `save_failed ${pushSetupReason(e)}`
+  }
+  return 'saved'
 }
 
 /**
@@ -209,7 +206,8 @@ export async function forgetWebPushToken(): Promise<void> {
     const { status } = await Notifications.getPermissionsAsync()
     if (status !== 'granted') return
     const token = (await Notifications.getExpoPushTokenAsync({ projectId })).data
-    await supabase.from('push_tokens').delete().eq('token', token)
+    // A refused delete still clears the badge below.
+    await Promise.allSettled([deletePushToken(token)])
     await Notifications.setBadgeCountAsync(0)
     await Notifications.dismissAllNotificationsAsync()
   } catch {

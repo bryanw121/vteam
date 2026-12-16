@@ -6,7 +6,7 @@
  * Permission is only ever asked from a tap (`enableWebPush`): iPhone requires
  * it, and an unprompted dialog teaches people to press Block.
  */
-import { supabase } from '../lib/supabase'
+import { deletePushToken, savePushToken } from '../hooks/notifications/api'
 import { getSessionUser } from '../lib/sessionUser'
 import { env } from '../lib/env'
 import { track } from '../lib/analytics'
@@ -70,14 +70,12 @@ async function saveSubscription(sub: PushSubscription): Promise<boolean> {
   const json = sub.toJSON()
   const keys = json.keys ?? {}
   if (!json.endpoint || !keys.p256dh || !keys.auth) return false
-  const { error } = await supabase.from('push_tokens').upsert({
-    user_id: user.id,
-    token: json.endpoint,
-    platform: 'web',
-    web_keys: { p256dh: keys.p256dh, auth: keys.auth },
-    updated_at: new Date().toISOString(),
-  }, { onConflict: 'token' })
-  return !error
+  try {
+    await savePushToken({ user_id: user.id, token: json.endpoint, platform: 'web', web_keys: { p256dh: keys.p256dh, auth: keys.auth } })
+    return true
+  } catch {
+    return false // the caller says so
+  }
 }
 
 /**
@@ -113,7 +111,7 @@ export async function disableWebPush(): Promise<void> {
   if (!sub) return
   const endpoint = sub.endpoint
   await sub.unsubscribe().catch(() => false)
-  await supabase.from('push_tokens').delete().eq('token', endpoint)
+  await Promise.allSettled([deletePushToken(endpoint)])
 }
 
 /**
@@ -125,7 +123,7 @@ export async function forgetWebPushToken(): Promise<void> {
   try {
     const reg = await registration()
     const sub = reg ? await reg.pushManager.getSubscription() : null
-    if (sub) await supabase.from('push_tokens').delete().eq('token', sub.endpoint)
+    if (sub) await deletePushToken(sub.endpoint)
   } catch {
     // Signing out must not fail over this.
   }
