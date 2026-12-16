@@ -5,7 +5,7 @@ import type { QueryResult } from '../lib/query'
 import { STALE } from '../constants/cache'
 import { useSession } from '../contexts/session'
 import { fetchSettings } from './settings/api'
-import { userSettingsKey } from './useUserSettings'
+import { showSettings, userSettingsKey } from './settings/store'
 import { fetchCheersReceived, fetchMyProfileRow, saveNotificationPrefs, updateMyProfile } from './profile/api'
 import { normalizeProfileRow, toProfileBrief } from './profile/rules'
 import type { CheersReceived, MyProfile, Profile, ProfileBrief, ProfilePatch, UserSettings } from '../types'
@@ -88,14 +88,12 @@ export function useMyProfile(opts?: { enabled?: boolean }): MyProfile {
         setQueryData<Profile>(key, { ...previous, ...patch })
         // The switches are read from the settings query: keep it in step, or
         // the next profile refetch would bring the old ones back.
-        const settingsKey = userSettingsKey(userId)
-        const previousSettings = getQueryData<UserSettings | null>(settingsKey)
-        if (patch.notification_prefs !== undefined && previousSettings) {
-          setQueryData<UserSettings | null>(settingsKey, { ...previousSettings, notification_prefs: patch.notification_prefs })
-        }
+        const undoSettings = patch.notification_prefs !== undefined && getQueryData<UserSettings | null>(userSettingsKey(userId))
+          ? showSettings(userId, { notification_prefs: patch.notification_prefs })
+          : null
         return () => {
           setQueryData<Profile>(key, previous)
-          if (previousSettings !== undefined) setQueryData<UserSettings | null>(settingsKey, previousSettings)
+          undoSettings?.()
         }
       },
       onSuccess: () => {

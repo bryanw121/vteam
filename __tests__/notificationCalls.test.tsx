@@ -7,7 +7,8 @@ import { __resetQueryCache, getQueryData, setQueryData } from '../lib/query'
 import { inboxKey, unreadKey } from '../hooks/notifications/api'
 import { useNotifications } from '../hooks/useNotifications'
 import { fetchSettings } from '../hooks/settings/api'
-import { markBannerSeenOnAccount, userSettingsKey, useUserSettings } from '../hooks/useUserSettings'
+import { userSettingsKey } from '../hooks/settings/store'
+import { markBannerSeenOnAccount, useUserSettings } from '../hooks/useUserSettings'
 import type { GameAlertPrefs, MajorCity, Notification, Page, UserSettings } from '../types'
 
 /**

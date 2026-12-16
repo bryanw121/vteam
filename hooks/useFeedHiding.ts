@@ -10,7 +10,7 @@ import { useHiddenFeed } from './useHiddenFeed'
 import { myStatusFor } from './useMyUpcomingEvents'
 import { useRequireSignIn } from './useRequireSignIn'
 import { hiddenIndex, hideOptions, isHidden, matchingEntries } from '../utils/hiddenFeed'
-import type { EventWithDetails, FeedHiding, HiddenFeedEntry, HideFeedOption } from '../types'
+import type { EventWithDetails, FeedHiding, HideFeedOption } from '../types'
 
 export function useFeedHiding(): FeedHiding {
   const { userId } = useSession()
@@ -22,9 +22,9 @@ export function useFeedHiding(): FeedHiding {
   const [hideTarget, setHideTarget] = useState<EventWithDetails | null>(null)
 
   // "Hidden: …" with Undo (shared toast, #228).
-  const showHideToast = useCallback((message: string, undo: HiddenFeedEntry[]) => {
-    toast.show({ message, variant: 'info', duration: 5000, action: { label: 'Undo', onPress: () => hiddenFeed.restore(undo) } })
-  }, [hiddenFeed])
+  const showHideToast = useCallback((message: string, undo: () => void) => {
+    toast.show({ message, variant: 'info', duration: 5000, action: { label: 'Undo', onPress: undo } })
+  }, [])
 
   // Games the player is going to, waitlisted for or hosting always show.
   const isHiddenForMe = useCallback(
@@ -49,18 +49,16 @@ export function useFeedHiding(): FeedHiding {
   const closeHideMenu = useCallback(() => setHideTarget(null), [])
 
   const pickHideOption = useCallback((option: HideFeedOption) => {
-    const before = hiddenFeed.entries
     setHideTarget(null)
     hiddenFeed.hide(option.entry)
-    showHideToast(`Hidden: ${option.entry.label}`, before)
+    showHideToast(`Hidden: ${option.entry.label}`, () => hiddenFeed.unhide(option.entry))
   }, [hiddenFeed, showHideToast])
 
   const unhideItem = useCallback((event: EventWithDetails) => {
-    const before = hiddenFeed.entries
-    const matches = matchingEntries(event, before)
+    const matches = matchingEntries(event, hiddenFeed.entries)
     if (matches.length === 0) return
-    hiddenFeed.restore(before.filter(e => !matches.includes(e)))
-    showHideToast(`Showing again: ${matches.map(m => m.label).join(', ')}`, before)
+    hiddenFeed.unhide(...matches)
+    showHideToast(`Showing again: ${matches.map(m => m.label).join(', ')}`, () => hiddenFeed.hide(...matches))
   }, [hiddenFeed, showHideToast])
 
   const hideOptionsFor = useMemo(
