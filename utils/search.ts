@@ -56,7 +56,7 @@ export function parseRecentSearches(raw: string | null): string[] {
   }
 }
 
-/** Total results shown, for the metric and the empty state. */
-export function searchResultCount(r: { events: readonly unknown[]; external: readonly unknown[]; hosts: readonly unknown[]; clubs: readonly unknown[] }): number {
-  return r.events.length + r.external.length + r.hosts.length + r.clubs.length
+/** Total results over every kind Search shows, for the metric and the empty state. */
+export function searchResultCount(r: Record<string, readonly unknown[]>): number {
+  return Object.values(r).reduce((n, list) => n + list.length, 0)
 }

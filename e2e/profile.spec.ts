@@ -31,6 +31,15 @@ test.describe('Own profile', () => {
   })
 })
 
+// Search finds players by name (#730): the buddy account, opened from its row.
+test('Search finds another player and opens their profile', async ({ page }) => {
+  await page.goto(`${BASE_URL}/search?q=e2ebud`)
+  const buddy = page.getByTestId('search-player-b0dd1e00-0000-4000-8000-0000000e2e02')
+  await expect(buddy).toBeVisible({ timeout: 20_000 })
+  await buddy.click()
+  await expect(page).toHaveURL(/\/profile\/b0dd1e00-0000-4000-8000-0000000e2e02/, { timeout: 20_000 })
+})
+
 test.describe('Points', () => {
   // Awards come from the server-side pass (award_event_points, pg_cron) after
   // an event ends; it is verified with SQL on beta. Here: the total renders.
