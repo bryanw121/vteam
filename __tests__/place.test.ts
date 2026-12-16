@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { cleanPlaceSlug, gameIsHere, isPlace, placeLine, placePattern, placesNamed } from '../utils/place'
+import { cleanPlaceSlug, gameIsHere, isPlace, placeLine, placePattern, placePreviewMeta, placesNamed, placeTown } from '../utils/place'
 import { placeSlug } from '../utils/placeSlug'
 import { usualWeek } from '../hooks/place/rules'
 import { fetchPlaceGames } from '../hooks/place/api'
@@ -70,6 +70,16 @@ describe('a place is its name', () => {
     expect(placeLine('Houston', at, null, 'mi', ['Indoor'])).toBe('Houston · Indoor')
     expect(placeLine('Houston', at, { latitude: 29.9, longitude: -95.4 }, 'mi', ['Indoor', 'Sand'])).toBe('Houston · 6.9 mi · Indoor, Sand')
     expect(placeLine(null, null, null, 'km', [])).toBe('')
+  })
+
+  // Live on Dec 15 2026 the first shared link read "Volleyworld (Pflugerville), Pflugerville".
+  it('never says the town twice', () => {
+    expect(placeTown('Volleyworld (Pflugerville)', 'Pflugerville')).toBeNull()
+    expect(placeTown('Houston Stars', 'Houston')).toBe('Houston')
+    expect(placeTown('Rec Center', null)).toBeNull()
+    const row = session({ venue: 'Volleyworld (Pflugerville)', city: 'Pflugerville' })
+    expect(placePreviewMeta([row]).title).toBe('Volleyworld (Pflugerville)')
+    expect(placesNamed([row], 'volley')[0].city).toBeNull()
   })
 
   it('Search lists each matching place once', () => {
