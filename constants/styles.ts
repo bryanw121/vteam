@@ -576,6 +576,7 @@ export const shared = StyleSheet.create({
     fontSize: theme.font.size.smd,
     color: theme.colors.primaryText,
   },
+  sessionSheetLinks: { flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.spacing.lg },
   sessionSheetDates: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm, marginTop: theme.spacing.xs },
   sessionSheetActions: { flexDirection: 'row', gap: theme.spacing.sm, marginTop: theme.spacing.sm },
   sessionSheetFooter: {

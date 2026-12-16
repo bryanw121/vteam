@@ -1451,7 +1451,37 @@ export type FriendManageSheetProps = {
 }
 
 /** components/events/OutsideSessionSheet (#348). */
+/** hooks/place (#724): one line of a place's usual week. */
+export type UsualSession = { key: string; day: string; title: string; time: string; price: string | null }
+
+/** hooks/place/api: what is on at a place, as read. */
+export type PlaceGames = {
+  name: string | null
+  city: string | null
+  at: { latitude: number; longitude: number } | null
+  sessions: ExternalSession[]
+  events: EventWithDetails[]
+}
+
+/** hooks/place/usePlace: a place's page. `name` is null when nothing is listed there. */
+export type Place = Omit<PlaceGames, 'events'> & {
+  surfaces: string[]
+  week: UsualSession[]
+  days: { date: string; items: EventWithDetails[] }[]
+  programs: ExternalProgram[]
+  count: number
+}
+
+/** components/place/PlaceHeader. */
+export type PlaceHeaderProps = { name: string; line: string; onDirections: () => void }
+
+/** app/(app)/search: a place among the results. */
+export type SearchPlaceRowProps = { place: { slug: string; name: string; city: string | null }; onPress: () => void }
+
 export type OutsideSessionSheetProps = {
+  /** Other games at this session's place; with 1 or more and `onOpenPlace`, the sheet links to its page (#724). */
+  moreHere?: number
+  onOpenPlace?: () => void
   /** The session on show; null closes the sheet. */
   session: ExternalSession | null
   /** Later dates of the same session from the loaded feed (`alsoOn`). */

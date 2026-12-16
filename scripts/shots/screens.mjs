@@ -33,6 +33,7 @@ const EVENT_DETAIL = [
   'components/VenmoPayButton.tsx', 'components/LinkedText.tsx',
   'hooks/useForecast.ts', 'utils/forecast.ts', 'constants/weather.ts', 'scripts/shots/fixtures/forecast.mjs',
 ]
+const PLACE = ['app/(app)/place/**', 'components/place/**', 'hooks/place/**', 'utils/place.ts', 'utils/placeSlug.ts', 'components/ExternalSessionCard.tsx', 'components/ExternalProgramCard.tsx']
 const TOURNAMENT_DETAIL = ['app/(app)/tournament/[id].tsx', 'components/tournament/**', 'hooks/tournament/**', 'lib/tournament*.ts', 'constants/tournamentCopy.ts', 'types/tournament.ts', 'utils/tournamentHero.ts', 'components/event/EventHero.tsx']
 // settings/index.tsx only bounces back (settings live under Profile), so it has no screen of its own.
 const SETTINGS = ['app/(app)/(tabs)/settings/_layout.tsx', 'app/(app)/(tabs)/settings/index.tsx']
@@ -91,6 +92,11 @@ export const SCREENS = {
     route: `/?session=${IDS.external.sandOpenPlay}`, signedIn: false, ready: 'Also on',
     sources: ['components/events/OutsideSessionSheet.tsx', 'hooks/useOutsideSessionSheet.tsx', 'hooks/useOutsideSession.ts', 'utils/outsideSession.ts', 'components/ExternalSessionCard.tsx', 'components/ui/BottomSheet.tsx'],
   },
+  // A place's page (#724): its usual week, games by day, leagues; empty; and the sheet's way in.
+  place: { route: '/place/houston/northside-volley', ready: 'A usual week', fullPage: true, sources: PLACE },
+  'place-guest': { route: '/place/houston/northside-volley', signedIn: false, ready: 'A usual week', sources: PLACE },
+  'place-empty': { route: '/place/houston/nowhere-gym', signedIn: false, ready: 'Nothing here right now', sources: PLACE },
+  'place-session-sheet': { route: `/?session=${IDS.external.northsideNet}`, signedIn: false, ready: 'more here', sources: ['components/events/OutsideSessionSheet.tsx', 'hooks/place/**', 'utils/place.ts', 'utils/placeSlug.ts'] },
   // An outside tournament's sheet from a shared link (#395): when, where, price and deadline, sign-up, Find a team, Share.
   'tournaments-program-sheet': {
     route: '/tournaments?program=shots-program-4', signedIn: false, ready: 'Sign up with ACES',
