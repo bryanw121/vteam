@@ -27,7 +27,7 @@ import { shared, theme } from '../../../../constants'
 import { cityToday, regionTimeZone, setCityTimeZone } from '../../../../utils/cityTime'
 import { dayLabel } from '../../../../utils'
 import { programPath } from '../../../../utils/outsideShare'
-import { cleanPlaceSlug, placeLine } from '../../../../utils/place'
+import { cleanPlaceSlug, placeLine, placeTown } from '../../../../utils/place'
 import { routes, toRoute } from '../../../../utils/routes'
 
 /**
@@ -69,8 +69,8 @@ export default function PlaceScreen() {
     <>
       <PlaceHeader
         name={name}
-        line={placeLine(place.city, place.at, here, regionDistanceUnit(region), place.surfaces)}
-        onDirections={() => openInMaps([name, place.city].filter(Boolean).join(', '))}
+        line={placeLine(placeTown(name, place.city), place.at, here, regionDistanceUnit(region), place.surfaces)}
+        onDirections={() => openInMaps([name, placeTown(name, place.city)].filter(Boolean).join(', '))}
       />
       <UsualWeekCard week={place.week} />
     </>

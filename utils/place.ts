@@ -40,6 +40,13 @@ export function gameIsHere(
   return isPlace(game.location, slug)
 }
 
+/** The place's town, or null when its name already ends with it: "Volleyworld (Pflugerville)" needs no "Pflugerville" after it. */
+export function placeTown(name: string | null | undefined, city: string | null | undefined): string | null {
+  const town = placeSlug(city)
+  if (!town) return null
+  return `-${placeSlug(name)}`.endsWith(`-${town}`) ? null : city ?? null
+}
+
 /** "Austin · 6.8 mi · Indoor": what is known, nothing else. */
 export function placeLine(city: string | null, at: { latitude: number; longitude: number } | null, here: HereLocation | null, unit: DistanceUnit, surfaces: readonly string[]): string {
   const far = here && at ? distanceLabel(kmBetween([here.latitude, here.longitude], [at.latitude, at.longitude]), unit) : null
@@ -53,7 +60,7 @@ export function placesNamed(sessions: readonly Pick<ExternalSession, 'venue' | '
   const found = new Map<string, { region: string; slug: string; name: string; city: string | null }>()
   for (const s of sessions) {
     const slug = placeSlug(s.venue)
-    if (slug.includes(q) && !found.has(`${s.region}/${slug}`)) found.set(`${s.region}/${slug}`, { region: s.region, slug, name: s.venue, city: s.city })
+    if (slug.includes(q) && !found.has(`${s.region}/${slug}`)) found.set(`${s.region}/${slug}`, { region: s.region, slug, name: s.venue, city: placeTown(s.venue, s.city) })
   }
   return [...found.values()]
 }
@@ -61,7 +68,8 @@ export function placesNamed(sessions: readonly Pick<ExternalSession, 'venue' | '
 /** Link preview for `/place/<region>/<slug>` (#724): the place and what's on, or the generic card when nothing is. */
 export function placePreviewMeta(games: readonly Pick<ExternalSession, 'venue' | 'city' | 'title'>[]): EventPreviewMeta {
   if (!games.length) return GENERIC_PREVIEW
-  const { venue, city } = games[0]
+  const { venue } = games[0]
+  const city = placeTown(venue, games[0].city)
   const titles = [...new Set(games.map(g => g.title.trim()))].slice(0, 3)
   return {
     state: 'upcoming',
