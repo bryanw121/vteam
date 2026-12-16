@@ -11,7 +11,8 @@ import {
   useMyCheersCount,
   useMyProfile,
 } from '../hooks/useMyProfile'
-import { useUserSettings, userSettingsKey } from '../hooks/useUserSettings'
+import { userSettingsKey } from '../hooks/settings/store'
+import { useUserSettings } from '../hooks/useUserSettings'
 import type { MyProfile } from '../types'
 import type { QueryResult } from '../lib/query'
 

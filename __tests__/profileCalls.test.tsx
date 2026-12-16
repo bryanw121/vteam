@@ -11,7 +11,7 @@ import { badgesKey, useBadges } from '../hooks/useBadges'
 import { useBadgeArt } from '../hooks/useBadgeArt'
 import { usePointsBalance } from '../hooks/usePoints'
 import { reportUser } from '../hooks/useReportUser'
-import { userSettingsKey } from '../hooks/useUserSettings'
+import { userSettingsKey } from '../hooks/settings/store'
 import type { FriendAction, FriendsData, Profile, UserBadge } from '../types'
 
 /**
