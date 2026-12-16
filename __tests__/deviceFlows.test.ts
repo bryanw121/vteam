@@ -9,8 +9,10 @@ const FLOWS = join(ROOT, 'e2e/android/flows')
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 
 it('the Android and iPhone runs use the same flows', () => {
-  expect(read('e2e/android/run.sh')).toMatch(/maestro .*test e2e\/android\/flows /)
-  // iPhone runs the same files one at a time (each failure described as it happens).
+  // Both run the same files one at a time (each failure described as it happens).
+  const android = read('e2e/android/run.sh')
+  expect(android).toMatch(/for FLOW in e2e\/android\/flows\/0\*\.yaml/)
+  expect(android).toMatch(/maestro .*test "\$FLOW"/)
   const ios = read('e2e/ios/run.sh')
   expect(ios).toMatch(/for FLOW in e2e\/android\/flows\/0\*\.yaml/)
   expect(ios).toMatch(/maestro .*test "\$FLOW" --exclude-tags android-only/)

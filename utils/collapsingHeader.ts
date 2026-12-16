@@ -16,6 +16,20 @@ export const COLLAPSED_BAR_HEIGHT = 44
 /** How long a finishing slide or a reveal takes (ms). */
 export const HEADER_SLIDE_MS = 220
 
+/**
+ * How far the header slides to be gone: its drawn height, rounded up. Rounded to the nearest point,
+ * a header of 211.4 slid 211 and left a sliver of the day strip under the slim bar, which Android
+ * still reported as on screen (the Android flow 05-collapsing-header, red from Dec 9 2026).
+ */
+export function headerSlide(layoutHeight: number): number {
+  return Math.ceil(layoutHeight)
+}
+
+/** Whether a new height restarts the slide. Any growth counts (less would leave a sliver); a point less doesn't. */
+export function headerHeightChanged(current: number, next: number): boolean {
+  return next > 0 && (next > current || current - next > 1)
+}
+
 /** The header moves with the scroll: down hides, up shows, never past fully shown or fully hidden. */
 export function nextHidden(hidden: number, dy: number, height: number): number {
   if (height <= 0) return 0

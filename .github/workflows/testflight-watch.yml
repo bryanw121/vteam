@@ -33,5 +33,9 @@ jobs:
         with:
           eas-version: latest
           token: ${{ secrets.EXPO_TOKEN }}
+      # eas reads app.json, whose plugins are packages: without them every run since this was added
+      # (11 of 11, Dec 8 to 15 2026) stopped at "Failed to resolve plugin" before listing a build (#723).
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm ci --ignore-scripts
       - if: steps.ready.outputs.ok == 'true'
         run: node scripts/eas-watch.mjs

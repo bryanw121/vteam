@@ -1,0 +1,30 @@
+name: Checks that stay red
+
+# One alert when a scheduled check is red two runs in a row, has had no green run for a week, or
+# says the app crashed (#723, scripts/nightly-streaks.mjs). Fails only when there is something new to
+# say, so one email covers every red check; the run's summary always lists them all. Add a repository
+# secret NTFY_TOPIC (the health alerts' topic) to get it on the phone too.
+on:
+  schedule:
+    - cron: '23 14 * * *' # 8:23 CT, after the nightlies
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  checks: read
+
+jobs:
+  streaks:
+    name: Nothing has been red for two nights
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - env:
+          GITHUB_TOKEN: ${{ github.token }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: node scripts/nightly-streaks.mjs
