@@ -5,11 +5,18 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../../components/ui/Text'
 import { Chip, DayHeader, EmptyState, ScreenContainer, ScreenHeader, Spinner } from '../../components/ui'
 import { EventCard } from '../../components/EventCard'
+import { ExternalProgramCard } from '../../components/ExternalProgramCard'
 import { ExternalSessionCard } from '../../components/ExternalSessionCard'
+import { SearchRow } from '../../components/search/SearchRow'
+import { SearchSection } from '../../components/search/SearchSection'
 import { shared, theme } from '../../constants'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { useSession } from '../../contexts/session'
 import { useSearch } from '../../hooks/useSearch'
+import { gamesByTime, peopleNamed, programsNamed } from '../../hooks/search/rules'
+import { useExternalPrograms } from '../../hooks/useExternalPrograms'
+import { useProgramSheet } from '../../hooks/useProgramSheet'
+import { useSilencedUserIds } from '../../hooks/useSilencedUsers'
 import { useRecentSearches } from '../../hooks/useRecentSearches'
 import { useFeedRegion } from '../../hooks/useFeedCity'
 import { useUrlParam } from '../../hooks/useUrlParam'
@@ -23,12 +30,14 @@ import { hitSquare } from '../../utils/hitArea'
 import { VIEW } from '../../utils/urlViews'
 import { placesNamed } from '../../utils/place'
 import { SEARCH_MAX_CHARS, isSearchable, searchResultCount } from '../../utils/search'
-import type { SearchClubRowProps, SearchHostRowProps, SearchPlaceRowProps, SearchScope } from '../../types'
+import type { SearchScope } from '../../types'
 import { navigateBack } from '../../lib/backNav'
+import { SEARCH_COPY, searchPrompt } from '../../constants/copy'
 
 /**
- * Search (#176): upcoming games (vteam and other venues), hosts with upcoming
- * games and clubs; signed-in players can also search their own past games.
+ * Search (#176, #730): upcoming games (vteam and other venues) by day, leagues and tournaments,
+ * players (guests: hosts with upcoming games), places and clubs; signed-in players can also search
+ * their own past games. Each kind shows three, then "See all".
  * Public. The query and scope are in the URL (`/search?q=zilker`), so a link
  * opens the same search and Back restores it.
  */
@@ -47,8 +56,19 @@ export default function SearchScreen() {
   const { recent, remember, clear } = useRecentSearches()
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null)
   const results = search.data
+  // Leagues and tournaments (#730): the list Leagues shows, read once for every screen; opens the same sheet.
+  const allPrograms = useExternalPrograms()
+  const programSheet = useProgramSheet('search')
+  const { silencedUserIds } = useSilencedUserIds()
+  const past = scope === 'mine_past'
   const places = useMemo(() => (results ? placesNamed(results.external, search.q) : []), [results, search.q])
-  const total = results ? searchResultCount(results) : 0
+  const games = useMemo(() => (results ? gamesByTime(results.events, results.external, past) : []), [results, past])
+  const perDay = useMemo(() => new Map(groupByDay(games).map(d => [d.date, d.items.length])), [games])
+  const programs = useMemo(() => (past ? [] : programsNamed(allPrograms.data, search.q)), [past, allPrograms.data, search.q])
+  const people = useMemo(() => (results ? peopleNamed(results.hosts, results.players, silencedUserIds) : []), [results, silencedUserIds])
+  // Everything at once: results wait for the leagues list too, so nothing moves under a finger.
+  const found = search.enabled && !!results && !allPrograms.isLoading
+  const total = found ? searchResultCount({ games, programs, people, clubs: results.clubs }) : 0
 
   // A link or Back with ?q= fills the box.
   useEffect(() => { if (qParam && qParam !== text.trim()) setText(qParam) }, [qParam]) // eslint-disable-line react-hooks/exhaustive-deps
@@ -59,17 +79,16 @@ export default function SearchScreen() {
   }, [search.q]) // eslint-disable-line react-hooks/exhaustive-deps
   const counted = useRef('')
   useEffect(() => {
-    if (!results || !search.enabled) return
+    if (!found) return
     const key = `${scope}:${search.q.toLowerCase()}`
     if (counted.current === key) return
     counted.current = key
-    const count = searchResultCount(results)
-    track(ANALYTICS_EVENTS.searchSubmitted, { len: search.q.length, scope, results: count })
+    track(ANALYTICS_EVENTS.searchSubmitted, { len: search.q.length, scope, results: total })
     // The words only once they've been still for a moment, so half-typed words aren't kept (#574).
     const q = search.q
-    const t = setTimeout(() => noteSearchTerm(q, { scope, region, results: count }), SEARCH_TERM_SETTLE_MS)
+    const t = setTimeout(() => noteSearchTerm(q, { scope, region, results: total }), SEARCH_TERM_SETTLE_MS)
     return () => clearTimeout(t)
-  }, [results, search.enabled, search.q, scope]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [found, search.q, scope]) // eslint-disable-line react-hooks/exhaustive-deps
 
   // Desktop web: `/` focuses the box, Esc clears it.
   useEffect(() => {
@@ -107,7 +126,7 @@ export default function SearchScreen() {
           safeTop
           onBack={() => (navigateBack(router, routes.app()))}
         />
-        <View style={{ paddingHorizontal: theme.spacing.md, gap: theme.spacing.sm }}>
+        <View style={{ paddingHorizontal: theme.spacing.lg, gap: theme.spacing.sm }}>
           <View style={shared.searchField}>
             <Ionicons name="search-outline" size={18} color={theme.colors.subtext} />
             <TextInput
@@ -115,7 +134,7 @@ export default function SearchScreen() {
               value={text}
               onChangeText={setText}
               onSubmitEditing={() => { if (isSearchable(text)) remember(text) }}
-              placeholder="Games, places, hosts, clubs"
+              placeholder={searchPrompt(!userId)}
               placeholderTextColor={theme.colors.subtext}
               style={shared.searchFieldInput}
               autoFocus
@@ -160,110 +179,58 @@ export default function SearchScreen() {
           ) : null}
 
           {!isSearchable(text) && !showRecent ? (
-            <EmptyState icon="search-outline" title="Find a game, place, host or club" body={'Try a venue ("Zilker"), a game name or a host.'} testID="search-start" />
+            <EmptyState icon="search-outline" title={searchPrompt(!userId)} testID="search-start" />
           ) : null}
 
-          {search.enabled && search.isLoading && !results ? <View style={{ paddingVertical: theme.spacing.xl }}><Spinner label="Searching" /></View> : null}
+          {search.enabled && !found && !search.error ? <View style={{ paddingVertical: theme.spacing.xl }}><Spinner label="Searching" /></View> : null}
 
           {search.error && !results ? (
             <EmptyState icon="cloud-offline-outline" title="Couldn't search right now." actionLabel="Try again" onAction={() => { void search.refetch({ force: true }) }} testID="search-error" />
           ) : null}
 
-          {results && search.enabled && total === 0 && !search.settling ? (
-            <EmptyState
-              icon="search-outline"
-              title={`Nothing matches "${search.q}"`}
-              body={scope === 'mine_past' ? 'Only games you played in the last year are searched here.' : 'Upcoming games in the next 60 days, hosts with games coming up, and clubs are searched.'}
-              testID="search-empty"
-            />
+          {found && total === 0 && !search.settling ? (
+            <EmptyState icon="search-outline" title={SEARCH_COPY.nothing(search.q)} actionLabel={SEARCH_COPY.allGames} onAction={() => router.push(routes.events())} testID="search-empty" />
           ) : null}
 
-          {results && search.enabled ? (
-            <>
-              {places.length > 0 ? (
-                <View testID="search-places" style={{ marginTop: theme.spacing.md }}>
-                  <Text style={shared.subheading}>Places</Text>
-                  {places.map(p => <PlaceRow key={`${p.region}/${p.slug}`} place={p} onPress={() => { opened(); router.push(routes.place(p.region, p.slug, 'search')) }} />)}
-                </View>
-              ) : null}
-              {results.events.length + results.external.length > 0 ? (
-                <View testID="search-games" style={{ marginTop: theme.spacing.md, gap: theme.spacing.sm }}>
-                  <Text style={shared.subheading}>{scope === 'mine_past' ? 'Past games' : 'Games'}</Text>
-                  {groupByDay(byDate(results.events, scope === 'mine_past')).map(day => (
-                    <View key={day.date}>
-                      <DayHeader label={dayLabel(day.date, today)} count={day.items.length} testID={`search-day-${day.date}`} />
-                      {day.items.map(e => <EventCard key={e.id} event={e} currentUserId={userId ?? undefined} underDayHeader />)}
-                    </View>
-                  ))}
-                  {results.external.map(x => <ExternalSessionCard key={x.id} session={x} onOpen={outside.openSession} />)}
-                </View>
-              ) : null}
-              {results.hosts.length > 0 ? (
-                <View testID="search-hosts" style={{ marginTop: theme.spacing.lg }}>
-                  <Text style={shared.subheading}>Hosts</Text>
-                  {results.hosts.map(h => <HostRow key={h.id} host={h} onPress={() => { opened(); router.push(routes.profileOf(h.id)) }} />)}
-                </View>
-              ) : null}
-              {results.clubs.length > 0 ? (
-                <View testID="search-clubs" style={{ marginTop: theme.spacing.lg }}>
-                  <Text style={shared.subheading}>Clubs</Text>
-                  {results.clubs.map(c => <ClubRow key={c.id} club={c} onPress={() => { opened(); router.push(routes.club(c.id)) }} />)}
-                </View>
-              ) : null}
-            </>
+          {results && found ? (
+            <React.Fragment key={`${scope}:${search.q}`}>
+              <SearchSection title={SEARCH_COPY.places} items={places} testID="search-places">
+                {shown => shown.map(p => (
+                  <SearchRow key={`${p.region}/${p.slug}`} icon="location-outline" name={p.name} line={p.city} testID={`search-place-${p.slug}`}
+                    onPress={() => { opened(); router.push(routes.place(p.region, p.slug, 'search')) }} />
+                ))}
+              </SearchSection>
+              <SearchSection items={games} testID="search-games">
+                {shown => groupByDay(shown).map(day => (
+                  <View key={day.date}>
+                    <DayHeader label={dayLabel(day.date, today)} count={perDay.get(day.date)} testID={`search-day-${day.date}`} />
+                    {day.items.map(e => (e._external
+                      ? <ExternalSessionCard key={e.id} session={e._external} onOpen={outside.openSession} hideDate />
+                      : <EventCard key={e.id} event={e} currentUserId={userId ?? undefined} underDayHeader />))}
+                  </View>
+                ))}
+              </SearchSection>
+              <SearchSection title={SEARCH_COPY.programs} items={programs} testID="search-programs">
+                {shown => shown.map(p => <ExternalProgramCard key={p.id} program={p} compact onOpen={programSheet.openProgram} />)}
+              </SearchSection>
+              <SearchSection title={userId ? SEARCH_COPY.players : SEARCH_COPY.hosts} items={people} testID="search-players">
+                {shown => shown.map(p => (
+                  <SearchRow key={p.id} icon="person-circle-outline" name={profileDisplayName(p)} line={p.upcoming ? SEARCH_COPY.hosting(p.upcoming) : `@${p.username}`} testID={`search-player-${p.id}`}
+                    onPress={() => { opened(); router.push(routes.profileOf(p.id)) }} />
+                ))}
+              </SearchSection>
+              <SearchSection title={SEARCH_COPY.clubs} items={results.clubs} testID="search-clubs">
+                {shown => shown.map(c => (
+                  <SearchRow key={c.id} icon="people-circle-outline" name={c.name} line={[c.location_name, c.members === 1 ? '1 member' : `${c.members} members`].filter(Boolean).join(' · ')} testID={`search-club-${c.id}`}
+                    onPress={() => { opened(); router.push(routes.club(c.id)) }} />
+                ))}
+              </SearchSection>
+            </React.Fragment>
           ) : null}
         </ScrollView>
       </ScreenContainer>
       {outside.sheet}
+      {programSheet.sheet}
     </View>
   )
-}
-
-function HostRow({ host, onPress }: SearchHostRowProps) {
-  const name = profileDisplayName(host)
-  return (
-    <TouchableOpacity onPress={onPress} style={shared.searchResultRow} accessibilityRole="link" accessibilityLabel={`${name}, ${host.upcoming} upcoming`} testID={`search-host-${host.id}`}>
-      <Ionicons name="person-circle-outline" size={28} color={theme.colors.primaryText} />
-      <View style={{ flex: 1 }}>
-        <Text style={shared.body}>{name}</Text>
-        <Text style={shared.caption}>{host.upcoming === 1 ? '1 upcoming game' : `${host.upcoming} upcoming games`}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} />
-    </TouchableOpacity>
-  )
-}
-
-function PlaceRow({ place, onPress }: SearchPlaceRowProps) {
-  return (
-    <TouchableOpacity onPress={onPress} style={shared.searchResultRow} accessibilityRole="link" accessibilityLabel={[place.name, place.city].filter(Boolean).join(', ')} testID={`search-place-${place.slug}`}>
-      <Ionicons name="location-outline" size={28} color={theme.colors.primaryText} />
-      <View style={{ flex: 1 }}>
-        <Text style={shared.body}>{place.name}</Text>
-        {place.city ? <Text style={shared.caption}>{place.city}</Text> : null}
-      </View>
-      <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} />
-    </TouchableOpacity>
-  )
-}
-
-function ClubRow({ club, onPress }: SearchClubRowProps) {
-  const meta = [club.location_name, club.members === 1 ? '1 member' : `${club.members} members`].filter(Boolean).join(' · ')
-  return (
-    <TouchableOpacity onPress={onPress} style={shared.searchResultRow} accessibilityRole="link" accessibilityLabel={`${club.name}, ${meta}`} testID={`search-club-${club.id}`}>
-      <Ionicons name="people-circle-outline" size={28} color={theme.colors.primaryText} />
-      <View style={{ flex: 1 }}>
-        <Text style={shared.body}>{club.name}</Text>
-        <Text style={shared.caption}>{meta}</Text>
-      </View>
-      <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} />
-    </TouchableOpacity>
-  )
-}
-
-/**
- * Games in day order under their day headers (#659): soonest first for upcoming, newest first for
- * past games. The server's ranking decides which games match; a day is easier to scan than a score.
- */
-function byDate<T extends { event_date: string }>(events: readonly T[], newestFirst: boolean): T[] {
-  return [...events].sort((a, b) => (newestFirst ? -1 : 1) * a.event_date.localeCompare(b.event_date))
 }

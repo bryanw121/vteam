@@ -522,11 +522,26 @@ export type SearchClub = { id: string; name: string; avatar_url: string | null; 
 /** `search_feed` as returned: event ids, best first (the cards load separately). */
 export type SearchFeedResult = { events: string[]; external: ExternalSession[]; hosts: SearchHost[]; clubs: SearchClub[] }
 
-export type SearchHostRowProps = { host: SearchHost; onPress: () => void }
-export type SearchClubRowProps = { club: SearchClub; onPress: () => void }
+/** Someone on Search (#730): a host of `upcoming` games, or a player with none (0). */
+export type SearchPerson = SearchHost
+
+export type SearchRowProps = {
+  icon: import('react').ComponentProps<typeof import('@expo/vector-icons/Ionicons').default>['name']
+  name: string
+  line?: string | null
+  onPress: () => void
+  testID?: string
+}
+
+export type SearchSectionProps<T> = {
+  title?: string
+  items: readonly T[]
+  children: (shown: readonly T[]) => import('react').ReactNode
+  testID: string
+}
 
 /** What the Search screen shows. */
-export type SearchResults = { events: EventWithDetails[]; external: ExternalSession[]; hosts: SearchHost[]; clubs: SearchClub[] }
+export type SearchResults = { events: EventWithDetails[]; external: ExternalSession[]; hosts: SearchHost[]; clubs: SearchClub[]; players: MemberSearchResult[] }
 
 /** One division of an outside league or tournament: its cap and, where the organizer lists it, how many teams are confirmed (counts only). */
 export type ProgramDivision = { name: string; cap?: number; confirmed?: number }
@@ -1482,8 +1497,6 @@ export type Place = Omit<PlaceGames, 'events'> & {
 export type PlaceHeaderProps = { name: string; line: string; onDirections: () => void }
 
 /** app/(app)/search: a place among the results. */
-export type SearchPlaceRowProps = { place: { slug: string; name: string; city: string | null }; onPress: () => void }
-
 export type OutsideSessionSheetProps = {
   /** Other games at this session's place; with 1 or more and `onOpenPlace`, the sheet links to its page (#724). */
   moreHere?: number

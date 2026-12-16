@@ -83,7 +83,6 @@ const SUPABASE_IMPORTERS: string[] = [
   'hooks/usePaymentStores.ts',
   'hooks/useRefundMetrics.ts',
   'hooks/useRefunds.ts',
-  'hooks/useSearch.ts',
   'hooks/useSignOut.ts',
   'hooks/useSilencedUsers.ts',
   'hooks/useTags.ts',
