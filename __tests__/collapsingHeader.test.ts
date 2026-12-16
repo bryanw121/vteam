@@ -1,5 +1,5 @@
 import { theme } from '../constants/theme'
-import { FEED_CARD_ELEVATIONS, headerAway, headerElevation, collapsedBarOpacity, feedScrollY, nextHidden, scrollDirection, snapTarget } from '../utils/collapsingHeader'
+import { FEED_CARD_ELEVATIONS, headerAway, headerHeightChanged, headerSlide, headerElevation, collapsedBarOpacity, feedScrollY, nextHidden, scrollDirection, snapTarget } from '../utils/collapsingHeader'
 
 const H = 220
 
@@ -79,5 +79,23 @@ describe('headerAway', () => {
     expect(headerAway(H, H)).toBe(true)
     expect(headerAway(H - 1, H)).toBe(false)
     expect(headerAway(0, 0)).toBe(false)
+  })
+})
+
+// A header of 211.4 points rounded to 211 left a sliver of the day strip on screen when "gone"
+// (the Android flow 05-collapsing-header, red from Dec 9 2026).
+describe('a header whose height is not a whole number', () => {
+  it('slides at least its whole height, whatever the fraction', () => {
+    for (const drawn of [211, 211.05, 211.4, 211.5, 211.99]) {
+      expect(nextHidden(0, 900, headerSlide(drawn))).toBeGreaterThanOrEqual(drawn)
+    }
+  })
+
+  it('measures again when it grows at all, and ignores a point less', () => {
+    expect(headerHeightChanged(0, 212)).toBe(true)
+    expect(headerHeightChanged(212, 213)).toBe(true)
+    expect(headerHeightChanged(212, 211)).toBe(false)
+    expect(headerHeightChanged(212, 180)).toBe(true)
+    expect(headerHeightChanged(212, 0)).toBe(false)
   })
 })
