@@ -424,6 +424,10 @@ jobs:
       - name: Pull to refresh browser check
         if: success() || failure()
         run: node scripts/shots/pull-refresh-flow.mjs --dist dist-mock --out a11y-report/pull-refresh
+      # Saved settings are kept (#729): hiding a game once wiped the saved filters.
+      - name: Saved settings browser check
+        if: success() || failure()
+        run: node scripts/shots/settings-keep-flow.mjs --dist dist-mock --out a11y-report/settings-keep
       # Reading a metrics graph by dragging along it (#604): touch and mouse, graphs in step, scroll kept.
       - name: Graph reading browser check
         if: success() || failure()
