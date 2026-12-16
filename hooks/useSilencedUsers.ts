@@ -5,7 +5,7 @@ import { useRealtimeChannel } from '../lib/realtime'
 import { STALE } from '../constants/cache'
 import { NETWORK_ERROR_MESSAGE } from '../constants/copy'
 import { useSession } from '../contexts/session'
-import { chatAlert, chatTopics, silencesBindings } from '../utils/chatUtils'
+import { chatAlert, chatTopics, userBindings } from '../utils/chatUtils'
 import { scheduleInvalidate } from './useConversations'
 import type { ChatSilenceWithProfile } from '../types'
 
@@ -44,9 +44,8 @@ async function fetchSilences(userId: string): Promise<ChatSilenceWithProfile[]> 
 const EMPTY: ChatSilenceWithProfile[] = []
 
 /**
- * Silences query + realtime on `silences:<userId>`. Every caller passes the
- * same bindings, so any number of mounted screens (chat list, room, a profile)
- * share one channel; a change refetches once (debounced), not once per screen.
+ * Silences query + realtime on the user's own private topic, the channel their chats already use
+ * (#731), so any number of mounted screens (chat list, room, a profile) add no subscription; a change refetches once (debounced), not once per screen.
  */
 export function useSilencedUserIds(enabled = true) {
   const { userId } = useSession()
@@ -57,8 +56,8 @@ export function useSilencedUserIds(enabled = true) {
     if (key) scheduleInvalidate(key)
   }, [key])
   useRealtimeChannel(
-    userId ? chatTopics.silences(userId) : null,
-    userId ? silencesBindings(userId, { onChange }) : [],
+    userId ? chatTopics.user(userId) : null,
+    userBindings({ onSilenceChange: onChange }),
     { enabled: enabled && !!userId, onReconnect: onChange },
   )
 

@@ -147,9 +147,8 @@ describe('shared conversations query', () => {
     expect(conversationRpcCalls()).toBe(1)
     expect(list.result.current.conversations).toHaveLength(1)
     expect(badge.result.current.data).toHaveLength(1)
-    // They share one topic per binding set: messages on the private user: topic, read marks on conversations:.
+    // All on the one private user: topic (#731), with the badge's blocked list.
     expect(mockSubscribers.get('user:me')).toHaveLength(3)
-    expect(mockSubscribers.get('conversations:me')).toHaveLength(3)
     list2.unmount()
   })
 
@@ -157,7 +156,6 @@ describe('shared conversations query', () => {
     renderHook(() => useConversations(false))
     await flush()
     expect(conversationRpcCalls()).toBe(0)
-    expect(mockSubscribers.get('conversations:me') ?? []).toHaveLength(0)
     expect(mockSubscribers.get('user:me') ?? []).toHaveLength(0)
   })
 
@@ -187,7 +185,7 @@ describe('shared conversations query', () => {
     })
     expect(list.result.current.conversations[0].unread_count).toBe(0)
     act(() => {
-      emit('conversations:me', 'conversation_members', 'UPDATE', { new: { conversation_id: 'c1', user_id: 'me', last_read_at: '2026-10-24T18:00:00.000Z' } })
+      emit('user:me', 'conversation_members', 'UPDATE', { new: { conversation_id: 'c1', user_id: 'me', last_read_at: '2026-10-24T18:00:00.000Z' } })
     })
     jest.advanceTimersByTime(1000)
     await flush()
@@ -196,7 +194,7 @@ describe('shared conversations query', () => {
     jest.advanceTimersByTime(11_000)
     act(() => {
       setQueryData<ConversationRow[]>(conversationsKey('me'), [conv({ unread_count: 2 })])
-      emit('conversations:me', 'conversation_members', 'UPDATE', { new: { conversation_id: 'c1', user_id: 'me', last_read_at: '2026-10-24T19:30:00.000Z' } })
+      emit('user:me', 'conversation_members', 'UPDATE', { new: { conversation_id: 'c1', user_id: 'me', last_read_at: '2026-10-24T19:30:00.000Z' } })
     })
     expect(list.result.current.conversations[0].unread_count).toBe(0)
     expect(conversationRpcCalls()).toBe(1)
@@ -220,7 +218,7 @@ describe('shared conversations query', () => {
   it('refetches on reconnect', async () => {
     renderHook(() => useConversations(true))
     await flush()
-    act(() => { mockSubscribers.get('conversations:me')![0].opts?.onReconnect?.() })
+    act(() => { mockSubscribers.get('user:me')![0].opts?.onReconnect?.() })
     act(() => { jest.advanceTimersByTime(500) })
     await flush()
     expect(conversationRpcCalls()).toBe(2)
@@ -273,7 +271,7 @@ describe('useMessages', () => {
 
     act(() => {
       for (let i = 3; i < 6; i++) {
-        emit('messages:c1', 'messages', 'INSERT', {
+        emit('user:me', 'messages', 'INSERT', {
           new: { id: `m${i}`, conversation_id: 'c1', sender_id: 'them', content: `n${i}`, image_url: null, reply_to_id: 'm1', created_at: `2026-10-24T20:0${i}:00.000Z`, deleted_at: null, edited_at: null },
         })
       }
@@ -291,7 +289,7 @@ describe('useMessages', () => {
   it('fetches an unknown sender once and reuses it', async () => {
     const room = renderHook(() => useMessages('c1'))
     await flush()
-    const ins = (id: string) => emit('messages:c1', 'messages', 'INSERT', {
+    const ins = (id: string) => emit('user:me', 'messages', 'INSERT', {
       new: { id, conversation_id: 'c1', sender_id: 'stranger', content: id, image_url: null, reply_to_id: null, created_at: `2026-10-24T21:00:0${id.length}.000Z`, deleted_at: null, edited_at: null },
     })
     act(() => { ins('a') })
@@ -309,7 +307,7 @@ describe('useMessages', () => {
     act(() => { jest.advanceTimersByTime(MARK_READ_DEBOUNCE_MS) })
     const before = markReadCalls()
     act(() => {
-      emit('messages:c1', 'messages', 'INSERT', {
+      emit('user:me', 'messages', 'INSERT', {
         new: { id: 'own', conversation_id: 'c1', sender_id: 'me', content: 'mine', image_url: null, reply_to_id: null, created_at: '2026-10-24T22:00:00.000Z', deleted_at: null, edited_at: null },
       })
     })
@@ -510,7 +508,7 @@ describe('chat tab badge (#146)', () => {
 
   /** What a membership UPDATE for our own row looks like on the wire. */
   const membershipEcho = (conversationId: string, lastReadAt: string) =>
-    emit('conversations:me', 'conversation_members', 'UPDATE', { new: { conversation_id: conversationId, user_id: 'me', last_read_at: lastReadAt } })
+    emit('user:me', 'conversation_members', 'UPDATE', { new: { conversation_id: conversationId, user_id: 'me', last_read_at: lastReadAt } })
 
   it('starts after the delay and counts every unread conversation', async () => {
     const badge = renderBadge()
@@ -601,7 +599,7 @@ describe('chat tab badge (#146)', () => {
     const room = renderHook(() => useMessages('c1'))
     await flush()
     act(() => { jest.advanceTimersByTime(MARK_READ_DEBOUNCE_MS) })
-    act(() => { mockSubscribers.get('conversations:me')![0].opts?.onReconnect?.() }) // a recount before the save
+    act(() => { mockSubscribers.get('user:me')![0].opts?.onReconnect?.() }) // a recount before the save
     act(() => { jest.advanceTimersByTime(500) })
     await flush()
     await releaseReads() // saved; no membership UPDATE delivered
@@ -641,7 +639,7 @@ describe('chat tab badge (#146)', () => {
     await releaseReads()
     room.unmount()
     // Any later recount (reload, foreground, reconnect) agrees.
-    act(() => { mockSubscribers.get('conversations:me')![0].opts?.onReconnect?.() })
+    act(() => { mockSubscribers.get('user:me')![0].opts?.onReconnect?.() })
     act(() => { jest.advanceTimersByTime(500) })
     await flush()
     expect(server.unread.c1).toBe(0)

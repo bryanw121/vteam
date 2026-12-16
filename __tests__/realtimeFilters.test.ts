@@ -27,7 +27,7 @@ function enclosingObject(src: string, i: number): string {
   return start === -1 || end === -1 ? '' : src.slice(start, end + 1)
 }
 
-const sources = DIRS.flatMap(d => files(join(ROOT, d))).map(f => ({ f: relative(ROOT, f), src: readFileSync(f, 'utf8') }))
+const sources = DIRS.flatMap(d => files(join(ROOT, d))).map(f => ({ f: relative(ROOT, f), src: readFileSync(f, 'utf8').replace(/\$\{[^}]*\}/g, 'x') }))
 
 /** Realtime bindings: an object with `table:` and `handler` in a file that builds RealtimeBinding values or subscribes. */
 const bindings = sources
@@ -49,6 +49,21 @@ it('every realtime binding is filtered or a private broadcast', () => {
     .filter(({ obj }) => !/\bfilter\b/.test(obj) && !/broadcast:\s*true/.test(obj))
     .map(({ f, obj }) => `${f}: ${obj.replace(/\s+/g, ' ').slice(0, 120)}`)
   expect(bad).toEqual([])
+})
+
+/**
+ * Files that may keep a Postgres-changes subscription: one screen people open, never something every
+ * signed-in app mounts. While any is open Realtime reads the change log about 10 times a second, so on
+ * Dec 16 2026 two per player cost 30% of live's database time (#731). Use a broadcast on the player's
+ * `user:` topic instead (`userBindings`).
+ */
+const POSTGRES_CHANGES: Record<string, string> = {
+  'hooks/event/useCourtQueue.ts': 'only while a Court queue is on screen',
+}
+
+it('Postgres-changes subscriptions are only on screens people open', () => {
+  const found = bindings.filter(({ obj }) => !/broadcast:\s*true/.test(obj)).map(b => b.f)
+  expect(Array.from(new Set(found)).sort()).toEqual(Object.keys(POSTGRES_CHANGES).sort())
 })
 
 it('nobody opens a Realtime channel outside lib/realtime', () => {
