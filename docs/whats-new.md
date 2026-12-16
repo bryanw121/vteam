@@ -1,5 +1,6 @@
 What's new to try:
 
+- Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.
 - Fixed: the iPhone app closing as soon as it opened.
 - On a computer, clicking VTeam at the top takes you back to Events.
 - The Cheers chart on your profile shows every skill name in full ("Passing" and "Serving" were cut off).
@@ -32,4 +33,3 @@ Tell us if anything looks off: Profile > Help & feedback.
 - With large text on, nothing gets cut off with "…" anymore on names, tournament cards, page and chat titles, your profile line, game times, club names and settings: the words wrap onto another line instead.
 - Small buttons are easier to hit on phones: the menu next to a name in chat, Like and Comment on club posts, Edit profile and a few more now catch a tap a bit around them. They look the same.
 - Joining a paid game no longer flashes "You're going" before you've paid: the pay sheet comes up first.
-- Events is easier to read: today is ringed in the day strip until you pick a day, your signed-up games scroll all the way across, a game you asked to join says "Waiting on host", and nothing shows through under the tab bar.

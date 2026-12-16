@@ -27,6 +27,8 @@ type Props = {
   menuInset?: boolean
   /** Leave out the date block: the desktop feed's day header already says the day. */
   hideDate?: boolean
+  /** Leave the venue out: a place's own page (#724) is already its name. */
+  hideVenue?: boolean
   /**
    * Open the session's sheet (#348) instead of the venue's page. The feed and search pass it;
    * without it a tap still goes straight to the sign-up link (with the venue check).
@@ -92,14 +94,14 @@ function findingLabel(finding: Exclude<SessionLinkDecision, { action: 'open' }>)
  * (≤1.5s), and asks first if it was cancelled, moved or dropped.
  */
 
-function ExternalSessionCardInner({ session, distance, menuInset = false, onOpen }: Props) {
+function ExternalSessionCardInner({ session, distance, menuInset = false, hideVenue = false, onOpen }: Props) {
   const surface = session.surface ? { label: SURFACE_LABELS[session.surface], color: SURFACE_ACCENTS[session.surface] } : null
   const timeRange = formatSessionTimeRange(session.starts_at, session.ends_at)
   // Cards show when it starts; the end is in the session sheet (Nov 30 2026).
   const startLabel = cardStartTime(session.starts_at)
   const kind = [surface?.label, session.session_type].filter(Boolean).join(' ').toLowerCase()
   const kindLabel = kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : null
-  const metaLine = [session.venue, distance, kindLabel, session.price].filter(Boolean).join(' · ')
+  const metaLine = [hideVenue ? null : session.venue, distance, kindLabel, session.price].filter(Boolean).join(' · ')
   const directLabel = signupButtonLabel(session)
   const signupLabel = onOpen ? null : directLabel
 

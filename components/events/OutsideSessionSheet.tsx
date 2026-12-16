@@ -42,12 +42,12 @@ function noticeCopy(notice: SessionLinkNotice, host: string) {
 const dateLabel = (iso: string) => cityDate(new Date(iso))
 
 /** The sheet's body for one session; keyed by id, so the venue check starts fresh per session. */
-function SessionDetails({ session, alsoOn, onPickOther, onHide }: {
+function SessionDetails({ session, alsoOn, moreHere = 0, onPickOther, onHide, onOpenPlace }: {
   session: ExternalSession
   alsoOn: ExternalSession[]
   onPickOther: (s: ExternalSession) => void
   onHide?: () => void
-}) {
+} & Pick<OutsideSessionSheetProps, 'moreHere' | 'onOpenPlace'>) {
   const today = useToday()
   const link = useOutsideSessionLink(session, 'sheet')
   const host = session.signup_url ? signupHost(session.signup_url) : 'the venue'
@@ -84,15 +84,28 @@ function SessionDetails({ session, alsoOn, onPickOther, onHide }: {
       ) : null}
       {place ? (
         <FactRow icon="location" color={theme.colors.cool} main={session.venue} sub={session.city}>
-          <TouchableOpacity
-            onPress={() => openInMaps(place)}
-            accessibilityRole="link"
-            accessibilityLabel={`${OUTSIDE_SESSION_COPY.directions} to ${place}`}
-            style={DIRECTIONS_HIT}
-            testID="outside-session-directions"
-          >
-            <Text style={shared.sessionSheetLink}>{OUTSIDE_SESSION_COPY.directions} {EXTERNAL_ARROW}</Text>
-          </TouchableOpacity>
+          <View style={shared.sessionSheetLinks}>
+            <TouchableOpacity
+              onPress={() => openInMaps(place)}
+              accessibilityRole="link"
+              accessibilityLabel={`${OUTSIDE_SESSION_COPY.directions} to ${place}`}
+              style={DIRECTIONS_HIT}
+              testID="outside-session-directions"
+            >
+              <Text style={shared.sessionSheetLink}>{OUTSIDE_SESSION_COPY.directions} {EXTERNAL_ARROW}</Text>
+            </TouchableOpacity>
+            {moreHere > 0 && onOpenPlace ? (
+              <TouchableOpacity
+                onPress={onOpenPlace}
+                accessibilityRole="link"
+                accessibilityLabel={`${OUTSIDE_SESSION_COPY.moreHere(moreHere)}, ${session.venue}`}
+                style={DIRECTIONS_HIT}
+                testID="outside-session-place"
+              >
+                <Text style={shared.sessionSheetLink}>{OUTSIDE_SESSION_COPY.moreHere(moreHere)} ›</Text>
+              </TouchableOpacity>
+            ) : null}
+          </View>
         </FactRow>
       ) : null}
       {session.price || session.level ? (
@@ -157,12 +170,14 @@ function SessionDetails({ session, alsoOn, onPickOther, onHide }: {
  * venue's note, the other dates it runs, the sign-up button (which runs the venue check), Share
  * and Hide. Opened from its card in the feed or search, or from a `/?session=<id>` link.
  */
-export function OutsideSessionSheet({ session, alsoOn, onPickOther, onDismiss, onHide, onClosed }: OutsideSessionSheetProps) {
+export function OutsideSessionSheet({ session, alsoOn, moreHere, onPickOther, onDismiss, onHide, onClosed, onOpenPlace }: OutsideSessionSheetProps) {
   return (
     <BottomSheet visible={!!session} onDismiss={onDismiss} onClosed={onClosed} accessibilityLabel={session?.title} maxWidth={560}>
       {session ? (
-        <SessionDetails key={session.id} session={session} alsoOn={alsoOn} onPickOther={onPickOther} onHide={onHide} />
+        <SessionDetails key={session.id} session={session} alsoOn={alsoOn} onPickOther={onPickOther} onHide={onHide} moreHere={moreHere} onOpenPlace={onOpenPlace} />
       ) : null}
     </BottomSheet>
   )
 }
+
+export default OutsideSessionSheet

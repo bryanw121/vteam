@@ -309,6 +309,7 @@ export const OUTSIDE_SESSION_COPY = {
   notOnVteam: `Not run on ${APP_NAME}`,
   directions: 'Directions',
   alsoOn: 'Also on',
+  moreHere: (n: number) => `${n} more here`,
   share: 'Share',
   hide: 'Hide',
   close: 'Close',
