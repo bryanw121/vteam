@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Platform, ScrollView, TouchableOpacity, View } from 'react-native'
 import { Stack, useRouter } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -21,8 +21,9 @@ import { cityToday } from '../../utils/cityTime'
 import { routes } from '../../utils/routes'
 import { hitSquare } from '../../utils/hitArea'
 import { VIEW } from '../../utils/urlViews'
+import { placesNamed } from '../../utils/place'
 import { SEARCH_MAX_CHARS, isSearchable, searchResultCount } from '../../utils/search'
-import type { SearchClubRowProps, SearchHostRowProps, SearchScope } from '../../types'
+import type { SearchClubRowProps, SearchHostRowProps, SearchPlaceRowProps, SearchScope } from '../../types'
 import { navigateBack } from '../../lib/backNav'
 
 /**
@@ -46,6 +47,7 @@ export default function SearchScreen() {
   const { recent, remember, clear } = useRecentSearches()
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null)
   const results = search.data
+  const places = useMemo(() => (results ? placesNamed(results.external, search.q) : []), [results, search.q])
   const total = results ? searchResultCount(results) : 0
 
   // A link or Back with ?q= fills the box.
@@ -178,6 +180,12 @@ export default function SearchScreen() {
 
           {results && search.enabled ? (
             <>
+              {places.length > 0 ? (
+                <View testID="search-places" style={{ marginTop: theme.spacing.md }}>
+                  <Text style={shared.subheading}>Places</Text>
+                  {places.map(p => <PlaceRow key={`${p.region}/${p.slug}`} place={p} onPress={() => { opened(); router.push(routes.place(p.region, p.slug, 'search')) }} />)}
+                </View>
+              ) : null}
               {results.events.length + results.external.length > 0 ? (
                 <View testID="search-games" style={{ marginTop: theme.spacing.md, gap: theme.spacing.sm }}>
                   <Text style={shared.subheading}>{scope === 'mine_past' ? 'Past games' : 'Games'}</Text>
@@ -219,6 +227,19 @@ function HostRow({ host, onPress }: SearchHostRowProps) {
       <View style={{ flex: 1 }}>
         <Text style={shared.body}>{name}</Text>
         <Text style={shared.caption}>{host.upcoming === 1 ? '1 upcoming game' : `${host.upcoming} upcoming games`}</Text>
+      </View>
+      <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} />
+    </TouchableOpacity>
+  )
+}
+
+function PlaceRow({ place, onPress }: SearchPlaceRowProps) {
+  return (
+    <TouchableOpacity onPress={onPress} style={shared.searchResultRow} accessibilityRole="link" accessibilityLabel={[place.name, place.city].filter(Boolean).join(', ')} testID={`search-place-${place.slug}`}>
+      <Ionicons name="location-outline" size={28} color={theme.colors.primaryText} />
+      <View style={{ flex: 1 }}>
+        <Text style={shared.body}>{place.name}</Text>
+        {place.city ? <Text style={shared.caption}>{place.city}</Text> : null}
       </View>
       <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} />
     </TouchableOpacity>

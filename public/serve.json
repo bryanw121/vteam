@@ -9,6 +9,7 @@
     { "source": "/tournament/:id", "destination": "/tournament/[id].html" },
     { "source": "/scores/:id/keep", "destination": "/scores/[id]/keep.html" },
     { "source": "/scores/:id", "destination": "/scores/[id].html" },
+    { "source": "/place/:region/:slug", "destination": "/place/[region]/[slug].html" },
     { "source": "/find-a-team/:id", "destination": "/find-a-team/[programId].html" },
     { "source": "/scorekeeper/:id/sheet", "destination": "/scorekeeper/[id]/sheet.html" },
     { "source": "/scorekeeper/:id/copy", "destination": "/scorekeeper/[id]/copy.html" },

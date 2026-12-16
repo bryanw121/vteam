@@ -649,6 +649,17 @@ cases:
     route: /find-a-team/[programId]
     manual: [mweb]
 
+  - id: FEED-12
+    title: A place's page
+    persona: guest
+    platforms: [ios, android, mweb, dweb]
+    priority: P2
+    steps: [Open an outside session; tap "more here"; tap a game; share the place; open the link]
+    expect: [The place shows its usual week, games by day and leagues; Back returns to Events; the link opens the same page signed out]
+    auto: [jest:place.test.ts]
+    route: /place/[region]/[slug]
+    manual: [mweb]
+
   - id: TRN-10
     title: Live scores and brackets from the Google Sheet app
     persona: guest

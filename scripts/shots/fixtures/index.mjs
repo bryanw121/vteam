@@ -14,7 +14,7 @@ const id = (prefix, n) => `${prefix}-0000-4000-8000-${String(n).padStart(12, '0'
 
 export const IDS = {
   /** Outside sessions (external_sessions), by fixture number. */
-  external: { sandOpenPlay: id('e6000000', 2) },
+  external: { sandOpenPlay: id('e6000000', 2), northsideNet: id('e6000000', 20) },
   club: { eastside: id('c1000000', 1), indoor: id('c1000000', 2), zilker: id('c1000000', 3), juniors: id('c1000000', 4) },
   event: {
     sundaySand: id('e1000000', 1), tuesdayIndoor: id('e1000000', 2), queensOfCourt: id('e1000000', 3), lunchPepper: id('e1000000', 4),
@@ -197,6 +197,13 @@ export function buildFixtures(now) {
     ext(5, { source_id: 'shots-2', title: 'Sand Open Play', venue: 'ATX Beach Volleyball', surface: 'sand', session_type: 'open play', price: '$8', starts_at: t.iso(7, 18, 30), ends_at: t.iso(7, 21, 0), signup_url: 'https://example.com/atxbeach', note: 'First come, first served; courts not guaranteed.' }),
   ]
 
+  // A gym with a week of its own (#724), in another city, so the Austin feed's screens don't change: three nights that repeat, one of them listed by two sources.
+  const north = { venue: 'Northside Volley', city: 'Houston', region: 'houston', surface: 'indoor', session_type: 'open play', latitude: 29.8000, longitude: -95.4000 }
+  const nights = [[1, 'Coed Net Volleyball', 20, 30, '$12', 'C / B'], [3, 'Open Gym', 19, 0, null, 'All levels'], [5, 'Weekend Pickup', 18, 0, '$10', 'All levels']]
+  nights.forEach(([d, title, h, m, price, level], i) => [0, 7].forEach((week, w) =>
+    external_sessions.push(ext(20 + i * 2 + w, { ...north, source_id: 'shots-north', title, price, level, starts_at: t.iso(d + week, h, m), ends_at: t.iso(d + week, h + 2, m), signup_url: 'https://example.com/north' }))))
+  ;[0, 7].forEach((week, w) => external_sessions.push(ext(30 + w, { ...north, source_id: 'shots-north-reclub', title: 'Northside Open Gym', price: '$10', level: 'All levels', starts_at: t.iso(3 + week, 19, 0), ends_at: t.iso(3 + week, 21, 0), signup_url: 'https://example.com/north' })))
+
   // Outside leagues and tournaments (Schelagg's programs feed).
   const day = (n) => t.iso(n, 12, 0).slice(0, 10)
   const prog = (n, f) => ({ id: `shots-program-${n}`, kind: 'league', surface: 'indoor', region: 'austin', state: 'TX', series: null, org: 'ACES', venue: 'Austin Sports Center', city: 'Austin', address: null, format: null, divisions: [], weekdays: [], registration_opens: null, waitlist_on: null, price_note: null, price_changes_on: null, status: 'open', signup_url: 'https://example.com/signup', source_url: 'https://example.com/signup', checked_at: t.ago(60 * 4), ...f })
@@ -206,6 +213,7 @@ export function buildFixtures(now) {
     prog(3, { title: 'Coed 4s Sand · Mondays', org: 'Meanwhile Brewing', surface: 'sand', venue: 'Meanwhile Brewing Co', starts_on: day(70), ends_on: day(119), weekdays: ['Monday'], registration_deadline: day(36), team_price: '$700' }),
     prog(4, { kind: 'tournament', title: 'Turkey Spikes BYO4s Sand Tourney', surface: 'sand', venue: 'ATX Beach', starts_on: day(6), ends_on: day(6), registration_deadline: day(5), team_price: '$160', individual_price: '$45' }),
     prog(5, { kind: 'tournament', title: 'Holiday Spikes Indoor (BB/B)', starts_on: day(27), ends_on: day(27), registration_deadline: day(26), team_price: '$315–415', individual_price: '$50' }),
+    prog(7, { title: 'Tuesday 6s · January', org: 'City Sports League', region: 'houston', city: 'Houston', venue: 'Northside Volley', starts_on: day(28), ends_on: day(77), weekdays: ['Tuesday'], registration_deadline: day(21), team_price: '$480' }),
     { ...prog(9, { kind: 'tournament', title: 'Texas Asian Olympics', starts_on: day(8), ends_on: day(9) }), id: 'texasao-2026-11-14' },
     prog(6, { kind: 'tournament', series: 'nagva', org: 'NAGVA', region: null, title: 'Battle of the Alamo 2026', venue: 'Mission Concepcion Sports Complex', city: 'San Antonio', starts_on: day(40), ends_on: day(41), registration_deadline: null, waitlist_on: day(38), team_price: '$650', divisions: [{ name: 'A1', cap: 12, confirmed: 7 }, { name: 'BB', cap: 24, confirmed: 20 }] }),
   ]
