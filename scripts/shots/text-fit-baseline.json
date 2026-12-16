@@ -614,17 +614,6 @@
       "text-spill": 11
     }
   },
-  "settings-hidden": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
   "settings-notifications": {
     "small@largest": {
       "text-spill": 1

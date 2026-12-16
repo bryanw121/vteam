@@ -4,7 +4,7 @@ import { useChatUnread } from '../hooks/useChatUnread'
 import { useSession } from '../contexts/session'
 import { useQuery } from '../lib/query'
 import { STALE } from '../constants'
-import { fetchUnreadCount, unreadKey } from '../hooks/notifications/inbox'
+import { fetchUnreadCount, unreadKey } from '../hooks/notifications/api'
 import { syncAppBadge } from '../lib/appBadge'
 
 /**

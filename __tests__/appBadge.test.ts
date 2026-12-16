@@ -49,6 +49,8 @@ test('reads clear pushes, the badge follows unread, and the phone never adds its
 test('signing out on a phone deletes its push token and clears the badge', () => {
   const src = readFileSync(join(__dirname, '..', 'utils/pushNotifications.ts'), 'utf8')
   const forget = src.slice(src.indexOf('export async function forgetWebPushToken'))
-  expect(forget).toMatch(/from\('push_tokens'\)\.delete\(\)\.eq\('token', token\)/)
+  expect(forget).toMatch(/deletePushToken\(token\)/)
+  const api = readFileSync(join(__dirname, '..', 'hooks/notifications/api.ts'), 'utf8')
+  expect(api).toMatch(/from\('push_tokens'\)\.delete\(\)\.eq\('token', token\)/)
   expect(forget).toMatch(/setBadgeCountAsync\(0\)/)
 })
