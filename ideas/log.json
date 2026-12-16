@@ -1229,8 +1229,9 @@
     "n": 1,
     "title": "Phone checks you can believe: fix the red nightlies, call a crash a crash, and raise a red streak once",
     "bucket": "testing",
-    "status": "proposed",
-    "summary": "4 of 5 phone nightlies red 6-8 days (TestFlight watch never green: no npm ci; Safari: location prompt since #590; iPhone shots: old sign-in copy, 0 pictures, Pillow; Android header: cause unknown). The Dec 14 iPhone run logged SIGABRT twice and filed it as environment, ~13 h before the first player crash. Crash verdict, fixes, one alert for 2 red nights."
+    "status": "approved",
+    "summary": "4 of 5 phone nightlies red 6-8 days (TestFlight watch never green: no npm ci; Safari: location prompt since #590; iPhone shots: old sign-in copy, 0 pictures, Pillow; Android header: cause unknown). The Dec 14 iPhone run logged SIGABRT twice and filed it as environment, ~13 h before the first player crash. Crash verdict, fixes, one alert for 2 red nights.",
+    "issue": 723
   },
   {
     "date": "2026-12-15",
@@ -1238,14 +1239,16 @@
     "title": "Android phones get their pushes, and Settings stops saying \"on\" when nothing can arrive",
     "bucket": "bug-fix",
     "status": "proposed",
-    "summary": "Live: Android push registration failed 5 of 5 (no google-services.json in the build, besides the missing FCM V1 key), 0 Android tokens ever, yet enablePush returns on. Add the file and key, a not-ready state with Try again, a readiness test and a per-platform health alert."
+    "summary": "Live: Android push registration failed 5 of 5 (no google-services.json in the build, besides the missing FCM V1 key), 0 Android tokens ever, yet enablePush returns on. Add the file and key, a not-ready state with Try again, a readiness test and a per-platform health alert.",
+    "note": "Bryan, Dec 15: too many words. Revised to labels only (idea2b.png); waiting for his ok to build."
   },
   {
     "date": "2026-12-15",
     "n": 3,
     "title": "Every place gets a page: what's on at your gym, and Follow to hear about new nights",
     "bucket": "competitor-gap",
-    "status": "proposed",
-    "summary": "Public /place/<region>/<slug> from any outside session: usual week, games by day, leagues, vteam games there, share, directions. Follow (PR 2) alerts only for a new kind of session. Playtomic club profile and Club Updates."
+    "status": "approved",
+    "summary": "Public /place/<region>/<slug> from any outside session: usual week, games by day, leagues, vteam games there, share, directions. Follow (PR 2) alerts only for a new kind of session. Playtomic club profile and Club Updates.",
+    "issue": 724
   }
 ]
