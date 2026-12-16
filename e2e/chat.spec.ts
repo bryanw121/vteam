@@ -12,6 +12,7 @@ import { test, expect, Page } from '@playwright/test'
 import { E2E_BASE_URL as BASE_URL } from './env'
 import { gotoReady } from './retry'
 import { tapWhenEnabled } from './press'
+import { signInE2eClient } from './eventsFixtures'
 
 const CONVO_ID = '1e473b01-c06a-48b0-9308-21b3f593f603'
 const CONVO_URL = `${BASE_URL}/chat/${CONVO_ID}`
@@ -178,6 +179,30 @@ test.describe('Chat', () => {
   })
 
   // ── 1. Chat list ───────────────────────────────────────────────────────────
+
+  // #731: read marks, the blocked list (supabase/tests/user_topic_chat.test.sql) and messages come on the player's one private channel. The node client
+  // is the same player on another device.
+  test('a chat read on another device reaches this one, with no table subscription', async ({ page }) => {
+    const joins: string[] = []
+    const got: string[] = []
+    page.on('websocket', ws => {
+      if (!ws.url().includes('/realtime/')) return
+      ws.on('framesent', f => { if (String(f.payload).includes('phx_join')) joins.push(String(f.payload)) })
+      ws.on('framereceived', f => { got.push(String(f.payload)) })
+    })
+    const { supabase, userId } = await signInE2eClient()
+    try {
+      await page.goto(CONVO_URL)
+      await expect.poll(() => got.some(f => f.includes(`realtime:user:${userId}`) && f.includes('"status":"ok"')), { timeout: 30_000 }).toBe(true)
+      const read = await supabase.rpc('mark_conversation_read', { p_conversation_id: CONVO_ID })
+      expect(read.error).toBeNull()
+      await expect.poll(() => got.some(f => f.includes('conversation_members.UPDATE')), { timeout: 20_000 }).toBe(true)
+      // An open chat list, badge and room: every channel is a broadcast, none reads the change log.
+      expect(joins.filter(f => /"postgres_changes":\s*\[\s*\{/.test(f))).toEqual([])
+    } finally {
+      await supabase.auth.signOut({ scope: 'local' })
+    }
+  })
 
   test('"Active now" section is not shown on the chat list', async ({ page }) => {
     await expect(page.getByText('Active now', { exact: false })).not.toBeVisible()

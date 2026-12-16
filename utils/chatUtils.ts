@@ -51,63 +51,45 @@ export function chatAlert(title: string, message: string): void {
 // the other's subscription).
 
 export const chatTopics = {
-  /** New / edited / deleted messages in one room. */
-  messages: (conversationId: string) => `messages:${conversationId}`,
+  /**
+   * Everything about chat that is this user's, on one private broadcast topic only they may join
+   * (`chat_topic_allowed`): new and edited messages in every conversation they are in
+   * (`broadcast_message_change`), their own read marks and their own blocked list (migration
+   * 20261216200000_user_topic_chat.sql, #731). The database sends each change to the people it is
+   * for, so its cost grows with what players do, not with how many are online. A Postgres-changes
+   * subscription here would make Realtime read the change log about 10 times a second while anyone
+   * is online (`__tests__/realtimeFilters.test.ts`).
+   */
+  user: (userId: string) => `user:${userId}`,
   /**
    * Reactions for one open room: a private broadcast topic the database sends to
    * (`broadcast_reaction_change`, migration 20261206040000_chat_broadcast.sql); only
    * members may join it (`chat_topic_allowed`).
    */
   reactions: (conversationId: string) => `chat:${conversationId}`,
-  /** The user's own read marks (`conversation_members`, filtered to them). */
-  conversations: (userId: string) => `conversations:${userId}`,
-  /**
-   * New and edited messages in every conversation the user is in, for the chat list
-   * and unread badge: a private broadcast topic only that user may join. The database
-   * sends each message to its members' topics (`broadcast_message_change`), so the
-   * cost of a message grows with the chat's size, not with how many people are online
-   * (an unfiltered Postgres-changes subscription was RLS-checked once per online player).
-   */
-  inbox: (userId: string) => `user:${userId}`,
-  /** The user's own chat_silences rows. */
-  silences: (userId: string) => `silences:${userId}`,
 } as const
 
 type Handler = RealtimeBinding['handler']
-
-export function messagesBindings(
-  conversationId: string,
-  h: { onInsert: Handler; onUpdate: Handler },
-): RealtimeBinding[] {
-  const filter = `conversation_id=eq.${conversationId}`
-  return [
-    { event: 'INSERT', table: 'messages', filter, handler: h.onInsert },
-    { event: 'UPDATE', table: 'messages', filter, handler: h.onUpdate },
-  ]
-}
+const ignore: Handler = () => {}
 
 /** Reactions in one room, broadcast by the database to `chatTopics.reactions(id)`. */
 export function reactionsBindings(h: { onChange: Handler }): RealtimeBinding[] {
   return (['INSERT', 'UPDATE', 'DELETE'] as const).map(event => ({ event, table: 'message_reactions', broadcast: true as const, handler: h.onChange }))
 }
 
-/** New and edited messages in the user's conversations, broadcast to `chatTopics.inbox(userId)`. */
-export function inboxBindings(h: { onMessageInsert: Handler; onMessageUpdate: Handler }): RealtimeBinding[] {
+/**
+ * `chatTopics.user(userId)`. The chat list, the open room and the blocked list share this one channel
+ * and each handles its own part, so every binding is always here: a topic's subscribers must pass the
+ * same set. A room gets every conversation's messages and keeps its own.
+ */
+export function userBindings(h: { onMessageInsert?: Handler; onMessageUpdate?: Handler; onMembershipUpdate?: Handler; onSilenceChange?: Handler }): RealtimeBinding[] {
   return [
-    { event: 'INSERT', table: 'messages', broadcast: true, handler: h.onMessageInsert },
-    { event: 'UPDATE', table: 'messages', broadcast: true, handler: h.onMessageUpdate },
+    { event: 'INSERT', table: 'messages', broadcast: true, handler: h.onMessageInsert ?? ignore },
+    { event: 'UPDATE', table: 'messages', broadcast: true, handler: h.onMessageUpdate ?? ignore },
+    { event: 'UPDATE', table: 'conversation_members', broadcast: true, handler: h.onMembershipUpdate ?? ignore },
+    { event: 'INSERT', table: 'chat_silences', broadcast: true, handler: h.onSilenceChange ?? ignore },
+    { event: 'DELETE', table: 'chat_silences', broadcast: true, handler: h.onSilenceChange ?? ignore },
   ]
-}
-
-/** The user's own membership rows, where `last_read_at` lives (`chatTopics.conversations(userId)`). */
-export function conversationsBindings(userId: string, h: { onMembershipUpdate: Handler }): RealtimeBinding[] {
-  return [
-    { event: 'UPDATE', table: 'conversation_members', filter: `user_id=eq.${userId}`, handler: h.onMembershipUpdate },
-  ]
-}
-
-export function silencesBindings(userId: string, h: { onChange: Handler }): RealtimeBinding[] {
-  return [{ event: '*', table: 'chat_silences', filter: `user_id=eq.${userId}`, handler: h.onChange }]
 }
 
 // ── Payload → message rows ───────────────────────────────────────────────────

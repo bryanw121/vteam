@@ -14,7 +14,7 @@ import {
   confirmSent,
   createDebouncedCall,
   mergeLatestPage,
-  messagesBindings,
+  userBindings,
   newMessageId,
   reactionsBindings,
   replySnapshotOf,
@@ -288,15 +288,15 @@ export function useMessages(conversationId: string) {
   }, [conversationId, userId, setMessages, scheduleMarkRead])
 
   const onUpdate = useCallback((payload: { new: MessageRecord }) => {
-    if (!payload.new?.id) return
+    if (!payload.new?.id || payload.new.conversation_id !== conversationId) return
     setMessages(prev => applyMessageUpdate(prev, payload.new))
-  }, [setMessages])
+  }, [conversationId, setMessages])
 
   const onReactionChange = useCallback((payload: Parameters<typeof applyReactionChange>[1]) => {
     setMessages(prev => applyReactionChange(prev, payload))
   }, [setMessages])
 
-  useRealtimeChannel(chatTopics.messages(conversationId), messagesBindings(conversationId, { onInsert, onUpdate }), { onReconnect })
+  useRealtimeChannel(userId ? chatTopics.user(userId) : null, userBindings({ onMessageInsert: onInsert, onMessageUpdate: onUpdate }), { onReconnect })
   useRealtimeChannel(chatTopics.reactions(conversationId), reactionsBindings({ onChange: onReactionChange }), { onReconnect })
 
   // ── Send (optimistic, retryable) ──────────────────────────────────────────

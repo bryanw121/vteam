@@ -10,9 +10,8 @@ import {
   applyMessageToConversations,
   applyMessageUpdateToConversations,
   chatTopics,
-  conversationsBindings,
-  inboxBindings,
   sortConversations,
+  userBindings,
 } from '../utils/chatUtils'
 import type { ConversationLookupRow, ConversationRow, MessageRecord, SenderProfile } from '../types'
 import { profileBriefKey } from './useMyProfile'
@@ -199,11 +198,9 @@ export function __resetConversationsStore(): void {
 // ── Realtime ────────────────────────────────────────────────────────────────
 
 /**
- * Keeps the shared store current from payloads. Every subscriber (Chat list,
- * badge provider) passes the same `inboxBindings` and `conversationsBindings`,
- * so they share two ref-counted channels (the private `user:<id>` broadcast
- * topic for messages, the filtered Postgres-changes one for read marks); the handlers are idempotent, so running once per
- * subscriber is harmless.
+ * Keeps the shared store current from payloads: messages and read marks on the
+ * private `user:<id>` topic (`userBindings`). Every subscriber (Chat list, badge provider) shares that
+ * one channel; the handlers are idempotent, so running once per subscriber is harmless.
  */
 export function useConversationsRealtime(userId: string | null, enabled: boolean): void {
   const key = userId ? conversationsKey(userId) : null
@@ -248,13 +245,8 @@ export function useConversationsRealtime(userId: string | null, enabled: boolean
   }, [key])
 
   useRealtimeChannel(
-    userId ? chatTopics.inbox(userId) : null,
-    inboxBindings({ onMessageInsert, onMessageUpdate }),
-    { enabled, onReconnect },
-  )
-  useRealtimeChannel(
-    userId ? chatTopics.conversations(userId) : null,
-    userId ? conversationsBindings(userId, { onMembershipUpdate }) : [],
+    userId ? chatTopics.user(userId) : null,
+    userBindings({ onMessageInsert, onMessageUpdate, onMembershipUpdate }),
     { enabled, onReconnect },
   )
 }
