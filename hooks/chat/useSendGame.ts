@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react'
-import { supabase } from '../../lib/supabase'
 import { invalidate } from '../../lib/query'
 import { toast } from '../../lib/toast'
 import { track } from '../../lib/analytics'
@@ -8,6 +7,7 @@ import { useSession } from '../../contexts/session'
 import { conversationsKey } from '../useConversations'
 import { newMessageId } from '../../utils/chatUtils'
 import { sentText } from '../../utils/sendGame'
+import { findOrCreateDm, postMessage } from './api'
 import type { SendFace } from '../../types'
 
 type SendArgs = {
@@ -16,14 +16,6 @@ type SendArgs = {
   text: string
   note: string
   to: readonly SendFace[]
-}
-
-async function conversationFor(face: SendFace): Promise<string> {
-  if (face.conversationId) return face.conversationId
-  const { data, error } = await supabase.rpc('find_or_create_dm', { other_user_id: face.userId! })
-  if (error) throw error
-  if (!data) throw new Error('find_or_create_dm returned no conversation')
-  return String(data)
 }
 
 /**
@@ -45,18 +37,16 @@ export function useSendGame() {
     try {
       await Promise.all(to.map(async face => {
         try {
-          const conversationId = await conversationFor(face)
-          const { error } = await supabase.from('messages').insert({
+          const conversationId = face.conversationId || await findOrCreateDm(face.userId!)
+          await postMessage({
             id: newMessageId(),
             conversation_id: conversationId,
             sender_id: userId,
             content: text,
             event_id: eventId,
           })
-          if (error) throw error
           if (trimmed) {
-            const res = await supabase.from('messages').insert({ id: newMessageId(), conversation_id: conversationId, sender_id: userId, content: trimmed })
-            if (res.error) throw res.error
+            await postMessage({ id: newMessageId(), conversation_id: conversationId, sender_id: userId, content: trimmed })
           }
           sent.push(face.name)
         } catch (e) {

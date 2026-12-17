@@ -1,8 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase } from '../lib/supabase'
 import { getQueryData, setQueryData, useMutation } from '../lib/query'
 import { useRealtimeChannel } from '../lib/realtime'
-import { CHAT_IMAGES_BUCKET, NETWORK_ERROR_MESSAGE } from '../constants'
+import { NETWORK_ERROR_MESSAGE } from '../constants'
 import { failedWriteMessage, isBlockedByRecipientError, isObjectionableError } from '../lib/toast'
 import { useSession } from '../contexts/session'
 import {
@@ -26,24 +25,24 @@ import {
   markConversationRead,
   profileBriefKey,
 } from './useConversations'
-import type { DebouncedCall, MessageRecord, MessageWithDetails, PendingSend, ReplySnapshot, SenderProfile } from '../types'
+import type { DebouncedCall, MessagePageRow, MessageRecord, MessageWithDetails, PendingSend, ReplySnapshot, SenderProfile } from '../types'
 import { toProfileBrief } from './profile/rules'
-import { CHAT_GAME_SELECT } from '../constants/selects'
 import { chatGameKey } from './chat/chatGameKey'
-import { chatGameFromRow, type ChatGameRow } from './chat/useChatGame'
+import { chatGameFromRow, imageExtension } from './chat/rules'
+import {
+  addReaction,
+  editMessageText,
+  fetchMessageRows,
+  fetchReplies,
+  fetchReply,
+  fetchSenderProfile,
+  markMessageDeleted,
+  MESSAGES_PAGE,
+  removeReaction,
+  sendMessageRow,
+  uploadChatImage,
+} from './chat/room/api'
 
-const PROFILE_BRIEF = 'id, username, first_name, last_name, avatar_url, selected_border'
-
-const MESSAGE_SELECT = `
-  id, conversation_id, sender_id, content, image_url, event_id, reply_to_id, created_at, deleted_at, edited_at,
-  profiles!messages_sender_id_fkey (${PROFILE_BRIEF}),
-  message_reactions (message_id, user_id, emoji, created_at)
-`
-
-// Separate select for reply-to messages — avoids the ambiguous PostgREST self-join
-const REPLY_SELECT = `id, content, image_url, deleted_at, profiles!messages_sender_id_fkey (id, username, first_name, last_name)`
-
-const PAGE_SIZE = 40
 /** markRead runs at most once per second of activity, and only for a first open or a new incoming message. */
 export const MARK_READ_DEBOUNCE_MS = 1_000
 const RECONNECT_REFRESH_DEBOUNCE_MS = 300
@@ -69,10 +68,9 @@ export function ensureSenderProfile(userId: string): Promise<SenderProfile | nul
   const inFlight = profileRequests.get(userId)
   if (inFlight) return inFlight
   const req = (async () => {
-    const { data, error } = await supabase.from('profiles').select(PROFILE_BRIEF).eq('id', userId).maybeSingle()
+    const p = await fetchSenderProfile(userId)
     profileRequests.delete(userId)
-    if (error || !data) return null
-    const p = data as SenderProfile
+    if (!p) return null
     setQueryData(profileBriefKey(userId), p)
     return p
   })()
@@ -86,8 +84,7 @@ async function attachReplyTo(rows: MessageWithDetails[]): Promise<MessageWithDet
   const missing = [...new Set(rows.filter(r => r.reply_to_id && !byId.has(r.reply_to_id)).map(r => r.reply_to_id!))]
   const fetched = new Map<string, ReplySnapshot>()
   if (missing.length) {
-    const { data } = await supabase.from('messages').select(REPLY_SELECT).in('id', missing)
-    for (const r of data ?? []) fetched.set(r.id, r as ReplySnapshot)
+    for (const r of await fetchReplies(missing)) fetched.set(r.id, r)
   }
   return rows.map(m => {
     if (!m.reply_to_id) return m
@@ -96,21 +93,8 @@ async function attachReplyTo(rows: MessageWithDetails[]): Promise<MessageWithDet
   })
 }
 
-async function fetchReply(id: string): Promise<ReplySnapshot | null> {
-  const { data } = await supabase.from('messages').select(REPLY_SELECT).eq('id', id).maybeSingle()
-  return (data as ReplySnapshot | null) ?? null
-}
-
-/**
- * A game sent in chat comes with its message (#643): the card's facts and the viewer's own row,
- * filtered to the viewer, so the card draws with its bubble instead of after two more reads each.
- */
-const MESSAGE_PAGE_SELECT = `${MESSAGE_SELECT}, game:events(${CHAT_GAME_SELECT}, my:event_attendees(status, user_id))`
-
-type GameEmbed = ChatGameRow & { my?: { status: string | null; user_id: string }[] | null }
-
 /** Puts each embedded game in the card's cache, so `useChatGame` finds it there; drops the embed from the row. */
-function seedChatGames(rows: Array<MessageWithDetails & { game?: GameEmbed | null }>, userId: string): MessageWithDetails[] {
+function seedChatGames(rows: MessagePageRow[], userId: string): MessageWithDetails[] {
   return rows.map(({ game, ...row }) => {
     if (game?.id) {
       const { my, ...facts } = game
@@ -121,17 +105,7 @@ function seedChatGames(rows: Array<MessageWithDetails & { game?: GameEmbed | nul
 }
 
 async function fetchPage(conversationId: string, userId: string | null, before?: string): Promise<MessageWithDetails[]> {
-  let query = supabase
-    .from('messages')
-    .select(userId ? MESSAGE_PAGE_SELECT : MESSAGE_SELECT)
-    .eq('conversation_id', conversationId)
-    .order('created_at', { ascending: false })
-    .limit(PAGE_SIZE)
-  if (userId) query = query.eq('game.my.user_id', userId)
-  if (before) query = query.lt('created_at', before)
-  const { data, error } = await query
-  if (error) throw error
-  const raw = (data ?? []) as unknown as Array<MessageWithDetails & { game?: GameEmbed | null }>
+  const raw = await fetchMessageRows(conversationId, userId, before)
   const rows = userId ? seedChatGames(raw, userId) : (raw as MessageWithDetails[])
   rows.forEach(r => rememberProfile(r.profiles))
   // Newest first — the order the inverted native list wants.
@@ -201,7 +175,7 @@ export function useMessages(conversationId: string) {
         if (gen !== generation.current) return
         setMessages(prev => mergeLatestPage(prev, rows))
         oldestCreatedAt.current = rows[rows.length - 1]?.created_at ?? null
-        setHasMore(rows.length === PAGE_SIZE)
+        setHasMore(rows.length === MESSAGES_PAGE)
         setLoading(false)
         if (rows.length > 0) scheduleMarkRead()
       })
@@ -226,7 +200,7 @@ export function useMessages(conversationId: string) {
         return [...prev, ...rows.filter(r => !ids.has(r.id))]
       })
       if (rows.length) oldestCreatedAt.current = rows[rows.length - 1].created_at
-      setHasMore(rows.length === PAGE_SIZE)
+      setHasMore(rows.length === MESSAGES_PAGE)
     } catch (e) {
       console.error('[useMessages] loadMore error:', (e as { message?: string })?.message)
     } finally {
@@ -243,7 +217,7 @@ export function useMessages(conversationId: string) {
       setMessages(prev => mergeLatestPage(prev, rows))
       if (!oldestCreatedAt.current) {
         oldestCreatedAt.current = rows[rows.length - 1]?.created_at ?? null
-        setHasMore(rows.length === PAGE_SIZE)
+        setHasMore(rows.length === MESSAGES_PAGE)
       }
       setError(null)
       setLoading(false)
@@ -306,10 +280,9 @@ export function useMessages(conversationId: string) {
     const gen = generation.current
     setMessages(prev => prev.map(m => (m.id === tempId ? { ...m, _sending: true, _failed: false } : m)))
 
-    let { data, error: sendError } = await supabase
-      .from('messages')
-      .insert({
-        // Client-generated, so a retry after a lost response can't post twice.
+    let saved: MessageWithDetails | null
+    try {
+      saved = await sendMessageRow({
         id: tempId,
         conversation_id: conversationId,
         sender_id: userId,
@@ -318,39 +291,27 @@ export function useMessages(conversationId: string) {
         reply_to_id: pending.replyTo?.id ?? null,
         mentions: pending.mentions,
       })
-      .select(MESSAGE_SELECT)
-      .single()
-
-    // Duplicate primary key: an earlier attempt landed but its response was
-    // lost. The message is on the server, so this send succeeded.
-    if (sendError?.code === '23505') {
-      const existing = await supabase.from('messages').select(MESSAGE_SELECT).eq('id', tempId).maybeSingle()
-      if (existing.data) {
-        data = existing.data
-        sendError = null
-      } else {
-        if (gen !== generation.current) return true
+    } catch (e) {
+      if (gen !== generation.current) return false
+      if (isObjectionableError(e) || isBlockedByRecipientError(e)) {
+        // Retrying can't help: take it out of the list and say why.
         pendingSends.current.delete(tempId)
-        setMessages(prev => prev.map(m => (m.id === tempId ? { ...m, _sending: false, _failed: false } : m)))
-        return true
+        setMessages(prev => prev.filter(m => m.id !== tempId))
+        chatAlert('Message not sent', failedWriteMessage(e))
+        return false
       }
-    }
-
-    if (gen !== generation.current) return !sendError
-    if (sendError && (isObjectionableError(sendError) || isBlockedByRecipientError(sendError))) {
-      // Retrying can't help: take it out of the list and say why.
-      pendingSends.current.delete(tempId)
-      setMessages(prev => prev.filter(m => m.id !== tempId))
-      chatAlert('Message not sent', failedWriteMessage(sendError))
-      return false
-    }
-    if (sendError || !data) {
-      console.error('[useMessages] send error:', sendError?.message)
+      console.error('[useMessages] send error:', (e as { message?: string })?.message)
       setMessages(prev => prev.map(m => (m.id === tempId ? { ...m, _sending: false, _failed: true } : m)))
       return false
     }
+    if (gen !== generation.current) return true
     pendingSends.current.delete(tempId)
-    const confirmed: MessageWithDetails = { ...(data as MessageWithDetails), reply_to: pending.replyTo }
+    if (!saved) {
+      // An earlier attempt landed but can't be read back: it is sent, so only drop the spinner.
+      setMessages(prev => prev.map(m => (m.id === tempId ? { ...m, _sending: false, _failed: false } : m)))
+      return true
+    }
+    const confirmed: MessageWithDetails = { ...saved, reply_to: pending.replyTo }
     rememberProfile(confirmed.profiles)
     setMessages(prev => confirmSent(prev, tempId, confirmed))
     applyOwnMessageToConversations(userId, confirmed, confirmed.profiles)
@@ -394,13 +355,7 @@ export function useMessages(conversationId: string) {
   // ── Edit / delete (useMutation: rollback + Alert on failure) ──────────────
   const edit = useMutation(
     async ({ id, content, editedAt }: { id: string; content: string; editedAt: string }) => {
-      const { data, error: e } = await supabase
-        .from('messages')
-        .update({ content, edited_at: editedAt })
-        .eq('id', id)
-        .select('id')
-      if (e) throw e
-      if (!data?.length) throw new Error('Message not updated')
+      await editMessageText(id, content, editedAt)
       // mutate() resolves undefined on failure, so success must return a value.
       return true
     },
@@ -423,13 +378,7 @@ export function useMessages(conversationId: string) {
 
   const remove = useMutation(
     async ({ id, deletedAt }: { id: string; deletedAt: string }) => {
-      const { data, error: e } = await supabase
-        .from('messages')
-        .update({ deleted_at: deletedAt })
-        .eq('id', id)
-        .select('id')
-      if (e) throw e
-      if (!data?.length) throw new Error('Message not deleted')
+      await markMessageDeleted(id, deletedAt)
       return true
     },
     {
@@ -460,23 +409,17 @@ export function useMessages(conversationId: string) {
 
     if (existing) {
       drop()
-      const { error: e } = await supabase
-        .from('message_reactions')
-        .delete()
-        .eq('message_id', messageId)
-        .eq('user_id', userId)
-        .eq('emoji', emoji)
-      if (e) {
+      try {
+        await removeReaction(messageId, userId, emoji)
+      } catch {
         add()
         chatAlert("Couldn't remove reaction", NETWORK_ERROR_MESSAGE)
       }
     } else {
       add()
-      const { error: e } = await supabase
-        .from('message_reactions')
-        .insert({ message_id: messageId, user_id: userId, emoji })
-      // 23505: already reacted (double tap / another device) — the optimistic state is right.
-      if (e && e.code !== '23505') {
+      try {
+        await addReaction(messageId, userId, emoji)
+      } catch {
         drop()
         chatAlert("Couldn't add reaction", NETWORK_ERROR_MESSAGE)
       }
@@ -490,23 +433,11 @@ export function useMessages(conversationId: string) {
       const response = await fetch(uri)
       const blob = await response.blob()
 
-      // Prefer the blob's MIME type (reliable on web blob/data URLs).
-      // Fall back to the file extension for native file:// URIs where blob.type may be empty.
       const mimeType = blob.type || 'image/jpeg'
-      const extFromMime = mimeType.split('/')[1]?.toLowerCase().replace('jpeg', 'jpg') ?? 'jpg'
-      const VALID_EXTS = new Set(['jpg', 'jpeg', 'png', 'gif', 'webp', 'heic'])
-      const uriExt = uri.split('?')[0].split('.').pop()?.toLowerCase()
-      const ext = (uriExt && VALID_EXTS.has(uriExt)) ? uriExt : extFromMime
 
       // Unguessable name: the bucket is private, but don't make paths enumerable either.
-      const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${ext}`
-      const { error: e } = await supabase.storage
-        .from(CHAT_IMAGES_BUCKET)
-        .upload(path, blob, { contentType: mimeType })
-      if (e) {
-        console.error('[uploadImage] storage upload failed:', e.message)
-        return null
-      }
+      const path = `${userId}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.${imageExtension(uri, mimeType)}`
+      await uploadChatImage(path, blob, mimeType)
       // The object path, not a URL: the bucket is private and viewers get
       // short-lived signed URLs (useChatImageUrl).
       return path

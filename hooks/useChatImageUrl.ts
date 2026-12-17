@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
-import { supabase } from '../lib/supabase'
-import { CHAT_IMAGES_BUCKET, CHAT_IMAGE_SIGNED_URL_TTL_SEC } from '../constants'
+import { CHAT_IMAGE_SIGNED_URL_TTL_SEC } from '../constants'
 import { chatImageRef } from '../utils/chatUtils'
+import { signChatImageUrl } from './chat/room/api'
 
 /**
  * Signed URLs for chat images, shared by every bubble and reused until shortly
@@ -24,10 +24,10 @@ async function signChatImage(path: string): Promise<string | null> {
   const running = inflight.get(path)
   if (running) return running
   const p = (async () => {
-    const { data, error } = await supabase.storage.from(CHAT_IMAGES_BUCKET).createSignedUrl(path, CHAT_IMAGE_SIGNED_URL_TTL_SEC)
-    if (error || !data?.signedUrl) return null
-    cache.set(path, { url: data.signedUrl, expiresAt: Date.now() + CHAT_IMAGE_SIGNED_URL_TTL_SEC * 1000 })
-    return data.signedUrl
+    const url = await signChatImageUrl(path)
+    if (!url) return null
+    cache.set(path, { url, expiresAt: Date.now() + CHAT_IMAGE_SIGNED_URL_TTL_SEC * 1000 })
+    return url
   })().finally(() => inflight.delete(path))
   inflight.set(path, p)
   return p

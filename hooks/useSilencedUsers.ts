@@ -1,44 +1,17 @@
 import { useCallback, useMemo } from 'react'
-import { supabase } from '../lib/supabase'
 import { getQueryData, queryKey, setQueryData, useMutation, useQuery } from '../lib/query'
 import { useRealtimeChannel } from '../lib/realtime'
 import { STALE } from '../constants/cache'
 import { NETWORK_ERROR_MESSAGE } from '../constants/copy'
 import { useSession } from '../contexts/session'
 import { chatAlert, chatTopics, userBindings } from '../utils/chatUtils'
+import { deleteSilence, fetchSilences, insertSilence } from './chat/api'
 import { scheduleInvalidate } from './useConversations'
 import type { ChatSilenceWithProfile } from '../types'
-
-const SELECT = `
-  silenced_user_id,
-  created_at,
-  profiles!chat_silences_silenced_user_id_fkey (
-    id, username, first_name, last_name, avatar_url
-  )
-`
 
 /** One query per user, shared by the Chat list, rooms, profiles, Settings → Silenced and the tab badge. */
 export function silencesKey(userId: string): string {
   return queryKey('chatSilences', userId)
-}
-
-async function fetchSilences(userId: string): Promise<ChatSilenceWithProfile[]> {
-  const { data, error } = await supabase
-    .from('chat_silences')
-    .select(SELECT)
-    .eq('user_id', userId)
-    .order('created_at', { ascending: false })
-  if (error) throw error
-  const rows = (data ?? []) as {
-    silenced_user_id: string
-    created_at: string
-    profiles: ChatSilenceWithProfile['profiles'] | NonNullable<ChatSilenceWithProfile['profiles']>[]
-  }[]
-  return rows.map(r => ({
-    silenced_user_id: r.silenced_user_id,
-    created_at: r.created_at,
-    profiles: Array.isArray(r.profiles) ? (r.profiles[0] ?? null) : r.profiles,
-  }))
 }
 
 const EMPTY: ChatSilenceWithProfile[] = []
@@ -72,10 +45,7 @@ export function useSilencedUsers() {
   const silence = useMutation(
     async (silencedUserId: string) => {
       if (!userId) throw new Error('Sign in to continue.')
-      const { error } = await supabase
-        .from('chat_silences')
-        .insert({ user_id: userId, silenced_user_id: silencedUserId })
-      if (error) throw error
+      await insertSilence(userId, silencedUserId)
     },
     {
       onMutate: silencedUserId => {
@@ -96,12 +66,7 @@ export function useSilencedUsers() {
   const unsilence = useMutation(
     async (silencedUserId: string) => {
       if (!userId) throw new Error('Sign in to continue.')
-      const { error } = await supabase
-        .from('chat_silences')
-        .delete()
-        .eq('user_id', userId)
-        .eq('silenced_user_id', silencedUserId)
-      if (error) throw error
+      await deleteSilence(userId, silencedUserId)
     },
     {
       onMutate: silencedUserId => {
