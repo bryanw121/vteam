@@ -9,7 +9,7 @@
     "UX/UI: two kinds of Back, text and square (Dec 10 idea 1)",
     "Nightly text size red 6 runs on slack only (31 entries): Dec 14 idea 2",
     "Mobile browsers red once (Dec 17): Safari job got no runner in 15 min; check tomorrow",
-    "e2e scrollRestore (Events keeps its place) failed on PR #736: no game card shown on beta in 30 s; re-run once, check whether the spec depends on the date",
+    "e2e scrollRestore (Events keeps its place) failed on PR #736: no game card shown on beta in 30 s; passed on one re-run; watch for a repeat",
     "Android push: register fails (no googleServicesFile), 0 Android tokens (Dec 15 idea 2)",
     "Server: health-alerts 33% of database time (Dec 14 idea 1); Realtime polling ends once old builds are gone (#731)",
     "Stability: 24 cases still skipped for fixture scroll (Clubs/Chat reload, Chat back, Tournaments back)"
