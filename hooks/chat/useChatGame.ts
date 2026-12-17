@@ -1,5 +1,4 @@
 import { useCallback, useState } from 'react'
-import { supabase } from '../../lib/supabase'
 import { invalidate, useQuery } from '../../lib/query'
 import { applySelf, selfStatusOf, writeSelf } from '../../lib/attendance'
 import { chatGameKey } from './chatGameKey'
@@ -11,35 +10,9 @@ import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { useSession } from '../../contexts/session'
 import { eventKeys } from '../event/keys'
 import { FEED_PREFIX } from '../feed/state'
-import type { ChatGameEvent } from '../../types'
-
-import { CHAT_GAME_SELECT } from '../../constants/selects'
-
-export type ChatGameRow = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
-
-/** The card's game from a read of `CHAT_GAME_SELECT` and the viewer's row (shared with the messages read, #643). */
-export function chatGameFromRow(row: ChatGameRow, myStatus: string | null | undefined): ChatGameEvent {
-  const { event_attendees_attending, ...rest } = row
-  return {
-    ...rest,
-    attending: Number(event_attendees_attending?.[0]?.count ?? 0),
-    my_status: myStatus === 'attending' || myStatus === 'waitlisted' || myStatus === 'requested' ? myStatus : null,
-  }
-}
+import { fetchChatGame } from './room/api'
 
 export { chatGameKey }
-
-async function fetchChatGame(eventId: string, userId: string | null): Promise<ChatGameEvent | null> {
-  const [game, mine] = await Promise.all([
-    supabase.from('events').select(CHAT_GAME_SELECT).eq('id', eventId).maybeSingle(),
-    userId
-      ? supabase.from('event_attendees').select('status').eq('event_id', eventId).eq('user_id', userId).maybeSingle()
-      : Promise.resolve({ data: null, error: null }),
-  ])
-  if (game.error) throw game.error
-  if (!game.data) return null
-  return chatGameFromRow(game.data as unknown as ChatGameRow, (mine.data as { status?: string } | null)?.status)
-}
 
 /**
  * One game sent in chat: the card's facts and the viewer's place in it. Cached per game, so the

@@ -1,19 +1,18 @@
 import { useCallback, useMemo } from 'react'
-import { supabase } from '../lib/supabase'
 import { Sentry } from '../lib/sentry'
 import { getQueryData, invalidate, queryKey, setQueryData, useFocusRefetch, useForegroundRefetch, useQuery } from '../lib/query'
 import { useRealtimeChannel } from '../lib/realtime'
 import { STALE } from '../constants/cache'
 import { useSession } from '../contexts/session'
+import { fetchConversationRow, fetchConversations, saveAllConversationsRead, saveConversationRead } from './chat/api'
 import {
   applyMembershipUpdate,
   applyMessageToConversations,
   applyMessageUpdateToConversations,
   chatTopics,
-  sortConversations,
   userBindings,
 } from '../utils/chatUtils'
-import type { ConversationLookupRow, ConversationRow, MessageRecord, SenderProfile } from '../types'
+import type { ConversationRow, MessageRecord, SenderProfile } from '../types'
 import { profileBriefKey } from './useMyProfile'
 import { clearReadPushes } from '../lib/appBadge'
 
@@ -32,12 +31,6 @@ export function conversationsKey(userId: string): string {
 
 /** Sender profiles seen in chat (`profile:<id>:brief`), so realtime rows can be built without a round trip. */
 export { profileBriefKey }
-
-export async function fetchConversations(): Promise<ConversationRow[]> {
-  const { data, error } = await supabase.rpc('get_my_conversations')
-  if (error) throw error
-  return sortConversations(((data ?? []) as ConversationRow[]).map(r => ({ ...r, unread_count: Number(r.unread_count ?? 0) })))
-}
 
 // ── Debounced refetch (shared by every subscriber of a key) ──────────────────
 
@@ -131,20 +124,25 @@ export async function markAllConversationsRead(userId: string): Promise<number> 
   unread.forEach(id => markConversationReadLocally(userId, id))
   unread.forEach(id => void clearReadPushes({ conversationId: id }))
   const epoch = sessionEpoch
-  const { data, error } = await supabase.rpc('mark_all_conversations_read')
+  let marked: number
+  try {
+    marked = await saveAllConversationsRead()
+  } catch (e) {
+    if (epoch !== sessionEpoch) return 0
+    scheduleInvalidate(key)
+    throw e
+  }
   if (epoch !== sessionEpoch) return 0
   scheduleInvalidate(key)
-  if (error) throw error
   const now = Date.now()
   unread.forEach(id => ownReads.set(id, now))
-  return Number(data ?? 0)
+  return marked
 }
 
 async function saveRead(userId: string, conversationId: string, attempt: number, epoch: number): Promise<void> {
   let failure: unknown = null
   try {
-    const { error } = await supabase.rpc('mark_conversation_read', { p_conversation_id: conversationId })
-    failure = error
+    await saveConversationRead(conversationId)
   } catch (e) {
     failure = e
   }
@@ -294,56 +292,6 @@ export function useConversations(enabled = true) {
 const EMPTY: ConversationRow[] = []
 
 // ── One conversation (chat room header) ─────────────────────────────────────
-
-const one = <T,>(v: T | T[] | null | undefined): T | null => (Array.isArray(v) ? v[0] ?? null : v ?? null)
-
-/** One header row, for a room opened before (or without) the list: one request, no message aggregates. */
-export async function fetchConversationRow(conversationId: string, myId: string): Promise<ConversationRow | null> {
-  const { data, error } = await supabase
-    .from('conversations')
-    .select(`
-      id, type, club_id, created_at,
-      clubs!conversations_club_id_fkey (name, avatar_url),
-      conversation_members!conversation_members_conversation_id_fkey (
-        user_id, last_read_at,
-        profiles!conversation_members_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border)
-      )
-    `)
-    .eq('id', conversationId)
-    .maybeSingle()
-  if (error) throw error
-  if (!data) return null
-  const row = data as ConversationLookupRow
-  const club = one(row.clubs)
-  const me = row.conversation_members.find(m => m.user_id === myId)
-  const other = row.type === 'dm' ? row.conversation_members.find(m => m.user_id !== myId) : undefined
-  const otherProfile = one(other?.profiles)
-  return {
-    conversation_id: row.id,
-    type: row.type,
-    club_id: row.club_id,
-    created_at: row.created_at,
-    last_message_id: null,
-    last_message_content: null,
-    last_message_image_url: null,
-    last_message_at: null,
-    last_message_deleted_at: null,
-    last_sender_id: null,
-    last_sender_username: null,
-    last_sender_first_name: null,
-    last_sender_last_name: null,
-    unread_count: 0,
-    other_user_id: otherProfile?.id ?? other?.user_id ?? null,
-    other_user_username: otherProfile?.username ?? null,
-    other_user_first_name: otherProfile?.first_name ?? null,
-    other_user_last_name: otherProfile?.last_name ?? null,
-    other_user_avatar_url: otherProfile?.avatar_url ?? null,
-    other_user_selected_border: otherProfile?.selected_border ?? null,
-    club_name: club?.name ?? null,
-    club_avatar_url: club?.avatar_url ?? null,
-    my_last_read_at: me?.last_read_at ?? null,
-  }
-}
 
 /**
  * The room header's conversation: read from the shared store (no request when

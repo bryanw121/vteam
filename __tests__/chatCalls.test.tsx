@@ -2,9 +2,9 @@ import React, { useEffect } from 'react'
 import { act, render } from '@testing-library/react-native'
 import { __resetQueryCache, getQueryData, setQueryData } from '../lib/query'
 import {
-  __resetConversationsStore, conversationsKey, fetchConversationRow, fetchConversations, markAllConversationsRead,
-  markConversationRead, MARK_READ_RETRY_MS, profileBriefKey,
+  __resetConversationsStore, conversationsKey, markAllConversationsRead, markConversationRead, MARK_READ_RETRY_MS, profileBriefKey,
 } from '../hooks/useConversations'
+import { fetchConversationRow, fetchConversations } from '../hooks/chat/api'
 import { ensureSenderProfile, useMessages } from '../hooks/useMessages'
 import { silencesKey, useSilencedUsers } from '../hooks/useSilencedUsers'
 import { __resetChatImageCache, useChatImageUrl } from '../hooks/useChatImageUrl'

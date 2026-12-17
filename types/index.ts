@@ -372,6 +372,9 @@ export type MentionUser = {
   displayName: string
 }
 
+/** A member as read for @mentions. */
+export type MentionProfile = { id: string; username: string; first_name: string | null; last_name: string | null }
+
 /** Comment row from Supabase with joined author profile (`profiles` null if author row missing). */
 export type EventCommentWithAuthor = EventComment & {
   profiles: Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url' | 'selected_border'> | null
@@ -1359,6 +1362,11 @@ export type ChatSilenceWithProfile = {
   silenced_user_id: string
   created_at: string
   profiles: Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> | null
+}
+
+/** A `chat_silences` row as PostgREST returns it (the profile embed may come as a list). */
+export type ChatSilenceRow = Omit<ChatSilenceWithProfile, 'profiles'> & {
+  profiles: ChatSilenceWithProfile['profiles'] | NonNullable<ChatSilenceWithProfile['profiles']>[]
 }
 
 /** Message joined with sender profile, reactions, and optional reply-to. */
@@ -3650,6 +3658,14 @@ export type ChatGameEvent = Pick<
   attending: number
   /** The viewer's own row, if any. */
   my_status: 'attending' | 'waitlisted' | 'requested' | null
+}
+
+/** A read of `CHAT_GAME_SELECT`: the card's game before its count and the viewer's place are added. */
+export type ChatGameRow = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
+
+/** A message as a room reads it: with the game sent in it and the viewer's own row in that game (#643). */
+export type MessagePageRow = MessageWithDetails & {
+  game?: (ChatGameRow & { my?: { status: string | null; user_id: string }[] | null }) | null
 }
 
 /** The card's button: join right there, or open the game page for anything with more to it. */
