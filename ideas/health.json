@@ -1,16 +1,17 @@
 {
-  "last_sha": "1538870a068d50d5122d86c23f9493f0df04411b",
-  "date": "2026-12-16",
+  "last_sha": "5b5c82b2048ec712299cfdb855949e551566db41",
+  "date": "2026-12-17",
   "findings": [
-    "Saved settings lost: cached settings row drops saved_feed_filters on any other change; next save deletes them (Dec 16 idea 1)",
-    "UX/UI: search box promises players, finds none; leagues not searched; search field 16 px vs 24 px gutter; outside sessions out of day order (Dec 16 idea 2)",
+    "iPhone app stuck on the native launch picture, 1 of 6 launches (Dec 17 idea 1); screenshots workflow red 2 runs (Dec 16 no Mac runner, Dec 17 this)",
+    "UX/UI: phone links and buttons to a tab stay on the current tab and stack copies of the tabs (Dec 17 idea 2)",
+    "UX/UI: Search rows use one generic icon for people and clubs; Chat and Clubs use initials tiles (not proposed yet)",
     "UX/UI: club edit save is silent and lands on Club updates (Dec 14 idea 3)",
-    "Nightly text size red 4 nights on slack only (34 entries; PR #728 banks 3): Dec 14 idea 2",
-    "iPhone app nightly red 1 night (Dec 16): flow 02 behind iOS 'Open in VTeam?' prompt, no crash; check tomorrow",
-    "nightly-streaks.yml had no scheduled run yet by Dec 16 12:55 CT; check tomorrow",
+    "UX/UI: two kinds of Back, text and square (Dec 10 idea 1)",
+    "Nightly text size red 6 runs on slack only (31 entries): Dec 14 idea 2",
+    "Mobile browsers red once (Dec 17): Safari job got no runner in 15 min; check tomorrow",
+    "e2e scrollRestore (Events keeps its place) failed on PR #736: no game card shown on beta in 30 s; re-run once, check whether the spec depends on the date",
     "Android push: register fails (no googleServicesFile), 0 Android tokens (Dec 15 idea 2)",
-    "Server: health-alerts 33% and Realtime polling 30% of database time (Dec 14 idea 1, Dec 16 idea 3)",
-    "Shots mock: aliased profile embeds unresolved; friendships, point_balances, badge_art, search_members unmocked",
+    "Server: health-alerts 33% of database time (Dec 14 idea 1); Realtime polling ends once old builds are gone (#731)",
     "Stability: 24 cases still skipped for fixture scroll (Clubs/Chat reload, Chat back, Tournaments back)"
   ]
 }

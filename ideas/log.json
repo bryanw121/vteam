@@ -1277,5 +1277,29 @@
     "status": "approved",
     "summary": "Realtime's change polling is 30% of live database time (502,023 calls at 6.1 ms since Nov 13), kept on by two per-player Postgres-changes subscriptions (read marks, blocked list). Broadcast both on the private user: topic chat already uses; drop the publication tables once old builds are gone.",
     "issue": 731
+  },
+  {
+    "date": "2026-12-17",
+    "n": 1,
+    "title": "The iPhone app never hangs on its logo",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "1 of 6 launches in the Dec 17 iPhone screenshots stayed on the native launch picture for about 2 minutes while the app ran under it. vteam never hides it itself; expo-router tries once. Hide it from our own loading screen with retries, no self-restart while loading, and a 20-launch count plus a launch-picture check in the nightly run. Cause narrowed, not proven."
+  },
+  {
+    "date": "2026-12-17",
+    "n": 2,
+    "title": "Links and buttons open the tab they name",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "On phones the tabs read the address only at launch (useTabAddress is web only), so Find a game in Games I played, the widget and links to Chat/Clubs/Profile stay on the current tab, and each push stacks another copy of all four tabs. 11-line prototype: follow the address on phones, one (main) screen. Guard: tabLinks test and named tabs in the iPhone screenshots."
+  },
+  {
+    "date": "2026-12-17",
+    "n": 3,
+    "title": "Remind me before sign-up closes",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "One tap on an outside league or tournament: a reminder the day before its price goes up and two days before sign-up closes, at 10 AM city time. 199 of 202 open programs have a closing date, 67 close within 30 days. program_reminders table, hourly cron, Your reminders first on Leagues. Universe has Remind Me for ticket sales; OpenSports and Volo don't."
   }
 ]

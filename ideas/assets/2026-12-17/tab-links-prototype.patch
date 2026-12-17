@@ -1,0 +1,32 @@
+diff --git a/app/(app)/(tabs)/_layout.tsx b/app/(app)/(tabs)/_layout.tsx
+index 0a8c49b8..495b41e2 100644
+--- a/app/(app)/(tabs)/_layout.tsx
++++ b/app/(app)/(tabs)/_layout.tsx
+@@ -140,7 +140,9 @@ export default function TabsLayout() {
+               },
+             };
+           }}
+-        />
++        >
++          <Stack.Screen name="(main)" dangerouslySingular />
++        </Stack>
+ 
+         <TabBar
+           activeTabIndex={activeTabIndex}
+diff --git a/hooks/nav/useTabAddress.ts b/hooks/nav/useTabAddress.ts
+index a77cf328..b5caf149 100644
+--- a/hooks/nav/useTabAddress.ts
++++ b/hooks/nav/useTabAddress.ts
+@@ -35,6 +35,12 @@ export function useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex,
+     if (onPager) noteScreen(TABS[shownTab].path)
+   }, [onPager, shownTab])
+ 
++  const native = Platform.OS !== 'web'
++  useEffect(() => {
++    if (!native || !onPager) return
++    const fromPath = TABS.findIndex(t => t.path === pathname)
++    if (fromPath >= 0) setActiveTabIndex(fromPath)
++  }, [native, onPager, pathname, setActiveTabIndex])
+   const narrowWebPager = Platform.OS === 'web' && isNarrowWeb && onPager
+   useEffect(() => {
+     if (!narrowWebPager) return

@@ -1,0 +1,37 @@
+import React from 'react'
+import { Text, View } from 'react-native'
+import { act, renderRouter, screen } from 'expo-router/testing-library'
+import { router } from 'expo-router'
+jest.mock('../components/nav/TabBar', () => ({ TabBar: () => null }))
+jest.mock('../hooks/useChatUnread', () => ({ useChatUnread: () => 0 }))
+jest.mock('../contexts/tour', () => ({ useTourShell: () => {}, useTourTarget: () => undefined }))
+jest.mock('../lib/analytics', () => ({ noteScreen: jest.fn(), track: jest.fn() }))
+jest.mock('../components/Pager', () => { const { Text } = require('react-native'); return { Pager: ({ page }: { page: number }) => <Text testID="page">{['Events','Clubs','Chat','Profile'][page]}</Text> } })
+jest.mock('../app/(app)/(tabs)/(main)/index', () => ({ __esModule: true, default: () => null }))
+jest.mock('../app/(app)/(tabs)/(main)/clubs', () => ({ __esModule: true, default: () => null }))
+jest.mock('../app/(app)/(tabs)/(main)/chat', () => ({ __esModule: true, default: () => null }))
+jest.mock('../app/(app)/(tabs)/(main)/profile/index', () => ({ __esModule: true, default: () => null }))
+import TabsLayout from '../app/(app)/(tabs)/_layout'
+import MainLayout from '../app/(app)/(tabs)/(main)/_layout'
+const N = () => <View />
+const open = (initialUrl: string) => renderRouter({
+  '(app)/(tabs)/_layout': TabsLayout, '(app)/(tabs)/(main)/_layout': MainLayout,
+  '(app)/(tabs)/(main)/index': N, '(app)/(tabs)/(main)/clubs': N, '(app)/(tabs)/(main)/chat': N, '(app)/(tabs)/(main)/profile/index': N,
+  '(app)/(tabs)/settings/history': () => <Text>history</Text>, '(app)/leagues': N,
+}, { initialUrl })
+const at = () => { const all = screen.queryAllByTestId('page'); return all.map(x => x.props.children) }
+it('probe', async () => {
+  const log: unknown[] = []
+  for (const u of ['/', '/clubs', '/chat', '/profile']) { open(u); await act(async () => {}); log.push(['cold ' + u, at(), screen.getPathname()]) }
+  open('/'); await act(async () => {})
+  for (const u of ['/clubs', '/chat', '/profile']) { await act(async () => { router.push(u as never) }); log.push(['push ' + u, at(), screen.getPathname()]) }
+  await act(async () => { router.push('/settings/history' as never) }); await act(async () => { router.push('/' as never) }); log.push(['find a game', at(), screen.getPathname()])
+  await act(async () => { router.push('/clubs' as never) }); log.push(['clubs again', at(), screen.getPathname(), router.canGoBack()])
+  console.log(log.map(l => JSON.stringify(l)).join('\n'))
+})
+it('find a game', async () => {
+  open('/profile'); await act(async () => {})
+  await act(async () => { router.push('/settings/history' as never) })
+  await act(async () => { router.push('/' as never) })
+  console.log('find a game', at(), screen.getPathname())
+})
