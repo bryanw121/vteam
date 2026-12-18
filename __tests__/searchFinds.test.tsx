@@ -17,7 +17,7 @@ import type { EventWithDetails, ExternalProgram, ExternalSession, MemberSearchRe
 
 const mockRpc = jest.fn()
 jest.mock('../lib/supabase', () => ({ supabase: { rpc: (n: string, a: unknown) => mockRpc(n, a) } }))
-jest.mock('../utils/eventCardPreviews', () => ({ attachEventCardPreviews: (e: unknown) => Promise.resolve(e) }))
+jest.mock('../hooks/feed/api', () => ({ attachEventCardPreviews: (e: unknown) => Promise.resolve(e) }))
 
 const ROOT = join(__dirname, '..')
 const EMPTY = { events: [], external: [], hosts: [], clubs: [] }

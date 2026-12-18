@@ -1,22 +1,18 @@
 import { EXTERNAL_SESSION_MAX_AGE_MS } from '../../constants'
-import { supabase } from '../../lib/supabase'
 import { hasFeedPrefetch, takeFeedPrefetch } from '../../lib/feedPrefetch'
 import { prefetchQuery } from '../../lib/query'
 import { STALE } from '../../constants/cache'
 import { BREAKPOINTS } from '../../constants/layout'
 import { feedFirstMonths } from '../../utils/feedFirstMonths'
-import { localDateKey } from '../../utils'
-import { sessionConfirmation } from '../../utils/externalFreshness'
-import { bucketByMonthKey, enumerateMonths, monthEndIso, monthStartIso } from '../../utils/monthKeys'
-import { previewsFromRows, withEventCardPreviews } from '../../utils/eventCardPreviews'
+import { enumerateMonths, monthEndIso, monthStartIso } from '../../utils/monthKeys'
 import { isFeedRpcUnavailable, parseFeedSpan } from '../../utils/feedSpan'
 import { TIMEOUT_MESSAGE } from '../../lib/serverHealth'
-import { normalizeExternalSessions, normalizeTournaments } from '../../utils/feedItems'
 import { feedMonthKey, feedState, withMonths } from './state'
 import { hydratePreviewsWhenLanded } from './previews'
 import { scheduleSnapshot, trackFirstPaint } from './startup'
-import { fetchFeedSpanQueries } from './fallback'
-import type { EventCardPreviews, EventWithDetails, ExternalSession, FeedSpanRows } from '../../types'
+import { fetchFeedSpanQueries, requestFeedSpan, storedViewerId } from './api'
+import { bucketFeed, previewsFromRows } from './rules'
+import type { EventCardPreviews, EventWithDetails, FeedSpanRows } from '../../types'
 import { markFeedReady } from '../../lib/firstScreen'
 
 // Fetching the feed: one batched span per tick, through get_feed_span or the three-query fallback.
@@ -35,31 +31,13 @@ type FeedSpanFetch = {
  */
 let feedRpcEnabled = true
 
-/** Merge the three sources, newest previews applied, sorted and bucketed by local month. Pure. */
-export function bucketFeed(
-  span: string[],
-  events: EventWithDetails[],
-  tournaments: unknown[] | null,
-  external: ExternalSession[] | null,
-  previews: EventCardPreviews,
-): Record<string, EventWithDetails[]> {
-  const combined = [
-    ...withEventCardPreviews(events, previews),
-    ...normalizeTournaments(tournaments),
-    // Outside sessions whose source hasn't been read for a week are left out (utils/externalFreshness).
-    ...normalizeExternalSessions((external ?? []).filter(s => sessionConfirmation(s, localDateKey(new Date())).state !== 'hidden')),
-  ]
-  combined.sort((a, b) => a.event_date.localeCompare(b.event_date))
-  return bucketByMonthKey(combined, span)
-}
-
 /**
  * The request app/+html.tsx started from the page's <head> for this span and
  * viewer (#184), if any: its rows, or null to fetch as usual (no match, too
  * old, or it failed: a failed prefetch never shows an error).
  */
 async function adoptFeedPrefetch(rangeStart: string, rangeEnd: string): Promise<unknown | null> {
-  const pending = takeFeedPrefetch(rangeStart, rangeEnd)
+  const pending = takeFeedPrefetch(rangeStart, rangeEnd, storedViewerId())
   if (!pending) return null
   try {
     return await pending
@@ -85,11 +63,7 @@ async function fetchFeedSpanRpc(rangeStart: string, rangeEnd: string, externalSi
     }
   }
   const startedAt = Date.now()
-  const { data, error } = await supabase.rpc('get_feed_span', {
-    p_start: rangeStart,
-    p_end: rangeEnd,
-    p_external_updated_since: externalSince,
-  })
+  const { data, error } = await requestFeedSpan(rangeStart, rangeEnd, externalSince)
   if (error) {
     // A timeout isn't a missing function: the separate queries would only wait on the same server (#289).
     if (error.message?.includes(TIMEOUT_MESSAGE)) throw new Error(TIMEOUT_MESSAGE)

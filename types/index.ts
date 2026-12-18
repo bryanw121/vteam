@@ -1364,6 +1364,12 @@ export type ChatSilenceWithProfile = {
   profiles: Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> | null
 }
 
+/** One waitlisted place, as the feed counts them (hooks/feed/api). */
+export type WaitlistRow = { event_id: string; user_id: string }
+
+/** What `get_feed_span` answered: its rows unparsed, or why it failed (hooks/feed/api). */
+export type FeedSpanAnswer = { data: unknown; error: { message: string; code?: string } | null }
+
 /** A `chat_silences` row as PostgREST returns it (the profile embed may come as a list). */
 export type ChatSilenceRow = Omit<ChatSilenceWithProfile, 'profiles'> & {
   profiles: ChatSilenceWithProfile['profiles'] | NonNullable<ChatSilenceWithProfile['profiles']>[]
