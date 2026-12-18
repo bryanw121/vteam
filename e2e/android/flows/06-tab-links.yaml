@@ -1,0 +1,47 @@
+# A link to a tab opens that tab while the app is already open (#737): on phones they all
+# stayed on the tab the player was on. The tab bar says which one is open.
+appId: com.vteamvolleyball.app
+name: Links to Clubs, Chat, Profile and Events
+tags: [guest]
+---
+- launchApp:
+    clearState: true
+- runFlow: _ready.yaml
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: clubs
+      EXPECT: ".*Clubs, current tab.*"
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: chat
+      EXPECT: ".*Chat, current tab.*"
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: profile
+      EXPECT: ".*Profile, current tab.*"
+- takeScreenshot: tab-link-profile
+# Back to Events by hand, then a link that worked before works again.
+- tapOn:
+    id: tab-events
+- extendedWaitUntil:
+    visible: ".*Events, current tab.*"
+    timeout: 15000
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: clubs
+      EXPECT: ".*Clubs, current tab.*"
+# Over a game: the link closes it and shows the tab.
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: event/${EVENT_ID}
+      EXPECT: ".*Android open play.*"
+- runFlow:
+    file: _open-link.yaml
+    env:
+      LINK: chat
+      EXPECT: ".*Chat, current tab.*"

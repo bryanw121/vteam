@@ -17,6 +17,7 @@ import { dayLabel, groupByDay } from '../../../../utils'
 import { cityToday } from '../../../../utils/cityTime'
 import { VIEW } from '../../../../utils/urlViews'
 import { routes } from '../../../../utils/routes'
+import { openTab } from '../../../../lib/openTab'
 
 /**
  * Games I played: the games you went to, or hosted, newest first, under the same day headers as
@@ -72,7 +73,7 @@ export default function ProfileHistoryScreen() {
               icon="time-outline"
               title={historyFilter === 'attended' ? 'No games yet' : 'No games hosted yet'}
               actionLabel={historyFilter === 'attended' ? 'Find a game' : 'Host a game'}
-              onAction={() => router.push(historyFilter === 'attended' ? routes.events() : routes.host())}
+              onAction={() => openTab(router, historyFilter === 'attended' ? routes.events() : routes.host(), 'push')}
               testID="history-empty"
             />
           ) : (

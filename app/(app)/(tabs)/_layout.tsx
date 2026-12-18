@@ -15,6 +15,8 @@ import { useTabAddress } from "../../../hooks/nav/useTabAddress";
 import { shouldRefreshEventsOnFocus } from "../../../utils/monthKeys";
 import { tabPressResetsStack } from "../../../utils/navShell";
 import { useTourShell } from "../../../contexts/tour";
+import { openTab } from "../../../lib/openTab";
+import { setTabAddress } from "../../../lib/tabAddress";
 
 // The pager's shell (#426): tab state, the contexts tab screens read, and the stack. The bar
 // itself is components/nav/TabBar; wide web draws the sidebar in (app)/_layout instead.
@@ -63,14 +65,24 @@ export default function TabsLayout() {
 
   // Stable callback so the TabsContext value (memoized below) doesn't change
   // identity on every render.
+  const segments = useSegments() as string[];
+  const onPager = segments.includes("(main)");
+  // On phones a switch also moves the address, so the same link works again later (#737).
+  // (The web's address follows in useTabAddress.)
+  const shown = useRef({ onPager, pathname });
+  shown.current = { onPager, pathname };
   const goToTab = useCallback((index: number) => {
     setActiveTabIndex(index);
     setTabBarHidden(false);
-  }, [setTabBarHidden]);
+    const tab = TABS[index];
+    if (Platform.OS !== "web" && shown.current.onPager && tab && shown.current.pathname !== tab.path) setTabAddress(router, tab.path);
+  }, [router, setTabBarHidden]);
 
   /** When a stack screen (settings or another user's profile) is open, switch tabs by resetting the stack to the right home route. */
   function handleTabPress(tabIndex: number) {
-    if (tabPressResetsStack(pathname)) {
+    if (Platform.OS !== "web") {
+      if (!onPager) openTab(router, TABS[tabIndex].path, "replace");
+    } else if (tabPressResetsStack(pathname)) {
       router.replace(TABS[tabIndex].path);
     }
     goToTab(tabIndex);
@@ -95,8 +107,6 @@ export default function TabsLayout() {
   // they never fetched on desktop and spun forever.
   const wideWebTabIndex = tabIndexFromPath(pathname);
 
-  const segments = useSegments() as string[];
-  const onPager = segments.includes("(main)");
   const shownTab = Platform.OS === "web" && !isNarrowWeb ? wideWebTabIndex : activeTabIndex;
   useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab });
 
@@ -140,7 +150,10 @@ export default function TabsLayout() {
               },
             };
           }}
-        />
+        >
+          {/* One copy of the four tabs on phones (#737): a link or a push to a tab comes back to it instead of stacking another. */}
+          <Stack.Screen name="(main)" dangerouslySingular={Platform.OS !== "web"} />
+        </Stack>
 
         <TabBar
           activeTabIndex={activeTabIndex}
