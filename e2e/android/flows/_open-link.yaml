@@ -2,19 +2,18 @@
 # "Open in “VTeam”?" (it can come late, see 02-guest-event-link), and wait for ${EXPECT}.
 appId: com.vteamvolleyball.app
 ---
+# Each try first leaves the phone alone for 5 s, for the reason in 02-guest-event-link.
 - openLink: vteam://${LINK}
 - retry:
-    maxRetries: 2
+    maxRetries: 3
     commands:
-      - extendedWaitUntil:
-          visible: ".*Open in.*VTeam.*"
-          timeout: 5000
-          optional: true
+      - evalScript: ${(function (t) { while (Date.now() < t) {} })(Date.now() + 5000)}
       - runFlow:
           when:
             visible: ".*Open in.*VTeam.*"
           commands:
             - tapOn: "Open"
+            - evalScript: ${(function (t) { while (Date.now() < t) {} })(Date.now() + 5000)}
       - extendedWaitUntil:
           visible: ${EXPECT}
           timeout: 20000
