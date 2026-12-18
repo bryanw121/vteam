@@ -1,7 +1,7 @@
 import type { FeedPrefetchTiming } from '../types'
 
 /** Native has no HTML head to start the feed request from (#184): nothing to take. */
-export function takeFeedPrefetch(_start: string, _end: string, _viewerId?: string | null): Promise<unknown> | null {
+export function takeFeedPrefetch(_start: string, _end: string, _viewerId: string | null): Promise<unknown> | null {
   return null
 }
 

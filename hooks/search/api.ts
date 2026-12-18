@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase'
 import { EVENT_CARD_LIST_SELECT, EVENT_CARD_MY_ATTENDANCE_SELECT } from '../../constants/events'
 import { searchMembers } from '../../lib/memberSearch'
-import { attachEventCardPreviews } from '../../utils/eventCardPreviews'
+import { attachEventCardPreviews } from '../feed/api'
 import { orderByIds, parseSearchFeed } from '../../utils/search'
 import type { EventWithDetails, MemberSearchResult, SearchResults, SearchScope } from '../../types'
 

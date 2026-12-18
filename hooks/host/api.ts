@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase'
-import type { TablesInsert } from '../../types'
+import type { TablesInsert, Tag } from '../../types'
 
 /**
  * The host form's Supabase calls (refactor 2/12, ideas/refactor-plan.md), modeled on
@@ -11,4 +11,13 @@ import type { TablesInsert } from '../../types'
 export async function insertEventTemplate(row: TablesInsert<'user_event_templates'>): Promise<void> {
   const { error } = await supabase.from('user_event_templates').insert(row)
   if (error) throw error
+}
+
+const TAG_SELECT = 'id, name, category, display_order'
+
+/** Every tag, in display order. Throws on a Supabase error so `useQuery` keeps the last good list. */
+export async function fetchTags(): Promise<Tag[]> {
+  const { data, error } = await supabase.from('tags').select(TAG_SELECT).order('display_order', { ascending: true })
+  if (error) throw error
+  return (data ?? []) as Tag[]
 }

@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase'
 import { queryKey } from '../../lib/query'
 import { EVENT_CARD_LIST_SELECT, EVENT_CARD_MY_ATTENDANCE_SELECT } from '../../constants/events'
-import { attachEventCardPreviews } from '../../utils/eventCardPreviews'
+import { attachEventCardPreviews } from '../feed/api'
 import type {
   ClubBrief, ClubDetailData, ClubListItem, ClubMembershipAction, ClubPostsData, ClubPostWithFeed,
   ClubWithDetails, CreatePollInput, EventWithDetails, OwnedClubOption, PollOptionWithVoters, PollVoter, TablesInsert, TablesUpdate,

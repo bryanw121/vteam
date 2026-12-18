@@ -3,9 +3,9 @@ import { act, render } from '@testing-library/react-native'
 import { __resetQueryCache, prefetchQuery } from '../lib/query'
 import { __resetFeedFetch, fetchFeedMonth } from '../hooks/feed/fetch'
 import { feedMonthKey, feedState } from '../hooks/feed/state'
-import { fetchMajorCities } from '../hooks/useMajorCities'
+import { attachEventCardPreviews, fetchEventCardPreviews } from '../hooks/feed/api'
+import { fetchMajorCities } from '../hooks/cities/api'
 import { useMyUpcomingEvents } from '../hooks/useMyUpcomingEvents'
-import { attachEventCardPreviews, fetchEventCardPreviews } from '../utils/eventCardPreviews'
 import type { EventWithDetails, MyUpcomingEvent } from '../types'
 
 /**

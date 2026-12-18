@@ -2,7 +2,7 @@ import { supabase } from '../lib/supabase'
 import { queryKey, useQuery } from '../lib/query'
 import { STALE } from '../constants'
 import { EVENT_CARD_LIST_SELECT } from '../constants/events'
-import { attachEventCardPreviews } from '../utils/eventCardPreviews'
+import { attachEventCardPreviews } from './feed/api'
 import type { EventWithDetails } from '../types'
 
 /** The host's soonest upcoming, uncancelled game (#227), for a finished game's page. Guests too. */
