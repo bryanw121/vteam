@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import { useNavigation, useRouter } from 'expo-router'
 import { routes } from '../../../../utils/routes'
+import { openTab } from '../../../../lib/openTab'
 
 /**
  * Settings are reached from the profile's menu cards, each at its own address
@@ -13,7 +14,7 @@ export default function SettingsIndexScreen() {
   const router = useRouter()
   useEffect(() => {
     if (navigation.canGoBack()) navigation.goBack()
-    else router.replace(routes.profile())
+    else openTab(router, routes.profile(), 'replace')
   }, [navigation, router])
   return null
 }

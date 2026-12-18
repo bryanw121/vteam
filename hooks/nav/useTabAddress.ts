@@ -26,7 +26,9 @@ type Options = {
  * - narrow web keeps the address on the tab that's showing, with that tab's filters, so a copied
  *   link opens the same tab, and back/forward or a link to another tab's path moves the pager.
  *   Replaced, not pushed: switching tabs isn't a step for Back (the wide-web sidebar does the same).
- *   Written with setTabAddress, so the tab screens stay mounted (lib/tabAddress).
+ *   Written with setTabAddress, so the tab screens stay mounted (lib/tabAddress);
+ * - phones follow the address the same way (#737): a link, a push or a button to a tab's path moves
+ *   the pager. A tab press writes it in the tabs layout (goToTab).
  */
 export function useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab }: Options) {
   const router = useRouter()
@@ -34,6 +36,13 @@ export function useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, 
   useEffect(() => {
     if (onPager) noteScreen(TABS[shownTab].path)
   }, [onPager, shownTab])
+
+  const native = Platform.OS !== 'web'
+  useEffect(() => {
+    if (!native || !onPager) return
+    const fromPath = TABS.findIndex(t => t.path === pathname)
+    if (fromPath >= 0) setActiveTabIndex(fromPath)
+  }, [native, onPager, pathname, setActiveTabIndex])
 
   const narrowWebPager = Platform.OS === 'web' && isNarrowWeb && onPager
   useEffect(() => {

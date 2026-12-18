@@ -48,3 +48,14 @@ it('a flow that opens a link taps a late iOS "Open in VTeam?" prompt inside a re
     expect(`${f}: ${src.includes('- retry:') && /Open in.*VTeam[\s\S]*tapOn: "Open"/.test(retry)}`).toBe(`${f}: true`)
   }
 })
+
+it('a link is given time with Maestro quiet, before and inside the retry', () => {
+  // Dec 18 2026: on the iPhone simulator the "Open in VTeam?" prompt, and then the link itself, came
+  // only once Maestro stopped reading the screen, and a retried wait returned at once.
+  const quiet = /- evalScript: \$\{\(function \(t\) \{ while .*Date\.now\(\) \+ 5000\)\}/
+  for (const f of readdirSync(FLOWS).filter(n => /\.yaml$/.test(n))) {
+    const src = readFileSync(join(FLOWS, f), 'utf8')
+    if (!/^\s*- openLink:/m.test(src)) continue
+    expect(`${f}: ${quiet.test(src.slice(src.indexOf('- retry:')))}`).toBe(`${f}: true`)
+  }
+})

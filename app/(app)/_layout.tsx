@@ -139,7 +139,8 @@ function AppLayoutInner() {
         contentStyle: { backgroundColor: theme.colors.background },
       }}
     >
-      <Stack.Screen name="(tabs)" options={{ headerShown: false, headerBackTitle: 'Back' }} />
+      {/* One copy of the tabs on phones, whatever is open over them (#737). */}
+      <Stack.Screen name="(tabs)" dangerouslySingular={Platform.OS !== 'web'} options={{ headerShown: false, headerBackTitle: 'Back' }} />
       <Stack.Screen name="host" options={{ title: 'Host a game', headerBackTitle: 'Events', gestureEnabled: SWIPE_NAVIGATION.back, presentation: 'modal' }} />
       {HEADERLESS_STACK_ROUTES.map(name => (
         <Stack.Screen key={name} name={name} options={{ headerShown: false, gestureEnabled: SWIPE_NAVIGATION.back }} />
