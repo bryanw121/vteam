@@ -6,6 +6,7 @@ import { feedMonthKey, feedState } from '../hooks/feed/state'
 import { attachEventCardPreviews, fetchEventCardPreviews } from '../hooks/feed/api'
 import { fetchMajorCities } from '../hooks/cities/api'
 import { useMyUpcomingEvents } from '../hooks/useMyUpcomingEvents'
+import { monthEndIso, monthStartIso } from '../utils/monthKeys'
 import type { EventWithDetails, MyUpcomingEvent } from '../types'
 
 /**
@@ -71,7 +72,9 @@ const preview = (event_id: string, user_id: string) =>
 const face = (user_id: string) =>
   ({ user_id, profiles: { id: user_id, username: `@${user_id}`, first_name: 'Ana', last_name: 'Ruiz', avatar_url: null } })
 const flush = () => act(async () => { for (let i = 0; i < 30; i++) await Promise.resolve() })
-const of = (table: string) => mockCalls.filter(c => c.startsWith(`${table}.`)).map(c => c.slice(table.length + 1))
+/** The calls on one table. Month bounds read as words: they follow the device's zone, and CI runs this in four. */
+const of = (table: string) => mockCalls.filter(c => c.startsWith(`${table}.`))
+  .map(c => c.slice(table.length + 1).replace(monthStartIso('2026-12'), '<start of December>').replace(monthEndIso('2026-12'), '<end of December>'))
 
 let warn: jest.SpyInstance
 let error: jest.SpyInstance
