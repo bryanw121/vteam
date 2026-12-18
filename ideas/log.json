@@ -1302,5 +1302,29 @@
     "bucket": "competitor-gap",
     "status": "proposed",
     "summary": "One tap on an outside league or tournament: a reminder the day before its price goes up and two days before sign-up closes, at 10 AM city time. 199 of 202 open programs have a closing date, 67 close within 30 days. program_reminders table, hourly cron, Your reminders first on Leagues. Universe has Remind Me for ticket sales; OpenSports and Volo don't."
+  },
+  {
+    "date": "2026-12-18",
+    "n": 1,
+    "title": "Open vteam once a day and your games are already there",
+    "bucket": "latency",
+    "status": "proposed",
+    "summary": "Saved Events list expires after 12 h, so next-day opens never use it (live: 18 of 22 opens within 12 h from the saved list at ~0.04 s, 0 of 10 later, ~0.8 s). Keep 7 days like the other saved copy, filter on read; prototype 1.27 s -> 0.70 s at 20 h. CI startup case with a 20-hour-old list."
+  },
+  {
+    "date": "2026-12-18",
+    "n": 2,
+    "title": "Same face everywhere",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "A player without a photo (31 of 35 live) is drawn 4 ways, and a club's colour differs between Clubs and Chat/sidebar. Initials on the name's colour via one ProfileAvatar(name), club colours in Chat, sidebar, Search (search_feed returns colors). Lint and UI consistency guards. Prototyped."
+  },
+  {
+    "date": "2026-12-18",
+    "n": 3,
+    "title": "iPhone checks that only go red for the app",
+    "bucket": "testing",
+    "status": "proposed",
+    "summary": "No Mac from GitHub (4 of 36 nightly Mac jobs; Safari Dec 17 and 18) is retried once and reported as not checked; Mac checks start 2 h apart; the game link check (6 of 11 runs red with the right screen showing) opens with simctl, waits quietly, then looks once, with a recording."
   }
 ]

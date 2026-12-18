@@ -1,0 +1,238 @@
+diff --git a/app/(app)/profile/[id].tsx b/app/(app)/profile/[id].tsx
+index 6383863..073c10e 100644
+--- a/app/(app)/profile/[id].tsx
++++ b/app/(app)/profile/[id].tsx
+@@ -1,3 +1,4 @@
++import { profileDisplayName } from '../../../utils'
+ import { useState } from 'react'
+ import { Platform, View, ScrollView, TouchableOpacity } from 'react-native'
+ import { Text } from '../../../components/ui/Text'
+@@ -148,7 +149,7 @@ export default function UserProfileDetail() {
+         >
+           <ProfileHero
+             profile={profile}
+-            avatar={<ProfileAvatar uri={avatarUri} border={profile.selected_border ?? null} size={PROFILE_HERO_AVATAR} />}
++            avatar={<ProfileAvatar uri={avatarUri} name={profileDisplayName(profile)} border={profile.selected_border ?? null} size={PROFILE_HERO_AVATAR} />}
+             actions={
+               <View style={wide ? undefined : { flex: 1 }} testID="profile-friend-action">
+                 <FriendButton userId={id} profile={profile} onMessage={showToast} />
+diff --git a/app/(app)/search.tsx b/app/(app)/search.tsx
+index 29a424b..6b8f0bd 100644
+--- a/app/(app)/search.tsx
++++ b/app/(app)/search.tsx
+@@ -7,6 +7,9 @@ import { Chip, DayHeader, EmptyState, ScreenContainer, ScreenHeader, Spinner } f
+ import { EventCard } from '../../components/EventCard'
+ import { ExternalProgramCard } from '../../components/ExternalProgramCard'
+ import { ExternalSessionCard } from '../../components/ExternalSessionCard'
++import { ProfileAvatar } from '../../components/ProfileAvatar'
++import { ClubAvatarTile } from '../../components/club/ClubListParts'
++import { profileAvatarSmallUri } from '../../utils'
+ import { SearchRow } from '../../components/search/SearchRow'
+ import { SearchSection } from '../../components/search/SearchSection'
+ import { shared, theme } from '../../constants'
+@@ -216,13 +219,13 @@ export default function SearchScreen() {
+               </SearchSection>
+               <SearchSection title={userId ? SEARCH_COPY.players : SEARCH_COPY.hosts} items={people} testID="search-players">
+                 {shown => shown.map(p => (
+-                  <SearchRow key={p.id} icon="person-circle-outline" name={profileDisplayName(p)} line={p.upcoming ? SEARCH_COPY.hosting(p.upcoming) : `@${p.username}`} testID={`search-player-${p.id}`}
++                  <SearchRow key={p.id} icon="person-circle-outline" picture={<ProfileAvatar uri={profileAvatarSmallUri(p.avatar_url)} name={profileDisplayName(p)} border={null} size={44} />} name={profileDisplayName(p)} line={p.upcoming ? SEARCH_COPY.hosting(p.upcoming) : `@${p.username}`} testID={`search-player-${p.id}`}
+                     onPress={() => { opened(); router.push(routes.profileOf(p.id)) }} />
+                 ))}
+               </SearchSection>
+               <SearchSection title={SEARCH_COPY.clubs} items={results.clubs} testID="search-clubs">
+                 {shown => shown.map(c => (
+-                  <SearchRow key={c.id} icon="people-circle-outline" name={c.name} line={[c.location_name, c.members === 1 ? '1 member' : `${c.members} members`].filter(Boolean).join(' · ')} testID={`search-club-${c.id}`}
++                  <SearchRow key={c.id} icon="people-circle-outline" picture={<ClubAvatarTile club={c} size={44} radius={14} initialsSize={17} />} name={c.name} line={[c.location_name, c.members === 1 ? '1 member' : `${c.members} members`].filter(Boolean).join(' · ')} testID={`search-club-${c.id}`}
+                     onPress={() => { opened(); router.push(routes.club(c.id)) }} />
+                 ))}
+               </SearchSection>
+diff --git a/components/EventCommentRow.tsx b/components/EventCommentRow.tsx
+index a7f4b50..002d47d 100644
+--- a/components/EventCommentRow.tsx
++++ b/components/EventCommentRow.tsx
+@@ -143,7 +143,7 @@ export function EventCommentRow({
+       <View style={[styles.row, isAnnouncement && styles.rowAnnouncement]}>
+         {indent > 0 && <View style={styles.replyLine} />}
+         <TouchableOpacity onPress={goProfile} accessibilityRole="button" accessibilityLabel={`${name} profile`} style={hitSquare(indent > 0 ? 34 : 42)}>
+-          <ProfileAvatar uri={avatarUri} border={p?.selected_border ?? null} size={indent > 0 ? 28 : 36} />
++          <ProfileAvatar uri={avatarUri} name={p ? profileDisplayName(p) : null} border={p?.selected_border ?? null} size={indent > 0 ? 28 : 36} />
+         </TouchableOpacity>
+         <View style={styles.content}>
+           {isAnnouncement && (
+diff --git a/components/ProfileAvatar.tsx b/components/ProfileAvatar.tsx
+index be9fafd..58d3e29 100644
+--- a/components/ProfileAvatar.tsx
++++ b/components/ProfileAvatar.tsx
+@@ -8,11 +8,15 @@ import { theme } from '../constants/theme'
+ import { BRONZE_RING, GOLD_GLOW, GOLD_RING } from '../constants/badges'
+ import type { Profile } from '../types'
+ import { Spinner } from './ui/Spinner'
++import { Text } from './ui/Text'
++import { clubInitials, nameColor } from '../utils/nameTile'
+ 
+ const RING = 3
+ 
+ type Props = {
+   uri: string | null
++  /** Whose picture it is: without a photo, their initials on their colour. */
++  name?: string | null
+   border: Profile['selected_border']
+   size: number
+   /** Show a spinner in place of the picture (an upload or lookup in flight). */
+@@ -78,16 +82,18 @@ function GoldBorder({ children, outerSize }: { children: React.ReactNode; outerS
+  * when viewing any profile); the owner's own profile passes `onPress` /
+  * `onDelete` to make the picture changeable and removable.
+  */
+-export function ProfileAvatar({ uri, border, size, loading = false, onPress, onDelete }: Props) {
++export function ProfileAvatar({ uri, name, border, size, loading = false, onPress, onDelete }: Props) {
+   const ring = RING
+   const outerSize = size + ring * 2
+ 
+   const picture = (
+-    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: theme.colors.border, alignItems: 'center', justifyContent: 'center' }}>
++    <View style={{ width: size, height: size, borderRadius: size / 2, overflow: 'hidden', backgroundColor: name && !uri ? nameColor(name) : theme.colors.border, alignItems: 'center', justifyContent: 'center' }}>
+       {loading ? (
+         <Spinner color={theme.colors.primaryText} />
+       ) : uri ? (
+         <Image source={{ uri }} style={{ width: size, height: size }} contentFit="cover" transition={200} accessibilityIgnoresInvertColors />
++      ) : name ? (
++        <Text style={{ fontFamily: theme.fonts.display, fontSize: Math.max(11, Math.round(size * 0.38)), color: theme.colors.white }} maxFontSizeMultiplier={1}>{clubInitials(name)}</Text>
+       ) : (
+         <Ionicons name="person" size={Math.round(size * 0.45)} color={theme.colors.subtext} />
+       )}
+diff --git a/components/chat/ChatListParts.tsx b/components/chat/ChatListParts.tsx
+index 3d11633..d111137 100644
+--- a/components/chat/ChatListParts.tsx
++++ b/components/chat/ChatListParts.tsx
+@@ -5,6 +5,8 @@ import { UnreadPip } from '../ui/UnreadPip'
+ import { ClubAvatarTile, InitialsTile } from '../club/ClubListParts'
+ import type { ConversationRow } from '../../types'
+ 
++import { useSession } from '../../contexts/session'
++import { useMyClubsBrief } from '../../hooks/useMyClubsBrief'
+ type RowProps = {
+   row: ConversationRow
+   title: string
+@@ -25,6 +27,8 @@ function RowUnread({ count }: { count: number }) {
+ /** A club's chat as a tile in the sideways row at the top of Chat (Party invite layout). */
+ export function ClubChatTile({ row, title, preview, onPress }: Omit<RowProps, 'avatarUri' | 'time' | 'onSilence'>) {
+   const unread = row.unread_count ?? 0
++  const { userId } = useSession()
++  const mine = useMyClubsBrief(userId, true).find(c => c.id === row.club_id)
+   return (
+     <Pressable
+       onPress={onPress}
+@@ -34,7 +38,7 @@ export function ClubChatTile({ row, title, preview, onPress }: Omit<RowProps, 'a
+       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.tile, (pressed || hovered) && { opacity: 0.85 }]}
+     >
+       <View>
+-        <ClubAvatarTile club={{ name: title, avatar_url: row.club_avatar_url }} size={TILE} radius={24} />
++        <ClubAvatarTile club={{ name: title, avatar_url: row.club_avatar_url, colors: (mine as any)?.colors, color_layout: (mine as any)?.color_layout }} size={TILE} radius={24} />
+         {unread > 0 && <View style={styles.tilePip}><RowUnread count={unread} /></View>}
+       </View>
+       <Text style={styles.tileName} numberOfLines={2}>{title}</Text>
+diff --git a/components/event/EventSummary.tsx b/components/event/EventSummary.tsx
+index 195d0ae..d4e81dc 100644
+--- a/components/event/EventSummary.tsx
++++ b/components/event/EventSummary.tsx
+@@ -127,7 +127,7 @@ function HostLine({ h, title, sub, size, onOpenProfile, onMessage }: { h: EventH
+         {...profilePrefetchProps(h.id)}
+         style={shared.evHostWho}
+       >
+-        <ProfileAvatar uri={profileAvatarSmallUri(h.avatarUrl)} border={h.border ?? null} size={size} />
++        <ProfileAvatar uri={profileAvatarSmallUri(h.avatarUrl)} name={h.name} border={h.border ?? null} size={size} />
+         <View style={{ flex: 1 }}>
+           <Text style={shared.evCardTitle}>{title}</Text>
+           <Text style={shared.evCardMeta}>{sub}</Text>
+diff --git a/components/event/people/RosterCard.tsx b/components/event/people/RosterCard.tsx
+index 9a1ac54..c5a3903 100644
+--- a/components/event/people/RosterCard.tsx
++++ b/components/event/people/RosterCard.tsx
+@@ -111,7 +111,7 @@ export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: Rost
+       {...dragProps(ctx, profile.id)}
+       locked={team.pinned && !!team.color}
+       noShow={noShow}
+-      avatar={<ProfileAvatar uri={profileAvatarSmallUri(profile.avatar_url)} border={profile.selected_border ?? null} size={34} />}
++      avatar={<ProfileAvatar uri={profileAvatarSmallUri(profile.avatar_url)} name={name} border={profile.selected_border ?? null} size={34} />}
+       title={name}
+       details={(
+         <>
+diff --git a/components/eventCard/AttendeeStack.tsx b/components/eventCard/AttendeeStack.tsx
+index 1b3e677..e73a0b1 100644
+--- a/components/eventCard/AttendeeStack.tsx
++++ b/components/eventCard/AttendeeStack.tsx
+@@ -2,7 +2,8 @@ import React from 'react'
+ import { View } from 'react-native'
+ import { Image } from 'expo-image'
+ import { Text } from '../ui/Text'
+-import { shared } from '../../constants'
++import { nameColor } from '../../utils/nameTile'
++import { theme, shared } from '../../constants'
+ import { profileAvatarSmallUri, profileDisplayName } from '../../utils'
+ import type { EventCardModel, EventCardVariant } from '../../types'
+ 
+@@ -18,10 +19,10 @@ export function AttendeeStack({ previews, overflow, variant }: Props) {
+         const uri = profileAvatarSmallUri(p.profiles?.avatar_url)
+         const initial = p.profiles ? profileDisplayName(p.profiles).charAt(0).toUpperCase() : '?'
+         return (
+-          <View key={p.user_id} style={[hero ? shared.ecAvatarHero : shared.ecAvatarRow, { marginLeft: i > 0 ? (hero ? -8 : -7) : 0 }]}>
++          <View key={p.user_id} style={[hero ? shared.ecAvatarHero : shared.ecAvatarRow, { marginLeft: i > 0 ? (hero ? -8 : -7) : 0 }, !uri && p.profiles ? { backgroundColor: nameColor(profileDisplayName(p.profiles)) } : null]}>
+             {uri
+               ? <Image source={{ uri }} style={hero ? shared.ecAvatarImageHero : shared.ecAvatarImageRow} contentFit="cover" transition={150} />
+-              : <Text style={shared.ecAvatarInitial}>{initial}</Text>}
++              : <Text style={[shared.ecAvatarInitial, { color: theme.colors.white }]}>{initial}</Text>}
+           </View>
+         )
+       })}
+diff --git a/components/profile/FriendRow.tsx b/components/profile/FriendRow.tsx
+index 52dbc6b..44577b0 100644
+--- a/components/profile/FriendRow.tsx
++++ b/components/profile/FriendRow.tsx
+@@ -1,3 +1,4 @@
++import { ProfileAvatar } from '../ProfileAvatar'
+ import { Image, Pressable, View } from 'react-native'
+ import Ionicons from '@expo/vector-icons/Ionicons'
+ import { Text } from '../ui/Text'
+@@ -26,12 +27,7 @@ export function FriendRow({ profile, caption, onPress, children, footer, last, t
+         accessibilityRole={onPress ? 'link' : undefined}
+         style={({ pressed }) => ({ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, opacity: pressed ? 0.7 : 1 })}
+       >
+-        <View style={{
+-          width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, overflow: 'hidden',
+-          backgroundColor: theme.colors.border, alignItems: 'center', justifyContent: 'center',
+-        }}>
+-          {uri ? <Image source={{ uri }} style={{ width: AVATAR, height: AVATAR }} /> : <Ionicons name="person" size={22} color={theme.colors.subtext} />}
+-        </View>
++        <ProfileAvatar uri={uri} name={profile ? profileDisplayName(profile) : null} border={null} size={AVATAR} />
+         <View style={{ flex: 1, minWidth: 0 }}>
+           <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.md, color: theme.colors.text }}>
+             {profile ? profileDisplayName(profile) : 'Unknown'}
+diff --git a/components/search/SearchRow.tsx b/components/search/SearchRow.tsx
+index 4c65c24..5a9979a 100644
+--- a/components/search/SearchRow.tsx
++++ b/components/search/SearchRow.tsx
+@@ -5,10 +5,10 @@ import { shared, theme } from '../../constants'
+ import type { SearchRowProps } from '../../types'
+ 
+ /** A player, place or club on Search: icon, name, one muted line, chevron. */
+-export function SearchRow({ icon, name, line, onPress, testID }: SearchRowProps) {
++export function SearchRow({ icon, name, line, onPress, testID, picture }: SearchRowProps) {
+   return (
+     <TouchableOpacity onPress={onPress} style={shared.searchResultRow} accessibilityRole="link" accessibilityLabel={[name, line].filter(Boolean).join(', ')} testID={testID}>
+-      <Ionicons name={icon} size={28} color={theme.colors.primaryText} />
++      {picture ?? <Ionicons name={icon} size={28} color={theme.colors.primaryText} />}
+       <View style={{ flex: 1 }}>
+         <Text style={shared.body}>{name}</Text>
+         {line ? <Text style={shared.caption}>{line}</Text> : null}
+diff --git a/types/index.ts b/types/index.ts
+index 6d5aea8..7c24145 100644
+--- a/types/index.ts
++++ b/types/index.ts
+@@ -529,6 +529,7 @@ export type SearchFeedResult = { events: string[]; external: ExternalSession[];
+ export type SearchPerson = SearchHost
+ 
+ export type SearchRowProps = {
++  picture?: import('react').ReactNode
+   icon: import('react').ComponentProps<typeof import('@expo/vector-icons/Ionicons').default>['name']
+   name: string
+   line?: string | null
