@@ -1291,8 +1291,9 @@
     "n": 2,
     "title": "Links and buttons open the tab they name",
     "bucket": "bug-fix",
-    "status": "proposed",
-    "summary": "On phones the tabs read the address only at launch (useTabAddress is web only), so Find a game in Games I played, the widget and links to Chat/Clubs/Profile stay on the current tab, and each push stacks another copy of all four tabs. 11-line prototype: follow the address on phones, one (main) screen. Guard: tabLinks test and named tabs in the iPhone screenshots."
+    "status": "approved",
+    "summary": "On phones the tabs read the address only at launch (useTabAddress is web only), so Find a game in Games I played, the widget and links to Chat/Clubs/Profile stay on the current tab, and each push stacks another copy of all four tabs. 11-line prototype: follow the address on phones, one (main) screen. Guard: tabLinks test and named tabs in the iPhone screenshots.",
+    "issue": 737
   },
   {
     "date": "2026-12-17",
