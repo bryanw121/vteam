@@ -151,7 +151,7 @@ export function ClubStyleEditor({ club, avatarUri, saving, onSave }: Props) {
         <View style={styles.preview} testID="club-style-preview">
           <View style={styles.previewBand}>
             <ClubPaint colors={colors} layout={layout} />
-            <Text style={styles.previewName} numberOfLines={1}>{club.name}</Text>
+            <Text style={styles.previewName}>{club.name}</Text>
           </View>
           <View style={{ padding: theme.spacing.sm }}>
             <Text style={styles.previewTitle}>{CLUB_STYLE_COPY.previewTitle}</Text>
@@ -192,7 +192,7 @@ const styles = StyleSheet.create({
   layoutTile: { width: '100%', height: 40, borderRadius: theme.radius.sm, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
   layoutName: { fontSize: theme.font.size.sm, color: theme.colors.subtext },
   preview: { borderRadius: theme.radius.md, overflow: 'hidden', backgroundColor: theme.colors.background },
-  previewBand: { minHeight: 44, justifyContent: 'center', paddingHorizontal: theme.spacing.sm },
+  previewBand: { minHeight: 44, justifyContent: 'center', paddingHorizontal: theme.spacing.sm, paddingVertical: theme.spacing.xs },
   previewName: { color: theme.colors.white, fontSize: theme.font.size.smd, fontWeight: theme.font.weight.semibold },
   previewTitle: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.bold, color: theme.colors.text },
 })

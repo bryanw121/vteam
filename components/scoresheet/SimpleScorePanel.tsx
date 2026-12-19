@@ -81,7 +81,7 @@ export function SimpleScorePanel({ top }: { top: ReactNode }) {
             testID="simple-settings"
           >
             <Ionicons name="options-outline" size={18} color={theme.colors.subtextStrong} />
-            <Text style={[shared.body, { flex: 1, color: theme.colors.subtextStrong }]} numberOfLines={2}>
+            <Text style={[shared.body, { flex: 1, color: theme.colors.subtextStrong }]}>
               {formatLabel} · {name(match.firstServe)} serves first
             </Text>
             <Text style={[shared.body, { color: theme.colors.primaryText, fontFamily: theme.fonts.bodySemiBold }]}>Change</Text>

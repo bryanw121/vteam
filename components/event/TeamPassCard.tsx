@@ -68,8 +68,10 @@ export function TeamPassCard({ pay, eventDate, cancelled, tournament, hostName, 
               {spot.kind === 'player'
                 ? <ProfileAvatar uri={spot.player?.avatar_url ?? null} border={null} size={24} />
                 : <Ionicons name={open ? 'person-add-outline' : 'person-circle-outline'} size={24} color={open ? theme.colors.subtext : theme.colors.text} aria-hidden />}
-              <Text style={[styles.name, open && styles.open]} numberOfLines={1}>{open ? TEAM_COPY.open : spot.first_name}</Text>
-              {spot.kind === 'player' && <Text style={styles.tag}>{PLUS_ONE_COPY.onVteam}</Text>}
+              <View style={styles.who}>
+                <Text style={[styles.name, open && styles.open]}>{open ? TEAM_COPY.open : spot.first_name}</Text>
+                {spot.kind === 'player' && <Text style={styles.tag}>{PLUS_ONE_COPY.onVteam}</Text>}
+              </View>
               {editable && <Ionicons name="create-outline" size={18} color={theme.colors.subtext} aria-hidden />}
             </Pressable>
           )
@@ -184,7 +186,9 @@ const styles = StyleSheet.create({
   title: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.bold, color: theme.colors.text },
   note: { fontSize: theme.font.size.smd, color: theme.colors.subtext },
   row: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, minHeight: 44 },
-  name: { flex: 1, fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
+  /** The tag drops under the name when both don't fit (big text, #605). */
+  who: { flex: 1, minWidth: 0, flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: theme.spacing.sm },
+  name: { flexGrow: 1, flexShrink: 1, fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
   open: { color: theme.colors.subtext, fontWeight: theme.font.weight.regular },
   label: { fontSize: theme.font.size.sm, color: theme.colors.subtext },
   tag: { fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText },

@@ -2825,6 +2825,9 @@ export type TextSizeOption = {
   scale: number
 }
 
+/** A row whose button drops under its words at bigger text sizes (`useWrappingRow`, #605). */
+export type WrappingRow = { row: import('react-native').ViewStyle | null; words: import('react-native').ViewStyle }
+
 export type TextScaleContextValue = {
   /** The chosen setting. */
   size: TextSizeId

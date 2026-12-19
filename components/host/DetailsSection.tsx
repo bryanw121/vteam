@@ -70,7 +70,7 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
           ) : pay.link ? (
             <View style={styles.picked} testID="event-pay-product">
               <View style={{ flex: 1 }}>
-                <Text style={styles.pickedTitle} numberOfLines={2}>{pay.link.productTitle}</Text>
+                <Text style={styles.pickedTitle}>{pay.link.productTitle}</Text>
                 <Text style={shared.caption}>{`${formatCents(pay.link.priceCents)} · ${stores.find(st => st.id === pay.link?.storeId)?.name ?? 'Squarespace'}`}</Text>
               </View>
               <Button label={PAY_FORM_COPY.change} variant="ghost" size="sm" fullWidth={false} onPress={() => setPicking(true)} testID="event-pay-change" />
@@ -150,7 +150,7 @@ function TeamPassBlock({ pay, storeName, onPick }: { pay: HostDetailsSectionProp
         <>
           <View style={styles.picked}>
             <View style={{ flex: 1 }}>
-              <Text style={styles.pickedTitle} numberOfLines={2}>{team.productTitle}</Text>
+              <Text style={styles.pickedTitle}>{team.productTitle}</Text>
               <Text style={shared.caption}>{`${formatCents(team.priceCents)} · ${storeName ?? 'Squarespace'}`}</Text>
             </View>
             <Button label={PAY_FORM_COPY.change} variant="ghost" size="sm" fullWidth={false} onPress={onPick} testID="event-pay-team-change" />

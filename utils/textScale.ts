@@ -2,7 +2,7 @@ import { StyleSheet } from 'react-native'
 import type { StyleProp, TextStyle } from 'react-native'
 import { theme } from '../constants/theme'
 import { DEFAULT_TEXT_SIZE, MAX_TEXT_SCALE, TEXT_SIZE_OPTIONS } from '../constants/textSize'
-import type { TextSizeId } from '../types'
+import type { TextSizeId, WrappingRow } from '../types'
 
 /** A stored value, or the default when it is missing or unknown. */
 export function parseTextSize(raw: unknown): TextSizeId {
@@ -157,4 +157,10 @@ export function withDefaultFamily(style: StyleProp<TextStyle>, inherited: string
 /** The file a Text resolves to, so its nested Text can tell when a weight needs a heavier one. */
 export function resolvedFamily(style: StyleProp<TextStyle>, inherited: string | null = null): string | null {
   return (StyleSheet.flatten(withDefaultFamily(style, inherited)) as TextStyle | undefined)?.fontFamily ?? inherited
+}
+
+/** The row and words styles of `useWrappingRow`. At Default and smaller the row is what it always was: one line. */
+export function wrappingRow(scale: number, words: number, fixed = 0): WrappingRow {
+  if (scale <= 1) return { row: null, words: { flex: 1 } }
+  return { row: { flexWrap: 'wrap' }, words: { flexGrow: 1, flexShrink: 1, flexBasis: Math.round(fixed + words * scale) } }
 }

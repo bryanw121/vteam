@@ -15,6 +15,12 @@ export const TEXT_FIT_RULES = {
   'page-overflow': 'The page scrolls sideways (wider than the window) at this text size.',
 }
 
+/**
+ * Previews that keep their "…" on purpose, by the testID on the text itself: the rest of a chat's
+ * last message is one tap away, and a long host note has "More" under it. Nothing else is skipped.
+ */
+export const KEPT_PREVIEWS = ['conversation-preview', 'event-note']
+
 /** The viewports the check opens: the 320-px phone, a 390-px phone and desktop (capture.mjs VIEWPORTS). */
 export const TEXT_FIT_VIEWPORTS = ['small', 'mobile', 'desktop']
 
@@ -50,7 +56,7 @@ export function judgeTextFit(m) {
     const list = (examples[rule] ??= [])
     if (list.length < 3) list.push(example)
   }
-  for (const t of m.clamped ?? []) add('text-clamped', `"${t.text}"`)
+  for (const t of m.clamped ?? []) if (!KEPT_PREVIEWS.includes(t.id)) add('text-clamped', `"${t.text}"`)
   for (const t of m.spills ?? []) add('text-spill', `"${t.text}" ${t.how}`, `text-spill|${t.text}`)
   for (const t of m.svgCut ?? []) add('svg-text-cut', `"${t.text}" past its drawing by ${t.by}px`, `svg-text-cut|${t.text}`)
   for (const t of m.covered ?? []) add('text-covered', `"${t.text}" under "${t.by}"`, `text-covered|${t.text}`)
@@ -166,7 +172,7 @@ export const MEASURE_TEXT_FIT = () => {
     if (isClamped) {
       const cutX = el.scrollWidth - el.clientWidth
       const cutY = el.scrollHeight - el.clientHeight
-      if (cutX > 1 || cutY > slackY) clamped.push({ text })
+      if (cutX > 1 || cutY > slackY) clamped.push({ text, id: el.getAttribute('data-testid') })
       continue
     }
     // Where the words themselves are drawn, which can run past the box that holds them. Word by

@@ -1,7 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { Button } from '../Button'
 import { shared, theme } from '../../constants'
 import { BRING_COPY } from '../../constants/bringItems'
@@ -25,6 +25,8 @@ const STATUS_STYLE = { ok: shared.bringStatusOk, need: shared.bringStatusNeed, m
  * bringing what, and one button per item. Hidden when the event has no list.
  */
 export function BringListCard({ items, viewer, pending, onClaim, onRelease, onSignIn }: Props) {
+  // The button drops under the item when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(60)
   if (items.length === 0) return null
   const { covered, total } = bringCoverage(items)
   const anyMine = items.some(i => bringItemAction(i, viewer).kind === 'release')
@@ -39,7 +41,7 @@ export function BringListCard({ items, viewer, pending, onClaim, onRelease, onSi
         const status = bringItemStatus(item, viewer.userId)
         const done = item.claimed >= item.quantity
         return (
-          <View key={item.id} style={shared.bringRow} testID="bring-item">
+          <View key={item.id} style={[shared.bringRow, wraps.row]} testID="bring-item">
             <View style={shared.bringIcon}>
               <Ionicons
                 name={done ? 'checkmark-circle' : item.required ? 'alert-circle-outline' : 'ellipse-outline'}
@@ -47,7 +49,7 @@ export function BringListCard({ items, viewer, pending, onClaim, onRelease, onSi
                 color={done ? theme.colors.success : item.required ? theme.colors.warning : theme.colors.primaryText}
               />
             </View>
-            <View style={{ flex: 1, minWidth: 0 }}>
+            <View style={[wraps.words, { minWidth: 0 }]}>
               <Text style={shared.bringLabel}>
                 {item.label}{item.quantity > 1 ? ` · ${item.quantity}` : ''}
               </Text>

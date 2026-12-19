@@ -3,7 +3,7 @@ import React, { useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { hitV } from '../../utils/hitArea'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { IconTile } from '../ui/FactRow'
 import { TimePill } from '../ui'
 import { ProfileAvatar } from '../ProfileAvatar'
@@ -121,13 +121,15 @@ const MESSAGE_HIT = hitV(36)
 
 function HostLine({ h, title, sub, size, onOpenProfile, onMessage }: { h: EventHostNoteProps['hosts'][number]; title: string; sub: string; size: number; onOpenProfile: (id: string) => void; onMessage: (id: string) => void }) {
   const offline = useNeedsConnection()
+  // Message drops under the name when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(70, size + 10)
   return (
-    <View style={shared.evHostRow}>
+    <View style={[shared.evHostRow, wraps.row]}>
       <TouchableOpacity
         activeOpacity={h.isMe ? 1 : 0.75}
         onPress={h.isMe ? undefined : () => onOpenProfile(h.id)}
         {...profilePrefetchProps(h.id)}
-        style={shared.evHostWho}
+        style={[shared.evHostWho, wraps.words]}
       >
         <ProfileAvatar uri={profileAvatarSmallUri(h.avatarUrl)} border={h.border ?? null} size={size} />
         <View style={{ flex: 1 }}>
@@ -161,7 +163,7 @@ export function EventHostNote({ hosts, description, onOpenProfile, onMessage }: 
         onOpenProfile={onOpenProfile}
         onMessage={onMessage}
       />
-      {description ? <LinkedText text={description} style={shared.evNote} numberOfLines={long && !open ? 3 : 0} /> : null}
+      {description ? <LinkedText text={description} style={shared.evNote} numberOfLines={long && !open ? 3 : 0} testID="event-note" /> : null}
       {long && (
         <TouchableOpacity onPress={() => setOpen(o => !o)} accessibilityRole="button" hitSlop={8} style={shared.evMore}>
           <Text style={shared.evTileLinkText}>{open ? 'Less' : 'More'}</Text>

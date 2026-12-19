@@ -84,8 +84,8 @@ export function PersonRow({ person, nameOverride, meta, metaWarn, value, online,
         {online ? <View style={s.onlineDot} /> : null}
       </View>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[s.rowLabel, { fontFamily: theme.fonts.bodySemiBold }]} numberOfLines={1}>{name}</Text>
-        <Text style={s.note} numberOfLines={2}>
+        <Text style={[s.rowLabel, { fontFamily: theme.fonts.bodySemiBold }]}>{name}</Text>
+        <Text style={s.note}>
           {meta}
           {metaWarn ? <Text style={[s.note, { color: theme.colors.warning }]}>{` · ${metaWarn}`}</Text> : null}
         </Text>

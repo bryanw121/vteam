@@ -1,7 +1,7 @@
 import { Pressable, ScrollView, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../../../../components/ui/Text'
+import { Text, useWrappingRow } from '../../../../components/ui/Text'
 import { ScreenContainer } from '../../../../components/ui'
 import { MatchRow } from '../../../../components/scoresheet/MatchRow'
 import { useSavedMatches } from '../../../../hooks/useSavedMatches'
@@ -15,6 +15,8 @@ export default function ExperimentalFeaturesScreen() {
   const router = useRouter()
   const { tabBarHeight } = useTabsShell()
   const { live } = useSavedMatches()
+  // The words drop under the icon when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(110)
 
   return (
     <View style={shared.screen}>
@@ -43,14 +45,15 @@ export default function ExperimentalFeaturesScreen() {
                 style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
                   shared.card,
                   { flexDirection: 'row', gap: theme.spacing.md, alignItems: 'flex-start' },
+                  wraps.row,
                   (pressed || hovered) && { borderColor: theme.colors.primary },
                 ]}
               >
                 <View style={{ width: 44, height: 44, borderRadius: theme.radius.md, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' }}>
                   <Ionicons name={exp.icon} size={22} color={theme.colors.timeInk} />
                 </View>
-                <View style={{ flex: 1, gap: theme.spacing.xs }}>
-                  <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }}>
+                <View style={[wraps.words, { gap: theme.spacing.xs }]}>
+                  <View style={[{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm }, wraps.row]}>
                     <Text style={shared.subheading}>{exp.title}</Text>
                     <View style={{ paddingHorizontal: theme.spacing.sm, paddingVertical: 2, borderRadius: theme.radius.full, backgroundColor: theme.colors.background, borderWidth: 1, borderColor: theme.colors.border }}>
                       <Text style={[shared.caption, { color: theme.colors.warning }]}>Beta</Text>
@@ -58,7 +61,7 @@ export default function ExperimentalFeaturesScreen() {
                   </View>
                   <Text style={[shared.body, { color: theme.colors.subtextStrong }]}>{exp.body}</Text>
                 </View>
-                <Ionicons name="chevron-forward" size={18} color={theme.colors.subtext} style={{ alignSelf: 'center' }} />
+                <Ionicons name="chevron-forward" size={18} color={theme.colors.subtext} style={{ alignSelf: 'center', marginLeft: 'auto' }} />
               </Pressable>
             ))}
           </View>

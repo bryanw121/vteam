@@ -56,7 +56,7 @@ export function TeamNumbersCard({ side, team, showMissing, onName, onType, onSub
           style={[shared.numberBox, (repeated || missing) && { borderColor: theme.colors.error }, n != null && { borderColor: color.fill }]}
           maxFontSizeMultiplier={1.3}
         />
-        <Text style={shared.numberBoxLabel} numberOfLines={1} maxFontSizeMultiplier={1.3}>{playerName ? playerName.split(' ')[0] : under ?? ''}</Text>
+        <Text style={shared.numberBoxLabel} numberOfLines={playerName ? 1 : undefined} maxFontSizeMultiplier={1.3}>{playerName ? playerName.split(' ')[0] : under ?? ''}</Text>
       </View>
     )
   }

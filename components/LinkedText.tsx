@@ -10,13 +10,14 @@ type Props = {
   style?: object
   /** Clamp to this many lines (0 or absent: all). */
   numberOfLines?: number
+  testID?: string
 }
 
-export function LinkedText({ text, style, numberOfLines }: Props) {
+export function LinkedText({ text, style, numberOfLines, testID }: Props) {
   const parts = text.split(URL_REGEX)
 
   return (
-    <Text style={style} numberOfLines={numberOfLines || undefined}>
+    <Text style={style} numberOfLines={numberOfLines || undefined} testID={testID}>
       {parts.map((part, i) => {
         if (URL_REGEX.test(part)) {
           // Reset lastIndex after test()

@@ -154,7 +154,7 @@ export const shared = StyleSheet.create({
   authError:       { fontFamily: theme.fonts.body, fontSize: font.size.sm, color: colors.error, textAlign: 'center' },
   authKeepBrowsing: { minHeight: 44, alignItems: 'center', justifyContent: 'center' },
   authPanel: {
-    width: 480, height: 600, borderRadius: 32, padding: 40, overflow: 'hidden',
+    width: 480, minHeight: 600, gap: spacing.xl, borderRadius: 32, padding: 40, overflow: 'hidden',
     backgroundColor: colors.coverOpen, justifyContent: 'space-between',
   },
   authPanelRing:   { position: 'absolute', right: -60, top: -60, width: 260, height: 260, borderRadius: radius.full, borderWidth: 32, borderColor: colors.onPrimaryLine, opacity: 0.5 },

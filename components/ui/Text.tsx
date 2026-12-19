@@ -3,8 +3,9 @@ import { Platform, Text as RNText, TextInput as RNTextInput } from 'react-native
 import type { TextInputProps, TextProps } from 'react-native'
 import { useTextScale } from '../../contexts/textScale'
 import { MAX_TEXT_SCALE } from '../../constants/textSize'
-import { fitInsteadOfTruncate, resolvedFamily, scaleTextStyle, textScaleFor, withDefaultFamily, withLineHeightFloor } from '../../utils/textScale'
+import { fitInsteadOfTruncate, resolvedFamily, scaleTextStyle, textScaleFor, withDefaultFamily, withLineHeightFloor, wrappingRow } from '../../utils/textScale'
 import type { TextInstance, TextInputInstance } from 'react-native'
+import type { WrappingRow } from '../../types'
 
 const PLATFORM = Platform.OS === 'web' ? 'web' : 'native'
 /**
@@ -66,6 +67,16 @@ export function useScaledFontSize(size: number, cap: number = MAX_TEXT_SCALE): n
   const { appScale, osScale } = useTextScale()
   // SVG text ignores the OS font scale on native, so both parts go into the size.
   return Math.round(size * Math.min(appScale * osScale, cap) * 10) / 10
+}
+
+/**
+ * Styles for a row of words and a button (#605): with text bigger than Default, the button drops
+ * under the words once they'd get less than `words` px (at Default) beside it. `fixed` is what
+ * else sits in the words' box and doesn't grow, like an avatar.
+ */
+export function useWrappingRow(words: number, fixed = 0): WrappingRow {
+  const { appScale, osScale } = useTextScale()
+  return wrappingRow(Math.min(appScale * osScale, MAX_TEXT_SCALE), words, fixed)
 }
 
 /** Instance types, so `useRef<TextInput>(null)` keeps working with these imports. */
