@@ -1,5 +1,6 @@
 What's new to try:
 
+- New tournament's last step shows the cover players will see.
 - Fixed on phones: Events could say "No upcoming games" near the end of a month. It now goes on to next month.
 - Fixed on phones: Find a game, and links to a tab, open the right tab.
 - Search finds leagues, tournaments and players by name.
@@ -33,4 +34,3 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Hosting a game: the venue list shows places in your city only, and picking one puts the game in your city's feed. Book a court shows where we have court calendars (Austin for now).
 - Text can go much bigger: Profile > Display has a slider up to 200%, with a preview that changes as you slide.
 - With large text on, nothing gets cut off with "…" anymore on names, tournament cards, page and chat titles, your profile line, game times, club names and settings: the words wrap onto another line instead.
-- Small buttons are easier to hit on phones: the menu next to a name in chat, Like and Comment on club posts, Edit profile and a few more now catch a tap a bit around them. They look the same.
