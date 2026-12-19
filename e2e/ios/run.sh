@@ -61,28 +61,41 @@ fi
 
 # One flow at a time, so a failure is described (screen and app log, in the job log) while its
 # screen is still showing: run together, the description was of whichever flow ran last (Dec 4 2026).
+# ONLY_FLOW and TIMES (the workflow's inputs) run one flow many times on one build: a flow that fails
+# now and then needs many tries to catch, and the build alone takes half an hour (#723).
 FAILED=0
 FAILED_FLOWS=""
 for FLOW in e2e/android/flows/0*.yaml; do
-  NAME=$(basename "$FLOW" .yaml)
-  if ! maestro --device "$UDID" test "$FLOW" --exclude-tags android-only -e EVENT_ID="$EVENT_ID" \
-      --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME" 2>&1 | tee "$OUT/$NAME.log"; then
-    FAILED=1
-    FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
-    node -e '
-      const x = require("fs").readFileSync(process.argv[1], "utf8")
-      for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
-    ' "$OUT/report-$NAME.xml" | tee -a "$SUMMARY" 2>/dev/null || true
-    echo "::group::Screen and app log after $NAME failed"
-    maestro --device "$UDID" hierarchy 2>/dev/null | node e2e/ios/describe-screen.js "Screen after $NAME failed" | tee -a "$SUMMARY"
-    xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "VTeam"' --style compact 2>/dev/null | tail -30
-    echo "::endgroup::"
-    # Each step with its time: the screen above is read by a fresh Maestro, after the flow gave up, so
-    # it can show what the flow never saw (02-guest-event-link, Dec 16 2026).
-    echo "::group::Steps of $NAME"
-    find "$OUT/$NAME" -name 'maestro.log' -exec grep -hE ' (RUNNING|COMPLETED|FAILED|SKIPPED|WARNED)$|Exception|Retry' {} + 2>/dev/null | cut -c1-240 | tail -80
-    echo "::endgroup::"
-  fi
+  case "$(basename "$FLOW" .yaml)" in "${ONLY_FLOW:-}"*) ;; *) continue ;; esac
+  for TRY in $(seq 1 "${TIMES:-1}"); do
+    NAME=$(basename "$FLOW" .yaml)
+    [ "${TIMES:-1}" -gt 1 ] && NAME="$NAME-try$TRY"
+    SINCE=$(date '+%Y-%m-%d %H:%M:%S')
+    if ! maestro --device "$UDID" test "$FLOW" --exclude-tags android-only -e EVENT_ID="$EVENT_ID" \
+        --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME" 2>&1 | tee "$OUT/$NAME.log"; then
+      FAILED=1
+      FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
+      node -e '
+        const x = require("fs").readFileSync(process.argv[1], "utf8")
+        for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
+      ' "$OUT/report-$NAME.xml" | tee -a "$SUMMARY" 2>/dev/null || true
+      # What the flow itself was reading, before a fresh Maestro looks: the two can differ
+      # (02-guest-event-link, Dec 18 2026: the game page was up and the flow never saw it).
+      echo "::group::What $NAME saw"
+      xcrun simctl spawn "$UDID" log show --start "$SINCE" --predicate 'process CONTAINS "maestro-driver"' --style compact > "$OUT/$NAME-driver.txt" 2>/dev/null || true
+      node e2e/mobile/flow-saw.mjs "$OUT/$NAME" "$OUT/$NAME-driver.txt" | tee -a "$SUMMARY" || true
+      echo "::endgroup::"
+      echo "::group::Screen and app log after $NAME failed"
+      maestro --device "$UDID" hierarchy 2>/dev/null | node e2e/ios/describe-screen.js "Screen after $NAME failed" | tee -a "$SUMMARY"
+      xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "VTeam"' --style compact 2>/dev/null | tail -30
+      echo "::endgroup::"
+      # Each step with its time: the screen above is read by a fresh Maestro, after the flow gave up, so
+      # it can show what the flow never saw (02-guest-event-link, Dec 16 2026).
+      echo "::group::Steps of $NAME"
+      find "$OUT/$NAME" -name 'maestro.log' -exec grep -hE ' (RUNNING|COMPLETED|FAILED|SKIPPED|WARNED)$|Exception|Retry' {} + 2>/dev/null | cut -c1-240 | tail -80
+      echo "::endgroup::"
+    fi
+  done
 done
 if [ "$FAILED" = 1 ]; then
   if CRASH=$(crashed "$OUT"/0*.log); then
