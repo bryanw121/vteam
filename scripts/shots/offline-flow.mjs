@@ -5,6 +5,8 @@
  *
  * - their game opens whole, although they never opened its page: "You're offline", "Saved 2 h ago",
  *   and neither Join nor Leave, only "Needs a connection";
+ * - nothing looks sendable (part 4): a comment can be written but not sent, Search and the host form say
+ *   they need a connection;
  * - they are still signed in, and nothing kept on the device was deleted (an expired token that
  *   can't be refreshed used to read as a sign-out, which wiped it all);
  * - a game that isn't theirs says it isn't saved, and "See saved games" leads to their games;
@@ -90,6 +92,21 @@ try {
       assert.ok(refreshes.length > 0, `${surface}: the token really was expired (a refresh was tried)`)
       assert.ok(await page.evaluate(() => !!localStorage.getItem('vteam.offlineGames')), `${surface}: the saved games are still on the device`)
       await shot('my-game')
+      await page.getByTestId('event-tab-discussion').click()
+      const composer = page.getByPlaceholder('Comments need a connection')
+      await composer.waitFor({ timeout: 10_000 })
+      await composer.fill('On my way')
+      assert.ok(await page.getByTestId('comment-send').isDisabled(), `${surface}: a comment can't be sent offline`)
+      await shot('my-game-comment')
+      await page.goto(`${server.url}/search?q=zilker`, { waitUntil: 'load' })
+      await shown('search-needs-connection')
+      assert.equal(await page.getByTestId('search-error').count(), 0, `${surface}: Search says why, not just "Couldn't search"`)
+      await shot('search')
+      await page.goto(`${server.url}/host`, { waitUntil: 'load' })
+      await shown('host-needs-connection')
+      assert.ok(await page.getByTestId('host-needs-connection').isDisabled(), `${surface}: a game can't be published offline`)
+      await page.getByTestId('host-needs-connection').scrollIntoViewIfNeeded()
+      await shot('host')
 
       await page.goto(`${server.url}/event/${NOT_MINE}`, { waitUntil: 'load' })
       await shown('event-not-saved')
@@ -148,4 +165,4 @@ if (failures.length) {
   console.error(`Offline: ${failures.length} failed\n- ${failures.join('\n- ')}`)
   process.exit(1)
 }
-console.log('Offline: your games and tournaments open with no signal, and everything is back when it returns.')
+console.log('Offline: your games and tournaments open with no signal, nothing looks sendable, and everything is back when it returns.')

@@ -19,6 +19,8 @@ import { SheetGrabber } from './ui/SheetGrabber'
 import { useSheetDrag } from '../hooks/useSheetDrag'
 import { cityDateTime } from '../utils/cityTime'
 import { hitSquare } from '../utils/hitArea'
+import { useNeedsConnection } from '../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../constants/copy'
 
 function formatPostTime(iso: string): string {
   const normalized = /[Z+]/.test(iso) ? iso : iso + 'Z'
@@ -56,6 +58,7 @@ export function ClubPostCard({
   clubName = null,
 }: ClubPostCardProps) {
   const poll = pollOf(post)
+  const offline = useNeedsConnection()
   const router = useRouter()
   const [likeBusy, setLikeBusy] = useState(false)
   const [commentDraft, setCommentDraft] = useState('')
@@ -138,8 +141,9 @@ export function ClubPostCard({
       <View style={styles.actions}>
         <TouchableOpacity
           onPress={() => void toggleLike()}
-          disabled={!currentUserId || !isClubMember || likeBusy}
-          style={ACTION_HIT}
+          disabled={!currentUserId || !isClubMember || likeBusy || offline}
+          style={[ACTION_HIT, offline && shared.buttonDisabled]}
+          testID="club-post-like"
           accessibilityRole="button"
           accessibilityLabel={likedByMe ? 'Unlike' : 'Like'}
         >
@@ -190,7 +194,7 @@ export function ClubPostCard({
               <TextInput
                 value={commentDraft}
                 onChangeText={setCommentDraft}
-                placeholder="Write a comment…"
+                placeholder={offline ? NEEDS_CONNECTION_COPY.comment : 'Write a comment…'}
                 placeholderTextColor={theme.colors.subtext}
                 style={styles.commentInput}
                 multiline
@@ -199,8 +203,9 @@ export function ClubPostCard({
               />
               <TouchableOpacity
                 onPress={() => void submitComment()}
-                disabled={commentBusy || !commentDraft.trim()}
-                style={[styles.commentSend, (!commentDraft.trim() || commentBusy) && { opacity: 0.45 }]}
+                disabled={commentBusy || offline || !commentDraft.trim()}
+                testID="club-comment-send"
+                style={[styles.commentSend, (!commentDraft.trim() || commentBusy || offline) && { opacity: 0.45 }]}
               >
                 {commentBusy
                   ? <Spinner size="small" color={theme.colors.primaryText} />
@@ -246,6 +251,7 @@ type ClubPostComposerModalProps = {
 }
 
 export function ClubPostComposerModal({ visible, clubId, onClose, onCreated }: ClubPostComposerModalProps) {
+  const offline = useNeedsConnection()
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   // Shown under the text box: this is a Modal, which on native sits above any toast (#228).
@@ -345,12 +351,13 @@ export function ClubPostComposerModal({ visible, clubId, onClose, onCreated }: C
                 </TouchableOpacity>
                 <TouchableOpacity
                   onPress={() => void submit()}
-                  disabled={busy || !body.trim()}
-                  style={[shared.buttonBase, shared.buttonPrimary, { flex: 1 }, (busy || !body.trim()) && shared.buttonDisabled]}
+                  disabled={busy || offline || !body.trim()}
+                  testID="club-post-submit"
+                  style={[shared.buttonBase, shared.buttonPrimary, { flex: 1 }, (busy || offline || !body.trim()) && shared.buttonDisabled]}
                 >
                   {busy
                     ? <Spinner color={theme.colors.white} />
-                    : <Text style={shared.buttonLabelPrimary}>Post</Text>
+                    : <Text style={shared.buttonLabelPrimary}>{offline ? NEEDS_CONNECTION_COPY.action : 'Post'}</Text>
                   }
                 </TouchableOpacity>
               </View>

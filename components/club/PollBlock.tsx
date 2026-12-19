@@ -7,12 +7,13 @@ import { BottomSheet } from '../ui'
 import { shared, theme } from '../../constants'
 import { useClubPollActions } from '../../hooks/useClubPollActions'
 import { useNow } from '../../hooks/useNow'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { nextPicks, tallyPoll, winningTimeOptions } from '../../utils/clubPoll'
 import { routes } from '../../utils/routes'
 import type { ClubPollOption, PollBlockProps } from '../../types'
 import { cityDateTime } from '../../utils/cityTime'
 import { pollGameTitle, votersOtherThan } from '../../hooks/club/rules'
-import { POLL_GAME_COPY } from '../../constants/copy'
+import { NEEDS_CONNECTION_COPY, POLL_GAME_COPY } from '../../constants/copy'
 
 /**
  * A club poll inside its post (#175): one row per option with the count and a
@@ -26,10 +27,13 @@ export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwn
   const { vote } = useClubPollActions(clubId)
   const [voters, setVoters] = useState<ClubPollOption | null>(null)
   const tally = tallyPoll(poll, currentUserId, now)
-  const canVote = !!currentUserId && !tally.closed
+  const offline = useNeedsConnection()
+  const open = !!currentUserId && !tally.closed
+  const canVote = open && !offline
 
   const status = tally.closed
     ? 'Closed'
+    : open && offline ? NEEDS_CONNECTION_COPY.vote
     : poll.closes_at ? `Closes ${cityDateTime(new Date(poll.closes_at), { weekday: 'short', hour: 'numeric', minute: '2-digit' })}` : 'Open'
 
   return (

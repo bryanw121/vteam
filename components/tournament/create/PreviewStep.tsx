@@ -10,12 +10,15 @@ import { FormField } from '../../ui/FormField'
 import { Chip } from '../../ui'
 import { Spinner } from '../../ui/Spinner'
 import { TOURNAMENT_FORMAT_LABELS } from '../../../utils/tournamentDraft'
+import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../../../constants/copy'
 import { PreviewRow } from './CreateBits'
 import type { IoniconName, TournamentPreviewStepProps } from '../../../types'
 import { formatDate } from '../../../utils/dateFormat'
 
 /** Wizard step 5: how the tournament will look, then Publish or Save as Draft; when editing (#402), the host and one Save that tells the players. */
 export function PreviewStep({ draft, heading, clubs, onSaveDraft, onPublish, saving, edit }: TournamentPreviewStepProps) {
+  const offline = useNeedsConnection()
   const clubNames = draft.clubIds.map(id => clubs.find(c => c.id === id)?.name).filter(Boolean).join(', ')
   const fmtDate = (d: Date | null) => d ? formatDate(d, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—' // wall clock: the wizard's picker values
   const previewFacts: { key: string; icon: IoniconName; label: string; color: string }[] = [
@@ -85,12 +88,12 @@ export function PreviewStep({ draft, heading, clubs, onSaveDraft, onPublish, sav
           <TouchableOpacity
             testID="tournament-edit-save"
             onPress={edit.onSave}
-            disabled={saving}
-            style={{ backgroundColor: theme.colors.primary, borderRadius: theme.radius.full, padding: 16, alignItems: 'center' }}
+            disabled={saving || offline}
+            style={{ backgroundColor: theme.colors.primary, borderRadius: theme.radius.full, padding: 16, alignItems: 'center', opacity: offline ? 0.5 : 1 }}
           >
             {saving
               ? <Spinner color={theme.colors.onPrimary} />
-              : <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.onPrimary }}>{tournamentSaveLabel(edit.players.length)}</Text>
+              : <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.onPrimary }}>{offline ? NEEDS_CONNECTION_COPY.action : tournamentSaveLabel(edit.players.length)}</Text>
             }
           </TouchableOpacity>
           {edit.players.length > 0 && (
@@ -103,19 +106,19 @@ export function PreviewStep({ draft, heading, clubs, onSaveDraft, onPublish, sav
       <View style={{ gap: 10 }}>
         <TouchableOpacity
           onPress={onPublish}
-          disabled={saving}
+          disabled={saving || offline}
           testID="tournament-publish"
-          style={{ backgroundColor: theme.colors.primary, borderRadius: theme.radius.full, padding: 16, alignItems: 'center' }}
+          style={{ backgroundColor: theme.colors.primary, borderRadius: theme.radius.full, padding: 16, alignItems: 'center', opacity: offline ? 0.5 : 1 }}
         >
           {saving
             ? <Spinner color={theme.colors.onPrimary} />
-            : <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.onPrimary }}>Publish tournament</Text>
+            : <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.onPrimary }}>{offline ? NEEDS_CONNECTION_COPY.action : 'Publish tournament'}</Text>
           }
         </TouchableOpacity>
         <TouchableOpacity
           onPress={onSaveDraft}
-          disabled={saving}
-          style={{ backgroundColor: theme.colors.card, borderRadius: theme.radius.full, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: theme.colors.border }}
+          disabled={saving || offline}
+          style={{ backgroundColor: theme.colors.card, borderRadius: theme.radius.full, padding: 16, alignItems: 'center', borderWidth: 1, borderColor: theme.colors.border, opacity: offline ? 0.5 : 1 }}
         >
           <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.lgs, color: theme.colors.text }}>Save as draft</Text>
         </TouchableOpacity>

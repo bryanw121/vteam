@@ -12,6 +12,7 @@ import { SearchSection } from '../../components/search/SearchSection'
 import { shared, theme } from '../../constants'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { useSession } from '../../contexts/session'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useSearch } from '../../hooks/useSearch'
 import { gamesByTime, peopleNamed, programsNamed } from '../../hooks/search/rules'
 import { useExternalPrograms } from '../../hooks/useExternalPrograms'
@@ -33,7 +34,7 @@ import { placesNamed } from '../../utils/place'
 import { SEARCH_MAX_CHARS, isSearchable, searchResultCount } from '../../utils/search'
 import type { SearchScope } from '../../types'
 import { navigateBack } from '../../lib/backNav'
-import { SEARCH_COPY, searchPrompt } from '../../constants/copy'
+import { NEEDS_CONNECTION_COPY, SEARCH_COPY, searchPrompt } from '../../constants/copy'
 
 /**
  * Search (#176, #730): upcoming games (vteam and other venues) by day, leagues and tournaments,
@@ -57,6 +58,8 @@ export default function SearchScreen() {
   const { recent, remember, clear } = useRecentSearches()
   const inputRef = useRef<React.ElementRef<typeof TextInput>>(null)
   const results = search.data
+  // Offline (#556): a search still in the cache shows; any other says it needs a connection, and runs by itself once back.
+  const offline = useNeedsConnection()
   // Leagues and tournaments (#730): the list Leagues shows, read once for every screen; opens the same sheet.
   const allPrograms = useExternalPrograms()
   const programSheet = useProgramSheet('search')
@@ -179,13 +182,17 @@ export default function SearchScreen() {
             </View>
           ) : null}
 
-          {!isSearchable(text) && !showRecent ? (
+          {!isSearchable(text) && !showRecent && !offline ? (
             <EmptyState icon="search-outline" title={searchPrompt(!userId)} testID="search-start" />
           ) : null}
 
-          {search.enabled && !found && !search.error ? <View style={{ paddingVertical: theme.spacing.xl }}><Spinner label="Searching" /></View> : null}
+          {search.enabled && !found && !search.error && !offline ? <View style={{ paddingVertical: theme.spacing.xl }}><Spinner label="Searching" /></View> : null}
 
-          {search.error && !results ? (
+          {offline && !found && !showRecent ? (
+            <EmptyState icon="cloud-offline-outline" title={NEEDS_CONNECTION_COPY.search} body={NEEDS_CONNECTION_COPY.hint} testID="search-needs-connection" />
+          ) : null}
+
+          {search.error && !results && !offline ? (
             <EmptyState icon="cloud-offline-outline" title="Couldn't search right now." actionLabel="Try again" onAction={() => { void search.refetch({ force: true }) }} testID="search-error" />
           ) : null}
 

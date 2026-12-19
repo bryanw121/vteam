@@ -115,13 +115,16 @@ export default function EventDetail() {
   const goBack = useEventBack()
   const deleteEvent = useDeleteEvent(id, userId)
 
+  // No signal (#556): the viewer's own games open from the device's copy; any other says it isn't saved.
+  // Edit and Delete go; each button below asks useNeedsConnection itself.
+  const offline = useNeedsConnection()
   const headerActions = (
     <EventHeaderActions
       eventId={id}
       tab={activeTab}
       title={event?.title}
       eventDate={event?.event_date}
-      canManage={isHostOrCohost}
+      canManage={isHostOrCohost && !offline}
       deleting={deleteEvent.isPending}
       onBack={goBack}
       onEdit={() => router.push(routes.host({ edit: id }))}
@@ -130,8 +133,6 @@ export default function EventDetail() {
     />
   )
   const loadError = data.loadError?.message ?? (data.notFound ? 'Game not found' : null)
-  // No signal (#556): the viewer's own games open from the device's copy; any other says it isn't saved.
-  const offline = useNeedsConnection()
   const notSaved = offline && !data.notFound && (data.isLoading || !!data.loadError)
   const openProfile = (profileId: string) => router.push(routes.profileOf(profileId))
   const placeholder = <View style={{ flex: 1 }} />

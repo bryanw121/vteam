@@ -92,7 +92,7 @@ export function ReportSheet({ visible, onDismiss, target, kind, contextId, offer
               />
             </Pressable>
           ) : null}
-          <Button label="Send report" onPress={() => void submit()} loading={isPending} disabled={!reason} testID="report-send" />
+          <Button label="Send report" needsConnection="label" onPress={() => void submit()} loading={isPending} disabled={!reason} testID="report-send" />
         </View>
       )}
     </BottomSheet>

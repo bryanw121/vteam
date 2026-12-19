@@ -11,6 +11,7 @@ import { NO_SHOW_BADGE } from '../../../constants/copy'
 import { profileAvatarSmallUri, profileDisplayName, hostRosterSkillAndPositionsLine } from '../../../utils'
 import { guestFullName, guestInitials, guestShortName } from '../../../utils/guests'
 import { profilePrefetchProps } from '../../../hooks/useUserProfile'
+import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
 import { useDraggableCard } from '../../../hooks/event/useDraggableCard'
 import type { EventGuest, Profile } from '../../../types'
 import type { RosterCardContext, RosterCardShellProps } from '../../../types/people'
@@ -49,6 +50,7 @@ function CardCornerControl({ onOpenMenu, onRemove, menuLabel, removeLabel, testI
 
 /** One draggable roster card (#332): the host drags it between teams and taps it to pin it. */
 export function RosterCardShell(p: RosterCardShellProps) {
+  const offline = useNeedsConnection()
   const { panGesture, tapGesture, animStyle } = useDraggableCard(p.isOwner, p)
   return (
     <View style={[shared.playerCardShell, p.noShow && shared.playerCardNoShow]}>
@@ -68,7 +70,7 @@ export function RosterCardShell(p: RosterCardShellProps) {
       </GestureDetector>
       <CardCornerControl
         onOpenMenu={p.onOpenMenu}
-        onRemove={p.isOwner ? p.onRemove : undefined}
+        onRemove={p.isOwner && !offline ? p.onRemove : undefined}
         menuLabel={p.menuLabel}
         removeLabel={p.removeLabel}
         testID={p.cornerTestID}

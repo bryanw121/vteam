@@ -57,15 +57,15 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
       <>
         {status === 'none' && (
           <Button label={FRIEND_COPY.add} icon="person-add-outline" size="sm" fullWidth={false} loading={isPending}
-            onPress={() => void act({ kind: 'send', userId, profile }, 'Friend request sent')} testID="friend-button-add" />
+            onPress={() => void act({ kind: 'send', userId, profile }, 'Friend request sent')} needsConnection="dim" testID="friend-button-add" />
         )}
         {status === 'requested' && (
           <Button label={FRIEND_COPY.requested} icon="time-outline" variant="secondary" size="sm" fullWidth={false}
-            onPress={() => setConfirm('cancel')} accessibilityLabel="Friend request sent. Tap to cancel it." testID="friend-button-requested" />
+            onPress={() => setConfirm('cancel')} accessibilityLabel="Friend request sent. Tap to cancel it." needsConnection="dim" testID="friend-button-requested" />
         )}
         {status === 'incoming' && incoming && (
           <Button label={FRIEND_COPY.accept} icon="checkmark" size="sm" fullWidth={false} loading={isPending}
-            onPress={() => void act({ kind: 'respond', requestId: incoming.id, accept: true }, `You and ${name} are now friends`)} testID="friend-button-accept" />
+            onPress={() => void act({ kind: 'respond', requestId: incoming.id, accept: true }, `You and ${name} are now friends`)} needsConnection="dim" testID="friend-button-accept" />
         )}
         <ConfirmDialog
           visible={confirm === 'cancel'}
@@ -90,6 +90,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
           size="touch"
           loading={isPending}
           onPress={() => void act({ kind: 'send', userId, profile }, 'Friend request sent')}
+          needsConnection="label"
           testID="friend-button-add"
         />
       )}
@@ -101,6 +102,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
           size="touch"
           onPress={() => setConfirm('cancel')}
           accessibilityLabel="Friend request sent. Tap to cancel it."
+          needsConnection="dim"
           testID="friend-button-requested"
         />
       )}
@@ -113,6 +115,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
               size="touch"
               loading={isPending}
               onPress={() => void act({ kind: 'respond', requestId: incoming.id, accept: true }, `You and ${name} are now friends`)}
+              needsConnection="dim"
               testID="friend-button-accept"
             />
           </View>
@@ -123,6 +126,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
               size="touch"
               disabled={isPending}
               onPress={() => void act({ kind: 'respond', requestId: incoming.id, accept: false })}
+              needsConnection="dim"
               testID="friend-button-decline"
             />
           </View>

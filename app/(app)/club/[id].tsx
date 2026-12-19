@@ -18,6 +18,7 @@ import { invalidate, queryKey, useFocusRefetch } from '../../../lib/query'
 import { useSession } from '../../../contexts/session'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { clubDetailKey, clubPostsKey, useClubDetail, useClubPosts } from '../../../hooks/useClub'
+import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
 import { useHideBlocked } from '../../../hooks/useHideBlocked'
 import { useClubGameAlerts, useClubMembership } from '../../../hooks/club/useClubMembership'
 import { useClubEdit } from '../../../hooks/club/useClubEdit'
@@ -60,6 +61,8 @@ export default function ClubDetailScreen() {
   const likedPostIds = useMemo(() => new Set(postsQuery.data?.likedPostIds ?? []), [postsQuery.data])
   const [pullRefreshing, setPullRefreshing] = useState(false)
 
+  // Offline the owner's tools go (#556); what's being edited stays, and its Save says why it waits.
+  const offline = useNeedsConnection()
   const { owner, member, alertsOn } = clubViewer(club, userId)
   const memberName = useMemo(() => memberNameLookup(club, profileDisplayName), [club])
 
@@ -147,7 +150,7 @@ export default function ClubDetailScreen() {
             coverUri={media.coverUri}
             avatarUri={media.avatarUri}
             topInset={insets.top}
-            owner={owner}
+            owner={owner && !offline}
             editing={edit.editing}
             uploading={media.uploading}
             onBack={goBack}

@@ -10,6 +10,7 @@ import type { EventCommentWithAuthor } from '../types'
 import { profileAvatarSmallUri, profileDisplayName, formatCommentTime } from '../utils'
 import { ProfileAvatar } from './ProfileAvatar'
 import { hitSquare } from '../utils/hitArea'
+import { useNeedsConnection } from '../hooks/useNeedsConnection'
 
 const SEGMENT_RE = /(https?:\/\/[^\s]+|@\w+)/g
 
@@ -100,6 +101,8 @@ export function EventCommentRow({
   const isAnnouncement = comment.is_announcement && indent === 0
   const isOwn = myId && comment.user_id === myId
   const canDelete = isOwn || isHost
+  // Editing and deleting need a connection (#556): offline the two icons go.
+  const offline = useNeedsConnection()
   const isDeleted = !!comment.deleted_at
   const deleteConfirm = useConfirmDialog('comment-delete-dialog')
 
@@ -156,7 +159,7 @@ export function EventCommentRow({
               <Text style={styles.name} numberOfLines={1}>{name}</Text>
             </TouchableOpacity>
             {/* Actions: edit + delete for own; delete for host */}
-            {(isOwn || canDelete) && (
+            {(isOwn || canDelete) && !offline && (
               <View style={{ flexDirection: 'row', gap: 4 }}>
                 {isOwn && onEdit && (
                   <TouchableOpacity onPress={() => onEdit(comment)} hitSlop={8} style={styles.actionBtn}>

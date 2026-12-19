@@ -164,6 +164,7 @@ export function ClubStyleEditor({ club, avatarUri, saving, onSave }: Props) {
         testID="club-style-save"
         label={CLUB_STYLE_COPY.save}
         loading={saving}
+        needsConnection="label"
         onPress={() => onSave(colors.length ? colors : null, colors.length > 1 ? layout : 'solid')}
       />
     </View>

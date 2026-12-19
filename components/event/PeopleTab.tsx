@@ -24,6 +24,7 @@ import { eventScrollKey } from '../../utils/scrollMemory'
 import { savedTeams } from '../../utils/courtQueue'
 import { cityTime } from '../../utils/cityTime'
 import { rosterTwoColumns } from '../../utils/rosterColumns'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useTextScale } from '../../contexts/textScale'
 
 type Props = {
@@ -56,7 +57,7 @@ type Props = {
  * with one ⋯ sheet for every row.
  */
 export function PeopleTab({
-  event, eventStatus, data, teams, drag, attendance, isHostOrCohost, isMobileWeb, docScrollActive,
+  event, eventStatus, data, teams, drag, attendance, isHostOrCohost: hosting, isMobileWeb, docScrollActive,
   onOpenProfile, onRemoveAttendee, onRemoveGuest, onDeny, onMessage, silencedUserIds, payments,
 }: Props) {
   const { refreshing } = data
@@ -64,7 +65,11 @@ export function PeopleTab({
   const { appScale, osScale } = useTextScale()
   const onRefresh = () => Promise.all([data.refresh(), payments?.refetch()])
   const { attendees, attendingGuests: guests, adderUsernames, requestedProfiles, waitlistProfiles, waitlistGuests } = data.roster
-  const isOwner = eventStatus.isOwner
+  // Offline (#556) a host can still make teams, which stay on this phone until saved. Approving,
+  // removing and running the court queue need a connection, so those go.
+  const offline = useNeedsConnection()
+  const isHostOrCohost = hosting && !offline
+  const isOwner = eventStatus.isOwner && !offline
 
   // ── Per-row ⋯ menu (one sheet for the whole tab) ──
   const [rowMenu, setRowMenu] = useState<RosterMenu | null>(null)
@@ -93,7 +98,7 @@ export function PeopleTab({
   }
 
   const card: RosterCardContext = {
-    isOwner,
+    isOwner: eventStatus.isOwner,
     isMobileWeb,
     twoColumns: rosterTwoColumns(isMobileWeb, windowWidth, appScale * osScale),
     assignments: teams.assignments,
@@ -153,7 +158,7 @@ export function PeopleTab({
           />
         )}
         <WaitlistList
-          eventStatus={eventStatus}
+          eventStatus={{ ...eventStatus, isOwner }}
           profiles={waitlistProfiles}
           guests={waitlistGuests}
           onApprove={attendance.approveFromWaitlist}

@@ -158,7 +158,7 @@ export function SendGameSheet({ visible, onDismiss, eventId, title, eventDate, l
             accessibilityLabel="Add a note"
             testID="send-game-note"
           />
-          <Button label={sendLabel(picked)} onPress={() => { void onSend() }} loading={sending} testID="send-game-send" />
+          <Button label={sendLabel(picked)} needsConnection="label" onPress={() => { void onSend() }} loading={sending} testID="send-game-send" />
         </View>
       ) : (
         <View style={styles.outside}>

@@ -7,6 +7,8 @@ import { DatePickerField } from '../DatePickerField'
 import { shared, theme } from '../../constants'
 import { EVENT_TIME_ZONE } from '../../constants/time'
 import { useClubPollActions } from '../../hooks/useClubPollActions'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 import {
   POLL_DEFAULT_OPEN_HOURS, POLL_MAX_OPTIONS, POLL_OPTION_MAX, POLL_QUESTION_MAX,
   pollDraftProblem, pollOptionsPayload,
@@ -25,6 +27,7 @@ const blank = (): ClubPollDraftOption[] => [{ label: '', startsAt: null }, { lab
 /** New poll (#175), for club owners: question, Dates & times or Text options, multi-pick, close time, notify. */
 export function PollComposerSheet({ visible, clubId, onClose, onCreated }: PollComposerProps) {
   const { createPoll, creating } = useClubPollActions(clubId)
+  const offline = useNeedsConnection()
   const [question, setQuestion] = useState('')
   const [kind, setKind] = useState<ClubPollKind>('time')
   const [options, setOptions] = useState<ClubPollDraftOption[]>(blank())
@@ -130,12 +133,12 @@ export function PollComposerSheet({ visible, clubId, onClose, onCreated }: PollC
         {problem ? <Text style={shared.errorText} role="alert">{problem}</Text> : null}
         <TouchableOpacity
           onPress={() => void submit()}
-          disabled={creating}
-          style={[shared.buttonBase, shared.buttonPrimary, creating && shared.buttonDisabled]}
+          disabled={creating || offline}
+          style={[shared.buttonBase, shared.buttonPrimary, (creating || offline) && shared.buttonDisabled]}
           accessibilityRole="button"
           testID="poll-submit"
         >
-          <Text style={shared.buttonLabelPrimary}>{creating ? 'Posting…' : 'Post poll'}</Text>
+          <Text style={shared.buttonLabelPrimary}>{offline ? NEEDS_CONNECTION_COPY.action : creating ? 'Posting…' : 'Post poll'}</Text>
         </TouchableOpacity>
       </View>
     </BottomSheet>

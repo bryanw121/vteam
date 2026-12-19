@@ -11,6 +11,7 @@ import { toast } from '../../../../lib/toast'
 import { useFriendActions, useFriends } from '../../../../hooks/useFriends'
 import type { FriendAction } from '../../../../types'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
+import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
 import { useFocusRefetch } from '../../../../lib/query'
 import { BEST_FRIEND_LIMIT, FRIEND_COPY, GENERIC_ERROR_MESSAGE, shared, theme } from '../../../../constants'
 import { friendErrorMessage, sortFriends, visibleIncoming } from '../../../../utils/friends'
@@ -21,6 +22,7 @@ export default function FriendsScreen() {
   const router = useRouter()
   const { data, hasData, isLoading, error, refetch, key } = useFriends()
   useFocusRefetch(key)
+  const offline = useNeedsConnection()
   const { run, isPending } = useFriendActions()
   const { silencedUserIds } = useSilencedUsers()
   const [refreshing, setRefreshing] = useState(false)
@@ -77,6 +79,7 @@ export default function FriendsScreen() {
                             icon="checkmark"
                             size="touch"
                             disabled={isPending}
+                            needsConnection="dim"
                             onPress={() => void act({ kind: 'respond', requestId: r.id, accept: true }, 'Friend added')}
                             testID="friend-request-accept"
                           />
@@ -87,6 +90,7 @@ export default function FriendsScreen() {
                             variant="secondary"
                             size="touch"
                             disabled={isPending}
+                            needsConnection="dim"
                             onPress={() => void act({ kind: 'respond', requestId: r.id, accept: false })}
                             testID="friend-request-decline"
                           />
@@ -129,6 +133,7 @@ export default function FriendsScreen() {
                         icon={f.is_best_friend ? 'star' : 'star-outline'}
                         size={44}
                         active={f.is_best_friend}
+                        disabled={offline}
                         label={f.is_best_friend ? 'Remove from best friends' : 'Mark as best friend'}
                         onPress={() => {
                           if (atLimit) toast.show({ message: FRIEND_COPY.bestFriendLimit, variant: 'info' })
@@ -161,6 +166,7 @@ export default function FriendsScreen() {
                       size="touch"
                       fullWidth={false}
                       disabled={isPending}
+                      needsConnection="dim"
                       onPress={() => void act({ kind: 'cancel', userId: r.addressee_id })}
                       testID="friend-request-cancel"
                     />

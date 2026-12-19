@@ -7,6 +7,7 @@ import { theme } from '../../constants'
 import { formatCommentTime, profileDisplayName } from '../../utils'
 import { routes } from '../../utils/routes'
 import type { TournamentCommentWithAuthor } from '../../types'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { AutoAvatar } from './TournamentBits'
 
 const SEGMENT_RE = /(https?:\/\/[^\s]+|@\w+)/g
@@ -50,6 +51,8 @@ export function CommentRow({ comment, indent = 0, replies = [], viewerId, isOrga
   const name = p ? profileDisplayName(p) : 'Member'
   const isOwn = viewerId === comment.user_id
   const isDeleted = !!comment.deleted_at
+  // Editing and deleting need a connection (#556): offline the two icons go.
+  const offline = useNeedsConnection()
   const openProfile = () => router.push(routes.profileOf(comment.user_id))
 
   return (
@@ -74,7 +77,7 @@ export function CommentRow({ comment, indent = 0, replies = [], viewerId, isOrga
                 <TouchableOpacity onPress={openProfile}>
                   <Text style={{ fontSize: theme.font.size.smd, fontWeight: '600', color: theme.colors.text }}>{name}</Text>
                 </TouchableOpacity>
-                {(isOwn || isOrganizer) && (
+                {(isOwn || isOrganizer) && !offline && (
                   <View style={{ flexDirection: 'row', gap: 4 }}>
                     {isOwn && <TouchableOpacity hitSlop={8} accessibilityLabel="Edit comment" onPress={() => onEdit(comment)}><Ionicons name="pencil-outline" size={13} color={theme.colors.subtext} /></TouchableOpacity>}
                     <TouchableOpacity hitSlop={8} accessibilityLabel="Delete comment" onPress={() => onDelete(comment.id)}><Ionicons name="trash-outline" size={13} color={theme.colors.subtext} /></TouchableOpacity>

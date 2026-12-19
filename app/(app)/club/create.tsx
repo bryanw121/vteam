@@ -158,7 +158,7 @@ export default function CreateClubScreen() {
           </View>
         </FormField>
 
-        <Button label="Create club" onPress={() => void handleCreate()} loading={submitting} style={{ marginTop: theme.spacing.sm }} />
+        <Button label="Create club" needsConnection="label" testID="club-create-submit" onPress={() => void handleCreate()} loading={submitting} style={{ marginTop: theme.spacing.sm }} />
       </ScrollView>
     </View>
   )

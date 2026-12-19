@@ -3,6 +3,8 @@ import { Platform, Pressable, View } from 'react-native'
 import { Text } from '../ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../../constants'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 
 type Props = {
   paid: boolean
@@ -16,6 +18,7 @@ type Props = {
  * event's hosts can see the flag.
  */
 export function PaidToggle({ paid, saving, onChange }: Props) {
+  const offline = useNeedsConnection()
   return (
     <Pressable
       testID="paid-toggle"
@@ -23,11 +26,13 @@ export function PaidToggle({ paid, saving, onChange }: Props) {
       // aria-* rather than accessibilityState: react-native-web only emits aria-checked from these.
       aria-checked={paid}
       aria-busy={saving}
+      disabled={offline}
       accessibilityLabel="I've paid"
       accessibilityHint="Lets the host know you've paid. Only you and the hosts see this."
       onPress={() => onChange(!paid)}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({
         flexDirection: 'row', alignItems: 'center', gap: 12,
+        opacity: offline ? 0.5 : 1,
         minHeight: 48, marginTop: theme.spacing.sm, paddingVertical: 10, paddingHorizontal: 14,
         borderRadius: theme.radius.md, borderWidth: 1,
         borderColor: paid ? theme.colors.success + '66' : theme.colors.border,
@@ -45,7 +50,7 @@ export function PaidToggle({ paid, saving, onChange }: Props) {
           I've paid
         </Text>
         <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext, marginTop: 2 }}>
-          {paid ? 'The host can see you marked this paid.' : 'Tap after you pay so the host knows.'}
+          {offline ? NEEDS_CONNECTION_COPY.action : paid ? 'The host can see you marked this paid.' : 'Tap after you pay so the host knows.'}
         </Text>
       </View>
     </Pressable>
