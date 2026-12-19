@@ -6,6 +6,7 @@ import { TimePill } from '../ui'
 import { IconTile } from '../ui/FactRow'
 import { openInMaps } from '../../lib/openInMaps'
 import { shared, theme } from '../../constants'
+import { TOURNAMENT_FACT_LOOK } from '../../constants/tournamentFactLook'
 import { tournamentFacts, tournamentWhen, type TournamentFact } from '../../utils/tournamentHero'
 import type { IoniconName, MyTournamentResult, Tournament } from '../../types'
 
@@ -14,13 +15,7 @@ import type { IoniconName, MyTournamentResult, Tournament } from '../../types'
  * coloured chips, then When and Where side by side, then the viewer's own team once it has played.
  */
 
-export const FACT_LOOK: Record<TournamentFact['tone'], { icon: IoniconName; color: string }> = {
-  champion: { icon: 'trophy', color: theme.colors.warning },
-  teams: { icon: 'people', color: theme.colors.success },
-  price: { icon: 'cash', color: theme.colors.success },
-  format: { icon: 'git-network', color: theme.colors.primaryText },
-  level: { icon: 'pricetag', color: theme.colors.primaryText },
-}
+const FACT_LOOK = TOURNAMENT_FACT_LOOK
 
 export function TournamentFacts({ tournament, registeredTeams, champion }: { tournament: Tournament; registeredTeams: number; champion: string | null }) {
   return (
