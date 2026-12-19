@@ -5,9 +5,11 @@
 /**
  * The reads a pull makes: the feed RPC, or the separate queries useMonthEvents falls back
  * to when it is missing. Not every REST call (#424: a late startup read used to count as a
- * refetch, or break "no refetch").
+ * refetch, or break "no refetch"), nor every read of `events`: the feed asks for a range of
+ * dates, while the games kept for offline (#556, hooks/useKeepMyGames, 12 s after Events opens)
+ * and a game page ask by id.
  */
-export const FEED_READ_RE = /\/rest\/v1\/(rpc\/get_feed_span\b|events\?)/
+export const FEED_READ_RE = /\/rest\/v1\/(rpc\/get_feed_span\b|events\?.*\bevent_date=gte\.)/
 
 /** How many of the page's resource entries are feed reads. */
 export function countFeedReads(names) {
