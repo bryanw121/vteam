@@ -1121,6 +1121,17 @@ export type FeedFilter = 'all' | 'open_play' | 'tournament'
 export type FeedFilterChip = { id: FeedFilter; label: string }
 /** One day of the Events feed. `hiddenCount` counts that day's hidden items; `revealed` = they're shown (dimmed) in `data`. */
 export type FeedDaySection = { date: string; data: EventWithDetails[]; hiddenCount: number; revealed: boolean }
+/** What `useFillFeed` reads to decide whether the feed loads its next month by itself. */
+export type FillFeedInput = {
+  /** Games on screen, after filters and hiding. */
+  shown: number
+  loading: boolean
+  failed: boolean
+  /** 'YYYY-MM': the month after the last loaded one, and the window's last. */
+  nextMonth: string
+  lastMonth: string
+  loadMonth: (month: string) => void
+}
 /** What every Events feed card needs from the screen (#217 part 4), shared by both layouts. */
 export type FeedCardContext = {
   currentUserId: string | null

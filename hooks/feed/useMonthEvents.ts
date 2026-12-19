@@ -7,7 +7,7 @@ import { useSession } from '../../contexts/session'
 import { startOfToday } from '../../utils'
 import { enumerateMonths } from '../../utils/monthKeys'
 import { isFeedItemOver } from '../../utils/feedItems'
-import { MAX_FEED_MONTHS, feedMonthKey, feedState, resetFeed, withMonths } from './state'
+import { feedMonthKey, feedState, resetFeed, withMonths } from './state'
 import { __resetFeedFetch, adoptFeedPrefetchAtLoad, fetchFeedMonth } from './fetch'
 import { seedFromSnapshot } from './startup'
 import type { EventWithDetails } from '../../types'
@@ -150,8 +150,6 @@ export function useMonthEvents() {
   // they must not flash the footer spinner or pause infinite scroll.
   const loading = months.length === 0 || slots.some(s => s.isLoading)
   const error = slots.find(s => s.error)?.error ?? null
-  const lastData = months.length > 0 ? monthData[months.length - 1] : undefined
-  const reachedEnd = months.length >= MAX_FEED_MONTHS || (lastData !== undefined && lastData.length === 0)
 
-  return { events, loadMonth, loadMonthSpan, refresh, refetchStale, loading, error, isMonthLoaded, loadedMonths, reachedEnd }
+  return { events, loadMonth, loadMonthSpan, refresh, refetchStale, loading, error, isMonthLoaded, loadedMonths }
 }

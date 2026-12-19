@@ -139,7 +139,9 @@ test.describe('Events keeps its place after going back (#254)', () => {
       await expect(page.getByTestId('events-feed')).toBeVisible({ timeout: 20_000 })
       await expect.poll(() => page.evaluate(() => document.body.classList.contains('doc-scroll'))).toBe(true)
       // Beta can be slow: the feed's container shows before its cards, and with none the page can't scroll.
-      await expect(page.getByTestId('event-card').first()).toBeVisible({ timeout: 30_000 })
+      // Any card: this spec's games are three weeks out, often next month, which a phone loads only
+      // when this month is too thin to scroll, so the first cards can all be other venues' sessions.
+      await expect(page.getByTestId('event-card').or(page.getByTestId('external-session-card')).first()).toBeVisible({ timeout: 30_000 })
       // The other cards can arrive a moment later: scroll again until the page is tall enough.
       await expect.poll(() => page.evaluate(() => {
         window.scrollTo(0, Math.min(900, document.documentElement.scrollHeight - window.innerHeight))

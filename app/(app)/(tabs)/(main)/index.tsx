@@ -5,6 +5,7 @@ import type { ViewInstance } from 'react-native'
 import { Text } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import { useMonthEvents } from '../../../../hooks/feed/useMonthEvents'
+import { useFillFeed } from '../../../../hooks/feed/useFillFeed'
 import { useFeedRsvp } from '../../../../hooks/feed/useFeedRsvp'
 import { useDocScrollMemory, useDocScrollRefocus } from '../../../../hooks/useDocScrollMemory'
 import { useIsNarrowWeb } from '../../../../hooks/useIsNarrowWeb'
@@ -86,7 +87,7 @@ const FILTER_CHIPS: FeedFilterChip[] = FEED_TYPE_CHIPS
 
 export default function EventsScreen() {
   const router = useRouter()
-  const { events, loading, error, loadMonth, loadMonthSpan, refresh, loadedMonths, reachedEnd } = useMonthEvents()
+  const { events, loading, error, loadMonth, loadMonthSpan, refresh, loadedMonths } = useMonthEvents()
   const { rsvp, isPending: isRsvpPending } = useFeedRsvp()
   // The header's bell and its popup.
   const { pagerBlocked, setTabBarHidden, tabBarHeight, eventsRefreshTick, docScrollActive } = useTabsShell()
@@ -131,8 +132,6 @@ export default function EventsScreen() {
   // on the happy path, and it re-derives whenever the feed does, so an RSVP made
   // from a feed card lands in the rail without a manual refresh.
   const myUpcoming = useMyUpcomingEvents(events, currentUserId)
-  // The home screen widget (iPhone) shows the next of these and today's games near you.
-  useWidgetSync(events, myUpcoming, !loading)
   const storeUpdate = useStoreUpdate()
   const activeFilter = chosenFilter
 
@@ -179,8 +178,8 @@ export default function EventsScreen() {
   const windowEnd = useMemo(() => feedWindowEnd(today), [today])
   const windowLastMonth = feedWindowLastMonth(today, windowEnd)
   const handleScrollNearBottom = useCallback(() => {
-    if (!loading && !reachedEnd && nextScrollMonth <= windowLastMonth) loadMonth(nextScrollMonth)
-  }, [loading, reachedEnd, loadMonth, nextScrollMonth, windowLastMonth])
+    if (!loading && nextScrollMonth <= windowLastMonth) loadMonth(nextScrollMonth)
+  }, [loading, loadMonth, nextScrollMonth, windowLastMonth])
 
   const handleEventsPullRefresh = useCallback(async () => {
     setEventsPullRefreshing(true)
@@ -372,6 +371,8 @@ export default function EventsScreen() {
     />
   )
 
+  // The home screen widget (iPhone): your next game and today's games near you, without what you hid.
+  useWidgetSync(events, myUpcoming, !loading, hiddenItemIds)
   // Calendar dots are the feed's own days (Dec 7 2026: the dots counted games before the Type and
   // Surface filters, so days with nothing in the feed had a dot). Hidden items never dot a day,
   // even on a day whose hidden items are shown. `__tests__/feedDots.test.ts` holds the two equal.
@@ -381,6 +382,8 @@ export default function EventsScreen() {
 
   // Flatten all events from sections for desktop grid layout
   const allEvents = useMemo(() => shownSections.flatMap(s => s.data), [shownSections])
+  // Too few games to scroll: the next month loads by itself, up to the window's end.
+  const filling = useFillFeed({ shown: allEvents.length, loading, failed: !!error, nextMonth: nextScrollMonth, lastMonth: windowLastMonth, loadMonth })
   // "Next up" links to an event or tournament page, so it skips what runs elsewhere: sessions at
   // other venues and outside tournaments (their `program:` ids have no page here).
   const nextClubEvent = useMemo(() => allEvents.find(e => !e._external && !e._program), [allEvents])
@@ -479,7 +482,7 @@ export default function EventsScreen() {
     <FeedEmpty
       // Under Tournament most rows are outside tournaments: keep the spinner until they've loaded too,
       // rather than saying nothing matches the filter.
-      loading={loading || (tournamentsOnly && programs.isLoading && !programs.data)}
+      loading={loading || filling || (tournamentsOnly && programs.isLoading && !programs.data)}
       error={events.length === 0 ? error : null}
       onRetry={() => void refresh()}
       filterActive={narrowed}

@@ -5,6 +5,7 @@ import { __resetQueryCache, getQueryData, invalidate, setQueryData, useQuery } f
 import { eventKeys } from '../hooks/event/keys'
 import { EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE, GENERIC_ERROR_MESSAGE } from '../constants/copy'
 import { __resetFeedState, useMonthEvents } from '../hooks/feed/useMonthEvents'
+import { useFillFeed } from '../hooks/feed/useFillFeed'
 import { useFeedRsvp, withMyAttendance } from '../hooks/feed/useFeedRsvp'
 import { feedMonthKey } from '../hooks/feed/state'
 import { addMonths } from '../utils/monthKeys'
@@ -122,6 +123,54 @@ beforeEach(() => {
   jest.spyOn(console, 'error').mockImplementation(() => {})
 })
 
+// ─── Filling a thin month ─────────────────────────────────────────────────────
+
+describe('a phone whose month is nearly over (useFillFeed)', () => {
+  const LAST = addMonths(NEXT_MONTH, 1)
+  let filling = false
+  function Thin({ lastMonth = LAST }: { lastMonth?: string }) {
+    feed = useMonthEvents()
+    const nextMonth = addMonths(feed.loadedMonths[feed.loadedMonths.length - 1] ?? THIS_MONTH, 1)
+    filling = useFillFeed({ shown: feed.events.length, loading: feed.loading, failed: !!feed.error, nextMonth, lastMonth, loadMonth: feed.loadMonth })
+    return null
+  }
+
+  it('goes on to next month by itself when this one has nothing left', async () => {
+    mockResponses.events = { data: [eventRow('january')], error: null }
+    render(<Thin lastMonth={NEXT_MONTH} />)
+    act(() => feed.loadMonth(THIS_MONTH))
+    await flush(8)
+    expect(feed.loadedMonths).toEqual([THIS_MONTH, NEXT_MONTH])
+    expect(feed.events.map(e => e.id)).toEqual(['january'])
+    expect(filling).toBe(false)
+  })
+
+  it('stops at the window\'s last month, even when every month is empty', async () => {
+    render(<Thin />)
+    act(() => feed.loadMonth(THIS_MONTH))
+    await flush(12)
+    expect(feed.loadedMonths).toEqual([THIS_MONTH, NEXT_MONTH, LAST])
+    expect(filling).toBe(false)
+  })
+
+  it('asks for nothing more when there are enough games to scroll', async () => {
+    mockResponses.events = { data: Array.from({ length: 8 }, (_, i) => eventRow(`g${i}`)), error: null }
+    render(<Thin />)
+    act(() => feed.loadMonth(NEXT_MONTH))
+    await flush(8)
+    expect(feed.loadedMonths).toEqual([NEXT_MONTH])
+  })
+
+  it('does not ask again and again after a failed read', async () => {
+    mockResponses.events = { data: null, error: { message: 'down' } }
+    render(<Thin />)
+    act(() => feed.loadMonth(THIS_MONTH))
+    await flush(8)
+    expect(filling).toBe(false)
+    expect(feed.loadedMonths).toEqual([])
+  })
+})
+
 // ─── Feed ────────────────────────────────────────────────────────────────────
 
 describe('useMonthEvents', () => {
@@ -137,8 +186,6 @@ describe('useMonthEvents', () => {
     expect(feed.events.map(e => e.id)).toEqual(['a', 'b'])
     expect(getQueryData<EventWithDetails[]>(feedMonthKey(NEXT_MONTH))?.map(e => e.id)).toEqual(['a'])
     expect(feed.loadedMonths).toEqual([NEXT_MONTH, addMonths(NEXT_MONTH, 1), addMonths(NEXT_MONTH, 2)])
-    // The last month came back empty → nothing further to scroll into.
-    expect(feed.reachedEnd).toBe(true)
     expect(feed.loading).toBe(false)
   })
 
