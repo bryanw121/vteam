@@ -78,6 +78,9 @@ it('a failed iPhone flow says what it was reading, before a fresh Maestro looks'
   const saw = ios.indexOf('node e2e/mobile/flow-saw.mjs')
   expect(saw).toBeGreaterThan(-1)
   expect(saw).toBeLessThan(ios.indexOf('describe-screen.js "Screen after $NAME failed"'))
+  // Swipes are logged at "info", which `log show` leaves out unless asked; the steps carry each tap's result.
+  expect(ios).toMatch(/log show --info --start "\$SINCE" --predicate 'process CONTAINS "maestro-driver"'/)
+  expect(ios).toContain('node e2e/mobile/flow-saw.mjs steps "$OUT/$NAME"')
 })
 
 it('an iPhone run where no flow ran is a failure, not "all flows passed"', () => {

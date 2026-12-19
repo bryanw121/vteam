@@ -84,7 +84,7 @@ for FLOW in e2e/android/flows/0*.yaml; do
       # What the flow itself was reading, before a fresh Maestro looks: the two can differ
       # (02-guest-event-link, Dec 18 2026: the game page was up and the flow never saw it).
       echo "::group::What $NAME saw"
-      xcrun simctl spawn "$UDID" log show --start "$SINCE" --predicate 'process CONTAINS "maestro-driver"' --style compact > "$OUT/$NAME-driver.txt" 2>/dev/null || true
+      xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --predicate 'process CONTAINS "maestro-driver"' --style compact > "$OUT/$NAME-driver.txt" 2>/dev/null || true
       node e2e/mobile/flow-saw.mjs "$OUT/$NAME" "$OUT/$NAME-driver.txt" | tee -a "$SUMMARY" || true
       echo "::endgroup::"
       echo "::group::Screen and app log after $NAME failed"
@@ -94,7 +94,7 @@ for FLOW in e2e/android/flows/0*.yaml; do
       # Each step with its time: the screen above is read by a fresh Maestro, after the flow gave up, so
       # it can show what the flow never saw (02-guest-event-link, Dec 16 2026).
       echo "::group::Steps of $NAME"
-      find "$OUT/$NAME" -name 'maestro.log' -exec grep -hE ' (RUNNING|COMPLETED|FAILED|SKIPPED|WARNED)$|Exception|Retry' {} + 2>/dev/null | cut -c1-240 | tail -80
+      node e2e/mobile/flow-saw.mjs steps "$OUT/$NAME" || true
       echo "::endgroup::"
     fi
   done
