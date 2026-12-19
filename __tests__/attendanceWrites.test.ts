@@ -4,12 +4,12 @@ import { join, relative } from 'path'
 /**
  * #642: the game page, feed cards and chat cards each wrote the viewer's `event_attendees` row
  * and refreshed only their own cache, so a join on the game page left the chat card saying
- * "Join game". The viewer's own insert and delete live in `lib/attendance.ts` (writeSelf /
- * applySelf). Host roster actions remove someone else (`target.userId`) and stay where they are.
+ * "Join game". The viewer's own insert and delete live in `writeSelf` (hooks/event/api.ts;
+ * `applySelf` in lib/attendance shows it everywhere). Host roster actions remove someone else (`target.userId`) and stay where they are.
  */
 const ROOT = join(__dirname, '..')
 const DIRS = ['app', 'components', 'hooks', 'lib', 'utils']
-const OWNER = 'lib/attendance.ts'
+const OWNER = 'hooks/event/api.ts'
 
 function files(dir: string): string[] {
   return readdirSync(dir).flatMap(name => {
@@ -19,7 +19,7 @@ function files(dir: string): string[] {
   })
 }
 
-test('only lib/attendance.ts inserts or deletes the viewer\'s own attendance row', () => {
+test('only writeSelf inserts or deletes the viewer\'s own attendance row', () => {
   const offenders: string[] = []
   for (const dir of DIRS) {
     for (const file of files(join(ROOT, dir))) {

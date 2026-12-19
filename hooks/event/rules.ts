@@ -1,0 +1,132 @@
+import { CHEERS_MAX_PER_EVENT } from '../../constants'
+import { REFUND_COPY } from '../../constants/payCopy'
+import { parseQueueState, ruleFromColumns } from '../../utils/courtQueue'
+import type {
+  Cheer, CheerType, CourtQueue, CourtQueueRule, CourtQueueState, MyGameRecap, PaymentHoldRow, PaymentLinkRow,
+  PendingCheer, ProfileBrief, RefundChoice, TeamAssignment, TeamPassRow, TeamSpot,
+} from '../../types'
+
+/**
+ * The game page's rules, as plain functions (no React, no Supabase). Who is in and what Join offers
+ * are in derive.ts, the pay-to-join clock in utils/payToJoin.ts, the court rotation in
+ * utils/courtQueue.ts; these are the ones that sat inside the hooks (refactor 9/12).
+ */
+
+// ─── Who is in ────────────────────────────────────────────────────────────────
+
+/** Spots left, never below 0; null when the game has no limit. */
+export function spotsLeft(max: number | null | undefined, taken: number): number | null {
+  return max ? Math.max(0, max - taken) : null
+}
+
+/** Whether a game is at its limit (a game without one never is). */
+export function isFullAt(max: number | null | undefined, taken: number): boolean {
+  return max ? taken >= max : false
+}
+
+/** A host's note to a player they turned down: trimmed, and null when empty. */
+export function denialReason(reason: string | undefined): string | null {
+  return (reason ?? '').trim() || null
+}
+
+/** Who added the viewer, when their spot is on that person's Team pass. */
+export function myTeamSpotFrom(row: { pass_hold_id: string | null; added_by: string | null } | null): string | null {
+  return row?.pass_hold_id ? row.added_by : null
+}
+
+// ─── Teams ────────────────────────────────────────────────────────────────────
+
+/** A team draft is keyed by player or guest id: the two are saved in different tables. */
+export function splitTeamDraft(draft: Record<string, TeamAssignment>, guestIds: Set<string>) {
+  const entries = Object.entries(draft)
+  return {
+    players: entries.filter(([k]) => !guestIds.has(k)),
+    guests: entries.filter(([k]) => guestIds.has(k)),
+  }
+}
+
+// ─── Court queue ──────────────────────────────────────────────────────────────
+
+export type CourtQueueRow = {
+  event_id: string; rule: string; stay_max: number | null; state: unknown; version: number; ended_at: string | null; updated_at: string
+}
+
+/** A saved row as the app uses it; null when it isn't a readable queue. */
+export function courtQueueFromRow(row: CourtQueueRow | null | undefined): CourtQueue | null {
+  if (!row) return null
+  const state = parseQueueState(row.state)
+  if (!state) return null
+  return {
+    eventId: row.event_id,
+    rule: ruleFromColumns(row.rule, row.stay_max),
+    state,
+    version: row.version,
+    ended: row.ended_at !== null,
+    updatedAt: row.updated_at,
+  }
+}
+
+/** The rule's name in the metrics: `stay_2`, `stay_always`, `both_off`. */
+export function courtQueueRuleName(rule: CourtQueueRule): string {
+  return rule.kind === 'both_off' ? 'both_off' : rule.stayMax === null ? 'stay_always' : `stay_${rule.stayMax}`
+}
+
+/** Teams in the rotation: on a court or in the line. */
+export function courtQueueTeams(state: CourtQueueState): number {
+  return state.courts.flat().filter(Boolean).length + state.queue.length
+}
+
+// ─── Cheers ───────────────────────────────────────────────────────────────────
+
+export const isCheer = (k: Cheer, receiverId: string, cheerType: CheerType) =>
+  k.receiver_id === receiverId && k.cheer_type === cheerType
+
+/** What a tap on a cheer does: staged → unstage; sent → take back; else stage, up to the cap. */
+export function cheerTap(pending: PendingCheer[], given: Cheer[], receiverId: string, cheerType: CheerType): 'unstage' | 'revoke' | 'stage' | 'full' {
+  if (pending.some(p => p.receiverId === receiverId && p.cheerType === cheerType)) return 'unstage'
+  if (given.some(k => isCheer(k, receiverId, cheerType))) return 'revoke'
+  return given.length + pending.length < CHEERS_MAX_PER_EVENT ? 'stage' : 'full'
+}
+
+// ─── Pay to join ──────────────────────────────────────────────────────────────
+
+/** A live hold for more than one spot: the viewer is paying for a team. */
+export function isTeamHold(hold: PaymentHoldRow | null | undefined): boolean {
+  return (hold?.spots ?? 1) > 1 && !hold?.released_at && !hold?.left_at
+}
+
+/** What the viewer pays and where: the Team pass while they hold a team, else the game's product. */
+export function payTarget(link: PaymentLinkRow | null | undefined, team: TeamPassRow | null | undefined, isTeam: boolean) {
+  const product = isTeam && team ? team : link
+  return { priceCents: product?.price_cents ?? null, productUrl: product?.product_url ?? null }
+}
+
+/** A team's spots: VTeam players first, then names and open spots, each in the order given. */
+export function teamSpotsFrom(
+  players: { user_id: string; profiles: ProfileBrief | null }[],
+  names: { id: string; first_name: string }[],
+): TeamSpot[] {
+  return [
+    ...players.map(p => ({ id: p.user_id, first_name: p.profiles?.first_name ?? p.profiles?.username ?? 'Player', kind: 'player' as const, player: p.profiles })),
+    ...names.map(g => ({ ...g, kind: 'name' as const })),
+  ]
+}
+
+/** What to say after leaving a paid game; null when there is nothing to add. */
+export function leftPaidToast(choice: RefundChoice, credits: number, hostName: string): { variant: 'success' | 'info'; message: string } | null {
+  if (choice === 'credit' && credits === 1) return { variant: 'success', message: REFUND_COPY.leftCredit }
+  if (choice === 'credit' && credits > 1) return { variant: 'success', message: REFUND_COPY.leftCredits(credits) }
+  if (choice === 'refund') return { variant: 'info', message: REFUND_COPY.leftAsked(hostName) }
+  return null
+}
+
+// ─── After the game ───────────────────────────────────────────────────────────
+
+/** "Your game": points paid (null until they are), cheers, and games this year (this one counts). */
+export function recapFrom(points: { amount: number }[], cheers: number | null, games: number | null): MyGameRecap {
+  return {
+    pointsPaid: points.length ? points.reduce((n, p) => n + p.amount, 0) : null,
+    cheers: cheers ?? 0,
+    gamesThisYear: Math.max(1, games ?? 0),
+  }
+}

@@ -1,23 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { supabase } from '../../lib/supabase'
 import { getQueryData, invalidate, setQueryData, useFocusRefetch, useMutation, useQuery } from '../../lib/query'
-import { GENERIC_ERROR_MESSAGE, STALE } from '../../constants'
+import { STALE } from '../../constants'
+import { fetchEventPayments, setPaidFlag } from './actions/api'
 import { eventKeys } from './keys'
 import { reportEventError } from './telemetry'
 import { toast } from '../../lib/toast'
 import type { EventPaymentRow } from '../../types'
 
 const NONE: EventPaymentRow[] = []
-
-/**
- * "I've paid" rows on this event that RLS lets the viewer read. `refunded`: the host refunded
- * them in Squarespace and they're still in (#454), shown as Refunded instead of Paid.
- */
-export async function fetchEventPayments(eventId: string): Promise<EventPaymentRow[]> {
-  const { data, error } = await supabase.from('event_payments').select('user_id, refunded_at').eq('event_id', eventId)
-  if (error) throw error
-  return (data ?? []).map(r => ({ user_id: r.user_id, refunded: !!r.refunded_at }))
-}
 
 /**
  * The "I've paid" self-toggle (#6). One row in `event_payments` per attendee
@@ -53,13 +43,7 @@ export function useEventPayments(
   const toggle = useMutation(
     async (paid: boolean) => {
       if (!userId) throw new Error('Sign in to continue.')
-      const res = paid
-        ? await supabase.from('event_payments').upsert(
-            { event_id: eventId, user_id: userId },
-            { onConflict: 'event_id,user_id', ignoreDuplicates: true },
-          )
-        : await supabase.from('event_payments').delete().eq('event_id', eventId).eq('user_id', userId)
-      if (res.error) throw res.error
+      await setPaidFlag(eventId, userId, paid)
     },
     {
       onMutate: paid => {

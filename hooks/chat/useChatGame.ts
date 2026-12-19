@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { invalidate, useQuery } from '../../lib/query'
-import { applySelf, selfStatusOf, writeSelf } from '../../lib/attendance'
+import { applySelf, selfStatusOf } from '../../lib/attendance'
+import { writeSelf } from '../event/api'
 import { chatGameKey } from './chatGameKey'
 import { STALE } from '../../constants/cache'
 import { EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE } from '../../constants'

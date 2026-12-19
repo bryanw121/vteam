@@ -1,5 +1,4 @@
 import { useCallback } from 'react'
-import { supabase } from '../../lib/supabase'
 import { getQueryData, setQueryData, useFocusRefetch, useMutation, useQuery } from '../../lib/query'
 import { track } from '../../lib/analytics'
 import { toast } from '../../lib/toast'
@@ -7,16 +6,10 @@ import { STALE } from '../../constants'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { BRING_COPY } from '../../constants/bringItems'
 import { applyClaim } from '../../utils/bringList'
+import { claimBringItem, releaseBringItem } from './actions/api'
 import { eventKeys } from './keys'
-import type { BringItem, ClaimBringItemArgs, ReleaseBringItemArgs, Surface } from '../../types'
-
-/** `get_event_bring_list`: the event's items with coverage (names only for signed-in callers). */
-export async function fetchBringList(eventId: string): Promise<BringItem[]> {
-  // TEMPORARY cast: the bring-list RPCs aren't in types/database.ts until it is regenerated from live after merge (#256).
-  const { data, error } = await supabase.rpc('get_event_bring_list' as never, { p_event_id: eventId } as never)
-  if (error) throw error
-  return ((data ?? []) as unknown as BringItem[]).map(i => ({ ...i, claimers: Array.isArray(i.claimers) ? i.claimers : [] }))
-}
+import { fetchBringList } from './setup/api'
+import type { BringItem, Surface } from '../../types'
 
 type Options = {
   /** Read only when the card can show (the Details tab is mounted). */
@@ -45,9 +38,7 @@ export function useEventBringList(eventId: string, userId: string | null, opts: 
 
   const claim = useMutation(
     async (vars: { item: BringItem; quantity: number }) => {
-      const args: ClaimBringItemArgs = { p_item_id: vars.item.id, p_quantity: vars.quantity }
-      const { error } = await supabase.rpc('claim_bring_item' as never, args as never)
-      if (error) throw error
+      await claimBringItem(vars.item.id, vars.quantity)
       return true
     },
     {
@@ -63,9 +54,7 @@ export function useEventBringList(eventId: string, userId: string | null, opts: 
 
   const release = useMutation(
     async (vars: { item: BringItem }) => {
-      const args: ReleaseBringItemArgs = { p_item_id: vars.item.id }
-      const { error } = await supabase.rpc('release_bring_item' as never, args as never)
-      if (error) throw error
+      await releaseBringItem(vars.item.id)
       return true
     },
     {

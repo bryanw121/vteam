@@ -1,22 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase'
 import { getQueryData, setQueryData, useMutation, useQuery } from '../../lib/query'
-import { CHEER_SELECT, CHEERS_MAX_PER_EVENT, STALE } from '../../constants'
+import { STALE } from '../../constants'
 import type { Cheer, CheerType, PendingCheer } from '../../types'
+import { fetchMyCheers, revokeAllCheers, revokeCheer, sendCheers } from './actions/api'
 import { eventKeys } from './keys'
+import { cheerTap, isCheer } from './rules'
 import { reportEventError } from './telemetry'
 import { toast } from '../../lib/toast'
 
 
 const NO_CHEERS: Cheer[] = []
-const same = (k: Cheer, receiverId: string, cheerType: CheerType) =>
-  k.receiver_id === receiverId && k.cheer_type === cheerType
-
-export async function fetchMyCheers(eventId: string, giverId: string): Promise<Cheer[]> {
-  const { data, error } = await supabase.from('cheers').select(CHEER_SELECT).eq('event_id', eventId).eq('giver_id', giverId)
-  if (error) throw error
-  return (data ?? []) as Cheer[]
-}
 
 /**
  * The viewer's cheers for one event: what they've already given (cached under
@@ -47,16 +40,11 @@ export function useEventCheers(eventId: string, userId: string | null, enabled: 
   }
 
   const revoke = useMutation(
-    async (c: { receiverId: string; cheerType: CheerType }) => {
-      const { error } = await supabase.from('cheers').delete()
-        .eq('event_id', eventId).eq('giver_id', userId as string)
-        .eq('receiver_id', c.receiverId).eq('cheer_type', c.cheerType)
-      if (error) throw error
-    },
+    (c: PendingCheer) => revokeCheer(eventId, userId as string, c),
     {
       onMutate: c => {
-        const removed = myCheersGiven.find(k => same(k, c.receiverId, c.cheerType))
-        writeGiven(prev => prev.filter(k => !same(k, c.receiverId, c.cheerType)))
+        const removed = myCheersGiven.find(k => isCheer(k, c.receiverId, c.cheerType))
+        writeGiven(prev => prev.filter(k => !isCheer(k, c.receiverId, c.cheerType)))
         return () => { if (removed) writeGiven(prev => [...prev, removed]) }
       },
       onError: e => { toast.error("Couldn't save your cheers", e) },
@@ -66,12 +54,7 @@ export function useEventCheers(eventId: string, userId: string | null, enabled: 
   const submit = useMutation(
     async (rows: PendingCheer[]) => {
       if (!userId) throw new Error('Sign in to continue.')
-      const { data, error } = await supabase
-        .from('cheers')
-        .insert(rows.map(p => ({ event_id: eventId, giver_id: userId, receiver_id: p.receiverId, cheer_type: p.cheerType })))
-        .select(CHEER_SELECT)
-      if (error) throw error
-      return (data ?? []) as Cheer[]
+      return sendCheers(eventId, userId, rows)
     },
     {
       onMutate: () => { setCheerSubmitError(null) },
@@ -90,10 +73,7 @@ export function useEventCheers(eventId: string, userId: string | null, enabled: 
   )
 
   const reset = useMutation(
-    async () => {
-      const { error } = await supabase.from('cheers').delete().eq('event_id', eventId).eq('giver_id', userId as string)
-      if (error) throw error
-    },
+    () => revokeAllCheers(eventId, userId as string),
     {
       onMutate: () => {
         const snapshot = writeGiven(() => [])
@@ -106,12 +86,12 @@ export function useEventCheers(eventId: string, userId: string | null, enabled: 
   /** Toggle a cheer: pending → unstage; submitted → revoke; else → stage (up to the cap). */
   function toggleCheer(receiverId: string, cheerType: CheerType) {
     if (!userId) return
-    const isPending = pendingCheers.some(p => p.receiverId === receiverId && p.cheerType === cheerType)
-    if (isPending) {
+    const tap = cheerTap(pendingCheers, myCheersGiven, receiverId, cheerType)
+    if (tap === 'unstage') {
       setPendingCheers(prev => prev.filter(p => !(p.receiverId === receiverId && p.cheerType === cheerType)))
-    } else if (myCheersGiven.some(k => same(k, receiverId, cheerType))) {
+    } else if (tap === 'revoke') {
       void revoke.mutate({ receiverId, cheerType })
-    } else if (myCheersGiven.length + pendingCheers.length < CHEERS_MAX_PER_EVENT) {
+    } else if (tap === 'stage') {
       setPendingCheers(prev => [...prev, { receiverId, cheerType }])
     }
   }

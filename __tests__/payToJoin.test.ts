@@ -140,7 +140,7 @@ describe('leaving and joining a paid game (Dec 3 2026)', () => {
   // sees undefined (left_at was missing from the read).
   it('the hold read selects every column the rules use', () => {
     const rules = readFileSync(resolve(__dirname, '../utils/payToJoin.ts'), 'utf8')
-    const hook = readFileSync(resolve(__dirname, '../hooks/event/usePayToJoin.ts'), 'utf8')
+    const hook = readFileSync(resolve(__dirname, '../hooks/event/pay/api.ts'), 'utf8')
     const columns = (hook.match(/HOLD_COLUMNS = '([^']+)'/)?.[1] ?? '').split(',').map((c) => c.trim())
     const used = new Set([...rules.matchAll(/hold\.([a-z_]+)/g)].map((m) => m[1]))
     for (const col of used) expect(columns).toContain(col)
