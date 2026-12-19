@@ -10,6 +10,13 @@ on:
   schedule:
     - cron: '17 9 * * *' # 09:17 UTC, nightly (after the Android run)
   workflow_dispatch:
+    inputs:
+      flow:
+        description: 'Only this flow, by the start of its name (02). Empty runs them all.'
+        default: ''
+      times:
+        description: 'How many times to run it on the one build, to catch a flow that fails now and then'
+        default: '1'
   pull_request:
     branches: [main]
     paths:
@@ -47,6 +54,8 @@ jobs:
       # The XCUITest driver takes minutes to start on a cold hosted simulator; Maestro's default
       # (about two minutes) failed both tries on the first green build (Dec 5 2026).
       MAESTRO_DRIVER_STARTUP_TIMEOUT: '480000'
+      ONLY_FLOW: ${{ inputs.flow }}
+      TIMES: ${{ inputs.times || '1' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
