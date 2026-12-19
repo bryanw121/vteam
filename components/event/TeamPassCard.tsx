@@ -144,7 +144,7 @@ function SpotSheet({ spot, inGame, onCredit, onDismiss, onSave, onPickPlayer, on
       <BottomSheet visible onDismiss={onDismiss} title={spot.first_name}>
         <View style={{ gap: theme.spacing.sm }}>
           <Text style={styles.note}>{PLUS_ONE_COPY.onVteamNote}</Text>
-          <Button testID="team-spot-remove-player" label={PLUS_ONE_COPY.remove} variant="secondary" loading={saving} onPress={() => { void run(onRemovePlayer) }} />
+          <Button testID="team-spot-remove-player" needsConnection="dim" label={PLUS_ONE_COPY.remove} variant="secondary" loading={saving} onPress={() => { void run(onRemovePlayer) }} />
         </View>
       </BottomSheet>
     )
@@ -166,12 +166,12 @@ function SpotSheet({ spot, inGame, onCredit, onDismiss, onSave, onPickPlayer, on
           onSubmitEditing={() => { void save(name) }}
           style={styles.input}
         />
-        <Button testID="team-spot-save" label={TEAM_COPY.save} loading={saving} onPress={() => { void save(name) }} />
+        <Button testID="team-spot-save" needsConnection="dim" label={TEAM_COPY.save} loading={saving} onPress={() => { void save(name) }} />
         {spot && !isOpenSpot(spot.first_name) && (
-          <Button testID="team-spot-clear" label={TEAM_COPY.clear} variant="ghost" onPress={() => { void save('') }} />
+          <Button testID="team-spot-clear" needsConnection="dim" label={TEAM_COPY.clear} variant="ghost" onPress={() => { void save('') }} />
         )}
         {spot && isOpenSpot(spot.first_name) && onCredit && (
-          <Button testID="team-spot-credit" label={TEAM_COPY.takeCredit} icon="ticket-outline" variant="secondary" onPress={onCredit} />
+          <Button testID="team-spot-credit" needsConnection="dim" label={TEAM_COPY.takeCredit} icon="ticket-outline" variant="secondary" onPress={onCredit} />
         )}
       </View>
     </BottomSheet>

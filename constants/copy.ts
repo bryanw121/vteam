@@ -73,6 +73,9 @@ export const SERVER_DOWN_COPY = {
 export const NEEDS_CONNECTION_COPY = {
   action: 'Needs a connection',
   hint: 'You are offline. Try again when you are back online.',
+  comment: 'Comments need a connection',
+  vote: 'Voting needs a connection',
+  search: 'Search needs a connection',
 } as const
 /** The error screen after a render error (#316). */
 export const CRASH_COPY = {

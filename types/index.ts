@@ -1979,6 +1979,8 @@ export type IconButtonProps = {
   badge?: boolean
   /** Swaps the icon for a spinner (the button keeps its size). */
   busy?: boolean
+  /** Dimmed and not tappable (offline, #556). */
+  disabled?: boolean
   testID?: string
 }
 

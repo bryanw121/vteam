@@ -165,7 +165,7 @@ export function TeamBoard({ event, eventStatus, attendees, guests, teams, card, 
               />
             </View>
             <View style={shared.peopleTeamAction}>
-              <Button label="Save" onPress={teams.saveTeams} loading={savingTeams} />
+              <Button label="Save" needsConnection="dim" testID="teams-save" onPress={teams.saveTeams} loading={savingTeams} />
             </View>
           </View>
         </>

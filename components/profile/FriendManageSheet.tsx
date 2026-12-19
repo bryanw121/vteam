@@ -3,12 +3,15 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
 import { BottomSheet } from '../ui/BottomSheet'
 import { BEST_FRIEND_LIMIT, FRIEND_COPY, theme } from '../../constants'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 import type { FriendManageSheetProps } from '../../types'
 
 /** Options for an existing friend: the private best-friend flag, and Remove friend. */
 export function FriendManageSheet({
   visible, name, isBestFriend, bestFriendCount, onToggleBest, onRemove, onDismiss, onClosed,
 }: FriendManageSheetProps) {
+  const offline = useNeedsConnection()
   const atLimit = !isBestFriend && bestFriendCount >= BEST_FRIEND_LIMIT
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} onClosed={onClosed} title={name}>
@@ -20,12 +23,12 @@ export function FriendManageSheet({
               {FRIEND_COPY.bestFriend}
             </Text>
             <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>
-              {atLimit ? FRIEND_COPY.bestFriendLimit : `${FRIEND_COPY.bestFriendHint} ${bestFriendCount}/${BEST_FRIEND_LIMIT}`}
+              {offline ? NEEDS_CONNECTION_COPY.action : atLimit ? FRIEND_COPY.bestFriendLimit : `${FRIEND_COPY.bestFriendHint} ${bestFriendCount}/${BEST_FRIEND_LIMIT}`}
             </Text>
           </View>
           <Switch
             value={isBestFriend}
-            disabled={atLimit}
+            disabled={atLimit || offline}
             onValueChange={onToggleBest}
             accessibilityLabel={FRIEND_COPY.bestFriend}
             testID="friend-best-toggle"
@@ -36,11 +39,12 @@ export function FriendManageSheet({
         </View>
         <Pressable
           onPress={onRemove}
+          disabled={offline}
           accessibilityRole="button"
           testID="friend-remove"
           style={({ pressed }) => ({
             minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md,
-            borderTopWidth: 1, borderTopColor: theme.colors.border, opacity: pressed ? 0.7 : 1,
+            borderTopWidth: 1, borderTopColor: theme.colors.border, opacity: offline ? 0.5 : pressed ? 0.7 : 1,
           })}
         >
           <Ionicons name="person-remove-outline" size={20} color={theme.colors.error} />

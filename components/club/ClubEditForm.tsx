@@ -44,7 +44,7 @@ export function ClubEditForm({ form, errors, saving, userId, nameRef, onChange, 
       <FormField label="Metro area" error={errors.metro}>
         <MajorCityAutocomplete bare value={form.majorCity} onChange={majorCity => onChange({ majorCity })} />
       </FormField>
-      <Button label="Save changes" onPress={onSave} loading={saving} disabled={saving} style={{ marginTop: theme.spacing.sm }} testID="club-edit-save" />
+      <Button label="Save changes" onPress={onSave} loading={saving} disabled={saving} needsConnection="label" style={{ marginTop: theme.spacing.sm }} testID="club-edit-save" />
     </View>
   )
 }

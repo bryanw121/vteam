@@ -89,6 +89,7 @@ export function PassPickerSheet({ pay, spotsLeft, onJoinIndividual, joining }: P
       <View style={{ marginTop: theme.spacing.md }}>
         <Button
           testID="pass-continue"
+          needsConnection="label"
           label={choice === 'team' ? TEAM_COPY.holdTeam(team.spots, formatCents(team.price_cents)) : TEAM_COPY.joinIndividual(formatCents(single))}
           loading={holding || joining}
           onPress={() => { void go() }}

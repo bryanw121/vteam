@@ -1,6 +1,6 @@
 What's new to try:
 
-- No signal at the gym? Your games and your tournaments (schedule, scores, teams) still open, marked with how old the copy is, and you stay signed in.
+- No signal at the gym? Your games and tournaments still open, marked with how old the copy is. Buttons that need a connection say so, and what you typed stays.
 - Fixed on phones: Events could say "No upcoming games" near the end of a month. It now goes on to next month.
 - Fixed on phones: the top of Events could vanish when a notice came or went while you scrolled.
 - Fixed on phones: Find a game, and links to a tab, open the right tab.

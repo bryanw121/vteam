@@ -13,6 +13,7 @@ import { AttendeeStack } from '../eventCard/AttendeeStack'
 import { openInMaps } from '../../lib/openInMaps'
 import { eventDateMs, attendeeRowsWithProfiles } from '../../hooks/event/derive'
 import { profilePrefetchProps } from '../../hooks/useUserProfile'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { shared, theme } from '../../constants'
 import { venueByName } from '../../constants/feedRegions'
 import { SURFACE_ACCENTS, SURFACE_LABELS } from '../../constants/events'
@@ -119,6 +120,7 @@ export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer
 const MESSAGE_HIT = hitV(36)
 
 function HostLine({ h, title, sub, size, onOpenProfile, onMessage }: { h: EventHostNoteProps['hosts'][number]; title: string; sub: string; size: number; onOpenProfile: (id: string) => void; onMessage: (id: string) => void }) {
+  const offline = useNeedsConnection()
   return (
     <View style={shared.evHostRow}>
       <TouchableOpacity
@@ -134,7 +136,7 @@ function HostLine({ h, title, sub, size, onOpenProfile, onMessage }: { h: EventH
         </View>
       </TouchableOpacity>
       {!h.isMe && (
-        <TouchableOpacity onPress={() => onMessage(h.id)} style={MESSAGE_HIT} accessibilityRole="button" accessibilityLabel={`Message ${h.name}`}>
+        <TouchableOpacity onPress={() => onMessage(h.id)} disabled={offline} style={[MESSAGE_HIT, offline && shared.buttonDisabled]} accessibilityRole="button" accessibilityLabel={`Message ${h.name}`}>
           <View style={shared.evMessage}><Text style={shared.evMessageText}>Message</Text></View>
         </TouchableOpacity>
       )}

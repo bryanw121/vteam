@@ -265,7 +265,7 @@ export default function MakeTeamsScreen() {
             ) : (
               <View style={{ flexDirection: 'row', gap: 10 }}>
                 <View style={{ flex: 1 }}><Button label="Shuffle again" icon="shuffle-outline" variant="secondary" onPress={shuffle} testID="shuffle-again" /></View>
-                <View style={{ flex: 1 }}><Button label="Post teams" onPress={() => setConfirmPost(true)} testID="post-teams" /></View>
+                <View style={{ flex: 1 }}><Button label="Post teams" needsConnection="label" onPress={() => setConfirmPost(true)} testID="post-teams" /></View>
               </View>
             )}
           </View>

@@ -17,6 +17,7 @@ import { PROFILE_LOAD_ERROR } from '../../../constants/copy'
 import { routes } from '../../../utils/routes'
 import { useSilencedUsers } from '../../../hooks/useSilencedUsers'
 import { useOpenDm } from '../../../hooks/useOpenDm'
+import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
 import { FriendButton } from '../../../components/profile/FriendButton'
 import { useUserTrophies } from '../../../hooks/useUserTrophies'
 import { TrophyCase } from '../../../components/profile/TrophyCase'
@@ -51,6 +52,7 @@ export default function UserProfileDetail() {
   const { silencedUserIds, silenceUser, unsilenceUser } = useSilencedUsers()
   const [reportOpen, setReportOpen] = useState(false)
   const requireSignIn = useRequireSignIn()
+  const offline = useNeedsConnection()
   const points = usePointsBalance(id)
   useFocusRefetch(userProfileKey(id))
 
@@ -115,7 +117,7 @@ export default function UserProfileDetail() {
         backgroundColor: theme.colors.background,
       }}>
         <BackButton onPress={goBack} />
-        <TouchableOpacity onPress={openDM} style={{ marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+        <TouchableOpacity onPress={openDM} disabled={offline} style={{ opacity: offline ? 0.5 : 1, marginLeft: 'auto', flexDirection: 'row', alignItems: 'center', gap: 6 }}>
           <Ionicons name="chatbubble-outline" size={18} color={theme.colors.primaryText} />
           <Text style={{ color: theme.colors.primaryText, fontSize: theme.font.size.sm, fontFamily: theme.fonts.bodySemiBold }}>Message</Text>
         </TouchableOpacity>
@@ -177,7 +179,9 @@ export default function UserProfileDetail() {
             <View style={[shared.card, { padding: 0, overflow: 'hidden', gap: 0 }]}>
               <TouchableOpacity
                 onPress={handleSilenceToggle}
+                disabled={offline}
                 style={{
+                  opacity: offline ? 0.5 : 1,
                   minHeight: 48,
                   paddingHorizontal: theme.spacing.md,
                   paddingVertical: theme.spacing.sm + 2,

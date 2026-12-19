@@ -10,6 +10,8 @@ import { Input } from './Input'
 import { theme } from '../constants'
 import type { MentionUser } from '../types'
 import { Spinner } from './ui/Spinner'
+import { useNeedsConnection } from '../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../constants/copy'
 
 export type DiscussionComposerProps = {
   /** User IDs/names available for @mention autocomplete. Pass [] to disable mentions. */
@@ -42,6 +44,8 @@ export function DiscussionComposer({
   onFocusScroll,
 }: DiscussionComposerProps) {
   const isEditing = editingBody != null
+  // Offline (#556) the draft stays and Send waits: nothing is queued.
+  const offline = useNeedsConnection()
   const [draft, setDraft] = useState(editingBody ?? '')
   const [isAnnouncement, setIsAnnouncement] = useState(false)
   const [posting, setPosting] = useState(false)
@@ -98,7 +102,7 @@ export function DiscussionComposer({
 
   async function handlePost() {
     const body = draft.trim()
-    if (!body || posting) return
+    if (!body || posting || offline) return
     const mentionIds = mentionableUsers.length > 0
       ? [...new Set(
           [...body.matchAll(/@(\w+)/g)]
@@ -209,7 +213,7 @@ export function DiscussionComposer({
             value={draft}
             onChangeText={handleDraftChange}
             onSelectionChange={handleSelectionChange}
-            placeholder={placeholder}
+            placeholder={offline ? NEEDS_CONNECTION_COPY.comment : placeholder}
             multiline
             numberOfLines={4}
             blurOnSubmit={false}
@@ -230,15 +234,17 @@ export function DiscussionComposer({
         </View>
         <TouchableOpacity
           onPress={handlePost}
-          disabled={!draft.trim() || posting}
+          disabled={!draft.trim() || posting || offline}
           accessibilityRole="button"
           accessibilityLabel={isEditing ? 'Save edit' : 'Send comment'}
+          accessibilityHint={offline ? NEEDS_CONNECTION_COPY.hint : undefined}
+          testID="comment-send"
           style={{
             width: 44, height: 44,
             borderRadius: 22,
             backgroundColor: theme.colors.primary,
             alignItems: 'center', justifyContent: 'center',
-            opacity: !draft.trim() || posting ? 0.4 : 1,
+            opacity: !draft.trim() || posting || offline ? 0.4 : 1,
           }}
         >
           {posting

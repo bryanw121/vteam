@@ -5,12 +5,13 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
 import { TimePill } from '../ui/TimePill'
 import { theme, SURFACE_LABELS } from '../../constants'
-import { APP_NAME } from '../../constants/copy'
+import { APP_NAME, NEEDS_CONNECTION_COPY } from '../../constants/copy'
 import { routes } from '../../utils/routes'
 import { cityDate, cityTime } from '../../utils/cityTime'
 import { parseEventDate } from '../../utils/eventDate'
 import { chatGameAction, chatGameSpots } from '../../utils/chatGame'
 import { useChatGame } from '../../hooks/chat/useChatGame'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
@@ -33,6 +34,7 @@ export function ChatGameCard({ eventId, fallbackText }: Props) {
   const router = useRouter()
   const { userId } = useSession()
   const requireSignIn = useRequireSignIn()
+  const offline = useNeedsConnection()
   const { game, isLoading, join, joining } = useChatGame(eventId)
 
   if (!game) {
@@ -41,6 +43,7 @@ export function ChatGameCard({ eventId, fallbackText }: Props) {
   }
 
   const action = chatGameAction(game, userId)
+  const waits = offline && action.kind === 'join'
   const start = parseEventDate(game.event_date)
   const when = `${cityDate(start)} · ${cityTime(start)}`
   const surface = game.surface ? SURFACE_LABELS[game.surface as Surface] : null
@@ -92,13 +95,13 @@ export function ChatGameCard({ eventId, fallbackText }: Props) {
           ) : (
             <Pressable
               onPress={onButton}
-              disabled={joining}
+              disabled={joining || waits}
               accessibilityRole="button"
               accessibilityLabel={action.label}
               testID="chat-game-action"
-              style={({ pressed }) => [styles.primary, (pressed || joining) && { opacity: 0.8 }]}
+              style={({ pressed }) => [styles.primary, (pressed || joining) && { opacity: 0.8 }, waits && { opacity: 0.5 }]}
             >
-              <Text style={styles.primaryText}>{joining ? 'Joining…' : action.label}</Text>
+              <Text style={styles.primaryText}>{waits ? NEEDS_CONNECTION_COPY.action : joining ? 'Joining…' : action.label}</Text>
             </Pressable>
           )}
           <Pressable onPress={() => open('details')} accessibilityRole="link" accessibilityLabel="Game details" style={styles.secondary} testID="chat-game-details">

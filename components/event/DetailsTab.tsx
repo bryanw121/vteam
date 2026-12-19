@@ -22,6 +22,7 @@ import { BringListCard } from './BringListCard'
 import { useEventBringList } from '../../hooks/event/useEventBringList'
 import { eventDateMs } from '../../hooks/event/derive'
 import { eventScrollKey } from '../../utils/scrollMemory'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import { shared, theme } from '../../constants'
 import { venueByName } from '../../constants/feedRegions'
@@ -134,6 +135,7 @@ export function DetailsTab({
   ) : null
   const { refreshing, refresh: onRefresh, cohosts, userId } = data
   const requireSignIn = useRequireSignIn()
+  const offline = useNeedsConnection()
   const bring = useEventBringList(event.id, userId ?? null, { surface: isSurface(event.surface) ? event.surface : null })
   const bringViewer = useMemo(() => ({
     userId: userId ?? null,
@@ -164,7 +166,7 @@ export function DetailsTab({
           </Text>
           <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtextStrong, lineHeight: 20 }}>{NO_SHOW_PLAYER_BODY}</Text>
           {event.created_by !== userId && (
-            <Button label={NO_SHOW_MESSAGE_HOST} variant="primary" onPress={() => onMessageHost(event.created_by)} testID="no-show-message-host" />
+            <Button label={NO_SHOW_MESSAGE_HOST} needsConnection="dim" variant="primary" onPress={() => onMessageHost(event.created_by)} testID="no-show-message-host" />
           )}
         </View>
       )}
@@ -244,7 +246,7 @@ export function DetailsTab({
       />
 
       {/* Cohosts — manage section (owner only) */}
-      {isOwner && (
+      {isOwner && !offline && (
         <TouchableOpacity
           onPress={onManageCohosts}
           style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, marginBottom: theme.spacing.md }}

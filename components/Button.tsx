@@ -5,6 +5,8 @@ import { shared, theme } from '../constants'
 import type { IoniconName } from '../types'
 import { Spinner } from './ui/Spinner'
 import { hitV } from '../utils/hitArea'
+import { NEEDS_CONNECTION_COPY } from '../constants/copy'
+import { useNeedsConnection } from '../hooks/useNeedsConnection'
 
 /** A size="sm" button is drawn 36 pt tall; its touchable reaches 44 (#542, hitV). */
 const SM_DRAWN = 36
@@ -30,12 +32,18 @@ type Props = {
   /** Default true (stretch to the parent, as before). False shrinks to content. */
   fullWidth?: boolean
   testID?: string
+  /**
+   * This button sends something (#556): offline it is disabled. 'label' also makes it read "Needs a
+   * connection"; 'dim' keeps its own words (one of a pair, a row's small pill).
+   */
+  needsConnection?: 'label' | 'dim'
 }
 
 export function Button({
   label, onPress, loading, variant = 'primary', disabled,
-  size = 'md', icon, style, accessibilityLabel, fullWidth = true, testID,
+  size = 'md', icon, style, accessibilityLabel, fullWidth = true, testID, needsConnection,
 }: Props) {
+  const offline = useNeedsConnection() && !!needsConnection
   const buttonStyle = {
     primary: shared.buttonPrimary,
     secondary: shared.buttonSecondary,
@@ -44,7 +52,7 @@ export function Button({
   }[variant]
   const tinted = variant === 'secondary' || variant === 'ghost'
   const labelStyle = tinted ? shared.buttonLabelSecondary : shared.buttonLabelPrimary
-  const inactive = !!(disabled || loading)
+  const inactive = !!(disabled || loading || offline)
   // Text on a dark surface: the lighter primaryText passes AA where primary (3.5:1 on card) doesn't (#134).
   const contentColor = tinted ? theme.colors.primaryText : theme.colors.onPrimary
   const iconSize = size === 'sm' ? 14 : 16
@@ -54,7 +62,7 @@ export function Button({
     : (
       <>
         {icon && <Ionicons name={icon} size={iconSize} color={contentColor} />}
-        <Text style={[labelStyle, compact && shared.buttonLabelSm]}>{label}</Text>
+        <Text style={[labelStyle, compact && shared.buttonLabelSm]}>{offline && needsConnection === 'label' ? NEEDS_CONNECTION_COPY.action : label}</Text>
       </>
     )
 
@@ -80,6 +88,7 @@ export function Button({
       testID={testID}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
+      accessibilityHint={offline ? NEEDS_CONNECTION_COPY.hint : undefined}
       accessibilityState={inactive ? { disabled: true, busy: !!loading } : undefined}
     >
       {hit ? <View style={drawn}>{content}</View> : content}

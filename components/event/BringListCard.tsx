@@ -60,6 +60,7 @@ export function BringListCard({ items, viewer, pending, onClaim, onRelease, onSi
                 size="touch"
                 fullWidth={false}
                 disabled={pending}
+                needsConnection="dim"
                 onPress={() => onClaim(item, action.quantity)}
                 accessibilityLabel={`${action.label}: ${item.label}`}
                 testID="bring-item-claim"
@@ -73,6 +74,7 @@ export function BringListCard({ items, viewer, pending, onClaim, onRelease, onSi
                 size="touch"
                 fullWidth={false}
                 disabled={pending}
+                needsConnection="dim"
                 onPress={() => onRelease(item)}
                 accessibilityLabel={`You're bringing ${item.label}. Tap to let go.`}
                 testID="bring-item-release"
