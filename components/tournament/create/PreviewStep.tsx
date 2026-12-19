@@ -3,64 +3,47 @@ import { View, ScrollView, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../../ui/Text'
 import { theme, shared } from '../../../constants'
-import { TIEBREAKER_LABELS, TOURNAMENT_EDIT_NOTE, tournamentSaveLabel } from '../../../constants/tournamentCopy'
+import { TIEBREAKER_LABELS, TOURNAMENT_EDIT_NOTE, TOURNAMENT_STATUS_COPY, tournamentSaveLabel } from '../../../constants/tournamentCopy'
+import { CoverHero } from '../../event/EventHero'
+import { TOURNAMENT_FACT_LOOK as FACT_LOOK } from '../../../constants/tournamentFactLook'
 import { FormField } from '../../ui/FormField'
 import { Chip } from '../../ui'
 import { Spinner } from '../../ui/Spinner'
 import { TOURNAMENT_FORMAT_LABELS } from '../../../utils/tournamentDraft'
 import { PreviewRow } from './CreateBits'
-import type { TournamentPreviewStepProps } from '../../../types'
+import type { IoniconName, TournamentPreviewStepProps } from '../../../types'
 import { formatDate } from '../../../utils/dateFormat'
 
 /** Wizard step 5: how the tournament will look, then Publish or Save as Draft; when editing (#402), the host and one Save that tells the players. */
 export function PreviewStep({ draft, heading, clubs, onSaveDraft, onPublish, saving, edit }: TournamentPreviewStepProps) {
   const clubNames = draft.clubIds.map(id => clubs.find(c => c.id === id)?.name).filter(Boolean).join(', ')
-  const fmtDate = (d: Date | null) => d ? formatDate(d, { month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—' // wall clock: the wizard's picker values
+  const fmtDate = (d: Date | null) => d ? formatDate(d, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—' // wall clock: the wizard's picker values
+  const previewFacts: { key: string; icon: IoniconName; label: string; color: string }[] = [
+    { key: 'when', icon: 'calendar', label: draft.startDate ? fmtDate(draft.startDate) : 'Date to be set', color: theme.colors.primaryText },
+    ...(draft.location ? [{ key: 'where', icon: 'location' as IoniconName, label: draft.location, color: theme.colors.cool }] : []),
+    { key: 'teams', icon: FACT_LOOK.teams.icon, label: draft.teamMode === 'solo' ? `Solo sign-up · teams of ${draft.teamSize}` : draft.maxTeams ? `Up to ${draft.maxTeams} teams` : 'Any number of teams', color: FACT_LOOK.teams.color },
+    { key: 'price', icon: FACT_LOOK.price.icon, label: draft.price > 0 ? `$${draft.price} entry${draft.teamMode === 'solo' ? ' each' : ''}` : 'Free', color: FACT_LOOK.price.color },
+    { key: 'format', icon: FACT_LOOK.format.icon, label: TOURNAMENT_FORMAT_LABELS[draft.format], color: FACT_LOOK.format.color },
+  ]
 
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
       {heading}
-      {/* Banner card */}
-      <View style={{
-        backgroundColor: theme.colors.primary, borderRadius: 20, padding: 20, marginBottom: 20,
-        position: 'relative', overflow: 'hidden',
-      }}>
-        <View pointerEvents="none" style={{ position: 'absolute', right: -10, top: -20 }} aria-hidden accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-          <Text style={{ fontSize: theme.font.watermark.lg, opacity: 0.12 }}>🏆</Text>
-        </View>
-        <View style={{ flexDirection: 'row', gap: 6, marginBottom: 10, flexWrap: 'wrap' }}>
-          <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: theme.radius.full, backgroundColor: theme.colors.accent }}>
-            <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: theme.colors.accentInk }}>
-              {draft.startDate ? fmtDate(draft.startDate) : 'Date TBD'}
-            </Text>
+      {/* The cover players will see (#623): the tournament page's own cover and fact chips, not a look of its own. */}
+      <View style={{ borderRadius: theme.radius.lg, overflow: 'hidden', marginBottom: theme.spacing.md }} testID="tournament-preview-cover">
+        <CoverHero
+          color={theme.colors.coverTournament}
+          chip={`Tournament · ${TOURNAMENT_STATUS_COPY.published}`}
+          title={draft.title || 'Untitled tournament'}
+        />
+      </View>
+      <View style={[shared.evChips, { marginBottom: theme.spacing.lg }]} testID="tournament-preview-facts">
+        {previewFacts.map(f => (
+          <View key={f.key} style={[shared.evChip, { backgroundColor: f.color + '1A' }]}>
+            <Ionicons name={f.icon} size={14} color={f.color} />
+            <Text style={[shared.evChipText, { color: f.color }]}>{f.label}</Text>
           </View>
-          <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: theme.radius.full, borderWidth: 1, borderColor: theme.colors.onPrimaryLine }}>
-            <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: theme.colors.onPrimaryStrong }}>
-              🏆 {TOURNAMENT_FORMAT_LABELS[draft.format]}
-            </Text>
-          </View>
-        </View>
-        <Text style={{ fontFamily: theme.fonts.display, fontWeight: '700', fontSize: theme.font.size.xl, letterSpacing: -0.6, color: theme.colors.onPrimary, lineHeight: 28 }}>
-          {draft.title || 'Untitled Tournament'}
-        </Text>
-        {draft.location ? (
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, marginTop: 8 }}>
-            <Ionicons name="location-outline" size={12} color={theme.colors.onPrimaryMuted} />
-            <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.onPrimaryMuted }}>{draft.location}</Text>
-          </View>
-        ) : null}
-        <View style={{ flexDirection: 'row', gap: 6, marginTop: 12, flexWrap: 'wrap' }}>
-          <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: theme.radius.full, backgroundColor: theme.colors.onPrimaryFill }}>
-            <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.onPrimarySoft }}>
-              {draft.price > 0 ? `$${draft.price} entry${draft.teamMode === 'solo' ? ' each' : ''}` : 'Free entry'}
-            </Text>
-          </View>
-          <View style={{ paddingHorizontal: 9, paddingVertical: 4, borderRadius: theme.radius.full, backgroundColor: theme.colors.onPrimaryFill }}>
-            <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.onPrimarySoft }}>
-              {draft.teamMode === 'solo' ? `Solo sign-up · teams of ${draft.teamSize}` : draft.maxTeams ? `Up to ${draft.maxTeams} teams` : 'Unlimited teams'}
-            </Text>
-          </View>
-        </View>
+        ))}
       </View>
 
       <FormField label="Details">
