@@ -18,7 +18,7 @@ import { APP_NAME } from '../../../../constants/copy'
 import { ADS_LAUNCHED } from '../../../../constants/ads'
 
 /**
- * Settings → Account → Delete account. Shows exactly which clubs, tournaments
+ * Profile → Delete account (Account group). Shows exactly which clubs, tournaments
  * and upcoming events will be deleted, cancelled or handed to whom, then asks
  * the person to type DELETE before the delete-account function runs.
  */

@@ -2,17 +2,13 @@ import { ScrollView, TouchableOpacity, View } from 'react-native'
 import { Text } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import { useCallback, useState } from 'react'
-import { Button } from '../../../../components/Button'
 import { Spinner } from '../../../../components/ui'
 import { useSession } from '../../../../contexts/session'
 import { useMyProfile } from '../../../../hooks/useMyProfile'
 import { obfuscateEmail, sendPasswordReset } from '../../../../lib/passwordReset'
 import { shared, theme } from '../../../../constants'
-import { useRouter } from 'expo-router'
-import { routes } from '../../../../utils/routes'
 
 export default function AccountSettingsScreen() {
-  const router = useRouter()
   const [refreshing, setRefreshing] = useState(false)
   const { session } = useSession()
   const email = session?.user?.email ?? null
@@ -89,18 +85,6 @@ export default function AccountSettingsScreen() {
         {resetError && <Text style={[shared.errorText, { marginTop: theme.spacing.sm }]}>{resetError}</Text>}
       </View>
 
-      <View style={[shared.card, { marginTop: theme.spacing.md, gap: theme.spacing.sm }]}>
-        <Text style={shared.subheading}>Delete account</Text>
-        <Text style={shared.caption}>
-          Permanently delete your account and data. You'll see exactly what happens to your clubs, tournaments and games before anything is deleted.
-        </Text>
-        <Button
-          label="Delete account…"
-          variant="secondary"
-          onPress={() => router.push(routes.settings('delete-account'))}
-          testID="open-delete-account"
-        />
-      </View>
     </ScrollView>
   )
 }
