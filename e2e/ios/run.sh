@@ -65,9 +65,11 @@ fi
 # now and then needs many tries to catch, and the build alone takes half an hour (#723).
 FAILED=0
 FAILED_FLOWS=""
+RAN=0
 for FLOW in e2e/android/flows/0*.yaml; do
   case "$(basename "$FLOW" .yaml)" in "${ONLY_FLOW:-}"*) ;; *) continue ;; esac
   for TRY in $(seq 1 "${TIMES:-1}"); do
+    RAN=$((RAN + 1))
     NAME=$(basename "$FLOW" .yaml)
     [ "${TIMES:-1}" -gt 1 ] && NAME="$NAME-try$TRY"
     SINCE=$(date '+%Y-%m-%d %H:%M:%S')
@@ -97,6 +99,11 @@ for FLOW in e2e/android/flows/0*.yaml; do
     fi
   done
 done
+# A mistyped `flow` or `times` runs nothing, which must not read as "all flows passed".
+if [ "$RAN" = 0 ]; then
+  note "### iPhone app: no flow ran (flow '${ONLY_FLOW:-}', times '${TIMES:-1}')"
+  fail flows "No flow ran: no file in e2e/android/flows starts with '${ONLY_FLOW:-}', or times is not 1 or more"
+fi
 if [ "$FAILED" = 1 ]; then
   if CRASH=$(crashed "$OUT"/0*.log); then
     note "### iPhone app: CRASH, $CRASH (during $FAILED_FLOWS)"
@@ -105,4 +112,4 @@ if [ "$FAILED" = 1 ]; then
   note "### iPhone app: a flow failed"
   fail flows "Failed: $FAILED_FLOWS"
 fi
-note "### iPhone app: all flows passed"
+note "### iPhone app: all flows passed ($RAN run in all)"

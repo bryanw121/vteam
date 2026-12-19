@@ -70,3 +70,20 @@ it('a flow that swipes the feed waits for its games first', () => {
     expect(`${f}: ${/extendedWaitUntil:\s+visible:\s+id: feed-day-/.test(src.slice(0, swipe))}`).toBe(`${f}: true`)
   }
 })
+
+it('a failed iPhone flow says what it was reading, before a fresh Maestro looks', () => {
+  // Dec 18 2026 (#723, run 50330904101): the log showed the game page the flow had failed to find,
+  // because only a new Maestro's view was printed. The flow's own view comes first.
+  const ios = read('e2e/ios/run.sh')
+  const saw = ios.indexOf('node e2e/mobile/flow-saw.mjs')
+  expect(saw).toBeGreaterThan(-1)
+  expect(saw).toBeLessThan(ios.indexOf('describe-screen.js "Screen after $NAME failed"'))
+})
+
+it('an iPhone run where no flow ran is a failure, not "all flows passed"', () => {
+  const ios = read('e2e/ios/run.sh')
+  const none = ios.indexOf('if [ "$RAN" = 0 ]; then')
+  expect(none).toBeGreaterThan(-1)
+  expect(ios.slice(none, ios.indexOf('\nfi', none))).toMatch(/fail flows/)
+  expect(none).toBeLessThan(ios.indexOf('all flows passed ('))
+})
