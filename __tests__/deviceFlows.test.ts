@@ -59,3 +59,14 @@ it('a link is given time with Maestro quiet, before and inside the retry', () =>
     expect(`${f}: ${quiet.test(src.slice(src.indexOf('- retry:')))}`).toBe(`${f}: true`)
   }
 })
+
+it('a flow that swipes the feed waits for its games first', () => {
+  // Dec 19 2026 (iPhone run 50458248955): the header's pills show while the feed loads, so a flow that
+  // waited only for them swiped a feed with nothing to scroll, then failed on the header.
+  for (const f of readdirSync(FLOWS).filter(n => /^\d.*\.yaml$/.test(n))) {
+    const src = readFileSync(join(FLOWS, f), 'utf8')
+    const swipe = src.search(/^\s*- (swipe|scroll)\b/m)
+    if (swipe < 0) continue
+    expect(`${f}: ${/extendedWaitUntil:\s+visible:\s+id: feed-day-/.test(src.slice(0, swipe))}`).toBe(`${f}: true`)
+  }
+})

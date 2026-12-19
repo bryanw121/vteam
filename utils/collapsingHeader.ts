@@ -30,6 +30,19 @@ export function headerHeightChanged(current: number, next: number): boolean {
   return next > 0 && (next > current || current - next > 1)
 }
 
+/**
+ * How much stays hidden when the header changes height mid-feed (the update banner arriving, a notice
+ * dismissed): a header that was away stays away, one that was showing stays as it was.
+ */
+export function hiddenAfterResize(hidden: number, height: number, next: number): number {
+  return headerAway(hidden, height) ? next : Math.min(hidden, next)
+}
+
+/** What to take off the scroll (and the slides so far) so a new native clamp starts at `hidden`. */
+export function clampOrigin(scrollY: number, nudge: number, hidden: number): number {
+  return scrollY + nudge - hidden
+}
+
 /** The header moves with the scroll: down hides, up shows, never past fully shown or fully hidden. */
 export function nextHidden(hidden: number, dy: number, height: number): number {
   if (height <= 0) return 0

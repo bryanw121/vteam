@@ -2,6 +2,7 @@ What's new to try:
 
 - New tournament's last step shows the cover players will see.
 - Fixed on phones: Events could say "No upcoming games" near the end of a month. It now goes on to next month.
+- Fixed on phones: the top of Events could vanish when a notice came or went while you scrolled.
 - Fixed on phones: Find a game, and links to a tab, open the right tab.
 - Search finds leagues, tournaments and players by name.
 - Fixed: hiding a game could make your saved Events filters disappear.
