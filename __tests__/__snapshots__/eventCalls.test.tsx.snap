@@ -1,0 +1,411 @@
+// Jest Snapshot v1, https://goo.gl/fbAQLP
+
+exports[`"I've paid" reads the flags, sets and unsets the viewer's, and rolls back 1`] = `
+{
+  "paid": [
+    "event_payments.upsert({"event_id":"e1","user_id":"me"}, {"onConflict":"event_id,user_id","ignoreDuplicates":true})",
+  ],
+  "read": [
+    "event_payments.select("user_id, refunded_at").eq("event_id", "e1")",
+  ],
+  "unpaid": [
+    "event_payments.delete().eq("event_id", "e1").eq("user_id", "me")",
+  ],
+}
+`;
+
+exports[`cheers reads what the viewer gave, sends, takes one back and takes all back 1`] = `
+{
+  "read": [
+    "cheers.select("id, event_id, giver_id, receiver_id, cheer_type, created_at").eq("event_id", "e1").eq("giver_id", "me")",
+  ],
+  "reset": [
+    "cheers.delete().eq("event_id", "e1").eq("giver_id", "me")",
+  ],
+  "send": [
+    "cheers.insert([{"event_id":"e1","giver_id":"me","receiver_id":"b","cheer_type":"mvp"}]).select("id, event_id, giver_id, receiver_id, cheer_type, created_at")",
+  ],
+  "takeBack": [
+    "cheers.delete().eq("event_id", "e1").eq("giver_id", "me").eq("receiver_id", "a").eq("cheer_type", "mvp")",
+  ],
+}
+`;
+
+exports[`co-hosts adds and removes, and says when it could not 1`] = `
+[
+  "event_cohosts.insert({"event_id":"e1","user_id":"p1","added_by":"me"}).select("event_id, user_id, added_by, added_at, profiles!event_cohosts_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border)").single()",
+]
+`;
+
+exports[`co-hosts adds and removes, and says when it could not 2`] = `
+[
+  "event_cohosts.delete().eq("event_id", "e1").eq("user_id", "co1")",
+]
+`;
+
+exports[`court queue a save another phone beat shows theirs; every failure says the same and reads again 1`] = `
+[
+  "rpc:save_court_queue({"p_event_id":"e1","p_courts":1,"p_rule":"both_off","p_stay_max":null,"p_state":{"courts":[[1,2]],"queue":[3],"streaks":{},"games":[],"undo":[]},"p_expected":5,"p_ended":true})",
+  "event_court_queues.select("event_id, rule, stay_max, state, version, ended_at, updated_at").eq("event_id", "e1").maybeSingle()",
+]
+`;
+
+exports[`court queue a save another phone beat shows theirs; every failure says the same and reads again 2`] = `
+[
+  "Couldn't update the courts",
+  "Couldn't update the courts",
+]
+`;
+
+exports[`court queue reads the row, saves from the version it has, and shows the newer one from another phone 1`] = `
+[
+  "event_court_queues.select("event_id, rule, stay_max, state, version, ended_at, updated_at").eq("event_id", "e1").maybeSingle()",
+]
+`;
+
+exports[`court queue reads the row, saves from the version it has, and shows the newer one from another phone 2`] = `
+{
+  "ended": false,
+  "eventId": "e1",
+  "rule": {
+    "kind": "stay",
+    "stayMax": 2,
+  },
+  "state": {
+    "courts": [
+      [
+        1,
+        2,
+      ],
+    ],
+    "games": [],
+    "queue": [
+      3,
+    ],
+    "streaks": {},
+    "undo": [],
+  },
+  "updatedAt": "u",
+  "version": 3,
+}
+`;
+
+exports[`court queue reads the row, saves from the version it has, and shows the newer one from another phone 3`] = `
+[
+  "rpc:save_court_queue({"p_event_id":"e1","p_courts":1,"p_rule":"stay","p_stay_max":2,"p_state":{"courts":[[1,2]],"queue":[3],"streaks":{},"games":[],"undo":[]},"p_expected":3,"p_ended":false})",
+]
+`;
+
+exports[`discussion posts, replies, edits and deletes 1`] = `
+{
+  "edit": [
+    "event_comments.update({"body":"x","edited_at":"2026-12-19T18:00:00.000Z"}).eq("id", "c1").select("id, event_id, body, is_announcement, created_at, user_id, mentions, parent_id, edited_at, deleted_at, profiles!event_comments_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border)").single()",
+  ],
+  "post": [
+    "event_comments.insert({"event_id":"e1","user_id":"me","body":"hi @ana","is_announcement":true,"mentions":["ana"],"parent_id":null}).select("id, event_id, body, is_announcement, created_at, user_id, mentions, parent_id, edited_at, deleted_at, profiles!event_comments_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border)").single()",
+  ],
+  "remove": [
+    "event_comments.update({"deleted_at":"2026-12-19T18:00:00.000Z"}).eq("id", "c1").select("id, event_id, body, is_announcement, created_at, user_id, mentions, parent_id, edited_at, deleted_at, profiles!event_comments_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border)").single()",
+  ],
+  "reply": [
+    "event_comments.insert({"event_id":"e1","user_id":"me","body":"yes","is_announcement":false,"mentions":[],"parent_id":"c1"}).select("id, event_id, body, is_announcement, created_at, user_id, mentions, parent_id, edited_at, deleted_at, profiles!event_comments_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border)").single()",
+  ],
+}
+`;
+
+exports[`pay to join a game with no product reads only the product 1`] = `
+[
+  "event_payment_links.select("event_id, store_id, product_id, variant_id, product_url, product_title, price_cents").eq("event_id", "e1").maybeSingle()",
+]
+`;
+
+exports[`pay to join a held spot: the reads, the price and the time left 1`] = `
+[
+  "event_payment_holds.select("id, event_id, user_id, held_at, expires_at, paid_at, released_at, left_at, alt_email, paid_cents, paid_with, spots").eq("event_id", "e1").eq("user_id", "me").maybeSingle()",
+  "event_payment_links.select("event_id, store_id, product_id, variant_id, product_url, product_title, price_cents").eq("event_id", "e1").maybeSingle()",
+  "event_team_passes.select("event_id, store_id, product_id, variant_id, product_url, product_title, price_cents, spots").eq("event_id", "e1").maybeSingle()",
+  "rpc:my_credit_expiry_for_event({"p_event_id":"e1"})",
+  "rpc:my_credit_for_event({"p_event_id":"e1"})",
+]
+`;
+
+exports[`pay to join a team: its price, and players before names 1`] = `
+[
+  "event_attendees.select("user_id, joined_at, profiles!event_attendees_user_id_fkey(id, username, first_name, last_name, avatar_url, selected_border)").eq("pass_hold_id", "h1").order("joined_at")",
+  "event_guests.select("id, first_name").eq("pass_hold_id", "h1").order("joined_at").order("id")",
+]
+`;
+
+exports[`pay to join every change it sends, and the words when one fails 1`] = `
+{
+  "altEmail": {
+    "calls": [
+      "rpc:set_payment_alt_email({"p_event_id":"e1","p_email":"other@example.com"})",
+      "fn:squarespace-sync({"body":{"eventId":"e1"}})",
+    ],
+    "ok": true,
+  },
+  "creditSpot": {
+    "calls": [
+      "rpc:credit_team_spot({"p_guest_id":"g1"})",
+    ],
+    "ok": true,
+  },
+  "joinTeam": {
+    "calls": [
+      "rpc:join_with_team_pass({"p_event_id":"e1","p_names":["Ana"," "]})",
+    ],
+    "ok": true,
+  },
+  "leaveCredit": {
+    "calls": [
+      "rpc:leave_paid_game({"p_event_id":"e1","p_choice":"credit"})",
+    ],
+    "ok": true,
+  },
+  "leaveRefund": {
+    "calls": [
+      "rpc:leave_paid_game({"p_event_id":"e1","p_choice":"refund"})",
+    ],
+    "ok": true,
+  },
+  "removePlayer": {
+    "calls": [
+      "rpc:remove_added_player({"p_event_id":"e1","p_user_id":"p1"})",
+    ],
+    "ok": true,
+  },
+  "rename": {
+    "calls": [
+      "rpc:set_team_spot_name({"p_guest_id":"g1","p_name":"Ana"})",
+    ],
+    "ok": true,
+  },
+  "setPlayer": {
+    "calls": [
+      "rpc:set_team_spot_player({"p_guest_id":"g1","p_user_id":"p1"})",
+    ],
+    "ok": true,
+  },
+  "withCredit": {
+    "calls": [
+      "rpc:join_with_credit({"p_event_id":"e1"})",
+    ],
+    "ok": true,
+  },
+}
+`;
+
+exports[`pay to join every change it sends, and the words when one fails 2`] = `
+[
+  "You're in. Used an open play credit.",
+  "Left. You have 3 open play credits for your next games.",
+  "Left. Bryan will see your refund request.",
+  "Added. They're in and we told them.",
+  "You have an open play credit for that spot.",
+]
+`;
+
+exports[`pay to join every change it sends, and the words when one fails 3`] = `
+[
+  "Couldn't save that email",
+  "Couldn't join",
+  "Couldn't leave",
+  "Couldn't leave",
+  "Couldn't hold the spots",
+  "Couldn't save that name",
+  "Couldn't add them",
+  "Couldn't take them off",
+  "Couldn't turn that spot into credit",
+]
+`;
+
+exports[`small reads the host's next game, with its faces 1`] = `
+[
+  "events.select("id, created_by, club_id, title, location, event_date, duration_minutes, max_attendees, created_at, price, requires_approval, surface, latitude, longitude, profiles!events_created_by_fkey (id, username, first_name, last_name, avatar_url), event_attendees_attending(count), event_guests_attending(count), event_attendees_waitlisted(count), event_tags (tag_id, tags (id, name, category, display_order)), clubs (id, name, avatar_url, colors, color_layout)").eq("created_by", "host").is("cancelled_at", null).gt("event_date", "2026-12-19T18:00:00.000Z").order("event_date", {"ascending":true}).limit(1)",
+  "rpc:get_event_card_attendee_previews({"p_event_ids":["n1"]})",
+]
+`;
+
+exports[`small reads the recap: points, cheers and games this year, or an error from any of them 1`] = `
+[
+  "point_events.select("amount").eq("user_id", "me").eq("event_id", "e1")",
+  "cheers.select("id", {"count":"exact","head":true}).eq("event_id", "e1").eq("receiver_id", "me")",
+  "event_attendees.select("event_id, events!inner(event_date)", {"count":"exact","head":true}).eq("user_id", "me").eq("status", "attending").gte("events.event_date", <start of the year>).lte("events.event_date", "2026-12-19T18:00:00.000Z")",
+]
+`;
+
+exports[`small reads whose Team pass the viewer is on 1`] = `
+[
+  "event_attendees.select("pass_hold_id, added_by").eq("event_id", "e1").eq("user_id", "me").maybeSingle()",
+  "event_attendees.select("pass_hold_id, added_by").eq("event_id", "e2").eq("user_id", "me").maybeSingle()",
+]
+`;
+
+exports[`small reads why the host said no, only once they did 1`] = `
+[
+  "event_attendee_denials.select("reason").eq("event_id", "e1").eq("user_id", "me").maybeSingle()",
+]
+`;
+
+exports[`teams saves each player and each guest, and fails when a save touched nobody 1`] = `
+[
+  "event_attendees.update({"team_number":1,"team_pinned":false}).eq("event_id", "e1").eq("user_id", "a").select("user_id")",
+  "event_attendees.update({"team_number":null,"team_pinned":true}).eq("event_id", "e1").eq("user_id", "b").select("user_id")",
+  "event_guests.update({"team_number":2,"team_pinned":false}).eq("id", "g1")",
+]
+`;
+
+exports[`what to bring reads, claims and gives back 1`] = `
+{
+  "claim": [
+    "rpc:claim_bring_item({"p_item_id":"i1","p_quantity":2})",
+    "rpc:get_event_bring_list({"p_event_id":"e1"})",
+  ],
+  "read": [
+    "rpc:get_event_bring_list({"p_event_id":"e1"})",
+  ],
+  "release": [
+    "rpc:release_bring_item({"p_item_id":"i1"})",
+    "rpc:get_event_bring_list({"p_event_id":"e1"})",
+  ],
+}
+`;
+
+exports[`what to bring reads, claims and gives back 2`] = `
+[
+  "You're bringing Net",
+  "You're no longer bringing Net",
+  "Couldn't save that",
+  "Couldn't save that",
+]
+`;
+
+exports[`who is in a guest goes in while there is room and on the waitlist when it is full; a VTeam player is added by the server 1`] = `
+[
+  "event_guests.insert({"event_id":"e1","added_by":"me","first_name":"Gus","last_name":"T","status":"attending"}).select("id, event_id, status, added_by, joined_at, team_number, team_pinned, first_name, last_name, adder:profiles!event_guests_added_by_fkey (id, username)").single()",
+]
+`;
+
+exports[`who is in a guest goes in while there is room and on the waitlist when it is full; a VTeam player is added by the server 2`] = `
+[
+  "event_guests.insert({"event_id":"e1","added_by":"me","first_name":"Gus","last_name":"T","status":"waitlisted"}).select("id, event_id, status, added_by, joined_at, team_number, team_pinned, first_name, last_name, adder:profiles!event_guests_added_by_fkey (id, username)").single()",
+]
+`;
+
+exports[`who is in a guest goes in while there is room and on the waitlist when it is full; a VTeam player is added by the server 3`] = `
+[
+  "rpc:add_player_plus_one({"p_event_id":"e1","p_user_id":"p1"})",
+]
+`;
+
+exports[`who is in a guest goes in while there is room and on the waitlist when it is full; a VTeam player is added by the server 4`] = `
+[
+  "Added. They're in and we told them.",
+  "Added. The game is full, so they're on the waitlist.",
+  "Couldn't add them",
+]
+`;
+
+exports[`who is in a paid join reads the hold before it says the player is in 1`] = `
+[
+  "event_attendees.insert({"event_id":"e1","user_id":"me"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+  "event_payment_holds.select("id, event_id, user_id, held_at, expires_at, paid_at, released_at, left_at, alt_email, paid_cents, paid_with, spots").eq("event_id", "e1").eq("user_id", "me").maybeSingle()",
+]
+`;
+
+exports[`who is in each thing the viewer does to their own spot 1`] = `
+{
+  "cancelRequest": [
+    "event_attendees.delete().eq("event_id", "e1").eq("user_id", "me")",
+  ],
+  "join": [
+    "event_attendees.insert({"event_id":"e1","user_id":"me"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+  ],
+  "joinWaitlist": [
+    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"waitlisted"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+  ],
+  "leave": [
+    "event_attendees.delete().eq("event_id", "e1").eq("user_id", "me")",
+  ],
+  "leaveWaitlist": [
+    "event_attendees.delete().eq("event_id", "e1").eq("user_id", "me")",
+  ],
+  "requestToJoin": [
+    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"requested"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+  ],
+  "rerequest": [
+    "event_attendees.delete().eq("event_id", "e1").eq("user_id", "me")",
+    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"requested"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+  ],
+}
+`;
+
+exports[`who is in every host action that fails says so and leaves the roster as it was 1`] = `
+[
+  {
+    "message": "down",
+    "title": "Couldn't deny the request",
+    "variant": "error",
+  },
+  {
+    "message": "down",
+    "title": "Couldn't update the no-show",
+    "variant": "error",
+  },
+  {
+    "message": "down",
+    "title": "Couldn't remove",
+    "variant": "error",
+  },
+  {
+    "message": "Nothing was deleted. As host, add the Supabase policy so hosts can remove other attendees — run supabase/event_host_remove_attendees.sql in the SQL editor.",
+    "title": "Couldn't remove",
+    "variant": "error",
+  },
+  {
+    "message": "Nothing was deleted. As host, ensure the Supabase delete policy for event_guests is installed (see supabase/event_host_remove_attendees.sql).",
+    "title": "Couldn't remove",
+    "variant": "error",
+  },
+]
+`;
+
+exports[`who is in every host action that fails says so and leaves the roster as it was 2`] = `
+[
+  [
+    "Couldn't approve the request",
+    [Error: down],
+  ],
+  [
+    "Couldn't move them off the waitlist",
+    [Error: down],
+  ],
+]
+`;
+
+exports[`who is in the host answers requests, moves the waitlist, flags a no-show and removes people 1`] = `
+{
+  "approve": [
+    "event_attendees.update({"status":"attending","denial_reason":null}).eq("event_id", "e1").eq("user_id", "a")",
+  ],
+  "deny": [
+    "event_attendees.update({"status":"denied","denial_reason":"full of setters"}).eq("event_id", "e1").eq("user_id", "b")",
+  ],
+  "denyNoReason": [
+    "event_attendees.update({"status":"denied","denial_reason":null}).eq("event_id", "e1").eq("user_id", "b")",
+  ],
+  "noShow": [
+    "rpc:set_no_show({"p_event_id":"e1","p_user_id":"d","p_value":true})",
+  ],
+  "offWaitlist": [
+    "event_attendees.update({"status":"attending"}).eq("event_id", "e1").eq("user_id", "c")",
+  ],
+  "removeGuest": [
+    "event_guests.delete().eq("id", "g1").select("id")",
+  ],
+  "removePlayer": [
+    "event_attendees.delete().eq("event_id", "e1").eq("user_id", "x").select("user_id")",
+  ],
+}
+`;
