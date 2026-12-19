@@ -10,7 +10,7 @@ name: Mobile browsers
 
 on:
   schedule:
-    - cron: '17 9 * * *' # 09:17 UTC, nightly
+    - cron: '23 6 * * *' # 06:23 UTC, nightly; apart from the iPhone app runs so the three Mac jobs don't wait on each other for a runner
   workflow_dispatch:
   pull_request:
     branches: [main]

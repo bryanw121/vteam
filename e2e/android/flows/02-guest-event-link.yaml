@@ -42,9 +42,21 @@ tags: [guest]
             visible: ".*Open in.*VTeam.*"
           commands:
             - tapOn: "Open"
+      # The page is open when its title OR its Join button is in the tree: the iPhone simulator can
+      # leave either out while both are drawn (Dec 18 2026: the screen dump after the failure had the
+      # title and the page, but every wait for the title had missed it). Join is what we tap next.
       - extendedWaitUntil:
           visible: ".*Android open play.*"
-          timeout: 30000
+          timeout: 15000
+          optional: true
+      - runFlow:
+          when:
+            notVisible: ".*Android open play.*"
+          commands:
+            - extendedWaitUntil:
+                visible:
+                  id: join-event
+                timeout: 15000
 - takeScreenshot: guest-event
 - tapOn:
     id: join-event
