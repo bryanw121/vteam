@@ -1326,5 +1326,29 @@
     "bucket": "testing",
     "status": "proposed",
     "summary": "No Mac from GitHub (4 of 36 nightly Mac jobs; Safari Dec 17 and 18) is retried once and reported as not checked; Mac checks start 2 h apart; the game link check (6 of 11 runs red with the right screen showing) opens with simctl, waits quietly, then looks once, with a recording."
+  },
+  {
+    "date": "2026-12-19",
+    "n": 1,
+    "title": "The iPhone app works the first time you open it",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "Build 23 (Dec 13) has the widget crash in its built-in code; #720 fixed it by update only, so every new install crashes on first open (seen live Dec 19 12:06 AM CT). New build now; config/phone-builds.json oldest good commit + 21-day age in testflight-reach/play-reach/eas-watch; crash screen fetches the update and restarts; job_health alerts on one first-session crash."
+  },
+  {
+    "date": "2026-12-19",
+    "n": 2,
+    "title": "When the answer is no, say why",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "toError in lib/query drops the error code and failedWriteMessage calls nearly every refusal 'Something went wrong. Please try again.' (107 refusals in 19 functions; court conflict and withdrawn friend request messages never show). Keep code, constants/refusals.ts message map, no Retry on a refusal, test that every raise exception has a sentence."
+  },
+  {
+    "date": "2026-12-19",
+    "n": 3,
+    "title": "Host again",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "Finished game footer for hosts: Host again opens New game filled in on the next same weekday and time; + Host shows the latest game as the first row. Copies everything but people, comments, teams, co-hosts. Live has 0 upcoming games; 13 of 30 games by the busiest host repeat place and length. Gap vs TeamSnap and ClubSpark duplicate."
   }
 ]
