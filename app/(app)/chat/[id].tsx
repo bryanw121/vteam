@@ -28,6 +28,7 @@ import type { AnchorRect, MessageWithDetails } from '../../../types'
 import { profileAvatarSmallUri } from '../../../utils'
 import { chatPeerName } from '../../../utils/chatComposer'
 import { routes } from '../../../utils/routes'
+import { openTab } from '../../../lib/openTab'
 import { navigateBack } from '../../../lib/backNav'
 
 /**
@@ -76,7 +77,7 @@ export default function ChatRoomScreen() {
   useEffect(() => {
     if (!convRow || convRow.type !== 'dm' || !convRow.other_user_id) return
     if (!silencedUserIds.has(convRow.other_user_id)) return
-    router.replace(routes.chat())
+    openTab(router, routes.chat(), 'replace')
   }, [convRow, silencedUserIds, router])
 
   // Focus input after the reaction picker fully closes (Reply).

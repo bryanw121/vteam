@@ -138,7 +138,9 @@ test.describe('Events keeps its place after going back (#254)', () => {
       await page.goto(`${BASE_URL}/`)
       await expect(page.getByTestId('events-feed')).toBeVisible({ timeout: 20_000 })
       await expect.poll(() => page.evaluate(() => document.body.classList.contains('doc-scroll'))).toBe(true)
-      // The feed's cards can arrive a moment after its container: scroll again until the page is tall enough.
+      // Beta can be slow: the feed's container shows before its cards, and with none the page can't scroll.
+      await expect(page.getByTestId('event-card').first()).toBeVisible({ timeout: 30_000 })
+      // The other cards can arrive a moment later: scroll again until the page is tall enough.
       await expect.poll(() => page.evaluate(() => {
         window.scrollTo(0, Math.min(900, document.documentElement.scrollHeight - window.innerHeight))
         return window.scrollY

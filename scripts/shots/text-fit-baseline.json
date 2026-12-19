@@ -450,29 +450,6 @@
       "text-spill": 1
     }
   },
-  "profile-sign-out-dialog": {
-    "small@default": {
-      "text-clamped": 1
-    },
-    "small@large": {
-      "text-clamped": 1
-    },
-    "small@xlarge": {
-      "text-clamped": 1
-    },
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@huge": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
   "register": {
     "desktop@largest": {
       "text-spill": 1
@@ -526,125 +503,11 @@
       "text-clamped": 1
     }
   },
-  "settings-badge-link": {
-    "small@small": {
-      "text-clamped": 2
-    },
-    "small@default": {
-      "text-clamped": 2
-    },
-    "small@large": {
-      "text-clamped": 2
-    },
-    "small@xlarge": {
-      "text-clamped": 2
-    },
-    "small@huge": {
-      "text-clamped": 2
-    },
-    "small@largest": {
-      "text-clamped": 2
-    },
-    "mobile@small": {
-      "text-clamped": 2
-    },
-    "mobile@default": {
-      "text-clamped": 2
-    },
-    "mobile@large": {
-      "text-clamped": 2
-    },
-    "mobile@xlarge": {
-      "text-clamped": 2
-    },
-    "mobile@huge": {
-      "text-clamped": 2
-    },
-    "mobile@largest": {
-      "text-clamped": 2
-    },
-    "desktop@small": {
-      "text-clamped": 2
-    },
-    "desktop@default": {
-      "text-clamped": 2
-    },
-    "desktop@large": {
-      "text-clamped": 2
-    },
-    "desktop@xlarge": {
-      "text-clamped": 2
-    },
-    "desktop@huge": {
-      "text-clamped": 2
-    },
-    "desktop@largest": {
-      "text-clamped": 2
-    }
-  },
-  "settings-badges": {
-    "small@small": {
-      "text-clamped": 2
-    },
-    "small@default": {
-      "text-clamped": 2
-    },
-    "small@large": {
-      "text-clamped": 2
-    },
-    "small@xlarge": {
-      "text-clamped": 2
-    },
-    "small@huge": {
-      "text-clamped": 2
-    },
-    "small@largest": {
-      "text-clamped": 2
-    },
-    "mobile@small": {
-      "text-clamped": 2
-    },
-    "mobile@default": {
-      "text-clamped": 2
-    },
-    "mobile@large": {
-      "text-clamped": 2
-    },
-    "mobile@xlarge": {
-      "text-clamped": 2
-    },
-    "mobile@huge": {
-      "text-clamped": 2
-    },
-    "mobile@largest": {
-      "text-clamped": 2
-    },
-    "desktop@small": {
-      "text-clamped": 2
-    },
-    "desktop@default": {
-      "text-clamped": 2
-    },
-    "desktop@large": {
-      "text-clamped": 2
-    },
-    "desktop@xlarge": {
-      "text-clamped": 2
-    },
-    "desktop@huge": {
-      "text-clamped": 2
-    },
-    "desktop@largest": {
-      "text-clamped": 2
-    }
-  },
   "settings-experimental": {
     "small@huge": {
-      "text-clamped": 1,
       "text-spill": 1
     },
     "small@largest": {
-      "text-clamped": 1,
       "text-spill": 2
     },
     "mobile@largest": {
@@ -654,36 +517,6 @@
   "settings-friends": {
     "small@huge": {
       "text-spill": 11
-    }
-  },
-  "settings-hidden": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
-  "settings-history": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
-    },
-    "mobile@largest": {
-      "text-clamped": 1
-    }
-  },
-  "settings-hosted": {
-    "small@huge": {
-      "text-clamped": 1
-    },
-    "small@largest": {
-      "text-clamped": 1
     }
   },
   "settings-notifications": {

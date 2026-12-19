@@ -11,6 +11,7 @@ export function loadRouteChunks(): Promise<unknown> {
     import('../app/(app)/profile/[id]'),
     import('../app/(app)/chat/[id]'),
     import('../app/(app)/search'),
+    import('../app/(app)/place/[region]/[slug]'),
     import('../app/(app)/notifications'),
     import('../app/(app)/tournament/[id]'),
     import('../app/(app)/tournaments'),

@@ -1,7 +1,7 @@
-import { supabase } from '../lib/supabase'
 import { queryKey, useQuery } from '../lib/query'
 import type { QueryResult } from '../lib/query'
 import { STALE } from '../constants/cache'
+import { fetchPointsBalance } from './profile/api'
 
 /**
  * Cache key of a user's points balance. Shared by the own Profile tab and
@@ -19,15 +19,7 @@ export function pointsBalanceKey(userId: string): string {
 export function usePointsBalance(userId: string | null | undefined, opts?: { enabled?: boolean }): QueryResult<number> {
   return useQuery<number>(
     userId ? pointsBalanceKey(userId) : null,
-    async () => {
-      const { data, error } = await supabase
-        .from('point_balances')
-        .select('balance')
-        .eq('user_id', userId as string)
-        .maybeSingle()
-      if (error) throw error
-      return data?.balance ?? 0
-    },
+    () => fetchPointsBalance(userId as string),
     { staleMs: STALE.profile, enabled: (opts?.enabled ?? true) && !!userId },
   )
 }

@@ -11,6 +11,7 @@ import { shared } from '../../constants'
 import { AuthScreen } from '../../components/auth/AuthScreen'
 import { AuthCta, AuthLink } from '../../components/auth/AuthBits'
 import { routes } from '../../utils/routes'
+import { openTab } from '../../lib/openTab'
 
 /** How long to wait for a reset link to sign in before calling it expired (#223). */
 const VERIFY_TIMEOUT_MS = 10_000
@@ -59,7 +60,7 @@ export default function ResetPassword() {
     try {
       await setNewPassword(password)
       setStage('done')
-      setTimeout(() => router.replace(routes.app()), 2000)
+      setTimeout(() => openTab(router, routes.app(), 'replace'), 2000)
     } catch (e: unknown) {
       Sentry.captureException(e)
       setError('Could not reset password. Please try again.')

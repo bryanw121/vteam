@@ -1,5 +1,6 @@
 import { getQueryData, setQueryData, subscribeQueryCache } from '../../lib/query'
-import { fetchEventCardPreviews, withEventCardPreviews } from '../../utils/eventCardPreviews'
+import { fetchEventCardPreviews } from './api'
+import { withEventCardPreviews } from './rules'
 import { feedState } from './state'
 import type { EventCardPreviews, EventWithDetails } from '../../types'
 

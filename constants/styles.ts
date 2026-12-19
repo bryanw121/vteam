@@ -576,6 +576,7 @@ export const shared = StyleSheet.create({
     fontSize: theme.font.size.smd,
     color: theme.colors.primaryText,
   },
+  sessionSheetLinks: { flexDirection: 'row', flexWrap: 'wrap', columnGap: theme.spacing.lg },
   sessionSheetDates: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm, marginTop: theme.spacing.xs },
   sessionSheetActions: { flexDirection: 'row', gap: theme.spacing.sm, marginTop: theme.spacing.sm },
   sessionSheetFooter: {
@@ -1244,6 +1245,7 @@ export const shared = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, minHeight: 56,
     paddingVertical: theme.spacing.sm, borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: theme.colors.border,
   },
+  searchSeeAll: { minHeight: 44, justifyContent: 'center' },
   searchRecentRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, minHeight: 44 },
   chipRowWrap: { flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.xs, marginTop: theme.spacing.xs, marginBottom: theme.spacing.xs },
   // Settings → Notifications: example of the reminder a player will get.

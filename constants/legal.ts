@@ -17,7 +17,7 @@ import { APP_NAME } from './copy'
  * `profiles.terms_version` with `terms_accepted_at`. Google sign-in can't send
  * metadata, so the trigger falls back to a copy of this value: bump both.
  */
-export const TERMS_VERSION = '2026-12-12'
+export const TERMS_VERSION = '2026-12-13'
 
 export const TERMS_MARKDOWN = String.raw`# ${APP_NAME} Terms and Conditions
 
@@ -27,7 +27,7 @@ Dec 12, 2026
 
 By creating an account or using ${APP_NAME}, you agree to these Terms and to our Privacy Policy. If you don't agree, don't use ${APP_NAME}. ${APP_NAME} (the mobile apps and vteamvolleyball.com) is operated from Austin, Texas ("we", "us").
 
-**Effective date:** Dec 12, 2026
+**Effective date:** Dec 13, 2026
 
 ## Eligibility and accounts
 
@@ -102,7 +102,7 @@ ${APP_NAME} is provided "as is" and "as available", without warranties of any ki
 
 ## Limitation of liability
 
-To the fullest extent the law allows, we are not liable for indirect, incidental, special or consequential damages, or for injuries, losses or disputes arising from events, payments or interactions with other users. Our total liability for any claim about the Service is limited to the greater of what you paid us in the past 12 months or US$50. Some places don't allow these limits, so they may not fully apply to you.
+To the fullest extent the law allows, we are not liable for indirect, incidental, special or consequential damages, or for injuries, losses or disputes arising from events, payments or interactions with other users. Our total liability for any claim about the Service is limited to US$50. Some places don't allow these limits, so they may not fully apply to you.
 
 You agree to cover our reasonable costs from claims caused by your content, your events, or your breaking these Terms.
 
@@ -133,7 +133,7 @@ This Privacy Policy describes how ${APP_NAME} generally collects, uses and share
 
 ${APP_NAME} is operated from Austin, Texas ("we", "us"). ${APP_NAME} is in beta, and our practices may change as the Service changes. This policy is a description of our practices, not a contract, and does not create rights for any third party. Your use of ${APP_NAME} is also governed by our Terms and Conditions, which control if the two conflict.
 
-**Effective date:** Dec 12, 2026
+**Effective date:** Dec 13, 2026
 
 ## Information we collect
 

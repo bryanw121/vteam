@@ -11,6 +11,7 @@ import { IconButton } from '../components/ui'
 import { NotificationPopup } from '../components/NotificationPopup'
 import { useNotifications } from './useNotifications'
 import { routes, isAppPath, toRoute } from '../utils/routes'
+import { openTab } from '../lib/openTab'
 import type { NotificationItem } from '../types'
 
 /**
@@ -43,7 +44,7 @@ export function useEventsNotifications({ opensInbox = false }: { opensInbox?: bo
       }
       const path = item.data?.deep_link
       if (isAppPath(path)) {
-        router.push(toRoute(path))
+        openTab(router, toRoute(path), 'push')
         return
       }
       if (item.data?.event_id) {

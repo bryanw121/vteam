@@ -2,16 +2,17 @@ import React from 'react'
 import { Text } from 'react-native'
 import { render, act } from '@testing-library/react-native'
 import { __resetQueryCache, getQueryData, setQueryData } from '../lib/query'
+import { PROFILE_BRIEF_SELECT } from '../hooks/profile/api'
+import { normalizeProfileRow } from '../hooks/profile/rules'
 import {
-  PROFILE_BRIEF_SELECT,
   myCheersCountKey,
   myProfileKey,
-  normalizeProfileRow,
   profileBriefKey,
   useMyCheersCount,
   useMyProfile,
 } from '../hooks/useMyProfile'
-import { useUserSettings, userSettingsKey } from '../hooks/useUserSettings'
+import { userSettingsKey } from '../hooks/settings/store'
+import { useUserSettings } from '../hooks/useUserSettings'
 import type { MyProfile } from '../types'
 import type { QueryResult } from '../lib/query'
 

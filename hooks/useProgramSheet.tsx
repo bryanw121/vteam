@@ -18,7 +18,7 @@ import type { EventWithDetails, ExternalProgram } from '../types'
  * gone shows the list and a toast.
  */
 export function useProgramSheet(
-  screen: 'feed' | 'tournaments' | 'leagues',
+  screen: 'feed' | 'tournaments' | 'leagues' | 'search',
   { events, onHide }: { events?: EventWithDetails[]; onHide?: (item: EventWithDetails) => void } = {},
 ) {
   const router = useRouter()

@@ -1,10 +1,10 @@
-import { bucketFeed } from '../hooks/feed/fetch'
+import { bucketFeed } from '../hooks/feed/rules'
 import { cityWall as localDate } from './helpers/clock'
 import type { EventCardPreviews, EventWithDetails } from '../types'
 
 jest.mock('../lib/supabase', () => ({ supabase: {} }))
 
-// #343: the feed's merge step, tested directly now that it lives in hooks/feed/fetch.ts.
+// #343: the feed's merge step, tested directly now that it lives in hooks/feed/rules.ts.
 const ev = (id: string, at: Date) => ({ id, event_date: at.toISOString(), attendee_previews: [] }) as unknown as EventWithDetails
 
 describe('bucketFeed', () => {

@@ -3,6 +3,7 @@ import { supabase } from '../../lib/supabase'
 import { useMutation } from '../../lib/query'
 import { toast } from '../../lib/toast'
 import { routes } from '../../utils/routes'
+import { openTab } from '../../lib/openTab'
 import { forgetDeletedEvent } from './keys'
 import { reportEventError } from './telemetry'
 
@@ -16,7 +17,7 @@ export function useDeleteEvent(eventId: string, userId: string | null) {
     },
     {
       onSuccess: () => {
-        router.replace(routes.events())
+        openTab(router, routes.events(), 'replace')
         forgetDeletedEvent(eventId)
       },
       onError: e => {

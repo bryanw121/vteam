@@ -40,6 +40,9 @@ export const MIN_TOUCH_MOVES = 3
 /** Thrown for anything that is the phone or browser, not the app. */
 export class EnvironmentError extends Error {}
 
+/** Thrown when a system alert covers the page (#723): something the app asked for, never the environment. */
+export class AlertError extends Error {}
+
 /** Messages that mean the simulator, emulator or browser never got going (seen on real nights). */
 const ENVIRONMENT_PATTERNS = [
   /remote debugger did not return any connected web applications/i,

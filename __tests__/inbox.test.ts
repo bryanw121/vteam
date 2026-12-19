@@ -5,7 +5,8 @@
  */
 import { readFileSync } from 'fs'
 import { join } from 'path'
-import { fetchInboxPage, fetchUnreadCount, inboxKey, INBOX_PAGE, markPageRead, unreadKey } from '../hooks/notifications/inbox'
+import { fetchInboxPage, fetchUnreadCount, inboxKey, INBOX_PAGE, unreadKey } from '../hooks/notifications/api'
+import { markPageRead } from '../hooks/notifications/rules'
 import { afterCursorFilter, decodeCursor, encodeCursor } from '../utils/cursor'
 import { USER_SCOPED_PREFIXES } from '../hooks/useCacheUserScope'
 import type { Notification, Page } from '../types'

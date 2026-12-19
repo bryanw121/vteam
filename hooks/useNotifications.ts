@@ -1,10 +1,10 @@
 import { useCallback, useMemo } from 'react'
-import { supabase } from '../lib/supabase'
 import { getQueryData, setQueryData, useQuery } from '../lib/query'
 import { useSession } from '../contexts/session'
 import { STALE } from '../constants'
 import { usePagedQuery } from './usePagedQuery'
-import { fetchInboxPage, fetchUnreadCount, inboxKey, markPageRead, unreadKey } from './notifications/inbox'
+import { fetchInboxPage, fetchUnreadCount, inboxKey, markAllNotificationsRead, markNotificationsRead, unreadKey } from './notifications/api'
+import { markPageRead } from './notifications/rules'
 import type { Notification, NotificationItem, Page } from '../types'
 import { clearReadPushes } from '../lib/appBadge'
 import { groupNotifications } from '../utils/notificationGroups'
@@ -69,18 +69,11 @@ export function useNotifications(opts: UseNotificationsOptions = {}) {
   const markRead = useCallback(async (id: string, groupIds?: string[]) => {
     // A row collapsed client-side stands for several: mark them all.
     const ids = groupIds?.length ? groupIds : [id]
-    await markWith(new Set(ids), async () => {
-      const results = await Promise.all(ids.map(nid => supabase.rpc('mark_notification_read', { p_notification_id: nid })))
-      const rpcErr = results.find(r => r.error)?.error
-      if (rpcErr) throw rpcErr
-    })
+    await markWith(new Set(ids), () => markNotificationsRead(ids))
   }, [markWith])
 
   const markAllRead = useCallback(async () => {
-    await markWith(null, async () => {
-      const { error } = await supabase.rpc('mark_all_notifications_read')
-      if (error) throw error
-    })
+    await markWith(null, markAllNotificationsRead)
   }, [markWith])
 
   return {

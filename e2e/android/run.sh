@@ -3,8 +3,10 @@
 # the emulator. Installs the APK, warms the app up, runs the flows, and on any
 # failure writes what was on screen to the log and the job summary (artifacts
 # can't be opened from a phone or a cloud session). Sets `failure` in
-# $GITHUB_OUTPUT: `environment` when the app never reached Events in warm-up
-# (the workflow re-runs those once), `flows` when a flow failed.
+# $GITHUB_OUTPUT: `crash` when the app itself crashed (#723, e2e/mobile/crash.mjs:
+# never retried), `environment` when the app never reached Events in warm-up
+# (the workflow re-runs those once), `flows` when a flow failed; and `detail`, the
+# line the job's error shows.
 set -uo pipefail
 
 OUT=test-results/android
@@ -42,8 +44,15 @@ describe() {
   } >> "$SUMMARY"
 }
 
+# One line saying how the app crashed, from the device log and the given logs; fails when it didn't.
+crashed() {
+  adb logcat -d -b main,crash > "$OUT/crash-logcat.txt" 2>/dev/null || true
+  node e2e/mobile/crash.mjs "$OUT/crash-logcat.txt" "$@"
+}
+
 fail() {
   echo "failure=$1" >> "${GITHUB_OUTPUT:-/dev/null}"
+  echo "detail=${2:-}" >> "${GITHUB_OUTPUT:-/dev/null}"
   adb logcat -d > "$OUT/logcat.txt" 2>/dev/null || true
   exit 1
 }
@@ -57,20 +66,37 @@ adb shell pm disable-user --user 0 com.google.android.apps.nexuslauncher >/dev/n
 adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1 || true
 
 # Warm-up: the first launch on a fresh emulator (180 s, system dialogs dismissed).
-if ! maestro test e2e/android/flows/_warmup.yaml --test-output-dir "$OUT/warmup"; then
+if ! maestro test e2e/android/flows/_warmup.yaml --test-output-dir "$OUT/warmup" 2>&1 | tee "$OUT/warmup.log"; then
+  if CRASH=$(crashed "$OUT/warmup.log"); then
+    note "### Android app: CRASH, $CRASH"
+    fail crash "$CRASH"
+  fi
   note "### Android app: environment, the app never reached Events in warm-up"
   describe "Warm-up: app never reached Events"
   fail environment
 fi
 
-if ! maestro test e2e/android/flows --exclude-tags ios-only -e EVENT_ID="$EVENT_ID" --format junit --output "$OUT/report.xml" --test-output-dir "$OUT"; then
+# One flow at a time, so a failure is described while its own screen is still showing (#723: run
+# together, the Events header failed every night from Dec 9 2026 and the log described the sign-up
+# screen of whichever flow ran last).
+FAILED_FLOWS=""
+for FLOW in e2e/android/flows/0*.yaml; do
+  NAME=$(basename "$FLOW" .yaml)
+  if ! maestro test "$FLOW" --exclude-tags ios-only -e EVENT_ID="$EVENT_ID" --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME" 2>&1 | tee "$OUT/$NAME.log"; then
+    FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
+    node -e '
+      const x = require("fs").readFileSync(process.argv[1], "utf8")
+      for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
+    ' "$OUT/report-$NAME.xml" 2>/dev/null | tee -a "$SUMMARY" || true
+    describe "After $NAME failed"
+  fi
+done
+if [ -n "$FAILED_FLOWS" ]; then
+  if CRASH=$(crashed "$OUT"/0*.log); then
+    note "### Android app: CRASH, $CRASH (during $FAILED_FLOWS)"
+    fail crash "$CRASH, during $FAILED_FLOWS"
+  fi
   note "### Android app: a flow failed"
-  # Name the failed flows from the JUnit report.
-  node -e '
-    const x = require("fs").readFileSync(process.argv[1], "utf8")
-    for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
-  ' "$OUT/report.xml" >> "$SUMMARY" 2>/dev/null || true
-  describe "After the failed flow"
-  fail flows
+  fail flows "Failed: $FAILED_FLOWS"
 fi
 note "### Android app: all flows passed"

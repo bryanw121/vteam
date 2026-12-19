@@ -15,6 +15,8 @@ APP_ID=com.vteamvolleyball.app
 FLOWS=$(mktemp -d)
 mkdir -p "$OUT"
 FAILED=0
+touch "$FLOWS/started"
+LOG="$FLOWS/maestro.log"
 
 # One Maestro flow per folder: open each link, accept the prompt, let it settle, screenshot.
 flow() { # <dir> <signed-in: 0|1>
@@ -47,9 +49,11 @@ shoot() { # <dir> <signed-in: 0|1>
   local dir=$1 file
   mkdir -p "$OUT/$dir"
   file=$(flow "$1" "$2")
-  maestro --device "$SIM" test --test-output-dir "$FLOWS/out-$dir" "$file" || { echo "::error::screenshots failed in $dir"; FAILED=1; }
+  maestro --device "$SIM" test --test-output-dir "$FLOWS/out-$dir" "$file" 2>&1 | tee -a "$LOG" || { echo "::error::screenshots failed in $dir"; FAILED=1; }
   # Maestro writes screenshots to the working directory or the output directory, by version.
-  find . "$FLOWS" -maxdepth 4 -name "shot__${dir}__*.png" -print0 2>/dev/null | while IFS= read -r -d '' png; do
+  # Any depth: Maestro has moved them between releases, and with a depth limit every folder came out
+  # empty from Dec 7 to 15 2026 while the log said each shot was taken (#723).
+  find . "$FLOWS" "$HOME/.maestro/tests" -path ./node_modules -prune -o -path "./$OUT" -prune -o -name "shot__${dir}__*.png" -print0 2>/dev/null | while IFS= read -r -d '' png; do
     base=$(basename "$png" .png); mv "$png" "$OUT/$dir/${base#shot__${dir}__}.png"
   done
 }
@@ -73,7 +77,7 @@ done
 # Signed in: a failed sign-in fails the run (its "signed-in" shots would show Sign in).
 xcrun simctl ui "$SIM" appearance dark
 xcrun simctl ui "$SIM" content_size large
-if maestro --device "$SIM" test e2e/ios/sign-in.yaml; then
+if maestro --device "$SIM" test e2e/ios/sign-in.yaml 2>&1 | tee -a "$LOG"; then
   for size in large extra-extra-large; do
     look dark "$size"
     shoot "signed-in-dark-$size" 1
@@ -83,5 +87,13 @@ else
   FAILED=1
 fi
 ls -R "$OUT" | head -200
-python3 e2e/ios/check-shots.py "$OUT" || FAILED=1
+# A virtual environment: the runner's own Python refuses pip installs (PEP 668).
+python3 -m venv "$FLOWS/venv" && "$FLOWS/venv/bin/pip" install --quiet pillow
+"$FLOWS/venv/bin/python" e2e/ios/check-shots.py "$OUT" || FAILED=1
+# The app crashing is the first thing to say, whatever else failed (#723).
+CRASHES=$(find "$HOME/Library/Logs/DiagnosticReports" -name 'VTeam*.ips' -newer "$FLOWS/started" 2>/dev/null)
+if CRASH=$(node e2e/mobile/crash.mjs "$LOG" $CRASHES); then
+  echo "::error title=iPhone: the app crashed::CRASH on iPhone: $CRASH. Not the environment: look at it before the next build."
+  FAILED=1
+fi
 exit $FAILED

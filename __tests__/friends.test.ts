@@ -8,7 +8,7 @@ import {
   sortFriends,
   visibleIncoming,
 } from '../utils/friends'
-import { applyFriendAction, splitRequests } from '../hooks/useFriends'
+import { applyFriendAction, splitRequests } from '../hooks/friends/rules'
 import { BEST_FRIEND_LIMIT, FRIEND_COPY, FRIEND_REQUESTS_PER_DAY } from '../constants/friends'
 import { NOTIFICATION_TYPES } from '../types'
 

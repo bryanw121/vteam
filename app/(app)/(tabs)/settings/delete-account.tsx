@@ -11,6 +11,7 @@ import { DeletionPlanList } from '../../../../components/profile/DeletionPlanLis
 import { ReauthCard } from '../../../../components/profile/ReauthCard'
 import { shared, theme } from '../../../../constants'
 import { routes } from '../../../../utils/routes'
+import { openTab } from '../../../../lib/openTab'
 import { notifyInfo } from '../../../../utils/notify'
 import { useTabsShell } from '../../../../contexts/tabs'
 import { APP_NAME } from '../../../../constants/copy'
@@ -35,7 +36,7 @@ export default function DeleteAccountScreen() {
     if (!confirmed || !plan?.hash) return
     const done = await deleteAccount({ confirmation: DELETE_CONFIRMATION, planHash: plan.hash })
     if (!done) return
-    router.replace(routes.events())
+    openTab(router, routes.events(), 'replace')
     notifyInfo('Account deleted', `Your ${APP_NAME} account and its data have been deleted.`)
   }
 

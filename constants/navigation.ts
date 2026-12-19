@@ -111,6 +111,7 @@ export const HEADERLESS_STACK_ROUTES = [
   'book',
   'welcome',
   'search',
+  'place/[region]/[slug]',
   'leagues',
   'tournaments',
   'tournament/[id]',

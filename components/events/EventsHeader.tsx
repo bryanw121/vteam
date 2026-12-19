@@ -4,6 +4,8 @@ import { Text } from '../ui/Text'
 import { theme } from '../../constants'
 import { ScreenHeader } from '../ui'
 import type { EventsHeaderProps } from '../../types'
+import { useSession } from '../../contexts/session'
+import { searchPrompt } from '../../constants/copy'
 import { cityDate } from '../../utils/cityTime'
 
 /**
@@ -13,6 +15,7 @@ import { cityDate } from '../../utils/cityTime'
  * which ScreenHeader has no size for.
  */
 export function EventsHeader({ wide, right, onSearch }: EventsHeaderProps) {
+  const { isGuest } = useSession()
   // Mobile has no kicker: the week strip right below names the month it shows. Its search is a
   // pill under the title (v2, #470); wide web searches from the top bar.
   if (!wide) {
@@ -24,12 +27,12 @@ export function EventsHeader({ wide, right, onSearch }: EventsHeaderProps) {
             <TouchableOpacity
               onPress={onSearch}
               accessibilityRole="button"
-              accessibilityLabel="Search games, clubs and players"
+              accessibilityLabel={searchPrompt(isGuest)}
               testID="events-search-button"
               style={styles.search}
             >
               <Ionicons name="search-outline" size={18} color={theme.colors.subtext} />
-              <Text style={styles.searchText}>Search games, clubs, players</Text>
+              <Text style={styles.searchText}>{searchPrompt(isGuest)}</Text>
             </TouchableOpacity>
           </View>
         )}

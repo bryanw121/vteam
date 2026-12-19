@@ -1,7 +1,7 @@
-import { supabase } from '../../lib/supabase'
 import { queryKey, useQuery } from '../../lib/query'
 import { STALE } from '../../constants/cache'
 import { profileDisplayName } from '../../utils'
+import { fetchClubMentionables } from './room/api'
 import type { MentionUser } from '../../types'
 
 const EMPTY: MentionUser[] = []
@@ -19,19 +19,8 @@ export function clubMentionablesKey(clubId: string, viewerId: string | null): st
 export function useClubMentionables(clubId: string | null | undefined, viewerId: string | null): MentionUser[] {
   const { data } = useQuery<MentionUser[]>(
     clubId ? clubMentionablesKey(clubId, viewerId) : null,
-    async () => {
-      const { data: rows, error } = await supabase
-        .from('club_members')
-        .select('profiles!club_members_user_id_fkey(id, username, first_name, last_name)')
-        .eq('club_id', clubId as string)
-        .neq('user_id', viewerId ?? '')
-      if (error) throw error
-      type Row = { profiles: { id: string; username: string; first_name: string | null; last_name: string | null } | null }
-      return ((rows ?? []) as unknown as Row[]).flatMap(row => {
-        const p = row.profiles
-        return p ? [{ id: p.id, username: p.username, displayName: profileDisplayName(p) }] : []
-      })
-    },
+    async () => (await fetchClubMentionables(clubId as string, viewerId))
+      .map(p => ({ id: p.id, username: p.username, displayName: profileDisplayName(p) })),
     { staleMs: STALE.detail, enabled: !!clubId },
   )
   return data ?? EMPTY

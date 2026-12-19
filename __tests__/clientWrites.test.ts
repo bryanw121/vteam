@@ -60,7 +60,7 @@ it('the app never writes badge rows or notifications itself (#489, #495)', () =>
   const writes = clientWrites()
   expect(writes.has('user_badges.insert')).toBe(false)
   expect(writes.has('notifications.insert')).toBe(false)
-  const badgeHook = readFileSync(join(ROOT, 'hooks/useBadges.ts'), 'utf8')
+  const badgeHook = readFileSync(join(ROOT, 'hooks/useBadges.ts'), 'utf8') + readFileSync(join(ROOT, 'hooks/profile/api.ts'), 'utf8')
   for (const m of badgeHook.matchAll(/\.update\(\{([^}]*)\}/g)) {
     const cols = m[1].split(',').map(c => c.split(':')[0].trim()).filter(Boolean)
     for (const c of cols) expect(['display_order', 'display_tier']).toContain(c)

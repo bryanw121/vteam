@@ -20,7 +20,6 @@ type FeedPrefetch = {
 }
 
 import type { FeedPrefetchTiming } from '../types'
-import { readStoredSession } from './supabase'
 import { reportRequest, TIMEOUT_MESSAGE } from './serverHealth'
 import { HARD_TIMEOUT_MS, READ_TIMEOUT_MS } from '../utils/serverHealth'
 
@@ -31,11 +30,6 @@ function slot(): { feed?: FeedPrefetch } | null {
   return (window as unknown as { __vteamPrefetch?: { feed?: FeedPrefetch } }).__vteamPrefetch ?? null
 }
 
-/** Who the app will ask as: the stored session's user (the script used their token only if valid), else a guest. */
-function storedViewer(): string | null {
-  try { return readStoredSession()?.user?.id ?? null } catch { return null }
-}
-
 /** Whether the page's own feed request is waiting to be taken (without taking it). */
 export function hasFeedPrefetch(): boolean {
   return !!slot()?.feed
@@ -43,10 +37,11 @@ export function hasFeedPrefetch(): boolean {
 
 /**
  * The prefetched rows' promise if span and viewer match, else null. Either way
- * it is used up. A stored session whose token had expired means the script
+ * it is used up. `viewerId` is who the app will ask as: the stored session's user, or null
+ * for a guest (storedViewerId in hooks/feed/api). A stored session whose token had expired means the script
  * asked as a guest: that doesn't match, so the app fetches for the user.
  */
-export function takeFeedPrefetch(start: string, end: string, viewerId: string | null = storedViewer()): Promise<unknown> | null {
+export function takeFeedPrefetch(start: string, end: string, viewerId: string | null): Promise<unknown> | null {
   const s = slot()
   const p = s?.feed
   if (!s || !p) return null
