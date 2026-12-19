@@ -32,7 +32,7 @@ components/
   event/ events/ host/ profile/ tournament/   # Feature components for those screens
   (top level)                # Shared widgets: Button, Input, EventCard, Pager, Toast, MessageBubble, ...
 hooks/
-  event/                     # useEventData, useEventAttendance, useEventComments, ... (keys.ts, derive.ts)
+  event/                     # useEventData, useEventAttendance, useEventComments, ... (keys.ts, derive.ts: who is in and what Join offers); rules.ts (teams, cheers, court queue, pay, recap) and four api modules, split by what loads when: api.ts (the page's reads a feed card starts early, and writeSelf, the viewer's own row: first load), setup/api.ts (product, Team pass, What to bring: shared with the host form), actions/api.ts (everything the page writes) and pay/api.ts (holds, credits, team spots): the page's own chunk (9/12)
   feed/                      # useMonthEvents (the Events feed on useQueries), useFeedRsvp; state, startup (device snapshot), fetch (batched span), previews (#343); api.ts (the span, the three queries behind it, faces on cards, waitlists) and rules.ts (months, faces, the viewer's games) (8/12)
   tournament/                # api.ts + useTournamentData / useTournamentActions
   chat/                      # api.ts (the list, read marks, DMs, blocked people) and rules.ts; room/api.ts (one room's messages, reactions, pictures, mentions, games sent in it), apart so it stays out of the first load (7/12)

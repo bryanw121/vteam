@@ -1,9 +1,8 @@
 import { useState } from 'react'
-import { supabase } from '../../lib/supabase'
 import { useMutation } from '../../lib/query'
 import { useRequireSignIn } from '../useRequireSignIn'
-import { COMMENT_SELECT, GENERIC_ERROR_MESSAGE } from '../../constants'
 import type { EventCommentPostVars as PostVars, EventCommentWithAuthor, EventCommentsPage } from '../../types'
+import { insertComment, updateComment } from './actions/api'
 import { eventKeys, patchQuery } from './keys'
 import { reportEventError } from './telemetry'
 import type { EventData } from '../../types'
@@ -22,7 +21,7 @@ function upsertComment(id: string, row: EventCommentWithAuthor) {
 }
 
 /**
- * Discussion writes. Every write returns the row with `.select(COMMENT_SELECT)`
+ * Discussion writes. Every write returns the row with its author
  * and patches the cached list in place — no refetch of the whole thread.
  *
  * `post` rejects on failure (after alerting) so `DiscussionComposer` keeps the
@@ -37,20 +36,7 @@ export function useEventComments(data: EventData, opts: { isHostOrCohost: boolea
   const create = useMutation(
     async (vars: PostVars & { parentId: string | null }) => {
       if (!userId) throw new Error('Sign in to continue.')
-      const { data: row, error } = await supabase
-        .from('event_comments')
-        .insert({
-          event_id: id,
-          user_id: userId,
-          body: vars.body,
-          is_announcement: Boolean(opts.isHostOrCohost && vars.isAnnouncement),
-          mentions: vars.mentionIds,
-          parent_id: vars.parentId,
-        })
-        .select(COMMENT_SELECT)
-        .single()
-      if (error) throw error
-      return row as EventCommentWithAuthor
+      return insertComment(id, userId, { ...vars, isAnnouncement: Boolean(opts.isHostOrCohost && vars.isAnnouncement) })
     },
     {
       onSuccess: row => upsertComment(id, row),
@@ -62,16 +48,8 @@ export function useEventComments(data: EventData, opts: { isHostOrCohost: boolea
   )
 
   const update = useMutation(
-    async (vars: { commentId: string; patch: { body?: string; edited_at?: string; deleted_at?: string } }) => {
-      const { data: row, error } = await supabase
-        .from('event_comments')
-        .update(vars.patch)
-        .eq('id', vars.commentId)
-        .select(COMMENT_SELECT)
-        .single()
-      if (error) throw error
-      return row as EventCommentWithAuthor
-    },
+    (vars: { commentId: string; patch: { body?: string; edited_at?: string; deleted_at?: string } }) =>
+      updateComment(vars.commentId, vars.patch),
     {
       onSuccess: row => upsertComment(id, row),
       onError: (e, vars) => {

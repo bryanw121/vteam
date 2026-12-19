@@ -21,7 +21,8 @@ import { eventKeys } from './keys'
 import { COMMENTS_PAGE, keepLoadedOlder, mergeComments, missingParentIds, pageFromNewestFirst } from '../../utils/commentPages'
 
 /**
- * The event page's reads. They throw on a Supabase error so lib/query records it. Apart from the
+ * The event page's reads, and the viewer's own row (`writeSelf`, shared with feed and chat cards).
+ * They throw on a Supabase error so lib/query records it. Apart from the
  * page's hook on purpose: a feed card starts them before the tap completes (prefetch.ts), so they
  * are in the web's first load, and the hook with everything it needs is not (#556).
  */
@@ -109,4 +110,33 @@ export async function fetchViewerProfile(userId: string): Promise<ProfileBrief |
   const { data, error } = await supabase.from('profiles').select(PROFILE_BRIEF).eq('id', userId).maybeSingle()
   if (error) throw error
   return (data ?? null) as ProfileBrief | null
+}
+
+/** What the viewer does to their own row. */
+export type SelfWrite = 'join' | 'joinWaitlist' | 'request' | 'leave'
+
+/**
+ * Writes the viewer's row and reads back what the server saved (`select`, `status` by default).
+ * The database enforces capacity: a plain join that lost the last spot is saved as `waitlisted`,
+ * so callers show the status they get back, never the one they asked for.
+ */
+export async function writeSelf<Row = { status: string | null }>(
+  eventId: string,
+  userId: string,
+  write: SelfWrite,
+  select = 'status',
+): Promise<Row | null> {
+  if (write === 'leave') {
+    const { error } = await supabase.from('event_attendees').delete().eq('event_id', eventId).eq('user_id', userId)
+    if (error) throw error
+    return null
+  }
+  const status = write === 'joinWaitlist' ? 'waitlisted' : write === 'request' ? 'requested' : undefined
+  const { data, error } = await supabase
+    .from('event_attendees')
+    .insert(status ? { event_id: eventId, user_id: userId, status } : { event_id: eventId, user_id: userId })
+    .select(select)
+    .single()
+  if (error) throw error
+  return data as unknown as Row
 }

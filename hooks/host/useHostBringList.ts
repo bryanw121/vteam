@@ -12,7 +12,7 @@ import { toast } from '../../lib/toast'
 import { STALE } from '../../constants'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { eventKeys } from '../event/keys'
-import { fetchBringList } from '../event/useEventBringList'
+import { fetchBringList } from '../event/setup/api'
 import { bringDraftsChanged, draftsFromItems, saveBringArgs } from '../../utils/bringList'
 import type { BringItem, BringItemDraft } from '../../types'
 
