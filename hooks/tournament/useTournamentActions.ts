@@ -5,7 +5,7 @@ import { patchCommentRow } from '../../utils/commentPages'
 import type {
   GeneratedSchedule, SetScore, TimedBracketMatch, TournamentCommentWithAuthor, TournamentCommentsPage, TournamentResultWrites,
 } from '../../types'
-import * as api from './api'
+import * as api from './actions/api'
 import { tournamentKeys } from './api'
 import { notifyError, notifyInfo } from '../../utils/notify'
 
@@ -30,7 +30,7 @@ function useAction<V>(fn: (v: V) => Promise<unknown>, opts?: MutationOptions<V, 
 
 /**
  * Every write on the tournament detail screen, as `useMutation`s: each throws on a
- * Supabase error (see api.ts), the user is told via `notifyError`, double taps are
+ * Supabase error (see actions/api.ts), the user is told via `notifyError`, double taps are
  * ignored while one is pending, and the affected cached reads are invalidated.
  * Each `mutate` resolves to a result on success and `undefined` on failure.
  */
