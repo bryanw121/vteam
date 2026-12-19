@@ -9,8 +9,10 @@ const FLOWS = join(ROOT, 'e2e/android/flows')
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 
 it('the Android and iPhone runs use the same flows', () => {
-  expect(read('e2e/android/run.sh')).toMatch(/maestro .*test e2e\/android\/flows /)
-  // iPhone runs the same files one at a time (each failure described as it happens).
+  // Both run the same files one at a time (each failure described as it happens).
+  const android = read('e2e/android/run.sh')
+  expect(android).toMatch(/for FLOW in e2e\/android\/flows\/0\*\.yaml/)
+  expect(android).toMatch(/maestro .*test "\$FLOW"/)
   const ios = read('e2e/ios/run.sh')
   expect(ios).toMatch(/for FLOW in e2e\/android\/flows\/0\*\.yaml/)
   expect(ios).toMatch(/maestro .*test "\$FLOW" --exclude-tags android-only/)
@@ -44,5 +46,16 @@ it('a flow that opens a link taps a late iOS "Open in VTeam?" prompt inside a re
     if (!/^\s*- openLink:/m.test(src)) continue
     const retry = src.slice(src.indexOf('- retry:'))
     expect(`${f}: ${src.includes('- retry:') && /Open in.*VTeam[\s\S]*tapOn: "Open"/.test(retry)}`).toBe(`${f}: true`)
+  }
+})
+
+it('a link is given time with Maestro quiet, before and inside the retry', () => {
+  // Dec 18 2026: on the iPhone simulator the "Open in VTeam?" prompt, and then the link itself, came
+  // only once Maestro stopped reading the screen, and a retried wait returned at once.
+  const quiet = /- evalScript: \$\{\(function \(t\) \{ while .*Date\.now\(\) \+ 5000\)\}/
+  for (const f of readdirSync(FLOWS).filter(n => /\.yaml$/.test(n))) {
+    const src = readFileSync(join(FLOWS, f), 'utf8')
+    if (!/^\s*- openLink:/m.test(src)) continue
+    expect(`${f}: ${quiet.test(src.slice(src.indexOf('- retry:')))}`).toBe(`${f}: true`)
   }
 })

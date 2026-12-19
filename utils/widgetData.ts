@@ -85,12 +85,13 @@ export function widgetSnapshot(
 
 /** Widget content only changes when a game starts or the day turns, so the widget gets a timeline. */
 const TIMELINE_HOURS = 36
-const TIMELINE_MAX = 24
+const TIMELINE_MAX = 48
 
 /**
  * What the widget shows from now on (Dec 14 2026): a snapshot now, again as each game starts
  * (it drops off "today"), and at each city midnight in the next day and a half ("Tomorrow" becomes
- * "Today"). So it stays right between opens of the app.
+ * "Today"). So it stays right between opens of the app. Past the limit the latest game starts go,
+ * never a midnight.
  */
 export function widgetTimeline(
   events: EventWithDetails[],
@@ -100,30 +101,33 @@ export function widgetTimeline(
 ): { date: Date; props: WidgetSnapshot }[] {
   const until = now + TIMELINE_HOURS * 3_600_000
   const times = new Set<number>([now])
-  for (const e of [...events, ...myUpcoming.map(m => m.event)]) {
-    const start = parseEventDate(e.event_date).getTime()
-    if (start > now && start < until) times.add(start + 1000)
-    if (start + NEXT_GRACE_MS > now && start + NEXT_GRACE_MS < until) times.add(start + NEXT_GRACE_MS + 1000)
-  }
+  const addIfAhead = (t: number) => { if (t > now && t < until) times.add(t + 1000) }
+  for (const e of events) addIfAhead(parseEventDate(e.event_date).getTime())
+  for (const m of myUpcoming) addIfAhead(parseEventDate(m.event.event_date).getTime() + NEXT_GRACE_MS)
   // Each city midnight ahead: step by the hour to the next day, then back by the minute to its start.
+  const midnights = new Set<number>()
   let dayKey = cityDateKey(now)
   for (let t = now + 3_600_000; t < until; t += 3_600_000) {
     if (cityDateKey(t) === dayKey) continue
     let m = t
     while (cityDateKey(m - 60_000) !== dayKey) m -= 60_000
     times.add(m)
+    midnights.add(m)
     dayKey = cityDateKey(t)
   }
   const out: { date: Date; props: WidgetSnapshot }[] = []
   let last = ''
-  for (const t of [...times].sort((a, b) => a - b).slice(0, TIMELINE_MAX)) {
+  for (const t of [...times].sort((a, b) => a - b)) {
     const props = widgetSnapshot(events, myUpcoming, t, hidden)
     const json = JSON.stringify(props)
     if (json === last) continue
     last = json
     out.push({ date: new Date(t), props })
   }
-  return out
+  if (out.length <= TIMELINE_MAX) return out
+  const isMidnight = (entry: { date: Date }) => midnights.has(entry.date.getTime())
+  const kept = new Set(out.filter(entry => !isMidnight(entry)).slice(0, TIMELINE_MAX - midnights.size))
+  return out.filter(entry => isMidnight(entry) || kept.has(entry))
 }
 
 /**

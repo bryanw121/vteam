@@ -12,11 +12,7 @@ import hashlib
 import os
 import sys
 
-try:
-    from PIL import Image
-except ImportError:
-    os.system(f"{sys.executable} -m pip install --quiet pillow")
-    from PIL import Image
+from PIL import Image  # shots.sh installs it in a virtual environment
 
 MIN_DISTINCT = 0.7
 

@@ -89,9 +89,32 @@ describe('widgetTimeline', () => {
   it('sends no two entries alike and stays small', () => {
     const many = Array.from({ length: 60 }, (_, i) => ev(String(i), new Date(NOW + (i + 1) * 20 * 60_000)))
     const entries = widgetTimeline(many, [], NOW)
-    expect(entries.length).toBeLessThanOrEqual(24)
+    expect(entries.length).toBeLessThanOrEqual(48)
     const json = entries.map(e => JSON.stringify(e.props))
     expect(new Set(json).size).toBe(json.length)
+  })
+
+  // Dec 18 2026: the cap counted moments before dropping repeats, two per game in the feed, so on a
+  // busy day the timeline stopped mid-evening: started games stayed listed and the day never turned.
+  it('on a busy day, every started game still drops off and the day still turns at midnight', () => {
+    const busy = Array.from({ length: 44 }, (_, i) => ev(`b${i}`, new Date(NOW + (i + 1) * 15 * 60_000)))
+    const tomorrow = ev('t', cityWall(2026, 12, 13, 19, 0))
+    const entries = widgetTimeline([...busy, tomorrow], [mine(tomorrow, 'attending')], NOW)
+    const shownAt = (t: number) => entries.filter(e => e.date.getTime() <= t).at(-1)!.props
+    for (const game of busy) {
+      const start = new Date(game.event_date).getTime()
+      const left = busy.filter(g => new Date(g.event_date).getTime() > start + 1000 && new Date(g.event_date).getTime() < cityWall(2026, 12, 13, 0, 0).getTime())
+      if (start + 1000 < cityWall(2026, 12, 13, 0, 0).getTime()) expect(shownAt(start + 1000).nearbyCount).toBe(left.length)
+    }
+    expect(shownAt(cityWall(2026, 12, 13, 0, 0).getTime()).next?.day).toBe('Today')
+  })
+
+  it('past its limit, it keeps the day turning at midnight', () => {
+    const packed = Array.from({ length: 120 }, (_, i) => ev(`p${i}`, new Date(NOW + (i + 1) * 5 * 60_000)))
+    const tomorrow = ev('t', cityWall(2026, 12, 13, 19, 0))
+    const entries = widgetTimeline([...packed, tomorrow], [mine(tomorrow, 'attending')], NOW)
+    expect(entries.length).toBeLessThanOrEqual(48)
+    expect(entries.some(e => e.date.getTime() === cityWall(2026, 12, 13, 0, 0).getTime() && e.props.next?.day === 'Today')).toBe(true)
   })
 })
 

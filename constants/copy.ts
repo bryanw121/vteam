@@ -309,6 +309,7 @@ export const OUTSIDE_SESSION_COPY = {
   notOnVteam: `Not run on ${APP_NAME}`,
   directions: 'Directions',
   alsoOn: 'Also on',
+  moreHere: (n: number) => `${n} more here`,
   share: 'Share',
   hide: 'Hide',
   close: 'Close',
@@ -360,6 +361,25 @@ export const SETTINGS_SCREENS: Record<string, { title: string; kicker?: string }
   silenced: { title: 'Blocked people' },
 }
 /** Events feed filter button & sheet, and "You're signed up" rail (#423). */
+/** Search (#730). Every search box says `searchPrompt`, and names only what Search finds (`__tests__/searchFinds.test.tsx`). */
+export const SEARCH_COPY = {
+  prompt: 'Search games, leagues, players',
+  /** Guests can't look players up. */
+  promptGuest: 'Search games, leagues, clubs',
+  programs: 'Leagues and tournaments',
+  places: 'Places',
+  players: 'Players',
+  hosts: 'Hosts',
+  clubs: 'Clubs',
+  hosting: (games: number) => (games === 1 ? 'Hosting 1 game' : `Hosting ${games} games`),
+  seeAll: (n: number) => `See all ${n}`,
+  nothing: (q: string) => `Nothing matches "${q}"`,
+  allGames: 'See all games',
+} as const
+
+/** What a search box says to this viewer. */
+export const searchPrompt = (guest: boolean) => (guest ? SEARCH_COPY.promptGuest : SEARCH_COPY.prompt)
+
 export const FEED_FILTER_COPY = {
   filter: 'Filter',
   sheetTitle: 'Filter games',

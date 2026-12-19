@@ -1,8 +1,11 @@
 What's new to try:
 
-- The home screen widget now shows every game near you today, including outside sessions, and keeps itself up to date as games start and days change.
+- Fixed on phones: Find a game, and links to a tab, open the right tab.
+- Search finds leagues, tournaments and players by name.
+- Fixed: hiding a game could make your saved Events filters disappear.
+- Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.
+- iPhone: the home screen widget lists today's outside sessions too, and stays current as games start.
 - Fixed: the iPhone app closing as soon as it opened.
-- On a computer, clicking VTeam at the top takes you back to Events.
 - The Cheers chart on your profile shows every skill name in full ("Passing" and "Serving" were cut off).
 - On phones, the bell on Events opens your full inbox.
 - New club, Edit club and New tournament now look like the New game form: one card per field with its label on top, so every form fills in the same way.
@@ -19,8 +22,7 @@ What's new to try:
 - Every time is shown on the city's clock, with "your time" added when your phone is somewhere else.
 - Larger text settings now grow the cards and the game page too.
 - Played with: add people from your games as friends.
-- The inbox is sorted by day: Today, Yesterday, this week.
-- New look for the inbox.
+- New look for the inbox, sorted by day.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
 - Share a game with friends on vteam: tap Share on a game, pick people or a club chat, and they get the game in chat with a Join button. Texting someone not on vteam is still one tap below.
 
@@ -32,4 +34,3 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Text can go much bigger: Profile > Display has a slider up to 200%, with a preview that changes as you slide.
 - With large text on, nothing gets cut off with "…" anymore on names, tournament cards, page and chat titles, your profile line, game times, club names and settings: the words wrap onto another line instead.
 - Small buttons are easier to hit on phones: the menu next to a name in chat, Like and Comment on club posts, Edit profile and a few more now catch a tap a bit around them. They look the same.
-- Joining a paid game no longer flashes "You're going" before you've paid: the pay sheet comes up first.

@@ -21,6 +21,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { SessionProvider, useSession } from '../contexts/session'
 import { TextScaleProvider } from '../contexts/textScale'
 import { isAppPath, routes, toRoute } from '../utils/routes'
+import { openTab } from '../lib/openTab'
 import { isProtectedPath, returnPath, setPostSignInRedirect, takePostSignInRedirect } from '../utils/authGate'
 import { recoveryLinkAtStart } from '../hooks/accounts/api'
 import { APP_NAME, theme, SWIPE_NAVIGATION } from '../constants'
@@ -166,7 +167,7 @@ function RootNavigator() {
   useEffect(() => {
     if (!navReady) return
     return subscribeToPushTaps(path => {
-      if (isAppPath(path)) router.push(toRoute(path))
+      if (isAppPath(path)) openTab(router, toRoute(path), 'push')
     })
   }, [navReady]) // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -220,13 +221,13 @@ function RootNavigator() {
       if (justSignedOut) {
         // Signing out happens on an account page; carry on browsing as a guest
         // rather than parking the next sign-in on that page.
-        router.replace(routes.app())
+        openTab(router, routes.app(), 'replace')
       } else {
         setPostSignInRedirect(returnPath(pathname))
         router.replace(routes.login())
       }
     } else if (userId && inAuthGroup && !onResetPassword) {
-      router.replace(toRoute(takePostSignInRedirect() ?? routes.app()))
+      openTab(router, toRoute(takePostSignInRedirect() ?? routes.app()), 'replace')
     }
   }, [userId, loading, hydrated, segments, pathname])
 

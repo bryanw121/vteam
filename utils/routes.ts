@@ -81,6 +81,9 @@ export const routes = {
   clubs: (view: ViewOf<'clubs'> = {}) => href(withView('/clubs', VIEW.clubs, view)),
   /** Search games, hosts and clubs (#176); public. */
   search: (view: ViewOf<'search'> = {}) => href(withView('/search', VIEW.search, view)),
+  /** A place to play (#724): everything on there. Public. `from` says what opened it. */
+  place: (region: string, slug: string, from?: 'session' | 'search') =>
+    href(`/place/${encodeURIComponent(region)}/${encodeURIComponent(slug)}${from ? `?from=${from}` : ''}`),
   chat: () => href('/chat'),
   /** Your own Profile tab; `{ edit: true }` opens the profile editor. */
   profile: (view: ViewOf<'profile'> = {}) => href(withView('/profile', VIEW.profile, view)),

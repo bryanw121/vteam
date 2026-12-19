@@ -1,4 +1,5 @@
-import { chatGameFromRow, type ChatGameRow } from '../hooks/chat/useChatGame'
+import { chatGameFromRow } from '../hooks/chat/rules'
+import type { ChatGameRow } from '../types'
 
 jest.mock('../lib/supabase', () => ({ supabase: {} }))
 

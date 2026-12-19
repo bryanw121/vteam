@@ -372,6 +372,9 @@ export type MentionUser = {
   displayName: string
 }
 
+/** A member as read for @mentions. */
+export type MentionProfile = { id: string; username: string; first_name: string | null; last_name: string | null }
+
 /** Comment row from Supabase with joined author profile (`profiles` null if author row missing). */
 export type EventCommentWithAuthor = EventComment & {
   profiles: Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url' | 'selected_border'> | null
@@ -522,11 +525,26 @@ export type SearchClub = { id: string; name: string; avatar_url: string | null; 
 /** `search_feed` as returned: event ids, best first (the cards load separately). */
 export type SearchFeedResult = { events: string[]; external: ExternalSession[]; hosts: SearchHost[]; clubs: SearchClub[] }
 
-export type SearchHostRowProps = { host: SearchHost; onPress: () => void }
-export type SearchClubRowProps = { club: SearchClub; onPress: () => void }
+/** Someone on Search (#730): a host of `upcoming` games, or a player with none (0). */
+export type SearchPerson = SearchHost
+
+export type SearchRowProps = {
+  icon: import('react').ComponentProps<typeof import('@expo/vector-icons/Ionicons').default>['name']
+  name: string
+  line?: string | null
+  onPress: () => void
+  testID?: string
+}
+
+export type SearchSectionProps<T> = {
+  title?: string
+  items: readonly T[]
+  children: (shown: readonly T[]) => import('react').ReactNode
+  testID: string
+}
 
 /** What the Search screen shows. */
-export type SearchResults = { events: EventWithDetails[]; external: ExternalSession[]; hosts: SearchHost[]; clubs: SearchClub[] }
+export type SearchResults = { events: EventWithDetails[]; external: ExternalSession[]; hosts: SearchHost[]; clubs: SearchClub[]; players: MemberSearchResult[] }
 
 /** One division of an outside league or tournament: its cap and, where the organizer lists it, how many teams are confirmed (counts only). */
 export type ProgramDivision = { name: string; cap?: number; confirmed?: number }
@@ -709,6 +727,12 @@ export type UserSettings = Pick<Tables<'user_settings'>, 'user_id' | 'home_city_
   saved_feed_filters?: SavedFeedFilter[]
 }
 
+/** A change to the cached settings row: any column but whose row it is (`mergeSettings`, #729). */
+export type SettingsPatch = Partial<Omit<UserSettings, 'user_id'>>
+
+/** One change to the settings row: the columns as the app shows them, and as the table stores them. */
+export type SettingsChange = { show: SettingsPatch; save: Omit<TablesInsert<'user_settings'>, 'user_id' | 'updated_at'> }
+
 /**
  * A club or host on the Events Filter sheet (#557): `c:<club id>`, `h:<host id>` (a vteam host's
  * games outside a club) or `v:<venue>` (an outside organizer or venue, as the feed names it).
@@ -804,9 +828,9 @@ export type HideFeedSheetProps = {
 /** Feed hiding as the Events screen sees it (`useHiddenFeed`). */
 export type HiddenFeedControls = {
   entries: HiddenFeedEntry[]
-  hide: (entry: HiddenFeedEntry) => void
-  unhide: (entry: Pick<HiddenFeedEntry, 'kind' | 'key'>) => void
-  /** Puts back exactly this list (Undo). */
+  hide: (...entries: HiddenFeedEntry[]) => void
+  unhide: (...entries: Pick<HiddenFeedEntry, 'kind' | 'key'>[]) => void
+  /** Makes it exactly this list (Show everything on Hidden). */
   restore: (entries: HiddenFeedEntry[]) => void
 }
 
@@ -1340,6 +1364,17 @@ export type ChatSilenceWithProfile = {
   profiles: Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> | null
 }
 
+/** One waitlisted place, as the feed counts them (hooks/feed/api). */
+export type WaitlistRow = { event_id: string; user_id: string }
+
+/** What `get_feed_span` answered: its rows unparsed, or why it failed (hooks/feed/api). */
+export type FeedSpanAnswer = { data: unknown; error: { message: string; code?: string } | null }
+
+/** A `chat_silences` row as PostgREST returns it (the profile embed may come as a list). */
+export type ChatSilenceRow = Omit<ChatSilenceWithProfile, 'profiles'> & {
+  profiles: ChatSilenceWithProfile['profiles'] | NonNullable<ChatSilenceWithProfile['profiles']>[]
+}
+
 /** Message joined with sender profile, reactions, and optional reply-to. */
 /**
  * The `PROFILE_BRIEF` columns. The shape cached at `profile:<id>:brief` (chat
@@ -1393,6 +1428,17 @@ export type FriendsData = {
   outgoing: FriendRequest[]
 }
 
+/** A pending `friend_requests` row with both people's profiles, before it is split by direction. */
+export type FriendRequestRow = Omit<FriendRequest, 'other'> & { requester: ProfileBrief | null; addressee: ProfileBrief | null }
+
+/** hooks/useFriends: what `useFriendActions().run` takes. */
+export type FriendAction =
+  | { kind: 'send'; userId: string; profile?: ProfileBrief | null }
+  | { kind: 'cancel'; userId: string }
+  | { kind: 'respond'; requestId: string; accept: boolean }
+  | { kind: 'remove'; userId: string }
+  | { kind: 'best'; userId: string; best: boolean }
+
 /** My relationship to another player. */
 export type FriendStatus = 'none' | 'requested' | 'incoming' | 'friends'
 
@@ -1440,7 +1486,35 @@ export type FriendManageSheetProps = {
 }
 
 /** components/events/OutsideSessionSheet (#348). */
+/** hooks/place (#724): one line of a place's usual week. */
+export type UsualSession = { key: string; day: string; title: string; time: string; price: string | null }
+
+/** hooks/place/api: what is on at a place, as read. */
+export type PlaceGames = {
+  name: string | null
+  city: string | null
+  at: { latitude: number; longitude: number } | null
+  sessions: ExternalSession[]
+  events: EventWithDetails[]
+}
+
+/** hooks/place/usePlace: a place's page. `name` is null when nothing is listed there. */
+export type Place = Omit<PlaceGames, 'events'> & {
+  surfaces: string[]
+  week: UsualSession[]
+  days: { date: string; items: EventWithDetails[] }[]
+  programs: ExternalProgram[]
+  count: number
+}
+
+/** components/place/PlaceHeader. */
+export type PlaceHeaderProps = { name: string; line: string; onDirections: () => void }
+
+/** app/(app)/search: a place among the results. */
 export type OutsideSessionSheetProps = {
+  /** Other games at this session's place; with 1 or more and `onOpenPlace`, the sheet links to its page (#724). */
+  moreHere?: number
+  onOpenPlace?: () => void
   /** The session on show; null closes the sheet. */
   session: ExternalSession | null
   /** Later dates of the same session from the loaded feed (`alsoOn`). */
@@ -2812,6 +2886,8 @@ export type UserProfileData = {
 
 /** hooks/useEventHistory: past events attended / hosted, or upcoming hosted. */
 export type EventHistoryKind = 'attended' | 'hosted-past' | 'hosted-upcoming'
+/** The two past lists, read a page at a time. */
+export type PastEventsKind = Exclude<EventHistoryKind, 'hosted-upcoming'>
 
 /** hooks/useMyProfile: cheers a player received, in all and by type (Profile total + badge check). */
 export type CheersReceived = {
@@ -3588,6 +3664,14 @@ export type ChatGameEvent = Pick<
   attending: number
   /** The viewer's own row, if any. */
   my_status: 'attending' | 'waitlisted' | 'requested' | null
+}
+
+/** A read of `CHAT_GAME_SELECT`: the card's game before its count and the viewer's place are added. */
+export type ChatGameRow = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
+
+/** A message as a room reads it: with the game sent in it and the viewer's own row in that game (#643). */
+export type MessagePageRow = MessageWithDetails & {
+  game?: (ChatGameRow & { my?: { status: string | null; user_id: string }[] | null }) | null
 }
 
 /** The card's button: join right there, or open the game page for anything with more to it. */

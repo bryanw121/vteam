@@ -98,7 +98,7 @@ jobs:
           name: coverage
           path: coverage/
           retention-days: 14
-      - run: node --test scripts/*.test.mjs scripts/shots/*.test.mjs e2e/mobile/outcome.check.mjs
+      - run: node --test scripts/*.test.mjs scripts/shots/*.test.mjs e2e/mobile/*.check.mjs
       # A new iPhone target, App Group or capability needs Apple + Expo setup first (config/ios-signing.json, Dec 13 2026).
       - run: node scripts/ios-signing-check.mjs
       # The suite again in three other zones (#195): date code that only works
@@ -424,6 +424,10 @@ jobs:
       - name: Pull to refresh browser check
         if: success() || failure()
         run: node scripts/shots/pull-refresh-flow.mjs --dist dist-mock --out a11y-report/pull-refresh
+      # Saved settings are kept (#729): hiding a game once wiped the saved filters.
+      - name: Saved settings browser check
+        if: success() || failure()
+        run: node scripts/shots/settings-keep-flow.mjs --dist dist-mock --out a11y-report/settings-keep
       # Reading a metrics graph by dragging along it (#604): touch and mouse, graphs in step, scroll kept.
       - name: Graph reading browser check
         if: success() || failure()

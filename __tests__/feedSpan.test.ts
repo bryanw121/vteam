@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'fs'
 import { join } from 'path'
 import { isFeedRpcUnavailable, parseFeedSpan } from '../utils/feedSpan'
-import { previewsFromRows } from '../utils/eventCardPreviews'
+import { previewsFromRows } from '../hooks/feed/rules'
 import { EXTERNAL_SESSION_SELECT, EVENT_LIST_EVENT_COLUMNS } from '../constants/events'
 import { TOURNAMENT_FEED_SELECT } from '../constants/selects'
 

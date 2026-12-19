@@ -55,13 +55,16 @@ export function useUrlParam<T>(name: string, codec: UrlCodec<T>, opts: Options<T
     if (opts.tab && ownsUrl && raw !== undefined) rememberTabParam(opts.tab, name, raw)
   }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
+  // Phones don't write a tab's filters to its address, so a bare address (a tab press, Find a game) says
+  // nothing about them: the tab keeps its view (#737). A link with any param sets the whole view, as on the web.
+  const bareTab = !!opts.tab && Platform.OS !== 'web' && Object.keys(global).length === 0
   useEffect(() => {
-    if (!ownsUrl) return
+    if (!ownsUrl || bareTab) return
     if (raw === seen.current) return
     seen.current = raw
     setValue(codec.parse(raw))
     if (opts.tab) rememberTabParam(opts.tab, name, raw)
-  }, [raw, ownsUrl]) // eslint-disable-line react-hooks/exhaustive-deps
+  }, [raw, ownsUrl, bareTab]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const set = useCallback((next: T) => {
     setValue(next)

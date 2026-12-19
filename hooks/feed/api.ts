@@ -4,14 +4,37 @@ import {
   EVENT_CARD_MY_ATTENDANCE_SELECT_ATTENDING_ONLY,
   EXTERNAL_SESSION_SELECT,
 } from '../../constants'
-import { supabase } from '../../lib/supabase'
+import { readStoredSession, supabase } from '../../lib/supabase'
 import { TOURNAMENT_FEED_SELECT } from '../../constants/selects'
 import { getSessionUser } from '../../lib/sessionUser'
-import type { EventWithDetails, ExternalSession } from '../../types'
+import { previewsFromRows, withEventCardPreviews } from './rules'
+import type { EventCardPreviews, EventWithDetails, ExternalSession, FeedSpanAnswer, WaitlistRow } from '../../types'
 
-// The feed without get_feed_span (#343: moved from hooks/useMonthEvents.ts unchanged).
+/**
+ * The Events feed's Supabase calls (refactor 8/12, ideas/refactor-plan.md), modeled on
+ * hooks/tournament/api.ts: explicit columns, typed results, a THROW on a Supabase `{ error }`,
+ * except where a failure only leaves something out (said on each).
+ */
 
-export { TOURNAMENT_FEED_SELECT } from '../../constants/selects'
+// ─── The feed's games, tournaments and outside sessions ───────────────────────
+
+/** Who the app will ask as: the stored session's user, else a guest (null). Read at once, no request. */
+export function storedViewerId(): string | null {
+  try { return readStoredSession()?.user?.id ?? null } catch { return null }
+}
+
+/**
+ * The whole span in one `get_feed_span` call. Gives back the error instead of throwing it: what it
+ * says decides between failing and the separate queries below (hooks/feed/fetch.ts).
+ */
+export async function requestFeedSpan(rangeStart: string, rangeEnd: string, externalSince: string): Promise<FeedSpanAnswer> {
+  const { data, error } = await supabase.rpc('get_feed_span', {
+    p_start: rangeStart,
+    p_end: rangeEnd,
+    p_external_updated_since: externalSince,
+  })
+  return { data, error }
+}
 
 /** Previous path, kept as the fallback: one range query per table, previews fetched afterwards. */
 export async function fetchFeedSpanQueries(
@@ -80,4 +103,46 @@ export async function fetchFeedSpanQueries(
     tournaments: tournamentsRes.data as unknown[] | null,
     external: externalRes.data as ExternalSession[] | null,
   }
+}
+
+// ─── Faces on game cards ──────────────────────────────────────────────────────
+
+/**
+ * Up to 3 attendee avatar previews per event via RPC (avoids unbounded
+ * `event_attendees_attending → profiles` embeds on list queries).
+ * Returns an empty map on error — previews are decoration, never block a list.
+ */
+export async function fetchEventCardPreviews(eventIds: string[]): Promise<EventCardPreviews> {
+  if (eventIds.length === 0) return new Map()
+
+  const { data, error } = await supabase.rpc('get_event_card_attendee_previews', {
+    p_event_ids: eventIds,
+  })
+  if (error) {
+    console.error('[fetchEventCardPreviews]', error.message)
+    return new Map()
+  }
+  return previewsFromRows(data ?? [])
+}
+
+/** Fetch + attach in one step, for screens that render after both are ready. */
+export async function attachEventCardPreviews(
+  events: EventWithDetails[],
+): Promise<EventWithDetails[]> {
+  const previews = await fetchEventCardPreviews(events.filter(e => !e._isTournament).map(e => e.id))
+  return withEventCardPreviews(events, previews)
+}
+
+// ─── The viewer's games ───────────────────────────────────────────────────────
+
+/** Everyone waiting for these games, oldest first (hooks/useMyUpcomingEvents counts the viewer's place). */
+export async function fetchWaitlistRows(eventIds: string[]): Promise<WaitlistRow[]> {
+  const { data, error } = await supabase
+    .from('event_attendees')
+    .select('event_id, user_id, joined_at')
+    .in('event_id', eventIds)
+    .eq('status', 'waitlisted')
+    .order('joined_at', { ascending: true })
+  if (error) throw error
+  return (data ?? []) as WaitlistRow[]
 }

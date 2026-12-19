@@ -15,7 +15,7 @@ import {
 const root = join(__dirname, '..')
 // Both cards take attendance from eventCardModel (#360).
 const eventCard = readFileSync(join(root, 'utils/eventCardModel.ts'), 'utf8')
-const monthEvents = readFileSync(join(root, 'hooks/feed/fallback.ts'), 'utf8')
+const monthEvents = readFileSync(join(root, 'hooks/feed/api.ts'), 'utf8')
 
 describe('the embed carries status', () => {
   it('selects the base table with a status column', () => {

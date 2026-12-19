@@ -12,7 +12,7 @@
 // Screenshots go to test-results/mobile/.
 import { writeFileSync } from 'node:fs'
 import { remote } from 'webdriverio'
-import { EnvironmentError, MIN_TOUCH_MOVES, PULL_TRAVEL_CSS, classifyMobileRun, countFeedReads, isEnvironmentMessage, swipePoints } from './outcome.mjs'
+import { AlertError, EnvironmentError, MIN_TOUCH_MOVES, PULL_TRAVEL_CSS, classifyMobileRun, countFeedReads, isEnvironmentMessage, swipePoints } from './outcome.mjs'
 import { OUT, createReport } from './report.mjs'
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:8081'
@@ -41,6 +41,10 @@ const options = {
     'appium:webviewConnectTimeout': 60_000,
     // Open Safari on the app, so the inspector has a real page to find.
     'appium:safariInitialUrl': `${BASE}/`,
+    // vteam asks for the location on the first open (#590). The workflow turns Safari's location off
+    // so nothing asks; if iOS still puts up an alert, say no to it rather than swipe at it (#723:
+    // "Allow “Safari” to use your location?" covered the page every night from Dec 7 to 15 2026).
+    'appium:autoDismissAlerts': true,
   },
 }
 
@@ -63,6 +67,11 @@ async function waitFor(fn, ms) {
 }
 
 let browser
+/** Throws, naming it, when a system alert is over the page: the app asked for something, so it isn't the environment. */
+async function alertOver() {
+  const text = await browser?.getAlertText().catch(() => null)
+  if (text) throw new AlertError(`an alert covers the page: "${String(text).replace(/\s+/g, ' ').slice(0, 120)}"`)
+}
 const shot = async name => writeFileSync(`${OUT}/${name}.png`, Buffer.from(await browser.takeScreenshot(), 'base64'))
 try {
   try {
@@ -70,6 +79,7 @@ try {
     await browser.url(`${BASE}/`)
     await browser.$('[data-testid="feed-filter-button"]').waitForExist({ timeout: 120_000 })
   } catch (e) {
+    await alertOver()
     throw new EnvironmentError(`Safari never showed the feed: ${e.message.split('\n')[0]}`)
   }
 
@@ -108,6 +118,7 @@ try {
       const tm = await browser.execute(() => window.__tm)
       report.note(`${label} (${cssPx} CSS px, try ${attempt}): touchmove ${JSON.stringify(tm)}`)
       if (tm.moves >= MIN_TOUCH_MOVES) return
+      await alertOver()
     }
     throw new EnvironmentError(`swipe never reached the page (${label})`)
   }
@@ -154,7 +165,7 @@ try {
   const msg = e.message.split('\n')[0]
   // A session or swipe that never worked is the environment; anything else broke the run itself,
   // which counts as a failed check and is never retried.
-  if (e instanceof EnvironmentError || isEnvironmentMessage(msg)) report.note(`environment: ${msg}`)
+  if (!(e instanceof AlertError) && (e instanceof EnvironmentError || isEnvironmentMessage(msg))) report.note(`environment: ${msg}`)
   else report.check(false, `the run finished (${msg})`)
 } finally {
   if (browser) {

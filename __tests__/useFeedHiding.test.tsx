@@ -5,13 +5,13 @@ import type { EventWithDetails, HiddenFeedEntry } from '../types'
 let mockUser: string | null = 'u1'
 let mockEntries: HiddenFeedEntry[] = []
 const mockHide = jest.fn()
-const mockRestore = jest.fn()
+const mockUnhide = jest.fn()
 const mockRequireSignIn = jest.fn(() => false)
 const mockToast = jest.fn()
 
 jest.mock('../contexts/session', () => ({ useSession: () => ({ userId: mockUser, isGuest: !mockUser }) }))
 jest.mock('../hooks/useHiddenFeed', () => ({
-  useHiddenFeed: () => ({ entries: mockEntries, hide: mockHide, restore: mockRestore }),
+  useHiddenFeed: () => ({ entries: mockEntries, hide: mockHide, unhide: mockUnhide }),
 }))
 jest.mock('../hooks/useRequireSignIn', () => ({ useRequireSignIn: () => mockRequireSignIn }))
 jest.mock('../lib/toast', () => ({ toast: { show: (o: unknown) => mockToast(o) } }))
@@ -24,7 +24,7 @@ const game = (f: Partial<EventWithDetails> = {}) =>
 
 beforeEach(() => {
   mockUser = 'u1'; mockEntries = [host]
-  mockHide.mockReset(); mockRestore.mockReset(); mockRequireSignIn.mockClear(); mockToast.mockReset()
+  mockHide.mockReset(); mockUnhide.mockReset(); mockRequireSignIn.mockClear(); mockToast.mockReset()
 })
 
 it('hides a host’s games, but never one the player is going to', () => {
@@ -54,7 +54,7 @@ it('opens the menu for a signed-in player, hides with Undo, and closes', () => {
   expect(mockHide).toHaveBeenCalledWith(option.entry)
   const shown = mockToast.mock.calls[0][0] as { action: { onPress: () => void } }
   shown.action.onPress()
-  expect(mockRestore).toHaveBeenCalledWith([host])
+  expect(mockUnhide).toHaveBeenCalledWith(option.entry)
 })
 
 it('sends a guest to sign in instead of opening the menu', () => {
@@ -68,6 +68,9 @@ it('sends a guest to sign in instead of opening the menu', () => {
 it('unhides every entry that matched the item', () => {
   const { result } = renderHook(() => useFeedHiding())
   act(() => result.current.unhideItem(game()))
-  expect(mockRestore).toHaveBeenCalledWith([])
+  expect(mockUnhide).toHaveBeenCalledWith(host)
   expect(mockToast).toHaveBeenCalledWith(expect.objectContaining({ message: 'Showing again: Ana' }))
+  const shown = mockToast.mock.calls[0][0] as { action: { onPress: () => void } }
+  shown.action.onPress()
+  expect(mockHide).toHaveBeenCalledWith(host)
 })

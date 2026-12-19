@@ -1,12 +1,12 @@
 import { useCallback } from 'react'
 import { useRouter } from 'expo-router'
-import { supabase } from '../lib/supabase'
 import { getQueryData, useMutation } from '../lib/query'
 import { NETWORK_ERROR_MESSAGE } from '../constants/copy'
 import { useSession } from '../contexts/session'
 import { chatAlert } from '../utils/chatUtils'
 import { routes } from '../utils/routes'
 import { useRequireSignIn } from './useRequireSignIn'
+import { findOrCreateDm, postMessage } from './chat/api'
 import { conversationsKey } from './useConversations'
 import type { ConversationRow } from '../types'
 
@@ -42,8 +42,7 @@ export function useOpenDm() {
     async ({ otherUserId, text }: { otherUserId: string; text: string }) => {
       if (!userId) throw new Error('Sign in to continue.')
       const convId = await findOrCreateDm(otherUserId)
-      const { error } = await supabase.from('messages').insert({ conversation_id: convId, sender_id: userId, content: text })
-      if (error) throw error
+      await postMessage({ conversation_id: convId, sender_id: userId, content: text })
       return convId
     },
     { invalidates: () => (userId ? [conversationsKey(userId)] : []) },
@@ -64,11 +63,4 @@ export function useOpenDm() {
   }, [userId, sendMutate])
 
   return { openDm, opening: dm.isPending, sendDm, sending: send.isPending }
-}
-
-async function findOrCreateDm(otherUserId: string): Promise<string> {
-  const { data, error } = await supabase.rpc('find_or_create_dm', { other_user_id: otherUserId })
-  if (error) throw error
-  if (!data) throw new Error('find_or_create_dm returned no conversation')
-  return String(data)
 }

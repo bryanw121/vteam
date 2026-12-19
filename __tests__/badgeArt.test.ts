@@ -13,7 +13,7 @@ import {
   tierRank,
 } from '../supabase/functions/_shared/badgeArt'
 import { BADGE_CATEGORY_GRADIENTS, BADGE_DEFINITIONS, badgeTierColor, badgeTitle } from '../constants/badges'
-import { toBadgeArtMap } from '../hooks/useBadgeArt'
+import { toBadgeArtMap } from '../hooks/profile/rules'
 
 const read = (path: string) => readFileSync(join(__dirname, '..', path), 'utf8')
 

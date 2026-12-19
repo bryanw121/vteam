@@ -95,6 +95,21 @@ describe('outside game link previews (#395)', () => {
     expect(failed.headers['cache-control']).toBe('public, max-age=0, s-maxage=30')
   })
 
+  it('previews a place: its name, how many games and which (#724)', async () => {
+    const rows = [
+      { venue: 'The Northside Volley', city: 'Houston', title: 'Open Gym' },
+      { venue: 'The Northside Volley', city: 'Houston', title: 'Coed Net' },
+      { venue: 'Northside Volley Annex', city: 'Houston', title: 'Not here' },
+    ]
+    const fetchMock = mockPostgrest({ sessions: rows })
+    const res = await call({ region: 'houston', place: 'northside-volley' })
+    expect(meta(res.body!, 'og:title')).toBe('The Northside Volley, Houston')
+    expect(meta(res.body!, 'og:description')).toBe('2 games coming up: Open Gym, Coed Net.')
+    expect(decodeURIComponent(String(fetchMock.mock.calls[0][0]))).toContain('venue=ilike.*northside*volley*')
+    const none = await call({ region: 'nowhere', place: 'northside-volley' })
+    expect(meta(none.body!, 'og:title')).not.toContain('Northside')
+  })
+
   it('only takes Skelly-shaped ids', () => {
     expect(outsideId('nagva-lone-star')).toBe('nagva-lone-star')
     expect(outsideId('a b')).toBeNull()
@@ -104,6 +119,10 @@ describe('outside game link previews (#395)', () => {
   it('is routed before the static files, by query', () => {
     const routes = (vercel as { routes: { src?: string; has?: { key: string }[]; dest?: string; handle?: string }[] }).routes
     const fs = routes.findIndex(r => r.handle === 'filesystem')
+    const place = routes.findIndex(r => r.dest === '/api/outside-page?region=$region&place=$place')
+    expect(place).toBeGreaterThan(-1)
+    expect(place).toBeLessThan(fs)
+    expect(new RegExp(`^${routes[place].src}$`).exec('/place/houston/northside-volley')?.groups).toMatchObject({ region: 'houston', place: 'northside-volley' })
     const mine = routes.map((r, i) => ({ r, i })).filter(({ r }) => r.dest === '/api/outside-page')
     expect(mine.map(({ r }) => r.has?.[0].key).sort()).toEqual(['program', 'session'])
     expect(mine.every(({ i }) => i < fs)).toBe(true)

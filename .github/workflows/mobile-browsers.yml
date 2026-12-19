@@ -151,6 +151,8 @@ jobs:
           echo "Using $name (iOS $version) $udid"
           xcrun simctl boot "$udid" || true
           xcrun simctl bootstatus "$udid" -b
+          # vteam asks for the location on open (#590): answered no in advance, so no prompt covers the page (#723).
+          xcrun simctl privacy "$udid" revoke location com.apple.mobilesafari
           echo "udid=$udid" >> "$GITHUB_OUTPUT"
           echo "device=$name" >> "$GITHUB_OUTPUT"
           echo "version=$version" >> "$GITHUB_OUTPUT"
@@ -193,6 +195,7 @@ jobs:
           xcrun simctl erase "$IOS_UDID"
           xcrun simctl boot "$IOS_UDID"
           xcrun simctl bootstatus "$IOS_UDID" -b
+          xcrun simctl privacy "$IOS_UDID" revoke location com.apple.mobilesafari
           curl -sf http://127.0.0.1:4723/status > /dev/null || { appium --log appium-retry.log & for i in $(seq 1 60); do curl -sf http://127.0.0.1:4723/status > /dev/null && break; sleep 1; done; }
           node e2e/mobile/ios-pull.mjs
       - name: Result

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
-import { COLLAPSED_BAR_HEIGHT, HEADER_SLIDE_MS, feedScrollY, headerAway, nextHidden, scrollDirection, snapTarget } from '../../utils/collapsingHeader'
+import { COLLAPSED_BAR_HEIGHT, HEADER_SLIDE_MS, feedScrollY, headerAway, headerHeightChanged, headerSlide, nextHidden, scrollDirection, snapTarget } from '../../utils/collapsingHeader'
 
 /**
  * The Events header that collapses with the feed on phones (Dec 5 2026; rules in
@@ -86,8 +86,8 @@ export function useCollapsingHeader() {
   useEffect(() => () => { if (settleTimer.current) clearTimeout(settleTimer.current) }, [])
 
   const onHeaderLayout = useCallback((e: LayoutChangeEvent) => {
-    const h = Math.round(e.nativeEvent.layout.height)
-    if (h > 0 && Math.abs(h - heightRef.current) > 1) {
+    const h = headerSlide(e.nativeEvent.layout.height)
+    if (headerHeightChanged(heightRef.current, h)) {
       // A new clamp starts fully shown: keep the copy in step.
       noteHidden(0)
       setHeight(h)

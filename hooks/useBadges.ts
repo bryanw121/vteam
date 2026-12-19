@@ -1,14 +1,11 @@
 import { useCallback, useEffect } from 'react'
 import { Platform } from 'react-native'
-import { supabase } from '../lib/supabase'
 import { getQueryData, invalidate, queryKey, setQueryData, useQuery } from '../lib/query'
 import { STALE } from '../constants/cache'
-import { USER_BADGE_SELECT } from '../constants/selects'
 import { useSession } from '../contexts/session'
 import { mergeAwardedBadges } from '../utils/badges'
+import { awardMyBadges, clearBadgeSlot, fetchBadges as readBadges, setBadgeSlot } from './profile/api'
 import type { UserBadge, Profile } from '../types'
-
-const BADGE_SELECT = USER_BADGE_SELECT
 
 // Awarding scans the user's attendance/cheer history, so it runs far less often
 // than the badge list is read. Explicit profile edits bypass this (see checkBadges).
@@ -48,13 +45,7 @@ async function writeCache(entry: CacheEntry): Promise<void> {
 }
 
 async function fetchBadgeRows(userId: string): Promise<UserBadge[]> {
-  const { data, error } = await supabase
-    .from('user_badges')
-    .select(BADGE_SELECT)
-    .eq('user_id', userId)
-    .order('display_order', { ascending: true, nullsFirst: false })
-  if (error) throw error
-  const rows = (data ?? []) as UserBadge[]
+  const rows = await readBadges(userId)
   void writeCache({ userId, badges: rows, fetchedAt: Date.now() })
   return rows
 }
@@ -113,11 +104,12 @@ export function useBadges(opts?: { enabled?: boolean }) {
       if (!userId) return
       if (!force && Date.now() - (lastCheckedAt.get(userId) ?? 0) < CHECK_STALE_MS) return
       lastCheckedAt.set(userId, Date.now())
-      const { data, error } = await supabase.rpc('award_my_badges')
-      if (error || !data || (data as UserBadge[]).length === 0) return
+      // A failed check is silent: the next one tries again.
+      const awarded = await awardMyBadges().catch((): UserBadge[] => [])
+      if (awarded.length === 0) return
       const existing = await fetchBadges()
       const k = badgesKey(userId)
-      setQueryData<UserBadge[]>(k, prev => mergeAwardedBadges(prev ?? existing, data as UserBadge[]))
+      setQueryData<UserBadge[]>(k, prev => mergeAwardedBadges(prev ?? existing, awarded))
       void writeCache({ userId, badges: getQueryData<UserBadge[]>(k) ?? [], fetchedAt: Date.now() })
     },
     [userId, fetchBadges],
@@ -142,21 +134,8 @@ export function useBadges(opts?: { enabled?: boolean }) {
 
       try {
         // Persist: clear the slot first, then assign.
-        if (slot !== null) {
-          const { error } = await supabase
-            .from('user_badges')
-            .update({ display_order: null })
-            .eq('user_id', userId)
-            .eq('display_order', slot)
-            .neq('badge_type', badgeType)
-          if (error) throw error
-        }
-        const { error } = await supabase
-          .from('user_badges')
-          .update({ display_order: slot, display_tier: displayTier ?? null })
-          .eq('user_id', userId)
-          .eq('badge_type', badgeType)
-        if (error) throw error
+        if (slot !== null) await clearBadgeSlot(userId, slot, badgeType)
+        await setBadgeSlot(userId, badgeType, slot, displayTier ?? null)
       } catch {
         setQueryData<UserBadge[]>(k, previous)
         invalidate(k)

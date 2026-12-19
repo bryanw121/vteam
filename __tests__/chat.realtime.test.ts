@@ -7,16 +7,13 @@ import {
   buildIncomingMessage,
   chatTopics,
   confirmSent,
-  conversationsBindings,
-  inboxBindings,
   createDebouncedCall,
   mergeLatestPage,
   newMessageId,
-  messagesBindings,
   reactionsBindings,
-  silencesBindings,
   unreadTotal,
   upsertIncoming,
+  userBindings,
 } from '../utils/chatUtils'
 import type { ConversationRow, MessageRecord, MessageWithDetails } from '../types'
 
@@ -27,47 +24,29 @@ const spec = (bs: { event: string; table: string; filter?: string; schema?: stri
 // ── Topics & bindings ────────────────────────────────────────────────────────
 
 describe('chat realtime topics', () => {
-  it('scopes every topic to its conversation or user', () => {
-    expect(chatTopics.messages('c1')).toBe('messages:c1')
+  it('has one topic per player and one per open room', () => {
+    expect(chatTopics.user('u1')).toBe('user:u1')
     expect(chatTopics.reactions('c1')).toBe('chat:c1')
-    expect(chatTopics.conversations('u1')).toBe('conversations:u1')
-    expect(chatTopics.inbox('u1')).toBe('user:u1')
-    expect(chatTopics.silences('u1')).toBe('silences:u1')
   })
 
-  it('never reuses a topic name across purposes', () => {
-    const names = [
-      chatTopics.messages('x'), chatTopics.reactions('x'), chatTopics.conversations('x'), chatTopics.silences('x'), chatTopics.inbox('x'),
-    ]
-    expect(new Set(names).size).toBe(names.length)
+  it('gives every subscriber of the player topic the identical binding set, whatever it handles', () => {
+    // lib/realtime requires identical bindings per topic (handlers may differ): the chat list, a room
+    // and the blocked list each handle their own part of one channel (#731).
+    const sets = [
+      userBindings({ onMessageInsert: noop, onMessageUpdate: noop, onMembershipUpdate: noop }),
+      userBindings({ onMessageInsert: noop, onMessageUpdate: noop }),
+      userBindings({ onSilenceChange: noop }),
+      userBindings({}),
+    ].map(spec)
+    for (const s of sets) expect(s).toEqual(sets[0])
   })
 
-  it('gives every subscriber of a topic the identical binding set, whatever its handlers', () => {
-    // lib/realtime requires identical bindings per topic (handlers may differ).
-    const a = messagesBindings('c1', { onInsert: noop, onUpdate: noop })
-    const b = messagesBindings('c1', { onInsert: () => 1, onUpdate: () => 2 })
-    expect(spec(a)).toEqual(spec(b))
-    expect(spec(conversationsBindings('u1', { onMembershipUpdate: noop })))
-      .toEqual(spec(conversationsBindings('u1', { onMembershipUpdate: () => 3 })))
-    expect(spec(inboxBindings({ onMessageInsert: noop, onMessageUpdate: noop })))
-      .toEqual(spec(inboxBindings({ onMessageInsert: () => 1, onMessageUpdate: () => 2 })))
-    expect(spec(silencesBindings('u1', { onChange: noop }))).toEqual(spec(silencesBindings('u1', { onChange: () => 1 })))
-  })
-
-  it('filters messages to the room and memberships / silences to the signed-in user', () => {
-    expect(spec(messagesBindings('c1', { onInsert: noop, onUpdate: noop }))).toEqual([
-      'INSERT|public|messages|conversation_id=eq.c1',
-      'UPDATE|public|messages|conversation_id=eq.c1',
-    ])
-    expect(spec(conversationsBindings('u1', { onMembershipUpdate: noop }))).toEqual([
-      'UPDATE|public|conversation_members|user_id=eq.u1',
-    ])
-    expect(spec(silencesBindings('u1', { onChange: noop }))).toEqual(['*|public|chat_silences|user_id=eq.u1'])
-  })
-
-  it('receives every-member traffic as private broadcasts, never as an unfiltered table subscription', () => {
-    expect(spec(inboxBindings({ onMessageInsert: noop, onMessageUpdate: noop }))).toEqual([
+  it('receives everything as private broadcasts, never as a table subscription', () => {
+    expect(spec(userBindings({}))).toEqual([
+      'broadcast|DELETE|public|chat_silences|',
+      'broadcast|INSERT|public|chat_silences|',
       'broadcast|INSERT|public|messages|',
+      'broadcast|UPDATE|public|conversation_members|',
       'broadcast|UPDATE|public|messages|',
     ])
     expect(spec(reactionsBindings({ onChange: noop }))).toEqual([
@@ -77,14 +56,13 @@ describe('chat realtime topics', () => {
     ])
   })
 
-  it('routes each binding to its own handler', () => {
-    const onInsert = jest.fn()
-    const onUpdate = jest.fn()
-    const [ins, upd] = messagesBindings('c1', { onInsert, onUpdate })
-    ins.handler({ n: 1 })
-    upd.handler({ n: 2 })
-    expect(onInsert).toHaveBeenCalledWith({ n: 1 })
-    expect(onUpdate).toHaveBeenCalledWith({ n: 2 })
+  it('routes each event to its own handler', () => {
+    const h = { onMessageInsert: jest.fn(), onMessageUpdate: jest.fn(), onMembershipUpdate: jest.fn(), onSilenceChange: jest.fn() }
+    for (const b of userBindings(h)) b.handler(`${b.table}.${b.event}`)
+    expect(h.onMessageInsert.mock.calls).toEqual([['messages.INSERT']])
+    expect(h.onMessageUpdate.mock.calls).toEqual([['messages.UPDATE']])
+    expect(h.onMembershipUpdate.mock.calls).toEqual([['conversation_members.UPDATE']])
+    expect(h.onSilenceChange.mock.calls).toEqual([['chat_silences.INSERT'], ['chat_silences.DELETE']])
   })
 })
 
