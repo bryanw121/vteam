@@ -1,12 +1,12 @@
 What's new to try:
 
+- Fixed on phones: Events could say "No upcoming games" near the end of a month. It now goes on to next month.
 - Fixed on phones: Find a game, and links to a tab, open the right tab.
 - Search finds leagues, tournaments and players by name.
 - Fixed: hiding a game could make your saved Events filters disappear.
 - Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.
 - iPhone: the home screen widget lists today's outside sessions too, and stays current as games start.
 - Fixed: the iPhone app closing as soon as it opened.
-- The Cheers chart on your profile shows every skill name in full ("Passing" and "Serving" were cut off).
 - On phones, the bell on Events opens your full inbox.
 - New club, Edit club and New tournament now look like the New game form: one card per field with its label on top, so every form fills in the same way.
 - See how far each game is: when you allow location, cards say "6.8 mi", and Filter has a Distance choice (within 5, 10 or 25 miles). Your location stays on your phone.

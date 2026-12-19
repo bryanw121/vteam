@@ -165,3 +165,6 @@ export function teamTint(color: string, use: keyof typeof TEAM_TINT_ALPHA): stri
  * Days past it are drawn struck through (`Hatch`) and can't be picked; `utils/feedWindow.ts`.
  */
 export const FEED_WINDOW_DAYS = 31
+
+/** With fewer games than this showing, a phone's feed may not scroll, so it loads the next month by itself (`useFillFeed`). */
+export const FEED_FILL_GAMES = 8
