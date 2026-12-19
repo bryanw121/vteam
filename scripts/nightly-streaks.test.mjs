@@ -73,3 +73,16 @@ test('every scheduled workflow is watched, whatever is added later', () => {
   ]
   assert.deepEqual(scheduledWorkflows(files), ['a.yml'])
 })
+
+// Dec 19 2026: Safari's job got no Mac runner on Dec 17 and 18 and was alerted as "red 2 runs in a row. no error line".
+test('a run GitHub never gave a runner is not red', async () => {
+  const { noRunner } = await import('./nightly-streaks.mjs')
+  const ok = { conclusion: 'success', steps: [{ conclusion: 'success' }] }
+  assert.equal(noRunner([ok, { conclusion: 'cancelled', steps: [] }]), true)
+  assert.equal(noRunner([ok, { conclusion: 'cancelled', steps: [{ conclusion: 'success' }, { conclusion: 'cancelled' }] }]), false, 'cancelled mid-run is a timeout, still red')
+  assert.equal(noRunner([ok, { conclusion: 'failure', steps: [] }]), false)
+  assert.equal(noRunner([ok]), false)
+  // Left out of the streak: two no-runner mornings after a green one say nothing.
+  const r = [{ at: now - 3_600_000, conclusion: 'no_runner' }, { at: now - DAY, conclusion: 'no_runner' }, { at: now - 2 * DAY, conclusion: 'success' }]
+  assert.equal(judge(r, { since, now }).red, false)
+})
