@@ -117,16 +117,50 @@ async function runAction(page, action, now) {
   } else if (action.wait) await page.waitForTimeout(action.wait)
 }
 
+/** A visit takes about 4 s; a broken one, with every wait below running out, well under this. */
+export const VISIT_LIMIT_MS = 120_000
+
+/** `promise`, or `undefined` after `ms`: for closing a page that may itself be stuck. */
+const atMost = (promise, ms) => {
+  let timer
+  return Promise.race([Promise.resolve(promise).catch(() => {}), new Promise(r => { timer = setTimeout(r, ms) })]).finally(() => clearTimeout(timer))
+}
+
+/**
+ * `visitOnce` with a time limit. Code run inside a page (`page.evaluate`: the fonts and pictures
+ * wait, an axe scan) has none of its own, so on Dec 19 2026 one page that never answered held the
+ * axe job until its 25 minutes ran out, without saying which page (#751). Now a stuck visit is
+ * dropped, named with the step it was on, and opened once more in a fresh context; stuck twice is
+ * an error in `result.errors` and marks `result.stuck`, which fails the checks (`readyFailures`).
+ */
+export async function visitScreen(browser, baseUrl, name, screen, size, opts, onReady) {
+  const limit = opts?.visitLimitMs ?? VISIT_LIMIT_MS
+  for (let attempt = 1; ; attempt++) {
+    const visit = { step: 'opening the page', context: null }
+    let timer
+    const late = new Promise(r => { timer = setTimeout(() => r(null), limit) })
+    const result = await Promise.race([visitOnce(browser, baseUrl, name, screen, size, opts, onReady, visit), late])
+    clearTimeout(timer)
+    if (result) return result
+    const message = `${name} (${size}) was stuck for ${Math.round(limit / 1000)} s while ${visit.step}`
+    process.stderr.write(`[visit] ${message}${attempt === 1 ? ', opening it once more' : ''}\n`)
+    if (process.env.GITHUB_ACTIONS) console.log(`::warning title=page stuck::${message}`)
+    if (visit.context) await atMost(visit.context.close(), 5000)
+    if (attempt === 2) return { screen: name, size, file: null, ready: null, stuck: visit.step, misses: [], errors: [`stuck twice, the second time while ${visit.step}`] }
+  }
+}
+
 /**
  * Open one screen in a fresh context, wait until it has settled, then call
  * `onReady(page, result)` (the screenshot, or an axe scan) and record what it returns in `result.output`.
  * Errors from loading or from `onReady` land in `result.errors`; they never throw.
  */
-export async function visitScreen(browser, baseUrl, name, screen, size, opts, onReady) {
+async function visitOnce(browser, baseUrl, name, screen, size, opts, onReady, visit = {}) {
   const result = { screen: name, size, file: null, ready: null, misses: [], errors: [] }
   // A screen with `geolocation` (#709) runs with location allowed at that fixed spot.
   const located = screen.geolocation ? { geolocation: screen.geolocation, permissions: ['geolocation'] } : {}
   const context = await browser.newContext({ ...VIEWPORTS[size], ...located, locale: 'en-US', timezoneId: TIME_ZONE, reducedMotion: 'reduce', colorScheme: opts?.scheme === 'dark' ? 'dark' : 'light', serviceWorkers: 'block' })
+  visit.context = context
   try {
     // Start the page clock at the fixture "now" and let it run (a frozen clock would stall Animated timings).
     await context.clock.install({ time: opts.now })
@@ -147,6 +181,7 @@ export async function visitScreen(browser, baseUrl, name, screen, size, opts, on
     if (opts.localStorage) await page.addInitScript(entries => { for (const [k, v] of Object.entries(entries)) { try { localStorage.setItem(k, v) } catch {} } }, opts.localStorage)
     await page.goto(baseUrl + screen.route, { waitUntil: 'load', timeout: 30000 })
     const loadedAt = Date.now()
+    visit.step = 'waiting for its ready state'
     if (screen.readyTestId) {
       result.ready = await page.getByTestId(screen.readyTestId).first().waitFor({ state: 'visible', timeout: 15000 }).then(() => true, () => false)
     } else if (screen.ready) {
@@ -154,15 +189,19 @@ export async function visitScreen(browser, baseUrl, name, screen, size, opts, on
     } else {
       await page.waitForTimeout(1500)
     }
+    visit.step = 'waiting for fonts, pictures and reads'
     await settle(page, pending)
     for (const action of screen.actions ?? []) {
+      visit.step = `doing ${JSON.stringify(action)}`
       try { await runAction(page, action, opts.now); await settle(page, pending) } catch (e) { result.errors.push(`action ${JSON.stringify(action)}: ${e.message.split('\n')[0]}`) }
     }
     // The app defers some reads after startup (chat unread badge at 1.5s, neighbour-tab prefetch at 2s):
     // wait past them so they land in every shot, not in some.
+    visit.step = 'waiting for late reads'
     const rest = MIN_SETTLE_MS - (Date.now() - loadedAt)
     if (rest > 0) await page.waitForTimeout(rest)
     await settle(page, pending)
+    visit.step = 'being checked (axe, screenshot or measuring)'
     result.output = await onReady(page, result)
     result.misses = [...misses]
   } catch (e) {
@@ -177,13 +216,14 @@ export async function visitScreen(browser, baseUrl, name, screen, size, opts, on
  * Screens that never showed what they wait for (`ready` text or `readyTestId`, #421): every
  * check that judged them looked at some other state (a loading screen, a no-show card instead
  * of the recap), so callers fail on these rather than pass them. Pure.
- * @param {{ screen: string, size: string, ready: boolean | null }[]} results
+ * @param {{ screen: string, size: string, ready: boolean | null, stuck?: string }[]} results
  * @returns {string[]} one line per miss: "<screen> (<size>): never showed <what>"
  */
 export function readyFailures(results) {
   return results
-    .filter(r => r.ready === false)
+    .filter(r => r.ready === false || r.stuck)
     .map(r => {
+      if (r.stuck) return `${r.screen} (${r.size}): stuck twice while ${r.stuck}`
       const s = SCREENS[r.screen] ?? {}
       const what = s.readyTestId ? `testID "${s.readyTestId}"` : `"${s.ready}"`
       return `${r.screen} (${r.size}): never showed ${what}`
@@ -240,8 +280,8 @@ export async function visitScreens(o, onReady) {
       }
     }))
   } finally {
-    await browser.close()
-    await server.close()
+    await atMost(browser.close(), 15_000)
+    await atMost(server.close(), 5000)
   }
   const order = new Map(jobs.map(([n, s], i) => [`${n}|${s}`, i]))
   results.sort((a, b) => order.get(`${a.screen}|${a.size}`) - order.get(`${b.screen}|${b.size}`))

@@ -55,7 +55,7 @@ export async function runA11y(o) {
     scan,
   )
   const scans = results.map(r => ({
-    screen: r.screen, size: r.size, ready: r.ready, misses: r.misses,
+    screen: r.screen, size: r.size, ready: r.ready, stuck: r.stuck, misses: r.misses,
     // A screen whose ready text never showed is still scanned, and then fails the run (#421); a failed load is a scan error.
     errors: r.output ? [] : r.errors, pageErrors: r.output ? r.errors : [],
     violations: r.output ?? [],
