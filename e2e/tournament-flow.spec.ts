@@ -86,13 +86,18 @@ test.describe('Tournament flow', () => {
     await gotoReady(page, tournamentUrl, page.getByTestId('tournament-tab-teams'))
     // Let the viewer's own registration load before deciding: on a retry the
     // first attempt may already have registered, and the button then goes away.
+    // On the first attempt it must be there: a late button would skip registering in
+    // silence, and the test would wait 20 s for a team nobody had made (#721).
     await page.waitForLoadState('networkidle')
+    if (test.info().retry === 0) await expect(page.getByTestId('register-team').first()).toBeVisible({ timeout: 20_000 })
     if (await page.getByTestId('register-team').count()) {
       await pressWhenEnabled(page, 'register-team')
       const name = page.getByPlaceholder('e.g. Block Party')
       await expect(name).toBeVisible()
       await name.fill(MY_TEAM)
       await pressWhenEnabled(page, 'register-submit')
+      // The sheet closes once the team is saved; still open means the save failed or is stuck.
+      await expect(page.getByTestId('register-submit')).toBeHidden({ timeout: 20_000 })
     }
     await openTab(page, 'teams')
     await expect(page.getByText(MY_TEAM, { exact: true }).first()).toBeVisible({ timeout: 20_000 })

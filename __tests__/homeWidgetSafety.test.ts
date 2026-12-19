@@ -72,8 +72,8 @@ describe('home screen widget never takes the app down', () => {
     })
   })
 
-  it('only lib/homeWidget.ios.ts (the safe loader) imports a widget module', () => {
-    const root = join(__dirname, '..')
+  const root = join(__dirname, '..')
+  const importersOf = (pattern: RegExp) => {
     const skip = new Set(['node_modules', '.git', 'dist', 'dist-mock', 'ios', 'android', '__tests__', '.expo'])
     const files: string[] = []
     const walk = (dir: string) => {
@@ -85,10 +85,17 @@ describe('home screen widget never takes the app down', () => {
       }
     }
     for (const dir of ['app', 'components', 'hooks', 'lib', 'utils', 'widgets']) walk(join(root, dir))
-    const importers = files
-      .filter(f => /from ['"][./]*widgets\/|require\(['"][./]*widgets\//.test(readFileSync(f, 'utf8')))
-      .map(f => relative(root, f))
-    expect(importers).toEqual(['lib/homeWidget.ios.ts'])
+    return files.filter(f => pattern.test(readFileSync(f, 'utf8'))).map(f => relative(root, f))
+  }
 
+  it('only lib/homeWidget.ios.ts (the safe loader) imports a widget module', () => {
+    expect(importersOf(/from ['"][./]*widgets\/|require\(['"][./]*widgets\//)).toEqual(['lib/homeWidget.ios.ts'])
+  })
+
+  // #721: the widget's timeline shipped in the web's first load, where there is no widget.
+  it('only iPhone files import the widget content code, so it stays off the web and Android', () => {
+    const importers = importersOf(/(from |import\(|require\()['"][./]*(utils\/)?widgetData['"]/)
+    expect(importers).toContain('hooks/useWidgetSync.ios.ts')
+    expect(importers.filter(f => !/\.ios\.tsx?$/.test(f))).toEqual([])
   })
 })
