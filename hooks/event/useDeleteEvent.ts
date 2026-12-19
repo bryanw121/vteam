@@ -1,9 +1,9 @@
 import { useRouter } from 'expo-router'
-import { supabase } from '../../lib/supabase'
 import { useMutation } from '../../lib/query'
 import { toast } from '../../lib/toast'
 import { routes } from '../../utils/routes'
 import { openTab } from '../../lib/openTab'
+import { deleteEvent } from './actions/api'
 import { forgetDeletedEvent } from './keys'
 import { reportEventError } from './telemetry'
 
@@ -11,10 +11,7 @@ import { reportEventError } from './telemetry'
 export function useDeleteEvent(eventId: string, userId: string | null) {
   const router = useRouter()
   return useMutation(
-    async () => {
-      const { error } = await supabase.from('events').delete().eq('id', eventId)
-      if (error) throw error
-    },
+    () => deleteEvent(eventId),
     {
       onSuccess: () => {
         openTab(router, routes.events(), 'replace')

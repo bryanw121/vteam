@@ -1,18 +1,23 @@
 import { useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase'
 import { setQueryData, useMutation } from '../../lib/query'
-import { applySelf, selfStatusOf, writeSelf } from '../../lib/attendance'
+import { applySelf, selfStatusOf } from '../../lib/attendance'
 import { useGoToSignIn, useRequireSignIn } from '../useRequireSignIn'
 import { setPendingAction } from '../../utils/pendingAction'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
-import { ATTENDEE_SELECT, EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE, GENERIC_ERROR_MESSAGE, GUEST_SELECT } from '../../constants'
+import { ATTENDEE_SELECT, EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE, GENERIC_ERROR_MESSAGE } from '../../constants'
 import type {
   EventAttendee, EventAttendeeWithProfile, EventGuest, EventWithDetails, Profile, RemoveTarget,
-  SelfAttendanceAction, SetNoShowArgs,
+  SelfAttendanceAction,
 } from '../../types'
+import {
+  NothingDeletedError, addPlayerPlusOne, answerRequest, insertGuest, moveOffWaitlist, removeAttendee, removeGuest, setNoShowFlag,
+} from './actions/api'
+import { writeSelf } from './api'
 import { eventKeys, patchQuery } from './keys'
-import { fetchHold, payKeys } from './usePayToJoin'
+import { fetchHold } from './pay/api'
+import { denialReason, isFullAt, spotsLeft } from './rules'
+import { payKeys } from './usePayToJoin'
 import { attendeeRowsWithProfiles } from './derive'
 import { eventBreadcrumb, reportEventError } from './telemetry'
 import type { EventData } from '../../types'
@@ -56,9 +61,6 @@ const ERROR_CONTEXT: Record<SelfAttendanceAction, string> = {
   cancelRequest: 'handleCancelRequest',
   rerequest: 'handleRerequest',
 }
-
-/** A host delete that matched no rows: RLS is missing the host-remove policy. */
-class NothingDeletedError extends Error {}
 
 /** Apply `fn` to the cached event's attendee rows (no-op until the event has loaded). */
 function patchAttendees(id: string, fn: (rows: EventAttendeeWithProfile[]) => EventAttendeeWithProfile[]) {
@@ -107,7 +109,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
   const self = useMutation(
     async (action: SelfAttendanceAction): Promise<EventAttendeeWithProfile | null> => {
       const uid = userId as string
-      // One write for every surface (#642): `lib/attendance` reads back what the server saved.
+      // One write for every surface (#642): `writeSelf` reads back what the server saved.
       const deleteMine = async () => { await writeSelf(id, uid, 'leave') }
       const insertMine = async (write: 'join' | 'joinWaitlist' | 'request') =>
         writeSelf<EventAttendeeWithProfile>(id, uid, write, ATTENDEE_SELECT)
@@ -194,8 +196,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
       if (OPTIMISTIC_STATUS[action]) {
         if (event) {
           const taken = roster.attendingRows.length + roster.attendingGuests.length
-          const spotsLeft = event.max_attendees ? Math.max(0, event.max_attendees - taken) : null
-          setPendingAction({ kind: 'join', eventId: id, title: event.title, startsAt: event.event_date, at: Date.now(), spotsLeft })
+          setPendingAction({ kind: 'join', eventId: id, title: event.title, startsAt: event.event_date, at: Date.now(), spotsLeft: spotsLeft(event.max_attendees, taken) })
           track(ANALYTICS_EVENTS.joinIntentSaved, { action })
           goToSignIn('register')
         } else {
@@ -212,14 +213,8 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
 
   const decide = useMutation(
     async (vars: { userId: string; approve: boolean; reason?: string }) => {
-      const reason = vars.approve ? null : (vars.reason ?? '').trim() || null
-      const { error } = await supabase
-        .from('event_attendees')
-        .update({ status: vars.approve ? 'attending' : 'denied', denial_reason: reason })
-        .eq('event_id', id)
-        .eq('user_id', vars.userId)
-      if (error) throw error
-      // The player hears back from the server (notify_join_request_change trigger, #495).
+      const reason = vars.approve ? null : denialReason(vars.reason)
+      await answerRequest(id, vars.userId, vars.approve, reason)
       return reason
     },
     {
@@ -245,14 +240,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
 
   // ─── Host: waitlist promotion ──────────────────────────────────────────────
   const promote = useMutation(
-    async (waitlistUserId: string) => {
-      const { error } = await supabase
-        .from('event_attendees')
-        .update({ status: 'attending' })
-        .eq('event_id', id)
-        .eq('user_id', waitlistUserId)
-      if (error) throw error
-    },
+    (waitlistUserId: string) => moveOffWaitlist(id, waitlistUserId),
     {
       onSuccess: (_r, uid) => patchAttendees(id, rows => rows.map(r => (r.user_id === uid ? { ...r, status: 'attending' } : r))),
       onError: (e, uid) => {
@@ -263,8 +251,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
   )
 
   function approveFromWaitlist(waitlistUserId: string) {
-    const attendingCount = roster.attendingRows.length
-    if (event?.max_attendees && attendingCount >= event.max_attendees) {
+    if (isFullAt(event?.max_attendees, roster.attendingRows.length)) {
       toast.show({ title: 'Game full', message: 'The game is still full. Remove a player first or raise the player limit.', variant: 'warning' })
       return Promise.resolve(undefined)
     }
@@ -276,10 +263,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
   // host any more) puts the row back and says why.
   const noShow = useMutation(
     async (vars: { userId: string; value: boolean }) => {
-      const args: SetNoShowArgs = { p_event_id: id, p_user_id: vars.userId, p_value: vars.value }
-      // TEMPORARY cast: set_no_show isn't in types/database.ts until it is regenerated from live after merge.
-      const { error } = await supabase.rpc('set_no_show' as never, args as never)
-      if (error) throw error
+      await setNoShowFlag(id, vars.userId, vars.value)
       return true
     },
     {
@@ -308,28 +292,8 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
   // ─── Host: remove an attendee or +1 ────────────────────────────────────────
   const remove = useMutation(
     async (target: RemoveTarget) => {
-      if (target.kind === 'guest') {
-        const { data: rows, error } = await supabase.from('event_guests').delete().eq('id', target.guestId).select('id')
-        if (error) throw error
-        if (!rows?.length) {
-          throw new NothingDeletedError(
-            'Nothing was deleted. As host, ensure the Supabase delete policy for event_guests is installed (see supabase/event_host_remove_attendees.sql).',
-          )
-        }
-      } else {
-        const { data: rows, error } = await supabase
-          .from('event_attendees')
-          .delete()
-          .eq('event_id', id)
-          .eq('user_id', target.userId)
-          .select('user_id')
-        if (error) throw error
-        if (!rows?.length) {
-          throw new NothingDeletedError(
-            'Nothing was deleted. As host, add the Supabase policy so hosts can remove other attendees — run supabase/event_host_remove_attendees.sql in the SQL editor.',
-          )
-        }
-      }
+      if (target.kind === 'guest') await removeGuest(target.guestId)
+      else await removeAttendee(id, target)
       return true
     },
     {
@@ -355,22 +319,11 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
   const addGuestMutation = useMutation(
     async (name: { firstName: string; lastName: string }) => {
       if (!userId) throw new Error('Sign in to continue.')
-      const attendingCount = roster.attendingRows.length + roster.attendingGuests.length
-      const isFull = event?.max_attendees ? attendingCount >= event.max_attendees : false
-      const { data: row, error } = await supabase
-        .from('event_guests')
-        .insert({
-          event_id: id,
-          added_by: userId,
-          first_name: name.firstName.trim(),
-          last_name: name.lastName.trim(),
-          status: isFull ? 'waitlisted' : 'attending',
-        })
-        .select(GUEST_SELECT)
-        .single()
-      if (error) throw error
-      // The database may have waitlisted the guest if the event filled up meanwhile.
-      return row as EventGuest
+      const taken = roster.attendingRows.length + roster.attendingGuests.length
+      return insertGuest({
+        eventId: id, addedBy: userId, firstName: name.firstName, lastName: name.lastName,
+        status: isFullAt(event?.max_attendees, taken) ? 'waitlisted' : 'attending',
+      })
     },
     {
       onSuccess: guest => patchGuests(id, rows => [...rows, guest]),
@@ -388,11 +341,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
 
   // ─── A +1 who's on VTeam (Dec 5 2026): a real player, in right away, told ──
   const addPlayerMutation = useMutation(
-    async (playerId: string) => {
-      const { data, error } = await supabase.rpc('add_player_plus_one', { p_event_id: id, p_user_id: playerId })
-      if (error) throw error
-      return data as string
-    },
+    (playerId: string) => addPlayerPlusOne(id, playerId),
     {
       invalidates: [eventKeys.root(id)],
       onSuccess: status => {

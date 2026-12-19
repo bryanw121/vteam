@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase'
 import { useMutation } from '../../lib/query'
 import type { BalancePlayer, EventGuest, EventWithDetails, TeamAssignment, TeamMode } from '../../types'
+import { saveTeamDraft } from './actions/api'
 import { eventKeys, patchQuery } from './keys'
 import { attendeeRowsWithProfiles, balanceAssignments, deriveAssignments, mergeAssignments, randomizeAssignments } from './derive'
 import { loadTeamMode, saveTeamMode, teamModeNow } from '../../utils/teamMode'
@@ -82,27 +82,7 @@ export function useEventTeams(data: EventData, isHostOrCohost: boolean) {
 
   const save = useMutation(
     async (draft: Record<string, TeamAssignment>) => {
-      const guestIds = new Set(attendingGuests.map(g => g.id))
-      const entries = Object.entries(draft)
-      const attendeeEntries = entries.filter(([k]) => !guestIds.has(k))
-      const guestEntries = entries.filter(([k]) => guestIds.has(k))
-
-      const attendeeResults = await Promise.all(
-        attendeeEntries.map(([uid, { team, pinned }]) =>
-          supabase.from('event_attendees').update({ team_number: team, team_pinned: pinned })
-            .eq('event_id', id).eq('user_id', uid).select('user_id'),
-        ),
-      )
-      const failed = attendeeResults.find(r => r.error)
-      if (failed?.error) throw failed.error
-      if (attendeeResults.some(r => !r.data || r.data.length === 0)) {
-        throw new Error('Update blocked — add an RLS UPDATE policy for event_attendees')
-      }
-      await Promise.all(
-        guestEntries.map(([gid, { team, pinned }]) =>
-          supabase.from('event_guests').update({ team_number: team, team_pinned: pinned }).eq('id', gid),
-        ),
-      )
+      await saveTeamDraft(id, draft, new Set(attendingGuests.map(g => g.id)))
       return draft
     },
     {

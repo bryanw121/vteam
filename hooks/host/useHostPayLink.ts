@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { fetchPaymentLink, fetchTeamPass } from '../event/paymentLink'
+import { fetchPaymentLink, fetchTeamPass } from '../event/setup/api'
 import { setEventPaymentLink, setEventTeamPass } from './useStoreProducts'
 import { formatPriceAmount } from '../../utils'
 import { DEFAULT_TEAM_SPOTS, clampTeamSpots } from '../../utils/teamPassSpots'

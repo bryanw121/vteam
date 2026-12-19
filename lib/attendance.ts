@@ -1,20 +1,18 @@
-import { supabase } from './supabase'
 import { getQueryData, setQueryData } from './query'
 import { feedMonthKey, feedState } from '../hooks/feed/state'
 import { chatGameKey } from '../hooks/chat/chatGameKey'
 import type { ChatGameEvent, EventWithDetails } from '../types'
 
 /**
- * The viewer's own place in a game, written and shown in one place (#642).
+ * The viewer's own place in a game, shown the same everywhere (#642).
  *
  * The game page, a feed card and a chat card all join and leave. Each used to write
  * `event_attendees` itself and refresh only its own cache, so joining on the game page left the
  * chat card saying "Join game" for 30 s (and tapping it inserted a row that already existed).
- * Now every surface writes through `writeSelf` and shows the answer everywhere with `applySelf`.
+ * Now every surface writes through `writeSelf` (hooks/event/api.ts) and shows the answer everywhere with `applySelf`.
  * `__tests__/attendanceWrites.test.ts` fails on a viewer insert or delete anywhere else.
  */
 
-export type SelfWrite = 'join' | 'joinWaitlist' | 'request' | 'leave'
 export type SelfStatus = 'attending' | 'waitlisted' | 'requested' | null
 
 /** The status a saved row says, or null for no row (a left game, a denied request). */
@@ -22,32 +20,6 @@ export function selfStatusOf(row: { status?: string | null } | null | undefined)
   if (!row) return null
   const s = row.status ?? 'attending'
   return s === 'attending' || s === 'waitlisted' || s === 'requested' ? s : null
-}
-
-/**
- * Writes the viewer's row and reads back what the server saved (`select`, `status` by default).
- * The database enforces capacity: a plain join that lost the last spot is saved as `waitlisted`,
- * so callers show the status they get back, never the one they asked for.
- */
-export async function writeSelf<Row = { status: string | null }>(
-  eventId: string,
-  userId: string,
-  write: SelfWrite,
-  select = 'status',
-): Promise<Row | null> {
-  if (write === 'leave') {
-    const { error } = await supabase.from('event_attendees').delete().eq('event_id', eventId).eq('user_id', userId)
-    if (error) throw error
-    return null
-  }
-  const status = write === 'joinWaitlist' ? 'waitlisted' : write === 'request' ? 'requested' : undefined
-  const { data, error } = await supabase
-    .from('event_attendees')
-    .insert(status ? { event_id: eventId, user_id: userId, status } : { event_id: eventId, user_id: userId })
-    .select(select)
-    .single()
-  if (error) throw error
-  return data as unknown as Row
 }
 
 /** `event` as `userId` would see it with `status` (null = no row). Keeps the attending count in step. */

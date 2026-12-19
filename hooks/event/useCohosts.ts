@@ -1,9 +1,8 @@
 import { useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase'
 import { useMutation } from '../../lib/query'
-import { COHOST_SELECT, GENERIC_ERROR_MESSAGE } from '../../constants'
 import type { EventCohostWithProfile, Profile } from '../../types'
 import { searchMembers } from '../../lib/memberSearch'
+import { addCohost, removeCohost } from './actions/api'
 import { eventKeys, patchQuery } from './keys'
 import { reportEventError } from './telemetry'
 import type { EventData } from '../../types'
@@ -50,20 +49,13 @@ export function useCohosts(data: EventData) {
   const add = useMutation(
     async (candidate: Profile) => {
       if (!userId) throw new Error('Sign in to continue.')
-      const { data: row, error } = await supabase
-        .from('event_cohosts')
-        .insert({ event_id: id, user_id: candidate.id, added_by: userId })
-        .select(COHOST_SELECT)
-        .single()
-      if (error) throw error
-      return row as EventCohostWithProfile
+      return addCohost(id, candidate.id, userId)
     },
     {
       onSuccess: (row, candidate) => {
         patchQuery<EventCohostWithProfile[]>(eventKeys.cohosts(id), rows => [...rows, row])
         setResults([])
         setQuery('')
-        // The co-host hears about it from the server (notify_cohost_added trigger, #495).
       },
       onError: e => {
         reportEventError(id, userId, 'addCohost', e)
@@ -73,10 +65,7 @@ export function useCohosts(data: EventData) {
   )
 
   const remove = useMutation(
-    async (cohostUserId: string) => {
-      const { error } = await supabase.from('event_cohosts').delete().eq('event_id', id).eq('user_id', cohostUserId)
-      if (error) throw error
-    },
+    (cohostUserId: string) => removeCohost(id, cohostUserId),
     {
       onMutate: uid => { setRemovingId(uid) },
       onSuccess: (_r, uid) => {
