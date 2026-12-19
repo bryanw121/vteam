@@ -3,6 +3,8 @@ import { Platform, Pressable, ScrollView, View } from 'react-native'
 import { Text } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import { useMyProfile } from '../../../../hooks/useMyProfile'
+import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
+import { NeedsConnectionNote } from '../../../../components/ui/NeedsConnectionNote'
 import { useUserSettings } from '../../../../hooks/useUserSettings'
 import { ScreenState } from '../../../../components/ui'
 import { shared, theme } from '../../../../constants'
@@ -33,6 +35,7 @@ import { toast } from '../../../../lib/toast'
 export default function NotificationSettingsScreen() {
   const me = useMyProfile()
   const { settings, setReminderLeads } = useUserSettings()
+  const offline = useNeedsConnection()
   const [saveFailed, setSaveFailed] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [fineTune, setFineTune] = useState(false)
@@ -91,6 +94,7 @@ export default function NotificationSettingsScreen() {
         >
           <>
             {saveFailed ? <Text style={shared.errorText}>Could not save settings. Please try again.</Text> : null}
+            <NeedsConnectionNote />
             {Platform.OS === 'web' ? (
               // Web push (#189): this browser's push, the web's push switch.
               <WebPushCard />
@@ -101,6 +105,7 @@ export default function NotificationSettingsScreen() {
                   subtitle="Off: you still see everything in your inbox"
                   icon="notifications-outline"
                   value={isPushOn(prefs)}
+                  disabled={offline}
                   onValueChange={v => void setPushOn(v)}
                   testID="push-all"
                 />
@@ -131,13 +136,13 @@ export default function NotificationSettingsScreen() {
                 <Text style={notificationStyles.settingCaption} role="heading">In your inbox</Text>
                 <View style={shared.card}>
                   {rows.map(({ type, in_app }) => (
-                    <Row key={`in_app_${type}`} label={NOTIFICATION_TYPE_LABELS[type]} value={in_app} onValueChange={v => toggle('in_app', type, v)} />
+                    <Row key={`in_app_${type}`} label={NOTIFICATION_TYPE_LABELS[type]} value={in_app} disabled={offline} onValueChange={v => toggle('in_app', type, v)} />
                   ))}
                 </View>
                 <Text style={notificationStyles.settingCaption} role="heading">As a push</Text>
                 <View style={shared.card}>
                   {rows.map(({ type, push }) => (
-                    <Row key={`push_${type}`} label={NOTIFICATION_TYPE_LABELS[type]} value={push} onValueChange={v => toggle('push', type, v)} />
+                    <Row key={`push_${type}`} label={NOTIFICATION_TYPE_LABELS[type]} value={push} disabled={offline} onValueChange={v => toggle('push', type, v)} />
                   ))}
                 </View>
               </>

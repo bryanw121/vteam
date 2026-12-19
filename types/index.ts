@@ -1964,8 +1964,13 @@ export type ChipProps = {
   role?: 'button' | 'radio'
   /** 'touch': at least 44pt tall, for chips tapped mid-task (the live scoresheet's zoom). */
   size?: 'default' | 'touch'
+  /** Dimmed and not tappable (offline, #556). */
+  disabled?: boolean
   testID?: string
 }
+
+/** The line that says why switches and swatches are dimmed offline (#556). */
+export type NeedsConnectionNoteProps = { style?: import('react-native').StyleProp<import('react-native').TextStyle> }
 
 export type IconButtonProps = {
   icon: IoniconName
@@ -2572,6 +2577,8 @@ export type AnchorMenuOption = {
   key: string
   label: string
   destructive?: boolean
+  /** Dimmed and not tappable (offline, #556). */
+  disabled?: boolean
   onPress: () => void
 }
 

@@ -4,7 +4,7 @@ import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants/theme'
 import { AnchorOptionsMenu } from './AnchorOptionsMenu'
-import type { AnchorRect } from '../types'
+import type { AnchorMenuOption, AnchorRect } from '../types'
 import type { MessageWithDetails } from '../types'
 import { profileAvatarSmallUri } from '../utils'
 import { useChatImageUrl } from '../hooks/useChatImageUrl'
@@ -15,7 +15,7 @@ import { ChatGameCard } from './chat/ChatGameCard'
 import { InitialsTile } from './club/ClubListParts'
 import { useChatReveal } from '../hooks/chat/useChatSwipe'
 import { SWIPE_REVEAL } from '../utils/chatSwipe'
-import { BLOCK_COPY } from '../constants/copy'
+import { BLOCK_COPY, NEEDS_CONNECTION_COPY } from '../constants/copy'
 
 /** The author line's drawn height (font xs, one line): its link pads up to 44 pt from this. */
 const AUTHOR_LINE = 14
@@ -97,7 +97,7 @@ export function MessageBubble({
   const peerUserId = message.profiles?.id
   const peerMenuOptions = useMemo(() => {
     if (!peerUserId) return []
-    const o: { key: string; label: string; destructive?: boolean; onPress: () => void }[] = []
+    const o: AnchorMenuOption[] = []
     if (onSilencePeerPress) {
       o.push({ key: 'silence', label: BLOCK_COPY.menu, destructive: true, onPress: () => onSilencePeerPress(peerUserId) })
     }
@@ -137,7 +137,7 @@ export function MessageBubble({
       delayLongPress={350}
       onPress={failed && onRetryPress ? () => onRetryPress(message) : () => setTimeShown(v => !v)}
       accessibilityRole={failed ? 'button' : undefined}
-      accessibilityLabel={failed ? 'Message not sent. Tap to retry' : undefined}
+      accessibilityLabel={failed ? (onRetryPress ? 'Message not sent. Tap to retry' : `Message not sent. ${NEEDS_CONNECTION_COPY.action}`) : undefined}
       onLongPress={hiddenIncoming ? undefined : e => {
         const { pageX, pageY } = e.nativeEvent
         openActionMenu(pageX, pageY)
@@ -282,7 +282,7 @@ export function MessageBubble({
         marginHorizontal: 4,
         fontStyle: message._sending ? 'italic' : 'normal',
       }}>
-        {failed ? 'Not sent · Tap to retry' : message._sending ? 'Sending…' : messageTime(message.created_at)}
+        {failed ? (onRetryPress ? 'Not sent · Tap to retry' : `Not sent · ${NEEDS_CONNECTION_COPY.action}`) : message._sending ? 'Sending…' : messageTime(message.created_at)}
       </Text>
       ) : reactionRoom ? (
         <View style={{ height: REACTION_ROOM }} />

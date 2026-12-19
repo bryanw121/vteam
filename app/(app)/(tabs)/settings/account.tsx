@@ -6,6 +6,8 @@ import { Spinner } from '../../../../components/ui'
 import { useSession } from '../../../../contexts/session'
 import { useMyProfile } from '../../../../hooks/useMyProfile'
 import { obfuscateEmail, sendPasswordReset } from '../../../../lib/passwordReset'
+import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../../../../constants/copy'
 import { shared, theme } from '../../../../constants'
 
 export default function AccountSettingsScreen() {
@@ -13,6 +15,7 @@ export default function AccountSettingsScreen() {
   const { session } = useSession()
   const email = session?.user?.email ?? null
   const { profile, refetch } = useMyProfile()
+  const offline = useNeedsConnection()
   const [resetState, setResetState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [resetError, setResetError] = useState<string | null>(null)
 
@@ -70,7 +73,7 @@ export default function AccountSettingsScreen() {
           {email && resetState !== 'sent' && (
             <TouchableOpacity
               onPress={() => void handleEmailLink()}
-              disabled={resetState === 'sending'}
+              disabled={resetState === 'sending' || offline}
               accessibilityRole="button"
               accessibilityLabel="Email me a password reset link"
               style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: theme.spacing.sm }}
@@ -78,7 +81,7 @@ export default function AccountSettingsScreen() {
             >
               {resetState === 'sending'
                 ? <Spinner size="small" label="Sending" />
-                : <Text style={[shared.authLinkText, { color: theme.colors.primaryText }]}>Email link</Text>}
+                : <Text style={[shared.authLinkText, { color: theme.colors.primaryText }, offline && shared.buttonDisabled]}>{offline ? NEEDS_CONNECTION_COPY.action : 'Email link'}</Text>}
             </TouchableOpacity>
           )}
         </View>

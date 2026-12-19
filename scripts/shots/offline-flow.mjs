@@ -6,7 +6,8 @@
  * - their game opens whole, although they never opened its page: "You're offline", "Saved 2 h ago",
  *   and neither Join nor Leave, only "Needs a connection";
  * - nothing looks sendable (part 4): a comment can be written but not sent, Search and the host form say
- *   they need a connection;
+ *   they need a connection, and so do Settings, the profile editor and a new chat (part 5); the offline bar
+ *   never covers the comment box;
  * - they are still signed in, and nothing kept on the device was deleted (an expired token that
  *   can't be refreshed used to read as a sign-out, which wiped it all);
  * - a game that isn't theirs says it isn't saved, and "See saved games" leads to their games;
@@ -39,6 +40,13 @@ const MY_TOURNAMENT = IDS.tournament.upcoming
 const OTHER_TOURNAMENT = IDS.tournament.shared
 /** supabase-js retries an expired token at startup and again in getSession, up to 30 s each: the old build signed out after 51 s. */
 const TOKEN_GIVES_UP_MS = 62_000
+/** Screens that save something, and a control on each that must wait for a connection. */
+const SETTINGS = [
+  ['/settings/notifications', 'notification-group-my_games'],
+  ['/settings/account', 'account-password-email-link'],
+  ['/settings/feedback', 'feedback-submit'],
+  ['/profile?edit=1', 'profile-save'],
+]
 const failures = []
 let browser
 
@@ -97,7 +105,24 @@ try {
       await composer.waitFor({ timeout: 10_000 })
       await composer.fill('On my way')
       assert.ok(await page.getByTestId('comment-send').isDisabled(), `${surface}: a comment can't be sent offline`)
+      const [bar, box] = await Promise.all([page.getByTestId('server-status-bar').boundingBox(), composer.boundingBox()])
+      assert.ok(bar.y + bar.height <= box.y, `${surface}: the offline bar covers the comment being typed (bar ends at ${bar.y + bar.height}, the box starts at ${box.y})`)
       await shot('my-game-comment')
+      for (const [path, testId] of SETTINGS) {
+        await page.goto(`${server.url}${path}`, { waitUntil: 'load' })
+        await shown(testId)
+        // The app knows it is offline once its first reads fail.
+        await shown('server-status-bar')
+        const el = page.getByTestId(testId).filter({ visible: true }).first()
+        assert.ok(await el.evaluate(n => n.disabled || n.getAttribute('aria-disabled') === 'true'), `${surface}: ${path} looks like it can still be changed offline (${testId})`)
+        await el.scrollIntoViewIfNeeded()
+        await shot(path.replace(/\W+/g, '-').slice(1))
+      }
+      await page.goto(`${server.url}/chat`, { waitUntil: 'load' })
+      await page.getByTestId('chat-new').filter({ visible: true }).first().click()
+      await page.getByPlaceholder('Search by name or username…').fill('ana')
+      await shown('new-chat-needs-connection')
+      await shot('new-chat')
       await page.goto(`${server.url}/search?q=zilker`, { waitUntil: 'load' })
       await shown('search-needs-connection')
       assert.equal(await page.getByTestId('search-error').count(), 0, `${surface}: Search says why, not just "Couldn't search"`)

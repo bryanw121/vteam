@@ -179,7 +179,7 @@ export default function FeedbackScreen() {
 
           <View style={shared.mt_md} />
 
-          <Button label="Submit" onPress={submit} loading={loading} disabled={loading} />
+          <Button label="Submit" onPress={submit} loading={loading} disabled={loading} needsConnection="label" testID="feedback-submit" />
 
           {feedbackError ? (
             <Text style={[shared.mt_sm, shared.errorText]}>{feedbackError}</Text>

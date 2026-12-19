@@ -12,12 +12,14 @@ type Props = {
   value: MajorCity | null
   onChange: (city: MajorCity | null) => void
   error?: string
+  /** Dimmed, and typing is off (offline, #556). */
+  disabled?: boolean
 }
 
 const MAX_SUGGESTIONS = 12
 const NO_CITIES: MajorCity[] = []
 
-export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, error, bare }: Props) {
+export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, error, bare, disabled }: Props) {
   const cities = useMajorCities()
   const catalog = cities.data ?? NO_CITIES
   const loadError = cities.error && !cities.data ? cities.error.message : null
@@ -56,13 +58,14 @@ export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, e
     setOpen(false)
   }
 
-  const showList = open && suggestions.length > 0
+  const showList = open && !disabled && suggestions.length > 0
 
   return (
     <View style={bare ? undefined : shared.inputContainer}>
       {label && !bare ? <Text style={shared.label}>{label}</Text> : null}
       <TextInput
         value={inputText}
+        editable={!disabled}
         onChangeText={t => {
           setInputText(t)
           setOpen(true)
@@ -81,6 +84,7 @@ export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, e
         style={bare ? shared.formFieldInput : [
           shared.input,
           !!error && shared.inputError,
+          disabled && shared.buttonDisabled,
           Platform.OS === 'web' && { fontSize: theme.font.size.base },
         ]}
         autoCorrect={false}

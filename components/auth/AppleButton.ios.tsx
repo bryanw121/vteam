@@ -6,6 +6,7 @@ import { shared } from '../../constants'
 import { colorScheme } from '../../constants/theme'
 import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import type { AppleButtonProps } from '../../types'
 
 /**
@@ -17,6 +18,7 @@ import type { AppleButtonProps } from '../../types'
  * here the Google pill's font, size, height and shape. Other platforms render nothing (AppleButton.tsx).
  */
 export function AppleButton({ loading, onPress }: AppleButtonProps) {
+  const offline = useNeedsConnection()
   const [available, setAvailable] = useState(false)
   useEffect(() => {
     void AppleAuthentication.isAvailableAsync().then(setAvailable).catch(() => setAvailable(false))
@@ -27,9 +29,9 @@ export function AppleButton({ loading, onPress }: AppleButtonProps) {
   const ink = dark ? shared.authAppleLabelOnWhite : shared.authAppleLabelOnBlack
   return (
     <TouchableOpacity
-      style={[shared.authApple, fill]}
+      style={[shared.authApple, fill, offline && shared.buttonDisabled]}
       onPress={onPress}
-      disabled={loading}
+      disabled={loading || offline}
       accessibilityRole="button"
       accessibilityLabel="Continue with Apple"
       testID="auth-apple"

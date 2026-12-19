@@ -13,36 +13,20 @@ const GATED_IN: Record<string, string> = {
   'components/tournament/create/TournamentWizard.tsx': 'components/tournament/create/PreviewStep.tsx',
   // Offline the queue is shown without its buttons: PeopleTab passes canRun false.
   'components/event/people/CourtQueueCard.tsx': 'components/event/PeopleTab.tsx',
+  'app/(app)/(tabs)/(main)/profile/index.tsx': 'components/profile/EditProfileForm.tsx',
+  'app/(auth)/login.tsx': 'components/auth/AuthBits.tsx',
+  'app/(auth)/register.tsx': 'components/auth/AuthBits.tsx',
+  'app/(auth)/reset-password.tsx': 'components/auth/AuthBits.tsx',
 }
-
-/** Not done yet. This list only shrinks: do a screen, take it out. */
-const NOT_YET: string[] = [
-  'app/(app)/(tabs)/(main)/chat.tsx',
-  'app/(app)/(tabs)/(main)/index.tsx',
-  'app/(app)/(tabs)/(main)/profile/index.tsx',
-  'app/(app)/(tabs)/settings/account.tsx',
-  'app/(app)/(tabs)/settings/ad-free.tsx',
-  'app/(app)/(tabs)/settings/badges.tsx',
-  'app/(app)/(tabs)/settings/delete-account.tsx',
-  'app/(app)/(tabs)/settings/feedback.tsx',
-  'app/(app)/(tabs)/settings/hidden.tsx',
-  'app/(app)/(tabs)/settings/notifications.tsx',
-  'app/(app)/(tabs)/settings/silenced.tsx',
-  'app/(app)/chat/[id].tsx',
-  'app/(app)/find-a-team/[programId].tsx',
-  'app/(app)/welcome.tsx',
-  'app/(auth)/register.tsx',
-  'components/metrics/ReportsPanel.tsx',
-  'components/profile/EditProfileForm.tsx',
-  'components/profile/GameAlertsCard.tsx',
-]
 
 /** Reads through a hook that can also write, or only notes that a hint was seen: no button sends anything. */
 const SENDS_NOTHING: string[] = [
   'app/(app)/_layout.tsx',
   'app/_layout.tsx',
+  'components/LocationPickerField.tsx',
   'components/PushAskSheet.tsx',
   'components/event/WebPushNudge.tsx',
+  'components/host/PayProductSheet.tsx',
   'components/ui/OneTimeBanner.tsx',
 ]
 
@@ -82,7 +66,15 @@ function imports(file: string, kind: 'import' | 'export' = 'import'): Map<string
   return out
 }
 
-const WRITES = /\.from\(\s*'\w+'\s*\)\s*\.(insert|update|upsert|delete)\(|\buseMutation[<(]/
+/** Database functions that only read, by how they are named. Any other name counts as a write. */
+const READ_RPC = '(?:get|search|my|admin_(?!resolve)|current_user|store_open|program_free)_?\\w*'
+const WRITES = new RegExp([
+  "\\.from\\(\\s*'?\\w+'?\\s*\\)\\s*\\.(insert|update|upsert|delete|upload)\\(",
+  '\\buseMutation[<(]',
+  `\\.rpc\\(\\s*'(?!${READ_RPC}')`,
+  '\\.functions\\.invoke[<(]',
+  '\\.auth\\.(signUp|signInWith\\w+|updateUser|reauthenticate)\\(',
+].join('|'))
 
 /** Every exported function in hooks/ that writes, itself or through another one. */
 function writers(): Set<string> {
@@ -111,16 +103,17 @@ const using = [...sources('app'), ...sources('components')]
   .filter(f => f.endsWith('.tsx') && [...imports(f).values()].some(t => found.has(t)))
 
 it('finds the writes (the scan itself works)', () => {
-  for (const w of ['hooks/useFriends.ts#useFriendActions', 'hooks/useClubPollActions.ts#useClubPollActions', 'hooks/club/api.ts#createClub', 'hooks/club/useClubEdit.ts#useClubEdit']) expect(found).toContain(w)
+  for (const w of ['hooks/useFriends.ts#useFriendActions', 'hooks/useClubPollActions.ts#useClubPollActions', 'hooks/club/api.ts#createClub', 'hooks/club/useClubEdit.ts#useClubEdit',
+    // Through a database function, the server's own function, or the account (not a table write).
+    'hooks/usePaymentStores.ts#usePaymentStores', 'hooks/useNotifications.ts#useNotifications', 'hooks/accounts/api.ts#signUpWithEmail']) expect(found).toContain(w)
   expect(found).not.toContain('hooks/useSearch.ts#useSearch')
 })
 
 it('every screen that sends something is disabled offline', () => {
-  const open = using.filter(f => !asks(GATED_IN[f] ?? f) && !NOT_YET.includes(f) && !SENDS_NOTHING.includes(f))
+  const open = using.filter(f => !asks(GATED_IN[f] ?? f) && !SENDS_NOTHING.includes(f))
   expect(open).toEqual([])
 })
 
 it('the lists hold nothing that is done or gone', () => {
-  expect(NOT_YET.filter(f => !using.includes(f) || asks(f))).toEqual([])
   expect([...Object.keys(GATED_IN), ...SENDS_NOTHING].filter(f => !using.includes(f) || asks(f))).toEqual([])
 })

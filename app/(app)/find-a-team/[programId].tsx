@@ -121,7 +121,7 @@ export default function FindATeamScreen() {
                       <View style={[shared.card, { marginHorizontal: 0, gap: theme.spacing.sm }]}>
                         <Text style={shared.subheading}>Need a team, a partner or players?</Text>
                         <Text style={shared.caption}>Put yourself on the list, or message someone below.</Text>
-                        <Button label="I'm looking" icon="hand-right-outline" onPress={startLooking} testID="free-agent-start" />
+                        <Button label="I'm looking" icon="hand-right-outline" onPress={startLooking} needsConnection="label" testID="free-agent-start" />
                       </View>
                     )}
 

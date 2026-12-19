@@ -3,6 +3,8 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { Text } from '../../../../components/ui/Text'
 import { EmptyState, ScreenState } from '../../../../components/ui'
 import { useUserSettings } from '../../../../hooks/useUserSettings'
+import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
+import { NeedsConnectionNote } from '../../../../components/ui/NeedsConnectionNote'
 import { useHiddenFeed } from '../../../../hooks/useHiddenFeed'
 import { shared, theme } from '../../../../constants'
 import { HIDDEN_FEED_GROUPS, pruneHidden } from '../../../../utils/hiddenFeed'
@@ -20,6 +22,7 @@ const UNHIDE_HIT = hitV(40)
 export default function HiddenFeedScreen() {
   const { isLoading, error } = useUserSettings()
   const { entries, unhide, restore } = useHiddenFeed()
+  const offline = useNeedsConnection()
   const visible = useMemo(() => pruneHidden(entries), [entries])
   const groups = HIDDEN_FEED_GROUPS
     .map(group => ({ ...group, rows: visible.filter(e => e.kind === group.kind) }))
@@ -38,6 +41,7 @@ export default function HiddenFeedScreen() {
               These don't show in your Events feed. Games you're going to or hosting always show.
               To hide something, tap ⋯ on its card.
             </Text>
+            {groups.length > 0 ? <NeedsConnectionNote style={styles.intro} /> : null}
             {groups.length === 0 ? (
               <EmptyState
                 icon="eye-outline"
@@ -65,10 +69,11 @@ export default function HiddenFeedScreen() {
                           </View>
                           <Pressable
                             onPress={() => unhide(row)}
+                            disabled={offline}
                             accessibilityRole="button"
                             accessibilityLabel={`Unhide ${row.label}`}
                             hitSlop={6}
-                            style={({ pressed }) => [UNHIDE_HIT, pressed && styles.pressed]}
+                            style={({ pressed }) => [UNHIDE_HIT, pressed && styles.pressed, offline && shared.buttonDisabled]}
                             testID="hidden-feed-unhide"
                           >
                             <View style={styles.unhide}><Text style={styles.unhideLabel}>Unhide</Text></View>
@@ -80,8 +85,9 @@ export default function HiddenFeedScreen() {
                 ))}
                 <Pressable
                   onPress={() => restore([])}
+                  disabled={offline}
                   accessibilityRole="button"
-                  style={({ pressed }) => [styles.clear, pressed && styles.pressed]}
+                  style={({ pressed }) => [styles.clear, pressed && styles.pressed, offline && shared.buttonDisabled]}
                   testID="hidden-feed-clear"
                 >
                   <Text style={styles.clearLabel}>Unhide everything</Text>

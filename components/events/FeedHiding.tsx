@@ -3,6 +3,8 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
 import { BottomSheet } from '../ui'
 import { Button } from '../Button'
+import { NeedsConnectionNote } from '../ui/NeedsConnectionNote'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { shared, theme } from '../../constants'
 import type { FeedItemShellProps, HiddenCountRowProps, HideFeedSheetProps, IoniconName, HiddenFeedKind } from '../../types'
 
@@ -12,6 +14,7 @@ import type { FeedItemShellProps, HiddenCountRowProps, HideFeedSheetProps, Ionic
  * no button sits inside another on web). Cards leave room for it with `menuInset`.
  */
 export function FeedItemShell({ children, onMore, moreLabel, hidden, onUnhide }: FeedItemShellProps) {
+  const offline = useNeedsConnection()
   return (
     <View>
       {hidden && (
@@ -19,7 +22,7 @@ export function FeedItemShell({ children, onMore, moreLabel, hidden, onUnhide }:
           <Ionicons name="eye-off-outline" size={12} color={theme.colors.subtext} />
           <Text style={styles.hiddenText}>Hidden</Text>
           {onUnhide && (
-            <TouchableOpacity onPress={onUnhide} hitSlop={10} accessibilityRole="button" accessibilityLabel="Unhide" testID="feed-item-unhide">
+            <TouchableOpacity onPress={onUnhide} disabled={offline} style={offline && shared.buttonDisabled} hitSlop={10} accessibilityRole="button" accessibilityLabel="Unhide" testID="feed-item-unhide">
               <Text style={styles.hiddenAction}>Unhide</Text>
             </TouchableOpacity>
           )}
@@ -76,6 +79,7 @@ export function HideFeedSheet({ visible, itemTitle, options, onPick, onDismiss }
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} title="Hide from your feed">
       {itemTitle ? <Text style={[shared.caption, styles.sheetItem]} numberOfLines={1}>{itemTitle}</Text> : null}
+      <NeedsConnectionNote />
       <View style={styles.sheetOptions}>
         {options.map(option => (
           <Button
@@ -84,6 +88,7 @@ export function HideFeedSheet({ visible, itemTitle, options, onPick, onDismiss }
             icon={OPTION_ICONS[option.entry.kind]}
             variant="secondary"
             onPress={() => onPick(option)}
+            needsConnection="dim"
             testID={`hide-option-${option.entry.kind}`}
           />
         ))}

@@ -51,6 +51,7 @@ export function AnchorOptionsMenu({ visible, anchor, options, onDismiss }: Props
               <Pressable
                 key={opt.key}
                 accessibilityRole="menuitem"
+                disabled={opt.disabled}
                 onPress={() => {
                   onDismiss()
                   setTimeout(() => opt.onPress(), 0)
@@ -58,6 +59,7 @@ export function AnchorOptionsMenu({ visible, anchor, options, onDismiss }: Props
                 style={({ pressed }) => [
                   styles.row,
                   i > 0 && styles.rowBorder,
+                  opt.disabled && { opacity: 0.5 },
                   pressed && { backgroundColor: theme.colors.background },
                 ]}
               >

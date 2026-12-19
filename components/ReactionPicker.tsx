@@ -4,6 +4,7 @@ import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants/theme'
 import { REACTION_EMOJIS } from './MessageBubble'
+import { useNeedsConnection } from '../hooks/useNeedsConnection'
 import type { MessageWithDetails } from '../types'
 import { BLOCK_COPY } from '../constants/copy'
 
@@ -34,6 +35,8 @@ export function ReactionPicker({
   onSilence,
   onDismiss,
 }: Props) {
+  // Offline (#556): Reply and Edit only open the composer, whose Send waits; the rest would be sent now.
+  const offline = useNeedsConnection()
   if (!message) return null
 
   const isOwn = Boolean(viewerUserId && message.sender_id === viewerUserId)
@@ -56,6 +59,9 @@ export function ReactionPicker({
             {REACTION_EMOJIS.map(emoji => (
               <TouchableOpacity
                 key={emoji}
+                disabled={offline}
+                accessibilityRole="button"
+                testID="reaction-option"
                 onPress={() => {
                   onReact(message.id, emoji)
                   onDismiss()
@@ -63,6 +69,7 @@ export function ReactionPicker({
                 style={{
                   width: 38, height: 38, borderRadius: 19,
                   alignItems: 'center', justifyContent: 'center',
+                  opacity: offline ? 0.4 : 1,
                 }}
               >
                 <Text style={{ fontSize: theme.font.emoji.md }}>{emoji}</Text>
@@ -105,7 +112,9 @@ export function ReactionPicker({
                   onDelete(message.id)
                   onDismiss()
                 }}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 }}
+                disabled={offline}
+                testID="message-delete"
+                style={{ opacity: offline ? 0.4 : 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 }}
               >
                 <Ionicons name="trash-outline" size={18} color={theme.colors.error} />
                 <Text style={{ fontSize: theme.font.size.md, color: theme.colors.error }}>Delete</Text>
@@ -118,7 +127,9 @@ export function ReactionPicker({
                   onSilence(message.sender_id)
                   onDismiss()
                 }}
-                style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 }}
+                disabled={offline}
+                testID="message-block"
+                style={{ opacity: offline ? 0.4 : 1, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 10 }}
               >
                 <Ionicons name="eye-off-outline" size={18} color={theme.colors.error} />
                 <Text style={{ fontSize: theme.font.size.md, color: theme.colors.error }}>{BLOCK_COPY.menu}</Text>

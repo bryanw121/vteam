@@ -8,6 +8,7 @@ import { Text } from '../../components/ui/Text'
 import { RefreshControl } from '../../components/RefreshControl'
 import { useRouter } from 'expo-router'
 import { useNotifications } from '../../hooks/useNotifications'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { shared, theme } from '../../constants'
 import { routes, isAppPath, toRoute } from '../../utils/routes'
 import { openTab } from '../../lib/openTab'
@@ -22,6 +23,7 @@ import { navigateBack } from '../../lib/backNav'
 export default function NotificationsScreen() {
   const router = useRouter()
   const { notifications, loading, ready, error, refetch, markRead, markAllRead, hasMore, loadMore, loadingMore } = useNotifications()
+  const offline = useNeedsConnection()
   const [refreshing, setRefreshing] = useState(false)
   // Day sections (#692) from every loaded page at once, so a page boundary never repeats a header.
   const sections = useMemo(() => inboxSections(notifications), [notifications])
@@ -79,7 +81,8 @@ export default function NotificationsScreen() {
         right={(
           <TouchableOpacity
             onPress={() => void handleMarkAll()}
-            style={shared.headerTextAction}
+            disabled={offline}
+            style={[shared.headerTextAction, offline && shared.buttonDisabled]}
             accessibilityRole="button"
             testID="notifications-read-all"
           >

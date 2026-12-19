@@ -13,6 +13,8 @@ import { BorderSwatch } from './BorderSwatch'
 import { VOLLEYBALL_POSITION_OPTIONS, VOLLEYBALL_SKILL_LEVEL_OPTIONS } from './options'
 import type { Profile, ProfilePatch, UserBadge, VolleyballPosition, VolleyballSkillLevel } from '../../types'
 import { MajorCityAutocomplete } from '../MajorCityAutocomplete'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { NeedsConnectionNote } from '../ui/NeedsConnectionNote'
 import { useUserSettings } from '../../hooks/useUserSettings'
 import { SKILL_LEVEL_HINTS } from '../../constants/copy'
 import { coveredCityNames } from '../../constants/feedRegions'
@@ -74,6 +76,8 @@ function PositionOptionChip({ label, rank, onPress }: { label: string; rank?: nu
 
 /** The edit-mode body of the Profile tab: name, bio, skill, positions, pinned badges and border. */
 export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, onSetBadgeSlot }: Props) {
+  // Offline (#556): what's typed stays; Save and everything saved on tap wait for a connection.
+  const offline = useNeedsConnection()
   const [firstName, setFirstName] = useState(profile.first_name ?? '')
   const [lastName, setLastName] = useState(profile.last_name ?? '')
   const [bio, setBio] = useState(profile.bio ?? '')
@@ -109,7 +113,8 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
         <Text style={[shared.caption, shared.mt_sm]}>
           {`The Events feed shows games from other venues near you, in ${coveredCityNames()} for now.`}
         </Text>
-        <MajorCityAutocomplete label="City" value={settings?.home_city ?? null} onChange={city => void setHomeCity(city)} />
+        <MajorCityAutocomplete label="City" value={settings?.home_city ?? null} onChange={city => void setHomeCity(city)} disabled={offline} />
+        <NeedsConnectionNote />
       </View>
 
       <View style={[shared.card, { marginTop: theme.spacing.md }]}>
@@ -200,7 +205,8 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
       <View style={[shared.card, { marginTop: theme.spacing.md }]}>
         <Text style={shared.subheading}>Display Badges</Text>
         <Text style={[shared.caption, shared.mt_xs]}>Up to 3 badges shown on your profile. Tap a slot to pick.</Text>
-        <View style={{ flexDirection: 'row', gap: theme.spacing.lg, marginTop: theme.spacing.md, justifyContent: 'center' }}>
+        <NeedsConnectionNote style={shared.mt_xs} />
+        <View style={{ flexDirection: 'row', gap: theme.spacing.lg, marginTop: theme.spacing.md, justifyContent: 'center', opacity: offline ? 0.5 : 1 }}>
           {BADGE_SLOTS.map(slot => {
             const badge = badges.find(b => b.display_order === slot)
             const def = badge ? BADGE_DEFINITIONS.find(d => d.type === badge.badge_type) : null
@@ -212,6 +218,7 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
                       <BadgeIcon def={def} tier={badge.display_tier ?? badge.tier} size="sm" />
                       <Pressable
                         onPress={() => onSetBadgeSlot(badge.badge_type, null)}
+                        disabled={offline}
                         hitSlop={8}
                         accessibilityRole="button"
                         accessibilityLabel={`Remove badge from slot ${slot}`}
@@ -229,6 +236,7 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
                   ) : (
                     <Pressable
                       onPress={() => setPickingSlot(slot)}
+                      disabled={offline}
                       accessibilityRole="button"
                       accessibilityLabel={`Pick a badge for slot ${slot}`}
                       style={({ pressed }) => ({
@@ -257,8 +265,9 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
       <View style={[shared.card, { marginTop: theme.spacing.md }]}>
         <Text style={shared.subheading}>Profile Border</Text>
         <Text style={[shared.caption, shared.mt_xs]}>Select a border for your avatar.</Text>
-        <View role="radiogroup" aria-label="Profile border" style={{ flexDirection: 'row', gap: theme.spacing.lg, marginTop: theme.spacing.md, flexWrap: 'wrap' }}>
-          <BorderSwatch avatarUri={profileAvatarSmallUri(profile.avatar_url)} label="None" selected={!profile.selected_border} unlocked onPress={() => onSetBorder(null)} />
+        <NeedsConnectionNote style={shared.mt_xs} />
+        <View role="radiogroup" aria-label="Profile border" style={{ flexDirection: 'row', gap: theme.spacing.lg, marginTop: theme.spacing.md, flexWrap: 'wrap', opacity: offline ? 0.5 : 1 }}>
+          <BorderSwatch avatarUri={profileAvatarSmallUri(profile.avatar_url)} label="None" selected={!profile.selected_border} unlocked disabled={offline} onPress={() => onSetBorder(null)} />
           {PROFILE_BORDERS.map(border => {
             const unlocked = isBorderUnlocked(border, earned)
             return (
@@ -268,6 +277,7 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
                 borderDef={border}
                 selected={profile.selected_border === border.type}
                 unlocked={unlocked}
+                disabled={offline}
                 onPress={() => onSetBorder(border.type)}
               />
             )
@@ -276,13 +286,13 @@ export function EditProfileForm({ profile, badges, saving, onSave, onSetBorder, 
       </View>
 
       <View style={{ marginTop: theme.spacing.md }}>
-        <Button label="Save profile" onPress={save} loading={saving} disabled={saving} />
+        <Button label="Save profile" onPress={save} loading={saving} disabled={saving} needsConnection="label" testID="profile-save" />
       </View>
 
       <BadgeSlotSheet
         slot={pickingSlot}
         badges={badges}
-        onPick={(badgeType, slot, tier) => onSetBadgeSlot(badgeType, slot, tier)}
+        onPick={(badgeType, slot, tier) => { if (!offline) onSetBadgeSlot(badgeType, slot, tier) }}
         onDismiss={() => setPickingSlot(null)}
       />
     </>

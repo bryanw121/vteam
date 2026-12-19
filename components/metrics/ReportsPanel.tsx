@@ -67,9 +67,9 @@ export function ReportsPanel({ active }: Props) {
             {r.details ? <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.text }}>{`"${r.details}"`}</Text> : null}
             {r.status === 'open' ? (
               <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.sm }}>
-                <Button label="Dismiss" variant="secondary" size="sm" fullWidth={false} onPress={() => void act(r, 'dismiss')} testID={`report-dismiss-${r.id}`} />
-                <Button label="Warn" variant="secondary" size="sm" fullWidth={false} onPress={() => void act(r, 'warn')} testID={`report-warn-${r.id}`} />
-                <Button label="Suspend" variant="danger" size="sm" fullWidth={false} onPress={() => void act(r, 'suspend')} testID={`report-suspend-${r.id}`} />
+                <Button label="Dismiss" variant="secondary" size="sm" fullWidth={false} needsConnection="dim" onPress={() => void act(r, 'dismiss')} testID={`report-dismiss-${r.id}`} />
+                <Button label="Warn" variant="secondary" size="sm" fullWidth={false} needsConnection="dim" onPress={() => void act(r, 'warn')} testID={`report-warn-${r.id}`} />
+                <Button label="Suspend" variant="danger" size="sm" fullWidth={false} needsConnection="dim" onPress={() => void act(r, 'suspend')} testID={`report-suspend-${r.id}`} />
               </View>
             ) : r.resolution_note ? <Text style={s.note}>{r.resolution_note}</Text> : null}
           </MetricCard>

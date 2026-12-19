@@ -34,6 +34,8 @@ import { ScreenState, SheetGrabber } from '../../../../components/ui'
 import { useSheetDrag } from '../../../../hooks/useSheetDrag'
 import type { UserBadge } from '../../../../types'
 import type { ProfileBorderType, BadgeDef } from '../../../../constants'
+import { NeedsConnectionNote } from '../../../../components/ui/NeedsConnectionNote'
+import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
 import { useUrlParam } from '../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../utils/urlViews'
 
@@ -46,6 +48,7 @@ export default function BadgesScreen() {
   const { userId } = useSession()
   const { badges, loading, fetchBadges } = useBadges()
   const me = useMyProfile()
+  const offline = useNeedsConnection()
   const selectedBorder: ProfileBorderType | null = me.profile?.selected_border ?? null
   const [detailDef, setDetailDef] = useState<BadgeDef | null>(null)
   const [detailMounted, setDetailMounted] = useState(false)
@@ -101,7 +104,7 @@ export default function BadgesScreen() {
   }
 
   function saveBorder(border: ProfileBorderType | null) {
-    if (me.isSaving) return
+    if (me.isSaving || offline) return
     void me.updateProfile({ selected_border: border })
   }
 
@@ -174,15 +177,16 @@ export default function BadgesScreen() {
           <Text style={[shared.caption, { marginBottom: theme.spacing.md }]}>
             Unlock borders by earning attendance, hosting, and cheer badges.
           </Text>
+          <NeedsConnectionNote style={{ marginBottom: theme.spacing.sm }} />
 
-          <View role="radiogroup" aria-label="Profile border" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.lg }}>
+          <View role="radiogroup" aria-label="Profile border" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.lg, opacity: offline ? 0.5 : 1 }}>
             <BorderSwatch avatarUri={profileAvatarSmallUri(me.profile?.avatar_url)}
               label="None"
               size="lg"
               unlocked
               selected={!selectedBorder}
               onPress={() => saveBorder(null)}
-              disabled={me.isSaving}
+              disabled={me.isSaving || offline}
             />
             {PROFILE_BORDERS.map(border => (
               <BorderSwatch avatarUri={profileAvatarSmallUri(me.profile?.avatar_url)}
@@ -194,7 +198,7 @@ export default function BadgesScreen() {
                 selected={selectedBorder === border.type}
                 description={border.description}
                 onPress={() => saveBorder(border.type)}
-                disabled={me.isSaving}
+                disabled={me.isSaving || offline}
               />
             ))}
           </View>

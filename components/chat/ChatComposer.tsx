@@ -112,7 +112,7 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
               const shift = e.shiftKey ?? e.nativeEvent?.shiftKey
               if (key === 'Enter' && !shift) {
                 e.preventDefault?.()
-                void c.send()
+                if (!offline) void c.send()
               }
             } : undefined}
           />

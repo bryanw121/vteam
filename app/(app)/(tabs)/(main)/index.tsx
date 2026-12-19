@@ -525,7 +525,7 @@ export default function EventsScreen() {
         extraSection={(
           <>
             <FeedHostRow choices={hostChoiceList} picked={hostFilter} onToggle={key => { filtersTouchedRef.current = true; setHostFilter(toggleHost(hostFilter, key)) }} />
-            <Button label={SAVED_FILTER_COPY.save} variant="ghost" icon="bookmark-outline" disabled={!hasFilters(currentView) || !!savedActive} onPress={startSave} testID="feed-filter-save" />
+            <Button label={SAVED_FILTER_COPY.save} variant="ghost" icon="bookmark-outline" disabled={!hasFilters(currentView) || !!savedActive} onPress={startSave} needsConnection="label" testID="feed-filter-save" />
           </>
         )}
       />

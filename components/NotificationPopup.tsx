@@ -3,6 +3,7 @@ import { SectionList, Modal, Pressable, TouchableOpacity, View } from 'react-nat
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants'
+import { useNeedsConnection } from '../hooks/useNeedsConnection'
 import type { NotificationItem } from '../types'
 import { NotificationRow } from './notifications/NotificationRow'
 import { NotificationSectionHeader } from './notifications/NotificationSectionHeader'
@@ -34,6 +35,7 @@ export function NotificationPopup({
   onMarkAllRead,
   onSeeAll,
 }: Props) {
+  const offline = useNeedsConnection()
   // Today and Earlier (#692), the same rows as the inbox.
   const sections = useMemo(() => inboxSections(items.slice(0, 15), Date.now(), true), [items])
   return (
@@ -78,7 +80,7 @@ export function NotificationPopup({
           </Text>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
             {unreadCount > 0 && (
-              <TouchableOpacity onPress={onMarkAllRead} hitSlop={8}>
+              <TouchableOpacity onPress={onMarkAllRead} disabled={offline} style={offline && { opacity: 0.5 }} hitSlop={8}>
                 <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext, fontWeight: theme.font.weight.medium }}>
                   Read all
                 </Text>

@@ -76,6 +76,8 @@ export const NEEDS_CONNECTION_COPY = {
   comment: 'Comments need a connection',
   vote: 'Voting needs a connection',
   search: 'Search needs a connection',
+  changes: 'Changes need a connection',
+  photo: 'Changing your photo needs a connection',
 } as const
 /** The error screen after a render error (#316). */
 export const CRASH_COPY = {

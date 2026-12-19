@@ -6,6 +6,7 @@ import { Text } from './ui/Text'
 import { SERVER_DOWN_COPY } from '../constants/copy'
 import { theme } from '../constants/theme'
 import { lastAnsweredAt, nextProbeTime, onServerRecovered, probeNow, useServerHealth } from '../lib/serverHealth'
+import { useStatusBarLift } from '../lib/statusBarLift'
 import { cityTime } from '../utils/cityTime'
 
 /** How long "Back online · updated" shows after the connection returns (#556). */
@@ -24,6 +25,8 @@ const BOTTOM_CLEARANCE = 96
 export function ServerStatusBar() {
   const health = useServerHealth()
   const insets = useSafeAreaInsets()
+  // Above a composer pinned to the bottom, so what's typed stays in view (hooks/useLiftStatusBar).
+  const bottom = Math.max(insets.bottom + BOTTOM_CLEARANCE, useStatusBarLift() + theme.spacing.sm)
   const [, setTick] = useState(0)
   const down = health.status === 'down'
   // Back from offline (#556): a short "Back online · updated" while everything refetches.
@@ -52,7 +55,7 @@ export function ServerStatusBar() {
   const body = offline ? saved : retry
   if (!down) {
     return (
-      <View pointerEvents="none" style={[barWrapStyle(insets.bottom), { alignItems: 'center' }]}>
+      <View pointerEvents="none" style={[barWrapStyle(bottom), { alignItems: 'center' }]}>
         <View role="status" aria-live="polite" accessibilityLiveRegion="polite" testID="server-status-back-online" style={backOnlineStyle}>
           <Ionicons name="cloud-done-outline" size={20} color={theme.colors.success} aria-hidden />
           <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.text }}>{SERVER_DOWN_COPY.backOnline}</Text>
@@ -68,7 +71,7 @@ export function ServerStatusBar() {
         position: Platform.OS === 'web' ? ('fixed' as 'absolute') : 'absolute',
         left: theme.spacing.md,
         right: theme.spacing.md,
-        bottom: insets.bottom + BOTTOM_CLEARANCE,
+        bottom,
         alignItems: 'center',
         zIndex: 9000,
       }}
@@ -120,12 +123,12 @@ export function ServerStatusBar() {
   )
 }
 
-function barWrapStyle(bottomInset: number) {
+function barWrapStyle(bottom: number) {
   return {
     position: Platform.OS === 'web' ? ('fixed' as 'absolute') : ('absolute' as const),
     left: theme.spacing.md,
     right: theme.spacing.md,
-    bottom: bottomInset + BOTTOM_CLEARANCE,
+    bottom,
     zIndex: 9000,
   }
 }
