@@ -12,7 +12,7 @@ export const OFFLINE_GAMES_VERSION = 1
 export const OFFLINE_AHEAD_MS = 14 * 24 * 60 * 60 * 1000
 /** A game stays this long after it ends (the drive home, who was there). */
 export const OFFLINE_AFTER_MS = 12 * 60 * 60 * 1000
-/** The whole copy, in characters: under the phone store's file limit (lib/deviceStore) and the issue's 2 MB. */
+/** The whole copy, in characters: under the phone store's file limit (lib/deviceStore) and, with the tournaments' (utils/offlineTournaments), the issue's 2 MB. */
 export const OFFLINE_MAX_CHARS = 250_000
 
 const endOf = (e: Pick<EventWithDetails, 'event_date' | 'duration_minutes'>) => parseEventDate(e.event_date).getTime() + (e.duration_minutes ?? 120) * 60_000

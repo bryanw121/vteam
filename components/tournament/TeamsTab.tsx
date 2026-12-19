@@ -10,6 +10,7 @@ import type { TournamentTeam, TournamentTeamWithRoster } from '../../types'
 import type { TournamentJoinRequestWithRequester } from '../../types'
 import { TeamCard } from './TeamCard'
 import type { TeamCardActions } from '../../types'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { MiniButton, TeamSectionLabel } from './TournamentBits'
 import { ts } from './tournamentStyles'
 
@@ -30,7 +31,11 @@ type Props = {
   onMakeTeams: () => void
 }
 
-export function TeamsTab({ teams, myTeam, viewerId, isCreator, registrationOpen, joinRequests, actions, refreshControl, onSetSeeds, soloMode, onMakeTeams }: Props) {
+export function TeamsTab({ teams, myTeam, viewerId, isCreator: isHost, registrationOpen, joinRequests: requests, actions, refreshControl, onSetSeeds, soloMode, onMakeTeams }: Props) {
+  // No signal (#556): rosters to read, nothing to change.
+  const offline = useNeedsConnection()
+  const isCreator = isHost && !offline
+  const joinRequests = offline ? [] : requests
   const approved = teams.filter(t => t.status === 'registered' && t.is_approved)
   const pending = teams.filter(t => t.status === 'registered' && !t.is_approved)
   const freeAgents = teams.filter(t => t.status === 'free_agent')
@@ -43,7 +48,8 @@ export function TeamsTab({ teams, myTeam, viewerId, isCreator, registrationOpen,
       isOrganizer={isCreator}
       viewerId={viewerId}
       myTeam={myTeam}
-      registrationOpen={registrationOpen}
+      registrationOpen={registrationOpen && !offline}
+      canInvite={!offline}
       joinRequests={joinRequests}
       actions={actions}
     />
@@ -52,7 +58,7 @@ export function TeamsTab({ teams, myTeam, viewerId, isCreator, registrationOpen,
   return (
     <ScrollView contentContainerStyle={ts.scrollContent} showsVerticalScrollIndicator={false} refreshControl={refreshControl}>
       {/* Captain action strip */}
-      {myTeam && myTeam.captain_user_id === viewerId && (
+      {!offline && myTeam && myTeam.captain_user_id === viewerId && (
         <View style={{ marginBottom: 14 }}>
           <Button label="Invite players" icon="person-add-outline" onPress={actions.onInvite} />
         </View>

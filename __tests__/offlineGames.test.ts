@@ -1,6 +1,6 @@
 import { readFileSync } from 'fs'
 import { mergeOfflineGames, OFFLINE_AFTER_MS, OFFLINE_AHEAD_MS, OFFLINE_MAX_CHARS, isMyGame, packOfflineGames, usableOfflineGames } from '../utils/offlineGames'
-import { clearOfflineGames } from '../lib/offlineGamesClear'
+import { clearOfflineCopies } from '../lib/offlineClear'
 import { forgetOfflineGame, offlineGame, offlineGames, saveOfflineGames } from '../lib/offlineGames'
 import { MAX_FILE_BYTES } from '../lib/deviceStore'
 import type { EventWithDetails, OfflineGame } from '../types'
@@ -73,7 +73,7 @@ describe('the copy on the device', () => {
     saveOfflineGames('me', [game('a', HOUR), game('b', 2 * HOUR)], NOW)
     forgetOfflineGame('me', 'a')
     expect(offlineGames('me').map(g => g.event.id)).toEqual(['b'])
-    clearOfflineGames()
+    clearOfflineCopies()
     expect(mockMemory.size).toBe(0)
   })
   it('a damaged copy reads as nothing', () => {
@@ -87,7 +87,7 @@ describe('the copy on the device', () => {
 // Anything kept on the device goes when the viewer signs out and after a crash.
 describe('every device copy is cleared', () => {
   it('on sign-out and after a crash', () => {
-    expect(readFileSync('hooks/useCacheUserScope.ts', 'utf8')).toMatch(/clearOfflineGames\(\)/)
-    expect(readFileSync('lib/crashRecovery.ts', 'utf8')).toMatch(/clearOfflineGames\(\)/)
+    expect(readFileSync('hooks/useCacheUserScope.ts', 'utf8')).toMatch(/clearOfflineCopies\(\)/)
+    expect(readFileSync('lib/crashRecovery.ts', 'utf8')).toMatch(/clearOfflineCopies\(\)/)
   })
 })

@@ -11,7 +11,7 @@ const MAX_GAMES = 20
 
 /**
  * Keep the pages of the viewer's coming games on the device (#556), so they open in a gym with no
- * signal even if the player never opened them before. The work (`keepMyGames`) comes from the event
+ * signal even if the player never opened them before, and then their tournaments. The work (`keepForOffline`) comes from the event
  * page's own chunk: a chunk of its own would share modules with that one, and what two lazy chunks
  * share goes into the web's first load.
  */
@@ -23,7 +23,7 @@ export function useKeepMyGames(mine: MyUpcomingEvent[], userId: string | null): 
     const timer = setTimeout(() => {
       if (isServerDown()) return
       import('../components/event/EventDetailScreen')
-        .then(m => m.keepMyGames(userId, ids ? ids.split(',') : []))
+        .then(m => m.keepForOffline(userId, ids ? ids.split(',') : []))
         .catch(() => { /* next time */ })
     }, KEEP_GAMES_WAIT_MS)
     return () => clearTimeout(timer)

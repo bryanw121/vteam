@@ -7,6 +7,7 @@
  * run-tagged club, so deleting the club removes it all.
  */
 import { test, expect } from '@playwright/test'
+import { MY_TEAM_TOURNAMENTS_SELECT, WHOLE_TOURNAMENT_SELECT } from '../../constants/offlineTournamentSelects'
 import { BUDDY_ID, RUN, daysFromNow, ok, refused, signIn, sweep, type Me } from './helpers'
 
 /** This file's rows (see sweep). */
@@ -101,6 +102,26 @@ test('schedule: one pool with both teams and their game', async () => {
   const after = await ok('matches', () => me.db.from('tournament_matches').select('id').eq('tournament_id', tid)) as { id: string }[]
   expect(after).toHaveLength(1)
   matchId = after[0].id
+})
+
+// The copy the app keeps for when there's no signal (#556) is read in the background, so a select the
+// server refuses would only show as "isn't saved on this device" at a venue.
+test('offline copy: my tournaments, then the whole page in one request', async () => {
+  test.skip(!teamB)
+  const mine = await ok('my tournaments', () => me.db.from('tournament_team_members').select(MY_TEAM_TOURNAMENTS_SELECT)
+    .eq('user_id', me.id).gte('tournament_teams.tournaments.start_date', daysFromNow(0)).eq('tournament_teams.tournaments.id', tid))
+  expect(mine).toMatchObject([{ tournament_teams: { tournaments: { id: tid } } }])
+  const rows = await ok('whole tournament', () => me.db.from('tournaments').select(WHOLE_TOURNAMENT_SELECT)
+    .in('id', [tid]).eq('tournament_comments.is_announcement', true))
+  expect(rows).toHaveLength(1)
+  expect(rows[0]).toMatchObject({
+    title: TITLE, tournament_rules: { winning_score: 21 }, tournament_prizes: [{ place_label: '1st' }], tournament_divisions: [],
+    tournament_matches: [{ match_number: 1, tournament_sets: [] }], tournament_pools: [{ name: 'Pool A' }],
+    tournament_comments: [], // the comment above isn't an announcement
+  })
+  const roster = rows[0].tournament_teams.find((t: { id: string }) => t.id === teamA)
+  expect(roster.tournament_team_members).toMatchObject([{ user_id: me.id, profiles: { id: me.id } }])
+  expect(rows[0].tournament_teams).toHaveLength(2)
 })
 
 test('record a result: the set score and the winner, as the result sheet saves them', async () => {

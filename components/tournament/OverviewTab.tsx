@@ -13,6 +13,8 @@ import type {
   MyTournamentResult, Podium, Tournament, TournamentBracketType, TournamentCommentWithAuthor, TournamentFormat, TournamentPrize, TournamentRules, TournamentTeam, TournamentTeamWithRoster,
 } from '../../types'
 import type { DivisionPodium, PendingInvite } from '../../types'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 import { MiniButton } from './TournamentBits'
 import { Podiums } from './Podiums'
 import { championOf } from '../../lib/tournamentResults'
@@ -71,6 +73,9 @@ const PODIUM_ORDER = [1, 0, 2] // show 2nd left, 1st center, 3rd right
 
 export function OverviewTab(p: Props) {
   const { tournament, rules, prizes, myTeam, isCreator } = p
+  // No signal (#556): the host's tools go, and a player's buttons say they need a connection.
+  const offline = useNeedsConnection()
+  const manages = isCreator && !offline
   const solo = tournament.team_mode === 'solo'
   const soloSignups = solo ? p.teams.filter(t => t.status === 'free_agent').length : 0
   const soloSize = tournament.team_size ?? 6
@@ -90,11 +95,12 @@ export function OverviewTab(p: Props) {
           deadline={tournament.registration_deadline}
           joined={!!myTeam}
           busy={p.signingUp || p.withdrawing}
+          offline={offline}
           onJoin={p.onSignUpSolo}
           onLeave={p.onWithdraw}
         />
       )}
-      {solo && isCreator && soloSignups >= 2 && (
+      {solo && manages && soloSignups >= 2 && (
         <View style={[ts.card, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }]}>
           <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0 }}>
             <Text style={ts.sectionTitle}>{soloSignups} players signed up</Text>
@@ -130,10 +136,10 @@ export function OverviewTab(p: Props) {
             >
               <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.text }}>Manage →</Text>
             </TouchableOpacity>
-            <TouchableOpacity onPress={p.onWithdraw} disabled={p.withdrawing}>
+            <TouchableOpacity onPress={p.onWithdraw} disabled={p.withdrawing || offline} accessibilityRole="button" testID={offline ? 'withdraw-needs-connection' : 'withdraw-team'}>
               {p.withdrawing
                 ? <Spinner size="small" color={theme.colors.error} />
-                : <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.error }}>Withdraw</Text>}
+                : <Text style={{ fontSize: theme.font.size.sm, color: offline ? theme.colors.subtext : theme.colors.error }}>{offline ? NEEDS_CONNECTION_COPY.action : 'Withdraw'}</Text>}
             </TouchableOpacity>
           </View>
         </View>
@@ -141,7 +147,7 @@ export function OverviewTab(p: Props) {
 
       {/* Registration CTA (organizers can enter a team of their own too) */}
       {!solo && !myTeam && p.registrationOpen && (
-        <Button label="Register team" testID="register-team" onPress={p.onRegister} style={{ marginBottom: 12 }} />
+        <Button label={offline ? NEEDS_CONNECTION_COPY.action : 'Register team'} testID="register-team" onPress={p.onRegister} disabled={offline} style={{ marginBottom: 12 }} />
       )}
       {!isCreator && !myTeam && !p.registrationOpen && tournament.status === 'published' && (
         <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.smd, color: theme.colors.subtext, marginBottom: 12, textAlign: 'center' }}>
@@ -169,8 +175,8 @@ export function OverviewTab(p: Props) {
           {p.invites.map(inv => (
             <View key={inv.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 8, borderTopWidth: 1, borderTopColor: theme.colors.border }}>
               <Text style={{ flex: 1, fontSize: theme.font.size.md, color: theme.colors.text }}>Invited to <Text style={{ fontWeight: '600' }}>{inv.team_name}</Text></Text>
-              <MiniButton label="Accept" tone="primary" disabled={p.acceptingInviteId === inv.id} onPress={() => p.onAcceptInvite(inv.id)} />
-              <MiniButton label="Decline" tone="neutral" onPress={() => p.onDeclineInvite(inv.id)} />
+              <MiniButton label="Accept" tone="primary" disabled={offline || p.acceptingInviteId === inv.id} onPress={() => p.onAcceptInvite(inv.id)} />
+              <MiniButton label="Decline" tone="neutral" disabled={offline} onPress={() => p.onDeclineInvite(inv.id)} />
             </View>
           ))}
         </View>
@@ -181,7 +187,7 @@ export function OverviewTab(p: Props) {
         <View style={ts.card}>
           <View style={[ts.rowBetween, { marginBottom: 10 }]}>
             <Text style={ts.sectionTitle}>📢 Announcements</Text>
-            {isCreator && (
+            {manages && (
               <TouchableOpacity hitSlop={8} accessibilityLabel="Post announcement" onPress={p.onAddAnnouncement}>
                 <Ionicons name="add-circle-outline" size={20} color={theme.colors.primaryText} />
               </TouchableOpacity>
@@ -205,7 +211,7 @@ export function OverviewTab(p: Props) {
         <View style={ts.card}>
           <View style={[ts.rowBetween, { marginBottom: 12 }]}>
             <Text style={ts.sectionTitle}>Prize Pool</Text>
-            {isCreator && (
+            {manages && (
               <TouchableOpacity hitSlop={8} accessibilityLabel="Add prize" onPress={p.onAddPrize}>
                 <Ionicons name="add-circle-outline" size={20} color={theme.colors.primaryText} />
               </TouchableOpacity>
@@ -231,7 +237,7 @@ export function OverviewTab(p: Props) {
                     <View style={{ width: '100%', paddingVertical: 5, backgroundColor: theme.colors.borderSoft, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, alignItems: 'center' }}>
                       <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: theme.colors.text }}>{prize.place_label}</Text>
                     </View>
-                    {isCreator && (
+                    {manages && (
                       <TouchableOpacity hitSlop={8} accessibilityLabel="Delete prize" onPress={() => p.onDeletePrize(prize.id, prize.place_label)} style={{ marginTop: 4 }}>
                         <Ionicons name="trash-outline" size={13} color={theme.colors.subtext} />
                       </TouchableOpacity>
@@ -248,7 +254,7 @@ export function OverviewTab(p: Props) {
                 <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: theme.colors.text }}>{prize.place_label}</Text>
                 <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>{prize.description}{prize.amount ? ` · ${prize.amount}` : ''}</Text>
               </View>
-              {isCreator && (
+              {manages && (
                 <TouchableOpacity hitSlop={8} accessibilityLabel="Delete prize" onPress={() => p.onDeletePrize(prize.id, prize.place_label)}>
                   <Ionicons name="trash-outline" size={15} color={theme.colors.subtext} />
                 </TouchableOpacity>
@@ -319,7 +325,7 @@ export function OverviewTab(p: Props) {
       )}
 
       {/* Publish button for draft */}
-      {isCreator && tournament.status === 'draft' && (
+      {manages && tournament.status === 'draft' && (
         <Button label="Publish tournament" testID="publish-tournament" onPress={p.onPublish} loading={p.publishing} />
       )}
     </ScrollView>
@@ -332,12 +338,13 @@ type SoloSignupProps = {
   deadline: string | null
   joined: boolean
   busy: boolean
+  offline: boolean
   onJoin: () => void
   onLeave: () => void
 }
 
 /** "Sign up alone, get placed on a team": how many are in, about how many teams that makes, and Sign up / Leave (#282). */
-function SoloSignupCard({ signups, size, deadline, joined, busy, onJoin, onLeave }: SoloSignupProps) {
+function SoloSignupCard({ signups, size, deadline, joined, busy, offline, onJoin, onLeave }: SoloSignupProps) {
   const teams = soloTeamCount(signups, size)
   const closes = deadline ? cityDateTime(new Date(deadline), { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : null
   return (
@@ -358,7 +365,9 @@ function SoloSignupCard({ signups, size, deadline, joined, busy, onJoin, onLeave
       <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: theme.colors.text, marginBottom: 12 }}>
         {signups} {signups === 1 ? 'player' : 'players'} signed up{teams > 0 ? ` · about ${teams} teams` : ''}
       </Text>
-      {joined ? (
+      {offline ? (
+        <Button label={NEEDS_CONNECTION_COPY.action} variant="secondary" onPress={() => {}} disabled testID="solo-needs-connection" />
+      ) : joined ? (
         <Button label="Leave" variant="secondary" onPress={onLeave} loading={busy} testID="solo-leave" />
       ) : (
         <Button label="Sign up solo" onPress={onJoin} loading={busy} testID="solo-sign-up" />

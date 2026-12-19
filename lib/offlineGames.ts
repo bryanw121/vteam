@@ -1,5 +1,5 @@
 import { deviceStore } from './deviceStore'
-import { OFFLINE_GAMES_KEY } from './offlineGamesClear'
+import { OFFLINE_GAMES_KEY } from './offlineClear'
 import { mergeOfflineGames, packOfflineGames, usableOfflineGames } from '../utils/offlineGames'
 import type { OfflineGame } from '../types'
 
@@ -9,7 +9,7 @@ import type { OfflineGame } from '../types'
  * localStorage and the phone apps in a file (lib/deviceStore).
  *
  * Belongs to one viewer: read only for them, replaced when someone else's is written, deleted on
- * sign-out (hooks/useCacheUserScope) and after a crash (lib/crashRecovery), see lib/offlineGamesClear.
+ * sign-out (hooks/useCacheUserScope) and after a crash (lib/crashRecovery), see lib/offlineClear.
  */
 
 function read(userId: string): OfflineGame[] {

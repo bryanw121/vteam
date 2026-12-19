@@ -1,7 +1,7 @@
 import { Dimensions, Platform } from 'react-native'
 import { removeAllQueries } from './query'
 import { clearQuerySnapshot } from './querySnapshot'
-import { clearOfflineGames } from './offlineGamesClear'
+import { clearOfflineCopies } from './offlineClear'
 import { clearFeedSnapshot } from '../utils/feedSnapshot'
 import { currentScreen, flush, track } from './analytics'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
@@ -14,7 +14,7 @@ import type { CrashReport } from '../types'
  * A crash never sticks (#316). When the error boundary catches a render error:
  * - `noteCrash` records it (`app_crash`, sent at once) and keeps a marker on the
  *   device, so a crash within `CRASH_REPEAT_MS` (utils) counts as a repeat;
- * - `recoverFromCrash` drops every cached read, both device snapshots and the saved games, so a
+ * - `recoverFromCrash` drops every cached read, both device snapshots and the saved games and tournaments, so a
  *   copy saved by an older build (Nov 13: `ads:feed`) can't throw again;
  * - for `SAFE_START_MS` after a crash, the next open seeds nothing from the
  *   device (`isSafeStart`), even if the player never tapped anything.
@@ -92,7 +92,7 @@ export function recoverFromCrash(): void {
   if (marker) writeMarker({ ...marker, recovered: true })
   clearQuerySnapshot()
   clearFeedSnapshot()
-  clearOfflineGames()
+  clearOfflineCopies()
   removeAllQueries()
 }
 

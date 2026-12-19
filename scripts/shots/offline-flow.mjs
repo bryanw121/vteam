@@ -8,6 +8,9 @@
  * - they are still signed in, and nothing kept on the device was deleted (an expired token that
  *   can't be refreshed used to read as a sign-out, which wiped it all);
  * - a game that isn't theirs says it isn't saved, and "See saved games" leads to their games;
+ * - their tournament opens whole too, although they never opened it: "Saved 2 h ago", the schedule
+ *   with every game, the standings, the announcement, and none of the host's tools (they host it);
+ *   one that isn't theirs says it isn't saved and leads to the list; Leagues still lists;
  * - when the connection returns the bar and the chip go and the footer works again, by itself.
  *
  *   node scripts/shots/offline-flow.mjs --dist dist-mock [--out offline-report]
@@ -30,15 +33,18 @@ const SUPABASE = /shotsmock\.supabase\.co/
 const HOUR = 3_600_000
 const MINE = IDS.event.tuesdayIndoor
 const NOT_MINE = IDS.event.coedSixes
+const MY_TOURNAMENT = IDS.tournament.upcoming
+const OTHER_TOURNAMENT = IDS.tournament.shared
 /** supabase-js retries an expired token at startup and again in getSession, up to 30 s each: the old build signed out after 51 s. */
 const TOKEN_GIVES_UP_MS = 62_000
 const failures = []
 let browser
 
-/** Both stored copies as if saved `hours` ago. */
+/** Every stored copy as if saved `hours` ago. */
 const age = (page, { hours, feedHours }) => page.evaluate(([gamesMs, feedMs]) => {
   const edit = (key, fn) => { const v = JSON.parse(localStorage.getItem(key)); fn(v); localStorage.setItem(key, JSON.stringify(v)) }
   edit('vteam.offlineGames', v => v.games.forEach(g => { g.savedAt -= gamesMs }))
+  edit('vteam.offlineTournaments', v => v.tournaments.forEach(t => { t.savedAt -= gamesMs }))
   edit('vteam.feedSnapshot', v => { v.savedAt -= feedMs })
 }, [hours * HOUR, feedHours * HOUR])
 
@@ -52,11 +58,12 @@ try {
     const shot = name => (out ? page.screenshot({ path: `${out}/${surface}-${name}.png` }) : null)
     const shown = (testId, timeout = 20_000) => page.getByTestId(testId).filter({ visible: true }).first().waitFor({ timeout })
     try {
-      // This morning: only Events is opened. The games' pages are kept a little later.
+      // This morning: only Events is opened. The games' and tournaments' pages are kept a little later.
       await installSupabaseMock(page, { now: defaultNow(), signedIn: true, seenIds: loadSeenIds(process.cwd()), relationships: loadRelationships(process.cwd()) })
       await page.goto(`${server.url}/`, { waitUntil: 'load' })
       await shown('event-card', 60_000)
       await page.waitForFunction(id => localStorage.getItem('vteam.offlineGames')?.includes(id), MINE, { timeout: 30_000 })
+      await page.waitForFunction(id => localStorage.getItem('vteam.offlineTournaments')?.includes(id) && localStorage.getItem('vteam.querySnapshot')?.includes('tournaments:list'), MY_TOURNAMENT, { timeout: 15_000 })
       await age(page, { hours: 2, feedHours: 13 })
       // The token expired an hour ago. An init script, because the mock writes a fresh session on every load.
       await page.addInitScript(key => {
@@ -91,7 +98,30 @@ try {
       await shown(`my-event-card-${MINE}`)
       await shot('saved-games')
 
-      // Back outside.
+      // Their tournament, at the venue.
+      await page.goto(`${server.url}/tournament/${MY_TOURNAMENT}`, { waitUntil: 'load' })
+      await shown('event-saved-chip')
+      assert.match(await page.getByTestId('event-saved-chip').first().innerText(), /^Saved 2 h ago$/, `${surface}: the tournament says how old its copy is`)
+      await page.getByText('Check-in opens at 8:30', { exact: false }).first().waitFor({ timeout: 10_000 })
+      await shot('my-tournament')
+      await page.getByTestId('tournament-tab-schedule').click()
+      await shown('tournament-scores-saved')
+      assert.equal(await page.getByText(/^Pool [AB] · Match \d+$/).count(), 12, `${surface}: every game is on the schedule`)
+      assert.equal(await page.locator('[data-testid^="record-result-"], [data-testid="tournament-edit-button"]').count(), 0, `${surface}: nothing to change offline, although they host it`)
+      await shot('my-tournament-schedule')
+      await page.getByTestId('tournament-tab-results').click()
+      await shown('standings-Pool A')
+      await shot('my-tournament-results')
+      await page.goto(`${server.url}/tournament/${OTHER_TOURNAMENT}`, { waitUntil: 'load' })
+      await shown('tournament-not-saved')
+      await shot('tournament-not-saved')
+      await page.getByTestId('tournament-not-saved').getByRole('button').click()
+      await shown(`tournament-row-${MY_TOURNAMENT}`)
+      await page.goto(`${server.url}/leagues`, { waitUntil: 'load' })
+      await shown('external-program-card')
+
+      // Back outside, on their game.
+      await page.goto(`${server.url}/`, { waitUntil: 'load' })
       await page.getByTestId(`my-event-card-${MINE}`).filter({ visible: true }).first().click()
       await shown('join-needs-connection')
       await page.unroute(SUPABASE, refuse)
@@ -118,4 +148,4 @@ if (failures.length) {
   console.error(`Offline: ${failures.length} failed\n- ${failures.join('\n- ')}`)
   process.exit(1)
 }
-console.log('Offline: your games open with no signal, and everything is back when it returns.')
+console.log('Offline: your games and tournaments open with no signal, and everything is back when it returns.')

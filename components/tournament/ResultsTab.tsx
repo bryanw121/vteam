@@ -9,6 +9,7 @@ import type { DivisionPodium, Podium, PoolStandings, StandingRow, Tournament, To
 import { BracketView } from './BracketView'
 import { StandingsTable } from './StandingsTable'
 import { Podiums } from './Podiums'
+import { SavedScoresNote } from './TournamentBits'
 import { ts } from './tournamentStyles'
 import { Spinner } from '../ui/Spinner'
 
@@ -38,6 +39,8 @@ type Props = {
   seeding: boolean
   onSeedBracket: () => void
   onPressMatch?: (match: TournamentMatchRow) => void
+  /** Offline (#556): when the results were read. Null while online. */
+  savedAt: number | null
 }
 
 /** Results: podium, bracket, and standings, plus the organizer's "seed the bracket from pools" step. */
@@ -118,6 +121,8 @@ export function ResultsTab(p: Props) {
           testID={`standings-${t.name}`}
         />
       ))}
+
+      {visible && <SavedScoresNote savedAt={p.savedAt} />}
 
       {!visible && <EmptyState icon="podium-outline" title="Results aren't public yet" body="They appear once the organizer publishes the schedule." />}
     </ScrollView>

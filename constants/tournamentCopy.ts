@@ -91,3 +91,11 @@ export const TOURNAMENT_FORM_COPY = {
   createTitle: 'New tournament.',
   editTitle: 'Edit tournament.',
 } as const
+
+/** With no signal (#556); the words shared with games are SERVER_DOWN_COPY's. */
+export const TOURNAMENT_OFFLINE_COPY = {
+  notSavedTitle: "This tournament isn't saved on this device",
+  notSavedBody: "Tournaments you've signed up for or host are saved for you. This one will load when you're back online.",
+  seeSaved: 'See your tournaments',
+  scoresLater: (age: string) => `Saved ${age}. Newer scores and times come in by themselves when you're back online.`,
+} as const

@@ -2,6 +2,8 @@ import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { theme } from '../../constants'
+import { TOURNAMENT_OFFLINE_COPY } from '../../constants/tournamentCopy'
+import { formatAge } from '../../utils/courts'
 import { profileAvatarSmallUri } from '../../utils'
 import { ProfileAvatar } from '../ProfileAvatar'
 import type { Profile } from '../../types'
@@ -32,6 +34,12 @@ export function ScheduleSectionLabel({ title, count }: { title: string; count: n
       <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>{count} matches</Text>
     </View>
   )
+}
+
+/** Offline (#556), under the schedule and the results: how old they are, and that newer ones come by themselves. */
+export function SavedScoresNote({ savedAt }: { savedAt: number | null }) {
+  if (!savedAt) return null
+  return <Text style={[ts.muted13, { marginTop: 8 }]} testID="tournament-scores-saved">{TOURNAMENT_OFFLINE_COPY.scoresLater(formatAge(Date.now() - savedAt))}</Text>
 }
 
 export function StatusPill({ label, color }: { label: string; color: string }) {

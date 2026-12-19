@@ -5,7 +5,7 @@ import { clearRecentSearches } from './useRecentSearches'
 import { useSession } from '../contexts/session'
 import { clearScrollMemory } from '../utils/scrollMemory'
 import { resetChatReadState } from './useConversations'
-import { clearOfflineGames } from '../lib/offlineGamesClear'
+import { clearOfflineCopies } from '../lib/offlineClear'
 import { discardSeededSnapshot, setSnapshotOwner, snapshotOwner } from '../lib/querySnapshot'
 
 /**
@@ -34,8 +34,8 @@ export function useCacheUserScope(): void {
     const seeded = snapshotOwner()
     if (seeded !== undefined && seeded !== userId) discardSeededSnapshot()
     setSnapshotOwner(userId)
-    // Games kept for no signal (#556): gone as soon as nobody, or somebody else, is signed in.
-    if (!userId || (previous && previous !== userId)) clearOfflineGames()
+    // Games and tournaments kept for no signal (#556): gone as soon as nobody, or somebody else, is signed in.
+    if (!userId || (previous && previous !== userId)) clearOfflineCopies()
     if (previous === undefined || previous === userId) return
     // A join a guest started belongs to whoever was signing in, not to the next person on this device (#229).
     if (previous && !userId) clearPendingAction()

@@ -48,7 +48,7 @@ import { routes } from '../../utils/routes'
 import type { EventDialog } from '../../types'
 
 // Handed to Events through this screen's chunk (hooks/useKeepMyGames says why).
-export { keepMyGames } from '../../hooks/event/offline/keepMyGames'
+export { keepForOffline } from '../../hooks/offline/keepForOffline'
 
 /**
  * Event detail: banner + Details / People / Discussion / Cheers tabs, the RSVP
