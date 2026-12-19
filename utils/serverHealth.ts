@@ -51,8 +51,19 @@ const PROBE_DELAYS_MS = [15_000, 30_000, 60_000, 120_000, 300_000]
  */
 export const WAKE_PROBE_DELAYS_MS = [1_000, 2_000, 4_000]
 
-export function nextProbeDelay(attempt: number, wakeAttempt: number | null = null): number {
+/**
+ * A phone with no connection tries again this often, however long it has been offline (#556): the
+ * app isn't told when signal returns, and the server's backoff left "You're offline" up, with Join
+ * disabled, for up to 5 minutes after it had. A try with no signal never leaves the phone.
+ */
+export const OFFLINE_PROBE_MS = 15_000
+
+/** On a phone, how long after one request fails for the connection to check, instead of waiting for a second one to fail. */
+export const CONFIRM_OFFLINE_MS = 1_000
+
+export function nextProbeDelay(attempt: number, wakeAttempt: number | null = null, phoneOffline = false): number {
   if (wakeAttempt != null && wakeAttempt < WAKE_PROBE_DELAYS_MS.length) return WAKE_PROBE_DELAYS_MS[Math.max(0, wakeAttempt)]
+  if (phoneOffline) return OFFLINE_PROBE_MS
   return PROBE_DELAYS_MS[Math.min(Math.max(attempt, 0), PROBE_DELAYS_MS.length - 1)]
 }
 

@@ -1,8 +1,9 @@
 import React from 'react'
+import { AppState, Platform } from 'react-native'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import {
   classifyRequest, DOWN_AFTER_SECOND_FAILURE_MS, HEALTHY, nextHealth, nextProbeDelay, offlineHealth,
-  HARD_TIMEOUT_MS, READ_TIMEOUT_MS, requestTimeoutMs, WRITE_TIMEOUT_MS,
+  CONFIRM_OFFLINE_MS, HARD_TIMEOUT_MS, OFFLINE_PROBE_MS, READ_TIMEOUT_MS, requestTimeoutMs, WRITE_TIMEOUT_MS,
 } from '../utils/serverHealth'
 import {
   __resetServerHealth, isServerDown, nextProbeTime, onServerRecovered, reportRequest, serverHealth, timedFetch, TIMEOUT_MESSAGE, wake,
@@ -161,6 +162,84 @@ describe('lib/serverHealth (#289)', () => {
     expect(failedWriteMessage({ message: 'duplicate key' })).toBe(GENERIC_ERROR_MESSAGE)
     reportRequest('server')
     expect(failedWriteMessage({ message: 'whatever' })).toBe(SERVER_DOWN_MESSAGE)
+  })
+})
+
+// A phone is never told its connection went or came back, so the app has to find out by itself.
+describe('phones: going offline and coming back (#556)', () => {
+  const realFetch = global.fetch
+  const realOS = Platform.OS
+  let up = false
+  let calls = 0
+  let appState: ((s: string) => void) | null = null
+  const settle = async (ms = 0) => { await act(async () => { jest.advanceTimersByTime(ms); for (let i = 0; i < 10; i++) await Promise.resolve() }) }
+  const setCurrent = (s: string) => Object.defineProperty(AppState, 'currentState', { value: s, configurable: true, writable: true })
+
+  beforeEach(() => {
+    process.env.EXPO_PUBLIC_SUPABASE_URL = 'https://x.supabase.co'
+    process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY = 'k'
+    Platform.OS = 'ios'
+    up = false
+    calls = 0
+    setCurrent('active')
+    jest.spyOn(AppState, 'addEventListener').mockImplementation(((_: string, fn: (s: string) => void) => { appState = fn; return { remove: () => { appState = null } } }) as never)
+    global.fetch = jest.fn(async () => { calls++; if (!up) throw new TypeError('Network request failed'); return { status: 200, text: async () => '' } as unknown as Response }) as unknown as typeof fetch
+  })
+  afterEach(() => { __resetServerHealth(); global.fetch = realFetch; Platform.OS = realOS; setCurrent('active'); jest.restoreAllMocks() })
+
+  it('one failed request is enough to say offline, a second later', async () => {
+    reportRequest('network')
+    expect(isServerDown()).toBe(false)
+    await settle(CONFIRM_OFFLINE_MS)
+    expect(serverHealth()).toMatchObject({ status: 'down', cause: 'network' })
+  })
+
+  it('a blip says nothing: the check gets an answer', async () => {
+    reportRequest('network')
+    up = true
+    await settle(CONFIRM_OFFLINE_MS)
+    expect(serverHealth()).toBe(HEALTHY)
+  })
+
+  it('however long it was offline, it notices the connection within 15 s', async () => {
+    reportRequest('network')
+    await settle(CONFIRM_OFFLINE_MS)
+    for (let i = 0; i < 80; i++) await settle(OFFLINE_PROBE_MS) // 20 minutes
+    expect(isServerDown()).toBe(true)
+    up = true
+    await settle(OFFLINE_PROBE_MS)
+    expect(isServerDown()).toBe(false)
+  })
+
+  it('opening the app again checks at once, and it asks nothing in the background', async () => {
+    reportRequest('network')
+    await settle(CONFIRM_OFFLINE_MS)
+    setCurrent('background')
+    const before = calls
+    await settle(10 * 60_000)
+    expect(calls).toBe(before)
+    up = true
+    setCurrent('active')
+    act(() => appState?.('active'))
+    await settle()
+    expect(calls).toBe(before + 1)
+    expect(isServerDown()).toBe(false)
+  })
+
+  it("a server that isn't answering still gets the long backoff, on phones too", () => {
+    expect(nextProbeDelay(9, null, false)).toBe(300_000)
+    reportRequest('timeout')
+    reportRequest('timeout')
+    expect(serverHealth().cause).toBe('server')
+    expect(nextProbeTime()).toBe(T0 + 15_000)
+  })
+
+  it('a browser keeps the backoff: there, a blocked answer also reads as the network, and it has its own online event', async () => {
+    Platform.OS = 'web'
+    reportRequest('network')
+    await settle(CONFIRM_OFFLINE_MS)
+    expect(calls).toBe(0)
+    expect(isServerDown()).toBe(false)
   })
 })
 
