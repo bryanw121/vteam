@@ -9,7 +9,11 @@ import { NeedsConnectionNote } from '../../../../components/ui/NeedsConnectionNo
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { shared, theme } from '../../../../constants'
 import { profileAvatarSmallUri, profileDisplayName } from '../../../../utils'
+import { hitV } from '../../../../utils/hitArea'
 import { Spinner } from '../../../../components/ui/Spinner'
+
+/** 44-pt tap target around the Unblock pill, drawn about 31 pt tall. */
+const UNBLOCK_HIT = hitV(31)
 
 /** "Unknown" for a missing profile; otherwise the shared member display name. */
 function displayName(p: { first_name: string | null; last_name: string | null; username: string } | null) {
@@ -105,17 +109,18 @@ export default function SilencedPeopleScreen() {
                     disabled={offline}
                     accessibilityRole="button"
                     testID="unblock"
-                    style={({ pressed }) => ({
+                    style={({ pressed }) => [UNBLOCK_HIT, { opacity: offline ? 0.5 : pressed ? 0.75 : 1 }]}
+                  >
+                    <View style={{
                       paddingVertical: theme.spacing.sm,
                       paddingHorizontal: theme.spacing.md,
                       borderRadius: theme.radius.md,
                       backgroundColor: theme.colors.primary + '18',
-                      opacity: offline ? 0.5 : pressed ? 0.75 : 1,
-                    })}
-                  >
-                    <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText }}>
-                      Unblock
-                    </Text>
+                    }}>
+                      <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText }}>
+                        Unblock
+                      </Text>
+                    </View>
                   </Pressable>
                 </View>
               )
