@@ -1,21 +1,18 @@
 import { supabase } from '../../../lib/supabase'
-import {
-  COMMENT_SELECT, DIVISION_COLUMNS, MATCH_COLUMNS, matchFromRow, myTeamOf, POOL_SELECT, poolFromRow, PRIZE_COLUMNS, RULES_COLUMNS, TEAMS_WITH_ROSTER_SELECT, teamFromRow,
-  TOURNAMENT_COLUMNS,
-} from '../api'
+import { DATED_TOURNAMENT_SELECT, MY_TEAM_TOURNAMENTS_SELECT, WHOLE_TOURNAMENT_SELECT } from '../../../constants/offlineTournamentSelects'
+import { matchFromRow, myTeamOf, poolFromRow, teamFromRow } from '../api'
 import type {
   OfflineTournament, SetScore, Tournament, TournamentCommentWithAuthor, TournamentDivisionRow, TournamentPrize, TournamentRules, TournamentTeam,
 } from '../../../types'
 
-const DATED = 'id, start_date, status'
 type Dated = Pick<Tournament, 'id' | 'start_date' | 'status'>
 
 /** The tournaments the viewer hosts or has a team in (a solo sign-up is one) that started after `since`. */
 export async function fetchMyTournaments(userId: string, since: string): Promise<Dated[]> {
   const [teams, hosted] = await Promise.all([
-    supabase.from('tournament_team_members').select(`tournament_teams!inner(tournaments!inner(${DATED}))`)
+    supabase.from('tournament_team_members').select(MY_TEAM_TOURNAMENTS_SELECT)
       .eq('user_id', userId).gte('tournament_teams.tournaments.start_date', since).limit(25),
-    supabase.from('tournaments').select(DATED).eq('created_by', userId).gte('start_date', since).limit(25),
+    supabase.from('tournaments').select(DATED_TOURNAMENT_SELECT).eq('created_by', userId).gte('start_date', since).limit(25),
   ])
   const error = teams.error ?? hosted.error
   if (error) throw error
@@ -23,16 +20,6 @@ export async function fetchMyTournaments(userId: string, since: string): Promise
   return [...new Map([...joined, ...(hosted.data as Dated[])].map(t => [t.id, t])).values()]
 }
 
-const WHOLE_SELECT = `
-  ${TOURNAMENT_COLUMNS},
-  tournament_rules(${RULES_COLUMNS}, phase_rules),
-  tournament_prizes(${PRIZE_COLUMNS}),
-  tournament_teams(${TEAMS_WITH_ROSTER_SELECT}),
-  tournament_matches(${MATCH_COLUMNS}),
-  tournament_pools(${POOL_SELECT}),
-  tournament_divisions(${DIVISION_COLUMNS}),
-  tournament_comments(${COMMENT_SELECT})
-`
 type WholeRow = Tournament & {
   tournament_rules: TournamentRules | TournamentRules[] | null
   tournament_prizes: TournamentPrize[]
@@ -48,7 +35,7 @@ const byCreated = (a: { created_at: string }, b: { created_at: string }) => a.cr
 
 /** The tournament page's reads for several tournaments, in one request however many there are. */
 export async function fetchWholeTournaments(ids: string[], userId: string): Promise<OfflineTournament[]> {
-  const { data, error } = await supabase.from('tournaments').select(WHOLE_SELECT)
+  const { data, error } = await supabase.from('tournaments').select(WHOLE_TOURNAMENT_SELECT)
     .in('id', ids).eq('tournament_comments.is_announcement', true)
   if (error) throw error
   const savedAt = Date.now()
