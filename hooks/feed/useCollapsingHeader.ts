@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Animated, Easing, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native'
-import { COLLAPSED_BAR_HEIGHT, HEADER_SLIDE_MS, feedScrollY, headerAway, headerHeightChanged, headerSlide, nextHidden, scrollDirection, snapTarget } from '../../utils/collapsingHeader'
+import { COLLAPSED_BAR_HEIGHT, HEADER_SLIDE_MS, clampOrigin, feedScrollY, headerAway, headerHeightChanged, headerSlide, hiddenAfterResize, nextHidden, scrollDirection, snapTarget } from '../../utils/collapsingHeader'
 
 /**
  * The Events header that collapses with the feed on phones (Dec 5 2026; rules in
@@ -28,11 +28,14 @@ export function useCollapsingHeader() {
   }, [])
   const settleTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Points of the header scrolled away, 0..height, computed natively from the scroll.
+  // Points of the header scrolled away, 0..height, computed natively from the scroll. A clamp starts at
+  // its input's value, so a new one (a new height) takes off where the feed is, less what is hidden now:
+  // without that, a header that changed height mid-feed (a banner arriving or dismissed) vanished.
   const hidden = useMemo((): Animated.AnimatedInterpolation<number> | Animated.Value | Animated.AnimatedDiffClamp => {
     if (height <= 0) return new Animated.Value(0)
     const y = scrollY.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolateLeft: 'clamp' })
-    return Animated.diffClamp(Animated.add(y, nudge), 0, height)
+    const origin = clampOrigin(lastY.current, nudgeTotal.current, hiddenNow.current)
+    return Animated.diffClamp(Animated.add(Animated.add(y, nudge), -origin), 0, height)
   }, [height, scrollY, nudge])
 
   const translateY = useMemo(() => Animated.multiply(hidden, -1), [hidden])
@@ -88,8 +91,9 @@ export function useCollapsingHeader() {
   const onHeaderLayout = useCallback((e: LayoutChangeEvent) => {
     const h = headerSlide(e.nativeEvent.layout.height)
     if (headerHeightChanged(heightRef.current, h)) {
-      // A new clamp starts fully shown: keep the copy in step.
-      noteHidden(0)
+      const hiddenNext = hiddenAfterResize(hiddenNow.current, heightRef.current, h)
+      heightRef.current = h
+      noteHidden(hiddenNext)
       setHeight(h)
     }
   }, [noteHidden])

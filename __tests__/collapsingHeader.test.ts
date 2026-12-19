@@ -1,5 +1,5 @@
 import { theme } from '../constants/theme'
-import { FEED_CARD_ELEVATIONS, headerAway, headerHeightChanged, headerSlide, headerElevation, collapsedBarOpacity, feedScrollY, nextHidden, scrollDirection, snapTarget } from '../utils/collapsingHeader'
+import { FEED_CARD_ELEVATIONS, headerAway, headerHeightChanged, headerSlide, headerElevation, clampOrigin, collapsedBarOpacity, feedScrollY, hiddenAfterResize, nextHidden, scrollDirection, snapTarget } from '../utils/collapsingHeader'
 
 const H = 220
 
@@ -97,5 +97,19 @@ describe('a header whose height is not a whole number', () => {
     expect(headerHeightChanged(212, 211)).toBe(false)
     expect(headerHeightChanged(212, 180)).toBe(true)
     expect(headerHeightChanged(212, 0)).toBe(false)
+  })
+})
+
+describe('a header that changes height mid-feed', () => {
+  it('stays away if it was away, and as it was if it was showing', () => {
+    expect(hiddenAfterResize(H, H, H + 60)).toBe(H + 60)
+    expect(hiddenAfterResize(H, H, H - 60)).toBe(H - 60)
+    expect(hiddenAfterResize(0, H, H + 60)).toBe(0)
+    expect(hiddenAfterResize(0, 0, H)).toBe(0)
+  })
+
+  it('starts the new clamp where the header is, however far down the feed', () => {
+    expect(1500 + -220 - clampOrigin(1500, -220, 0)).toBe(0)
+    expect(1500 + -220 - clampOrigin(1500, -220, H)).toBe(H)
   })
 })

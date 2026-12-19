@@ -8,6 +8,12 @@ tags: [guest]
 - launchApp:
     clearState: true
 - runFlow: _ready.yaml
+# The games, not only the header: the pills show while the feed still loads, and a swipe over a feed
+# with nothing to scroll does nothing (iPhone run 50458248955, Dec 19 2026: the list never moved).
+- extendedWaitUntil:
+    visible:
+      id: feed-day-.*
+    timeout: 60000
 - assertVisible:
     id: upcoming-days-strip
 - swipe:
