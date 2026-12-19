@@ -3,6 +3,7 @@ import { View, ScrollView, TouchableOpacity } from 'react-native'
 import { Text } from '../ui/Text'
 import { RefreshControl } from '../RefreshControl'
 import { shared, theme } from '../../constants'
+import { SERVER_DOWN_COPY } from '../../constants/copy'
 import type { MentionUser } from '../../types'
 import type { EventCommentsApi, EventData } from '../../types'
 import { profileDisplayName } from '../../utils'
@@ -96,7 +97,7 @@ export function DiscussionTab({
           </View>
         ) : comments.length === 0 ? (
           <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={shared.caption}>No messages yet. Be the first to comment.</Text>
+            <Text style={shared.caption}>{data.commentsFailed ? SERVER_DOWN_COPY.commentsOffline : 'No messages yet. Be the first to comment.'}</Text>
           </View>
         ) : (
           <View style={{ gap: theme.spacing.xs }}>

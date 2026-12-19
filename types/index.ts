@@ -495,6 +495,15 @@ export type FeedSnapshot = {
   months: Record<string, EventWithDetails[]>
 }
 
+/** One of the viewer's games kept for when there's no signal (#556, lib/offlineGames). `savedAt`: when it was read from the server. */
+export type OfflineGame = {
+  savedAt: number
+  event: EventWithDetails
+  guests: EventGuest[]
+  cohosts: EventCohostWithProfile[]
+}
+export type OfflineGames = { v: 1; owner: string; games: OfflineGame[] }
+
 /** Last visit's per-viewer reads kept on the device (lib/querySnapshot): cache key → data. */
 export type QuerySnapshot = {
   v: 2
@@ -3297,6 +3306,8 @@ export type EventHeroProps = {
   event: EventWithDetails
   /** Native: the status bar's height, so the cover runs under it and its text clears the floating buttons. */
   topInset?: number
+  /** Offline (#556): when this copy was read, for the "Saved 2 h ago" chip. Null while online. */
+  savedAt?: number | null
 }
 export type EventWhenWhereProps = {
   event: EventWithDetails

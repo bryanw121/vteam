@@ -1,0 +1,121 @@
+#!/usr/bin/env node
+/**
+ * No signal (#556), in the real web export: a player who opened vteam this morning opens it again
+ * in a gym with no connection, hours later, with a sign-in token that has expired.
+ *
+ * - their game opens whole, although they never opened its page: "You're offline", "Saved 2 h ago",
+ *   and neither Join nor Leave, only "Needs a connection";
+ * - they are still signed in, and nothing kept on the device was deleted (an expired token that
+ *   can't be refreshed used to read as a sign-out, which wiped it all);
+ * - a game that isn't theirs says it isn't saved, and "See saved games" leads to their games;
+ * - when the connection returns the bar and the chip go and the footer works again, by itself.
+ *
+ *   node scripts/shots/offline-flow.mjs --dist dist-mock [--out offline-report]
+ */
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { launchChromium, parseArgs } from './capture.mjs'
+import { serveDist } from './lib/server.mjs'
+import { AUTH_STORAGE_KEY, installSupabaseMock } from './lib/supabaseMock.mjs'
+import { loadRelationships, loadSeenIds } from './lib/schema.mjs'
+import { defaultNow, TIME_ZONE } from './fixtures/time.mjs'
+import { IDS } from './fixtures/index.mjs'
+
+const args = parseArgs(process.argv.slice(2))
+const out = args.out ? resolve(args.out) : null
+if (out) await mkdir(out, { recursive: true })
+const server = await serveDist(resolve(args.dist || 'dist'))
+const SUPABASE = /shotsmock\.supabase\.co/
+const HOUR = 3_600_000
+const MINE = IDS.event.tuesdayIndoor
+const NOT_MINE = IDS.event.coedSixes
+/** supabase-js retries an expired token at startup and again in getSession, up to 30 s each: the old build signed out after 51 s. */
+const TOKEN_GIVES_UP_MS = 62_000
+const failures = []
+let browser
+
+/** Both stored copies as if saved `hours` ago. */
+const age = (page, { hours, feedHours }) => page.evaluate(([gamesMs, feedMs]) => {
+  const edit = (key, fn) => { const v = JSON.parse(localStorage.getItem(key)); fn(v); localStorage.setItem(key, JSON.stringify(v)) }
+  edit('vteam.offlineGames', v => v.games.forEach(g => { g.savedAt -= gamesMs }))
+  edit('vteam.feedSnapshot', v => { v.savedAt -= feedMs })
+}, [hours * HOUR, feedHours * HOUR])
+
+try {
+  browser = await launchChromium()
+  for (const surface of ['phone', 'desktop']) {
+    const context = await browser.newContext(surface === 'phone'
+      ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, timezoneId: TIME_ZONE }
+      : { viewport: { width: 1280, height: 900 }, timezoneId: TIME_ZONE })
+    const page = await context.newPage()
+    const shot = name => (out ? page.screenshot({ path: `${out}/${surface}-${name}.png` }) : null)
+    const shown = (testId, timeout = 20_000) => page.getByTestId(testId).filter({ visible: true }).first().waitFor({ timeout })
+    try {
+      // This morning: only Events is opened. The games' pages are kept a little later.
+      await installSupabaseMock(page, { now: defaultNow(), signedIn: true, seenIds: loadSeenIds(process.cwd()), relationships: loadRelationships(process.cwd()) })
+      await page.goto(`${server.url}/`, { waitUntil: 'load' })
+      await shown('event-card', 60_000)
+      await page.waitForFunction(id => localStorage.getItem('vteam.offlineGames')?.includes(id), MINE, { timeout: 30_000 })
+      await age(page, { hours: 2, feedHours: 13 })
+      // The token expired an hour ago. An init script, because the mock writes a fresh session on every load.
+      await page.addInitScript(key => {
+        const v = JSON.parse(localStorage.getItem(key))
+        localStorage.setItem(key, JSON.stringify({ ...v, expires_at: Math.floor(Date.now() / 1000) - 3600 }))
+      }, AUTH_STORAGE_KEY)
+      const refreshes = []
+      page.on('request', r => { if (/auth\/v1\/token/.test(r.url())) refreshes.push(r.url()) })
+
+      // In the gym: the server can't be reached. (The app's own files still load: on phones they are installed.)
+      const refuse = route => route.abort('internetdisconnected')
+      await page.route(SUPABASE, refuse)
+      await page.goto(`${server.url}/event/${MINE}`, { waitUntil: 'load' })
+      await shown('event-hero-title')
+      await shown('server-status-bar')
+      await shown('event-saved-chip')
+      assert.match(await page.getByTestId('event-saved-chip').first().innerText(), /^Saved 2 h ago$/, `${surface}: the cover says how old the copy is`)
+      await shown('join-needs-connection')
+      assert.equal(await page.getByTestId('join-event').count() + await page.getByTestId('leave-event').count(), 0, `${surface}: no Join or Leave offline`)
+      // supabase-js retries the token refresh for about a minute, then answers "no session": wait that
+      // out (once, it's slow). Before #556 the app then signed the player out and deleted the copies.
+      if (surface === 'phone') await page.waitForTimeout(TOKEN_GIVES_UP_MS)
+      await shown('event-saved-chip', 1_000)
+      assert.ok(refreshes.length > 0, `${surface}: the token really was expired (a refresh was tried)`)
+      assert.ok(await page.evaluate(() => !!localStorage.getItem('vteam.offlineGames')), `${surface}: the saved games are still on the device`)
+      await shot('my-game')
+
+      await page.goto(`${server.url}/event/${NOT_MINE}`, { waitUntil: 'load' })
+      await shown('event-not-saved')
+      await shot('not-saved')
+      await page.getByTestId('event-not-saved').getByRole('button').click()
+      await shown(`my-event-card-${MINE}`)
+      await shot('saved-games')
+
+      // Back outside.
+      await page.getByTestId(`my-event-card-${MINE}`).filter({ visible: true }).first().click()
+      await shown('join-needs-connection')
+      await page.unroute(SUPABASE, refuse)
+      await page.evaluate(() => window.dispatchEvent(new Event('online')))
+      // Reads wait for the token refresh, whose last retries are up to 13 s apart.
+      // (This game has an unpaid spot in the fixtures, so its footer may say "Give up spot" for Leave.)
+      await page.locator('[data-testid="leave-event"], [data-testid="give-up-spot"]').filter({ visible: true }).first().waitFor({ timeout: 45_000 })
+      await page.getByTestId('server-status-bar').waitFor({ state: 'detached', timeout: 10_000 })
+      assert.equal(await page.getByTestId('event-saved-chip').count(), 0, `${surface}: no "Saved" chip once online`)
+      console.log(`  ${surface}: ok`)
+    } catch (e) {
+      failures.push(`${surface}: ${e instanceof Error ? e.message : e}`)
+      await shot('failed')
+    } finally {
+      await context.close()
+    }
+  }
+} finally {
+  await browser?.close()
+  await server.close()
+}
+
+if (failures.length) {
+  console.error(`Offline: ${failures.length} failed\n- ${failures.join('\n- ')}`)
+  process.exit(1)
+}
+console.log('Offline: your games open with no signal, and everything is back when it returns.')

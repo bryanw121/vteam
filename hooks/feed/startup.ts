@@ -7,7 +7,8 @@ import { getQueryData, invalidate, setQueryData } from '../../lib/query'
 import { isSafeStart } from '../../lib/crashRecovery'
 import { markFeedReady } from '../../lib/firstScreen'
 import { addMonths, monthKeyFromIso } from '../../utils/monthKeys'
-import { readFeedSnapshot, SNAPSHOT_MONTHS, writeFeedSnapshot } from '../../utils/feedSnapshot'
+import { serverHealth, subscribeServerHealth } from '../../lib/serverHealth'
+import { readFeedSnapshot, readOfflineFeed, SNAPSHOT_MONTHS, writeFeedSnapshot } from '../../utils/feedSnapshot'
 import { FEED_PREFIX, feedMonthKey, feedState, withMonths } from './state'
 import type { AnalyticsProps, EventWithDetails } from '../../types'
 
@@ -66,6 +67,29 @@ export function seedFromSnapshot(): void {
   feedState.requestedMonths = withMonths(feedState.requestedMonths, months)
   feedState.owner = snap.owner
 }
+
+/**
+ * No connection and nothing to show (#556): the feed saved on the last visit, up to a week old, so
+ * "See saved games" has games. Dated when it was read, so it refetches once the connection is back.
+ */
+export function seedOfflineFeed(): void {
+  if (isSafeStart()) return
+  const snap = readOfflineFeed()
+  if (!snap || (feedState.owner !== undefined && feedState.owner !== snap.owner)) return
+  const missing = Object.keys(snap.months).filter(m => getQueryData(feedMonthKey(m)) === undefined)
+  if (missing.length === 0) return
+  if (feedState.owner === undefined) feedState.owner = snap.owner
+  feedState.requestedMonths = withMonths(feedState.requestedMonths, missing)
+  missing.forEach(m => setQueryData(feedMonthKey(m), snap.months[m], { fetchedAt: snap.savedAt }))
+}
+
+let wasOffline = false
+subscribeServerHealth(() => {
+  const h = serverHealth()
+  const offline = h.status === 'down' && h.cause === 'network'
+  if (offline && !wasOffline) seedOfflineFeed()
+  wasOffline = offline
+})
 
 let snapshotTimer: ReturnType<typeof setTimeout> | null = null
 

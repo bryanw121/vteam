@@ -1,15 +1,14 @@
 What's new to try:
 
+- No signal at the gym? Games you're going to or hosting still open, marked with how old the copy is, and you stay signed in.
 - New tournament's last step shows the cover players will see.
 - Fixed on phones: Events could say "No upcoming games" near the end of a month. It now goes on to next month.
 - Fixed on phones: the top of Events could vanish when a notice came or went while you scrolled.
 - Fixed on phones: Find a game, and links to a tab, open the right tab.
-- Search finds leagues, tournaments and players by name.
 - Fixed: hiding a game could make your saved Events filters disappear.
 - Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.
 - iPhone: the home screen widget lists today's outside sessions too, and stays current as games start.
 - Fixed: the iPhone app closing as soon as it opened.
-- On phones, the bell on Events opens your full inbox.
 - New club, Edit club and New tournament now look like the New game form: one card per field with its label on top, so every form fills in the same way.
 - See how far each game is: when you allow location, cards say "6.8 mi", and Filter has a Distance choice (within 5, 10 or 25 miles). Your location stays on your phone.
 - iPhone home screen widget: your next game, and games near you today. Long-press your home screen, tap +, and add VTeam.

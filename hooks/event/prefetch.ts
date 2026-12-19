@@ -3,7 +3,7 @@ import { intentPrefetchProps } from '../../lib/prefetchIntent'
 import { STALE } from '../../constants/cache'
 import { eventKeys } from './keys'
 import { getSessionUser } from '../../lib/sessionUser'
-import { fetchEventCohosts, fetchEventComments, fetchEventDetail, fetchEventGuests } from './useEventData'
+import { fetchEventCohosts, fetchEventComments, fetchEventDetail, fetchEventGuests } from './api'
 
 /**
  * Start the event page's requests before the tap completes: once a press has

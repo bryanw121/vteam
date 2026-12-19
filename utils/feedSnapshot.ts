@@ -17,6 +17,8 @@ const VERSION = 1
 export const SNAPSHOT_MONTHS = 2
 /** Older snapshots are dropped rather than shown. Matches EXTERNAL_SESSION_MAX_AGE_MS, so outside sessions are never shown older than the feed would allow. */
 export const SNAPSHOT_MAX_AGE_MS = 12 * 60 * 60 * 1000
+/** With no connection an older copy is better than an empty screen (#556), for this long. */
+export const OFFLINE_FEED_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000
 /** Never let a large feed fill the origin's storage quota. */
 const MAX_BYTES = 400_000
 
@@ -26,10 +28,10 @@ function storage(): DeviceStore | null {
 }
 
 /** Pure validity check (unit tested). */
-export function usableSnapshot(raw: unknown, now = Date.now()): FeedSnapshot | null {
+export function usableSnapshot(raw: unknown, now = Date.now(), maxAgeMs = SNAPSHOT_MAX_AGE_MS): FeedSnapshot | null {
   if (!raw || typeof raw !== 'object') return null
   const s = raw as Partial<FeedSnapshot>
-  if (s.v !== VERSION || typeof s.savedAt !== 'number' || now - s.savedAt > SNAPSHOT_MAX_AGE_MS) return null
+  if (s.v !== VERSION || typeof s.savedAt !== 'number' || now - s.savedAt > maxAgeMs) return null
   if (!(s.owner === null || typeof s.owner === 'string')) return null
   if (!s.months || typeof s.months !== 'object') return null
   const months = Object.entries(s.months).filter(([m, rows]) => /^\d{4}-\d{2}$/.test(m) && Array.isArray(rows))
@@ -41,6 +43,25 @@ export function readFeedSnapshot(): FeedSnapshot | null {
   try {
     const raw = storage()?.getItem(STORAGE_KEY)
     return raw ? usableSnapshot(JSON.parse(raw)) : null
+  } catch {
+    return null
+  }
+}
+
+/**
+ * The copy to show while offline when it is too old to open on (#556): up to a week old, with only
+ * vteam's games once outside sessions are past the age the feed allows them.
+ */
+export function offlineFeed(raw: unknown, now = Date.now()): FeedSnapshot | null {
+  const snap = usableSnapshot(raw, now, OFFLINE_FEED_MAX_AGE_MS)
+  if (!snap || now - snap.savedAt <= SNAPSHOT_MAX_AGE_MS) return snap
+  return { ...snap, months: Object.fromEntries(Object.entries(snap.months).map(([m, rows]) => [m, rows.filter(e => !e._external)])) }
+}
+
+export function readOfflineFeed(): FeedSnapshot | null {
+  try {
+    const raw = storage()?.getItem(STORAGE_KEY)
+    return raw ? offlineFeed(JSON.parse(raw)) : null
   } catch {
     return null
   }

@@ -5,6 +5,8 @@ import { HOSTED_ON_VTEAM, shared, theme } from '../../constants'
 import type { EventHeroProps } from '../../types'
 import { ClubPaint } from '../club/ClubPaint'
 import { clubStyleOf } from '../../utils/clubStyle'
+import { SERVER_DOWN_COPY } from '../../constants/copy'
+import { formatAge } from '../../utils/courts'
 
 const EVENT_HOSTED_BY = (club: string) => `Hosted by ${club}`
 
@@ -16,7 +18,7 @@ export const EVENT_HERO_TOP = 72
  * edge, with "Hosted on vteam · <type>" and the title. When, where and who are on
  * the Details tab right under it (EventSummary).
  */
-export function EventHero({ event, topInset = 0 }: EventHeroProps) {
+export function EventHero({ event, topInset = 0, savedAt = null }: EventHeroProps) {
   const typeTags = (event.event_tags ?? [])
     .filter(et => et.tags.category === 'event_type')
     .sort((a, b) => a.tags.display_order - b.tags.display_order)
@@ -28,7 +30,7 @@ export function EventHero({ event, topInset = 0 }: EventHeroProps) {
   const label = [host, ...typeTags.map(et => et.tags.name)].join(' · ')
 
   return (
-    <CoverHero color={cover} chip={label} title={event.title} topInset={topInset} titleTestID="event-hero-title">
+    <CoverHero color={cover} chip={label} title={event.title} topInset={topInset} titleTestID="event-hero-title" note={savedAt ? SERVER_DOWN_COPY.savedAgo(formatAge(Date.now() - savedAt)) : null}>
       {club ? <ClubPaint colors={club.colors} layout={club.layout} /> : null}
     </CoverHero>
   )
@@ -39,10 +41,12 @@ export function EventHero({ event, topInset = 0 }: EventHeroProps) {
  * The event page and the tournament page (#623) both open on it, so the two read as one app.
  * `children` draws under the rings (a club's paint).
  */
-export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipTestID, children }: {
+export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipTestID, note, children }: {
   color: string
   chip: string
   chipTestID?: string
+  /** A second, quieter chip above the title: how old this copy is while offline (#556). */
+  note?: string | null
   title: string
   topInset?: number
   titleTestID?: string
@@ -56,6 +60,11 @@ export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipT
       <View style={shared.eventHeroChip}>
         <Text testID={chipTestID} style={[shared.eventHeroChipText, { color }]}>{chip}</Text>
       </View>
+      {note ? (
+        <View style={shared.eventHeroNote} testID="event-saved-chip">
+          <Text style={shared.eventHeroNoteText}>{note}</Text>
+        </View>
+      ) : null}
       <Text testID={titleTestID} style={shared.eventHeroTitle}>{title}</Text>
     </View>
   )
