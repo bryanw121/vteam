@@ -4,12 +4,8 @@ import { resolve } from 'path'
 import { act, fireEvent, render } from '@testing-library/react-native'
 import { __resetQueryCache, getQueryData, prefetchQuery, setQueryData, useQuery } from '../lib/query'
 import { eventKeys } from '../hooks/event/keys'
-import {
-  EVENT_COMMENTS_PAGE,
-  fetchEventComments,
-  fetchEventCommentsPage,
-  useEventData,
-} from '../hooks/event/useEventData'
+import { EVENT_COMMENTS_PAGE, fetchEventComments, fetchEventCommentsPage } from '../hooks/event/api'
+import { useEventData } from '../hooks/event/useEventData'
 import { PRESS_INTENT_MS, prefetchEventDetail } from '../hooks/event/prefetch'
 import { EventCard } from '../components/EventCard'
 import { EVENT_DETAIL_COLUMNS, EVENT_EDIT_SELECT } from '../constants/selects'

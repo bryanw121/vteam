@@ -1,6 +1,6 @@
 import React, { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import type { Session } from '@supabase/supabase-js'
-import { readStoredSession, supabase } from '../lib/supabase'
+import { loadStoredSession, readStoredSession, supabase } from '../lib/supabase'
 import type { SessionState } from '../types'
 
 const SessionContext = createContext<SessionState>({
@@ -32,14 +32,31 @@ export function SessionProvider({ children }: { children: React.ReactNode }) {
       setSession(stored)
       setLoading(false)
     }
-    supabase.auth.getSession().then(({ data }) => {
+    /** Bumped by every answer, so a slow look at storage never overwrites a newer one. */
+    let answers = 0
+    const settle = (next: Session | null) => {
       if (!active) return
-      setSession(data.session)
-      setLoading(false)
-    })
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, next) => {
+      answers++
       setSession(next)
       setLoading(false)
+    }
+    // "No session" at startup can also mean the saved token couldn't be refreshed without a
+    // connection (#556): then the saved session is still there, and so is the player. Treating it
+    // as a sign-out also deleted everything kept for them on the device. A refused or signed-out
+    // session is removed from storage first, so it reads as null here.
+    const settleOrKeep = async (next: Session | null) => {
+      if (next) { settle(next); return }
+      const before = answers
+      const saved = await loadStoredSession()
+      if (answers === before) settle(saved)
+    }
+    // Phones: the same head start as the web's readStoredSession. Offline, getSession retries for
+    // up to 30 s before it answers.
+    if (!stored) void loadStoredSession().then(saved => { if (saved && answers === 0) settle(saved) })
+    void supabase.auth.getSession().then(({ data }) => settleOrKeep(data.session))
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, next) => {
+      if (event === 'INITIAL_SESSION' && !next) { void settleOrKeep(null); return }
+      settle(next)
     })
     return () => {
       active = false

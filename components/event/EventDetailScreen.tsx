@@ -4,6 +4,7 @@ import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useOpenDm } from '../../hooks/useOpenDm'
 import { useSilencedUserIds } from '../../hooks/useSilencedUsers'
 import {
@@ -15,7 +16,7 @@ import {
 import { useEventBack } from '../../hooks/event/useEventBack'
 import { useEventFirstPaint } from '../../hooks/event/useEventFirstPaint'
 import { Pager } from '../../components/Pager'
-import { ScreenState } from '../../components/ui'
+import { EmptyState, ScreenState } from '../../components/ui'
 import { CheersTab } from '../../components/event/CheersTab'
 import { DetailsTab } from '../../components/event/DetailsTab'
 import { DiscussionTab } from '../../components/event/DiscussionTab'
@@ -39,10 +40,15 @@ import { formatCents } from '../../utils/price'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { theme, SWIPE_NAVIGATION } from '../../constants'
+import { SERVER_DOWN_COPY } from '../../constants/copy'
+import { openTab } from '../../lib/openTab'
 import { EVENT_TAB } from '../../utils/eventDetail'
 import { profileDisplayName } from '../../utils'
 import { routes } from '../../utils/routes'
 import type { EventDialog } from '../../types'
+
+// Handed to Events through this screen's chunk (hooks/useKeepMyGames says why).
+export { keepMyGames } from '../../hooks/event/offline/keepMyGames'
 
 /**
  * Event detail: banner + Details / People / Discussion / Cheers tabs, the RSVP
@@ -124,6 +130,9 @@ export default function EventDetail() {
     />
   )
   const loadError = data.loadError?.message ?? (data.notFound ? 'Game not found' : null)
+  // No signal (#556): the viewer's own games open from the device's copy; any other says it isn't saved.
+  const offline = useNeedsConnection()
+  const notSaved = offline && !data.notFound && (data.isLoading || !!data.loadError)
   const openProfile = (profileId: string) => router.push(routes.profileOf(profileId))
   const placeholder = <View style={{ flex: 1 }} />
 
@@ -140,7 +149,18 @@ export default function EventDetail() {
     >
       <Stack.Screen options={{ headerShown: false, gestureEnabled: SWIPE_NAVIGATION.back }} />
 
-      {data.isLoading && !loadError ? (
+      {notSaved ? (
+        <View style={{ flex: 1, justifyContent: 'center', paddingTop: insets.top }}>
+          <EmptyState
+            testID="event-not-saved"
+            icon="cloud-offline-outline"
+            title={SERVER_DOWN_COPY.notSavedTitle}
+            body={SERVER_DOWN_COPY.notSavedBody}
+            actionLabel={SERVER_DOWN_COPY.seeSaved}
+            onAction={() => openTab(router, routes.app(), 'replace')}
+          />
+        </View>
+      ) : data.isLoading && !loadError ? (
         <EventDetailSkeleton seed={event ?? eventCardSeed(id)} topInset={insets.top} />
       ) : (
       <ScreenState loading={data.isLoading} ready={!!event && !data.isLoading && !loadError} error={loadError} onRetry={() => { void data.retry() }}>
@@ -148,7 +168,7 @@ export default function EventDetail() {
           <>
             {/* Fixed header: banner + tabs */}
             <View style={{ backgroundColor: theme.colors.background }}>
-              <EventHero event={event} topInset={Platform.OS !== 'web' ? insets.top : 0} />
+              <EventHero event={event} topInset={Platform.OS !== 'web' ? insets.top : 0} savedAt={offline ? data.readAt : null} />
               <EventTabBar activeTab={activeTab} peopleCount={eventStatus.count} onSelect={selectTab} />
             </View>
 
@@ -220,7 +240,8 @@ export default function EventDetail() {
               ) : placeholder}
             </Pager>
 
-            {activeTab === EVENT_TAB.details && !data.seedOnly && (
+            {/* Offline the footer says "Needs a connection", so an old copy can't be joined or left either. */}
+            {activeTab === EVENT_TAB.details && (!data.seedOnly || offline) && (
               <EventFooter
                 event={event}
                 over={eventOver}

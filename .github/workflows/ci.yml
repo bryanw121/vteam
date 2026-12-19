@@ -410,6 +410,11 @@ jobs:
       - name: Outage check
         if: success() || failure()
         run: node scripts/shots/outage-flow.mjs --dist dist-mock --out a11y-report/outage
+      # No signal (#556): hours later, with an expired token, your game opens from the device's copy,
+      # you stay signed in, another game says it isn't saved, and all is back when the signal is.
+      - name: Offline check
+        if: success() || failure()
+        run: node scripts/shots/offline-flow.mjs --dist dist-mock --out a11y-report/offline
       - name: Badge artwork browser check
         if: success() || failure()
         run: node scripts/shots/badge-artwork-flow.mjs --dist dist-mock --out a11y-report/badge-artwork

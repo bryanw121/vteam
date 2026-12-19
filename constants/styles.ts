@@ -956,6 +956,9 @@ export const shared = StyleSheet.create({
   textSizeThumb: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.white, borderWidth: 3, borderColor: colors.primary, ...shadow.card },
   eventHeroChip: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.white },
   eventHeroChipText: { fontFamily: fonts.bodyBold, fontSize: font.size.sm },
+  /** "Saved 2 h ago" on a game's cover while offline (#556): white on a dark veil reads on every cover colour. */
+  eventHeroNote: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.black + '8C' },
+  eventHeroNoteText: { fontFamily: fonts.bodySemiBold, fontSize: font.size.sm, color: colors.white },
   eventHeroTitle: { fontFamily: fonts.display, fontSize: font.heading.xxl, lineHeight: 38, letterSpacing: -1, color: colors.white },
   evPairRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   evTile: { flex: 1, minWidth: 0, backgroundColor: colors.card, borderRadius: 18, padding: 14, gap: 6, alignItems: 'flex-start' },

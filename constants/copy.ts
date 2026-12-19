@@ -61,6 +61,12 @@ export const SERVER_DOWN_COPY = {
   savedAt: (time: string) => `Showing what was saved at ${time}. Times and spots may be out of date.`,
   savedEarlier: 'Showing what was saved on this device. Times and spots may be out of date.',
   backOnline: 'Back online · updated',
+  /** The chip on a game's cover while offline: how old this copy is ("Saved 2 h ago"). */
+  savedAgo: (age: string) => `Saved ${age}`,
+  notSavedTitle: "This game isn't saved on this device",
+  notSavedBody: "The games you're going to or hosting are saved for you. This one will load when you're back online.",
+  seeSaved: 'See saved games',
+  commentsOffline: "Comments will load when you're back online.",
 } as const
 
 /** Write controls while offline (#556): disabled, never queued. */

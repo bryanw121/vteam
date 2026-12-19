@@ -1,17 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
-import { supabase } from '../../lib/supabase'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { getQueryData, invalidate, setQueryData, useFocusRefetch, useQuery } from '../../lib/query'
 import { takeEventSeed } from '../../lib/eventSeed'
+import { isSafeStart } from '../../lib/crashRecovery'
+import { forgetOfflineGame, offlineGame, saveOfflineGames } from '../../lib/offlineGames'
+import { isMyGame } from '../../utils/offlineGames'
 import { useSession } from '../../contexts/session'
-import {
-  STALE,
-  COHOST_SELECT,
-  COMMENT_SELECT,
-  EVENT_DETAIL_SELECT,
-  GUEST_SELECT,
-  GUEST_PUBLIC_SELECT,
-  PROFILE_BRIEF,
-} from '../../constants'
+import { STALE } from '../../constants'
 import { toAnonymousGuest } from '../../utils/guests'
 import type {
   EventCohostWithProfile,
@@ -19,102 +13,30 @@ import type {
   EventCommentsPage,
   EventGuest,
   EventWithDetails,
-  ProfileBrief,
 } from '../../types'
 import { eventKeys } from './keys'
-import { COMMENTS_PAGE, keepLoadedOlder, mergeComments, missingParentIds, pageFromNewestFirst, withOlderPage } from '../../utils/commentPages'
+import { withOlderPage } from '../../utils/commentPages'
 import { deriveRoster } from './derive'
-
-// ─── Fetchers (throw on a Supabase error so lib/query records it) ─────────────
-
-export async function fetchEventDetail(id: string): Promise<EventWithDetails | null> {
-  const { data, error } = await supabase.from('events').select(EVENT_DETAIL_SELECT).eq('id', id).maybeSingle()
-  if (error) throw error
-  return (data ?? null) as EventWithDetails | null
-}
-
-/**
- * +1 guests. Signed-out visitors can't read guests' names (event_guests RLS is
- * authenticated-only), so they read the name-free `event_guests_attending`
- * view instead: headcount and teams still add up, and each +1 shows as "Guest".
- */
-export async function fetchEventGuests(id: string, signedIn: boolean): Promise<EventGuest[]> {
-  if (!signedIn) {
-    const { data, error } = await supabase
-      .from('event_guests_attending')
-      .select(GUEST_PUBLIC_SELECT)
-      .eq('event_id', id)
-      .order('joined_at', { ascending: true })
-    if (error) throw error
-    return (data ?? []).map(toAnonymousGuest)
-  }
-  const { data, error } = await supabase
-    .from('event_guests')
-    .select(GUEST_SELECT)
-    .eq('event_id', id)
-    .order('joined_at', { ascending: true })
-  if (error) throw error
-  return (data ?? []) as EventGuest[]
-}
-
-export async function fetchEventCohosts(id: string): Promise<EventCohostWithProfile[]> {
-  const { data, error } = await supabase
-    .from('event_cohosts')
-    .select(COHOST_SELECT)
-    .eq('event_id', id)
-    .order('added_at', { ascending: true })
-  if (error) throw error
-  return (data ?? []) as EventCohostWithProfile[]
-}
-
-/** Newest comments fetched per page; older ones load on "Load earlier". */
-export const EVENT_COMMENTS_PAGE = COMMENTS_PAGE
-
-/**
- * One page of comments, newest first from the server, returned oldest first.
- * Asks for one extra row to learn whether older ones exist. A reply whose
- * parent is older than the page would be invisible (the thread renders under
- * its root), so missing parents are fetched in one `IN` query — only when a
- * page has such replies.
- */
-export async function fetchEventCommentsPage(id: string, before?: string): Promise<EventCommentsPage> {
-  let query = supabase
-    .from('event_comments')
-    .select(COMMENT_SELECT)
-    .eq('event_id', id)
-    .order('created_at', { ascending: false })
-    .limit(COMMENTS_PAGE + 1)
-  if (before) query = query.lt('created_at', before)
-  const { data, error } = await query
-  if (error) throw error
-  const page = pageFromNewestFirst((data ?? []) as EventCommentWithAuthor[])
-
-  const missing = missingParentIds(page.rows)
-  if (missing.length === 0) return page
-  const res = await supabase.from('event_comments').select(COMMENT_SELECT).in('id', missing)
-  if (res.error) throw res.error
-  return { ...page, rows: mergeComments((res.data ?? []) as EventCommentWithAuthor[], page.rows) }
-}
-
-/**
- * The newest page, merged into what is cached: a refetch (focus, pull to
- * refresh, `/host` edit) must not drop older pages the viewer already loaded.
- */
-export async function fetchEventComments(id: string): Promise<EventCommentsPage> {
-  const latest = await fetchEventCommentsPage(id)
-  return keepLoadedOlder(getQueryData<EventCommentsPage>(eventKeys.comments(id)), latest)
-}
-
-/** Same key and shape (`ProfileBrief`) chat caches sender profiles under. */
-export async function fetchViewerProfile(userId: string): Promise<ProfileBrief | null> {
-  const { data, error } = await supabase.from('profiles').select(PROFILE_BRIEF).eq('id', userId).maybeSingle()
-  if (error) throw error
-  return (data ?? null) as ProfileBrief | null
-}
+import { fetchEventCohosts, fetchEventComments, fetchEventCommentsPage, fetchEventDetail, fetchEventGuests, fetchViewerProfile } from './api'
 
 const EMPTY_GUESTS: EventGuest[] = []
 const EMPTY_COHOSTS: EventCohostWithProfile[] = []
 const EMPTY_COMMENTS: EventCommentWithAuthor[] = []
+
+/**
+ * Put the device's copy of one of the viewer's games (#556) in the cache, dated when it was read.
+ * Stale, so its readers refetch at once. Returns that date, or null when there is no copy.
+ */
+function seedOfflineGame(id: string, userId: string): number | null {
+  // Shortly after a crash nothing saved on the device is trusted (#316).
+  const saved = isSafeStart() ? null : offlineGame(userId, id)
+  if (!saved) return null
+  const at = { fetchedAt: saved.savedAt }
+  setQueryData(eventKeys.root(id), saved.event, at)
+  setQueryData(eventKeys.guests(id), saved.guests, at)
+  setQueryData(eventKeys.cohosts(id), saved.cohosts, at)
+  return saved.savedAt
+}
 
 /**
  * Everything the event detail screen reads, fetched in ONE parallel round:
@@ -132,20 +54,34 @@ export function useEventData(id: string) {
 
   // A shared /event/<id> link's page carries the event (#244): show it at once, as stale data
   // every reader refetches straight away. Join and host actions wait for that fetch (seedOnly).
-  const seededRef = useRef<boolean | null>(null)
-  if (seededRef.current === null) {
-    seededRef.current = false
+  // Without one, the viewer's own games open from the device's copy (#556), the same way.
+  // The ref holds the copy's date: `seedOnly` until the server's answer replaces it.
+  const seededRef = useRef<number | null | undefined>(undefined)
+  if (seededRef.current === undefined) {
+    seededRef.current = null
     if (getQueryData(eventKeys.root(id)) === undefined) {
       const seed = takeEventSeed(id)
       if (seed) {
-        setQueryData(eventKeys.root(id), seed.event as EventWithDetails)
+        const at = { fetchedAt: Math.min(seed.at, Date.now()) }
+        setQueryData(eventKeys.root(id), seed.event as EventWithDetails, at)
         setQueryData(eventKeys.cohosts(id), seed.cohosts as EventCohostWithProfile[])
         setQueryData(eventKeys.guests(id), (seed.guests as Parameters<typeof toAnonymousGuest>[0][]).map(toAnonymousGuest))
         invalidate(eventKeys.root(id), { refetchActive: false })
-        seededRef.current = true
+        seededRef.current = at.fetchedAt
+      } else if (userId) {
+        seededRef.current = seedOfflineGame(id, userId)
+        if (seededRef.current !== null) invalidate(eventKeys.root(id), { refetchActive: false })
       }
     }
   }
+  // A link opened cold: the page draws before the saved session is restored.
+  useEffect(() => {
+    if (!userId || getQueryData(eventKeys.root(id)) !== undefined) return
+    const at = seedOfflineGame(id, userId)
+    if (at === null) return
+    seededRef.current = at
+    invalidate(eventKeys.root(id))
+  }, [id, userId])
 
   const main = useQuery(eventKeys.root(id), () => fetchEventDetail(id), opts)
   const guests = useQuery(eventKeys.guests(id), () => fetchEventGuests(id, !!userId), opts)
@@ -163,6 +99,18 @@ export function useEventData(id: string) {
   useFocusRefetch(eventKeys.comments(id))
 
   const event = main.data ?? undefined
+  // Keep the viewer's games on the device for when there's no signal (#556), from answers the
+  // server just gave; a game they left, or that is gone, is dropped.
+  const fresh = !!userId && main.data !== undefined && !main.isStale && main.fetchedAt !== seededRef.current
+  useEffect(() => {
+    if (!fresh || !userId) return
+    if (main.data && guests.data && cohosts.data) {
+      if (isMyGame(main.data, cohosts.data, userId)) {
+        saveOfflineGames(userId, [{ savedAt: main.fetchedAt, event: main.data, guests: guests.data, cohosts: cohosts.data }])
+      } else forgetOfflineGame(userId, id)
+    } else if (main.data === null) forgetOfflineGame(userId, id)
+  }, [fresh, id, userId, main.data, main.fetchedAt, guests.data, cohosts.data])
+
   const roster = useMemo(() => deriveRoster(event, guests.data), [event, guests.data])
 
   // "Load earlier": the page before the oldest loaded comment, merged into
@@ -227,8 +175,12 @@ export function useEventData(id: string) {
     viewerProfile: viewer.data ?? null,
     roster,
     isLoading,
-    /** Showing the copy the page arrived with (#244) until the first fetch lands: don't offer Join or host actions on it. */
-    seedOnly: !!seededRef.current && main.isStale,
+    /** Showing the copy the page arrived with (#244), or the device's (#556), until the first fetch lands: don't offer Join or host actions on it. */
+    seedOnly: seededRef.current !== null && main.fetchedAt === seededRef.current,
+    /** When what's on screen was read from the server. */
+    readAt: main.fetchedAt,
+    /** No comments because they couldn't be read, not because there are none. */
+    commentsFailed: !comments.data && !!comments.error,
     loadError,
     refresh,
     refreshing,

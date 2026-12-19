@@ -47,6 +47,8 @@ export type QueryResult<T> = {
   isFetching: boolean
   /** Invalidated, never fetched, or older than `staleMs`. Evaluated at render time. */
   isStale: boolean
+  /** When `data` was read from the server (or written), ms; 0 = never. A copy seeded from the device keeps its own time. */
+  fetchedAt: number
   /**
    * Without `force`: fetch only if stale (otherwise resolves to the cached data),
    * joining an in-flight fetch. With `force`: always start a new fetch.
@@ -255,8 +257,9 @@ export function invalidate(prefix: string, opts?: { refetchActive?: boolean }): 
  * Write `key`'s data directly (optimistic update, or seeding a detail entry
  * from a list row). Counts as fresh, and supersedes any in-flight fetch for the
  * key so a response that left before the write can't clobber it.
+ * `fetchedAt`: when the data was really read, for a copy kept on the device (#556).
  */
-export function setQueryData<T>(key: string, updater: T | ((prev: T | undefined) => T)): void {
+export function setQueryData<T>(key: string, updater: T | ((prev: T | undefined) => T), opts?: { fetchedAt?: number }): void {
   const entry = getEntry(key)
   const next =
     typeof updater === 'function'
@@ -267,7 +270,7 @@ export function setQueryData<T>(key: string, updater: T | ((prev: T | undefined)
   entry.data = next
   entry.hasData = true
   entry.error = null
-  entry.fetchedAt = Date.now()
+  entry.fetchedAt = opts?.fetchedAt ?? Date.now()
   entry.invalidated = false
   notify(key, entry)
 }
@@ -402,6 +405,7 @@ export function useQuery<T>(
     isFetching: snap.isFetching,
     isStale:
       snap.invalidated || snap.fetchedAt === 0 || Date.now() - snap.fetchedAt >= staleMs,
+    fetchedAt: snap.fetchedAt,
     refetch,
   }
 }
@@ -484,6 +488,7 @@ export function useQueries<T>(
     isLoading: enabled && !snap.hasData && (snap.isFetching || snap.error === null),
     isFetching: snap.isFetching,
     isStale: snap.invalidated || snap.fetchedAt === 0 || now - snap.fetchedAt >= staleMs,
+    fetchedAt: snap.fetchedAt,
     refetch: refetchers[i],
   }))
 }
@@ -570,15 +575,19 @@ function refetchIfStale(key: string): void {
  * The server answered again after being down (#289): refetch, once, every query
  * a mounted screen reads that failed meanwhile. Stale-but-loaded ones wait for
  * their usual focus refetch, so a recovering server isn't hit with every read at once.
+ * `includeStale`: the device was offline (#556), so the server is fine and what's on screen
+ * may be hours old: those refetch too (the bar says "Back online · updated").
  */
-export function refetchAfterRecovery(): void {
+export function refetchAfterRecovery(includeStale = false): void {
+  const now = Date.now()
   cache.forEach((entry, key) => {
     const fetcher = activeFetcher(entry)
     if (!fetcher) return
-    if (entry.error && !entry.promise) void runFetch(key, fetcher, false)
+    if (entry.promise) return
+    if (entry.error || (includeStale && isEntryStale(entry, entry.staleMs, now))) void runFetch(key, fetcher, false)
   })
 }
-onServerRecovered(() => refetchAfterRecovery())
+onServerRecovered((_ms, cause) => refetchAfterRecovery(cause === 'network'))
 
 /**
  * Refetch `key` when the screen regains focus or the app returns to the

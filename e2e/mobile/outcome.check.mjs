@@ -33,6 +33,9 @@ test('only the feed reads count, not every REST call', () => {
     'http://x.supabase.co/rest/v1/rpc/get_event_card_attendee_previews',
     'http://x.supabase.co/rest/v1/rpc/get_feed_span_other',
     'http://x.supabase.co/rest/v1/event_tags?select=*',
+    // Games kept for offline (#556) and a game page: by id, not a range of dates.
+    'http://x.supabase.co/rest/v1/events?select=id%2Cevent_date&id=in.%28a%2Cb%29',
+    'http://x.supabase.co/rest/v1/events?select=id%2Cevent_date&id=eq.a',
   ]
   assert.equal(countFeedReads(names), 2)
   assert.ok(FEED_READ_RE.test('/rest/v1/rpc/get_feed_span'))

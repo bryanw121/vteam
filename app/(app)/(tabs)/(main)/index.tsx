@@ -24,6 +24,7 @@ import { useExternalPrograms } from '../../../../hooks/useExternalPrograms'
 import { normalizeProgramTournaments } from '../../../../utils/feedItems'
 import { myStatusFor } from '../../../../hooks/feed/rules'
 import { useMyUpcomingEvents } from '../../../../hooks/useMyUpcomingEvents'
+import { useKeepMyGames } from '../../../../hooks/useKeepMyGames'
 import { useWidgetSync } from '../../../../hooks/useWidgetSync'
 import { useEventsNotifications } from '../../../../hooks/useEventsNotifications'
 import { BANNERS, BREAKPOINTS, FEED_STALE_NOTICE, TOUR_TARGETS, shared, theme } from '../../../../constants'
@@ -132,6 +133,7 @@ export default function EventsScreen() {
   // on the happy path, and it re-derives whenever the feed does, so an RSVP made
   // from a feed card lands in the rail without a manual refresh.
   const myUpcoming = useMyUpcomingEvents(events, currentUserId)
+  useKeepMyGames(myUpcoming, currentUserId)
   const storeUpdate = useStoreUpdate()
   const activeFilter = chosenFilter
 

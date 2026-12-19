@@ -43,7 +43,6 @@ const SUPABASE_IMPORTERS: string[] = [
   'hooks/event/useEventBringList.ts',
   'hooks/event/useEventCheers.ts',
   'hooks/event/useEventComments.ts',
-  'hooks/event/useEventData.ts',
   'hooks/event/useEventPayments.ts',
   'hooks/event/useEventTeams.ts',
   'hooks/event/useMyDenialReason.ts',

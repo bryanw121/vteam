@@ -41,6 +41,21 @@ export function readStoredSession(): Session | null {
 }
 
 /**
+ * The session saved on this device, on the web and the phones alike (#556). Without a connection an
+ * expired token can't be refreshed, and supabase-js then answers "no session" although it keeps the
+ * saved one (it removes it only when the server refuses it): the player is still signed in.
+ */
+export async function loadStoredSession(): Promise<Session | null> {
+  try {
+    const raw = await storage.getItem(AUTH_STORAGE_KEY)
+    const parsed = raw ? JSON.parse(raw) as Partial<Session> | null : null
+    return parsed?.user?.id && parsed.refresh_token ? parsed as Session : null
+  } catch {
+    return null
+  }
+}
+
+/**
  * Whether this page was opened from a password reset link (#223), read before
  * the client below starts: it consumes the URL hash as it signs in, and a
  * screen that mounts later can miss the `PASSWORD_RECOVERY` event. If Auth
