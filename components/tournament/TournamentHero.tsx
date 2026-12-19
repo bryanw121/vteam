@@ -5,11 +5,15 @@ import { shared, theme } from '../../constants'
 import type { Tournament } from '../../types'
 import { CoverHero } from '../event/EventHero'
 import { IconButton } from '../ui'
+import { SERVER_DOWN_COPY } from '../../constants/copy'
+import { formatAge } from '../../utils/courts'
 import { tournamentChip } from '../../utils/tournamentHero'
 
 type Props = {
   tournament: Tournament
   onBack: () => void
+  /** Offline (#556): when this copy was read, for the "Saved 2 h ago" chip. Null while online. */
+  savedAt?: number | null
   /** Laid over the cover's top right, as white pills (Share, Edit). */
   actions?: React.ReactNode
 }
@@ -21,7 +25,7 @@ type Props = {
  * it was the last page header with its own design (stripes, a trophy emoji, countdown pills that
  * read "Started" on a finished tournament).
  */
-export function TournamentHero({ tournament, onBack, actions }: Props) {
+export function TournamentHero({ tournament, onBack, savedAt = null, actions }: Props) {
   const insets = useSafeAreaInsets()
   const topInset = Platform.OS === 'web' ? 0 : insets.top
   return (
@@ -33,6 +37,7 @@ export function TournamentHero({ tournament, onBack, actions }: Props) {
         topInset={topInset}
         titleTestID="tournament-hero-title"
         chipTestID="tournament-status"
+        note={savedAt ? SERVER_DOWN_COPY.savedAgo(formatAge(Date.now() - savedAt)) : null}
       />
       <View
         pointerEvents="box-none"

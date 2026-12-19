@@ -3,12 +3,13 @@ import { ScrollView, TouchableOpacity, View } from 'react-native'
 import { Text } from '../../../components/ui/Text'
 import { Stack, useLocalSearchParams, useRouter } from 'expo-router'
 import { theme } from '../../../constants'
-import { PODIUM_LABELS, publicViewCopy, TOURNAMENT_TABS } from '../../../constants/tournamentCopy'
+import { PODIUM_LABELS, publicViewCopy, TOURNAMENT_OFFLINE_COPY, TOURNAMENT_TABS } from '../../../constants/tournamentCopy'
 import type { TournamentTabName } from '../../../types'
 import { useSession } from '../../../contexts/session'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { useHideBlocked } from '../../../hooks/useHideBlocked'
 import { notifyInfo } from '../../../utils/notify'
+import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
 import { useTournamentActions } from '../../../hooks/tournament/useTournamentActions'
 import { useTournamentData } from '../../../hooks/tournament/useTournamentData'
 import { RefreshControl } from '../../../components/RefreshControl'
@@ -41,6 +42,9 @@ import type { ScheduleConfig, SetScore, TournamentCommentWithAuthor, TournamentC
 import { navigateBack } from '../../../lib/backNav'
 import { APP_NAME } from '../../../constants/copy'
 
+// Handed to Events through this screen's chunk (hooks/offline/keepForOffline says why).
+export { keepMyTournaments } from '../../../hooks/tournament/offline/keepMyTournaments'
+
 const EMPTY_COMMENTS: TournamentCommentWithAuthor[] = []
 
 type MovingPlayer = { userId: string; fromTeamId: string; playerName: string }
@@ -62,11 +66,15 @@ export default function TournamentDetailScreen() {
 
   const {
     core, teams: teamsQ, comments: commentsQ, mine, matches: matchesQ, pools: poolsQ, divisions: divisionRows, mentionableUsers,
-    loadEarlierComments, loadingEarlierComments, publicView,
+    loadEarlierComments, loadingEarlierComments, publicView, readAt, savedAnnouncements,
   } = useTournamentData(
     id, userId, { loadMatches: scheduleOpened || wantsMatches },
   )
   const actions = useTournamentActions(id, userId)
+  // No signal (#556): the viewer's own tournaments open from the device's copy, to read only; any other says it isn't saved.
+  const offline = useNeedsConnection()
+  const savedAt = offline && Number.isFinite(readAt) && readAt > 0 ? readAt : null
+  const notSaved = offline && !core.data
 
   // Pull-to-refresh on every tab: one parallel round (disabled queries are no-ops).
   const [refreshing, setRefreshing] = useState(false)
@@ -101,7 +109,7 @@ export default function TournamentDetailScreen() {
   const rules = core.data?.rules ?? null
   const prizes = core.data?.prizes ?? []
   const teams = teamsQ.data ?? []
-  const commentRows = commentsQ.data?.rows
+  const commentRows = commentsQ.data?.rows ?? savedAnnouncements ?? undefined
   const comments = useMemo(() => hideBlocked(commentRows ?? EMPTY_COMMENTS, c => c.user_id), [commentRows, hideBlocked])
   const myTeam = mine.data?.team ?? null
   const isCreator = !!(userId && tournament?.created_by === userId)
@@ -136,7 +144,7 @@ export default function TournamentDetailScreen() {
     const bracketPlayed = bracketRows.some(m => !!m.winner_id)
 
     let seedPreview: { teamId: string; label: string }[] | null = null
-    if (isCreator && tournament.format === 'pool_bracket' && tables.length > 0 && !bracketPlayed && tournament.status !== 'completed') {
+    if (isCreator && !offline && tournament.format === 'pool_bracket' && tables.length > 0 && !bracketPlayed && tournament.status !== 'completed') {
       const poolOf = new Map<string, string>()
       const tierOf = new Map<string, number>()
       const label = new Map<string, string>()
@@ -154,7 +162,7 @@ export default function TournamentDetailScreen() {
       poolMatchesLeft: poolStage.filter(m => !m.winner_id).length,
       bracketExists: bracketRows.length > 0,
     }
-  }, [tournament, teams, matches, pools, divisions, isCreator, tiebreakers])
+  }, [tournament, teams, matches, pools, divisions, isCreator, offline, tiebreakers])
 
   const myResult = useMemo(
     () => (myTeam && myTeam.status === 'registered' && results
@@ -305,13 +313,25 @@ export default function TournamentDetailScreen() {
   const confirmBusy = actions.withdraw.isPending || actions.removeTeam.isPending || actions.deleteComment.isPending || actions.deletePrize.isPending || actions.seedBracket.isPending
 
   const notFound = !!core.data && !core.data.tournament
-  const showBackHeader = notFound || (!!core.error && !core.data)
+  const showBackHeader = notFound || notSaved || (!!core.error && !core.data)
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
       <Stack.Screen options={{ headerShown: false }} />
       {showBackHeader && <ScreenHeader title="Tournament" safeTop onBack={goBack} />}
 
+      {notSaved ? (
+        <View style={{ flex: 1, justifyContent: 'center' }}>
+          <EmptyState
+            testID="tournament-not-saved"
+            icon="cloud-offline-outline"
+            title={TOURNAMENT_OFFLINE_COPY.notSavedTitle}
+            body={TOURNAMENT_OFFLINE_COPY.notSavedBody}
+            actionLabel={TOURNAMENT_OFFLINE_COPY.seeSaved}
+            onAction={() => router.replace(routes.tournaments())}
+          />
+        </View>
+      ) : (
       <ScreenState
         loading={core.isLoading}
         ready={!!core.data}
@@ -327,9 +347,10 @@ export default function TournamentDetailScreen() {
             <TournamentHero
               tournament={tournament}
               onBack={goBack}
+              savedAt={savedAt}
               actions={(
                 <>
-                  {isCreator && (
+                  {isCreator && !offline && (
                     <IconButton
                       icon="create-outline"
                       label="Edit tournament"
@@ -456,6 +477,7 @@ export default function TournamentDetailScreen() {
                   !!(await actions.saveMatch.mutate({ matchId, scheduledAt, court, teamAId, teamBId }))}
                 poolName={pid => pools.find(pl => pl.id === pid)?.name ?? null}
                 onRecordResult={setResultMatch}
+                savedAt={savedAt}
               />
             )}
 
@@ -480,7 +502,8 @@ export default function TournamentDetailScreen() {
                 bracketExists={results.bracketExists}
                 seeding={actions.seedBracket.isPending}
                 onSeedBracket={() => setConfirm({ kind: 'seedBracket' })}
-                onPressMatch={isCreator ? setResultMatch : undefined}
+                onPressMatch={isCreator && !offline ? setResultMatch : undefined}
+                savedAt={savedAt}
               />
             )}
 
@@ -491,7 +514,7 @@ export default function TournamentDetailScreen() {
             {activeTab === 'Discussion' && !publicView && (
               <DiscussionTab
                 refreshControl={refreshControl}
-                comments={comments}
+                comments={commentsQ.data ? comments : EMPTY_COMMENTS}
                 hasEarlier={commentsQ.data?.hasEarlier ?? false}
                 loadingEarlier={loadingEarlierComments}
                 onLoadEarlier={() => { void loadEarlierComments() }}
@@ -602,6 +625,7 @@ export default function TournamentDetailScreen() {
           </>
         )}
       </ScreenState>
+      )}
     </View>
   )
 }

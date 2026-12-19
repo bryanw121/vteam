@@ -13,7 +13,7 @@ import type { DeviceStore } from '../types'
  * write, so sign-out never lets an old copy land after it. Files over `MAX_FILE_BYTES` aren't kept.
  */
 export const WRITE_EVERY_MS = 5_000
-export const MAX_FILE_BYTES = 300_000
+export const MAX_FILE_BYTES = 650_000
 
 const pending = new Map<string, { value: string; timer: ReturnType<typeof setTimeout> }>()
 const lastWrite = new Map<string, number>()

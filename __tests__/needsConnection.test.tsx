@@ -34,6 +34,9 @@ describe('offline write controls', () => {
     'components/event/JoinFooter.tsx',
     'components/chat/ChatComposer.tsx',
     'components/event/CheersTab.tsx',
+    'components/tournament/OverviewTab.tsx',
+    'components/tournament/TeamsTab.tsx',
+    'components/tournament/ScheduleTab.tsx',
   ])('%s disables itself offline through useNeedsConnection', file => {
     const src = readFileSync(file, 'utf8')
     expect(src).toMatch(/useNeedsConnection\(\)/)

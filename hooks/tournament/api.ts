@@ -29,6 +29,8 @@ export const tournamentKeys = {
   pools: (id: string) => queryKey('tournament', id, 'pools'),
   /** Divisions (#623): Gold, Silver… each with a bracket and podium of its own. */
   divisions: (id: string) => queryKey('tournament', id, 'divisions'),
+  /** The device's copy this page opened on (#556), never fetched. */
+  saved: (id: string) => queryKey('tournament', id, 'saved'),
   /** The public copy (guests and players outside the club). */
   public: (id: string) => queryKey('tournament', id, 'public'),
   mine: (id: string, userId: string | null) => queryKey('tournament', id, 'mine', userId),
@@ -54,7 +56,7 @@ export const PRIZE_COLUMNS = 'id, tournament_id, place_label, description, amoun
 export const TEAM_COLUMNS =
   'id, tournament_id, name, captain_user_id, status, is_locked, seed, is_approved, is_paid, created_at'
 
-const TEAMS_WITH_ROSTER_SELECT = `
+export const TEAMS_WITH_ROSTER_SELECT = `
   ${TEAM_COLUMNS},
   tournament_team_members (
     id, team_id, user_id, is_captain, joined_at,
@@ -64,13 +66,15 @@ const TEAMS_WITH_ROSTER_SELECT = `
 
 const MY_MEMBERSHIP_SELECT = `team_id, tournament_teams!inner(${TEAM_COLUMNS})`
 
-const COMMENT_SELECT =
+export const COMMENT_SELECT =
   'id, tournament_id, user_id, body, parent_id, mentions, is_announcement, edited_at, deleted_at, created_at, profiles!tournament_comments_user_id_fkey(id, username, first_name, last_name, avatar_url, selected_border)'
 
-const MATCH_COLUMNS =
+export const MATCH_COLUMNS =
   'id, tournament_id, pool_id, stage, round, match_number, team_a_id, team_b_id, court, scheduled_at, status, winner_id, bracket_round_name, is_losers_bracket, ref_team_id, division_id, tournament_sets(set_number, team_a_score, team_b_score)'
 
-const POOL_SELECT = 'id, name, display_order, tournament_pool_teams(team_id)'
+export const DIVISION_COLUMNS = 'id, name, display_order, bracket_type, third_place_match'
+
+export const POOL_SELECT = 'id, name, display_order, tournament_pool_teams(team_id)'
 
 const INVITE_SELECT = 'id, tournament_id, team_id, inviter_id, invitee_id, status, created_at, tournament_teams!inner(name)'
 
@@ -95,6 +99,25 @@ async function ok<T>(call: PromiseLike<Result<T>>): Promise<T> {
 async function mustAffect(call: PromiseLike<Result<{ id: string }[] | null>>, what = 'That change'): Promise<void> {
   const rows = await ok(call)
   if (!rows || rows.length === 0) throw new Error(`${what} was not saved. You may not have permission, or it no longer exists.`)
+}
+
+// ─── Rows → what the page draws (also for the copy kept offline, ./offline/api) ──
+
+export function teamFromRow({ tournament_team_members, ...team }: { tournament_team_members: unknown[] | null }): TournamentTeamWithRoster {
+  return { ...team, members: tournament_team_members ?? [] } as unknown as TournamentTeamWithRoster
+}
+
+export function matchFromRow({ tournament_sets, ...m }: { tournament_sets: SetScore[] | null }): TournamentMatchRow {
+  return { ...m, sets: [...(tournament_sets ?? [])].sort((a, b) => a.set_number - b.set_number) } as unknown as TournamentMatchRow
+}
+
+export function poolFromRow(p: { id: string; name: string; display_order: number; tournament_pool_teams: { team_id: string }[] | null }): TournamentPoolWithTeams {
+  return { id: p.id, name: p.name, display_order: p.display_order, team_ids: (p.tournament_pool_teams ?? []).map(t => t.team_id) }
+}
+
+/** Of the teams the viewer is on (normally one): a real team beats a free-agent entry. */
+export function myTeamOf<T extends Pick<TournamentTeam, 'status'>>(teams: T[]): T | null {
+  return teams.find(t => t.status !== 'free_agent') ?? teams[0] ?? null
 }
 
 // ─── Reads ────────────────────────────────────────────────────────────────────
@@ -149,10 +172,7 @@ export async function fetchTeams(id: string): Promise<TournamentTeamWithRoster[]
   const data = await ok(
     supabase.from('tournament_teams').select(TEAMS_WITH_ROSTER_SELECT).eq('tournament_id', id).order('created_at'),
   )
-  return (data ?? []).map(({ tournament_team_members, ...team }) => ({
-    ...team,
-    members: tournament_team_members ?? [],
-  })) as TournamentTeamWithRoster[]
+  return (data ?? []).map(teamFromRow)
 }
 
 /**
@@ -193,16 +213,13 @@ export async function fetchMatches(id: string): Promise<TournamentMatchRow[]> {
   const data = await ok(
     supabase.from('tournament_matches').select(MATCH_COLUMNS).eq('tournament_id', id).order('round').order('match_number'),
   )
-  return (data ?? []).map(({ tournament_sets, ...m }) => ({
-    ...m,
-    sets: [...(tournament_sets ?? [])].sort((a, b) => a.set_number - b.set_number),
-  })) as TournamentMatchRow[]
+  return (data ?? []).map(matchFromRow)
 }
 
 /** The tournament's divisions in display order (#623); empty for most tournaments. */
 export async function fetchDivisions(id: string): Promise<TournamentDivisionRow[]> {
   const data = await ok(
-    supabase.from('tournament_divisions').select('id, name, display_order, bracket_type, third_place_match')
+    supabase.from('tournament_divisions').select(DIVISION_COLUMNS)
       .eq('tournament_id', id).order('display_order'),
   )
   return (data ?? []) as TournamentDivisionRow[]
@@ -210,10 +227,7 @@ export async function fetchDivisions(id: string): Promise<TournamentDivisionRow[
 
 export async function fetchPools(id: string): Promise<TournamentPoolWithTeams[]> {
   const data = await ok(supabase.from('tournament_pools').select(POOL_SELECT).eq('tournament_id', id).order('display_order'))
-  return (data ?? []).map(p => ({
-    id: p.id, name: p.name, display_order: p.display_order,
-    team_ids: (p.tournament_pool_teams ?? []).map(t => t.team_id),
-  }))
+  return (data ?? []).map(poolFromRow)
 }
 
 /**
@@ -248,9 +262,7 @@ export async function fetchMyRegistration(id: string, userId: string): Promise<M
     ),
   ])
 
-  // Normally one row; if a user ended up on two teams, a real team beats a free-agent entry.
-  const teams = (memberships ?? []).map(m => m.tournament_teams as TournamentTeam).filter(Boolean)
-  const team = teams.find(t => t.status !== 'free_agent') ?? teams[0] ?? null
+  const team = myTeamOf((memberships ?? []).map(m => m.tournament_teams as TournamentTeam).filter(Boolean))
 
   return {
     profile: (profile ?? null) as TournamentViewer | null,

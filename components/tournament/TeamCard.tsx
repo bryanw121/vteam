@@ -17,15 +17,17 @@ type Props = {
   /** The viewer's own team in this tournament, if any. */
   myTeam: TournamentTeam | null
   registrationOpen: boolean
+  /** False with no signal (#556). */
+  canInvite: boolean
   /** Pending join requests (only shown on the viewer's own team). */
   joinRequests: TournamentJoinRequestWithRequester[]
   actions: TeamCardActions
 }
 
-export function TeamCard({ team, isOrganizer, viewerId, myTeam, registrationOpen, joinRequests, actions }: Props) {
+export function TeamCard({ team, isOrganizer, viewerId, myTeam, registrationOpen, canInvite, joinRequests, actions }: Props) {
   const isMyTeam = myTeam?.id === team.id
   const isFreeAgent = team.status === 'free_agent'
-  const isMyCaptain = isMyTeam && !isOrganizer && myTeam?.captain_user_id === viewerId
+  const isMyCaptain = canInvite && isMyTeam && !isOrganizer && myTeam?.captain_user_id === viewerId
   const myRequests = isMyTeam ? joinRequests.filter(r => r.team_id === team.id) : []
 
   return (

@@ -12,7 +12,7 @@ import type { TabKey } from '../constants/navigation'
 import type { RecurrenceCadence } from '../constants/events'
 import type { ReactElement, ReactNode } from 'react'
 import type { ActivityIndicatorProps, LayoutChangeEvent, RefreshControlProps, SectionList, SectionListProps, ViewInstance } from 'react-native'
-import type { BracketMatchInsert, SetScore, TiebreakerKey } from './tournament'
+import type { BracketMatchInsert, SetScore, TiebreakerKey, TournamentDivisionRow, TournamentPoolWithTeams } from './tournament'
 
 /** The client's database type. Kept as an alias so callers don't care how it's assembled. */
 export type AppDatabase = Database
@@ -503,6 +503,21 @@ export type OfflineGame = {
   cohosts: EventCohostWithProfile[]
 }
 export type OfflineGames = { v: 1; owner: string; games: OfflineGame[] }
+
+/** One of the viewer's tournaments kept for when there's no signal (#556, lib/offlineTournaments). `savedAt`: when it was read from the server. */
+export type OfflineTournament = TournamentCore & {
+  savedAt: number
+  tournament: Tournament
+  teams: TournamentTeamWithRoster[]
+  matches: TournamentMatchRow[]
+  pools: TournamentPoolWithTeams[]
+  divisions: TournamentDivisionRow[]
+  announcements: TournamentCommentWithAuthor[]
+  /** The viewer's own team and name. Their invites and join requests aren't kept: they can't be answered offline. */
+  mine: Pick<MyRegistration, 'team' | 'profile'>
+}
+/** `checkedAt`: when the server was last asked which tournaments are theirs. */
+export type OfflineTournaments = { v: 1; owner: string; checkedAt: number; tournaments: OfflineTournament[] }
 
 /** Last visit's per-viewer reads kept on the device (lib/querySnapshot): cache key → data. */
 export type QuerySnapshot = {

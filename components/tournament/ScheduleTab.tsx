@@ -9,7 +9,8 @@ import type { Tournament, TournamentTeam, TournamentTeamWithRoster } from '../..
 import type { ScheduleConfig, TournamentMatchRow } from '../../types'
 import { MatchEditForm } from './MatchEditForm'
 import { ScheduleConfigForm } from './ScheduleConfigForm'
-import { ScheduleSectionLabel } from './TournamentBits'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { SavedScoresNote, ScheduleSectionLabel } from './TournamentBits'
 import { ts } from './tournamentStyles'
 import { Spinner } from '../ui/Spinner'
 import { cityTime } from '../../utils/cityTime'
@@ -39,6 +40,8 @@ type Props = {
   poolName: (poolId: string | null) => string | null
   /** Organizer: open result entry for a match with both teams known. */
   onRecordResult: (match: TournamentMatchRow) => void
+  /** Offline (#556): when the schedule was read. Null while online. */
+  savedAt: number | null
 }
 
 function NotPublished({ text }: { text: string }) {
@@ -64,6 +67,8 @@ function timeLabel(iso: string | null): string | null {
 
 export function ScheduleTab(p: Props) {
   const { tournament, teams, matches, myTeam, isCreator } = p
+  // No signal (#556): the host reads the schedule like everyone else. A form already open stays, with what they typed.
+  const manages = !useNeedsConnection() && isCreator
   const [editingMatchId, setEditingMatchId] = useState<string | null>(null)
   const [editingConfig, setEditingConfig] = useState(false)
   const registeredCount = teams.filter(t => t.status === 'registered').length
@@ -121,7 +126,7 @@ export function ScheduleTab(p: Props) {
                 {match.court && (
                   <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>{match.court}</Text>
                 )}
-                {isCreator && (
+                {manages && (
                   <TouchableOpacity hitSlop={8} accessibilityLabel="Edit match" onPress={() => setEditingMatchId(match.id)} style={{ marginLeft: 'auto' }}>
                     <Ionicons name="pencil-outline" size={14} color={theme.colors.subtext} />
                   </TouchableOpacity>
@@ -150,7 +155,7 @@ export function ScheduleTab(p: Props) {
                   {isMyRef ? 'Your team refs this match' : `Ref: ${teamName(match.ref_team_id)}`}
                 </Text>
               )}
-              {isCreator && !!match.team_a_id && !!match.team_b_id && (
+              {manages && !!match.team_a_id && !!match.team_b_id && (
                 <View style={{ marginTop: 10 }}>
                   <Button
                     label={isDone ? 'Edit result' : 'Record result'}
@@ -213,7 +218,7 @@ export function ScheduleTab(p: Props) {
   if (!tournament.schedule_generated_at) {
     return (
       <ScrollView contentContainerStyle={ts.scrollContent} showsVerticalScrollIndicator={false} refreshControl={p.refreshControl}>
-        {isCreator ? (
+        {manages ? (
           <View style={[shared.card, { gap: 16 }]}>
             <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.base, color: theme.colors.text }}>Generate Schedule</Text>
             <Text style={ts.muted13}>{generateHint}</Text>
@@ -240,7 +245,7 @@ export function ScheduleTab(p: Props) {
   // ── Generated ──
   return (
     <ScrollView contentContainerStyle={ts.scrollContent} showsVerticalScrollIndicator={false} refreshControl={p.refreshControl}>
-      {isCreator && !tournament.schedule_published && (
+      {(manages || editingConfig) && !tournament.schedule_published && (
         editingConfig ? (
           <View style={[shared.card, { gap: 16, marginBottom: 16 }]}>
             <View style={ts.rowBetween}>
@@ -274,6 +279,7 @@ export function ScheduleTab(p: Props) {
       {!tournament.schedule_published && !isCreator && <NotPublished text="Schedule not yet published." />}
 
       {(tournament.schedule_published || isCreator) && renderMatches()}
+      <SavedScoresNote savedAt={p.savedAt} />
     </ScrollView>
   )
 }

@@ -28,6 +28,9 @@ import { CLUB_TILE_COLORS } from '../../constants/theme'
 import { navigateBack } from '../../lib/backNav'
 import { APP_NAME } from '../../constants/copy'
 
+// Handed over through this screen's chunk (hooks/offline/keepForOffline says why).
+export { keepTournamentList } from '../../hooks/useTournamentList'
+
 type Tab = 'upcoming' | 'past'
 
 /** The same cover colour for a tournament everywhere, from its name (the palette club tiles use). */

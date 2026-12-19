@@ -9,6 +9,8 @@ import { profileDisplayName } from '../../utils'
 import { Button } from '../Button'
 import { DiscussionComposer } from '../DiscussionComposer'
 import type { MentionUser, TournamentCommentWithAuthor } from '../../types'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { SERVER_DOWN_COPY } from '../../constants/copy'
 import { CommentRow } from './CommentRow'
 import { Spinner } from '../ui/Spinner'
 import type { ScrollViewInstance } from 'react-native'
@@ -34,6 +36,7 @@ type Props = {
 
 export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarlier, loading, error, onRetry, viewerId, isCreator, mentionableUsers, onPost, onRequestDelete, refreshControl }: Props) {
   const insets = useSafeAreaInsets()
+  const offline = useNeedsConnection()
   const scrollRef = useRef<ScrollViewInstance>(null)
   const [replyTo, setReplyTo] = useState<TournamentCommentWithAuthor | null>(null)
   const [editing, setEditing] = useState<TournamentCommentWithAuthor | null>(null)
@@ -81,7 +84,7 @@ export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarl
         <View style={shared.centered}><Spinner color={theme.colors.primaryText} /></View>
       ) : error && comments.length === 0 ? (
         <View style={shared.screenStateCenter}>
-          <Text style={[shared.caption, shared.emptyStateBody]}>Couldn't load the discussion.</Text>
+          <Text style={[shared.caption, shared.emptyStateBody]}>{offline ? SERVER_DOWN_COPY.commentsOffline : "Couldn't load the discussion."}</Text>
           <Button label="Retry" variant="secondary" size="sm" fullWidth={false} onPress={onRetry} />
         </View>
       ) : (
