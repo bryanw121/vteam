@@ -71,6 +71,18 @@ export function judge(runs, { since, now }) {
   return out
 }
 
+/**
+ * Whether GitHub never ran the run's failing part: every job that didn't pass was cancelled before
+ * any step ran ("The job was not acquired by Runner", macOS capacity). On Dec 17 and 18 2026 Safari's
+ * job got no Mac runner two mornings running, and this check alerted "red 2 runs in a row. no error
+ * line". Such a run says nothing about the app, so it's left out of streaks; a week of them still
+ * alerts, as "no green run in 7 days".
+ */
+export function noRunner(jobs) {
+  const bad = jobs.filter(j => j.conclusion !== 'success' && j.conclusion !== 'skipped')
+  return bad.length > 0 && bad.every(j => j.conclusion === 'cancelled' && !(j.steps ?? []).some(s => s.conclusion && s.conclusion !== 'skipped'))
+}
+
 /** The first line worth reading among a failed job's annotations. */
 export function errorLine(messages) {
   const useful = messages.map(m => m.split('\n')[0].trim()).filter(m => m && !/^Process completed with exit code|^The process .* failed with exit code/.test(m))
@@ -114,7 +126,12 @@ async function main() {
     const { workflow_runs: raw } = await api(`actions/workflows/${file}/runs?branch=main&event=schedule&status=completed&per_page=50`)
     if (!raw.length) continue
     const runs = raw.map(r => ({ at: Date.parse(r.updated_at), conclusion: r.conclusion, id: r.id, sha: r.head_sha, url: r.html_url }))
-    const error = RED.has(runs[0].conclusion) ? await failure(runs[0].id) : ''
+    // Red runs up to the last green one: a run GitHub never gave a runner isn't counted (noRunner).
+    for (const r of runs.slice(0, 6)) {
+      if (r.conclusion === 'success') break
+      if (RED.has(r.conclusion) && noRunner((await api(`actions/runs/${r.id}/jobs?per_page=100`)).jobs)) r.conclusion = 'no_runner'
+    }
+    const error = RED.has(runs[0].conclusion) ? await failure(runs[0].id) : runs[0].conclusion === 'no_runner' ? 'GitHub had no runner for it (not the app)' : ''
     runs[0].crash = CRASH.test(error)
     const verdict = judge(runs, { since, now })
     const done = runs.filter(r => r.conclusion === 'success' || RED.has(r.conclusion))

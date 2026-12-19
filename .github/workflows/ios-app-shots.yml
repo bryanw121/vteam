@@ -9,7 +9,7 @@ name: iPhone app screenshots
 
 on:
   schedule:
-    - cron: '17 9 * * *' # 09:17 UTC
+    - cron: '37 11 * * *' # 11:37 UTC; apart from the other Mac jobs (mobile browsers 06:23, iPhone app 09:17)
   workflow_dispatch:
   push:
     branches: [ios-shots-request]
