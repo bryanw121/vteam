@@ -1,6 +1,6 @@
 import { Image, Pressable, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { theme } from '../../constants'
 import { profileAvatarSmallUri, profileDisplayName } from '../../utils'
 import type { FriendRowProps } from '../../types'
@@ -10,6 +10,8 @@ const AVATAR = 44
 /** Avatar, name and @username, with optional controls on the right. Tapping the row opens the profile. */
 export function FriendRow({ profile, caption, onPress, children, footer, last, testID }: FriendRowProps) {
   const uri = profileAvatarSmallUri(profile?.avatar_url ?? null)
+  // The buttons drop under the name when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(60, AVATAR + theme.spacing.md)
   return (
     <View
       testID={testID}
@@ -19,12 +21,12 @@ export function FriendRow({ profile, caption, onPress, children, footer, last, t
         gap: theme.spacing.sm,
       }}
     >
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, minHeight: 48 }}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', columnGap: theme.spacing.md, rowGap: theme.spacing.xs, minHeight: 48 }, wraps.row]}>
       <Pressable
         onPress={onPress}
         disabled={!onPress}
         accessibilityRole={onPress ? 'link' : undefined}
-        style={({ pressed }) => ({ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, opacity: pressed ? 0.7 : 1 })}
+        style={({ pressed }) => [wraps.words, { minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, opacity: pressed ? 0.7 : 1 }]}
       >
         <View style={{
           width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, overflow: 'hidden',

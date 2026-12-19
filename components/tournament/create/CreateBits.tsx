@@ -1,7 +1,7 @@
 import React from 'react'
 import { View, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text, TextInput } from '../../ui/Text'
+import { Text, TextInput, useWrappingRow } from '../../ui/Text'
 import { shared, theme } from '../../../constants'
 import { FormField } from '../../ui/FormField'
 import { TOURNAMENT_STEP_LABELS } from '../../../utils/tournamentDraft'
@@ -123,11 +123,13 @@ export function Toggle({ value, onChange, label, sub }: WizardToggleProps) {
 }
 
 export function PreviewRow({ icon, label, value }: WizardPreviewRowProps) {
+  // The value drops under its label when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(90)
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border }, wraps.row]}>
       <Ionicons name={icon} size={16} color={theme.colors.subtext} />
       <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.smd, color: theme.colors.subtext, width: 110 }}>{label}</Text>
-      <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.smd, color: theme.colors.text, flex: 1 }}>{value}</Text>
+      <Text style={[{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.smd, color: theme.colors.text }, wraps.words]}>{value}</Text>
     </View>
   )
 }

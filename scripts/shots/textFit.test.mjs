@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { judgeTextFit, renderTextFitMarkdown, textSizesFrom, variantKey } from './lib/textFit.mjs'
+import { KEPT_PREVIEWS, judgeTextFit, renderTextFitMarkdown, textSizesFrom, variantKey } from './lib/textFit.mjs'
 import { diffBaseline } from './lib/uiConsistency.mjs'
 
 test('reads every text size from constants/textSize.ts, in order', () => {
@@ -74,4 +74,22 @@ test('a chart label past its drawing is one finding per label (#707)', () => {
   })
   assert.deepEqual(counts, { 'svg-text-cut': 2 })
   assert.equal(examples['svg-text-cut'][0], '"Passing" past its drawing by 11px')
+})
+
+test('only the previews kept on purpose may end in "…" (#605)', () => {
+  const measured = id => judgeTextFit({ clamped: [{ text: 'Could you help run the clinic', id }], spills: [], docWidth: 320, viewportWidth: 320 }).counts
+  for (const id of KEPT_PREVIEWS) assert.deepEqual(measured(id), {})
+  assert.deepEqual(measured('club-name'), { 'text-clamped': 1 })
+  assert.deepEqual(measured(null), { 'text-clamped': 1 })
+  // Each one is still a preview in the app, so a renamed testID can't leave a dead exception behind.
+  const sources = ['components/chat/ChatListParts.tsx', 'components/event/EventSummary.tsx'].map(f => readFileSync(f, 'utf8')).join('\n')
+  for (const id of KEPT_PREVIEWS) assert.ok(sources.includes(`testID="${id}"`), id)
+})
+
+// A new rule may start with a baseline of its own; these four reached zero on Dec 19 2026 and stay there.
+test('no accepted cut-off, spilling or covered text is left, at any size (#605)', () => {
+  const { _notes, ...screens } = JSON.parse(readFileSync('scripts/shots/text-fit-baseline.json', 'utf8'))
+  const done = ['text-clamped', 'text-spill', 'text-covered', 'page-overflow']
+  const left = Object.entries(screens).filter(([, byVariant]) => Object.values(byVariant).some(counts => done.some(rule => counts[rule])))
+  assert.deepEqual(left.map(([screen]) => screen), [], 'let the text wrap (useWrappingRow in components/ui/Text) instead of accepting a finding')
 })

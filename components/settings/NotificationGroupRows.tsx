@@ -1,6 +1,6 @@
 import React from 'react'
 import { Pressable, View } from 'react-native'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { BottomSheet } from '../ui'
 import { NotificationSettingRow as Row } from '../profile/NotificationSettingRow'
 import { GameAlertsCard } from '../profile/GameAlertsCard'
@@ -15,9 +15,11 @@ import type { GameAlertsSheetProps, NotificationGroupRowsProps, NotificationSubL
 
 /** The line under a group's switch: what it's set to, and Change. */
 function SubLine({ text, onChange, testID, label }: NotificationSubLineProps) {
+  // Change drops under the line when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(110)
   return (
-    <View style={notificationStyles.settingSubLine}>
-      <Text style={[shared.captionStrong, { flex: 1 }]}>{text}</Text>
+    <View style={[notificationStyles.settingSubLine, wraps.row]}>
+      <Text style={[shared.captionStrong, wraps.words]}>{text}</Text>
       <Pressable onPress={onChange} role="button" aria-label={label} testID={testID} style={notificationStyles.settingLinkTap}>
         <Text style={notificationStyles.settingLink}>Change</Text>
       </Pressable>

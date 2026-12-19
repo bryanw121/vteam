@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { browserTextScale, parseTextSize, scaleTextStyle, textScaleFor, textSizeScale } from '../utils/textScale'
+import { browserTextScale, parseTextSize, scaleTextStyle, textScaleFor, textSizeScale, wrappingRow } from '../utils/textScale'
 import { MAX_TEXT_SCALE, TEXT_SIZE_OPTIONS, TIGHT_TEXT_SCALE } from '../constants/textSize'
 
 describe('text size setting', () => {
@@ -120,5 +120,16 @@ describe('TextScaleProvider', () => {
     await AsyncStorage.setItem(TEXT_SIZE_STORAGE_KEY, 'small')
     render(<TextScaleProvider><Harness /></TextScaleProvider>)
     await waitFor(() => expect(fontOf('sample')).toMatchObject({ fontSize: 12.6 }))
+  })
+})
+
+describe('a row of words and a button (#605)', () => {
+  it('stays the one-line row it was at Default and Small', () => {
+    for (const scale of [0.9, 1]) expect(wrappingRow(scale, 60, 60)).toEqual({ row: null, words: { flex: 1 } })
+  })
+
+  it('wraps at bigger sizes once the words get less than their width', () => {
+    expect(wrappingRow(2, 60, 60)).toEqual({ row: { flexWrap: 'wrap' }, words: { flexGrow: 1, flexShrink: 1, flexBasis: 180 } })
+    expect(wrappingRow(1.3, 110).words.flexBasis).toBe(143)
   })
 })

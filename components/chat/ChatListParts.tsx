@@ -1,5 +1,5 @@
 import { Platform, Pressable, StyleSheet, View } from 'react-native'
-import { Text } from '../ui/Text'
+import { Text, useScaledFontSize } from '../ui/Text'
 import { theme } from '../../constants'
 import { UnreadPip } from '../ui/UnreadPip'
 import { ClubAvatarTile, InitialsTile } from '../club/ClubListParts'
@@ -25,20 +25,22 @@ function RowUnread({ count }: { count: number }) {
 /** A club's chat as a tile in the sideways row at the top of Chat (Party invite layout). */
 export function ClubChatTile({ row, title, preview, onPress }: Omit<RowProps, 'avatarUri' | 'time' | 'onSilence'>) {
   const unread = row.unread_count ?? 0
+  // Wider with bigger text, so a club's name breaks between words (#605).
+  const width = Math.max(TILE, useScaledFontSize(TILE))
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="button"
       accessibilityLabel={`${title}${unread ? `, ${unread} unread` : ''}`}
       testID="conversation-row"
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.tile, (pressed || hovered) && { opacity: 0.85 }]}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.tile, { width }, (pressed || hovered) && { opacity: 0.85 }]}
     >
       <View>
         <ClubAvatarTile club={{ name: title, avatar_url: row.club_avatar_url }} size={TILE} radius={24} />
         {unread > 0 && <View style={styles.tilePip}><RowUnread count={unread} /></View>}
       </View>
-      <Text style={styles.tileName} numberOfLines={2}>{title}</Text>
-      <Text style={[styles.tileMeta, unread > 0 && styles.tileMetaUnread]} numberOfLines={1}>{preview}</Text>
+      <Text style={styles.tileName}>{title}</Text>
+      <Text style={[styles.tileMeta, unread > 0 && styles.tileMetaUnread]} numberOfLines={1} testID="conversation-preview">{preview}</Text>
     </Pressable>
   )
 }
@@ -71,11 +73,11 @@ export function ConversationListRow({ row, title, preview, time, avatarUri, onPr
         : <InitialsTile name={title} uri={avatarUri} size={AVATAR} radius={AVATAR / 2} />}
       <View style={{ flex: 1, minWidth: 0 }}>
         <View style={styles.line}>
-          <Text style={[styles.name, unread > 0 && styles.nameUnread]} numberOfLines={1}>{title}</Text>
+          <Text style={[styles.name, unread > 0 && styles.nameUnread]}>{title}</Text>
           <Text style={[styles.time, unread > 0 && styles.timeUnread]}>{time}</Text>
         </View>
         <View style={[styles.line, { marginTop: 2 }]}>
-          <Text style={[styles.preview, unread > 0 && styles.previewUnread]} numberOfLines={2}>{preview}</Text>
+          <Text style={[styles.preview, unread > 0 && styles.previewUnread]} numberOfLines={2} testID="conversation-preview">{preview}</Text>
           {unread > 0 && <RowUnread count={unread} />}
         </View>
       </View>
@@ -87,7 +89,7 @@ const TILE = 88
 const AVATAR = 52
 
 const styles = StyleSheet.create({
-  tile: { width: TILE, gap: 4 },
+  tile: { gap: 4 },
   tilePip: { position: 'absolute', top: -4, right: -4 },
   tileName: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: theme.colors.text, lineHeight: 17 },
   tileMeta: { fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext },

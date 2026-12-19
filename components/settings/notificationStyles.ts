@@ -7,7 +7,7 @@ import { theme } from '../../constants'
  */
 export const notificationStyles = StyleSheet.create({
   // The line under a group ("Reminders … · Change"), its link, and the section caption.
-  settingSubLine: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingLeft: 40 + theme.spacing.md, minHeight: 44 },
+  settingSubLine: { flexDirection: 'row', alignItems: 'center', columnGap: theme.spacing.sm, paddingLeft: 40 + theme.spacing.md, minHeight: 44 },
   settingLink: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.primaryText },
   /** A text link's touchable: at least 44 × 44 (the tap rule), the words centred in it. */
   settingLinkTap: { minHeight: 44, minWidth: 44, alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.xs },
