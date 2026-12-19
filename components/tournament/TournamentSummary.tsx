@@ -14,7 +14,7 @@ import type { IoniconName, MyTournamentResult, Tournament } from '../../types'
  * coloured chips, then When and Where side by side, then the viewer's own team once it has played.
  */
 
-const FACT_LOOK: Record<TournamentFact['tone'], { icon: IoniconName; color: string }> = {
+export const FACT_LOOK: Record<TournamentFact['tone'], { icon: IoniconName; color: string }> = {
   champion: { icon: 'trophy', color: theme.colors.warning },
   teams: { icon: 'people', color: theme.colors.success },
   price: { icon: 'cash', color: theme.colors.success },
