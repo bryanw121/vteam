@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react'
-import { Platform } from 'react-native'
-import { classifyRequest, HARD_TIMEOUT_MS, HEALTHY, nextHealth, nextProbeDelay, offlineHealth, READ_TIMEOUT_MS, requestTimeoutMs, type RequestOutcome, type ServerHealth } from '../utils/serverHealth'
+import { AppState, Platform, type NativeEventSubscription } from 'react-native'
+import { classifyRequest, CONFIRM_OFFLINE_MS, HARD_TIMEOUT_MS, HEALTHY, nextHealth, nextProbeDelay, offlineHealth, READ_TIMEOUT_MS, requestTimeoutMs, type RequestOutcome, type ServerHealth } from '../utils/serverHealth'
 import { APP_NAME } from '../constants/copy'
 
 /**
@@ -26,6 +26,7 @@ let wokeAt: number | null = null
 export function lastWakeAt(): number | null { return wokeAt }
 let probing = false
 let started = false
+let appStateSub: NativeEventSubscription | null = null
 
 function set(next: ServerHealth): void {
   if (next === state) return
@@ -36,6 +37,8 @@ function set(next: ServerHealth): void {
     probeAttempt = 0
     scheduleProbe()
   }
+  // A phone isn't told it lost its connection (a browser is): check soon after the first failure (#556).
+  if (next.status === 'degraded' && next.cause === 'network' && Platform.OS !== 'web') scheduleProbe(CONFIRM_OFFLINE_MS)
   if (next.status === 'ok' && prev.status !== 'ok') {
     stopProbe()
     if (prev.status === 'down') {
@@ -91,16 +94,17 @@ function stopProbe(): void {
   nextProbeAt = null
 }
 
-function scheduleProbe(): void {
+function scheduleProbe(delay = nextProbeDelay(probeAttempt, wakeAttempt, Platform.OS !== 'web' && state.cause === 'network')): void {
   stopProbe()
-  const delay = nextProbeDelay(probeAttempt, wakeAttempt)
   nextProbeAt = Date.now() + delay
   probeTimer = setTimeout(() => { void probeNow() }, delay)
   listeners.forEach(fn => fn())
 }
 
+/** Nobody is looking: the tab is hidden, or the phone app is in the background. */
 function pageHidden(): boolean {
-  return Platform.OS === 'web' && typeof document !== 'undefined' && document.visibilityState === 'hidden'
+  if (Platform.OS !== 'web') return AppState.currentState === 'background'
+  return typeof document !== 'undefined' && document.visibilityState === 'hidden'
 }
 
 /**
@@ -134,7 +138,7 @@ export async function probeNow(): Promise<void> {
 }
 
 /**
- * The tab came back, the network returned or the page was restored (#576): if the server looked
+ * The tab or the phone app came back, the network returned or the page was restored (#576): if the server looked
  * unwell, try now and then quickly (1 s, 2 s, 4 s) instead of waiting out the backoff.
  */
 export function wake(): void {
@@ -146,11 +150,20 @@ export function wake(): void {
   void probeNow()
 }
 
-/** Web: the browser's own offline / online events. */
+/**
+ * Web: the browser's own offline / online events. Phones have none without a native module (a
+ * store build), so they check when the app comes back and every 15 s while offline (#556).
+ */
 function ensureStarted(): void {
   if (started) return
   started = true
-  if (Platform.OS !== 'web' || typeof window === 'undefined') return
+  if (Platform.OS !== 'web') {
+    try {
+      appStateSub = AppState.addEventListener('change', s => { if (s === 'active') wake() })
+    } catch { /* tests without AppState: requests still report */ }
+    return
+  }
+  if (typeof window === 'undefined') return
   try {
     window.addEventListener('offline', () => set(offlineHealth(state, Date.now())))
     window.addEventListener('online', () => wake())
@@ -215,6 +228,7 @@ export function __resetServerHealth(): void {
   wakeAttempt = null
   probing = false
   lastAnsweredMs = null
+  if (appStateSub) { appStateSub.remove?.(); appStateSub = null; started = false }
   listeners.clear()
   recoveredListeners.clear()
 }
