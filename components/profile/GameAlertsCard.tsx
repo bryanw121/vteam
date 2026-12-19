@@ -6,6 +6,8 @@ import { NotificationSettingRow } from './NotificationSettingRow'
 import { shared, theme } from '../../constants'
 import { GAME_ALERT_LEVELS, GAME_ALERT_SURFACES, GAME_ALERT_TIME_BUCKETS } from '../../constants/gameAlerts'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { NeedsConnectionNote } from '../ui/NeedsConnectionNote'
 import { useUserSettings } from '../../hooks/useUserSettings'
 import { gameAlertSummary, toggleGameAlertFilter } from '../../utils/gameAlerts'
 import { track } from '../../lib/analytics'
@@ -27,6 +29,7 @@ const FILTER_ROWS: readonly { key: GameAlertFilterKey; label: string; options: r
  */
 export function GameAlertsCard() {
   const { gameAlerts, setGameAlerts } = useUserSettings()
+  const offline = useNeedsConnection()
   const [draft, setDraft] = useState<GameAlertPrefs>(gameAlerts)
   const pending = useRef<GameAlertPrefs | null>(null)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -63,10 +66,12 @@ export function GameAlertsCard() {
       <Text style={[shared.captionStrong, { marginTop: 2, marginBottom: theme.spacing.xs }]} testID="game-alerts-summary">
         {gameAlertSummary(draft)}
       </Text>
+      <NeedsConnectionNote />
       <NotificationSettingRow
         label="From my clubs"
         subtitle="Mute one club with the bell on its page"
         value={draft.clubs}
+        disabled={offline}
         icon="home-outline"
         onValueChange={v => change({ ...draft, clubs: v }, 'clubs')}
         testID="game-alerts-clubs"
@@ -75,6 +80,7 @@ export function GameAlertsCard() {
         label="From hosts I've played with"
         subtitle="Hosts whose games you went to twice in the last 6 months"
         value={draft.hosts}
+        disabled={offline}
         icon="people-outline"
         iconColor={theme.colors.hot}
         onValueChange={v => change({ ...draft, hosts: v }, 'hosts')}
@@ -92,6 +98,7 @@ export function GameAlertsCard() {
                     key={o.key}
                     label={o.label}
                     variant="tint"
+                    disabled={offline}
                     active={(draft[row.key] as string[]).includes(o.key)}
                     onPress={() => change(toggleGameAlertFilter(draft, row.key, o.key), row.key)}
                     testID={`game-alerts-${row.key}-${o.key}`}

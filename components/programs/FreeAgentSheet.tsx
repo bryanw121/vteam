@@ -46,8 +46,8 @@ export function FreeAgentSheet({ visible, programTitle, initial, editing, saving
           testID="free-agent-note"
         />
         <Text style={shared.caption}>Signed-in players see your name, level, positions and note until the tournament ends. Remove it any time.</Text>
-        <Button label={editing ? 'Save' : 'Put me on the list'} onPress={() => onSave(draft)} loading={saving} testID="free-agent-save" />
-        {editing && <Button label="Take me off the list" variant="ghost" icon="trash-outline" onPress={onRemove} testID="free-agent-remove" />}
+        <Button label={editing ? 'Save' : 'Put me on the list'} onPress={() => onSave(draft)} loading={saving} needsConnection="label" testID="free-agent-save" />
+        {editing && <Button label="Take me off the list" variant="ghost" icon="trash-outline" onPress={onRemove} needsConnection="dim" testID="free-agent-remove" />}
       </View>
     </BottomSheet>
   )

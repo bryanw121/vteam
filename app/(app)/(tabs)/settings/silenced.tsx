@@ -4,6 +4,8 @@ import { Text } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect } from 'expo-router'
+import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
+import { NeedsConnectionNote } from '../../../../components/ui/NeedsConnectionNote'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { shared, theme } from '../../../../constants'
 import { profileAvatarSmallUri, profileDisplayName } from '../../../../utils'
@@ -17,6 +19,7 @@ function displayName(p: { first_name: string | null; last_name: string | null; u
 
 export default function SilencedPeopleScreen() {
   const { entries, loading, refresh, unsilenceUser } = useSilencedUsers()
+  const offline = useNeedsConnection()
   const [refreshing, setRefreshing] = React.useState(false)
 
   useFocusEffect(
@@ -55,6 +58,8 @@ export default function SilencedPeopleScreen() {
             </Text>
           </View>
         ) : (
+          <>
+          <NeedsConnectionNote style={{ marginBottom: theme.spacing.sm }} />
           <View style={[shared.card, { padding: 0, overflow: 'hidden' }]}>
             {entries.map((row, idx) => {
               const p = row.profiles
@@ -97,12 +102,15 @@ export default function SilencedPeopleScreen() {
                   </View>
                   <Pressable
                     onPress={() => { void unsilenceUser(row.silenced_user_id) }}
+                    disabled={offline}
+                    accessibilityRole="button"
+                    testID="unblock"
                     style={({ pressed }) => ({
                       paddingVertical: theme.spacing.sm,
                       paddingHorizontal: theme.spacing.md,
                       borderRadius: theme.radius.md,
                       backgroundColor: theme.colors.primary + '18',
-                      opacity: pressed ? 0.75 : 1,
+                      opacity: offline ? 0.5 : pressed ? 0.75 : 1,
                     })}
                   >
                     <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText }}>
@@ -113,6 +121,7 @@ export default function SilencedPeopleScreen() {
               )
             })}
           </View>
+          </>
         )}
       </ScrollView>
     </View>

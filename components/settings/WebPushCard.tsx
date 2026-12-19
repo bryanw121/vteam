@@ -80,7 +80,7 @@ export function WebPushCard({ children, initialState }: Props) {
       {state === 'ask' ? (
         <>
           <Text style={shared.caption}>{WEB_PUSH_COPY.ask}</Text>
-          <Button label={WEB_PUSH_COPY.turnOn} icon="notifications-outline" onPress={() => void turnOn()} loading={busy} testID="web-push-enable" />
+          <Button label={WEB_PUSH_COPY.turnOn} icon="notifications-outline" onPress={() => void turnOn()} loading={busy} needsConnection="label" testID="web-push-enable" />
         </>
       ) : null}
       {state === 'blocked' ? <Text style={shared.caption}>{WEB_PUSH_COPY.blocked}</Text> : null}
@@ -89,7 +89,7 @@ export function WebPushCard({ children, initialState }: Props) {
         <>
           <Text style={shared.caption}>{WEB_PUSH_COPY.on}</Text>
           {children}
-          <Button label={WEB_PUSH_COPY.turnOff} variant="ghost" size="sm" fullWidth={false} onPress={() => void turnOff()} loading={busy} testID="web-push-disable" />
+          <Button label={WEB_PUSH_COPY.turnOff} variant="ghost" size="sm" fullWidth={false} onPress={() => void turnOff()} loading={busy} needsConnection="dim" testID="web-push-disable" />
         </>
       ) : null}
     </View>

@@ -12,7 +12,7 @@ import { AvatarUploader } from '../../../../../components/profile/AvatarUploader
 import { ProfileMenu, SignOutRow } from '../../../../../components/profile/ProfileMenu'
 import { useMyCredits } from '../../../../../hooks/useMyCredits'
 import { useTour } from '../../../../../contexts/tour'
-import { EditProfileForm } from '../../../../../components/profile/EditProfileForm'
+import { EditProfileForm } from '../../../../../components/profile/EditProfileFormSlot'
 import { TrophyCase } from '../../../../../components/profile/TrophyCase'
 import { useUserTrophies } from '../../../../../hooks/useUserTrophies'
 import { useAvatarUploader } from '../../../../../components/profile/useAvatarUploader'

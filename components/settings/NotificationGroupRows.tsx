@@ -4,6 +4,8 @@ import { Text } from '../ui/Text'
 import { BottomSheet } from '../ui'
 import { NotificationSettingRow as Row } from '../profile/NotificationSettingRow'
 import { GameAlertsCard } from '../profile/GameAlertsCard'
+import { NeedsConnectionNote } from '../ui/NeedsConnectionNote'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { shared, theme } from '../../constants'
 import { NOTIFICATION_GROUPS, REMINDER_LEAD_OPTIONS } from '../../constants/notificationGroups'
 import { notificationStyles } from './notificationStyles'
@@ -25,6 +27,7 @@ function SubLine({ text, onChange, testID, label }: NotificationSubLineProps) {
 
 /** Settings → Notifications (Layout A): the seven groups, one switch each, for the inbox and push together. */
 export function NotificationGroupRows({ prefs, leads, onGroup, onOpenReminders, onOpenGameAlerts }: NotificationGroupRowsProps) {
+  const offline = useNeedsConnection()
   return (
     <View style={[shared.card, { paddingVertical: theme.spacing.xs }]} testID="notification-groups">
       {NOTIFICATION_GROUPS.map((group, i) => {
@@ -38,6 +41,7 @@ export function NotificationGroupRows({ prefs, leads, onGroup, onOpenReminders, 
               icon={group.icon}
               iconColor={theme.colors[group.color]}
               value={on}
+              disabled={offline}
               onValueChange={v => onGroup(group, v)}
               testID={`notification-group-${group.id}`}
             />
@@ -56,15 +60,18 @@ export function NotificationGroupRows({ prefs, leads, onGroup, onOpenReminders, 
 
 /** "Change" on My games: which reminders come before a game you're going to. */
 export function ReminderLeadsSheet({ visible, onDismiss, leads, onChange }: ReminderLeadsSheetProps) {
+  const offline = useNeedsConnection()
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} title="Game reminders">
       <View testID="reminder-sheet">
         <Text style={[shared.caption, { marginBottom: theme.spacing.sm }]}>Before games you're going to.</Text>
+        <NeedsConnectionNote />
         {REMINDER_LEAD_OPTIONS.map(o => (
           <Row
             key={o.minutes}
             label={o.label}
             value={leads.includes(o.minutes)}
+            disabled={offline}
             onValueChange={v => onChange(v ? [...leads, o.minutes] : leads.filter(m => m !== o.minutes))}
             testID={`reminder-lead-${o.minutes}`}
           />

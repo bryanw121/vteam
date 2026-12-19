@@ -59,7 +59,7 @@ export function ReauthCard({ email, onPassword, onSendCode, onVerifyCode }: Prop
             placeholder="••••••••"
             testID="reauth-password"
           />
-          <Button label="Confirm" onPress={() => void run(() => onPassword(password))} loading={busy} disabled={!password || busy} />
+          <Button label="Confirm" onPress={() => void run(() => onPassword(password))} loading={busy} disabled={!password || busy} needsConnection="label" />
           <TouchableOpacity style={shared.authLink} onPress={() => { setMode('code'); setError(null) }} accessibilityRole="button">
             <Text style={shared.authLinkText}>Signed in with Google? Email me a code</Text>
           </TouchableOpacity>
@@ -75,6 +75,7 @@ export function ReauthCard({ email, onPassword, onSendCode, onVerifyCode }: Prop
             })}
             loading={busy}
             disabled={busy}
+            needsConnection="label"
           />
           <TouchableOpacity style={shared.authLink} onPress={() => { setMode('password'); setError(null) }} accessibilityRole="button">
             <Text style={shared.authLinkText}>Use my password instead</Text>
@@ -91,7 +92,7 @@ export function ReauthCard({ email, onPassword, onSendCode, onVerifyCode }: Prop
             placeholder={'123456789'.slice(0, EMAIL_CODE_LENGTH)}
             testID="reauth-code"
           />
-          <Button label="Confirm" onPress={() => void run(() => onVerifyCode(code))} loading={busy} disabled={code.length < 6 || busy} />
+          <Button label="Confirm" onPress={() => void run(() => onVerifyCode(code))} loading={busy} disabled={code.length < 6 || busy} needsConnection="label" />
         </>
       )}
       {!!error && <Text style={[shared.caption, { color: theme.colors.error }]}>{error}</Text>}

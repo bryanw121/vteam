@@ -1,6 +1,8 @@
 import { Image, Modal, Pressable, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { theme } from '../../constants'
+import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { ProfileAvatar } from '../ProfileAvatar'
 import type { Profile } from '../../types'
 import type { AvatarUploader as AvatarUploaderState } from '../../types'
@@ -22,6 +24,7 @@ type Props = {
  * photo, x to remove it, and a preview/confirm dialog before anything uploads.
  */
 export function AvatarUploader({ profile, uploader, editMode, size = AVATAR_SIZE }: Props) {
+  const offline = useNeedsConnection()
   return (
     <>
       <ProfileAvatar
@@ -29,14 +32,14 @@ export function AvatarUploader({ profile, uploader, editMode, size = AVATAR_SIZE
         loading={uploader.busy}
         border={profile.selected_border}
         size={size}
-        onPress={editMode ? () => void uploader.pick() : undefined}
-        onDelete={editMode && profile.avatar_url ? () => void uploader.remove() : undefined}
+        onPress={editMode && !offline ? () => void uploader.pick() : undefined}
+        onDelete={editMode && !offline && profile.avatar_url ? () => void uploader.remove() : undefined}
       />
 
       {editMode && (
         <>
           <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, textAlign: 'center' }}>
-            Tap to {profile.avatar_url ? 'change' : 'add'} a photo.
+            {offline ? NEEDS_CONNECTION_COPY.photo : `Tap to ${profile.avatar_url ? 'change' : 'add'} a photo.`}
           </Text>
           {uploader.uriError && profile.avatar_url ? (
             <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.hot, textAlign: 'center' }}>
@@ -80,15 +83,16 @@ export function AvatarUploader({ profile, uploader, editMode, size = AVATAR_SIZE
                 </Pressable>
                 <Pressable
                   onPress={() => void uploader.confirm()}
+                  disabled={offline}
                   style={({ pressed }) => ({
                     flex: 1, paddingVertical: theme.spacing.sm + 2,
                     borderRadius: theme.radius.md,
                     backgroundColor: theme.colors.primary,
                     alignItems: 'center',
-                    opacity: pressed ? 0.85 : 1,
+                    opacity: offline ? 0.5 : pressed ? 0.85 : 1,
                   })}
                 >
-                  <Text style={{ fontSize: theme.font.size.md, color: theme.colors.onPrimary, fontWeight: theme.font.weight.semibold }}>Use Photo</Text>
+                  <Text style={{ fontSize: theme.font.size.md, color: theme.colors.onPrimary, fontWeight: theme.font.weight.semibold }}>{offline ? NEEDS_CONNECTION_COPY.action : 'Use photo'}</Text>
                 </Pressable>
               </View>
             </View>

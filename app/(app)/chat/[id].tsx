@@ -9,6 +9,8 @@ import { BLOCK_COPY } from '../../../constants/copy'
 import { Text } from '../../../components/ui/Text'
 import { useSession } from '../../../contexts/session'
 import { useMessages } from '../../../hooks/useMessages'
+import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
+import { useLiftStatusBar } from '../../../hooks/useLiftStatusBar'
 import { useConversationRow } from '../../../hooks/useConversations'
 import { useSilencedUsers } from '../../../hooks/useSilencedUsers'
 import { useChatComposer } from '../../../hooks/chat/useChatComposer'
@@ -54,6 +56,9 @@ export default function ChatRoomScreen() {
   const composer = useChatComposer({ inputRef, mentionableUsers, sendMessage, editMessage, uploadImage })
   const badWord = useBadWordPrompt({ conversationId: id, isDm, myId, messages, loading })
 
+  // Offline (#556): read and type; sending, reacting, deleting and blocking wait for a connection.
+  const offline = useNeedsConnection()
+  const onComposerLayout = useLiftStatusBar()
   const [listRefreshing, setListRefreshing] = useState(false)
   const [picker, setPicker] = useState<{ message: MessageWithDetails; pos: { x: number; y: number } } | null>(null)
   const focusInputAfterPickerRef = useRef(false)
@@ -132,9 +137,9 @@ export default function ChatRoomScreen() {
     return [
       { key: 'profile', label: 'View profile', onPress: () => router.push(routes.profileOf(oid)) },
       { key: 'report', label: 'Report player', destructive: true, onPress: () => setReportOpen(true) },
-      { key: 'silence', label: BLOCK_COPY.menu, destructive: true, onPress: () => confirmSilenceUser(oid) },
+      { key: 'silence', label: BLOCK_COPY.menu, destructive: true, disabled: offline, onPress: () => confirmSilenceUser(oid) },
     ]
-  }, [convRow, myId, router, confirmSilenceUser])
+  }, [convRow, myId, router, confirmSilenceUser, offline])
 
   const { setReplyTo, startEdit } = composer
   // One time line per stretch of conversation instead of a time under every message.
@@ -156,11 +161,11 @@ export default function ChatRoomScreen() {
         contentSuppressed={senderSilenced}
         replyContentSuppressed={replySilenced}
         onViewPeerProfilePress={uid => router.push(routes.profileOf(uid))}
-        onSilencePeerPress={isClub ? confirmSilenceUser : undefined}
+        onSilencePeerPress={isClub && !offline ? confirmSilenceUser : undefined}
         onLongPress={(message, pos) => setPicker({ message, pos })}
         onReplyPress={msg => setReplyTo(msg)}
         onImagePress={setViewingImage}
-        onRetryPress={msg => void retryMessage(msg.id)}
+        onRetryPress={offline ? undefined : msg => void retryMessage(msg.id)}
       />
     )
     if (!header) return bubble
@@ -170,7 +175,7 @@ export default function ChatRoomScreen() {
         {bubble}
       </View>
     )
-  }, [myId, isClub, silencedUserIds, router, confirmSilenceUser, retryMessage, setReplyTo, headers, runEnds])
+  }, [myId, isClub, silencedUserIds, router, confirmSilenceUser, retryMessage, setReplyTo, headers, runEnds, offline])
 
   const swipe = useChatSwipe()
   const blurComposer = useCallback(() => inputRef.current?.blur(), [])
@@ -223,7 +228,9 @@ export default function ChatRoomScreen() {
           </View>
           </ChatRevealContext.Provider>
         )}
-        <ChatComposer ref={inputRef} composer={composer} isClub={isClub} replyLabel={replyLabel} replyBody={replyBody} />
+        <View onLayout={onComposerLayout}>
+          <ChatComposer ref={inputRef} composer={composer} isClub={isClub} replyLabel={replyLabel} replyBody={replyBody} />
+        </View>
       </KeyboardAvoidingView>
 
       <AnchorOptionsMenu

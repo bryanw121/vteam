@@ -11,6 +11,7 @@ import { EventCommentRow } from '../EventCommentRow'
 import { DiscussionComposer } from '../DiscussionComposer'
 import { Spinner } from '../ui/Spinner'
 import { Button } from '../Button'
+import { useLiftStatusBar } from '../../hooks/useLiftStatusBar'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import type { ScrollViewInstance } from 'react-native'
 
@@ -44,6 +45,7 @@ export function DiscussionTab({
 }: Props) {
   const { refreshing, refresh: onRefresh, userId } = data
   const requireSignIn = useRequireSignIn()
+  const liftStatusBar = useLiftStatusBar(isActive)
   const {
     comments, loading: commentsLoading, post: onPost, remove: onDelete,
     replyTo: replyToComment, editing: editingComment, setReplyTo: onReply, setEditing: onEdit,
@@ -134,6 +136,7 @@ export function DiscussionTab({
 
       {userId ? (
         <View
+          onLayout={liftStatusBar}
           style={{
             paddingHorizontal: theme.spacing.lg,
             paddingTop: theme.spacing.xs,

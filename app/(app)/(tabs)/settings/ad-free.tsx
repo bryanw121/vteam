@@ -103,6 +103,7 @@ function AdFreeOffer() {
                     label={view.active ? `Add ${data.days} days — ${data.cost} points` : `Go ad-free for ${data.days} days — ${data.cost} points`}
                     onPress={() => setConfirming(true)}
                     disabled={!view.canRedeem}
+                    needsConnection="label"
                     loading={redeem.isPending}
                     size="touch"
                   />

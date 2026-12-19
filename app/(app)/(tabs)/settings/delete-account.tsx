@@ -93,6 +93,7 @@ export default function DeleteAccountScreen() {
             onPress={() => void handleDelete()}
             loading={isDeleting}
             disabled={!confirmed || isDeleting}
+            needsConnection="label"
           />
         </View>
       )}

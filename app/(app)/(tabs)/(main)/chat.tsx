@@ -6,12 +6,13 @@ import { Image } from 'expo-image'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useRouter, Stack } from 'expo-router'
 import { theme, shared, CHAT_TAB_INDEX } from '../../../../constants'
-import { BLOCK_COPY } from '../../../../constants/copy'
+import { BLOCK_COPY, NEEDS_CONNECTION_COPY } from '../../../../constants/copy'
 import { markAllConversationsRead, useConversations } from '../../../../hooks/useConversations'
 import { toast } from '../../../../lib/toast'
 import { track } from '../../../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../../../constants/analytics'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
+import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
 import { useOpenDm } from '../../../../hooks/useOpenDm'
 import { useTabsActive, useTabsShell } from '../../../../contexts/tabs'
 import { timeAgo, lastMessagePreview } from '../../../../utils/chatUtils'
@@ -21,7 +22,7 @@ import { routes } from '../../../../utils/routes'
 import type { ConversationRow, Profile } from '../../../../types'
 import { useSession } from '../../../../contexts/session'
 import { SignInPrompt } from '../../../../components/SignInPrompt'
-import { ScreenHeader, ScreenState, useConfirmDialog } from '../../../../components/ui'
+import { EmptyState, ScreenHeader, ScreenState, useConfirmDialog } from '../../../../components/ui'
 import { DELETED_USER_LABEL } from '../../../../constants/copy'
 import { Spinner } from '../../../../components/ui/Spinner'
 import { ClubChatTile, ConversationListRow } from '../../../../components/chat/ChatListParts'
@@ -48,9 +49,11 @@ function NewDMModal({ visible, onDismiss, onSelect, silencedUserIds, myId }: {
   const [query, setQuery] = useState('')
   const [results, setResults] = useState<Profile[]>([])
   const [searching, setSearching] = useState(false)
+  // Offline (#556): say so instead of "No users found"; the search runs by itself once back.
+  const offline = useNeedsConnection()
 
   useEffect(() => {
-    if (!query.trim()) { setResults([]); return }
+    if (!query.trim() || offline) { setResults([]); return }
     const t = setTimeout(async () => {
       setSearching(true)
       try {
@@ -62,7 +65,7 @@ function NewDMModal({ visible, onDismiss, onSelect, silencedUserIds, myId }: {
       setSearching(false)
     }, 300)
     return () => clearTimeout(t)
-  }, [query, myId])
+  }, [query, myId, offline])
 
   function handleDismiss() {
     setQuery('')
@@ -99,7 +102,9 @@ function NewDMModal({ visible, onDismiss, onSelect, silencedUserIds, myId }: {
           </TouchableOpacity>
         </View>
 
-        {searching ? (
+        {offline ? (
+          <EmptyState icon="cloud-offline-outline" title={NEEDS_CONNECTION_COPY.search} body={NEEDS_CONNECTION_COPY.hint} testID="new-chat-needs-connection" />
+        ) : searching ? (
           <View style={{ padding: theme.spacing.xl, alignItems: 'center' }}>
             <Spinner color={theme.colors.primaryText} />
           </View>
@@ -163,6 +168,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
   const chatActive = activeTabIndex === CHAT_TAB_INDEX
   const { conversations, hasData, loading, error, refetch, clearUnread } = useConversations(chatActive)
   const { silencedUserIds, silenceUser } = useSilencedUsers()
+  const offline = useNeedsConnection()
   const [newDMVisible, setNewDMVisible] = useState(false)
   const [listRefreshing, setListRefreshing] = useState(false)
 
@@ -233,7 +239,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
       time: timeAgo(item.last_message_at),
       avatarUri: item.type === 'dm' ? profileAvatarSmallUri(item.other_user_avatar_url, 120) : null,
       onPress: () => openConversation(item),
-      onSilence: canSilenceDm ? () => confirmSilenceFromList(item.other_user_id!, title) : undefined,
+      onSilence: canSilenceDm && !offline ? () => confirmSilenceFromList(item.other_user_id!, title) : undefined,
     }
   }
 
@@ -250,10 +256,10 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
           </Text>
           <TouchableOpacity
             onPress={() => void markAllRead()}
-            disabled={markingAll}
+            disabled={markingAll || offline}
             accessibilityRole="button"
             accessibilityLabel="Mark all chats read"
-            style={styles.readAll}
+            style={[styles.readAll, offline && shared.buttonDisabled]}
             testID="chat-read-all"
           >
             <Ionicons name="checkmark-done" size={18} color={theme.colors.primaryText} />
@@ -296,6 +302,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
             onPress={() => setNewDMVisible(true)}
             accessibilityRole="button"
             accessibilityLabel="New message"
+            testID="chat-new"
             style={styles.newButton}
           >
             <Ionicons name="add" size={20} color={theme.colors.white} />

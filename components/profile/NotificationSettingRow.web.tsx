@@ -19,10 +19,11 @@ export function NotificationSettingRow({ label, subtitle, value, disabled, onVal
   return (
     <Pressable
       style={[shared.settingRow, disabled ? { opacity: 0.5 } : null]}
-      onPress={() => { if (!disabled) onValueChange(!value) }}
+      onPress={() => onValueChange(!value)}
+      // Pressable sets aria-disabled from this; an aria-disabled of our own was dropped (#556).
+      disabled={disabled}
       role="switch"
       aria-checked={value}
-      aria-disabled={disabled || undefined}
       aria-label={label}
       testID={testID}
     >

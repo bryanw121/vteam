@@ -95,9 +95,9 @@ export default function PaymentsScreen() {
                       <Text style={styles.amount}>{formatCents(r.amount_cents)}</Text>
                     </View>
                     <View style={shared.chipRowWrap}>
-                      <Button label={PAY_SETTINGS_COPY.refunded} size="sm" fullWidth={false} testID="payment-refund-refunded" onPress={() => { void refunds.resolve(r, 'refunded') }} />
-                      {!r.tournament && <Button label={PAY_SETTINGS_COPY.giveCredit} variant="secondary" size="sm" fullWidth={false} testID="payment-refund-credit" onPress={() => { void refunds.resolve(r, 'credited') }} />}
-                      <Button label={PAY_SETTINGS_COPY.decline} variant="ghost" size="sm" fullWidth={false} testID="payment-refund-decline" onPress={() => { void refunds.resolve(r, 'declined') }} />
+                      <Button label={PAY_SETTINGS_COPY.refunded} size="sm" fullWidth={false} needsConnection="dim" testID="payment-refund-refunded" onPress={() => { void refunds.resolve(r, 'refunded') }} />
+                      {!r.tournament && <Button label={PAY_SETTINGS_COPY.giveCredit} variant="secondary" size="sm" fullWidth={false} needsConnection="dim" testID="payment-refund-credit" onPress={() => { void refunds.resolve(r, 'credited') }} />}
+                      <Button label={PAY_SETTINGS_COPY.decline} variant="ghost" size="sm" fullWidth={false} needsConnection="dim" testID="payment-refund-decline" onPress={() => { void refunds.resolve(r, 'declined') }} />
                     </View>
                   </View>
                 ))}
@@ -127,6 +127,7 @@ export default function PaymentsScreen() {
                     variant="ghost"
                     size="sm"
                     fullWidth={false}
+                    needsConnection="dim"
                     testID="payment-store-remove"
                     onPress={() => confirm.ask({ title: PAY_SETTINGS_COPY.removeTitle(s.name), body: PAY_SETTINGS_COPY.removeBody, confirmLabel: 'Remove', onConfirm: () => { void remove(s.id) } })}
                   />
@@ -160,7 +161,7 @@ export default function PaymentsScreen() {
                   </View>
                 )}
                 {problem && <Text style={[shared.caption, { color: theme.colors.error }]}>{problem}</Text>}
-                <Button testID="payment-store-connect" label="Connect store" loading={busy} onPress={() => { void submit() }} />
+                <Button testID="payment-store-connect" label="Connect store" loading={busy} needsConnection="label" onPress={() => { void submit() }} />
                 <Button label="Cancel" variant="ghost" onPress={() => { setAdding(false); setProblem(null) }} />
               </View>
             ) : (
@@ -179,7 +180,7 @@ export default function PaymentsScreen() {
                         {[p.amount_cents != null ? formatCents(p.amount_cents) : null, p.order_number ? `Order #${p.order_number}` : null, cityDate(new Date(p.created_at), { weekday: 'short', month: 'short', day: 'numeric' })].filter(Boolean).join(' · ')}
                       </Text>
                     </View>
-                    <Button label="Clear" variant="ghost" size="sm" fullWidth={false} onPress={() => { void unmatched.dismiss(p) }} />
+                    <Button label="Clear" variant="ghost" size="sm" fullWidth={false} needsConnection="dim" onPress={() => { void unmatched.dismiss(p) }} />
                   </View>
                 ))}
               </View>

@@ -36,7 +36,7 @@ export function FreeAgentRow({ agent, mine, onMessage, onReport, onEdit, messagi
         <Button label="Edit" variant="secondary" size="touch" fullWidth={false} onPress={onEdit} testID="free-agent-edit" />
       ) : (
         <View style={{ alignItems: 'flex-end', gap: theme.spacing.xs }}>
-          <Button label="Message" variant="secondary" size="touch" fullWidth={false} loading={messaging} onPress={onMessage} accessibilityLabel={`Message ${name}`} testID={`free-agent-message-${agent.user_id}`} />
+          <Button label="Message" variant="secondary" size="touch" fullWidth={false} loading={messaging} needsConnection="dim" onPress={onMessage} accessibilityLabel={`Message ${name}`} testID={`free-agent-message-${agent.user_id}`} />
           <IconButton icon="flag-outline" label={`Report ${name}`} onPress={onReport} testID={`free-agent-report-${agent.user_id}`} />
         </View>
       )}

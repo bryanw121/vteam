@@ -12,6 +12,7 @@ import { coveredCityNames } from '../../constants/feedRegions'
 import { PLAYER_SETUP_COPY as COPY, SKILL_LEVEL_HINTS } from '../../constants/copy'
 import { useSession } from '../../contexts/session'
 import { useTour } from '../../contexts/tour'
+import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useMyProfile } from '../../hooks/useMyProfile'
 import { markBannerSeenOnAccount, useUserSettings } from '../../hooks/useUserSettings'
 import { track } from '../../lib/analytics'
@@ -39,6 +40,8 @@ export default function WelcomeScreen() {
   const { profile, updateProfile } = useMyProfile()
   const { settings, setHomeCity } = useUserSettings()
   const tour = useTour()
+  // Offline (#556) Next waits, since it saves the step; Skip still lets them into the app.
+  const offline = useNeedsConnection()
 
   const [step, setStep] = useState(0)
   const [positions, setPositions] = useState<VolleyballPosition[]>([])
@@ -71,6 +74,7 @@ export default function WelcomeScreen() {
   }, [finish, stepName])
 
   const goNext = useCallback(() => {
+    if (offline) return
     track(ANALYTICS_EVENTS.playerSetupStepDone, { step: stepName })
     if (stepName === 'position' && positions.length > 0) void updateProfile({ position: positions })
     if (stepName === 'level' && level) void updateProfile({ skill_level: level })
@@ -82,7 +86,7 @@ export default function WelcomeScreen() {
     void loadSeenBanners().then(seen => {
       if (!seen.has(tourCompletionId('intro'))) setTimeout(() => tour.start('intro', 'other'), 600)
     })
-  }, [city, finish, last, level, positions, setHomeCity, stepName, tour, updateProfile])
+  }, [city, finish, last, level, offline, positions, setHomeCity, stepName, tour, updateProfile])
 
   const goBack = useCallback(() => setStep(s => Math.max(0, s - 1)), [])
 
@@ -206,7 +210,7 @@ export default function WelcomeScreen() {
               </View>
             )}
             <View style={{ flex: 1 }}>
-              <Button label={last ? COPY.done : COPY.next} onPress={goNext} testID="welcome-next" />
+              <Button label={last ? COPY.done : COPY.next} onPress={goNext} needsConnection="label" testID="welcome-next" />
             </View>
           </View>
         </View>

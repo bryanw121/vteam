@@ -110,10 +110,11 @@ export function SavedFilterSheet({ visible, mode, initialName, initialNotify, ca
         <Button
           label={mode === 'new' ? SAVED_FILTER_COPY.saveButton : SAVED_FILTER_COPY.rename}
           disabled={!clean}
+          needsConnection="label"
           onPress={() => onSave(clean, canNotify && notify)}
           testID="saved-filter-save"
         />
-        {onDelete ? <Button label={SAVED_FILTER_COPY.delete} variant="ghost" onPress={onDelete} testID="saved-filter-delete" /> : null}
+        {onDelete ? <Button label={SAVED_FILTER_COPY.delete} variant="ghost" onPress={onDelete} needsConnection="dim" testID="saved-filter-delete" /> : null}
       </View>
     </BottomSheet>
   )

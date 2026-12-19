@@ -10,6 +10,7 @@ import { Button } from '../Button'
 import { DiscussionComposer } from '../DiscussionComposer'
 import type { MentionUser, TournamentCommentWithAuthor } from '../../types'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
+import { useLiftStatusBar } from '../../hooks/useLiftStatusBar'
 import { SERVER_DOWN_COPY } from '../../constants/copy'
 import { CommentRow } from './CommentRow'
 import { Spinner } from '../ui/Spinner'
@@ -37,6 +38,7 @@ type Props = {
 export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarlier, loading, error, onRetry, viewerId, isCreator, mentionableUsers, onPost, onRequestDelete, refreshControl }: Props) {
   const insets = useSafeAreaInsets()
   const offline = useNeedsConnection()
+  const liftStatusBar = useLiftStatusBar()
   const scrollRef = useRef<ScrollViewInstance>(null)
   const [replyTo, setReplyTo] = useState<TournamentCommentWithAuthor | null>(null)
   const [editing, setEditing] = useState<TournamentCommentWithAuthor | null>(null)
@@ -142,7 +144,7 @@ export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarl
       )}
 
       {viewerId && (
-        <View style={{
+        <View onLayout={liftStatusBar} style={{
           paddingHorizontal: theme.spacing.lg, paddingTop: 8,
           paddingBottom: insets.bottom + 8,
           borderTopWidth: 1, borderTopColor: theme.colors.border,
