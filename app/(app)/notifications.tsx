@@ -10,6 +10,7 @@ import { useRouter } from 'expo-router'
 import { useNotifications } from '../../hooks/useNotifications'
 import { shared, theme } from '../../constants'
 import { routes, isAppPath, toRoute } from '../../utils/routes'
+import { openTab } from '../../lib/openTab'
 import type { NotificationItem } from '../../types'
 import { ScreenHeader, ScreenState } from '../../components/ui'
 import { LoadMore } from '../../components/ui/LoadMore'
@@ -51,7 +52,7 @@ export default function NotificationsScreen() {
       }
       const path = item.data?.deep_link
       if (isAppPath(path)) {
-        router.push(toRoute(path))
+        openTab(router, toRoute(path), 'push')
         return
       }
       if (item.data?.event_id) {

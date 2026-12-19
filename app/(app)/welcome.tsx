@@ -18,6 +18,7 @@ import { track } from '../../lib/analytics'
 import { loadSeenBanners, markBannerSeenOnDevice } from '../../utils/seenBanners'
 import { PLAYER_SETUP_MARKER, PLAYER_SETUP_STEPS } from '../../utils/playerSetup'
 import { isAppPath, routes, toRoute } from '../../utils/routes'
+import { openTab } from '../../lib/openTab'
 import type { MajorCity, VolleyballPosition, VolleyballSkillLevel } from '../../types'
 
 /** Most positions a player ranks (same as the profile editor). */
@@ -61,7 +62,7 @@ export default function WelcomeScreen() {
   const finish = useCallback(() => {
     markBannerSeenOnDevice(PLAYER_SETUP_MARKER)
     if (userId) void markBannerSeenOnAccount(userId, PLAYER_SETUP_MARKER)
-    router.replace(toRoute(target))
+    openTab(router, toRoute(target), 'replace')
   }, [router, target, userId])
 
   const skip = useCallback(() => {

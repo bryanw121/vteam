@@ -6,6 +6,7 @@ import { BackButton } from '../ui/BackButton'
 import { VteamMark } from '../brand/VteamMark'
 import { shared, theme } from '../../constants'
 import { routes, toRoute } from '../../utils/routes'
+import { openTab } from '../../lib/openTab'
 import { takeGuestReturnPath } from '../../utils/authGate'
 import type { AuthScreenProps, AuthTab } from '../../types'
 import { APP_NAME } from '../../constants/copy'
@@ -25,7 +26,7 @@ export function AuthScreen({ heading, sub, tab, children }: AuthScreenProps) {
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
   const wide = width >= PANEL_MIN_WIDTH
-  const keepBrowsing = () => router.replace(toRoute(takeGuestReturnPath()))
+  const keepBrowsing = () => openTab(router, toRoute(takeGuestReturnPath()), 'replace')
 
   const form = (
     <View style={wide ? shared.authFormWide : shared.authForm}>

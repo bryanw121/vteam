@@ -1,4 +1,4 @@
-import { myStatusFor, eventEndMs, selectMyUpcomingEvents } from '../hooks/useMyUpcomingEvents'
+import { myStatusFor, eventEndMs, selectMyUpcomingEvents } from '../hooks/feed/rules'
 import { EventWithDetails } from '../types'
 
 const ME = 'user-me'

@@ -1,7 +1,7 @@
 import { supabase } from '../../lib/supabase'
 import { EVENT_CARD_LIST_SELECT, EVENT_CARD_MY_ATTENDANCE_SELECT, EXTERNAL_SESSION_MAX_AGE_MS, EXTERNAL_SESSION_SELECT, FEED_WINDOW_DAYS } from '../../constants/events'
 import { regionVenues } from '../../constants/feedRegions'
-import { attachEventCardPreviews } from '../../utils/eventCardPreviews'
+import { attachEventCardPreviews } from '../feed/api'
 import { sessionConfirmation } from '../../utils/externalFreshness'
 import { cityToday, regionTimeZone } from '../../utils/cityTime'
 import { gameInFeedRegion } from '../../utils/feedRegion'

@@ -9,7 +9,7 @@ import { isProtectedPath } from '../utils/authGate'
 import type { ExternalSession } from '../types'
 
 jest.mock('../lib/sentry', () => ({ Sentry: { captureException: jest.fn() } }))
-jest.mock('../utils/eventCardPreviews', () => ({ attachEventCardPreviews: async (x: unknown) => x }))
+jest.mock('../hooks/feed/api', () => ({ attachEventCardPreviews: async (x: unknown) => x }))
 let mockCalls: string[]
 let mockQueued: Record<string, { data?: unknown; error?: unknown }[]>
 jest.mock('../lib/supabase', () => ({

@@ -5,7 +5,7 @@ import { theme } from '../constants'
 import { FEED_FILTER_COPY, MY_EVENT_STATUS_COPY } from '../constants/copy'
 import { parseEventDate } from '../utils'
 import { isTournamentTag } from '../utils/eventCardModel'
-import { MY_EVENTS_RAIL_CAP } from '../hooks/useMyUpcomingEvents'
+import { MY_EVENTS_RAIL_CAP } from '../hooks/feed/rules'
 import { MyEventStatus, MyUpcomingEvent } from '../types'
 import { cityDate, cityDateKey, cityTime, cityToday, nextDateKey } from '../utils/cityTime'
 

@@ -29,6 +29,7 @@ import { dayLabel } from '../../../../utils'
 import { programPath } from '../../../../utils/outsideShare'
 import { cleanPlaceSlug, placeLine, placeTown } from '../../../../utils/place'
 import { routes, toRoute } from '../../../../utils/routes'
+import { openTab } from '../../../../lib/openTab'
 
 /**
  * A place to play (#724): its usual week, what's on there by day (sessions and vteam games), and
@@ -119,7 +120,7 @@ export default function PlaceScreen() {
             emptyIcon="location-outline"
             emptyTitle={PLACE_COPY.empty}
             emptyActionLabel={PLACE_COPY.allGames}
-            onEmptyAction={() => router.push(routes.events())}
+            onEmptyAction={() => openTab(router, routes.events(), 'push')}
           >
             {wide ? (
               <View style={placeStyles.placeColumns}>

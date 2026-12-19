@@ -1,10 +1,10 @@
 What's new to try:
 
+- Fixed on phones: Find a game, and links to a tab, open the right tab.
 - Search finds leagues, tournaments and players by name.
 - Fixed: hiding a game could make your saved Events filters disappear.
 - Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.
 - Fixed: the iPhone app closing as soon as it opened.
-- On a computer, clicking VTeam at the top takes you back to Events.
 - The Cheers chart on your profile shows every skill name in full ("Passing" and "Serving" were cut off).
 - On phones, the bell on Events opens your full inbox.
 - New club, Edit club and New tournament now look like the New game form: one card per field with its label on top, so every form fills in the same way.

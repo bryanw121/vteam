@@ -26,6 +26,7 @@ import { noteSearchTerm, SEARCH_TERM_SETTLE_MS } from '../../lib/searchTerms'
 import { dayLabel, groupByDay, profileDisplayName } from '../../utils'
 import { cityToday } from '../../utils/cityTime'
 import { routes } from '../../utils/routes'
+import { openTab } from '../../lib/openTab'
 import { hitSquare } from '../../utils/hitArea'
 import { VIEW } from '../../utils/urlViews'
 import { placesNamed } from '../../utils/place'
@@ -189,7 +190,7 @@ export default function SearchScreen() {
           ) : null}
 
           {found && total === 0 && !search.settling ? (
-            <EmptyState icon="search-outline" title={SEARCH_COPY.nothing(search.q)} actionLabel={SEARCH_COPY.allGames} onAction={() => router.push(routes.events())} testID="search-empty" />
+            <EmptyState icon="search-outline" title={SEARCH_COPY.nothing(search.q)} actionLabel={SEARCH_COPY.allGames} onAction={() => openTab(router, routes.events(), 'push')} testID="search-empty" />
           ) : null}
 
           {results && found ? (
