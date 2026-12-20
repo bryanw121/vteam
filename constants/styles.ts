@@ -484,6 +484,26 @@ export const shared = StyleSheet.create({
     fontSize: theme.font.size.sm,
     color: theme.colors.subtext,
   },
+  /** Outside card: venue and kind, brighter than meta so it reads on the dark card (Dec 20 2026). */
+  externalPlace: {
+    fontFamily: theme.fonts.body,
+    fontSize: theme.font.size.sm,
+    color: theme.colors.subtextStrong,
+  },
+  /** Outside card: distance and price as chips under the venue line (Dec 20 2026). */
+  externalFacts: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 6 },
+  externalFactChip: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: 9,
+    paddingVertical: 3,
+    borderRadius: theme.radius.full,
+    backgroundColor: theme.colors.primarySoft,
+  },
+  externalFactText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.text },
+  externalPriceChip: { backgroundColor: theme.colors.toastSuccessBg },
+  externalPriceText: { color: theme.colors.success },
   /** Share on an outside card (#395): over its bottom-right corner, a sibling of the card's button. */
   outsideShare: {
     // A 44-pt touchable around a 36-pt circle that sits 8 pt inside the card's corner (#386 hit
