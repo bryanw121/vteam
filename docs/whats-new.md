@@ -6,7 +6,7 @@ What's new to try:
 - Fixed on phones: the top of Events could vanish when a notice came or went while you scrolled.
 - Fixed on phones: Find a game, and links to a tab, open the right tab.
 - Fixed: hiding a game could make your saved Events filters disappear.
-- Bigger text (Profile > Display): names wrap instead of being cut off, words no longer split in half, and buttons and switches drop under them, on the tournament form too.
+- Bigger text (Profile > Display): names wrap instead of being cut off, words no longer split in half, round labels don't cut words, and buttons and switches drop under them.
 - Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.
 - iPhone: the home screen widget lists today's outside sessions too, and stays current as games start.
 - New club, Edit club and New tournament now look like the New game form: one card per field.

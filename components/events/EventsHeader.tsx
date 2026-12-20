@@ -56,8 +56,9 @@ export function EventsHeader({ wide, right, onSearch }: EventsHeaderProps) {
 const styles = StyleSheet.create({
   searchRow: { paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.sm },
   search: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16,
-    borderRadius: theme.radius.full, backgroundColor: theme.colors.card,
+    flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48, paddingHorizontal: 16, paddingVertical: theme.spacing.xs,
+    // A pill on one line; three lines of big text keep clear of the corners (#605).
+    borderRadius: theme.radius.xxl, backgroundColor: theme.colors.card,
   },
   searchText: { flexShrink: 1, fontFamily: theme.fonts.body, fontSize: theme.font.size.base, color: theme.colors.subtext },
   row: { flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', marginBottom: 16 },

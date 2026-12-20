@@ -1,10 +1,10 @@
 import React, { useState } from 'react'
 import { View } from 'react-native'
-import { Text } from '../../ui/Text'
+import { Text, useWrappingRow } from '../../ui/Text'
 import { IconButton } from '../../ui'
 import { Button } from '../../Button'
 import { CourtQueueSetupSheet } from './CourtQueueSetupSheet'
-import { shared, teamColor, teamColorName } from '../../../constants'
+import { shared, theme, teamColor, teamColorName } from '../../../constants'
 import { COURT_QUEUE_COPY as C } from '../../../constants/copy'
 import { useCourtQueue } from '../../../hooks/event/useCourtQueue'
 import {
@@ -13,6 +13,8 @@ import {
 import type { CourtQueueRule, CourtQueueState } from '../../../types'
 import type { CourtQueueCardProps } from '../../../types/people'
 
+/** What a Button's sides take from its words: padding and border. */
+const BUTTON_PADDING = theme.spacing.lg * 2 + 2
 const DEFAULT_RULE: CourtQueueRule = { kind: 'stay', stayMax: 3 }
 
 function TeamName({ team }: { team: number }) {
@@ -55,6 +57,9 @@ function YourCourtBanner({ state, team }: { state: CourtQueueState; team: number
 export function CourtQueueCard({ eventId, startMs, durationMinutes, cancelled, teams, myTeam, canRun }: CourtQueueCardProps) {
   const { queue, saving, apply } = useCourtQueue(eventId)
   const [setupOpen, setSetupOpen] = useState(false)
+  // Big text: buttons that no longer fit side by side go on lines of their own (#605).
+  const won = useWrappingRow(72, BUTTON_PADDING)
+  const tools = useWrappingRow(34, BUTTON_PADDING)
   const offered = courtQueueOffered(startMs, durationMinutes, cancelled)
   const running = queue && !queue.ended
 
@@ -113,9 +118,9 @@ export function CourtQueueCard({ eventId, startMs, durationMinutes, cancelled, t
               <TeamName team={pair[1]} />
             </View>
             {host && (
-              <View style={shared.courtButtons}>
+              <View style={[shared.courtButtons, won.row]}>
                 {pair.map(t => (
-                  <View key={t} style={shared.courtButton}>
+                  <View key={t} style={won.words}>
                     <Button
                       label={C.won(teamColorName(t))}
                       variant="secondary"
@@ -168,14 +173,14 @@ export function CourtQueueCard({ eventId, startMs, durationMinutes, cancelled, t
       )}
 
       {host && (
-        <View style={shared.courtButtons}>
-          <View style={shared.courtButton}>
+        <View style={[shared.courtButtons, tools.row]}>
+          <View style={tools.words}>
             <Button label={C.undo} variant="secondary" disabled={saving || state.undo.length === 0} onPress={() => apply(undoLast(state), rule)} testID="court-queue-undo" />
           </View>
-          <View style={shared.courtButton}>
+          <View style={tools.words}>
             <Button label={C.rules} variant="secondary" disabled={saving} onPress={() => setSetupOpen(true)} />
           </View>
-          <View style={shared.courtButton}>
+          <View style={tools.words}>
             <Button label={C.end} variant="secondary" disabled={saving} onPress={() => apply(state, rule, { ended: true, event: 'end' })} testID="court-queue-end" />
           </View>
         </View>

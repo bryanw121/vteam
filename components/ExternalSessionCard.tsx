@@ -124,7 +124,7 @@ function ExternalSessionCardInner({ session, distance, hideVenue = false, onOpen
       accessibilityLabel={`${session.title} at ${session.venue}, ${timeRange}. ${finding ? `${finding}. ` : confirmation.note ? `${confirmation.note}. ` : ''}${signupLabel ?? ''}`}
       testID="external-session-card"
     >
-      <View style={[shared.externalDateBlock, { width: undefined, minWidth: 64, paddingHorizontal: 6, backgroundColor: venueColor(session.venue) }]} testID="external-session-time">
+      <View style={[shared.externalDateBlock, { width: 'auto', minWidth: 64, paddingHorizontal: 6, backgroundColor: venueColor(session.venue) }]} testID="external-session-time">
         <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.onPrimary }]} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{startLabel}</Text>
       </View>
 

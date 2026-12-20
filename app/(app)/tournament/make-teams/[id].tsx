@@ -209,7 +209,7 @@ export default function MakeTeamsScreen() {
                   const level = soloTeamLevel(t.members, players)
                   return (
                     <View key={t.name} testID="drafted-team" style={{ flexGrow: 1, flexBasis: 160, padding: 12, borderRadius: theme.radius.lg, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: 'transparent', ...theme.shadow.card }}>
-                      <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
+                      <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 6, justifyContent: 'space-between', alignItems: 'baseline', marginBottom: 8 }}>
                         <Text style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.base, color: theme.colors.text }}>{t.name}</Text>
                         {level && <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>avg {SKILL_LEVEL_LABELS[level]}</Text>}
                       </View>
@@ -229,11 +229,12 @@ export default function MakeTeamsScreen() {
                               style={hitV(36)}
                             >
                               <View style={{
-                                flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 36, paddingHorizontal: 8, borderRadius: theme.radius.sm,
+                                // A position that doesn't fit beside the name drops under it (#605).
+                                flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', alignContent: 'center', columnGap: 6, minHeight: 36, paddingHorizontal: 8, borderRadius: theme.radius.sm,
                                 backgroundColor: picked || pinned ? theme.colors.primarySoft : theme.colors.background,
                                 borderWidth: 1, borderColor: picked ? theme.colors.primary : 'transparent',
                               }}>
-                              <Text style={{ flex: 1, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.smd, color: pinned ? theme.colors.primaryText : theme.colors.text }}>
+                              <Text style={{ flexGrow: 1, flexShrink: 1, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.smd, color: pinned ? theme.colors.primaryText : theme.colors.text }}>
                                 {p?.first ?? 'Player'}{t.captain === pid ? ' ★' : ''}
                               </Text>
                               {!!p?.pos && <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>{p.pos}</Text>}

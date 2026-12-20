@@ -237,6 +237,7 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.announcementHighlight,
     borderRadius: theme.radius.md,
     paddingVertical: theme.spacing.sm,
+    paddingRight: theme.spacing.sm,
     marginVertical: theme.spacing.xxs,
   },
   announcementBadge: {
