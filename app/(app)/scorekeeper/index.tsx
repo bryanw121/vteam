@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Stack, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { Text } from '../../../components/ui/Text'
+import { Text, useWrappingRow } from '../../../components/ui/Text'
 import { EmptyState, ScreenContainer, ScreenHeader } from '../../../components/ui'
 import { Button } from '../../../components/Button'
 import { MatchRow } from '../../../components/scoresheet/MatchRow'
@@ -29,17 +29,18 @@ const MODES = [
 export default function ScorekeeperScreen() {
   const router = useRouter()
   const [mode, setMode] = useUrlParam('mode', VIEW.scorekeeper.mode)
+  const wraps = useWrappingRow(0)
   const top: ReactNode = (
     <>
       <ScreenHeader safeTop kicker="Experimental" title="Scorekeeper" onBack={() => (navigateBack(router, routes.settings('experimental')))} />
-      <View style={shared.segments} role="tablist">
+      <View style={[shared.segments, wraps.row && shared.segmentsFit]} role="tablist">
         {MODES.map(m => (
           <Pressable
             key={m.id}
             role="tab"
             aria-selected={mode === m.id}
             onPress={() => setMode(m.id)}
-            style={[shared.segment, mode === m.id && shared.segmentOn]}
+            style={[shared.segment, wraps.row && shared.segmentFit, mode === m.id && shared.segmentOn]}
             testID={`scorekeeper-mode-${m.id}`}
           >
             <Text style={[shared.segmentText, mode === m.id && shared.segmentTextOn]}>{m.label}</Text>

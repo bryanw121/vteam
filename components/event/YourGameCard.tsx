@@ -1,7 +1,7 @@
 import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
-import { shared, theme } from '../../constants'
+import { shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import type { YourGameCardProps } from '../../types'
 
 /** "Your game" (#227): the viewer's points, cheers and games this year on a game they played. */
@@ -12,15 +12,15 @@ export function YourGameCard({ points, pointsLine, cheers, gamesThisYear, onShar
       <View style={shared.recapStats}>
         <View style={shared.recapStat}>
           <Text style={shared.recapStatValue}>+{points}</Text>
-          <Text style={shared.caption}>points</Text>
+          <Text style={shared.caption} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>points</Text>
         </View>
         <View style={shared.recapStat}>
           <Text style={shared.recapStatValue}>{cheers}</Text>
-          <Text style={shared.caption}>{cheers === 1 ? 'cheer' : 'cheers'}</Text>
+          <Text style={shared.caption} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{cheers === 1 ? 'cheer' : 'cheers'}</Text>
         </View>
         <View style={shared.recapStat}>
           <Text style={shared.recapStatValue}>{gamesThisYear}</Text>
-          <Text style={shared.caption}>{gamesThisYear === 1 ? 'game this year' : 'games this year'}</Text>
+          <Text style={shared.caption} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{gamesThisYear === 1 ? 'game this year' : 'games this year'}</Text>
         </View>
       </View>
       {pointsLine ? <Text style={[shared.caption, { marginTop: theme.spacing.sm }]}>{pointsLine}</Text> : null}

@@ -3,7 +3,7 @@ import { Pressable, ScrollView, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { BADGE_DEFINITIONS, shared, theme } from '../../constants'
 import type { BadgeDef } from '../../constants'
-import { BadgeIcon } from '../BadgeIcon'
+import { BadgeIcon, useBadgeLabelWidth } from '../BadgeIcon'
 import { BottomSheet } from '../ui'
 import type { UserBadge } from '../../types'
 
@@ -17,7 +17,6 @@ type Props = {
 
 type PickerItem = { badge: UserBadge; def: BadgeDef; displayTier: number }
 
-const ITEM_WIDTH = 58
 
 /**
  * Earned badges that can go in `slot`. Multi-tier badges expand to one item per
@@ -41,9 +40,10 @@ export function pickerItemsFor(badges: UserBadge[], slot: number | null): Picker
 
 /** Bottom sheet for choosing which earned badge to pin to a profile display slot. */
 export function BadgeSlotSheet({ slot, badges, onPick, onDismiss }: Props) {
+  const itemWidth = useBadgeLabelWidth()
   const [gridWidth, setGridWidth] = useState(0)
   const items = useMemo(() => pickerItemsFor(badges, slot), [badges, slot])
-  const itemsPerRow = gridWidth > 0 ? Math.floor((gridWidth + theme.spacing.md) / (ITEM_WIDTH + theme.spacing.md)) : 0
+  const itemsPerRow = gridWidth > 0 ? Math.floor((gridWidth + theme.spacing.md) / (itemWidth + theme.spacing.md)) : 0
 
   return (
     <BottomSheet visible={slot !== null} onDismiss={onDismiss} title={`Choose a badge for slot ${slot ?? ''}`}>
@@ -71,7 +71,7 @@ export function BadgeSlotSheet({ slot, badges, onPick, onDismiss }: Props) {
           ))}
           {/* Spacers force the last row to start from the left while full rows stay centred. */}
           {Array.from({ length: Math.max(0, itemsPerRow - 1) }).map((_, i) => (
-            <View key={`sp-${i}`} style={{ width: ITEM_WIDTH }} />
+            <View key={`sp-${i}`} style={{ width: itemWidth }} />
           ))}
         </ScrollView>
       )}

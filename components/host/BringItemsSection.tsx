@@ -2,7 +2,7 @@ import React, { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import type { StyleProp, TextStyle, ViewStyle } from 'react-native'
-import { Text, TextInput } from '../ui/Text'
+import { Text, TextInput, useScaledFontSize } from '../ui/Text'
 import { Chip, IconButton } from '../ui'
 import { Button } from '../Button'
 import { shared, theme } from '../../constants'
@@ -30,6 +30,7 @@ type Props = {
 export function BringItemsSection({ drafts, onChange, surface, cardStyle, labelStyle }: Props) {
   const [text, setText] = useState('')
   const [opened, setOpened] = useState(false)
+  const labelRoom = useScaledFontSize(96)
   const full = drafts.length >= BRING_LIMITS.items
   const suggestions = full ? [] : bringSuggestions(surface, drafts)
 
@@ -78,13 +79,15 @@ export function BringItemsSection({ drafts, onChange, surface, cardStyle, labelS
       {drafts.map((d, i) => (
         <View key={d.id ?? d.label} style={{ borderTopWidth: 1, borderTopColor: theme.colors.borderSoft, paddingVertical: theme.spacing.xs }} testID="host-bring-item">
           <View style={shared.bringDraftRow}>
-            <Text style={[shared.bringLabel, { flex: 1, minWidth: 0 }]}>{d.label}</Text>
+            <Text style={[shared.bringLabel, shared.bringDraftLabel, { flexBasis: labelRoom }]}>{d.label}</Text>
+            <View style={shared.bringDraftControls}>
             <View style={shared.bringStepper}>
               <IconButton icon="remove" size={44} label={`Fewer ${d.label}`} onPress={() => update(i, { quantity: clampBringQuantity(d.quantity - 1) })} />
               <Text style={shared.bringStepperValue} accessibilityLabel={`Quantity ${d.quantity}`}>{d.quantity}</Text>
               <IconButton icon="add" size={44} label={`More ${d.label}`} onPress={() => update(i, { quantity: clampBringQuantity(d.quantity + 1) })} />
             </View>
             <IconButton icon="close" size={44} label={`Remove ${d.label}`} onPress={() => remove(i)} testID="host-bring-remove" />
+            </View>
           </View>
           <View style={shared.bringToggleRow}>
             {/* Each chip stays inside the card at the largest text sizes: its words wrap instead of spilling (#605). */}

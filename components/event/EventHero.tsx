@@ -1,7 +1,7 @@
 import React from 'react'
 import { View } from 'react-native'
 import { Text } from '../ui/Text'
-import { HOSTED_ON_VTEAM, shared, theme } from '../../constants'
+import { HOSTED_ON_VTEAM, shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import type { EventHeroProps } from '../../types'
 import { ClubPaint } from '../club/ClubPaint'
 import { clubStyleOf } from '../../utils/clubStyle'
@@ -65,7 +65,7 @@ export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipT
           <Text style={shared.eventHeroNoteText}>{note}</Text>
         </View>
       ) : null}
-      <Text testID={titleTestID} style={shared.eventHeroTitle}>{title}</Text>
+      <Text testID={titleTestID} style={shared.eventHeroTitle} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{title}</Text>
     </View>
   )
 }

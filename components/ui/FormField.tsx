@@ -1,6 +1,6 @@
 import { View } from 'react-native'
 import { Text } from './Text'
-import { shared } from '../../constants'
+import { shared, TIGHT_TEXT_SCALE } from '../../constants'
 import type { FormFieldProps, FormHeaderProps } from '../../types'
 
 /**
@@ -31,7 +31,7 @@ export function FormField({ label, hint, error, labelRight, testID, errorTestID,
 export function FormHeader({ title, subtitle, testID }: FormHeaderProps) {
   return (
     <View style={shared.formHeader}>
-      <Text style={shared.formTitle} accessibilityRole="header" testID={testID ?? 'screen-title'}>{title}</Text>
+      <Text style={shared.formTitle} accessibilityRole="header" maxFontSizeMultiplier={TIGHT_TEXT_SCALE} testID={testID ?? 'screen-title'}>{title}</Text>
       {subtitle ? <Text style={shared.formSubtitle}>{subtitle}</Text> : null}
     </View>
   )

@@ -11,5 +11,5 @@ export const placeStyles = StyleSheet.create({
   placeName: { fontFamily: theme.fonts.display, fontSize: theme.font.heading.md, color: theme.colors.text },
   placeWeek: { backgroundColor: theme.colors.card, borderRadius: theme.radius.lg, padding: theme.spacing.md, marginTop: theme.spacing.md, ...theme.shadow.card },
   placeWeekRow: { flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.sm, paddingTop: theme.spacing.sm, marginTop: theme.spacing.sm, borderTopWidth: 1, borderTopColor: theme.colors.borderSoft },
-  placeWeekDay: { width: 44, lineHeight: theme.font.lineHeight.normal },
+  placeWeekDay: { lineHeight: theme.font.lineHeight.normal },
 })

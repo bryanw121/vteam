@@ -37,11 +37,13 @@ type Props = {
    * connection"; 'dim' keeps its own words (one of a pair, a row's small pill).
    */
   needsConnection?: 'label' | 'dim'
+  /** Caps how far the label grows with the text size, for a bar with no second line to wrap to (#605). */
+  maxTextScale?: number
 }
 
 export function Button({
   label, onPress, loading, variant = 'primary', disabled,
-  size = 'md', icon, style, accessibilityLabel, fullWidth = true, testID, needsConnection,
+  size = 'md', icon, style, accessibilityLabel, fullWidth = true, testID, needsConnection, maxTextScale,
 }: Props) {
   const offline = useNeedsConnection() && !!needsConnection
   const buttonStyle = {
@@ -62,7 +64,7 @@ export function Button({
     : (
       <>
         {icon && <Ionicons name={icon} size={iconSize} color={contentColor} />}
-        <Text style={[labelStyle, compact && shared.buttonLabelSm]}>{offline && needsConnection === 'label' ? NEEDS_CONNECTION_COPY.action : label}</Text>
+        <Text maxFontSizeMultiplier={maxTextScale} style={[labelStyle, compact && shared.buttonLabelSm]}>{offline && needsConnection === 'label' ? NEEDS_CONNECTION_COPY.action : label}</Text>
       </>
     )
 

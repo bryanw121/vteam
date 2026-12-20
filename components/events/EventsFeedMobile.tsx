@@ -33,7 +33,7 @@ function MobileCard({ item, cards, menu = true, underDayHeader = true }: { item:
   const { currentUserId } = cards
   const withMenu = menu && !(currentUserId && myStatusFor(item, currentUserId) !== null)
   const card = item._external ? (
-    <ExternalSessionCard session={item._external} distance={cards.distances?.get(item.id)} menuInset={withMenu} onOpen={cards.onOpenSession} />
+    <ExternalSessionCard session={item._external} distance={cards.distances?.get(item.id)} onOpen={cards.onOpenSession} />
   ) : item._program ? (
     <ExternalProgramCard program={item._program} menuInset={withMenu} onOpen={cards.onOpenProgram} />
   ) : (

@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react'
 import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
-import { Text } from '../../components/ui/Text'
+import { Text, useWrappingRow } from '../../components/ui/Text'
 import { Stack, useRouter } from 'expo-router'
 import { shared, theme } from '../../constants'
 import { FORMAT_LABELS } from '../../constants/tournamentCopy'
@@ -112,6 +112,7 @@ function TournamentRow({ item, onPress }: { item: TournamentListItem; onPress: (
  */
 export default function TournamentsScreen() {
   const router = useRouter()
+  const wraps = useWrappingRow(0)
   const { userId, isGuest, loading: sessionLoading } = useSession()
   const requireSignIn = useRequireSignIn()
   // Upcoming / Past and the organizer chip are in the URL (`?view=past&host=NAGVA`).
@@ -211,14 +212,14 @@ export default function TournamentsScreen() {
           </ScrollView>
         ) : (
           <>
-            <View style={[shared.segments, styles.segments]} role="tablist">
+            <View style={[shared.segments, wraps.row && shared.segmentsFit, styles.segments]} role="tablist">
               {(['upcoming', 'past'] as const).map(t => (
                 <TouchableOpacity
                   key={t}
                   role="tab"
                   aria-selected={tab === t}
                   onPress={() => setTab(t)}
-                  style={[shared.segment, tab === t && shared.segmentOn]}
+                  style={[shared.segment, wraps.row && shared.segmentFit, tab === t && shared.segmentOn]}
                   testID={`tournaments-${t}`}
                 >
                   <Text style={[shared.segmentText, tab === t && shared.segmentTextOn]}>

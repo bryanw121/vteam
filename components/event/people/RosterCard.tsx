@@ -16,6 +16,12 @@ import { useDraggableCard } from '../../../hooks/event/useDraggableCard'
 import type { EventGuest, Profile } from '../../../types'
 import type { RosterCardContext, RosterCardShellProps } from '../../../types/people'
 
+/**
+ * The ⋯ is 16 pt drawn in a 44-pt tap area. Its 14 empty points on each side are padding that the
+ * name and the card's edge may reach into, so "Thompson" stays whole in two columns (#605).
+ */
+const MENU_OVERLAP = { paddingHorizontal: 14, marginLeft: -14, marginRight: -8 }
+
 type CornerProps = Pick<RosterCardShellProps, 'onOpenMenu' | 'onRemove' | 'menuLabel' | 'removeLabel'> & { testID?: string }
 
 /**
@@ -28,7 +34,7 @@ function CardCornerControl({ onOpenMenu, onRemove, menuLabel, removeLabel, testI
   const activate = onOpenMenu ?? onRemove
   if (!activate) return null
   const label = onOpenMenu ? menuLabel : removeLabel
-  const style = [onOpenMenu ? shared.rowMenuTrigger : shared.peopleCardRemove, shared.peopleCardCorner]
+  const style = [onOpenMenu ? [shared.rowMenuTrigger, MENU_OVERLAP] : shared.peopleCardRemove, shared.peopleCardCorner]
   const glyph = <Ionicons name={onOpenMenu ? 'ellipsis-horizontal' : 'close'} size={15} color={theme.colors.subtext} />
   return Platform.OS === 'web' ? (
     <View

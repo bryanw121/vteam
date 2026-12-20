@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { View } from 'react-native'
 import { Text } from '../ui/Text'
-import { shared, theme, COMPACT_TEXT_SCALE } from '../../constants'
+import { shared, theme, COMPACT_TEXT_SCALE, TIGHT_TEXT_SCALE } from '../../constants'
 import { FORECAST_COPY } from '../../constants/weather'
 import { useForecast } from '../../hooks/useForecast'
 import { eventCourt, forecastSummary, forecastWindow, pickForecastHours } from '../../utils/forecast'
@@ -60,7 +60,7 @@ export function ForecastRow({ event }: Props) {
         <View style={{ height: 1, backgroundColor: theme.colors.border }} />
         <View testID="forecast-row" style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, paddingVertical: theme.spacing.md }}>
           <View style={{ width: 36, height: 36, borderRadius: theme.radius.sm, backgroundColor: theme.colors.primary + '14', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-            <Text style={{ fontSize: theme.font.size.lg }} accessibilityElementsHidden importantForAccessibility="no">🌤</Text>
+            <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{ fontSize: theme.font.size.lg }} accessibilityElementsHidden importantForAccessibility="no">🌤</Text>
           </View>
           <Text style={[shared.caption, { flex: 1 }]}>{FORECAST_COPY.later}</Text>
         </View>
@@ -81,7 +81,7 @@ export function ForecastRow({ event }: Props) {
       <View style={{ height: 1, backgroundColor: theme.colors.border }} />
       <View testID="forecast-row" style={{ flexDirection: 'row', alignItems: 'flex-start', gap: theme.spacing.md, paddingVertical: theme.spacing.md }}>
         <View style={{ width: 36, height: 36, borderRadius: theme.radius.sm, backgroundColor: theme.colors.primary + '14', alignItems: 'center', justifyContent: 'center', flexShrink: 0 }}>
-          <Text style={{ fontSize: theme.font.size.lg }} accessibilityElementsHidden importantForAccessibility="no">{summary.emoji}</Text>
+          <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{ fontSize: theme.font.size.lg }} accessibilityElementsHidden importantForAccessibility="no">{summary.emoji}</Text>
         </View>
         <View style={{ flex: 1, paddingTop: 2 }}>
           <Text testID="forecast-headline" style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: headColor }}>

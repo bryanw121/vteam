@@ -3,7 +3,7 @@ import { ScrollView, TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import type { RefreshControlProps } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { theme } from '../../constants'
+import { theme, TIGHT_TEXT_SCALE } from '../../constants'
 import { FORMAT_LABELS, TIEBREAKER_LABELS } from '../../constants/tournamentCopy'
 import { formatCommentTime, formatPriceAmount } from '../../utils'
 import { cityDateTime } from '../../utils/cityTime'
@@ -232,7 +232,7 @@ export function OverviewTab(p: Props) {
                       height: PODIUM_HEIGHTS[idx], width: '100%', borderTopLeftRadius: 8, borderTopRightRadius: 8,
                       backgroundColor: PODIUM_COLORS[displayIdx], alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8,
                     }}>
-                      <Text style={{ fontSize: theme.font.emoji.sm }}>{MEDALS[displayIdx]}</Text>
+                      <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{ fontSize: theme.font.emoji.sm }}>{MEDALS[displayIdx]}</Text>
                     </View>
                     <View style={{ width: '100%', paddingVertical: 5, backgroundColor: theme.colors.borderSoft, borderBottomLeftRadius: 6, borderBottomRightRadius: 6, alignItems: 'center' }}>
                       <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.xs, color: theme.colors.text }}>{prize.place_label}</Text>

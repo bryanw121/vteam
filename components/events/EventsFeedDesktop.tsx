@@ -18,7 +18,7 @@ import { FeedItemShell, HiddenCountRow } from './FeedHiding'
 import { MonthGridContent } from './CalendarPagers'
 import { NextUpCard } from './NextUpCard'
 import { myStatusFor } from '../../hooks/feed/rules'
-import { DESKTOP, DESKTOP_DAY_GAMES, TOUR_TARGETS, shared, theme } from '../../constants'
+import { DESKTOP, DESKTOP_DAY_GAMES, TOUR_TARGETS, shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import { collapseDay, dayToScrollTo, desktopFeedMonths, gamesCount } from '../../utils/feedDays'
 import type { DesktopFeedDay, EventWithDetails, EventsFeedDesktopProps, FeedCardContext } from '../../types'
 
@@ -48,7 +48,7 @@ function DesktopFeedItem({ item, cards }: { item: EventWithDetails; cards: FeedC
   const { currentUserId } = cards
   const withMenu = !(currentUserId && myStatusFor(item, currentUserId) !== null)
   const card = item._external
-    ? <ExternalSessionCard session={item._external} distance={cards.distances?.get(item.id)} menuInset={withMenu} hideDate onOpen={cards.onOpenSession} />
+    ? <ExternalSessionCard session={item._external} distance={cards.distances?.get(item.id)} hideDate onOpen={cards.onOpenSession} />
     : item._program
       ? <ExternalProgramCard program={item._program} menuInset={withMenu} onOpen={cards.onOpenProgram} />
       : <RowCard event={item} cards={cards} menuInset={withMenu} />
@@ -104,7 +104,7 @@ function DaySection({ day, cards, open, onToggleOpen, revealed, onToggleReveal, 
     <View ref={node => registerNode(day.date, node)} style={styles.daySection} testID={`feed-day-${day.date}`}>
       <View style={styles.dayHeader}>
         <Text style={styles.dayLabel} accessibilityRole="header">{day.label}</Text>
-        {day.isToday && <Text style={styles.todayPill}>TODAY</Text>}
+        {day.isToday && <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={styles.todayPill}>TODAY</Text>}
         {day.data.length > 0 && <Text style={styles.dayCount}>{gamesCount(day.data.length)}</Text>}
         <View style={{ flex: 1 }} />
         {going && <Text style={styles.dayGoing}>{going}</Text>}

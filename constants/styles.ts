@@ -15,6 +15,9 @@ export const shared = StyleSheet.create({
   /** A two- or three-way switch (Tournaments Upcoming | Past, Scorekeeper Simple | Official): the chosen one outlined. */
   segments: { flexDirection: 'row', gap: 4, padding: 4, borderRadius: theme.radius.full, backgroundColor: theme.colors.card },
   segment: { flex: 1, minHeight: 44, borderRadius: theme.radius.full, borderWidth: 1.5, borderColor: 'transparent', alignItems: 'center', justifyContent: 'center', paddingHorizontal: theme.spacing.sm },
+  // Choices as wide as their words, dropping to a second line when they run out of room (#605).
+  segmentsFit: { flexWrap: 'wrap', borderRadius: 27 },
+  segmentFit: { flexGrow: 1, flexShrink: 0, flexBasis: 'auto', maxWidth: '100%', paddingHorizontal: theme.spacing.xs },
   segmentOn: { backgroundColor: theme.colors.primarySoft, borderColor: theme.colors.primaryText },
   segmentText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.base, color: theme.colors.subtext },
   segmentTextOn: { color: theme.colors.primaryText },
@@ -1116,7 +1119,7 @@ export const shared = StyleSheet.create({
   // ─── People tab pieces (#332, components/event/people) ───────────────────
   peopleCellHalf:         { width: '50%' },
   peopleCellFull:         { width: '100%' },
-  peopleCardRow:          { flex: 1, flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  peopleCardRow:          { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   peopleCardGrab:         { flex: 1, minWidth: 0 },
   peopleCardText:         { flex: 1, minWidth: 0 },
   peopleCardDetail:       { fontSize: font.size.xs, color: colors.subtext, marginTop: 1 },
@@ -1140,7 +1143,7 @@ export const shared = StyleSheet.create({
   peopleStepLabel: {
     fontSize: font.size.md, fontWeight: font.weight.medium, color: colors.text, minWidth: 20, textAlign: 'center',
   },
-  peopleHeaderRight:      { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
+  peopleHeaderRight:      { flexDirection: 'row', flexWrap: 'wrap', flexShrink: 1, alignItems: 'center', gap: spacing.sm },
   peopleModeRow:          { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginBottom: spacing.sm },
   peoplePaidSummary:      { flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: spacing.sm },
   peopleDropZone:         { borderRadius: radius.md, borderWidth: 1, borderColor: 'transparent', padding: spacing.xs },
@@ -1150,7 +1153,6 @@ export const shared = StyleSheet.create({
   peopleTeamEmpty:        { paddingHorizontal: spacing.xs, paddingBottom: spacing.xs },
   peopleSplitWarning:     { marginTop: spacing.sm, color: colors.error },
   peopleTeamActions:      { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginTop: spacing.md },
-  peopleTeamAction:       { flex: 1 },
   peopleList:             { gap: spacing.xs },
   peopleListRow:          { flexDirection: 'row', alignItems: 'center', gap: spacing.sm },
   peopleListMain:         { flex: 1, minWidth: 0 },
@@ -1546,9 +1548,12 @@ export const shared = StyleSheet.create({
   bringStatusMuted: { fontSize: font.size.smd, color: colors.subtextStrong, marginTop: 2 },
   bringHint: { fontSize: font.size.sm, color: colors.subtext, paddingVertical: spacing.sm },
   bringDraftRow: {
-    flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 52,
+    flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: spacing.sm, minHeight: 52,
     paddingVertical: spacing.xs, borderTopWidth: 1, borderTopColor: colors.borderSoft,
   },
+  // The stepper and ✕ drop under a label they'd leave no room for (#605: "Bounda/ry lines" at Default on a 320-px phone).
+  bringDraftLabel: { flexGrow: 1, flexShrink: 1 },
+  bringDraftControls: { flexDirection: 'row', alignItems: 'center', gap: spacing.sm, marginLeft: 'auto' },
   bringStepper: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   bringStepperValue: { minWidth: 20, textAlign: 'center', fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.text },
   bringToggleRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.md, flexWrap: 'wrap' },
@@ -1661,7 +1666,7 @@ export const shared = StyleSheet.create({
   clubSectionHeader: { marginBottom: theme.spacing.sm },
   clubUpdatesHeader: {
     marginBottom: theme.spacing.sm, flexDirection: 'row',
-    alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md,
+    flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md,
   },
   clubLinkLabel: { fontSize: font.size.sm, fontWeight: font.weight.semibold, color: colors.primaryText },
   clubEmptyCard: { alignItems: 'center', gap: theme.spacing.sm, marginBottom: theme.spacing.md },

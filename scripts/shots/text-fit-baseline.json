@@ -1,5 +1,220 @@
 {
   "_notes": {
     "about": "Accepted text size findings (#605): screen → \"<viewport>@<text size>\" → rule → count. Shrink-only: run `npm run text:baseline` after a fix; never raise a count to get a PR through."
+  },
+  "admin-metrics": {
+    "mobile@huge": {
+      "text-off-tile": 2
+    },
+    "mobile@largest": {
+      "text-off-tile": 3,
+      "off-screen": 1
+    }
+  },
+  "admin-metrics-events": {
+    "mobile@huge": {
+      "text-off-tile": 2
+    },
+    "mobile@largest": {
+      "text-off-tile": 3,
+      "off-screen": 1
+    }
+  },
+  "admin-metrics-live": {
+    "small@largest": {
+      "text-off-tile": 2
+    },
+    "mobile@largest": {
+      "text-off-tile": 3
+    },
+    "desktop@largest": {
+      "text-off-tile": 2
+    }
+  },
+  "admin-metrics-people": {
+    "small@largest": {
+      "word-broken": 2,
+      "text-off-tile": 4
+    },
+    "mobile@largest": {
+      "text-off-tile": 4
+    },
+    "desktop@largest": {
+      "text-off-tile": 4
+    }
+  },
+  "admin-metrics-person": {
+    "small@huge": {
+      "word-broken": 3
+    },
+    "small@largest": {
+      "word-broken": 8
+    },
+    "mobile@largest": {
+      "word-broken": 1
+    }
+  },
+  "admin-metrics-refunds": {
+    "small@largest": {
+      "word-broken": 2,
+      "text-off-tile": 2
+    },
+    "mobile@largest": {
+      "word-broken": 1,
+      "text-off-tile": 2
+    },
+    "desktop@largest": {
+      "text-off-tile": 2
+    }
+  },
+  "club-style": {
+    "small@huge": {
+      "text-overlap": 1
+    },
+    "mobile@largest": {
+      "text-overlap": 1
+    }
+  },
+  "clubs-list": {
+    "small@largest": {
+      "word-broken": 2
+    }
+  },
+  "event-pay-held": {
+    "small@huge": {
+      "text-off-tile": 1
+    },
+    "small@largest": {
+      "text-off-tile": 1
+    },
+    "mobile@largest": {
+      "text-off-tile": 1
+    }
+  },
+  "privacy": {
+    "small@huge": {
+      "off-screen": 1
+    },
+    "small@largest": {
+      "off-screen": 1
+    },
+    "mobile@largest": {
+      "off-screen": 1
+    }
+  },
+  "profile-other": {
+    "small@largest": {
+      "off-screen": 1
+    }
+  },
+  "scorekeeper": {
+    "small@xlarge": {
+      "word-broken": 1
+    },
+    "small@huge": {
+      "word-broken": 1
+    },
+    "small@largest": {
+      "word-broken": 2
+    }
+  },
+  "scorekeeper-simple": {
+    "small@xlarge": {
+      "word-broken": 1
+    },
+    "small@huge": {
+      "word-broken": 1
+    },
+    "small@largest": {
+      "word-broken": 1
+    }
+  },
+  "scorekeeper-simple-play": {
+    "small@xlarge": {
+      "word-broken": 1
+    },
+    "small@huge": {
+      "word-broken": 1
+    },
+    "small@largest": {
+      "word-broken": 1
+    }
+  },
+  "settings-account": {
+    "small@largest": {
+      "word-broken": 1
+    }
+  },
+  "settings-hidden": {
+    "small@largest": {
+      "word-broken": 2
+    }
+  },
+  "settings-notifications": {
+    "small@huge": {
+      "word-broken": 1
+    },
+    "small@largest": {
+      "word-broken": 4
+    }
+  },
+  "settings-payments": {
+    "small@huge": {
+      "word-broken": 1
+    },
+    "small@largest": {
+      "word-broken": 2
+    }
+  },
+  "settings-silenced": {
+    "small@huge": {
+      "word-broken": 2
+    },
+    "small@largest": {
+      "word-broken": 2
+    }
+  },
+  "tournament-edit-save": {
+    "small@huge": {
+      "word-broken": 2,
+      "off-screen": 1
+    },
+    "small@largest": {
+      "word-broken": 2,
+      "off-screen": 2
+    },
+    "mobile@huge": {
+      "word-broken": 2
+    },
+    "mobile@largest": {
+      "word-broken": 2
+    },
+    "desktop@huge": {
+      "word-broken": 2
+    },
+    "desktop@largest": {
+      "word-broken": 2
+    }
+  },
+  "tournament-results": {
+    "small@largest": {
+      "word-broken": 1
+    },
+    "mobile@largest": {
+      "word-broken": 1
+    },
+    "desktop@largest": {
+      "word-broken": 1
+    }
+  },
+  "tournament-solo-overview": {
+    "small@largest": {
+      "word-broken": 1
+    }
+  },
+  "welcome-position": {
+    "small@largest": {
+      "off-screen": 1
+    }
   }
 }

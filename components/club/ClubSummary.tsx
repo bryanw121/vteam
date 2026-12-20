@@ -2,7 +2,7 @@ import { Fragment } from 'react'
 import { View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
-import { shared, theme } from '../../constants'
+import { shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import type { ClubSummaryProps } from '../../types'
 
 /** Name, open / invite-only badge, metro and founding year, then members / upcoming / past counts. */
@@ -38,7 +38,8 @@ export function ClubSummary({ club, upcomingCount, pastCount }: ClubSummaryProps
             {i > 0 && <View style={shared.clubStatDivider} />}
             <View style={shared.clubStatItem}>
               <Text style={shared.clubStatNumber}>{n}</Text>
-              <Text style={shared.caption}>{label}</Text>
+              {/* Three equal cells: "Upcoming" fits one up to Extra large (#605). */}
+              <Text style={shared.caption} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{label}</Text>
             </View>
           </Fragment>
         ))}
