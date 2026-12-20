@@ -8,7 +8,7 @@ import React, { useState, useRef, useCallback, memo, useLayoutEffect, useMemo } 
 import { View, TouchableOpacity, PanResponder, Animated, ScrollView, StyleSheet } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
-import { COMPACT_TEXT_SCALE, SWIPE_NAVIGATION, TIGHT_TEXT_SCALE, theme } from '../../constants'
+import { COMPACT_TEXT_SCALE, SWIPE_NAVIGATION, TIGHT_TEXT_SCALE, TITLE_TEXT_SCALE, theme } from '../../constants'
 import { useTextScale } from '../../contexts/textScale'
 import { useToday } from '../../hooks/useToday'
 import { weekMonthLabel } from '../../utils/monthKeys'
@@ -214,7 +214,7 @@ export const MonthGridContent = memo(function MonthGridContent({ month, selected
                   borderWidth: inView ? 2 : 0, borderColor: theme.colors.primary,
                   alignItems: 'center', justifyContent: 'center',
                 }}>
-                  <Text style={{
+                  <Text maxFontSizeMultiplier={TITLE_TEXT_SCALE} style={{
                     fontFamily: theme.fonts.display,
                     fontSize: theme.font.size.md,
                     color: isSelected ? theme.colors.white : isToday ? theme.colors.primaryText : theme.colors.text,

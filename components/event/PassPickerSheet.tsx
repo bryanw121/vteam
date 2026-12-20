@@ -134,7 +134,7 @@ const styles = StyleSheet.create({
   title: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.bold, color: theme.colors.text },
   note: { fontSize: theme.font.size.smd, color: theme.colors.subtext },
   price: { fontSize: theme.font.size.lg, fontWeight: theme.font.weight.bold, color: theme.colors.text, fontVariant: ['tabular-nums'] },
-  save: { alignSelf: 'flex-start', marginTop: 4, borderRadius: theme.radius.full, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: theme.colors.toastSuccessBg },
+  save: { alignSelf: 'flex-start', marginTop: 4, borderRadius: theme.radius.md, paddingHorizontal: 8, paddingVertical: 2, backgroundColor: theme.colors.toastSuccessBg },
   saveText: { fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.success },
   names: { gap: theme.spacing.xs, marginTop: theme.spacing.md },
   label: { fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.subtext },
