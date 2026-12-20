@@ -60,6 +60,11 @@ test('the simulator is not restarted to give it a window', () => {
   assert.match(pull, /'appium:isHeadless': true/)
 })
 
+test('Appium does not reset a simulator the run has just booted', () => {
+  // Its reset ends Safari with simctl, which hung for 8 to 11 minutes on a simulator fresh from boot.
+  assert.match(pull, /'appium:noReset': true/)
+})
+
 test('a session fits inside its try, with time for the checks after it', () => {
   const limits = [...workflow.matchAll(/Pull-to-refresh on real Mobile Safari[\s\S]*?timeout-minutes: (\d+)/g)].map(m => Number(m[1]))
   assert.equal(limits.length, 2)
