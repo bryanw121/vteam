@@ -39,6 +39,13 @@ export function swipePoints(screenHeight, startFrac, cssPx, scale) {
 /** Fewer touchmoves than this reaching the page means the swipe never really arrived. */
 export const MIN_TOUCH_MOVES = 3
 
+/**
+ * Safari's one session gets this long to open (#723). Appium keeps the connection longer than
+ * this (start-appium.sh), so it is always this check that gives up, with a reason. The session
+ * itself took 6 to 8 minutes on the runs read (Dec 16 to 20 2026), and at 10 Appium hung up.
+ */
+export const SESSION_LIMIT_MS = 12 * 60_000
+
 /** Thrown for anything that is the phone or browser, not the app. */
 export class EnvironmentError extends Error {}
 
