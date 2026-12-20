@@ -7,8 +7,8 @@ import { appendFileSync } from 'node:fs'
 export function flowsVerdict(platform, { first, firstKind, retry, retryKind, detail }) {
   if (first === 'success') return { ok: true, title: platform, line: 'All flows passed.' }
   if (firstKind === 'crash' || retryKind === 'crash') return { ok: false, title: `${platform}: the app crashed`, line: `CRASH on ${platform}: ${detail || 'the app crashed'}. Not the environment: look at it before the next build.` }
-  if (firstKind === 'environment' && retry === 'success') return { ok: true, title: platform, line: 'The first device never got going (environment); the retry passed.' }
-  if (firstKind === 'environment' && (retryKind === 'environment' || !retryKind)) return { ok: false, title: `${platform}: environment`, line: `The ${platform} device never reached Events, twice, with no crash found (environment).` }
+  if (firstKind === 'environment' && retry === 'success') return { ok: true, title: platform, line: `${detail || 'The first device never got going'} (environment); the retry passed.` }
+  if (firstKind === 'environment' && (retryKind === 'environment' || !retryKind)) return { ok: false, title: `${platform}: environment`, line: detail ? `${detail}, with no crash found (environment).` : `The ${platform} device never reached Events, twice, with no crash found (environment).` }
   return { ok: false, title: `${platform}: a flow failed`, line: `${detail || 'A flow failed'}. The job summary shows the screen it failed on.` }
 }
 

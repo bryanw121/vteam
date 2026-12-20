@@ -45,11 +45,27 @@ YAML
   echo "$file"
 }
 
+relaunch() {
+  xcrun simctl terminate "$SIM" "$APP_ID" >/dev/null 2>&1 || true
+  xcrun simctl launch "$SIM" "$APP_ID" >/dev/null
+  sleep 15
+}
+
 shoot() { # <dir> <signed-in: 0|1>
-  local dir=$1 file
+  local dir=$1 file try link
   mkdir -p "$OUT/$dir"
   file=$(flow "$1" "$2")
-  maestro --device "$SIM" test --test-output-dir "$FLOWS/out-$dir" "$file" 2>&1 | tee -a "$LOG" || { echo "::error::screenshots failed in $dir"; FAILED=1; }
+  # A link the simulator never opened ends the folder with the rest of its screens missing (#723):
+  # one more try for that, and for nothing else. A crash is named at the end, from $LOG.
+  for try in 1 2; do
+    maestro --device "$SIM" test --test-output-dir "$FLOWS/out-$dir-$try" "$file" 2>&1 | tee "$FLOWS/$dir-$try.log" | tee -a "$LOG" && break
+    if ! link=$(node e2e/mobile/link-stuck.mjs "$FLOWS/out-$dir-$try" "$FLOWS/$dir-$try.log") || node e2e/mobile/crash.mjs "$FLOWS/$dir-$try.log"; then
+      echo "::error::screenshots failed in $dir"; FAILED=1; break
+    fi
+    if [ "$try" = 2 ]; then echo "::error::screenshots failed in $dir: the simulator didn't open $link, twice in a row (environment)"; FAILED=1; break; fi
+    echo "::warning::$dir: the simulator didn't open $link; taking the folder's screenshots once more"
+    relaunch
+  done
   # Maestro writes screenshots to the working directory or the output directory, by version.
   # Any depth: Maestro has moved them between releases, and with a depth limit every folder came out
   # empty from Dec 7 to 15 2026 while the log said each shot was taken (#723).
@@ -61,9 +77,7 @@ shoot() { # <dir> <signed-in: 0|1>
 look() { # <appearance> <content size>
   xcrun simctl ui "$SIM" appearance "$1"
   xcrun simctl ui "$SIM" content_size "$2"
-  xcrun simctl terminate "$SIM" "$APP_ID" >/dev/null 2>&1 || true
-  xcrun simctl launch "$SIM" "$APP_ID" >/dev/null
-  sleep 15
+  relaunch
 }
 
 # Guest
