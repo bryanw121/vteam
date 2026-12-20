@@ -104,6 +104,6 @@ The ideation task updates this table when it opens or merges a PR. `next` is the
 | 7 | done | #736 |
 | 8 | done | #740 |
 | 9 | done | #748 |
-| 10 | next | |
+| 10 | in review | #764 |
 | 11 | todo | |
 | 12 | todo | |

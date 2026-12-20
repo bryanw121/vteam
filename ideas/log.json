@@ -1350,5 +1350,29 @@
     "bucket": "competitor-gap",
     "status": "proposed",
     "summary": "Finished game footer for hosts: Host again opens New game filled in on the next same weekday and time; + Host shows the latest game as the first row. Copies everything but people, comments, teams, co-hosts. Live has 0 upcoming games; 13 of 30 games by the busiest host repeat place and length. Gap vs TeamSnap and ClubSpark duplicate."
+  },
+  {
+    "date": "2026-12-20",
+    "n": 1,
+    "title": "Add to calendar works, on every game",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "The Calendar button throws silently in the phone apps since the Expo SDK 58 update (expo-calendar's old functions only throw): use the phone's own form, an Apple file on iPhone web, add it to outside sessions and tournaments, and a guard for removed Expo functions."
+  },
+  {
+    "date": "2026-12-20",
+    "n": 2,
+    "title": "One card per league, not one per season",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Houston's Leagues screen is 145 cards because one club lists every season: group by league, show the next season and 'N later seasons' as chips in the sheet (31 cards, 47 to 10 phone screens)."
+  },
+  {
+    "date": "2026-12-20",
+    "n": 3,
+    "title": "A test server of its own for every pull request",
+    "bucket": "testing",
+    "status": "proposed",
+    "summary": "26 of 28 red e2e shards passed when rerun with the same code: run the browser tests on a Supabase started inside each run, trialled side by side for a week; beta gets a nightly run."
   }
 ]
