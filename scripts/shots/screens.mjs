@@ -46,7 +46,7 @@ export const SCREENS = {
   // ── Events ──────────────────────────────────────────────────────────────
   'events-feed': {
     route: '/', ready: 'Lunchtime Pepper',
-    sources: ['app/(app)/(tabs)/(main)/index.tsx', 'hooks/useFeedDay.ts', 'hooks/useFeedHiding.ts', 'hooks/useEventsNotifications.tsx', 'app/(app)/(tabs)/(main)/_layout.tsx', 'components/events/**', 'components/EventCard.tsx', 'components/ExternalSessionCard.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts',
+    sources: ['app/(app)/(tabs)/(main)/index.tsx', 'hooks/useFeedDay.ts', 'hooks/useFeedHiding.ts', 'hooks/useEventsNotifications.tsx', 'app/(app)/(tabs)/(main)/_layout.tsx', 'components/events/**', 'components/EventCard.tsx', 'components/ExternalSessionCard.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts', 'hooks/programs/api.ts',
       'components/MyEventsRail.tsx', 'components/Pager.tsx', 'hooks/feed/**', 'hooks/useMyUpcomingEvents.ts', 'hooks/useTags.ts', 'utils/feed*.ts',
       'utils/monthKeys.ts', 'utils/calendar*.ts', 'constants/events.ts', 'components/RefreshControl*.tsx', 'lib/pullGesture.ts',
       'components/event/ForecastChip.tsx', 'hooks/useForecast.ts', 'utils/forecast.ts', 'constants/weather.ts', 'scripts/shots/fixtures/forecast.mjs',
@@ -82,7 +82,7 @@ export const SCREENS = {
   },
   'events-feed-tournaments': {
     route: '/', ready: 'Lunchtime Pepper', actions: [{ tap: 'feed-filter-button' }, { tap: 'filter-tournament', text: 'Tournament' }, { tap: 'feed-filter-apply' }, { wait: 400 }], fullPage: true,
-    sources: ['app/(app)/(tabs)/(main)/index.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts', 'utils/externalPrograms.ts', 'utils/feedItems.ts', 'components/events/LeaguesLink.tsx', 'components/events/AllTournamentsLink.tsx'],
+    sources: ['app/(app)/(tabs)/(main)/index.tsx', 'components/ExternalProgramCard.tsx', 'hooks/useExternalPrograms.ts', 'hooks/programs/api.ts', 'utils/externalPrograms.ts', 'utils/feedItems.ts', 'components/events/LeaguesLink.tsx', 'components/events/AllTournamentsLink.tsx'],
   },
   // Shareable links: each opens straight on the view it names.
   'events-feed-link': {
@@ -93,7 +93,7 @@ export const SCREENS = {
   // An outside session's sheet from a shared link (#348): note, directions, Also on, sign-up.
   'events-session-sheet': {
     route: `/?session=${IDS.external.sandOpenPlay}`, signedIn: false, ready: 'Also on',
-    sources: ['components/events/OutsideSessionSheet.tsx', 'hooks/useOutsideSessionSheet.tsx', 'hooks/useOutsideSession.ts', 'utils/outsideSession.ts', 'components/ExternalSessionCard.tsx', 'components/ui/BottomSheet.tsx'],
+    sources: ['components/events/OutsideSessionSheet.tsx', 'hooks/useOutsideSessionSheet.tsx', 'hooks/useOutsideSession.ts', 'hooks/programs/api.ts', 'hooks/programs/rules.ts', 'utils/outsideSession.ts', 'components/ExternalSessionCard.tsx', 'components/ui/BottomSheet.tsx'],
   },
   // A place's page (#724): its usual week, games by day, leagues; empty; and the sheet's way in.
   place: { route: '/place/houston/northside-volley', ready: 'A usual week', fullPage: true, sources: PLACE },
@@ -159,7 +159,7 @@ export const SCREENS = {
   'club-edit': { form: true, route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', actions: [{ tap: 'club-edit' }, { wait: 300 }], sources: ['components/club/ClubEditForm.tsx', 'hooks/club/useClubEdit.ts', 'utils/clubForm.ts', 'components/ClubLocationField.tsx', 'components/MajorCityAutocomplete.tsx'] },
   'club-delete-dialog': { route: `/club/${IDS.club.eastside}`, ready: 'Eastside Sand Social', actions: [{ tap: 'club-delete' }, { wait: 400 }], sources: ['hooks/club/useDeleteClub.ts', 'components/ui/ConfirmDialog.tsx'] },
   'club-leave-dialog': { route: `/club/${IDS.club.indoor}`, ready: 'Austin Indoor League', actions: [{ tap: 'club-leave' }, { wait: 400 }], sources: ['app/(app)/club/[id].tsx', 'components/ui/useConfirmDialog.tsx', 'components/ui/ConfirmDialog.tsx'] },
-  'find-a-team': { route: '/find-a-team/shots-program-4', ready: 'Happy to be the 4th', sources: ['app/(app)/find-a-team/**', 'components/programs/FreeAgent*.tsx', 'hooks/useFreeAgents.ts', 'utils/freeAgents.ts'] },
+  'find-a-team': { route: '/find-a-team/shots-program-4', ready: 'Happy to be the 4th', sources: ['app/(app)/find-a-team/**', 'components/programs/FreeAgent*.tsx', 'hooks/useFreeAgents.ts', 'hooks/programs/teams/api.ts', 'utils/freeAgents.ts'] },
   'find-a-team-sheet': { route: '/find-a-team/shots-program-4', ready: 'Happy to be the 4th', actions: [{ tap: 'free-agent-start' }, { wait: 400 }], sources: ['components/programs/FreeAgentSheet.tsx'] },
   'find-a-team-guest': { route: '/find-a-team/shots-program-4', signedIn: false, ready: 'looking for a team', sources: ['app/(app)/find-a-team/**'] },
   'club-detail-guest': { route: `/club/${IDS.club.indoor}`, signedIn: false, ready: 'Austin Indoor League', sources: ['app/(app)/club/[id].tsx', 'hooks/useClub.ts'] },
@@ -241,8 +241,8 @@ export const SCREENS = {
   'admin-metrics-person': { route: `/settings/metrics/${P.jordanr}`, ready: 'Recent sessions', sources: METRICS },
 
   // ── Tournaments ─────────────────────────────────────────────────────────
-  'tournaments-list': { route: '/tournaments', ready: 'Halloween Sand Classic', sources: ['app/(app)/tournaments.tsx', 'hooks/useTournamentList.ts', 'utils/tournamentList.ts', 'components/events/AllTournamentsLink.tsx', 'hooks/useExternalPrograms.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx'] },
-  'leagues': { route: '/leagues', ready: 'Sunday Indoor Volleyball', sources: ['app/(app)/leagues.tsx', 'hooks/useExternalPrograms.ts', 'utils/externalPrograms.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx', 'components/events/LeaguesLink.tsx'] },
+  'tournaments-list': { route: '/tournaments', ready: 'Halloween Sand Classic', sources: ['app/(app)/tournaments.tsx', 'hooks/useTournamentList.ts', 'utils/tournamentList.ts', 'components/events/AllTournamentsLink.tsx', 'hooks/useExternalPrograms.ts', 'hooks/programs/api.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx'] },
+  'leagues': { route: '/leagues', ready: 'Sunday Indoor Volleyball', sources: ['app/(app)/leagues.tsx', 'hooks/useExternalPrograms.ts', 'hooks/programs/api.ts', 'utils/externalPrograms.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx', 'components/events/LeaguesLink.tsx'] },
   'tournaments-list-past': { route: '/tournaments', ready: 'Halloween Sand Classic', actions: [{ tap: 'tournaments-past' }], sources: ['app/(app)/tournaments.tsx', 'hooks/useTournamentList.ts', 'utils/tournamentList.ts'] },
   'tournament-schedule-link': { route: `/tournament/${T.upcoming}?tab=schedule`, ready: 'Halloween Sand Classic', sources: [...TOURNAMENT_DETAIL, 'hooks/useUrlParam.ts', 'utils/urlViews.ts', 'components/ShareLinkButton.tsx'] },
   'tournament-overview': { route: `/tournament/${T.upcoming}`, ready: 'Halloween Sand Classic', sources: TOURNAMENT_DETAIL },

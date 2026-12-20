@@ -3,6 +3,7 @@ import { checkSession, decideSessionLink } from '../lib/schelagg'
 import { openExternalUrl } from '../lib/openExternalUrl'
 import { track } from '../lib/analytics'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
+import { openAnywayUrl } from './programs/rules'
 import type { ExternalSession, SessionLinkDecision, SessionLinkNotice } from '../types'
 
 /**
@@ -58,9 +59,8 @@ export function useOutsideSessionLink(
    * block). A moved session may have a new sign-up link: use it.
    */
   const openAnyway = useCallback(() => {
-    const target = finding?.kind === 'changed' && finding.signupUrl ? finding.signupUrl : url
     setNotice(null)
-    void openNow(target)
+    void openNow(openAnywayUrl(finding, url))
   }, [openNow, finding, url])
 
   return { open, checking, notice, finding, dismiss, openAnyway }

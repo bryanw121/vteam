@@ -3,8 +3,8 @@ import { AppState } from 'react-native'
 import { queryKey, useQuery } from '../lib/query'
 import type { QueryResult } from '../lib/query'
 import { STALE } from '../constants/cache'
-import { LIVE_SCORES_MIN_REFRESH_MS } from '../constants/liveScores'
 import { parseSheetState, sheetScoresUrl } from '../utils/sheetScores'
+import { sheetRefreshMs } from './programs/rules'
 import type { SheetState } from '../types'
 
 /**
@@ -25,7 +25,7 @@ export function useSheetScores(programId: string | null): QueryResult<SheetState
     { staleMs: STALE.liveScores },
   )
   const { refetch } = result
-  const every = Math.max(LIVE_SCORES_MIN_REFRESH_MS, (result.data?.settings.refresh_seconds ?? 0) * 1000)
+  const every = sheetRefreshMs(result.data?.settings.refresh_seconds)
   useEffect(() => {
     if (!url) return
     const timer = setInterval(() => {

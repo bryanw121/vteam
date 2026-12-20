@@ -97,12 +97,12 @@ const NOT_YET_PAGED: Record<string, string> = {
   'hooks/usePaymentStores.ts': 'unmatched payments: 50 newest; moves with Explore (Transactions)',
   'hooks/useTournamentList.ts': 'club tournament list: snapshotted for first paint (#288); Past moves to pages',
   'hooks/tournament/api.ts': 'comments: already a page + 1 with Show older',
-  'hooks/useExternalPrograms.ts': 'a mirror of Skelly\'s feed, grouped client-side; the feed itself is small',
+  'hooks/programs/api.ts': 'a mirror of Skelly\'s feed, grouped client-side; the feed itself is small',
   'hooks/useRefunds.ts': 'open refund requests: 50; moves with Explore (Transactions)',
   'hooks/event/api.ts': 'comments: already a page + 1 with Show older',
   'hooks/chat/room/api.ts': 'chat: keyset on created_at already (before cursor); moves to the shared hook',
   'hooks/useAdminMetrics.ts': 'admin People: limit × pages from offset 0; replaced by Explore',
-  'hooks/useFreeAgents.ts': 'find a team: 200 per program; next to move',
+  'hooks/programs/teams/api.ts': 'find a team: 200 per program; next to move',
   'utils/alsoOnQuery.ts': 'Also on: a handful of later dates for one sheet',
 }
 

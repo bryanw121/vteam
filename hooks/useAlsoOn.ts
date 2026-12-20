@@ -1,10 +1,9 @@
 import { useMemo } from 'react'
-import { supabase } from '../lib/supabase'
 import { queryKey, useQuery } from '../lib/query'
 import { STALE } from '../constants'
 import { alsoOn, alsoOnNeedsRead, mergeAlsoOn } from '../utils/outsideSession'
-import { readAlsoOnRows } from '../utils/alsoOnQuery'
 import { useToday } from './useToday'
+import { fetchAlsoOn } from './programs/api'
 import type { ExternalSession } from '../types'
 
 /**
@@ -18,7 +17,7 @@ export function useAlsoOn(session: ExternalSession | null, loaded: readonly Exte
   const needsRead = !!session && alsoOnNeedsRead(fromFeed.length)
   const { data } = useQuery<ExternalSession[]>(
     needsRead && session ? queryKey('outsideAlsoOn', session.id) : null,
-    () => (session ? readAlsoOnRows(supabase, session, Date.now()) : Promise.resolve([])),
+    () => (session ? fetchAlsoOn(session) : Promise.resolve([])),
     { staleMs: STALE.feed },
   )
   return useMemo(

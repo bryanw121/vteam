@@ -1,27 +1,13 @@
 import { useMemo } from 'react'
-import { EXTERNAL_PROGRAM_MAX_AGE_MS, EXTERNAL_PROGRAM_SELECT } from '../constants'
 import { STALE } from '../constants/cache'
 import { queryKey, useFocusRefetch, useQuery } from '../lib/query'
-import { supabase } from '../lib/supabase'
 import { useToday } from './useToday'
 import { useFeedRegion } from './useFeedCity'
+import { fetchExternalPrograms } from './programs/api'
 import { programsForRegion } from '../utils/externalPrograms'
 import type { ExternalProgram, ProgramsForRegion } from '../types'
 
 export const externalProgramsKey = queryKey('external-programs')
-
-/** Every fresh row of the programs mirror (one small table, all regions). */
-export async function fetchExternalPrograms(): Promise<ExternalProgram[]> {
-  const since = new Date(Date.now() - EXTERNAL_PROGRAM_MAX_AGE_MS).toISOString()
-  const { data, error } = await supabase
-    .from('external_programs')
-    .select(EXTERNAL_PROGRAM_SELECT)
-    .gte('checked_at', since)
-    .order('starts_on', { ascending: true })
-    .limit(500)
-  if (error) throw error
-  return (data ?? []) as unknown as ExternalProgram[]
-}
 
 /**
  * Leagues and tournaments run outside vteam, from Schelagg's programs feed (`external_programs`,
