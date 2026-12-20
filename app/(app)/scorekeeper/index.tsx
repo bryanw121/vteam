@@ -12,7 +12,7 @@ import { useUrlParam } from '../../../hooks/useUrlParam'
 import { VIEW } from '../../../utils/urlViews'
 import { useSavedMatches } from '../../../hooks/useSavedMatches'
 import { openExampleMatch } from '../../../hooks/useScoreMatch'
-import { shared, theme } from '../../../constants'
+import { COMPACT_TEXT_SCALE, shared, theme } from '../../../constants'
 import { routes } from '../../../utils/routes'
 import { navigateBack } from '../../../lib/backNav'
 
@@ -32,7 +32,7 @@ export default function ScorekeeperScreen() {
   const wraps = useWrappingRow(0)
   const top: ReactNode = (
     <>
-      <ScreenHeader safeTop kicker="Experimental" title="Scorekeeper" onBack={() => (navigateBack(router, routes.settings('experimental')))} />
+      <ScreenHeader safeTop kicker="Experimental" title="Scorekeeper" maxTitleScale={COMPACT_TEXT_SCALE} onBack={() => (navigateBack(router, routes.settings('experimental')))} />
       <View style={[shared.segments, wraps.row && shared.segmentsFit]} role="tablist">
         {MODES.map(m => (
           <Pressable
@@ -61,6 +61,7 @@ function OfficialHome({ top }: { top: ReactNode }) {
   const router = useRouter()
   const insets = useSafeAreaInsets()
   const { matches } = useSavedMatches()
+  const bigText = !!useWrappingRow(0).row
   const live = (matches ?? []).filter(m => m.status === 'live')
   const done = (matches ?? []).filter(m => m.status === 'final')
 
@@ -93,7 +94,8 @@ function OfficialHome({ top }: { top: ReactNode }) {
                 Open a finished example match: the scoresheet, the official USA Volleyball form filled in, and Copy to paper.
               </Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={theme.colors.subtext} />
+            {/* With bigger text the words need its room (#605). */}
+            {!bigText && <Ionicons name="chevron-forward" size={18} color={theme.colors.subtext} />}
           </Pressable>
 
           {live.length > 0 && (

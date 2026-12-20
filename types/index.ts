@@ -2004,6 +2004,8 @@ export type ScreenHeaderProps = {
   safeTop?: boolean
   /** One row: Back pill, centred title, right slot (Settings pages). No kicker. */
   compact?: boolean
+  /** Caps how far the title grows with the text size (default 1.3×), for one long word that would split (#605). */
+  maxTitleScale?: number
 }
 
 /**

@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text, TextInput } from '../ui/Text'
+import { Text, TextInput, useWrappingRow } from '../ui/Text'
 import { Spinner } from '../ui'
 import { Button } from '../Button'
 import { theme } from '../../constants'
@@ -133,6 +133,8 @@ function AltEmail({ pay }: { pay: PayToJoinApi }) {
 
 function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
   const checkingNow = pay.checking
+  // Copy drops under the email when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(150)
 
   const copy = async () => {
     if (!pay.email) return
@@ -157,14 +159,14 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
       {pay.email && (
         <View style={{ gap: 6 }}>
           <Text style={styles.label}>{PAY_COPY.emailLabel}</Text>
-          <View style={styles.emailRow}>
-            <Text testID="pay-email" style={styles.email} selectable>{pay.email}</Text>
+          <View style={[styles.emailRow, wraps.row]}>
+            <Text testID="pay-email" style={[styles.email, wraps.words]} selectable>{pay.email}</Text>
             <Pressable
               testID="pay-copy-email"
               onPress={() => { void copy() }}
               accessibilityRole="button"
               accessibilityLabel={PAY_COPY.copyLabel}
-              style={hitV(COPY_HEIGHT)}
+              style={[hitV(COPY_HEIGHT), { marginLeft: 'auto' }]}
             >
               <View style={styles.copy}>
                 <Ionicons name="copy-outline" size={16} color={theme.colors.primaryText} />
@@ -197,8 +199,8 @@ const styles = StyleSheet.create({
   countdown: { fontFamily: theme.fonts.display, fontSize: theme.font.size.lg, fontWeight: theme.font.weight.bold, color: theme.colors.text, fontVariant: ['tabular-nums'] },
   label: { fontSize: theme.font.size.sm, color: theme.colors.subtext },
   emailRow: { flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, borderRadius: theme.radius.md, backgroundColor: theme.colors.background, paddingLeft: 12, paddingRight: 4, minHeight: 44 },
-  email: { flex: 1, fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
-  copy: { flexDirection: 'row', alignItems: 'center', gap: 4, height: COPY_HEIGHT, paddingHorizontal: 10, borderRadius: theme.radius.full, backgroundColor: theme.colors.primarySoft },
+  email: { minWidth: 0, fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
+  copy: { flexDirection: 'row', alignItems: 'center', gap: 4, minHeight: COPY_HEIGHT, paddingHorizontal: 10, borderRadius: theme.radius.full, backgroundColor: theme.colors.primarySoft },
   altLink: { alignSelf: 'center', minHeight: TAP_MIN, justifyContent: 'center', paddingHorizontal: theme.spacing.sm },
   copyText: { fontSize: theme.font.size.smd, fontWeight: theme.font.weight.semibold, color: theme.colors.primaryText },
   note: { fontSize: theme.font.size.smd, color: theme.colors.subtext },

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { Button } from '../Button'
 import { ClubPaint } from './ClubPaint'
@@ -35,6 +35,8 @@ export function ClubStyleEditor({ club, avatarUri, saving, onSave }: Props) {
   const [fromPicture, setFromPicture] = useState<string[] | null>(null)
   const [reading, setReading] = useState(false)
   const [more, setMore] = useState(false)
+  // Two layouts to a line with bigger text, so their names don't run into each other (#605).
+  const wraps = useWrappingRow(0)
 
   useEffect(() => {
     if (!avatarUri) { setFromPicture([]); return }
@@ -128,7 +130,7 @@ export function ClubStyleEditor({ club, avatarUri, saving, onSave }: Props) {
       {colors.length > 1 && (
         <View style={{ gap: theme.spacing.xs }}>
           <Text style={shared.label}>{CLUB_STYLE_COPY.layout}</Text>
-          <View style={styles.layouts} role="radiogroup" aria-label={CLUB_STYLE_COPY.layout}>
+          <View style={[styles.layouts, wraps.row]} role="radiogroup" aria-label={CLUB_STYLE_COPY.layout}>
             {CLUB_LAYOUTS.map(l => (
               <Pressable
                 key={l}
@@ -137,7 +139,7 @@ export function ClubStyleEditor({ club, avatarUri, saving, onSave }: Props) {
                 role="radio"
                 aria-checked={layout === l}
                 accessibilityLabel={CLUB_STYLE_COPY.layouts[l]}
-                style={styles.layoutCell}
+                style={[styles.layoutCell, wraps.row && styles.layoutHalf]}
               >
                 <View style={[styles.layoutTile, layout === l && styles.picked]}><ClubPaint colors={colors} layout={l} /></View>
                 <Text style={styles.layoutName}>{CLUB_STYLE_COPY.layouts[l]}</Text>
@@ -189,6 +191,7 @@ const styles = StyleSheet.create({
   moreText: { color: theme.colors.primaryText, fontSize: theme.font.size.smd, fontWeight: theme.font.weight.semibold },
   layouts: { flexDirection: 'row', gap: theme.spacing.sm },
   layoutCell: { flex: 1, alignItems: 'center', gap: 4, minHeight: 44 },
+  layoutHalf: { flexGrow: 1, flexShrink: 1, flexBasis: '45%' },
   layoutTile: { width: '100%', height: 40, borderRadius: theme.radius.sm, overflow: 'hidden', borderWidth: 2, borderColor: 'transparent' },
   layoutName: { fontSize: theme.font.size.sm, color: theme.colors.subtext },
   preview: { borderRadius: theme.radius.md, overflow: 'hidden', backgroundColor: theme.colors.background },

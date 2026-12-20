@@ -280,7 +280,7 @@ export const shared = StyleSheet.create({
   welcomeOptions: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
   welcomeOption: {
     minHeight: 44, justifyContent: 'center', borderRadius: radius.full, borderWidth: 1, borderColor: 'transparent',
-    backgroundColor: colors.card, paddingHorizontal: spacing.md,
+    backgroundColor: colors.card, paddingHorizontal: spacing.md, paddingVertical: spacing.xs, maxWidth: '100%',
     ...shadow.card,
   },
   welcomeOptionOn: { borderColor: colors.primary, backgroundColor: colors.primarySoft },
@@ -994,8 +994,8 @@ export const shared = StyleSheet.create({
   evMore: { alignSelf: 'flex-start', minHeight: 44, minWidth: 44, marginVertical: -8, justifyContent: 'center' }, // 44-pt tap, laid out as 28 (#386)
   evNote: { fontFamily: fonts.body, fontSize: font.size.md, lineHeight: 21, color: colors.subtextStrong },
   evChips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 12 },
-  evChip: { flexDirection: 'row', alignItems: 'center', gap: 5, paddingHorizontal: 11, paddingVertical: 7, borderRadius: radius.full },
-  evChipText: { fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.primaryText },
+  evChip: { flexDirection: 'row', alignItems: 'center', maxWidth: '100%', gap: 5, paddingHorizontal: 11, paddingVertical: 7, borderRadius: radius.full },
+  evChipText: { flexShrink: 1, fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.primaryText },
   /** The event footer's buttons: pills, as tall as the +1 guest button beside them. */
   evFooterButton: { minHeight: 52, borderRadius: radius.full },
   // RefreshControl.web: pull-to-refresh wrapper and its spinner

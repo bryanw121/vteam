@@ -57,7 +57,8 @@ export function LegalDocument({ markdown }: Props) {
                 {block.items.map((item, j) => (
                   <View key={j} style={shared.legalListItem}>
                     <Text style={shared.legalBullet}>•</Text>
-                    <Text style={[shared.legalText, { flex: 1 }]} selectable>
+                    {/* minWidth 0: a long link breaks instead of pushing the words off the side (#605). */}
+                    <Text style={[shared.legalText, { flex: 1, minWidth: 0 }]} selectable>
                       <Spans spans={item} />
                     </Text>
                   </View>

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Image } from 'expo-image'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { theme } from '../../constants'
 import { resolveClubAvatarUri } from '../../utils'
@@ -102,20 +102,24 @@ export function ClubRow({ club, userId, listKey, isMember, isOwner, onPress }: R
   const join = useClubMembership(club.id, { listKey, listClub: club })
   const count = memberCount(club)
   const city = resolvedMajorCity(club)?.display_name
+  // Join drops under the club when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(90, 52 + 12)
 
   return (
     <Pressable
       onPress={onPress}
       accessibilityRole="link"
       accessibilityLabel={club.name}
-      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.row, (pressed || hovered) && { opacity: 0.9 }]}
+      style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [styles.row, wraps.row, (pressed || hovered) && { opacity: 0.9 }]}
     >
-      <ClubAvatarTile club={club} size={52} radius={16} />
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={styles.rowName}>{club.name}</Text>
-        <Text style={styles.rowMeta}>
-          {[`${count} ${count === 1 ? 'member' : 'members'}`, city, isOwner ? 'Owner' : null].filter(Boolean).join(' · ')}
-        </Text>
+      <View style={[styles.rowMain, wraps.words]}>
+        <ClubAvatarTile club={club} size={52} radius={16} />
+        <View style={{ flex: 1, minWidth: 0 }}>
+          <Text style={styles.rowName}>{club.name}</Text>
+          <Text style={styles.rowMeta}>
+            {[`${count} ${count === 1 ? 'member' : 'members'}`, city, isOwner ? 'Owner' : null].filter(Boolean).join(' · ')}
+          </Text>
+        </View>
       </View>
       {isMember ? (
         <View style={styles.joined}>
@@ -155,11 +159,12 @@ const styles = StyleSheet.create({
     backgroundColor: theme.colors.card,
     ...theme.shadow.card,
   },
+  rowMain: { flexDirection: 'row', alignItems: 'center', gap: 12, minWidth: 0 },
   rowName: { fontFamily: theme.fonts.display, fontSize: theme.font.size.base, letterSpacing: -0.3, color: theme.colors.text },
   rowMeta: { fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext },
-  join: { minHeight: 40, minWidth: 64, paddingHorizontal: 16, borderRadius: theme.radius.full, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
+  join: { marginLeft: 'auto', minHeight: 40, minWidth: 64, paddingHorizontal: 16, borderRadius: theme.radius.full, backgroundColor: theme.colors.primarySoft, alignItems: 'center', justifyContent: 'center' },
   joinHover: { backgroundColor: theme.colors.primary + '33' },
   joinText: { fontFamily: theme.fonts.bodyBold, fontSize: theme.font.size.smd, color: theme.colors.primaryText },
-  joined: { minHeight: 32, paddingHorizontal: 12, borderRadius: theme.radius.full, backgroundColor: theme.colors.cool + '1F', alignItems: 'center', justifyContent: 'center' },
+  joined: { marginLeft: 'auto', minHeight: 32, paddingHorizontal: 12, borderRadius: theme.radius.full, backgroundColor: theme.colors.cool + '1F', alignItems: 'center', justifyContent: 'center' },
   joinedText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.cool },
 })

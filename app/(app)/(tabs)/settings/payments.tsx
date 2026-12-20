@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { ScrollView, StyleSheet, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text, TextInput } from '../../../../components/ui/Text'
+import { Text, TextInput, useWrappingRow } from '../../../../components/ui/Text'
 import { Chip, ScreenState, useConfirmDialog } from '../../../../components/ui'
 import { Button } from '../../../../components/Button'
 import { shared, theme } from '../../../../constants'
@@ -25,6 +25,8 @@ import { formatCents } from '../../../../utils/price'
  */
 export default function PaymentsScreen() {
   const { userId } = useSession()
+  // Remove drops under the store when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(110)
   const { stores, isLoading, error, connect, remove, refetch } = usePaymentStores()
   // Clubs the host runs (a club can have its own store). Same key as the host form's read.
   const clubs = useQuery<OwnedClubOption[]>(
@@ -107,8 +109,8 @@ export default function PaymentsScreen() {
             <Text style={shared.caption}>{PAY_SETTINGS_COPY.intro}</Text>
 
             {stores.map(s => (
-              <View key={s.id} style={[shared.card, styles.store]} testID="payment-store">
-                <View style={{ flex: 1 }}>
+              <View key={s.id} style={[shared.card, styles.store, wraps.row]} testID="payment-store">
+                <View style={[{ minWidth: 0 }, wraps.words]}>
                   <Text style={styles.storeName}>{s.name}</Text>
                   <View style={styles.storeFor} testID="payment-store-for">
                     <Ionicons name={s.club_id ? 'people' : 'person'} size={14} color={theme.colors.primaryText} />
@@ -129,6 +131,7 @@ export default function PaymentsScreen() {
                     fullWidth={false}
                     needsConnection="dim"
                     testID="payment-store-remove"
+                    style={{ marginLeft: 'auto' }}
                     onPress={() => confirm.ask({ title: PAY_SETTINGS_COPY.removeTitle(s.name), body: PAY_SETTINGS_COPY.removeBody, confirmLabel: 'Remove', onConfirm: () => { void remove(s.id) } })}
                   />
                 )}

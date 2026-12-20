@@ -9,7 +9,7 @@ import type { ScreenHeaderProps } from '../../types'
  * Large page header: uppercase kicker, 34px display title, optional right slot,
  * optional back row. Set `safeTop` when the screen has no native header above it.
  */
-export function ScreenHeader({ kicker, title, titleDot, right, onBack, backLabel = 'Back', safeTop, compact }: ScreenHeaderProps) {
+export function ScreenHeader({ kicker, title, titleDot, right, onBack, backLabel = 'Back', safeTop, compact, maxTitleScale = TIGHT_TEXT_SCALE }: ScreenHeaderProps) {
   const insets = useSafeAreaInsets()
   if (compact) {
     // One row (Settings, Party invite layout): the 44-pt Back pill, the title centred, the right slot or a spacer the pill's size.
@@ -32,7 +32,7 @@ export function ScreenHeader({ kicker, title, titleDot, right, onBack, backLabel
         <View style={shared.screenHeaderText}>
           {!!kicker && <Text style={shared.screenHeaderKicker}>{kicker}</Text>}
           {/* The 34-pt display title grows at most 1.3× so one long word ("Tournaments") stays whole on a 320-px phone; longer titles wrap (#605). */}
-          <Text style={shared.screenHeaderTitle} accessibilityRole="header" maxFontSizeMultiplier={TIGHT_TEXT_SCALE} testID="screen-title">
+          <Text style={shared.screenHeaderTitle} accessibilityRole="header" maxFontSizeMultiplier={maxTitleScale} testID="screen-title">
             {title}
             {titleDot && <Text style={{ color: theme.colors.primaryText }}>.</Text>}
           </Text>

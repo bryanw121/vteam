@@ -1,5 +1,5 @@
 import { ScrollView, TouchableOpacity, View } from 'react-native'
-import { Text } from '../../../../components/ui/Text'
+import { Text, useWrappingRow } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import { useCallback, useState } from 'react'
 import { Spinner } from '../../../../components/ui'
@@ -16,6 +16,8 @@ export default function AccountSettingsScreen() {
   const email = session?.user?.email ?? null
   const { profile, refetch } = useMyProfile()
   const offline = useNeedsConnection()
+  // The link drops under the words when big text leaves no room beside them (#605).
+  const wraps = useWrappingRow(100)
   const [resetState, setResetState] = useState<'idle' | 'sending' | 'sent'>('idle')
   const [resetError, setResetError] = useState<string | null>(null)
 
@@ -63,8 +65,8 @@ export default function AccountSettingsScreen() {
           <Text style={shared.body}>{email ? obfuscateEmail(email) : '—'}</Text>
         </View>
         <View style={shared.divider} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
-          <View style={{ flex: 1, gap: 2 }}>
+        <View style={[{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }, wraps.row]}>
+          <View style={[{ gap: 2 }, wraps.words]}>
             <Text style={shared.captionStrong}>Password</Text>
             <Text style={shared.body}>
               {resetState === 'sent' ? 'Check your email for the link' : 'Set a new one by email'}
@@ -76,7 +78,7 @@ export default function AccountSettingsScreen() {
               disabled={resetState === 'sending' || offline}
               accessibilityRole="button"
               accessibilityLabel="Email me a password reset link"
-              style={{ minHeight: 44, minWidth: 44, justifyContent: 'center', paddingHorizontal: theme.spacing.sm }}
+              style={{ minHeight: 44, minWidth: 44, marginLeft: 'auto', justifyContent: 'center', paddingHorizontal: theme.spacing.sm }}
               testID="account-password-email-link"
             >
               {resetState === 'sending'

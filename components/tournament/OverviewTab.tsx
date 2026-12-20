@@ -1,6 +1,6 @@
 import React from 'react'
 import { ScrollView, TouchableOpacity, View } from 'react-native'
-import { Text } from '../ui/Text'
+import { Text, useScaledFontSize } from '../ui/Text'
 import type { RefreshControlProps } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme, TIGHT_TEXT_SCALE } from '../../constants'
@@ -75,6 +75,8 @@ export function OverviewTab(p: Props) {
   const { tournament, rules, prizes, myTeam, isCreator } = p
   // No signal (#556): the host's tools go, and a player's buttons say they need a connection.
   const offline = useNeedsConnection()
+  // Two facts to a line until big text leaves a cell too narrow for a word ("Unlimited", #605).
+  const factWidth = useScaledFontSize(80)
   const manages = isCreator && !offline
   const solo = tournament.team_mode === 'solo'
   const soloSignups = solo ? p.teams.filter(t => t.status === 'free_agent').length : 0
@@ -276,7 +278,7 @@ export function OverviewTab(p: Props) {
             { label: 'Entry fee', value: tournament.price > 0 ? `$${tournament.price.toFixed(2)}` : 'Free' },
             { label: 'Refs',      value: tournament.has_refs ? 'Yes' : 'No' },
           ].filter(r => !r.hide).map((row, i, arr) => (
-            <View key={row.label} style={{ width: '50%', paddingVertical: 9, paddingHorizontal: 4, borderBottomWidth: i < arr.length - (arr.length % 2 === 0 ? 2 : 1) ? 1 : 0, borderBottomColor: theme.colors.borderSoft }}>
+            <View key={row.label} style={{ width: '50%', flexGrow: 1, minWidth: factWidth, paddingVertical: 9, paddingHorizontal: 4, borderBottomWidth: i < arr.length - (arr.length % 2 === 0 ? 2 : 1) ? 1 : 0, borderBottomColor: theme.colors.borderSoft }}>
               <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext, textTransform: 'uppercase', letterSpacing: 0.5, marginBottom: 2 }}>{row.label}</Text>
               <Text style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: theme.colors.text }}>{row.value}</Text>
             </View>
