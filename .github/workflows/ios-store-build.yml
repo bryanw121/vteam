@@ -1,0 +1,95 @@
+name: iPhone store build (GitHub Mac)
+
+# A store build of the iPhone app made on GitHub's Mac, not on Expo's servers, so it uses none of
+# the Expo plan's 15 iPhone builds a month (`eas build --local`; Expo still supplies the signing
+# certificate and the next build number). Then it goes to TestFlight's internal group, never App
+# Review.
+#
+# Dec 19 2026: App Review rejected build 23 because it crashed on launch. Its own bundled code still
+# had the Dec 14 widget crash; #720 fixed phones only as an over-the-air update, and a fresh
+# install (App Review's) opens the bundled code first. So before signing anything, this job builds
+# the same commit for the simulator, opens it on a fresh simulator with no update cache, and stops
+# if the app isn't still running 30 seconds later. `__tests__/storeBuildLaunch.test.ts` keeps that
+# check ahead of the store build.
+#
+# Run it from Actions > "iPhone store build (GitHub Mac)" > Run workflow, or push a branch named
+# store-build/<anything>.
+
+on:
+  workflow_dispatch:
+  push:
+    branches: ['store-build/**']
+
+concurrency:
+  group: ios-store-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Open it fresh, then build and send to TestFlight
+    runs-on: macos-26
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      # Same Xcode choice as the iPhone app check (ios-app.yml): EAS's sdk-58 image is Xcode 27.1.
+      - name: Use the Xcode the store build uses
+        env:
+          XCODES: '27.1 26.6'
+        run: |
+          for V in $XCODES; do
+            XC=$(ls -d /Applications/Xcode_${V}*.app 2>/dev/null | sort -V | tail -1)
+            [ -n "$XC" ] && break
+          done
+          if [ -z "$XC" ]; then
+            echo "::error::None of Xcode $XCODES is on this runner. Installed: $(ls /Applications | grep Xcode_ | tr '\n' ' ')"
+            exit 1
+          fi
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - run: npm ci
+      - name: The store build's public settings (eas.json production)
+        run: node -e "for (const [k, v] of Object.entries(require('./eas.json').build.production.env)) console.log(k + '=' + v)" >> "$GITHUB_ENV"
+      - name: Generate the native project (and CocoaPods)
+        run: npx expo prebuild --platform ios --clean
+      - name: Release build for the simulator (this commit's bundled code)
+        env:
+          NODE_ENV: production
+        run: |
+          WS=$(ls -d ios/*.xcworkspace | head -1)
+          SCHEME=$(basename "$WS" .xcworkspace)
+          if ! xcodebuild -workspace "$WS" -scheme "$SCHEME" -configuration Release -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath simbuild \
+            CODE_SIGNING_ALLOWED=NO COMPILER_INDEX_STORE_ENABLE=NO > xcodebuild.log 2>&1; then
+            grep -nE "error:|\*\* BUILD FAILED|Command .* failed" xcodebuild.log | tail -40
+            exit 1
+          fi
+          echo "APP_PATH=$(ls -d simbuild/Build/Products/Release-iphonesimulator/*.app | head -1)" >> "$GITHUB_ENV"
+      - name: Launch check (a fresh install must open and stay open)
+        run: bash scripts/ci/ios-launch-check.sh "$APP_PATH"
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Store build on this Mac (no Expo build used)
+        env:
+          SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+          # Not the default /var/folders temp dir: macOS links /var to /private/var, and expo-widgets'
+          # bundle step then can't resolve widgets/NextGame.tsx by the other spelling (Dec 19 2026).
+          EAS_LOCAL_BUILD_WORKINGDIR: ${{ runner.temp }}/eas-build
+        run: |
+          rm -rf ios
+          eas build --platform ios --profile production --local --non-interactive --output "$RUNNER_TEMP/vteam.ipa"
+      - name: Send to TestFlight (internal group only, never App Review)
+        run: eas submit --platform ios --profile production --path "$RUNNER_TEMP/vteam.ipa" --non-interactive -g "Team (Expo)"
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: ios-store-build-logs
+          path: |
+            xcodebuild.log
+            launch-check/
+          if-no-files-found: ignore
