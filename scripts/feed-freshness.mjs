@@ -21,7 +21,7 @@ export const LIVE = {
 /** Each mirrored table and how old its newest row may be: three missed runs. */
 export const TABLES = [
   { table: 'external_sessions', job: 'ingest-schelagg-feed (hourly at :25)', maxAgeHours: 3 },
-  { table: 'external_programs', job: 'ingest-schelagg-programs (every 2 hours at :40)', maxAgeHours: 6 },
+  { table: 'external_programs', job: 'ingest-schelagg-programs (every 2 hours at :25)', maxAgeHours: 6 },
 ]
 
 /** One finding per table from its newest `updated_at` (null: empty table; missing: not created yet). */
