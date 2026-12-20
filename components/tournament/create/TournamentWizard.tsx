@@ -151,6 +151,7 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={goNext}
+            testID="tournament-wizard-continue"
             style={{ flex: 2, padding: 14, borderRadius: theme.radius.full, backgroundColor: theme.colors.primary, alignItems: 'center' }}
           >
             <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.onPrimary }}>Continue</Text>

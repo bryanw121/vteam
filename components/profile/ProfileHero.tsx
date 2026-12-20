@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
-import { BADGE_DEFINITIONS, theme } from '../../constants'
+import { BADGE_DEFINITIONS, TITLE_TEXT_SCALE, theme } from '../../constants'
 import { profileFullName, volleyballSkillLevelLabel } from '../../utils'
 import { BadgeIcon } from '../BadgeIcon'
 import { shortPositionLabel } from './options'
@@ -116,7 +116,7 @@ function Stat({ value, label, color, testID }: { value: number; label: string; c
   return (
     <View style={styles.stat} accessible accessibilityLabel={`${value} ${label}`}>
       <Text testID={testID} style={[styles.statValue, { color }]}>{value}</Text>
-      <Text style={styles.statLabel}>{label}</Text>
+      <Text style={styles.statLabel} maxFontSizeMultiplier={TITLE_TEXT_SCALE}>{label}</Text>
     </View>
   )
 }

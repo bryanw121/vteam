@@ -359,6 +359,22 @@
     "mobile": {},
     "desktop": {}
   },
+  "tournament-edit-format": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit-registration": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit-registration-solo": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit-rules": {
+    "mobile": {},
+    "desktop": {}
+  },
   "tournament-edit-save": {
     "mobile": {},
     "desktop": {}

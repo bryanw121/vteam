@@ -1,12 +1,12 @@
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { Text } from '../../../../../components/ui/Text'
+import { Text, useWrappingRow } from '../../../../../components/ui/Text'
 import { EmptyState, ScreenContainer, ScreenState } from '../../../../../components/ui'
-import { MetricCard } from '../../../../../components/metrics/MetricBits'
+import { GridCell, MetricCard } from '../../../../../components/metrics/MetricBits'
 import { metricsStyles as s } from '../../../../../components/metrics/metricsStyles'
 import { useAdminUserActivity, useIsAdmin } from '../../../../../hooks/useAdminMetrics'
 import { useTabsShell } from '../../../../../contexts/tabs'
-import { COMPACT_TEXT_SCALE, shared, theme } from '../../../../../constants'
+import { COMPACT_TEXT_SCALE, shared, theme, TIGHT_TEXT_SCALE } from '../../../../../constants'
 import { profileFullName, profileInitial } from '../../../../../utils'
 import { routes } from '../../../../../utils/routes'
 import {
@@ -68,7 +68,7 @@ function Person({ data, onViewProfile }: { data: AdminUserActivity; onViewProfil
     <View style={s.stack}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md }}>
         <View style={[s.avatar, { width: 60, height: 60, borderRadius: 30 }]}>
-          <Text style={[s.avatarText, { fontFamily: theme.fonts.display, fontSize: theme.font.heading.sm }]}>{profileInitial(data)}</Text>
+          <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={[s.avatarText, { fontFamily: theme.fonts.display, fontSize: theme.font.heading.sm }]}>{profileInitial(data)}</Text>
         </View>
         <View style={{ flex: 1, minWidth: 0, alignItems: 'flex-start', gap: theme.spacing.xxs }}>
           <Text style={[shared.heading, { fontSize: theme.font.size.xl }]} accessibilityRole="header" numberOfLines={2}>{profileFullName(data)}</Text>
@@ -140,10 +140,12 @@ function SessionRow({ session, first, live, now }: { session: AdminSession; firs
   const length = live
     ? `${minutesSince(session.started_at, now)} so far`
     : formatSeconds((Date.parse(session.last_seen) - Date.parse(session.started_at)) / 1000)
+  // What they did drops under when they did it, once big text needs the width (#605).
+  const wraps = useWrappingRow(110)
   return (
-    <View style={[s.row, { alignItems: 'flex-start', gap: theme.spacing.md }, first && s.rowFirst]}>
+    <View style={[s.row, { alignItems: 'flex-start', columnGap: theme.spacing.md, rowGap: 0 }, wraps.row, first && s.rowFirst]}>
       <Text style={[s.label, { width: 84, color: theme.colors.subtextStrong }]} maxFontSizeMultiplier={COMPACT_TEXT_SCALE}>{when}</Text>
-      <View style={{ flex: 1, minWidth: 0 }}>
+      <View style={[{ minWidth: 0 }, wraps.words]}>
         <Text style={[s.label, { color: theme.colors.text }]}>{`${platformVersion(session.platform, session.app_version)} · ${length}`}</Text>
         <Text style={s.note}>{session.screens.length ? screenPath(session.screens) : 'No screens recorded'}</Text>
       </View>
@@ -153,19 +155,19 @@ function SessionRow({ session, first, live, now }: { session: AdminSession; firs
 
 function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <View style={styles.fact}>
+    <GridCell style={styles.fact} minWidth={110}>
       <Text style={s.note}>{label}</Text>
       <Text style={[s.rowLabel, { fontFamily: theme.fonts.bodySemiBold }]}>{value}</Text>
-    </View>
+    </GridCell>
   )
 }
 
 function Stat({ value, label }: { value: string; label: string }) {
   return (
-    <View style={[s.card, styles.stat]}>
+    <GridCell style={[s.card, styles.stat]} minWidth={84}>
       <Text style={[s.big, { fontSize: theme.font.size.xl }]}>{value}</Text>
       <Text style={s.note}>{label}</Text>
-    </View>
+    </GridCell>
   )
 }
 

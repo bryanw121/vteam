@@ -1,12 +1,12 @@
 import React, { useState } from 'react'
 import { View, ScrollView } from 'react-native'
-import { Text } from '../../ui/Text'
+import { Text, useWrappingRow } from '../../ui/Text'
 import { theme, shared } from '../../../constants'
 import { TIEBREAKER_LABELS } from '../../../constants/tournamentCopy'
 import { Chip, IconButton } from '../../ui'
 import { formatHasBracket, moveItem } from '../../../utils/tournamentDraft'
 import { baseScoring, describeScoring, phasesFor, type PhaseTab } from '../../../utils/tournamentPhases'
-import { NumericStepper, SectionLabel, Toggle } from './CreateBits'
+import { StepperRow, SectionLabel, Toggle } from './CreateBits'
 import { FormField } from '../../ui/FormField'
 import type { PhaseScoring, TournamentPhase, TournamentStepProps } from '../../../types'
 
@@ -17,27 +17,18 @@ const STEPPERS: { key: keyof PhaseScoring; label: string; sub: string; min: numb
   { key: 'winByMargin',      label: 'Win by',              sub: '2, or 1 for next point wins', min: 1, max: 5 },
 ]
 
+/** A row of the scoring card, with a line under it. */
+const RULED = { paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border } as const
+
 /** One phase's scoring: start, target, deciding set, win by, sets and cap. */
 function ScoringFields({ value, onChange, disabled }: { value: PhaseScoring; onChange: (next: PhaseScoring) => void; disabled?: boolean }) {
   const set = (patch: Partial<PhaseScoring>) => onChange({ ...value, ...patch })
   return (
     <View style={disabled ? { opacity: 0.5 } : undefined} pointerEvents={disabled ? 'none' : 'auto'}>
       {STEPPERS.map(row => (
-        <View key={row.key} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
-          <View style={{ flex: 1 }}>
-            <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>{row.label}</Text>
-            <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, marginTop: 2 }}>{row.sub}</Text>
-          </View>
-          <NumericStepper value={value[row.key] as number} onChange={v => set({ [row.key]: v })} min={row.min} max={row.max} />
-        </View>
+        <StepperRow key={row.key} style={RULED} label={row.label} sub={row.sub} value={value[row.key] as number} onChange={v => set({ [row.key]: v })} min={row.min} max={row.max} />
       ))}
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
-        <View style={{ flex: 1 }}>
-          <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>Sets to win a match</Text>
-          <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, marginTop: 2 }}>{value.setsToWin === 1 ? 'One set' : `Best of ${value.setsToWin * 2 - 1}`}</Text>
-        </View>
-        <NumericStepper value={value.setsToWin} onChange={v => set({ setsToWin: v })} min={1} max={3} />
-      </View>
+      <StepperRow style={RULED} label="Sets to win a match" sub={value.setsToWin === 1 ? 'One set' : `Best of ${value.setsToWin * 2 - 1}`} value={value.setsToWin} onChange={v => set({ setsToWin: v })} min={1} max={3} />
       <View style={{ paddingTop: 10 }}>
         <Toggle
           value={value.pointCap !== null}
@@ -46,10 +37,7 @@ function ScoringFields({ value, onChange, disabled }: { value: PhaseScoring; onC
           sub="The set ends at the cap, whatever the margin"
         />
         {value.pointCap !== null && (
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 10 }}>
-            <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>Cap at</Text>
-            <NumericStepper value={value.pointCap} onChange={v => set({ pointCap: v })} min={value.winningScore} max={60} />
-          </View>
+          <StepperRow style={{ marginTop: 10 }} label="Cap at" value={value.pointCap} onChange={v => set({ pointCap: v })} min={value.winningScore} max={60} />
         )}
       </View>
     </View>
@@ -62,6 +50,8 @@ export function RulesStep({ draft, heading, update }: TournamentStepProps) {
   const [tabKey, setTabKey] = useState<PhaseTab['key']>('base')
   const tab = tabs.find(t => t.key === tabKey) ?? tabs[0]
   const base = baseScoring(draft)
+  // The arrows drop under a tie rule's words when big text leaves no room beside them (#605).
+  const wraps = useWrappingRow(80, 30)
   const custom = tab.key === 'base' ? null : draft.phaseRules[tab.key] ?? null
 
   function setPhase(key: TournamentPhase, value: PhaseScoring | null) {
@@ -76,12 +66,13 @@ export function RulesStep({ draft, heading, update }: TournamentStepProps) {
       {heading}
       <SectionLabel label="Scoring" />
       {tabs.length > 1 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }} role="tablist">
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginBottom: 10 }} role="radiogroup" aria-label="Scoring for">
           {tabs.map(t => (
             <Chip
               key={t.key}
               label={t.label}
               active={t.key === tab.key}
+              role="radio"
               onPress={() => setTabKey(t.key)}
               testID={`rules-phase-${t.key}`}
             />
@@ -113,11 +104,15 @@ export function RulesStep({ draft, heading, update }: TournamentStepProps) {
           Teams rank by wins. When they're level, these break the tie, top first. Teams level on all of them share the place.
         </Text>
         {draft.tiebreakers.map((key, i) => (
-          <View key={key} style={{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2 }}>
-            <Text style={{ width: 22, fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: theme.colors.subtext }}>{i + 1}</Text>
-            <Text style={{ flex: 1, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>{TIEBREAKER_LABELS[key]}</Text>
-            <IconButton icon="chevron-up" size={44} label={`Move ${TIEBREAKER_LABELS[key]} up`} onPress={() => update({ tiebreakers: moveItem(draft.tiebreakers, i, -1) })} />
-            <IconButton icon="chevron-down" size={44} label={`Move ${TIEBREAKER_LABELS[key]} down`} onPress={() => update({ tiebreakers: moveItem(draft.tiebreakers, i, 1) })} />
+          <View key={key} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 2 }, wraps.row]}>
+            <View style={[{ flexDirection: 'row', alignItems: 'center', gap: 8 }, wraps.words]}>
+              <Text style={{ minWidth: 22, fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: theme.colors.subtext }}>{i + 1}</Text>
+              <Text style={{ flex: 1, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>{TIEBREAKER_LABELS[key]}</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 8 }}>
+              <IconButton icon="chevron-up" size={44} label={`Move ${TIEBREAKER_LABELS[key]} up`} onPress={() => update({ tiebreakers: moveItem(draft.tiebreakers, i, -1) })} />
+              <IconButton icon="chevron-down" size={44} label={`Move ${TIEBREAKER_LABELS[key]} down`} onPress={() => update({ tiebreakers: moveItem(draft.tiebreakers, i, 1) })} />
+            </View>
           </View>
         ))}
         {formatHasBracket(draft.format) && draft.bracketType === 'single' && (

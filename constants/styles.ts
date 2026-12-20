@@ -130,7 +130,7 @@ export const shared = StyleSheet.create({
   authTabTextActive: { color: colors.text },
   authGoogle: {
     minHeight: 52, borderRadius: radius.full, borderWidth: 1, borderColor: colors.border, backgroundColor: colors.card,
-    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10,
+    flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: spacing.lg, paddingVertical: spacing.xs,
   },
   /** Sign in with Apple (iPhone): the Google pill's height, shape and title size, Apple's colours (Dec 12 2026). */
   authApple:       { minHeight: 52, borderRadius: radius.full, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10 },
@@ -138,7 +138,7 @@ export const shared = StyleSheet.create({
   authAppleWhite:  { backgroundColor: colors.white },
   authAppleLabelOnBlack: { color: colors.white },
   authAppleLabelOnWhite: { color: colors.black },
-  authGoogleLabel: { fontFamily: theme.fonts.bodySemiBold, fontSize: font.size.base, color: colors.text },
+  authGoogleLabel: { flexShrink: 1, fontFamily: theme.fonts.bodySemiBold, fontSize: font.size.base, color: colors.text },
   authOr:          { flexDirection: 'row', alignItems: 'center', gap: 10 },
   authOrLine:      { flex: 1, height: 1, backgroundColor: colors.border },
   authOrText:      { fontFamily: theme.fonts.body, fontSize: font.size.smd, color: colors.subtext },
@@ -512,7 +512,8 @@ export const shared = StyleSheet.create({
     marginTop: theme.spacing.xs,
     minHeight: 32,
     paddingHorizontal: theme.spacing.sm + 2,
-    borderRadius: theme.radius.full,
+    // Half its height on one line; two lines of big text keep clear of the corners (#605).
+    borderRadius: theme.radius.md,
     backgroundColor: theme.colors.primarySoft,
   },
   /** What the last-mile check found: a new time (warning) or cancelled / gone (error). */
@@ -615,6 +616,7 @@ export const shared = StyleSheet.create({
     gap: 8,
     minHeight: 44,
     paddingHorizontal: 14,
+    paddingVertical: theme.spacing.sm,
     marginBottom: theme.spacing.sm,
     borderWidth: 1,
     borderTopWidth: 0,
@@ -623,6 +625,7 @@ export const shared = StyleSheet.create({
     borderBottomRightRadius: 20,
     backgroundColor: theme.colors.primarySoft,
   },
+  programStripWords: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   programStripMiddle: { marginBottom: 0, borderBottomLeftRadius: 0, borderBottomRightRadius: 0 },
   programFreeAgentAvatars: { flexDirection: 'row' },
   programFreeAgentLink: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: theme.colors.primaryText },
@@ -1174,10 +1177,10 @@ export const shared = StyleSheet.create({
 
   // ─── Court queue for open play (#333) ───────────────────────────────────
   courtCard:              { gap: spacing.sm, marginBottom: spacing.md },
-  courtHeader:            { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  courtHeader:            { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   courtHeaderNote:        { fontFamily: theme.fonts.body, fontSize: font.size.xs, color: colors.subtextStrong },
   courtBox:               { backgroundColor: colors.background, borderRadius: radius.md, padding: spacing.sm, gap: spacing.sm },
-  courtRow:               { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
+  courtRow:               { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: spacing.sm },
   courtLabel:             { fontFamily: theme.fonts.bodySemiBold, fontSize: font.size.sm, color: colors.subtextStrong },
   courtVs:                { fontFamily: theme.fonts.body, fontSize: font.size.sm, color: colors.subtext },
   courtTeam:              { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, flexShrink: 1 },
@@ -1185,10 +1188,10 @@ export const shared = StyleSheet.create({
   courtDot:               { width: 10, height: 10, borderRadius: 5 },
   courtStreak: {
     fontFamily: theme.fonts.bodySemiBold, fontSize: font.size.xs, color: colors.timeInk, backgroundColor: colors.time,
-    borderRadius: radius.full, paddingHorizontal: spacing.sm, paddingVertical: 2, overflow: 'hidden',
+    // Round ends on one line; on several (big text) corners that don't cut the words (#605).
+    borderRadius: radius.md, paddingHorizontal: spacing.sm, paddingVertical: 2, overflow: 'hidden',
   },
   courtButtons:           { flexDirection: 'row', gap: spacing.sm },
-  courtButton:            { flex: 1 },
   courtQueueRow: {
     flexDirection: 'row', alignItems: 'center', gap: spacing.sm, minHeight: 44,
     paddingHorizontal: spacing.sm, borderRadius: radius.md, backgroundColor: colors.background,
@@ -1894,11 +1897,11 @@ export const shared = StyleSheet.create({
   ecAvatarImageRow: { width: 22, height: 22 },
   ecAvatarInitial: { fontFamily: fonts.display, fontSize: font.size.xs, color: colors.primaryText },
   ecOverflowHero: {
-    width: 24, height: 24, borderRadius: 12, backgroundColor: colors.border, borderWidth: 1.5, borderColor: colors.card,
+    minWidth: 24, height: 24, paddingHorizontal: 1, borderRadius: 12, backgroundColor: colors.border, borderWidth: 1.5, borderColor: colors.card,
     marginLeft: -8, alignItems: 'center', justifyContent: 'center',
   },
   ecOverflowRow: {
-    width: 22, height: 22, borderRadius: 11, backgroundColor: colors.border, borderWidth: 1.5, borderColor: colors.card,
+    minWidth: 22, height: 22, paddingHorizontal: 1, borderRadius: 11, backgroundColor: colors.border, borderWidth: 1.5, borderColor: colors.card,
     marginLeft: -7, alignItems: 'center', justifyContent: 'center',
   },
   ecOverflowTextHero: { fontFamily: fonts.body, fontSize: font.size.xs, fontWeight: '700', color: colors.subtext },

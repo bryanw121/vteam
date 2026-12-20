@@ -15,6 +15,7 @@ export const TEXT_FIT_RULES = {
   'word-broken': 'A word split in the middle over two lines ("Messag/es": Dec 19 2026, in Notifications at Largest on a 320-px phone). Give the words more room: let what sits beside them drop underneath (useWrappingRow), or cap a big heading (maxFontSizeMultiplier). Emails, links and codes may split.',
   'text-overlap': 'Words drawn over other words (Dec 19 2026: Free / Squarespace / Venmo in the host form at Largest). Let the choices wrap or stack.',
   'text-off-tile': 'Words that leave the filled or outlined tile they are in, which has no shadow so text-spill does not see it (Dec 19 2026: Calendar and Directions on the game page at Largest). Let the tiles wrap, or the words.',
+  'text-at-edge': 'Words cut by the round corner of their tile, or touching its side (Dec 19 2026: "Purple: 2 wins in a row" in its round pill, and Undo and Rules on their buttons, on the court card at Largest). Give a pill that can wrap a smaller radius and more padding, and let buttons in a row wrap.',
   'off-screen': 'Words or a button past the side of a page that does not scroll sideways, so nobody can reach them (Dec 19 2026: the ⋯ beside Directions at Largest). Let the row wrap.',
   'page-overflow': 'The page scrolls sideways (wider than the window) at this text size.',
 }
@@ -68,6 +69,7 @@ export function judgeTextFit(m) {
   // Either of the two may come first on the page: one finding per pair.
   for (const t of m.overlaps ?? []) add('text-overlap', `"${t.text}" over "${t.by}"`, `text-overlap|${[t.text, t.by].sort().join('|')}`)
   for (const t of m.offTile ?? []) add('text-off-tile', `"${t.text}" outside its tile by ${t.how}`, `text-off-tile|${t.text}`)
+  for (const t of m.atEdge ?? []) add('text-at-edge', `"${t.text}" ${t.how}`, `text-at-edge|${t.text}`)
   for (const t of m.offScreen ?? []) add('off-screen', `"${t.text}" off the side by ${t.by}px`, `off-screen|${t.text}`)
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
@@ -126,6 +128,7 @@ export const MEASURE_TEXT_FIT = () => {
   const broken = []
   const overlaps = []
   const offTile = []
+  const atEdge = []
   const offScreen = []
   const drawn = []
   // Buttons and links, to find text one of them is drawn over.
@@ -178,6 +181,32 @@ export const MEASURE_TEXT_FIT = () => {
   }
   for (const c of controls) { const by = pastSide(c.el, c.box); if (by > 1) offScreen.push({ text: c.label, by }) }
   const filled = as => as.backgroundImage !== 'none' || !/^(transparent|rgba\(.*, 0\))$/.test(as.backgroundColor) || parseFloat(as.borderTopWidth) > 0
+  // Words against the edge of the tile they are in: past the curve of a round corner, or within
+  // 2 px of a side. A font's box is taller than its letters, so a fifth comes off the top and
+  // bottom before a corner is judged.
+  const edge = (tile, as, words) => {
+    const b = tile.getBoundingClientRect()
+    const most = Math.min(b.width, b.height) / 2
+    const round = v => Math.min(/%/.test(v) ? most * parseFloat(v) / 50 : parseFloat(v) || 0, most)
+    const corners = [
+      [round(as.borderTopLeftRadius), 1, 1], [round(as.borderTopRightRadius), -1, 1],
+      [round(as.borderBottomLeftRadius), 1, -1], [round(as.borderBottomRightRadius), -1, -1],
+    ]
+    let cut = 0
+    let near = Infinity
+    for (const w of words) {
+      near = Math.min(near, w.left - b.left, b.right - w.right)
+      const trim = w.height / 5
+      for (const [r, dx, dy] of corners) {
+        // How far the word's corner is from the centre of the curve, along both sides.
+        const x = r - (dx > 0 ? w.left - b.left : b.right - w.right)
+        const y = r - (dy > 0 ? w.top + trim - b.top : b.bottom - (w.bottom - trim))
+        if (x > 0 && y > 0) cut = Math.max(cut, Math.hypot(x, y) - r)
+      }
+    }
+    if (cut > 0.5) return `cut by its tile's round corner (${Math.ceil(cut)}px)`
+    return near < 2 ? 'touching the side of its tile' : ''
+  }
   // The sum of every text's font size: the flow checks it changes when the size does.
   let fontSum = 0
   for (const el of owners) {
@@ -208,6 +237,7 @@ export const MEASURE_TEXT_FIT = () => {
     // word: a space at the end of a wrapped line hangs past the box without anything being cut.
     const ink = { left: Infinity, top: Infinity, right: -Infinity, bottom: -Infinity }
     const words = []
+    const lettered = []
     const range = document.createRange()
     let split = ''
     for (const node of el.childNodes) {
@@ -218,6 +248,8 @@ export const MEASURE_TEXT_FIT = () => {
         for (const r of range.getClientRects()) {
           if (!r.width || !r.height) continue
           words.push(r)
+          // A lone symbol ("+", "−") is far smaller than its box: no corner cuts it.
+          if (/[\p{L}\p{N}]/u.test(w[0])) lettered.push(r)
           ink.left = Math.min(ink.left, r.left); ink.top = Math.min(ink.top, r.top)
           ink.right = Math.max(ink.right, r.right); ink.bottom = Math.max(ink.bottom, r.bottom)
         }
@@ -245,7 +277,9 @@ export const MEASURE_TEXT_FIT = () => {
       if (parseFloat(as.borderTopLeftRadius) < 8 || !filled(as)) continue
       // A box with a shadow is a card: text-spill covers it.
       const how = as.boxShadow === 'none' ? over(a.getBoundingClientRect(), ink) : ''
+      const tight = how ? '' : edge(a, as, lettered)
       if (how) offTile.push({ text, how })
+      else if (tight) atEdge.push({ text, how: tight })
       break
     }
     const own = !scrolls(s.overflowX) && !scrolls(s.overflowY) ? over(box, ink) : ''
@@ -295,5 +329,5 @@ export const MEASURE_TEXT_FIT = () => {
     const by = Math.max(o.left - b.left, b.right - o.right, o.top - b.top, b.bottom - o.bottom)
     if (by > 1) svgCut.push({ text: short(t.textContent), by: Math.round(by) })
   }
-  return { clamped, spills, covered, broken, overlaps, offTile, offScreen, svgCut, fontSum: Math.round(fontSum), docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
+  return { clamped, spills, covered, broken, overlaps, offTile, atEdge, offScreen, svgCut, fontSum: Math.round(fontSum), docWidth: document.documentElement.scrollWidth, viewportWidth: innerWidth }
 }

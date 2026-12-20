@@ -1,9 +1,10 @@
 import React from 'react'
 import { View, ScrollView, TouchableOpacity } from 'react-native'
-import { Text, TextInput } from '../../ui/Text'
+import { Text, TextInput, useWrappingRow } from '../../ui/Text'
 import { theme, shared } from '../../../constants'
-import { Field, NumericStepper, SectionLabel, TextBox } from './CreateBits'
+import { Field, NumericStepper, SectionLabel, StepperRow, TextBox } from './CreateBits'
 import { FormField } from '../../ui/FormField'
+import { hitV } from '../../../utils/hitArea'
 import type { TournamentStepProps, TournamentTeamMode } from '../../../types'
 
 const TEAM_MODES: { id: TournamentTeamMode; title: string; body: string }[] = [
@@ -14,6 +15,7 @@ const TEAM_MODES: { id: TournamentTeamMode; title: string; body: string }[] = [
 /** Wizard step 3: how teams form (#282), team count, roster size, entry fee and Venmo. */
 export function RegistrationStep({ draft, heading, update }: TournamentStepProps) {
   const solo = draft.teamMode === 'solo'
+  const wraps = useWrappingRow(110)
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
       {heading}
@@ -45,45 +47,41 @@ export function RegistrationStep({ draft, heading, update }: TournamentStepProps
 
       {solo && (
         <FormField label="Players per team">
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md }}>
-            <Text style={[shared.formFieldHint, { flex: 1, marginTop: 0 }]}>Teams can end up one bigger when sign-ups don't divide evenly</Text>
-            <NumericStepper value={draft.teamSize} onChange={v => update({ teamSize: v })} min={2} max={9} />
+          <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md }, wraps.row]}>
+            <Text style={[shared.formFieldHint, { marginTop: 0 }, wraps.words]}>Teams can end up one bigger when sign-ups don't divide evenly</Text>
+            <NumericStepper label="Players per team" value={draft.teamSize} onChange={v => update({ teamSize: v })} min={2} max={9} />
           </View>
         </FormField>
       )}
 
       {!solo && <FormField label="Teams">
-        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 16 }}>
-          <View>
-            <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>Max teams</Text>
-            <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, marginTop: 2 }}>Leave empty for unlimited</Text>
-          </View>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <StepperRow
+          style={{ marginBottom: 16 }}
+          label="Max teams"
+          sub="Leave empty for unlimited"
+          before={
             <TouchableOpacity
               onPress={() => update({ maxTeams: null })}
-              style={{ paddingHorizontal: 10, paddingVertical: 6, borderRadius: 8, backgroundColor: draft.maxTeams === null ? theme.colors.primarySoft : theme.colors.background, borderWidth: 1, borderColor: draft.maxTeams === null ? theme.colors.primary : theme.colors.border }}
+              accessibilityRole="button"
+              accessibilityLabel="No limit on teams"
+              accessibilityState={{ selected: draft.maxTeams === null }}
+              style={hitV(38)}
             >
-              <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.xs, color: draft.maxTeams === null ? theme.colors.primaryText : theme.colors.subtext }}>∞</Text>
+              <View style={{ minHeight: 38, minWidth: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: draft.maxTeams === null ? theme.colors.primarySoft : theme.colors.background, borderWidth: 1, borderColor: draft.maxTeams === null ? theme.colors.primary : theme.colors.border }}>
+                <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.xs, color: draft.maxTeams === null ? theme.colors.primaryText : theme.colors.subtext }}>∞</Text>
+              </View>
             </TouchableOpacity>
-            <NumericStepper
-              value={draft.maxTeams ?? 8}
-              onChange={v => update({ maxTeams: v })}
-              min={2} max={128}
-            />
-          </View>
-        </View>
+          }
+          value={draft.maxTeams ?? 8}
+          onChange={v => update({ maxTeams: v })}
+          min={2} max={128}
+        />
 
         <View style={{ height: 1, backgroundColor: theme.colors.border, marginBottom: 16 }} />
 
         <Text style={[shared.formFieldLabel, { marginBottom: 12 }]}>Roster size</Text>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12 }}>
-          <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>Minimum players</Text>
-          <NumericStepper value={draft.minRosterSize} onChange={v => update({ minRosterSize: Math.min(v, draft.maxRosterSize) })} min={1} max={draft.maxRosterSize} />
-        </View>
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
-          <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>Maximum players</Text>
-          <NumericStepper value={draft.maxRosterSize} onChange={v => update({ maxRosterSize: Math.max(v, draft.minRosterSize) })} min={draft.minRosterSize} max={20} />
-        </View>
+        <StepperRow style={{ marginBottom: 12 }} label="Minimum players" value={draft.minRosterSize} onChange={v => update({ minRosterSize: Math.min(v, draft.maxRosterSize) })} min={1} max={draft.maxRosterSize} />
+        <StepperRow label="Maximum players" value={draft.maxRosterSize} onChange={v => update({ maxRosterSize: Math.max(v, draft.minRosterSize) })} min={draft.minRosterSize} max={20} />
       </FormField>}
 
       <Field label={solo ? 'Entry fee per player ($)' : 'Entry fee per team ($)'}>

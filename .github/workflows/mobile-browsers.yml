@@ -119,7 +119,9 @@ jobs:
     name: Safari on iOS (simulator)
     needs: build
     runs-on: macos-15
-    timeout-minutes: 40
+    # Room for both tries below and 13 minutes of setup (#723: at 40 the second try was cut
+    # off, so the run said "cancelled"). __tests__/workflowTimeouts.test.ts does this sum.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -172,9 +174,9 @@ jobs:
           IOS_UDID: ${{ steps.sim.outputs.udid }}
         id: ios1
         continue-on-error: true
+        timeout-minutes: 21
         run: |
-          appium --log appium.log &
-          for i in $(seq 1 60); do curl -sf http://127.0.0.1:4723/status > /dev/null && break; sleep 1; done
+          bash e2e/mobile/start-appium.sh appium.log
           node e2e/mobile/ios-pull.mjs
       - name: Outcome of the first try
         id: i1
@@ -185,18 +187,20 @@ jobs:
       - name: Pull-to-refresh on real Mobile Safari (erased simulator, environment retry)
         if: steps.i1.outputs.outcome == 'environment'
         continue-on-error: true
+        timeout-minutes: 26 # the try itself, plus erasing and booting the simulator
         env:
           IOS_DEVICE: ${{ steps.sim.outputs.device }}
           IOS_VERSION: ${{ steps.sim.outputs.version }}
           IOS_UDID: ${{ steps.sim.outputs.udid }}
         run: |
           rm -f test-results/mobile/outcome-ios.txt
+          pkill -9 -f 'appium --log' || true # it may still be opening the first session on this simulator
           xcrun simctl shutdown "$IOS_UDID" || true
           xcrun simctl erase "$IOS_UDID"
           xcrun simctl boot "$IOS_UDID"
           xcrun simctl bootstatus "$IOS_UDID" -b
           xcrun simctl privacy "$IOS_UDID" revoke location com.apple.mobilesafari
-          curl -sf http://127.0.0.1:4723/status > /dev/null || { appium --log appium-retry.log & for i in $(seq 1 60); do curl -sf http://127.0.0.1:4723/status > /dev/null && break; sleep 1; done; }
+          bash e2e/mobile/start-appium.sh appium-retry.log
           node e2e/mobile/ios-pull.mjs
       - name: Result
         if: always()

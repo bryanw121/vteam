@@ -92,6 +92,22 @@ test('split words, words over words, words off their tile and off the side each 
   for (const rule of Object.keys(counts)) assert.ok(TEXT_FIT_RULES[rule], rule)
 })
 
+// Dec 19 2026: zero findings, and at Largest the court card's pill still cut "Purple: 2 wins in a row".
+test('words against the edge of their tile count once each, however far (#605)', () => {
+  const { counts, examples } = judgeTextFit({
+    clamped: [], spills: [],
+    atEdge: [
+      { text: 'Purple: 2 wins in a row', how: "cut by its tile's round corner (8px)" },
+      { text: 'Purple: 2 wins in a row', how: "cut by its tile's round corner (2px)" },
+      { text: 'Undo', how: 'touching the side of its tile' },
+    ],
+    docWidth: 320, viewportWidth: 320,
+  })
+  assert.deepEqual(counts, { 'text-at-edge': 2 })
+  assert.equal(examples['text-at-edge'][1], '"Undo" touching the side of its tile')
+  assert.ok(TEXT_FIT_RULES['text-at-edge'])
+})
+
 test('only the previews kept on purpose may end in "…" (#605)', () => {
   const measured = id => judgeTextFit({ clamped: [{ text: 'Could you help run the clinic', id }], spills: [], docWidth: 320, viewportWidth: 320 }).counts
   for (const id of KEPT_PREVIEWS) assert.deepEqual(measured(id), {})
@@ -102,24 +118,21 @@ test('only the previews kept on purpose may end in "…" (#605)', () => {
   for (const id of KEPT_PREVIEWS) assert.ok(sources.includes(`testID="${id}"`), id)
 })
 
-// A new rule may start with a baseline of its own; these four reached zero on Dec 19 2026 and stay there.
-test('no accepted cut-off, spilling or covered text is left, at any size (#605)', () => {
+// Every screen reached zero for every rule on Dec 19 2026, the admins' metrics tables last.
+test('no finding of any rule is accepted on any screen, at any size (#605)', () => {
   const { _notes, ...screens } = JSON.parse(readFileSync('scripts/shots/text-fit-baseline.json', 'utf8'))
-  const done = ['text-clamped', 'text-spill', 'text-covered', 'page-overflow']
-  const left = Object.entries(screens).filter(([, byVariant]) => Object.values(byVariant).some(counts => done.some(rule => counts[rule])))
-  assert.deepEqual(left.map(([screen]) => screen), [], 'let the text wrap (useWrappingRow in components/ui/Text) instead of accepting a finding')
+  assert.deepEqual(Object.keys(screens), [], 'let the words wrap (useWrappingRow, minWidth: 0 beside flex: 1, maxWidth 100% on a pill) instead of accepting a finding')
 })
 
-// Players' screens reached zero for every rule on Dec 19 2026; only the admins' metrics tables are left.
-test('nothing is accepted on a screen players see, at any size (#605)', () => {
-  const { _notes, ...screens } = JSON.parse(readFileSync('scripts/shots/text-fit-baseline.json', 'utf8'))
-  const left = Object.keys(screens).filter(s => !s.startsWith('admin-metrics'))
-  assert.deepEqual(left, [], 'let the words wrap (useWrappingRow, minWidth: 0 beside flex: 1, maxWidth 100% on a pill) instead of accepting a finding')
-})
-
-// The four rules of Dec 19 2026 start with a baseline at the biggest sizes only.
-test('nothing at all is accepted at Small, Default or Large (#605)', () => {
-  const { _notes, ...screens } = JSON.parse(readFileSync('scripts/shots/text-fit-baseline.json', 'utf8'))
-  const left = Object.entries(screens).flatMap(([screen, byVariant]) => Object.keys(byVariant).filter(v => /@(small|default|large)$/.test(v)).map(v => `${screen} ${v}`))
-  assert.deepEqual(left, [], 'most players use these sizes: fix the screen instead of accepting a finding')
+// The tournament form's middle steps were opened by no check, so at Large on a 320-px phone the
+// Max teams stepper left its card, and at Extra large its + was off the side (Dec 19 2026).
+test('every step of the tournament form is a screen the checks open (#605)', async () => {
+  const { SCREENS } = await import('./screens.mjs')
+  const wizard = readFileSync('components/tournament/create/TournamentWizard.tsx', 'utf8')
+  const steps = new Set([...wizard.matchAll(/\{step === (\d+) && /g)].map(m => Number(m[1])))
+  assert.ok(steps.size >= 5, `found ${steps.size} steps in TournamentWizard.tsx`)
+  const opened = new Set(Object.values(SCREENS).filter(s => /^\/tournament\/(create|edit)/.test(s.route))
+    .map(s => (s.actions ?? []).filter(a => a.tap === 'tournament-wizard-continue').length))
+  assert.deepEqual([...steps].filter(n => !opened.has(n)), [], 'add the step to scripts/shots/screens.mjs (wizardSteps)')
+  assert.ok(wizard.includes('testID="tournament-wizard-continue"'))
 })
