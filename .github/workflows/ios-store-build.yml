@@ -77,6 +77,9 @@ jobs:
       - name: Store build on this Mac (no Expo build used)
         env:
           SENTRY_DISABLE_AUTO_UPLOAD: 'true'
+          # Not the default /var/folders temp dir: macOS links /var to /private/var, and expo-widgets'
+          # bundle step then can't resolve widgets/NextGame.tsx by the other spelling (Dec 19 2026).
+          EAS_LOCAL_BUILD_WORKINGDIR: ${{ runner.temp }}/eas-build
         run: |
           rm -rf ios
           eas build --platform ios --profile production --local --non-interactive --output "$RUNNER_TEMP/vteam.ipa"
