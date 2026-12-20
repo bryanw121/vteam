@@ -1,5 +1,6 @@
 What's new to try:
 
+- Outside games show how far away they are and what they cost as their own tags, easier to read at a glance.
 - No signal at the gym? Your games and tournaments still open, marked with how old the copy is. Buttons that need a connection say so, and what you typed stays in view.
 - Fixed on phones: "You're offline" could stay for minutes after signal returned.
 - Fixed on phones: Events could say "No upcoming games" near the end of a month.
@@ -33,4 +34,3 @@ Tell us if anything looks off: Profile > Help & feedback.
 - Every game says its day: Search, Games I played, Games I host and club pages group games under the day, like Events. Games that are over say who went instead of spots left.
 - Hosting a game: the venue list shows places in your city only, and picking one puts the game in your city's feed. Book a court shows where we have court calendars (Austin for now).
 - Text can go much bigger: Profile > Display has a slider up to 200%, with a preview that changes as you slide.
-- With large text on, names, titles, game times and settings wrap onto another line instead of ending in "…".

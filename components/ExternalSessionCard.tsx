@@ -99,7 +99,8 @@ function ExternalSessionCardInner({ session, distance, hideVenue = false, onOpen
   const startLabel = cardStartTime(session.starts_at)
   const kind = [surface?.label, session.session_type].filter(Boolean).join(' ').toLowerCase()
   const kindLabel = kind ? kind.charAt(0).toUpperCase() + kind.slice(1) : null
-  const metaLine = [hideVenue ? null : session.venue, distance, kindLabel, session.price].filter(Boolean).join(' · ')
+  // Where and what on one line; how far and how much as chips, so they can be compared at a glance (Dec 20 2026).
+  const metaLine = [hideVenue ? null : session.venue, kindLabel].filter(Boolean).join(' · ')
   const directLabel = signupButtonLabel(session)
   const signupLabel = onOpen ? null : directLabel
 
@@ -131,7 +132,23 @@ function ExternalSessionCardInner({ session, distance, hideVenue = false, onOpen
       {/* 36 pt on the right for the ⋯ above and the share button below. */}
       <View style={[shared.externalBody, { paddingRight: 36 }, wraps.words]}>
         <Text style={shared.externalTitle} maxFontSizeMultiplier={TITLE_TEXT_SCALE}>{session.title}</Text>
-        <Text style={shared.externalMeta}>{metaLine}</Text>
+        {metaLine ? <Text style={shared.externalPlace}>{metaLine}</Text> : null}
+        {distance || session.price ? (
+          <View style={shared.externalFacts}>
+            {distance ? (
+              <View style={shared.externalFactChip} testID="external-session-distance">
+                <Ionicons name="location-outline" size={12} color={theme.colors.text} />
+                <Text style={shared.externalFactText} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{distance}</Text>
+              </View>
+            ) : null}
+            {session.price ? (
+              <View style={[shared.externalFactChip, shared.externalPriceChip]} testID="external-session-price">
+                <Ionicons name="cash-outline" size={12} color={theme.colors.success} />
+                <Text style={[shared.externalFactText, shared.externalPriceText]} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{session.price}</Text>
+              </View>
+            ) : null}
+          </View>
+        ) : null}
         {!finding && confirmation.note ? (
           <Text style={shared.externalFinding} numberOfLines={1} testID="external-session-unconfirmed">{confirmation.note}</Text>
         ) : null}

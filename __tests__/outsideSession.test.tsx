@@ -106,7 +106,8 @@ describe('ExternalSessionCard with onOpen', () => {
   it("shows the compact meta line and opens the sheet instead of the venue's page (#423)", () => {
     const onOpen = jest.fn()
     const screen = render(<ExternalSessionCard session={base} onOpen={onOpen} />)
-    expect(screen.getByText('Riverbend Rec Center · Indoor open play · $8')).toBeTruthy()
+    expect(screen.getByText('Riverbend Rec Center · Indoor open play')).toBeTruthy()
+    expect(screen.getByText('$8')).toBeTruthy()
     expect(screen.queryByText('Details & sign-up')).toBeNull()
     fireEvent.press(screen.getByTestId('external-session-card'))
     expect(onOpen).toHaveBeenCalledWith(base)
