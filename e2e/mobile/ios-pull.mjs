@@ -36,6 +36,9 @@ const options = {
     // The workflow boots the simulator without a window. Without this Appium shuts it down and boots
     // it again with one, which took over 8 of the session's 10 minutes once (#723).
     'appium:isHeadless': true,
+    // Nothing to reset on a simulator this run just booted. Appium would first end a Safari that isn't
+    // running, and that one command hung for over 8 minutes on Dec 19 2026, twice (#723).
+    'appium:noReset': true,
     'appium:simulatorStartupTimeout': 600_000,
     'appium:wdaLaunchTimeout': 300_000,
     'appium:newCommandTimeout': 300,

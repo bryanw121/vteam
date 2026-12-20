@@ -119,9 +119,9 @@ jobs:
     name: Safari on iOS (simulator)
     needs: build
     runs-on: macos-15
-    # Room for both tries below and about 14 minutes of setup (#723: at 40 the second try was cut
+    # Room for both tries below and 13 minutes of setup (#723: at 40 the second try was cut
     # off, so the run said "cancelled"). __tests__/workflowTimeouts.test.ts does this sum.
-    timeout-minutes: 55
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -174,7 +174,7 @@ jobs:
           IOS_UDID: ${{ steps.sim.outputs.udid }}
         id: ios1
         continue-on-error: true
-        timeout-minutes: 18
+        timeout-minutes: 21
         run: |
           bash e2e/mobile/start-appium.sh appium.log
           node e2e/mobile/ios-pull.mjs
@@ -187,7 +187,7 @@ jobs:
       - name: Pull-to-refresh on real Mobile Safari (erased simulator, environment retry)
         if: steps.i1.outputs.outcome == 'environment'
         continue-on-error: true
-        timeout-minutes: 23 # the try itself, plus erasing and booting the simulator
+        timeout-minutes: 26 # the try itself, plus erasing and booting the simulator
         env:
           IOS_DEVICE: ${{ steps.sim.outputs.device }}
           IOS_VERSION: ${{ steps.sim.outputs.version }}
