@@ -4,9 +4,10 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput, useScaledFontSize, useWrappingRow } from '../../ui/Text'
 import { shared, theme, TIGHT_TEXT_SCALE } from '../../../constants'
 import { FormField } from '../../ui/FormField'
+import { hitSquare } from '../../../utils/hitArea'
 import { TOURNAMENT_STEP_LABELS } from '../../../utils/tournamentDraft'
 import type {
-  WizardFieldProps, WizardPreviewRowProps, WizardSectionLabelProps, WizardStepIndicatorProps, WizardStepperProps,
+  WizardFieldProps, WizardPreviewRowProps, WizardSectionLabelProps, WizardStepIndicatorProps, WizardStepperProps, WizardStepperRowProps,
   WizardTextBoxProps, WizardToggleProps,
 } from '../../../types'
 
@@ -77,22 +78,41 @@ export function TextBox({ value, onChangeText, placeholder, multiline, keyboardT
   )
 }
 
-export function NumericStepper({ value, onChange, min = 0, max = 99 }: WizardStepperProps) {
+export function NumericStepper({ value, onChange, min = 0, max = 99, label }: WizardStepperProps) {
+  const button = (icon: 'remove' | 'add', next: number) => (
+    <TouchableOpacity
+      onPress={() => onChange(next)}
+      accessibilityRole="button"
+      accessibilityLabel={`${label}: ${icon === 'add' ? 'one more' : 'one less'}`}
+      style={hitSquare(38)}
+    >
+      <View style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center' }}>
+        <Ionicons name={icon} size={16} color={theme.colors.text} />
+      </View>
+    </TouchableOpacity>
+  )
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', gap: 0 }}>
-      <TouchableOpacity
-        onPress={() => onChange(Math.max(min, value - 1))}
-        style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <Ionicons name="remove" size={16} color={theme.colors.text} />
-      </TouchableOpacity>
+      {button('remove', Math.max(min, value - 1))}
       <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.lg, color: theme.colors.text, minWidth: 40, textAlign: 'center' }}>{value}</Text>
-      <TouchableOpacity
-        onPress={() => onChange(Math.min(max, value + 1))}
-        style={{ width: 38, height: 38, borderRadius: 10, backgroundColor: theme.colors.card, borderWidth: 1, borderColor: theme.colors.border, alignItems: 'center', justifyContent: 'center' }}
-      >
-        <Ionicons name="add" size={16} color={theme.colors.text} />
-      </TouchableOpacity>
+      {button('add', Math.min(max, value + 1))}
+    </View>
+  )
+}
+
+/** A number to set: its words, then the stepper, which drops under the words when big text leaves no room (#605). */
+export function StepperRow({ label, sub, before, style, ...stepper }: WizardStepperRowProps) {
+  const wraps = useWrappingRow(110)
+  return (
+    <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', columnGap: theme.spacing.sm, rowGap: theme.spacing.sm }, wraps.row, style]}>
+      <View style={wraps.words}>
+        <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>{label}</Text>
+        {sub ? <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, marginTop: 2 }}>{sub}</Text> : null}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        {before}
+        <NumericStepper label={label} {...stepper} />
+      </View>
     </View>
   )
 }
@@ -103,7 +123,11 @@ export function Toggle({ value, onChange, label, sub }: WizardToggleProps) {
     <TouchableOpacity
       onPress={() => onChange(!value)}
       activeOpacity={0.8}
-      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md, paddingVertical: 4 }}
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value }}
+      aria-checked={value}
+      style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md, minHeight: 44, paddingVertical: 4 }}
     >
       <View style={{ flex: 1 }}>
         <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>{label}</Text>

@@ -54,7 +54,7 @@ export function PeoplePanel({ active, onOpenPerson }: Props) {
           accessibilityLabel="Search people"
           autoCapitalize="none"
           autoCorrect={false}
-          style={{ flex: 1, minHeight: 46, color: theme.colors.text, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.base }}
+          style={{ flex: 1, minWidth: 0, minHeight: 46, color: theme.colors.text, fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.base }}
           testID="metrics-people-search"
         />
       </View>

@@ -8,7 +8,7 @@ import {
   clockTime, feedFilterLabel, formatDelta, formatSeconds, metricsRange, outsideKindsLine, percentOf, platformShares, quickVisitsLine, screenLabel, shortDay, weekdayDay,
 } from '../../utils/metrics'
 import type { MetricsEvents, MetricsOverview, MetricsPlatform, MetricsRangeDays } from '../../types'
-import { CountRows, FunnelBars, MetricCard, StatCard } from './MetricBits'
+import { CountRows, FunnelBars, GridCell, MetricCard, StatCard } from './MetricBits'
 import { ChartScrubProvider, MetricBarChart, MetricLineChart } from './MetricCharts'
 import { metricsStyles as s } from './metricsStyles'
 import { useUrlParam } from '../../hooks/useUrlParam'
@@ -207,14 +207,14 @@ function EventCards({ events, days }: { events: MetricsEvents; days: MetricsRang
       </MetricCard>
 
       <View style={s.grid2}>
-        <View style={s.gridCell}>
+        <GridCell>
           <MetricCard title="Feed filters">
             {events.filters.length
               ? <CountRows rows={events.filters.slice(0, 5).map(f => ({ label: feedFilterLabel(f.filter, f.surface), value: f.times }))} />
               : <Text style={s.note}>No filter changes yet.</Text>}
           </MetricCard>
-        </View>
-        <View style={s.gridCell}>
+        </GridCell>
+        <GridCell>
           <MetricCard title="Scorekeeper">
             <CountRows rows={[
               { label: 'Matches started', value: events.scorekeeper.started },
@@ -222,7 +222,7 @@ function EventCards({ events, days }: { events: MetricsEvents; days: MetricsRang
               { label: 'People scoring', value: events.scorekeeper.people },
             ]} />
           </MetricCard>
-        </View>
+        </GridCell>
       </View>
     </>
   )

@@ -11,7 +11,7 @@ import type { Database, Json, Tables, TablesInsert, TablesUpdate } from './datab
 import type { TabKey } from '../constants/navigation'
 import type { RecurrenceCadence } from '../constants/events'
 import type { ReactElement, ReactNode } from 'react'
-import type { ActivityIndicatorProps, LayoutChangeEvent, RefreshControlProps, SectionList, SectionListProps, ViewInstance } from 'react-native'
+import type { ActivityIndicatorProps, LayoutChangeEvent, RefreshControlProps, SectionList, SectionListProps, ViewInstance, ViewStyle } from 'react-native'
 import type { BracketMatchInsert, SetScore, TiebreakerKey, TournamentDivisionRow, TournamentPoolWithTeams } from './tournament'
 
 /** The client's database type. Kept as an alias so callers don't care how it's assembled. */
@@ -1775,7 +1775,20 @@ export type WizardTextBoxProps = {
   keyboardType?: 'default' | 'numeric' | 'decimal-pad'
   style?: object
 }
-export type WizardStepperProps = { value: number; onChange: (v: number) => void; min?: number; max?: number }
+export type WizardStepperProps = {
+  value: number
+  onChange: (v: number) => void
+  min?: number
+  max?: number
+  /** What the number is ("Max teams"), for a screen reader. */
+  label: string
+}
+export type WizardStepperRowProps = WizardStepperProps & {
+  sub?: string
+  /** A control drawn before the stepper (Max teams' "no limit"). */
+  before?: ReactNode
+  style?: ViewStyle
+}
 export type WizardToggleProps = { value: boolean; onChange: (v: boolean) => void; label: string; sub?: string }
 export type WizardPreviewRowProps = { icon: IoniconName; label: string; value: string }
 
