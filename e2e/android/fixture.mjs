@@ -7,7 +7,7 @@
 //
 // Env: EXPO_PUBLIC_SUPABASE_URL, EXPO_PUBLIC_SUPABASE_ANON_KEY, E2E_USERNAME, E2E_PASSWORD,
 // E2E_RUN_TAG (CI: r<run id>-<attempt>).
-import { createClient } from '@supabase/supabase-js'
+import { usernameSignIn } from '../usernameSignIn.mjs'
 
 const url = need('EXPO_PUBLIC_SUPABASE_URL')
 const anon = need('EXPO_PUBLIC_SUPABASE_ANON_KEY')
@@ -21,28 +21,6 @@ function need(name) {
   return v
 }
 
-async function signIn() {
-  // The app's own username sign-in (clients can't resolve a username to an email).
-  for (let attempt = 1; ; attempt++) {
-    try {
-      const res = await fetch(`${url}/functions/v1/login-with-username`, {
-        method: 'POST',
-        headers: { apikey: anon, Authorization: `Bearer ${anon}`, 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username: need('E2E_USERNAME'), password: need('E2E_PASSWORD') }),
-      })
-      const body = await res.json().catch(() => null)
-      if (!res.ok || !body?.access_token) throw new Error(`sign-in failed: ${res.status} ${body?.error ?? ''}`)
-      const supabase = createClient(url, anon, { auth: { persistSession: false, autoRefreshToken: false } })
-      const { data, error } = await supabase.auth.setSession({ access_token: body.access_token, refresh_token: body.refresh_token })
-      if (error || !data.user) throw new Error(error?.message ?? 'no user')
-      return { supabase, userId: data.user.id }
-    } catch (e) {
-      if (attempt >= 3) throw e
-      await new Promise(r => setTimeout(r, 3000 * attempt))
-    }
-  }
-}
-
 async function cleanup(supabase, userId) {
   const own = await supabase.from('events').delete().eq('created_by', userId).eq('title', TITLE)
   if (own.error) throw new Error(own.error.message)
@@ -53,7 +31,7 @@ async function cleanup(supabase, userId) {
 }
 
 const mode = process.argv[2]
-const { supabase, userId } = await signIn()
+const { supabase, userId } = await usernameSignIn({ url, anonKey: anon, username: need('E2E_USERNAME'), password: need('E2E_PASSWORD') })
 await cleanup(supabase, userId)
 if (mode === 'create') {
   const start = new Date()
