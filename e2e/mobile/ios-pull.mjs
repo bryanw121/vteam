@@ -3,7 +3,7 @@
 // i.e. a real touch on the simulator screen, so Safari's own scrolling,
 // rubber-banding and gestures all run.
 //
-//   npx appium &   then   IOS_DEVICE="iPhone 16" node e2e/mobile/ios-pull.mjs
+//   bash e2e/mobile/start-appium.sh appium.log   then   IOS_DEVICE="iPhone 16" node e2e/mobile/ios-pull.mjs
 //
 // Needs webdriverio (installed by the workflow, not a project dependency).
 // Ends with `OUTCOME pass | app | environment` (#424): a failed check is the app;
@@ -12,7 +12,7 @@
 // Screenshots go to test-results/mobile/.
 import { writeFileSync } from 'node:fs'
 import { remote } from 'webdriverio'
-import { AlertError, EnvironmentError, MIN_TOUCH_MOVES, PULL_TRAVEL_CSS, classifyMobileRun, countFeedReads, isEnvironmentMessage, swipePoints } from './outcome.mjs'
+import { AlertError, EnvironmentError, MIN_TOUCH_MOVES, PULL_TRAVEL_CSS, SESSION_LIMIT_MS, classifyMobileRun, countFeedReads, isEnvironmentMessage, swipePoints } from './outcome.mjs'
 import { OUT, createReport } from './report.mjs'
 
 const BASE = process.env.E2E_BASE_URL || 'http://localhost:8081'
@@ -23,7 +23,7 @@ const options = {
   port: 4723,
   logLevel: 'warn',
   // A cold simulator plus a WebDriverAgent build can take several minutes to open a session.
-  connectionRetryTimeout: 900_000,
+  connectionRetryTimeout: SESSION_LIMIT_MS,
   connectionRetryCount: 0,
   capabilities: {
     platformName: 'iOS',
@@ -33,6 +33,9 @@ const options = {
     ...(process.env.IOS_VERSION ? { 'appium:platformVersion': process.env.IOS_VERSION } : {}),
     // The exact simulator the workflow booted: runners carry several with the same name.
     ...(process.env.IOS_UDID ? { 'appium:udid': process.env.IOS_UDID } : {}),
+    // The workflow boots the simulator without a window. Without this Appium shuts it down and boots
+    // it again with one, which took over 8 of the session's 10 minutes once (#723).
+    'appium:isHeadless': true,
     'appium:simulatorStartupTimeout': 600_000,
     'appium:wdaLaunchTimeout': 300_000,
     'appium:newCommandTimeout': 300,
@@ -48,17 +51,10 @@ const options = {
   },
 }
 
-// The first session on a cold runner builds and launches WebDriverAgent, which
-// can outlast the HTTP client's socket (~5 min). By then WDA is built, so one
-// retry is fast; a second failure is the environment.
-async function openSession() {
-  try {
-    return await remote(options)
-  } catch (e) {
-    console.log(`session attempt 1 failed (${e.message.split('\n')[0]}); retrying once`)
-    return remote(options)
-  }
-}
+// One session, never a second one beside it (#723, Dec 19 2026): when the first ran out of time
+// Appium was still opening it, so a retry here had both of them resetting the same simulator until
+// the job's own limit. The workflow's retry starts Appium again, on an erased simulator.
+const openSession = () => remote(options)
 
 async function waitFor(fn, ms) {
   const end = Date.now() + ms
