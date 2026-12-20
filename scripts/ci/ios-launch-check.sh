@@ -9,15 +9,16 @@ BUNDLE=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$APP/Info.plist
 OUT=launch-check
 mkdir -p "$OUT"
 
-RUNTIME=$(xcrun simctl list runtimes -j | node -e "
-  const r = JSON.parse(require('fs').readFileSync(0, 'utf8')).runtimes.filter(x => x.isAvailable && x.platform === 'iOS')
-  console.log(r.at(-1)?.identifier ?? '')")
-DEVTYPE=$(xcrun simctl list devicetypes -j | node -e "
-  const d = JSON.parse(require('fs').readFileSync(0, 'utf8')).devicetypes.filter(x => /iPhone \d+( Pro)?$/.test(x.name))
-  console.log(d.at(-1)?.identifier ?? '')")
-[ -n "$RUNTIME" ] && [ -n "$DEVTYPE" ] || { echo "::error::No iOS simulator runtime or iPhone type on this runner"; exit 1; }
-
-UDID=$(xcrun simctl create launch-check "$DEVTYPE" "$RUNTIME")
+# An iPhone simulator the runner already pairs with its newest iOS runtime (a made-up pairing can be
+# "Incompatible device", Dec 19 2026), erased so it has no app data or update cache.
+BASE=$(xcrun simctl list devices available -j | node -e "
+  const d = JSON.parse(require('fs').readFileSync(0, 'utf8')).devices
+  const ios = Object.keys(d).filter(k => k.includes('iOS')).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }))
+  for (const rt of ios.reverse()) { const p = d[rt].find(x => /^iPhone/.test(x.name)); if (p) { console.log(p.udid); break } }")
+[ -n "$BASE" ] || { echo "::error::No available iPhone simulator on this runner"; exit 1; }
+xcrun simctl shutdown "$BASE" >/dev/null 2>&1 || true
+UDID=$(xcrun simctl clone "$BASE" launch-check)
+xcrun simctl erase "$UDID"
 trap 'xcrun simctl shutdown "$UDID" >/dev/null 2>&1 || true; xcrun simctl delete "$UDID" >/dev/null 2>&1 || true' EXIT
 xcrun simctl boot "$UDID"
 xcrun simctl bootstatus "$UDID" -b >/dev/null

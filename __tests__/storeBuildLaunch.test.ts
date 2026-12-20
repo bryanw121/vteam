@@ -32,7 +32,8 @@ describe('store builds open on a fresh install before they are made', () => {
 
   it('fails when the app is not still running after the wait', () => {
     const sh = read('scripts/ci/ios-launch-check.sh')
-    expect(sh).toMatch(/simctl create/)
+    expect(sh).toMatch(/simctl (create|clone)/)
+    expect(sh).toMatch(/simctl erase/)
     expect(sh).toMatch(/kill -0 "\$PID"/)
     expect(sh).toMatch(/exit 1/)
   })
