@@ -53,3 +53,27 @@ select cron.schedule('poll-closed', '*/10 * * * *', 'select 1');`
   // Its own objects only: rolled back as before. Another overload of the same name is not a conflict.
   assert.deepEqual(rollbackConflicts([down677], ['create function public.link_poll_event(p_post_id uuid, p_event_id uuid) returns void language sql as $f$ select $f$;']), [])
 })
+
+// Dec 20 2026 (#765): a migration that only moves a pg_cron schedule changes no fingerprinted
+// object, so beta_meta.apply_pr_migration refused it ("changed no schema objects"). Marked
+// `-- schedule-only:`, it runs on beta as is; anything more under that mark is refused.
+test('a schedule-only migration skips the ledger, and nothing else can', async () => {
+  const { scheduleOnly } = await import('./beta-migrations.mjs')
+  const { readFileSync } = await import('node:fs')
+  const move = `-- schedule-only: moves a timer
+do $$
+begin
+  if exists (select 1 from cron.job where jobname = 'x') then
+    perform cron.unschedule('x');
+  end if;
+  perform cron.schedule('x', '25 */2 * * *', 'select public.ingest_schelagg_programs()');
+end
+$$;
+select public.note_migration('1_x.sql');`
+  assert.equal(scheduleOnly(move), true)
+  assert.equal(scheduleOnly(move.replace('-- schedule-only: moves a timer', '-- moves a timer')), false)
+  assert.throws(() => scheduleOnly(move + '\ncreate table public.t (id int);'), /more than pg_cron/)
+  assert.throws(() => scheduleOnly(move + '\nalter table public.t add column c int;'), /more than pg_cron/)
+  assert.throws(() => scheduleOnly(move + '\nselect public.ingest_schelagg_programs();'), /calls public\.ingest_schelagg_programs/)
+  assert.equal(scheduleOnly(readFileSync('supabase/migrations/20261220200000_skelly_imports_one_slot.sql', 'utf8')), true)
+})

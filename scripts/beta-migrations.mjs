@@ -12,6 +12,10 @@
  * on beta changed in this push, or left the PR, the PR's beta changes are rolled back first and
  * everything is applied again, so beta always matches the PR's files.
  * rollback: beta_meta.rollback_pr(pr), when beta's ledger has the PR.
+ * A schedule-only migration (a `-- schedule-only:` line, and nothing but pg_cron calls) changes no
+ * schema object, so the ledger refuses it ("changed no schema objects"; the fingerprint leaves
+ * schedules out, because beta runs its timers less often). It runs on beta as is, and its .down.sql
+ * runs when the PR closes unmerged (Dec 20 2026, #765).
  * Uses the Supabase Management API with SUPABASE_ACCESS_TOKEN (the production environment's); without it, it says so and
  * does nothing (the drift check then names the SQL to run by hand).
  */
@@ -91,6 +95,28 @@ export function rollbackConflicts(prDowns, others) {
   return [...dropped].filter(k => created.has(k)).sort()
 }
 
+/** Pure: SQL without `--` comments. */
+const stripComments = sql => sql.replace(/--[^\n]*/g, '')
+/** Pure: SQL with its '…' literals emptied (a cron job's command is text, not a call here). */
+const stripLiterals = sql => sql.replace(/'(?:[^']|'')*'/g, "''")
+
+/**
+ * Pure: a migration marked `-- schedule-only:` whose statements only call pg_cron (and note or
+ * unnote itself). Anything else marked so is refused: it would skip the ledger.
+ */
+export function scheduleOnly(sql) {
+  if (!/^--\s*schedule-only:/m.test(sql)) return false
+  const body = stripLiterals(stripComments(sql))
+  if (/\b(create|drop|grant|revoke|insert|update|truncate|comment\s+on)\b|\bdelete\s+from\b|\balter\s+\w/i.test(body)) {
+    throw new Error('marked schedule-only, but it changes more than pg_cron schedules')
+  }
+  const calls = [...body.matchAll(/\b([a-z_]+\.[a-z_]+)\s*\(/gi)].map(m => m[1].toLowerCase())
+  const allowed = new Set(['cron.schedule', 'cron.unschedule', 'cron.alter_job', 'public.note_migration', 'public.unnote_migration'])
+  const other = calls.filter(c => !allowed.has(c))
+  if (other.length) throw new Error(`marked schedule-only, but it calls ${[...new Set(other)].join(', ')}`)
+  return true
+}
+
 /** Pure: a dollar-quote tag that doesn't occur in any of the texts. */
 export function dollarTag(texts, rand = () => randomBytes(4).toString('hex')) {
   for (;;) {
@@ -141,6 +167,25 @@ async function otherUps(pr, own, token) {
   return texts
 }
 
+/** The checkout's (the closing PR's) schedule-only migrations that beta recorded, with their .down.sql. */
+async function scheduleOnlyOnBeta(token) {
+  const rows = await query(REFS.beta, 'select public.applied_migration_names() as n', token)
+  const applied = new Set(rows[0]?.n ?? [])
+  const out = []
+  for (const f of git(['ls-files', `${DIR}/`]).filter(isUpMigration).map(baseName)) {
+    if (!applied.has(f)) continue
+    let up
+    try { up = readFileSync(`${DIR}/${f}`, 'utf8') } catch { continue }
+    let only = false
+    try { only = scheduleOnly(up) } catch { only = false }
+    if (!only) continue
+    const onMain = (() => { try { execFileSync('git', ['cat-file', '-e', `origin/main:${DIR}/${f}`], { stdio: 'ignore' }); return true } catch { return false } })()
+    if (onMain) continue
+    try { out.push({ file: f, down: readFileSync(`${DIR}/${f.replace(/\.sql$/, '.down.sql')}`, 'utf8') }) } catch { /* no down: nothing to run */ }
+  }
+  return out
+}
+
 async function main() {
   const mode = process.argv[2]
   const arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : undefined }
@@ -153,7 +198,12 @@ async function main() {
   }
   const onBeta = await ledgerFor(pr, token)
   if (mode === 'rollback') {
-    if (!onBeta.length) { say(`#${pr} has nothing on beta.`); return }
+    const schedules = await scheduleOnlyOnBeta(token)
+    for (const { file, down } of schedules) {
+      await query(REFS.beta, down, token)
+      say(`- Undid schedule-only \`${file}\` on beta for #${pr}`)
+    }
+    if (!onBeta.length) { if (!schedules.length) say(`#${pr} has nothing on beta.`); return }
     const conflicts = rollbackConflicts(prDownsFor(onBeta), await otherUps(pr, onBeta, token))
     if (conflicts.length) {
       say(`::error::Not rolling back #${pr} on beta: its .down.sql drops what another migration on main or in an open PR also creates (${conflicts.join(', ')}). Undo only #${pr}'s own changes by hand (docs/agents/ops.md).`)
@@ -183,13 +233,18 @@ async function main() {
       say(`::error::${file} has no .down.sql, so it can't go on beta (Migration safety fails on this too).`)
       process.exit(1)
     }
+    let plain
+    try { plain = scheduleOnly(up) } catch (e) {
+      say(`::error::${file}: ${e.message}`)
+      process.exit(1)
+    }
     try {
-      await query(REFS.beta, applySql(pr, file, up, down), token)
+      await query(REFS.beta, plain ? up : applySql(pr, file, up, down), token)
     } catch (e) {
       say(`::error::${file} failed on beta: ${String(e.message).slice(0, 600)}`)
       process.exit(1)
     }
-    say(`- Applied \`${file}\` to beta for #${pr}`)
+    say(`- Applied \`${file}\` to beta for #${pr}${plain ? ' (schedule-only: outside the ledger, undone if the PR closes unmerged)' : ''}`)
   }
 }
 
