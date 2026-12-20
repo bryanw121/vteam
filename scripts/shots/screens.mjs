@@ -34,6 +34,9 @@ const EVENT_DETAIL = [
   'hooks/useForecast.ts', 'utils/forecast.ts', 'constants/weather.ts', 'scripts/shots/fixtures/forecast.mjs',
 ]
 const PLACE = ['app/(app)/place/**', 'components/place/**', 'hooks/place/**', 'utils/place.ts', 'utils/placeSlug.ts', 'components/ExternalSessionCard.tsx', 'components/ExternalProgramCard.tsx']
+const TOURNAMENT_WIZARD = ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts']
+// The tournament wizard's Continue, `n` times: each step is a screen of its own (#605).
+const wizardSteps = n => Array.from({ length: n }, () => [{ tap: 'tournament-wizard-continue', text: 'Continue' }, { wait: 200 }]).flat()
 const TOURNAMENT_DETAIL = ['app/(app)/tournament/[id].tsx', 'components/tournament/**', 'hooks/tournament/**', 'lib/tournament*.ts', 'constants/tournamentCopy.ts', 'types/tournament.ts', 'utils/tournamentHero.ts', 'components/event/EventHero.tsx']
 // settings/index.tsx only bounces back (settings live under Profile), so it has no screen of its own.
 const SETTINGS = ['app/(app)/(tabs)/settings/_layout.tsx', 'app/(app)/(tabs)/settings/index.tsx']
@@ -251,14 +254,19 @@ export const SCREENS = {
   // The public, read-only page (#282): a guest, and a signed-in player outside the club.
   'tournament-public-guest': { route: `/tournament/${T.shared}`, signedIn: false, ready: 'Halloween Sand Classic', sources: [...TOURNAMENT_DETAIL, 'utils/publicTournament.ts'] },
   'tournament-public-member-of-none': { route: `/tournament/${T.shared}`, ready: 'Halloween Sand Classic', actions: [{ tap: 'tournament-tab-teams', text: 'Teams' }], sources: [...TOURNAMENT_DETAIL, 'utils/publicTournament.ts'] },
-  'tournament-create': { form: true, route: '/tournament/create', ready: 'Clubs (optional)', sources: ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts'] },
+  'tournament-create': { form: true, route: '/tournament/create', ready: 'Clubs (optional)', sources: TOURNAMENT_WIZARD },
   // #402: the host's edit, seeded from the saved tournament; then its last step (host picker, Save and tell N players).
-  'tournament-edit': { form: true, route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)', sources: ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts'] },
+  'tournament-edit': { form: true, route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)', sources: TOURNAMENT_WIZARD },
   'tournament-edit-save': { form: true,
     route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)',
-    actions: [{ click: 'Continue' }, { wait: 200 }, { click: 'Continue' }, { wait: 200 }, { click: 'Continue' }, { wait: 200 }, { click: 'Continue' }, { wait: 400 }, { scroll: 4000 }, { wait: 300 }],
-    sources: ['app/(app)/tournament/create.tsx', 'app/(app)/tournament/edit/[id].tsx', 'components/tournament/create/**', 'hooks/tournament/useTournamentDraft.ts', 'hooks/tournament/useTournamentEdit.ts', 'utils/tournamentDraft.ts'],
+    actions: [...wizardSteps(4), { wait: 200 }, { scroll: 4000 }, { wait: 300 }],
+    sources: TOURNAMENT_WIZARD,
   },
+  // The steps between (#605): nothing opened them, so nothing measured their steppers and switches.
+  'tournament-edit-format': { form: true, route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)', actions: wizardSteps(1), sources: TOURNAMENT_WIZARD },
+  'tournament-edit-registration': { form: true, route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)', actions: wizardSteps(2), sources: TOURNAMENT_WIZARD },
+  'tournament-edit-registration-solo': { form: true, route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)', actions: [...wizardSteps(2), { tap: 'team-mode-solo' }, { wait: 200 }], sources: TOURNAMENT_WIZARD },
+  'tournament-edit-rules': { form: true, route: `/tournament/edit/${T.upcoming}`, ready: 'Clubs (optional)', actions: wizardSteps(3), sources: TOURNAMENT_WIZARD },
   'tournament-solo-overview': { route: `/tournament/${T.open}`, ready: 'Winter 4s Shuffle', sources: [...TOURNAMENT_DETAIL, 'utils/soloTeams.ts'] },
   'tournament-make-teams': { route: `/tournament/make-teams/${T.open}`, ready: 'Emma', sources: ['app/(app)/tournament/make-teams/[id].tsx', 'utils/soloTeams.ts'] },
   'tournament-make-teams-drawn': { route: `/tournament/make-teams/${T.open}`, ready: 'Emma', actions: [{ tap: 'shuffle-teams', text: 'Shuffle teams' }, { wait: 400 }], sources: ['app/(app)/tournament/make-teams/[id].tsx', 'utils/soloTeams.ts'] },

@@ -1,11 +1,18 @@
 import type { ReactNode } from 'react'
 import { Pressable, View } from 'react-native'
+import type { StyleProp, ViewStyle } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
-import { theme } from '../../constants'
+import { Text, useScaledFontSize, useWrappingRow } from '../ui/Text'
+import { theme, TIGHT_TEXT_SCALE } from '../../constants'
 import { profileFullName, profileInitial } from '../../utils'
 import { percentOf } from '../../utils/metrics'
 import { metricsStyles as s } from './metricsStyles'
+
+/** One cell of `grid2`: the cells stop sharing a row once bigger text needs the width (#605). */
+export function GridCell({ children, style, minWidth = 140, testID }: { children: ReactNode; style?: StyleProp<ViewStyle>; minWidth?: number; testID?: string }) {
+  const scaled = Math.max(minWidth, useScaledFontSize(minWidth))
+  return <View style={[s.gridCell, style, { minWidth: scaled }]} testID={testID}>{children}</View>
+}
 
 /** A headline number with its label and a line under it (a change, or context). */
 export function StatCard({ label, value, sub, subTone = 'note', testID }: {
@@ -17,11 +24,11 @@ export function StatCard({ label, value, sub, subTone = 'note', testID }: {
   testID?: string
 }) {
   return (
-    <View style={[s.card, s.gridCell, { gap: theme.spacing.xxs }]} testID={testID}>
+    <GridCell style={[s.card, { gap: theme.spacing.xxs }]} testID={testID}>
       <Text style={s.label}>{label}</Text>
       <Text style={s.big}>{value}</Text>
       {sub ? <Text style={subTone === 'note' ? s.note : [s.delta, subTone === 'down' && s.deltaDown]}>{sub}</Text> : null}
-    </View>
+    </GridCell>
   )
 }
 
@@ -77,20 +84,24 @@ export function PersonRow({ person, nameOverride, meta, metaWarn, value, online,
   testID?: string
 }) {
   const name = nameOverride ?? profileFullName(person)
+  // The number drops under the words when big text leaves no room beside them (#605).
+  const wraps = useWrappingRow(90)
   const body = (
     <>
       <View style={s.avatar}>
-        <Text style={s.avatarText}>{profileInitial(person)}</Text>
+        <Text style={s.avatarText} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{profileInitial(person)}</Text>
         {online ? <View style={s.onlineDot} /> : null}
       </View>
-      <View style={{ flex: 1, minWidth: 0 }}>
-        <Text style={[s.rowLabel, { fontFamily: theme.fonts.bodySemiBold }]}>{name}</Text>
-        <Text style={s.note}>
-          {meta}
-          {metaWarn ? <Text style={[s.note, { color: theme.colors.warning }]}>{` · ${metaWarn}`}</Text> : null}
-        </Text>
+      <View style={[{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', columnGap: theme.spacing.md }, wraps.row]}>
+        <View style={[{ minWidth: 0 }, wraps.words]}>
+          <Text style={[s.rowLabel, { flex: 0, fontFamily: theme.fonts.bodySemiBold }]}>{name}</Text>
+          <Text style={s.note}>
+            {meta}
+            {metaWarn ? <Text style={[s.note, { color: theme.colors.warning }]}>{` · ${metaWarn}`}</Text> : null}
+          </Text>
+        </View>
+        {value !== undefined ? <Text style={s.rowValue}>{value}</Text> : null}
       </View>
-      {value !== undefined ? <Text style={s.rowValue}>{value}</Text> : null}
       {onPress ? <Ionicons name="chevron-forward" size={16} color={theme.colors.subtext} /> : null}
     </>
   )

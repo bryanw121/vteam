@@ -10,7 +10,7 @@ import {
   bucketLabel, clockTime, minutesSince, onlineLine, PLATFORM_LABELS, platformVersion, screenLabel, TRAFFIC_SPANS, trafficSpan, trafficTick,
 } from '../../utils/metrics'
 import type { MetricsPlatform } from '../../types'
-import { CountRows, MetricCard, PersonRow } from './MetricBits'
+import { CountRows, GridCell, MetricCard, PersonRow } from './MetricBits'
 import { ChartScrubProvider, MetricBarChart, MetricLineChart } from './MetricCharts'
 import { momentLabel } from '../../utils/chartScrub'
 import { metricsStyles as s } from './metricsStyles'
@@ -104,20 +104,20 @@ export function LivePanel({ active, onOpenPerson }: Props) {
           ) : null}
 
           <View style={s.grid2}>
-            <View style={[s.gridCell]}>
+            <GridCell>
               <MetricCard title="By platform">
                 {Object.keys(data.by_platform).length
                   ? <CountRows rows={(Object.entries(data.by_platform) as [MetricsPlatform, number][]).sort((a, b) => b[1] - a[1]).map(([p, n]) => ({ label: PLATFORM_LABELS[p] ?? p, value: n }))} />
                   : <Text style={s.note}>Nobody yet.</Text>}
               </MetricCard>
-            </View>
-            <View style={[s.gridCell]}>
+            </GridCell>
+            <GridCell>
               <MetricCard title="By screen">
                 {data.by_screen.length
                   ? <CountRows rows={data.by_screen.slice(0, 6).map(r => ({ label: screenLabel(r.screen), value: r.people }))} />
                   : <Text style={s.note}>Nobody yet.</Text>}
               </MetricCard>
-            </View>
+            </GridCell>
           </View>
 
           <MetricCard title="Online now">
