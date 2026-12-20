@@ -67,6 +67,7 @@ test('the steps keep where Maestro tapped and whether the screen changed', () =>
     '20:06:09.900 [ INFO] maestro.Maestro.performTap: Nothing changed in the UI.',
     '20:06:09.950 [ INFO] maestro.Maestro.performTap: Something has changed in the UI judging by view hierarchy. Proceed.',
     '20:06:10.000 [ INFO] maestro.Maestro.swipe: Swiping UP',
+    '20:06:10.000 [ERROR] maestro.orchestra.Orchestra.retryCommand: Attempt 1 failed for retry command',
   ]
   assert.deepEqual(stepLines([...said, '20:06:10.001 [DEBUG] okhttp: 200 OK'].join('\n')), said)
 })

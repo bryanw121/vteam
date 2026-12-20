@@ -74,6 +74,32 @@ link_stuck() { # <name>
   echo "$link"
 }
 
+# What the flow itself was reading, and each of its steps.
+saw() { # <name>
+  echo "::group::What $1 saw"
+  xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --predicate 'process CONTAINS "maestro-driver"' --style compact > "$OUT/$1-driver.txt" 2>/dev/null || true
+  node e2e/mobile/flow-saw.mjs "$OUT/$1" "$OUT/$1-driver.txt" | tee -a "$SUMMARY" || true
+  echo "::endgroup::"
+}
+steps() { # <name>
+  echo "::group::Steps of $1"
+  node e2e/mobile/flow-saw.mjs steps "$OUT/$1" || true
+  echo "::endgroup::"
+}
+# A flow that passed only because a step was tried again is a near miss, said on the run's page with
+# what the flow saw (#723): "[Passed]" alone hid them, so a green night proved less than it seemed.
+passed() { # <name>
+  local line code=0
+  line=$(node e2e/mobile/retried.mjs "$OUT/$1") || code=$?
+  [ "$code" = 2 ] && echo "$1: Maestro kept no log, so a retried step can't be seen"
+  [ "$code" = 0 ] || return 0
+  LATE_FLOWS="${LATE_FLOWS:+$LATE_FLOWS, }$1"
+  note "- $1 passed only after a retry: $line"
+  echo "::warning title=iPhone app: passed only after a retry::$1: $line"
+  saw "$1"
+  steps "$1"
+}
+
 # One flow at a time, so a failure is described (screen and app log, in the job log) while its
 # screen is still showing: run together, the description was of whichever flow ran last (Dec 4 2026).
 # ONLY_FLOW and TIMES (the workflow's inputs) run one flow many times on one build: a flow that fails
@@ -81,6 +107,7 @@ link_stuck() { # <name>
 FAILED=0
 FAILED_FLOWS=""
 STUCK_FLOWS=""
+LATE_FLOWS=""
 RAN=0
 for FLOW in e2e/android/flows/0*.yaml; do
   case "$(basename "$FLOW" .yaml)" in "${ONLY_FLOW:-}"*) ;; *) continue ;; esac
@@ -88,11 +115,11 @@ for FLOW in e2e/android/flows/0*.yaml; do
     RAN=$((RAN + 1))
     NAME=$(basename "$FLOW" .yaml)
     [ "${TIMES:-1}" -gt 1 ] && NAME="$NAME-try$TRY"
-    run_flow "$NAME" && continue
+    run_flow "$NAME" && { passed "$NAME"; continue; }
     if LINK=$(link_stuck "$NAME"); then
       note "- $NAME: the simulator didn't open $LINK (no check failed); running the flow once more"
       NAME="$NAME-again"
-      run_flow "$NAME" && continue
+      run_flow "$NAME" && { passed "$NAME"; continue; }
       if LINK=$(link_stuck "$NAME"); then
         note "- $NAME: the simulator didn't open $LINK again"
         STUCK_FLOWS="${STUCK_FLOWS:+$STUCK_FLOWS, }$NAME ($LINK)"
@@ -107,19 +134,14 @@ for FLOW in e2e/android/flows/0*.yaml; do
     ' "$OUT/report-$NAME.xml" | tee -a "$SUMMARY" 2>/dev/null || true
     # What the flow itself was reading, before a fresh Maestro looks: the two can differ
     # (02-guest-event-link, Dec 18 2026: the game page was up and the flow never saw it).
-    echo "::group::What $NAME saw"
-    xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --predicate 'process CONTAINS "maestro-driver"' --style compact > "$OUT/$NAME-driver.txt" 2>/dev/null || true
-    node e2e/mobile/flow-saw.mjs "$OUT/$NAME" "$OUT/$NAME-driver.txt" | tee -a "$SUMMARY" || true
-    echo "::endgroup::"
+    saw "$NAME"
     echo "::group::Screen and app log after $NAME failed"
     maestro --device "$UDID" hierarchy 2>/dev/null | node e2e/ios/describe-screen.js "Screen after $NAME failed" | tee -a "$SUMMARY"
     xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "VTeam"' --style compact 2>/dev/null | tail -30
     echo "::endgroup::"
     # Each step with its time: the screen above is read by a fresh Maestro, after the flow gave up, so
     # it can show what the flow never saw (02-guest-event-link, Dec 16 2026).
-    echo "::group::Steps of $NAME"
-    node e2e/mobile/flow-saw.mjs steps "$OUT/$NAME" || true
-    echo "::endgroup::"
+    steps "$NAME"
   done
 done
 # A mistyped `flow` or `times` runs nothing, which must not read as "all flows passed".
@@ -142,4 +164,4 @@ if [ -n "$STUCK_FLOWS" ]; then
   note "### iPhone app: environment, the simulator didn't open a link"
   fail environment "The simulator didn't open the link, twice in a row: $STUCK_FLOWS"
 fi
-note "### iPhone app: all flows passed ($RAN run in all)"
+note "### iPhone app: all flows passed ($RAN run in all${LATE_FLOWS:+; only after a retry: $LATE_FLOWS})"
