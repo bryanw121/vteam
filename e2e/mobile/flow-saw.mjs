@@ -36,7 +36,7 @@ export function driverReads(log) {
   return out.map(r => `- ${r.at}${r.times > 1 ? ` to ${r.last} (${r.times} times)` : ''}: ${r.what}`)
 }
 
-const STEP = / (RUNNING|COMPLETED|FAILED|SKIPPED|WARNED)$|Exception|Retry|Tapping|Tap aimed|Swiping|changed in the UI|did not stabilise/
+const STEP = / (RUNNING|COMPLETED|FAILED|SKIPPED|WARNED)$|Exception|Retry|failed for retry command|Tapping|Tap aimed|Swiping|changed in the UI|did not stabilise/
 
 /** Maestro's own log as its steps, with what each tap and swipe did. */
 export function stepLines(log) {

@@ -75,12 +75,26 @@ it('a failed iPhone flow says what it was reading, before a fresh Maestro looks'
   // Dec 18 2026 (#723, run 50330904101): the log showed the game page the flow had failed to find,
   // because only a new Maestro's view was printed. The flow's own view comes first.
   const ios = read('e2e/ios/run.sh')
-  const saw = ios.indexOf('node e2e/mobile/flow-saw.mjs')
-  expect(saw).toBeGreaterThan(-1)
-  expect(saw).toBeLessThan(ios.indexOf('describe-screen.js "Screen after $NAME failed"'))
   // Swipes are logged at "info", which `log show` leaves out unless asked; the steps carry each tap's result.
   expect(ios).toMatch(/log show --info --start "\$SINCE" --predicate 'process CONTAINS "maestro-driver"'/)
-  expect(ios).toContain('node e2e/mobile/flow-saw.mjs steps "$OUT/$NAME"')
+  expect(ios).toContain('node e2e/mobile/flow-saw.mjs steps "$OUT/$1"')
+  const failed = ios.indexOf('FAILED_FLOWS="${FAILED_FLOWS:+')
+  const saw = ios.indexOf('saw "$NAME"', failed)
+  expect(saw).toBeGreaterThan(failed)
+  expect(saw).toBeLessThan(ios.indexOf('describe-screen.js "Screen after $NAME failed"'))
+  expect(ios.indexOf('steps "$NAME"', saw)).toBeGreaterThan(saw)
+})
+
+it('a flow that passed only after a retry says so, on both phones', () => {
+  // Dec 20 2026 (#723, run 50642710642): 02-guest-event-link took twice its usual time and the log said "[Passed]".
+  for (const p of ['e2e/ios/run.sh', 'e2e/android/run.sh']) {
+    const src = read(p)
+    expect(src).toContain('node e2e/mobile/retried.mjs')
+    expect(src).toMatch(/::warning title=.*passed only after a retry::/)
+    expect(src).toMatch(/all flows passed.*\$\{LATE_FLOWS:\+/)
+  }
+  // Every pass on iPhone goes through the check, the second run of a flow included.
+  expect(read('e2e/ios/run.sh')).not.toMatch(/run_flow "\$NAME" && continue/)
 })
 
 it('an iPhone run where no flow ran is a failure, not "all flows passed"', () => {

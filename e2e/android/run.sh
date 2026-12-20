@@ -79,7 +79,9 @@ fi
 # One flow at a time, so a failure is described while its own screen is still showing (#723: run
 # together, the Events header failed every night from Dec 9 2026 and the log described the sign-up
 # screen of whichever flow ran last).
+# A flow that passed only because a step was tried again says so (#723, e2e/mobile/retried.mjs).
 FAILED_FLOWS=""
+LATE_FLOWS=""
 for FLOW in e2e/android/flows/0*.yaml; do
   NAME=$(basename "$FLOW" .yaml)
   if ! maestro test "$FLOW" --exclude-tags ios-only -e EVENT_ID="$EVENT_ID" --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME" 2>&1 | tee "$OUT/$NAME.log"; then
@@ -89,6 +91,10 @@ for FLOW in e2e/android/flows/0*.yaml; do
       for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
     ' "$OUT/report-$NAME.xml" 2>/dev/null | tee -a "$SUMMARY" || true
     describe "After $NAME failed"
+  elif LINE=$(node e2e/mobile/retried.mjs "$OUT/$NAME"); then
+    LATE_FLOWS="${LATE_FLOWS:+$LATE_FLOWS, }$NAME"
+    note "- $NAME passed only after a retry: $LINE"
+    echo "::warning title=Android app: passed only after a retry::$NAME: $LINE"
   fi
 done
 if [ -n "$FAILED_FLOWS" ]; then
@@ -99,4 +105,4 @@ if [ -n "$FAILED_FLOWS" ]; then
   note "### Android app: a flow failed"
   fail flows "Failed: $FAILED_FLOWS"
 fi
-note "### Android app: all flows passed"
+note "### Android app: all flows passed${LATE_FLOWS:+ (only after a retry: $LATE_FLOWS)}"

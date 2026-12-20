@@ -32,6 +32,14 @@ const ASSERTION = [
   step('22:44:40.100', 'Assert that ".*Android open play.*" is visible RUNNING'),
   step('22:45:10.100', 'Assert that ".*Android open play.*" is visible FAILED'),
 ].join('\n')
+// A flow whose first try of a `retry` step failed, in Maestro 2.14.0's words (Orchestra.retryCommand).
+const LATE = [
+  ASSERTION,
+  '22:45:10.120 [ERROR] maestro.orchestra.Orchestra.retryCommand: Attempt 1 failed for retry command',
+  'maestro.MaestroException$AssertionFailure: Assertion is false: ".*Android open play.*" is visible',
+  '\tat maestro.orchestra.Orchestra.assertConditionCommand(Orchestra.kt:1)',
+  step('22:45:20.100', 'Assert that ".*Android open play.*" is visible COMPLETED'),
+].join('\n')
 
 test('both real logs name the link that never opened', () => {
   assert.equal(refusedLink(REFUSED), 'vteam://search')
@@ -70,6 +78,7 @@ function run(script, plan) {
   writeFileSync(join(dir, 'link.txt'), UNFINISHED)
   writeFileSync(join(dir, 'check.txt'), ASSERTION)
   writeFileSync(join(dir, 'refused.txt'), REFUSED)
+  writeFileSync(join(dir, 'late.txt'), LATE)
   put('maestro', `
 [ "$3" = test ] || exit 0
 echo "$*" >> "${dir}/calls"
@@ -79,6 +88,7 @@ HOW=$(echo "${plan.join(' ')}" | cut -d' ' -f$N)
 while [ $# -gt 0 ]; do [ "$1" = --test-output-dir ] && TO=$2; shift; done
 case "$HOW" in
   pass) exit 0 ;;
+  late) mkdir -p "$TO/logs"; cp "${dir}/late.txt" "$TO/logs/maestro.log"; echo "[Passed] a flow"; exit 0 ;;
   refused) cat "${dir}/refused.txt" ;;
   crash) mkdir -p "$TO/logs"; cp "${dir}/link.txt" "$TO/logs/maestro.log"; echo "App crashed (SIGABRT)" ;;
   *) mkdir -p "$TO/logs"; cp "${dir}/$HOW.txt" "$TO/logs/maestro.log"; echo "[Failed] a flow" ;;
@@ -120,6 +130,17 @@ test('run.sh: twice is the environment, and a check that fails the second time s
   const then = run('e2e/ios/run.sh', ['link', 'check'])
   assert.deepEqual([then.ok, then.tries], [false, 2])
   assert.match(then.output, /failure=flows\ndetail=Failed: 02-guest-event-link-again\n/)
+})
+
+test('run.sh says when a flow passed only after a retry, and stays green', () => {
+  const late = run('e2e/ios/run.sh', ['late'])
+  assert.equal(late.ok, true, late.log)
+  assert.match(late.log, /::warning title=.*::02-guest-event-link: 1 failed try inside it \(22:45:10 Assertion is false/)
+  assert.match(late.log, /all flows passed \(6 run in all; only after a retry: 02-guest-event-link\)/)
+  assert.match(late.log, /What 02-guest-event-link saw[\s\S]*Steps of 02-guest-event-link[\s\S]*Attempt 1 failed for retry command/)
+  const again = run('e2e/ios/run.sh', ['link', 'late'])
+  assert.match(again.log, /only after a retry: 02-guest-event-link-again\)/)
+  assert.doesNotMatch(run('e2e/ios/run.sh', ['pass']).log, /only after a retry/)
 })
 
 test('shots.sh takes a folder once more only when a link never opened', () => {
