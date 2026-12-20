@@ -1,5 +1,5 @@
 import { devices, expect, test, type Page } from '@playwright/test'
-import { E2E_BASE_URL as BASE_URL, E2E_TITLE_PREFIX } from './env'
+import { E2E_BASE_URL as BASE_URL, E2E_RUN_TAG } from './env'
 import { signInE2eClient } from './eventsFixtures'
 
 // On a phone browser, going back to the Profile tab used to land at the top:
@@ -82,7 +82,9 @@ function feedOffset(page: Page): Promise<number> {
 test.describe('Events keeps its place after going back (#254)', () => {
   // Its own games, so the feed is always tall enough to scroll, whatever else is on beta right
   // now (Dec 3 2026: with two cards per row and a quiet beta, the feed didn't scroll at all).
-  // Deleted by id afterwards: other specs in the run share the title prefix.
+  // Its own prefix: this shard runs beside the events shard, whose cleanup deletes every
+  // `[e2e <tag>]` game of the run (Dec 19 2026: it ran 2 s into these tests).
+  const PREFIX = `[e2e-scroll ${E2E_RUN_TAG}]`
   let seeded: string[] = []
   test.beforeAll(async () => {
     const { supabase, userId } = await signInE2eClient()
@@ -92,7 +94,7 @@ test.describe('Events keeps its place after going back (#254)', () => {
       d.setDate(d.getDate() + 20 + Math.floor(i / 2))
       d.setHours(9 + (i % 2) * 8, 0, 0, 0)
       return {
-        title: `${E2E_TITLE_PREFIX} Scroll ${i + 1}`, description: 'Ephemeral e2e fixture — safe to ignore.',
+        title: `${PREFIX} Scroll ${i + 1}`, description: 'Ephemeral e2e fixture — safe to ignore.',
         location: 'E2E Gym', event_date: d.toISOString(), duration_minutes: 90, max_attendees: 12, created_by: userId,
       }
     })
