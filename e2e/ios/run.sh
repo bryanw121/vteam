@@ -3,7 +3,8 @@
 # Release build, warms it up and runs the same Maestro flows as Android (e2e/android/flows). On a
 # failure it writes the visible screen to the job summary. Sets `failure` in $GITHUB_OUTPUT:
 # `crash` when the app itself crashed (#723, e2e/mobile/crash.mjs: never the environment, never
-# retried), `environment` when the app never reached Events in warm-up, `flows` when a flow failed;
+# retried), `environment` when the app never reached Events in warm-up or the simulator twice didn't
+# open a flow's link (e2e/mobile/link-stuck.mjs; no other failed flow is tried again), `flows` when a flow failed;
 # and `detail`, the line the job's error shows.
 set -uo pipefail
 
@@ -59,12 +60,27 @@ if ! maestro --device "$UDID" test e2e/android/flows/_warmup.yaml --test-output-
   fail environment
 fi
 
+run_flow() { # <name>; runs $FLOW
+  SINCE=$(date '+%Y-%m-%d %H:%M:%S')
+  maestro --device "$UDID" test "$FLOW" --exclude-tags android-only -e EVENT_ID="$EVENT_ID" \
+    --format junit --output "$OUT/report-$1.xml" --test-output-dir "$OUT/$1" 2>&1 | tee "$OUT/$1.log"
+}
+# The link the simulator never opened, when that is what ended this flow. A crash is never that.
+link_stuck() { # <name>
+  local link
+  link=$(node e2e/mobile/link-stuck.mjs "$OUT/$1" "$OUT/$1.log") || return 1
+  sleep 5 # the crash report is written a moment after the crash
+  crashed "$OUT/$1.log" >/dev/null && return 1
+  echo "$link"
+}
+
 # One flow at a time, so a failure is described (screen and app log, in the job log) while its
 # screen is still showing: run together, the description was of whichever flow ran last (Dec 4 2026).
 # ONLY_FLOW and TIMES (the workflow's inputs) run one flow many times on one build: a flow that fails
 # now and then needs many tries to catch, and the build alone takes half an hour (#723).
 FAILED=0
 FAILED_FLOWS=""
+STUCK_FLOWS=""
 RAN=0
 for FLOW in e2e/android/flows/0*.yaml; do
   case "$(basename "$FLOW" .yaml)" in "${ONLY_FLOW:-}"*) ;; *) continue ;; esac
@@ -72,31 +88,38 @@ for FLOW in e2e/android/flows/0*.yaml; do
     RAN=$((RAN + 1))
     NAME=$(basename "$FLOW" .yaml)
     [ "${TIMES:-1}" -gt 1 ] && NAME="$NAME-try$TRY"
-    SINCE=$(date '+%Y-%m-%d %H:%M:%S')
-    if ! maestro --device "$UDID" test "$FLOW" --exclude-tags android-only -e EVENT_ID="$EVENT_ID" \
-        --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME" 2>&1 | tee "$OUT/$NAME.log"; then
-      FAILED=1
-      FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
-      node -e '
-        const x = require("fs").readFileSync(process.argv[1], "utf8")
-        for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
-      ' "$OUT/report-$NAME.xml" | tee -a "$SUMMARY" 2>/dev/null || true
-      # What the flow itself was reading, before a fresh Maestro looks: the two can differ
-      # (02-guest-event-link, Dec 18 2026: the game page was up and the flow never saw it).
-      echo "::group::What $NAME saw"
-      xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --predicate 'process CONTAINS "maestro-driver"' --style compact > "$OUT/$NAME-driver.txt" 2>/dev/null || true
-      node e2e/mobile/flow-saw.mjs "$OUT/$NAME" "$OUT/$NAME-driver.txt" | tee -a "$SUMMARY" || true
-      echo "::endgroup::"
-      echo "::group::Screen and app log after $NAME failed"
-      maestro --device "$UDID" hierarchy 2>/dev/null | node e2e/ios/describe-screen.js "Screen after $NAME failed" | tee -a "$SUMMARY"
-      xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "VTeam"' --style compact 2>/dev/null | tail -30
-      echo "::endgroup::"
-      # Each step with its time: the screen above is read by a fresh Maestro, after the flow gave up, so
-      # it can show what the flow never saw (02-guest-event-link, Dec 16 2026).
-      echo "::group::Steps of $NAME"
-      node e2e/mobile/flow-saw.mjs steps "$OUT/$NAME" || true
-      echo "::endgroup::"
+    run_flow "$NAME" && continue
+    if LINK=$(link_stuck "$NAME"); then
+      note "- $NAME: the simulator didn't open $LINK (no check failed); running the flow once more"
+      NAME="$NAME-again"
+      run_flow "$NAME" && continue
+      if LINK=$(link_stuck "$NAME"); then
+        note "- $NAME: the simulator didn't open $LINK again"
+        STUCK_FLOWS="${STUCK_FLOWS:+$STUCK_FLOWS, }$NAME ($LINK)"
+        continue
+      fi
     fi
+    FAILED=1
+    FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
+    node -e '
+      const x = require("fs").readFileSync(process.argv[1], "utf8")
+      for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
+    ' "$OUT/report-$NAME.xml" | tee -a "$SUMMARY" 2>/dev/null || true
+    # What the flow itself was reading, before a fresh Maestro looks: the two can differ
+    # (02-guest-event-link, Dec 18 2026: the game page was up and the flow never saw it).
+    echo "::group::What $NAME saw"
+    xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --predicate 'process CONTAINS "maestro-driver"' --style compact > "$OUT/$NAME-driver.txt" 2>/dev/null || true
+    node e2e/mobile/flow-saw.mjs "$OUT/$NAME" "$OUT/$NAME-driver.txt" | tee -a "$SUMMARY" || true
+    echo "::endgroup::"
+    echo "::group::Screen and app log after $NAME failed"
+    maestro --device "$UDID" hierarchy 2>/dev/null | node e2e/ios/describe-screen.js "Screen after $NAME failed" | tee -a "$SUMMARY"
+    xcrun simctl spawn "$UDID" log show --last 2m --predicate 'process == "VTeam"' --style compact 2>/dev/null | tail -30
+    echo "::endgroup::"
+    # Each step with its time: the screen above is read by a fresh Maestro, after the flow gave up, so
+    # it can show what the flow never saw (02-guest-event-link, Dec 16 2026).
+    echo "::group::Steps of $NAME"
+    node e2e/mobile/flow-saw.mjs steps "$OUT/$NAME" || true
+    echo "::endgroup::"
   done
 done
 # A mistyped `flow` or `times` runs nothing, which must not read as "all flows passed".
@@ -104,12 +127,19 @@ if [ "$RAN" = 0 ]; then
   note "### iPhone app: no flow ran (flow '${ONLY_FLOW:-}', times '${TIMES:-1}')"
   fail flows "No flow ran: no file in e2e/android/flows starts with '${ONLY_FLOW:-}', or times is not 1 or more"
 fi
-if [ "$FAILED" = 1 ]; then
+if [ "$FAILED" = 1 ] || [ -n "$STUCK_FLOWS" ]; then
+  DURING="$FAILED_FLOWS${STUCK_FLOWS:+${FAILED_FLOWS:+, }$STUCK_FLOWS}"
   if CRASH=$(crashed "$OUT"/0*.log); then
-    note "### iPhone app: CRASH, $CRASH (during $FAILED_FLOWS)"
-    fail crash "$CRASH, during $FAILED_FLOWS"
+    note "### iPhone app: CRASH, $CRASH (during $DURING)"
+    fail crash "$CRASH, during $DURING"
   fi
+fi
+if [ "$FAILED" = 1 ]; then
   note "### iPhone app: a flow failed"
-  fail flows "Failed: $FAILED_FLOWS"
+  fail flows "Failed: $FAILED_FLOWS${STUCK_FLOWS:+. Links the simulator never opened, twice: $STUCK_FLOWS}"
+fi
+if [ -n "$STUCK_FLOWS" ]; then
+  note "### iPhone app: environment, the simulator didn't open a link"
+  fail environment "The simulator didn't open the link, twice in a row: $STUCK_FLOWS"
 fi
 note "### iPhone app: all flows passed ($RAN run in all)"
