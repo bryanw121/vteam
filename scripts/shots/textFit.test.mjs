@@ -92,6 +92,22 @@ test('split words, words over words, words off their tile and off the side each 
   for (const rule of Object.keys(counts)) assert.ok(TEXT_FIT_RULES[rule], rule)
 })
 
+// Dec 19 2026: zero findings, and at Largest the court card's pill still cut "Purple: 2 wins in a row".
+test('words against the edge of their tile count once each, however far (#605)', () => {
+  const { counts, examples } = judgeTextFit({
+    clamped: [], spills: [],
+    atEdge: [
+      { text: 'Purple: 2 wins in a row', how: "cut by its tile's round corner (8px)" },
+      { text: 'Purple: 2 wins in a row', how: "cut by its tile's round corner (2px)" },
+      { text: 'Undo', how: 'touching the side of its tile' },
+    ],
+    docWidth: 320, viewportWidth: 320,
+  })
+  assert.deepEqual(counts, { 'text-at-edge': 2 })
+  assert.equal(examples['text-at-edge'][1], '"Undo" touching the side of its tile')
+  assert.ok(TEXT_FIT_RULES['text-at-edge'])
+})
+
 test('only the previews kept on purpose may end in "…" (#605)', () => {
   const measured = id => judgeTextFit({ clamped: [{ text: 'Could you help run the clinic', id }], spills: [], docWidth: 320, viewportWidth: 320 }).counts
   for (const id of KEPT_PREVIEWS) assert.deepEqual(measured(id), {})

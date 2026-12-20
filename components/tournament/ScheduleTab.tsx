@@ -3,7 +3,7 @@ import { ScrollView, TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import type { RefreshControlProps } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { shared, theme } from '../../constants'
+import { TITLE_TEXT_SCALE, shared, theme } from '../../constants'
 import { Button } from '../Button'
 import type { Tournament, TournamentTeam, TournamentTeamWithRoster } from '../../types'
 import type { ScheduleConfig, TournamentMatchRow } from '../../types'
@@ -133,7 +133,7 @@ export function ScheduleTab(p: Props) {
                 )}
               </View>
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-                <Text style={{ flex: 1, fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: wonBy(match.team_a_id) === false ? theme.colors.subtext : theme.colors.text, letterSpacing: -0.2 }}>
+                <Text maxFontSizeMultiplier={TITLE_TEXT_SCALE} style={{ flex: 1, minWidth: 0, fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: wonBy(match.team_a_id) === false ? theme.colors.subtext : theme.colors.text, letterSpacing: -0.2 }}>
                   {teamName(match.team_a_id)}
                 </Text>
                 <View style={{ paddingHorizontal: 10, paddingVertical: 4, borderRadius: 8, backgroundColor: isDone ? theme.colors.border : 'transparent', minWidth: 40, alignItems: 'center' }}>
@@ -141,7 +141,7 @@ export function ScheduleTab(p: Props) {
                     {isDone ? setsWonLabel(match) : 'vs'}
                   </Text>
                 </View>
-                <Text style={{ flex: 1, fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: wonBy(match.team_b_id) === false ? theme.colors.subtext : theme.colors.text, letterSpacing: -0.2, textAlign: 'right' }}>
+                <Text maxFontSizeMultiplier={TITLE_TEXT_SCALE} style={{ flex: 1, minWidth: 0, fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: wonBy(match.team_b_id) === false ? theme.colors.subtext : theme.colors.text, letterSpacing: -0.2, textAlign: 'right' }}>
                   {teamName(match.team_b_id)}
                 </Text>
               </View>
