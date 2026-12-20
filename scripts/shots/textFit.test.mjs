@@ -110,6 +110,13 @@ test('no accepted cut-off, spilling or covered text is left, at any size (#605)'
   assert.deepEqual(left.map(([screen]) => screen), [], 'let the text wrap (useWrappingRow in components/ui/Text) instead of accepting a finding')
 })
 
+// Players' screens reached zero for every rule on Dec 19 2026; only the admins' metrics tables are left.
+test('nothing is accepted on a screen players see, at any size (#605)', () => {
+  const { _notes, ...screens } = JSON.parse(readFileSync('scripts/shots/text-fit-baseline.json', 'utf8'))
+  const left = Object.keys(screens).filter(s => !s.startsWith('admin-metrics'))
+  assert.deepEqual(left, [], 'let the words wrap (useWrappingRow, minWidth: 0 beside flex: 1, maxWidth 100% on a pill) instead of accepting a finding')
+})
+
 // The four rules of Dec 19 2026 start with a baseline at the biggest sizes only.
 test('nothing at all is accepted at Small, Default or Large (#605)', () => {
   const { _notes, ...screens } = JSON.parse(readFileSync('scripts/shots/text-fit-baseline.json', 'utf8'))

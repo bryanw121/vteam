@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react'
 import { Image, Pressable, ScrollView, View } from 'react-native'
-import { Text } from '../../../../components/ui/Text'
+import { Text, useWrappingRow } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect } from 'expo-router'
@@ -24,6 +24,8 @@ function displayName(p: { first_name: string | null; last_name: string | null; u
 export default function SilencedPeopleScreen() {
   const { entries, loading, refresh, unsilenceUser } = useSilencedUsers()
   const offline = useNeedsConnection()
+  // Unblock drops under the person when big text leaves no room beside them (#605).
+  const wraps = useWrappingRow(100, 44 + theme.spacing.md)
   const [refreshing, setRefreshing] = React.useState(false)
 
   useFocusEffect(
@@ -72,7 +74,7 @@ export default function SilencedPeopleScreen() {
               return (
                 <View
                   key={row.silenced_user_id}
-                  style={{
+                  style={[{
                     flexDirection: 'row',
                     alignItems: 'center',
                     paddingHorizontal: theme.spacing.md,
@@ -80,36 +82,38 @@ export default function SilencedPeopleScreen() {
                     gap: theme.spacing.md,
                     borderBottomWidth: last ? 0 : 1,
                     borderBottomColor: theme.colors.border,
-                  }}
+                  }, wraps.row]}
                 >
-                  <View style={{
-                    width: 44, height: 44, borderRadius: 22,
-                    backgroundColor: theme.colors.border,
-                    overflow: 'hidden',
-                    alignItems: 'center', justifyContent: 'center',
-                  }}>
-                    {uri ? (
-                      <Image source={{ uri }} style={{ width: 44, height: 44 }} />
-                    ) : (
-                      <Ionicons name="person" size={22} color={theme.colors.subtext} />
-                    )}
-                  </View>
-                  <View style={{ flex: 1, minWidth: 0 }}>
-                    <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text }}>
-                      {displayName(p)}
-                    </Text>
-                    {p?.username ? (
-                      <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>
-                        @{p.username}
+                  <View style={[{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, minWidth: 0 }, wraps.words]}>
+                    <View style={{
+                      width: 44, height: 44, borderRadius: 22,
+                      backgroundColor: theme.colors.border,
+                      overflow: 'hidden',
+                      alignItems: 'center', justifyContent: 'center',
+                    }}>
+                      {uri ? (
+                        <Image source={{ uri }} style={{ width: 44, height: 44 }} />
+                      ) : (
+                        <Ionicons name="person" size={22} color={theme.colors.subtext} />
+                      )}
+                    </View>
+                    <View style={{ flex: 1, minWidth: 0 }}>
+                      <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text }}>
+                        {displayName(p)}
                       </Text>
-                    ) : null}
+                      {p?.username ? (
+                        <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>
+                          @{p.username}
+                        </Text>
+                      ) : null}
+                    </View>
                   </View>
                   <Pressable
                     onPress={() => { void unsilenceUser(row.silenced_user_id) }}
                     disabled={offline}
                     accessibilityRole="button"
                     testID="unblock"
-                    style={({ pressed }) => [UNBLOCK_HIT, { opacity: offline ? 0.5 : pressed ? 0.75 : 1 }]}
+                    style={({ pressed }) => [UNBLOCK_HIT, { marginLeft: 'auto', opacity: offline ? 0.5 : pressed ? 0.75 : 1 }]}
                   >
                     <View style={{
                       paddingVertical: theme.spacing.sm,

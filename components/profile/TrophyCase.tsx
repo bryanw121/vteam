@@ -73,7 +73,7 @@ export function TrophyCase({ trophies = [], own = false }: Props) {
 
 const styles = StyleSheet.create({
   wrap: { marginTop: theme.spacing.lg },
-  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: theme.spacing.sm },
+  head: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 6, marginBottom: theme.spacing.sm },
   title: { fontFamily: theme.fonts.display, fontSize: theme.font.size.lg, color: theme.colors.text },
   counts: { flexDirection: 'row', gap: 6 },
   count: {

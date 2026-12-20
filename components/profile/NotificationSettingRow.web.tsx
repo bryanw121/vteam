@@ -1,7 +1,7 @@
 import React from 'react'
 import { Pressable, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { shared, theme } from '../../constants'
 import type { NotificationSettingRowProps } from '../../types'
 
@@ -16,9 +16,11 @@ const KNOB = 20
  * the right is a picture of the state, the same purple-and-white as the native switch.
  */
 export function NotificationSettingRow({ label, subtitle, value, disabled, onValueChange, testID, icon, iconColor = theme.colors.primaryText }: NotificationSettingRowProps) {
+  // The switch drops under the words when big text leaves no room beside them (#605).
+  const wraps = useWrappingRow(100, icon ? 40 + theme.spacing.md : 0)
   return (
     <Pressable
-      style={[shared.settingRow, disabled ? { opacity: 0.5 } : null]}
+      style={[shared.settingRow, wraps.row, disabled ? { opacity: 0.5 } : null]}
       onPress={() => onValueChange(!value)}
       // Pressable sets aria-disabled from this; an aria-disabled of our own was dropped (#556).
       disabled={disabled}
@@ -27,19 +29,21 @@ export function NotificationSettingRow({ label, subtitle, value, disabled, onVal
       aria-label={label}
       testID={testID}
     >
-      {icon ? (
-        <View style={[shared.settingRowIcon, { backgroundColor: iconColor + '1F' }]}>
-          <Ionicons name={icon} size={18} color={iconColor} />
+      <View style={[{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, minWidth: 0 }, wraps.words]}>
+        {icon ? (
+          <View style={[shared.settingRowIcon, { backgroundColor: iconColor + '1F' }]}>
+            <Ionicons name={icon} size={18} color={iconColor} />
+          </View>
+        ) : null}
+        <View style={{ flex: 1 }}>
+          <Text style={shared.settingRowLabel}>{label}</Text>
+          {subtitle ? <Text style={[shared.captionStrong, { marginTop: 2 }]}>{subtitle}</Text> : null}
         </View>
-      ) : null}
-      <View style={{ flex: 1 }}>
-        <Text style={shared.settingRowLabel}>{label}</Text>
-        {subtitle ? <Text style={[shared.captionStrong, { marginTop: 2 }]}>{subtitle}</Text> : null}
       </View>
       <View
         aria-hidden
         style={{
-          width: TRACK_W, height: TRACK_H, borderRadius: TRACK_H / 2, padding: (TRACK_H - KNOB) / 2,
+          marginLeft: 'auto', width: TRACK_W, height: TRACK_H, borderRadius: TRACK_H / 2, padding: (TRACK_H - KNOB) / 2,
           backgroundColor: value ? theme.colors.primary : theme.colors.border,
           alignItems: value ? 'flex-end' : 'flex-start',
         }}

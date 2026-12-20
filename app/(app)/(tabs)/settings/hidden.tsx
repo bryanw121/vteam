@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react'
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native'
-import { Text } from '../../../../components/ui/Text'
+import { Text, useWrappingRow } from '../../../../components/ui/Text'
 import { EmptyState, ScreenState } from '../../../../components/ui'
 import { useUserSettings } from '../../../../hooks/useUserSettings'
 import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
@@ -23,6 +23,8 @@ export default function HiddenFeedScreen() {
   const { isLoading, error } = useUserSettings()
   const { entries, unhide, restore } = useHiddenFeed()
   const offline = useNeedsConnection()
+  // Unhide drops under the name when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(100)
   const visible = useMemo(() => pruneHidden(entries), [entries])
   const groups = HIDDEN_FEED_GROUPS
     .map(group => ({ ...group, rows: visible.filter(e => e.kind === group.kind) }))
@@ -58,10 +60,10 @@ export default function HiddenFeedScreen() {
                       {group.rows.map((row, idx) => (
                         <View
                           key={`${row.kind}|${row.key}`}
-                          style={[styles.row, idx < group.rows.length - 1 && styles.rowDivider]}
+                          style={[styles.row, wraps.row, idx < group.rows.length - 1 && styles.rowDivider]}
                           testID="hidden-feed-row"
                         >
-                          <View style={styles.rowText}>
+                          <View style={[styles.rowText, wraps.words]}>
                             <Text style={styles.rowLabel}>{row.label}</Text>
                             {row.kind === 'item' && row.until ? (
                               <Text style={shared.caption}>{formatEventDate(row.until)}</Text>
@@ -73,7 +75,7 @@ export default function HiddenFeedScreen() {
                             accessibilityRole="button"
                             accessibilityLabel={`Unhide ${row.label}`}
                             hitSlop={6}
-                            style={({ pressed }) => [UNHIDE_HIT, pressed && styles.pressed, offline && shared.buttonDisabled]}
+                            style={({ pressed }) => [UNHIDE_HIT, styles.rowAction, pressed && styles.pressed, offline && shared.buttonDisabled]}
                             testID="hidden-feed-unhide"
                           >
                             <View style={styles.unhide}><Text style={styles.unhideLabel}>Unhide</Text></View>
@@ -123,7 +125,8 @@ const styles = StyleSheet.create({
     minHeight: 56,
   },
   rowDivider: { borderBottomWidth: 1, borderBottomColor: theme.colors.border },
-  rowText: { flex: 1, minWidth: 0, gap: 2 },
+  rowText: { minWidth: 0, gap: 2 },
+  rowAction: { marginLeft: 'auto' },
   rowLabel: { fontSize: theme.font.size.md, fontWeight: theme.font.weight.semibold, color: theme.colors.text },
   unhide: {
     paddingVertical: theme.spacing.sm,
