@@ -14,6 +14,9 @@ export type FreeAgent = Omit<Tables<'program_free_agents'>, 'want' | 'positions'
   profiles: FreeAgentProfile | null
 }
 
+/** How many players are looking for a team in one outside program (#304). */
+export type FreeAgentCount = { program_id: string; n: number }
+
 /** The I'm looking form. */
 export type FreeAgentDraft = { want: FreeAgentWant; positions: VolleyballPosition[]; note: string }
 

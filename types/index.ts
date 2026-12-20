@@ -2778,6 +2778,9 @@ export type SessionCheckResult = {
   checkedAt?: string
 }
 
+/** What a `?session=<id>` link found (#348): `missing` once nothing can be shown for it. */
+export type OutsideSessionLookup = { session: ExternalSession | null; loading: boolean; missing: boolean }
+
 /** What to do with a tap on an outside session's sign-up link. */
 export type SessionLinkDecision =
   | { action: 'open' }
