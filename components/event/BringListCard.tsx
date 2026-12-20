@@ -26,7 +26,7 @@ const STATUS_STYLE = { ok: shared.bringStatusOk, need: shared.bringStatusNeed, m
  */
 export function BringListCard({ items, viewer, pending, onClaim, onRelease, onSignIn }: Props) {
   // The button drops under the item when big text leaves no room beside it (#605).
-  const wraps = useWrappingRow(60)
+  const wraps = useWrappingRow(84)
   if (items.length === 0) return null
   const { covered, total } = bringCoverage(items)
   const anyMine = items.some(i => bringItemAction(i, viewer).kind === 'release')

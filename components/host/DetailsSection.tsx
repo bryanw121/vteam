@@ -46,7 +46,7 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
     <>
       {/* ── Price: Free | Squarespace | Venmo (#448) ── */}
       <FormField label={PAY_FORM_COPY.priceHeading}>
-        <View style={[shared.segments, { marginTop: 4 }]} accessibilityRole="radiogroup" aria-label={PAY_FORM_COPY.priceHeading}>
+        <View style={[shared.segments, shared.segmentsFit, { marginTop: 4 }]} accessibilityRole="radiogroup" aria-label={PAY_FORM_COPY.priceHeading}>
           {(['free', 'squarespace', 'venmo'] as const).map(m => (
             <Pressable
               key={m}
@@ -54,7 +54,7 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
               onPress={() => pay.setMode(m)}
               accessibilityRole="radio"
               aria-checked={pay.mode === m}
-              style={[shared.segment, pay.mode === m && shared.segmentOn]}
+              style={[shared.segment, shared.segmentFit, pay.mode === m && shared.segmentOn]}
             >
               <Text style={[shared.segmentText, pay.mode === m && shared.segmentTextOn]}>{PAY_FORM_COPY.modes[m]}</Text>
             </Pressable>

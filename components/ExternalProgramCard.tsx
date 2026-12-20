@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { shared, theme, COMPACT_TEXT_SCALE } from '../constants'
+import { shared, theme, COMPACT_TEXT_SCALE, TIGHT_TEXT_SCALE, TITLE_TEXT_SCALE } from '../constants'
 import { venueColor } from '../utils/venueColor'
 import { TimePill } from './ui'
 import { openExternalUrl } from '../lib/openExternalUrl'
@@ -75,13 +75,13 @@ function ExternalProgramCardInner({ program: p, compact = false, menuInset = fal
         </View>
       )}
       <View style={shared.externalBody}>
-        <Text style={[shared.externalKicker, menuInset && { paddingRight: 36 }]}>{programKicker(p)}</Text>
+        <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={[shared.externalKicker, menuInset && { paddingRight: 36 }]}>{programKicker(p)}</Text>
         {p.kind === 'tournament' && !compact ? (
           <View style={{ marginBottom: 4 }}>
             <TimePill label="All day" accessibilityLabel="All day" />
           </View>
         ) : null}
-        <Text style={shared.externalTitle}>{p.title}</Text>
+        <Text style={shared.externalTitle} maxFontSizeMultiplier={TITLE_TEXT_SCALE}>{p.title}</Text>
         {where ? <Text style={shared.externalMeta}>{where}</Text> : null}
         {/* The days it's on, always: a tournament list isn't tied to the selected day. */}
         {when ? (

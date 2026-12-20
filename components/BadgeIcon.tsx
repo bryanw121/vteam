@@ -1,11 +1,12 @@
 import React from 'react'
 import { View, Image } from 'react-native'
-import { Text } from './ui/Text'
+import { Text, useScaledFontSize } from './ui/Text'
 import { LinearGradient } from 'expo-linear-gradient'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { badgeTierLabel, BADGE_CATEGORY_GRADIENTS, type BadgeDef } from '../constants/badges'
 import { BADGE_ARTWORK } from '../constants/badgeArtwork'
 import { theme } from '../constants/theme'
+import { TITLE_TEXT_SCALE } from '../constants/textSize'
 import { useBadgeArt } from '../hooks/useBadgeArt'
 
 type Props = {
@@ -23,7 +24,12 @@ const FRAME: Record<'sm' | 'lg', number> = { sm: 58, lg: 96 }
 const ICON:  Record<'sm' | 'lg', number> = { sm: 24, lg: 42 }
 const GAP:   Record<'sm' | 'lg', number> = { sm: 9,  lg: 12 }
 const LABEL_LINE = 14
+/** Room for the longest word of a badge's name ("Tournament") at Default, so it never splits (#605). */
+const LABEL_W = 64
 const LABEL_H    = LABEL_LINE * 2
+
+/** A labelled badge's width at the text size in use; the grids that draw them count on it. */
+export const useBadgeLabelWidth = () => useScaledFontSize(LABEL_W, TITLE_TEXT_SCALE)
 
 // ─── BadgeIcon ────────────────────────────────────────────────────────────────
 export function BadgeIcon({ def, tier, size = 'sm', showLabel = false, slotNumber }: Props) {
@@ -31,6 +37,7 @@ export function BadgeIcon({ def, tier, size = 'sm', showLabel = false, slotNumbe
   const fs       = FRAME[size]
   const iconSize = ICON[size]
   const gap      = GAP[size]
+  const labelWidth = useBadgeLabelWidth()
   const r        = fs / 2
 
   const [topColor, bottomColor] = BADGE_CATEGORY_GRADIENTS[def.type] ?? [theme.colors.subtext, theme.colors.subtextStrong]
@@ -121,6 +128,7 @@ export function BadgeIcon({ def, tier, size = 'sm', showLabel = false, slotNumbe
       {/* ── Label ── */}
       {showLabel && (
         <Text
+          maxFontSizeMultiplier={TITLE_TEXT_SCALE}
           style={{
             minHeight: LABEL_H,
             fontSize: theme.font.size.xs,
@@ -128,7 +136,7 @@ export function BadgeIcon({ def, tier, size = 'sm', showLabel = false, slotNumbe
             color: earned ? theme.colors.text : theme.colors.subtext,
             textAlign: 'center',
             lineHeight: LABEL_LINE,
-            width: fs - 4,
+            width: labelWidth,
           }}
         >
           {label}

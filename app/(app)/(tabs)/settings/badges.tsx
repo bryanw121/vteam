@@ -16,7 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusRefetch } from '../../../../lib/query'
 import { useSession } from '../../../../contexts/session'
-import { BadgeIcon } from '../../../../components/BadgeIcon'
+import { BadgeIcon, useBadgeLabelWidth } from '../../../../components/BadgeIcon'
 import { BorderSwatch } from '../../../../components/profile/BorderSwatch'
 import { badgesKey, useBadges } from '../../../../hooks/useBadges'
 import { myProfileKey, useMyProfile } from '../../../../hooks/useMyProfile'
@@ -43,7 +43,11 @@ export default function BadgesScreen() {
 
   const { width } = useWindowDimensions()
   const insets = useSafeAreaInsets()
-  const cols = width >= BREAKPOINTS.sidebar ? 6 : 4
+  // As many columns as whole badge names fit (#605): fewer on a 320-px phone and with big text.
+  const cell = useBadgeLabelWidth() + theme.spacing.xs * 2
+  const [gridWidth, setGridWidth] = useState(0)
+  const room = gridWidth || (width >= BREAKPOINTS.sidebar ? Infinity : width - theme.spacing.lg * 4)
+  const cols = Math.max(1, Math.min(width >= BREAKPOINTS.sidebar ? 6 : 4, Math.floor(room / cell)))
 
   const { userId } = useSession()
   const { badges, loading, fetchBadges } = useBadges()
@@ -142,7 +146,7 @@ export default function BadgesScreen() {
             </Text>
           </View>
 
-          <View testID="badges-grid" style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
+          <View testID="badges-grid" onLayout={e => setGridWidth(e.nativeEvent.layout.width)} style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
             {BADGE_DEFINITIONS.map(def => {
               const badge = badges.find(b => b.badge_type === def.type)
               const isSelected = detailDef?.type === def.type

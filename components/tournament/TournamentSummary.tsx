@@ -1,7 +1,7 @@
 import React from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { TimePill } from '../ui'
 import { IconTile } from '../ui/FactRow'
 import { openInMaps } from '../../lib/openInMaps'
@@ -35,16 +35,17 @@ export function TournamentFacts({ tournament, registeredTeams, champion }: { tou
 
 export function TournamentWhenWhere({ tournament, now }: { tournament: Tournament; now: number }) {
   const when = tournamentWhen(tournament, now)
+  const wraps = useWrappingRow(110, 28)
   const place = tournament.location?.trim() || null
   return (
-    <View style={shared.evPairRow}>
-      <View style={shared.evTile} testID="tournament-when">
+    <View style={[shared.evPairRow, wraps.row]}>
+      <View style={[shared.evTile, wraps.words]} testID="tournament-when">
         <IconTile icon="calendar" color={theme.colors.primaryText} label="When" />
         <Text style={shared.evTileMain}>{when.day}</Text>
         <TimePill label={when.time} testID="tournament-time" />
         {when.line && <Text style={shared.evTileSub} testID="tournament-when-line">{when.line}</Text>}
       </View>
-      <View style={shared.evTile} testID="tournament-where">
+      <View style={[shared.evTile, wraps.words]} testID="tournament-where">
         <IconTile icon="location" color={theme.colors.cool} label="Where" />
         <Text style={shared.evTileMain}>{place ?? 'To be announced'}</Text>
         {place && (

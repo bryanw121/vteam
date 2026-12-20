@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { KEPT_PREVIEWS, judgeTextFit, renderTextFitMarkdown, textSizesFrom, variantKey } from './lib/textFit.mjs'
+import { KEPT_PREVIEWS, TEXT_FIT_RULES, judgeTextFit, renderTextFitMarkdown, textSizesFrom, variantKey } from './lib/textFit.mjs'
 import { diffBaseline } from './lib/uiConsistency.mjs'
 
 test('reads every text size from constants/textSize.ts, in order', () => {
@@ -76,6 +76,22 @@ test('a chart label past its drawing is one finding per label (#707)', () => {
   assert.equal(examples['svg-text-cut'][0], '"Passing" past its drawing by 11px')
 })
 
+// Dec 19 2026: the baseline was empty and screenshots at Largest still showed these four.
+test('split words, words over words, words off their tile and off the side each count once (#605)', () => {
+  const { counts, examples } = judgeTextFit({
+    clamped: [], spills: [],
+    broken: [{ word: 'Messages', text: 'Messages' }, { word: 'Messages', text: 'Messages' }, { word: 'Thompson', text: 'Emma Thompson' }],
+    // The same two texts in either order are one finding.
+    overlaps: [{ text: 'Free', by: 'Squarespace' }, { text: 'Squarespace', by: 'Free' }],
+    offTile: [{ text: 'Directions', how: '28px wide' }, { text: 'Directions', how: '29px wide' }],
+    offScreen: [{ text: 'See all', by: 12 }],
+    docWidth: 320, viewportWidth: 320,
+  })
+  assert.deepEqual(counts, { 'word-broken': 2, 'text-overlap': 1, 'text-off-tile': 1, 'off-screen': 1 })
+  assert.equal(examples['word-broken'][1], '"Thompson" in "Emma Thompson"')
+  for (const rule of Object.keys(counts)) assert.ok(TEXT_FIT_RULES[rule], rule)
+})
+
 test('only the previews kept on purpose may end in "…" (#605)', () => {
   const measured = id => judgeTextFit({ clamped: [{ text: 'Could you help run the clinic', id }], spills: [], docWidth: 320, viewportWidth: 320 }).counts
   for (const id of KEPT_PREVIEWS) assert.deepEqual(measured(id), {})
@@ -92,4 +108,11 @@ test('no accepted cut-off, spilling or covered text is left, at any size (#605)'
   const done = ['text-clamped', 'text-spill', 'text-covered', 'page-overflow']
   const left = Object.entries(screens).filter(([, byVariant]) => Object.values(byVariant).some(counts => done.some(rule => counts[rule])))
   assert.deepEqual(left.map(([screen]) => screen), [], 'let the text wrap (useWrappingRow in components/ui/Text) instead of accepting a finding')
+})
+
+// The four rules of Dec 19 2026 start with a baseline at the biggest sizes only.
+test('nothing at all is accepted at Small, Default or Large (#605)', () => {
+  const { _notes, ...screens } = JSON.parse(readFileSync('scripts/shots/text-fit-baseline.json', 'utf8'))
+  const left = Object.entries(screens).flatMap(([screen, byVariant]) => Object.keys(byVariant).filter(v => /@(small|default|large)$/.test(v)).map(v => `${screen} ${v}`))
+  assert.deepEqual(left, [], 'most players use these sizes: fix the screen instead of accepting a finding')
 })

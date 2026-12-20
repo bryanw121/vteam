@@ -1,7 +1,7 @@
 import React from 'react'
 import { StyleSheet, TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
+import { Text, useWrappingRow } from '../ui/Text'
 import { theme } from '../../constants/theme'
 import { NOTIFICATION_ICONS, NOTIFICATION_ICON_FALLBACK } from '../../constants/notificationIcons'
 import { TONE_COLOR } from '../../constants/tones'
@@ -20,11 +20,13 @@ export function NotificationRow({ item, onPress, now, compact }: NotificationRow
   const unread = !item.read_at
   const kind = NOTIFICATION_ICONS[item.notification_type as NotificationType] ?? NOTIFICATION_ICON_FALLBACK
   const hue = TONE_COLOR[kind.tone]
+  // With big text the time and the dot go on their own line under the words (#605).
+  const wraps = useWrappingRow(100)
   const time = inboxTimeLabel(inboxActivityAt(item), now ?? Date.now())
   return (
     <TouchableOpacity
       onPress={() => onPress(item)}
-      style={[styles.row, unread && (compact ? styles.rowUnreadCompact : styles.rowUnread)]}
+      style={[styles.row, wraps.row, unread && (compact ? styles.rowUnreadCompact : styles.rowUnread)]}
       accessibilityRole="button"
       accessibilityLabel={`${unread ? 'Unread. ' : ''}${item.title}${time ? `, ${time}` : ''}`}
       testID={unread ? 'notification-row-unread' : 'notification-row'}
@@ -32,12 +34,12 @@ export function NotificationRow({ item, onPress, now, compact }: NotificationRow
       <View style={[styles.iconTile, { backgroundColor: hue + '1F' }]}>
         <Ionicons name={kind.icon} size={20} color={hue} />
       </View>
-      <View style={styles.main}>
+      <View style={[styles.main, wraps.words]}>
         <Text style={[styles.title, unread && styles.titleUnread]}>{item.title}</Text>
         <Text style={styles.body}>{inboxBody(item)}</Text>
         <NotificationCheerChips data={item.data} />
       </View>
-      <View style={styles.side}>
+      <View style={[styles.side, wraps.row && styles.sideUnder]}>
         <Text style={styles.time} testID="notification-time">{time}</Text>
         {unread ? <View style={styles.dot} accessibilityElementsHidden importantForAccessibility="no" /> : null}
       </View>
@@ -66,6 +68,7 @@ const styles = StyleSheet.create({
   titleUnread: { fontFamily: fonts.bodySemiBold },
   body: { fontFamily: fonts.body, fontSize: font.size.smd, color: colors.subtextStrong, marginTop: 2, lineHeight: 18 },
   side: { alignItems: 'flex-end', alignSelf: 'stretch', justifyContent: 'center', gap: spacing.xs + 2, flexShrink: 0 },
+  sideUnder: { alignSelf: 'center', marginLeft: 'auto', flexDirection: 'row', alignItems: 'center' },
   time: { fontFamily: fonts.bodyMedium, fontSize: font.size.sm, color: colors.subtext },
   dot: { width: 8, height: 8, borderRadius: 4, backgroundColor: colors.hot },
 })

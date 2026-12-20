@@ -1,5 +1,5 @@
 import { Pressable, View } from 'react-native'
-import { Text } from '../ui/Text'
+import { Text, useScaledFontSize } from '../ui/Text'
 import { ProfileAvatar } from '../ProfileAvatar'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../../constants/theme'
@@ -29,6 +29,7 @@ const SIZES = {
 /** One option in a profile-border picker. Driven entirely by `PROFILE_BORDERS` data. */
 export function BorderSwatch({ label, borderDef, selected, unlocked, onPress, size = 'sm', description, disabled = false, avatarUri = null }: Props) {
   const dim = SIZES[size]
+  const hintWidth = useScaledFontSize(72)
   const outer = dim.swatch + dim.ring * 2
   const blocked = !unlocked || disabled
 
@@ -77,7 +78,7 @@ export function BorderSwatch({ label, borderDef, selected, unlocked, onPress, si
         {label}
       </Text>
       {!unlocked && description ? (
-        <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext, textAlign: 'center', maxWidth: 72, opacity: 0.7 }}>
+        <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext, textAlign: 'center', maxWidth: hintWidth, opacity: 0.7 }}>
           {description}
         </Text>
       ) : null}

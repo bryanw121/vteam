@@ -31,5 +31,11 @@ export const TIGHT_TEXT_SCALE = 1.3
  */
 export const COMPACT_TEXT_SCALE = 1.15
 
+/**
+ * Cap for a card's title, already larger than the words around it: past this one long word
+ * ("Intermediate") is wider than a card on a 320-px phone and would split in the middle (#605).
+ */
+export const TITLE_TEXT_SCALE = 1.6
+
 /** Device storage key (localStorage on web, AsyncStorage on native). */
 export const TEXT_SIZE_STORAGE_KEY = 'vteam.textSize'

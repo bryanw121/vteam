@@ -2,7 +2,7 @@ import React from 'react'
 import { View, TouchableOpacity } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput, useWrappingRow } from '../../ui/Text'
-import { shared, theme } from '../../../constants'
+import { shared, theme, TIGHT_TEXT_SCALE } from '../../../constants'
 import { FormField } from '../../ui/FormField'
 import { TOURNAMENT_STEP_LABELS } from '../../../utils/tournamentDraft'
 import type {
@@ -21,7 +21,8 @@ export function StepIndicator({ current }: WizardStepIndicatorProps) {
         return (
           <React.Fragment key={i}>
             {i > 0 && (
-              <View style={{ height: 1, width: 24, backgroundColor: done ? theme.colors.primary : theme.colors.border }} />
+              // The lines give way first, so the five steps fit a 320-px phone at any text size (#605).
+              <View style={{ height: 1, width: 24, minWidth: 4, flexShrink: 1, backgroundColor: done ? theme.colors.primary : theme.colors.border }} />
             )}
             <View style={{ alignItems: 'center', gap: 4 }}>
               <View style={{
@@ -33,10 +34,10 @@ export function StepIndicator({ current }: WizardStepIndicatorProps) {
               }}>
                 {done
                   ? <Ionicons name="checkmark" size={14} color={theme.colors.primaryText} />
-                  : <Text style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.xs, color: active ? theme.colors.onPrimary : theme.colors.subtext }}>{i + 1}</Text>
+                  : <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{ fontFamily: theme.fonts.displaySemiBold, fontSize: theme.font.size.xs, color: active ? theme.colors.onPrimary : theme.colors.subtext }}>{i + 1}</Text>
                 }
               </View>
-              <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: active ? theme.colors.primaryText : theme.colors.subtext, letterSpacing: 0.3 }}>
+              <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: active ? theme.colors.primaryText : theme.colors.subtext, letterSpacing: 0.3 }}>
                 {label}
               </Text>
             </View>

@@ -3,7 +3,7 @@ import { Platform, Pressable, Share, StyleSheet, TouchableOpacity, View } from '
 import { Text } from '../ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { theme } from '../../constants'
+import { theme, TIGHT_TEXT_SCALE } from '../../constants'
 import { routes } from '../../utils/routes'
 import { shareUrl } from '../../constants/share'
 import { eventShareMessage } from '../../utils/eventShare'
@@ -138,6 +138,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
             icon="share-outline"
             variant="secondary"
             size="touch"
+            maxTextScale={TIGHT_TEXT_SCALE}
             fullWidth={false}
             style={secondaryStyle}
             accessibilityLabel="Share this game"
@@ -168,6 +169,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
               icon="create-outline"
               variant="secondary"
               size="touch"
+            maxTextScale={TIGHT_TEXT_SCALE}
               fullWidth={false}
               style={secondaryStyle}
               accessibilityLabel="Edit this game"

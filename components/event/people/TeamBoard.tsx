@@ -1,7 +1,7 @@
 import React, { useMemo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../../ui/Text'
+import { Text, useWrappingRow } from '../../ui/Text'
 import { Button } from '../../Button'
 import { Chip } from '../../ui'
 import { shared, theme, SKILL_LEVEL_LABELS, teamColor, teamColorName, teamTint } from '../../../constants'
@@ -30,6 +30,8 @@ function Cards({ players, guests, ctx }: { players: Profile[]; guests: EventGues
  */
 export function TeamBoard({ event, eventStatus, attendees, guests, teams, card, paidCount }: TeamBoardProps) {
   const { assignments, numTeams, setNumTeams, hasTeams, savingTeams, mode, setMode, balancePlayers } = teams
+  // Reset, Randomize and Save stack when big text leaves no room side by side (#605).
+  const wraps = useWrappingRow(110)
   const { hoveredTeamKey, teamZoneRefs } = card.drag
   const balanceById = useMemo(() => new Map(balancePlayers.map(p => [p.id, p])), [balancePlayers])
   const showAverages = useMemo(() => rosterHasLevels(balancePlayers), [balancePlayers])
@@ -98,7 +100,7 @@ export function TeamBoard({ event, eventStatus, attendees, guests, teams, card, 
 
   return (
     <>
-      <View style={[shared.rowBetween, shared.mb_sm]}>
+      <View style={[shared.rowBetween, shared.mb_sm, { flexWrap: 'wrap' }]}>
         <Text style={shared.subheading}>Going</Text>
         <View style={shared.peopleHeaderRight}>
           <Text style={shared.caption}>
@@ -152,11 +154,11 @@ export function TeamBoard({ event, eventStatus, attendees, guests, teams, card, 
               {playerCount} players can't be split into {numTeams} equal teams
             </Text>
           )}
-          <View style={shared.peopleTeamActions}>
-            <View style={shared.peopleTeamAction}>
+          <View style={[shared.peopleTeamActions, wraps.row]}>
+            <View style={wraps.words}>
               <Button label="Reset" onPress={teams.resetTeams} variant="secondary" />
             </View>
-            <View style={shared.peopleTeamAction}>
+            <View style={wraps.words}>
               <Button
                 label={mode === 'balanced' ? TEAM_MODE_COPY.balanceButton : TEAM_MODE_COPY.randomButton}
                 onPress={teams.randomizeTeams}
@@ -164,7 +166,7 @@ export function TeamBoard({ event, eventStatus, attendees, guests, teams, card, 
                 testID="team-shuffle"
               />
             </View>
-            <View style={shared.peopleTeamAction}>
+            <View style={wraps.words}>
               <Button label="Save" needsConnection="dim" testID="teams-save" onPress={teams.saveTeams} loading={savingTeams} />
             </View>
           </View>

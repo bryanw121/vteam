@@ -32,6 +32,8 @@ const AVATARS = 5
 const NOTE_CLAMP_CHARS = 140
 
 export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) {
+  // Where drops under When once big text leaves no room for "Directions" (#605).
+  const wraps = useWrappingRow(110, 28)
   const start = new Date(eventDateMs(event.event_date))
   const minutes = event.duration_minutes ?? 120
   const end = new Date(start.getTime() + minutes * 60_000)
@@ -45,8 +47,8 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
   const mapsQuery = venue?.address ? `${venue.label} ${venue.address}` : venue?.address ?? event.location ?? ''
 
   return (
-    <View style={shared.evPairRow}>
-      <View style={shared.evTile} testID="event-when">
+    <View style={[shared.evPairRow, wraps.row]}>
+      <View style={[shared.evTile, wraps.words]} testID="event-when">
         <IconTile icon="calendar" color={theme.colors.primaryText} label="When" />
         <Text style={shared.evTileMain}>{day}</Text>
         <TimePill label={time} testID="event-hero-time" />
@@ -57,7 +59,7 @@ export function EventWhenWhere({ event, onAddToCalendar }: EventWhenWhereProps) 
           <Text style={shared.evTileLinkText}>Calendar</Text>
         </TouchableOpacity>
       </View>
-      <View style={shared.evTile} testID="event-where">
+      <View style={[shared.evTile, wraps.words]} testID="event-where">
         <IconTile icon="location" color={theme.colors.cool} label="Where" />
         <Text testID="event-location-name" style={shared.evTileMain}>{place || 'To be announced'}</Text>
         {!!venue?.address && <Text selectable style={shared.evTileSub}>{venue.address}</Text>}
@@ -98,7 +100,7 @@ export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer
           <View style={[shared.evBarFill, { width: `${Math.round(ratio * 100)}%`, backgroundColor: tone }]} />
         </View>
       )}
-      <View style={shared.evWhoRow}>
+      <View style={[shared.evWhoRow, { flexWrap: 'wrap' }]}>
         {previews.length > 0
           ? <AttendeeStack previews={previews} overflow={Math.max(0, count - previews.length)} variant="hero" />
           : <Text style={shared.evCardMeta}>Be the first in.</Text>}

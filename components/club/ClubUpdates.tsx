@@ -20,7 +20,7 @@ export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, memb
       <View style={shared.clubUpdatesHeader}>
         <Text style={shared.subheading}>Club updates</Text>
         {owner && (
-          <View style={{ flexDirection: 'row', gap: theme.spacing.lg }}>
+          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.lg }}>
             <TouchableOpacity onPress={() => setComposer('poll')} hitSlop={HIT} style={LINK_HIT} accessibilityRole="button" testID="club-new-poll">
               <Text style={shared.clubLinkLabel}>New poll</Text>
             </TouchableOpacity>

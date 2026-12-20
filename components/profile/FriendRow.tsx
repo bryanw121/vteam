@@ -11,22 +11,22 @@ const AVATAR = 44
 export function FriendRow({ profile, caption, onPress, children, footer, last, testID }: FriendRowProps) {
   const uri = profileAvatarSmallUri(profile?.avatar_url ?? null)
   // The buttons drop under the name when big text leaves no room beside it (#605).
-  const wraps = useWrappingRow(60, AVATAR + theme.spacing.md)
+  const wraps = useWrappingRow(74, AVATAR + theme.spacing.sm)
   return (
     <View
       testID={testID}
       style={{
-        paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.sm,
+        paddingHorizontal: 12, paddingVertical: theme.spacing.sm,
         borderBottomWidth: last ? 0 : 1, borderBottomColor: theme.colors.border,
         gap: theme.spacing.sm,
       }}
     >
-    <View style={[{ flexDirection: 'row', alignItems: 'center', columnGap: theme.spacing.md, rowGap: theme.spacing.xs, minHeight: 48 }, wraps.row]}>
+    <View style={[{ flexDirection: 'row', alignItems: 'center', columnGap: theme.spacing.sm, rowGap: theme.spacing.xs, minHeight: 48 }, wraps.row]}>
       <Pressable
         onPress={onPress}
         disabled={!onPress}
         accessibilityRole={onPress ? 'link' : undefined}
-        style={({ pressed }) => [wraps.words, { minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md, opacity: pressed ? 0.7 : 1 }]}
+        style={({ pressed }) => [wraps.words, { minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, opacity: pressed ? 0.7 : 1 }]}
       >
         <View style={{
           width: AVATAR, height: AVATAR, borderRadius: AVATAR / 2, overflow: 'hidden',
@@ -45,7 +45,7 @@ export function FriendRow({ profile, caption, onPress, children, footer, last, t
       </Pressable>
       {children}
     </View>
-    {footer ? <View style={{ paddingLeft: AVATAR + theme.spacing.md }}>{footer}</View> : null}
+    {footer ? <View style={{ paddingLeft: AVATAR + theme.spacing.sm }}>{footer}</View> : null}
     </View>
   )
 }

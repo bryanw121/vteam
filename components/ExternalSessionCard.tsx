@@ -1,8 +1,8 @@
 import { memo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
-import { Text } from './ui/Text'
+import { Text, useWrappingRow } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { shared, theme, SURFACE_ACCENTS, SURFACE_LABELS, TIGHT_TEXT_SCALE } from '../constants'
+import { shared, theme, SURFACE_ACCENTS, SURFACE_LABELS, TIGHT_TEXT_SCALE, TITLE_TEXT_SCALE } from '../constants'
 import { TimePill } from './ui'
 import type { ExternalSession, SessionLinkDecision, SessionLinkNotice } from '../types'
 import { formatSessionTimeRange, signupHost } from '../utils/feedItems'
@@ -23,8 +23,6 @@ type Props = {
   session: ExternalSession
   /** "6.8 mi" from the viewer (#709), after the venue; absent when unknown. */
   distance?: string
-  /** Leave room top-right for the feed's ⋯ button (`FeedItemShell`). */
-  menuInset?: boolean
   /** Leave out the date block: the desktop feed's day header already says the day. */
   hideDate?: boolean
   /** Leave the venue out: a place's own page (#724) is already its name. */
@@ -94,7 +92,7 @@ function findingLabel(finding: Exclude<SessionLinkDecision, { action: 'open' }>)
  * (≤1.5s), and asks first if it was cancelled, moved or dropped.
  */
 
-function ExternalSessionCardInner({ session, distance, menuInset = false, hideVenue = false, onOpen }: Props) {
+function ExternalSessionCardInner({ session, distance, hideVenue = false, onOpen }: Props) {
   const surface = session.surface ? { label: SURFACE_LABELS[session.surface], color: SURFACE_ACCENTS[session.surface] } : null
   const timeRange = formatSessionTimeRange(session.starts_at, session.ends_at)
   // Cards show when it starts; the end is in the session sheet (Nov 30 2026).
@@ -105,6 +103,8 @@ function ExternalSessionCardInner({ session, distance, menuInset = false, hideVe
   const directLabel = signupButtonLabel(session)
   const signupLabel = onOpen ? null : directLabel
 
+  // With big text the words go under the time tile instead of squeezing beside it (#605).
+  const wraps = useWrappingRow(110, 36)
   const host = session.signup_url ? signupHost(session.signup_url) : 'the venue'
   const link = useOutsideSessionLink(session)
   const copy = link.notice ? noticeCopy(link.notice, host) : null
@@ -118,7 +118,7 @@ function ExternalSessionCardInner({ session, distance, menuInset = false, hideVe
       activeOpacity={0.85}
       onPress={() => (onOpen ? onOpen(session) : void link.open())}
       disabled={onOpen ? false : !session.signup_url || link.checking}
-      style={[shared.externalCard, shared.externalCardInWrap]}
+      style={[shared.externalCard, shared.externalCardInWrap, wraps.row]}
       accessibilityRole={onOpen ? 'button' : 'link'}
       accessibilityState={{ busy: link.checking }}
       accessibilityLabel={`${session.title} at ${session.venue}, ${timeRange}. ${finding ? `${finding}. ` : confirmation.note ? `${confirmation.note}. ` : ''}${signupLabel ?? ''}`}
@@ -128,8 +128,9 @@ function ExternalSessionCardInner({ session, distance, menuInset = false, hideVe
         <Text style={[shared.externalDate, { fontSize: theme.font.size.md, lineHeight: 20, color: theme.colors.onPrimary }]} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{startLabel}</Text>
       </View>
 
-      <View style={[shared.externalBody, { paddingRight: 36 }]}>
-        <Text style={[shared.externalTitle, menuInset && { paddingRight: 28 }]}>{session.title}</Text>
+      {/* 36 pt on the right for the ⋯ above and the share button below. */}
+      <View style={[shared.externalBody, { paddingRight: 36 }, wraps.words]}>
+        <Text style={shared.externalTitle} maxFontSizeMultiplier={TITLE_TEXT_SCALE}>{session.title}</Text>
         <Text style={shared.externalMeta}>{metaLine}</Text>
         {!finding && confirmation.note ? (
           <Text style={shared.externalFinding} numberOfLines={1} testID="external-session-unconfirmed">{confirmation.note}</Text>

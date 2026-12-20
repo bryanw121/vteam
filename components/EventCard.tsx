@@ -1,13 +1,13 @@
 import React, { memo, useMemo } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from './ui/Text'
+import { Text, useWrappingRow } from './ui/Text'
 import { TimePill } from './ui'
 import { HostedBadge } from './eventCard/HostedBadge'
 import { FriendsGoingLine } from './FriendsGoingLine'
 import { AttendeeStack } from './eventCard/AttendeeStack'
 import { RsvpButton } from './eventCard/RsvpButton'
-import { shared, theme } from '../constants'
+import { shared, theme, COMPACT_TEXT_SCALE, TIGHT_TEXT_SCALE } from '../constants'
 import { eventPrefetchProps } from '../hooks/event/prefetch'
 import { useEventCardActions } from '../hooks/useEventCardActions'
 import { endedLine, eventCardModel } from '../utils/eventCardModel'
@@ -62,7 +62,8 @@ function EventCardInner({ event, distance, from, currentUserId, onRsvp, rsvpPend
         {club && event.clubs ? (
           <Text style={shared.ecCoverClub} testID="event-card-club">{`${event.clubs.name} · ${m.isTournament ? 'Tournament' : 'Open play'}`}</Text>
         ) : null}
-        <Text style={shared.ecHeroTitle}>{event.title}</Text>
+        {/* Already the biggest words on the card: 1.3× at most, so "Intermediate" stays whole on a 320-px phone (#605). */}
+        <Text style={shared.ecHeroTitle} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{event.title}</Text>
       </View>
 
       <View style={shared.ecBody}>
@@ -104,6 +105,8 @@ function RowEventCardInner({ event, distance, from, currentUserId, onRsvp, rsvpP
   const m = useMemo(() => eventCardModel(event, currentUserId), [event, currentUserId])
   const { open, rsvp, rsvpLoading } = useEventCardActions(event, { from, onRsvp, rsvpPending })
   const club = clubStyleOf(event.clubs)
+  // Join drops under "6 spots left" when big text leaves no room beside it (#605).
+  const wraps = useWrappingRow(60)
   const tint = club ? club.colors[0] : m.isTournament ? theme.colors.warm + '22' : theme.colors.primary + '18'
   const dateInk = club ? theme.colors.white : m.accent
 
@@ -123,8 +126,8 @@ function RowEventCardInner({ event, distance, from, currentUserId, onRsvp, rsvpP
       {!hideDate && (
         <View style={[shared.ecRowDate, { backgroundColor: tint, overflow: 'hidden' }]}>
           {club ? <ClubPaint colors={club.colors} layout={club.layout} /> : null}
-          <Text style={[shared.ecRowDateDay, { color: dateInk }]}>{m.day}</Text>
-          <Text style={[shared.ecRowDateNum, { color: dateInk }]}>{m.date}</Text>
+          <Text maxFontSizeMultiplier={COMPACT_TEXT_SCALE} style={[shared.ecRowDateDay, { color: dateInk }]}>{m.day}</Text>
+          <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={[shared.ecRowDateNum, { color: dateInk }]}>{m.date}</Text>
         </View>
       )}
 
@@ -149,9 +152,9 @@ function RowEventCardInner({ event, distance, from, currentUserId, onRsvp, rsvpP
         <FriendsGoingLine going={friendsGoing} />
 
         {/* Who's going, spots left, RSVP */}
-        <View style={shared.ecRowPeople}>
+        <View style={[shared.ecRowPeople, wraps.row]}>
           <AttendeeStack previews={m.previews} overflow={m.overflow} variant="row" />
-          <View style={shared.ecRowCapacity}>
+          <View style={[shared.ecRowCapacity, wraps.words]}>
             <Text style={shared.ecRowCountText} testID={m.ended ? 'event-card-ended' : undefined}>
               {m.ended ? endedLine(m, !!currentUserId && event.created_by === currentUserId) : spotsText(m, event.max_attendees)}
             </Text>
