@@ -299,7 +299,7 @@ function scrollCases(full) {
   for (const s of SCROLL_SCREENS) {
     if (!full && !s.pr) continue
     for (const viewport of ['phone', 'desktop']) for (const signedIn of s.guest ? [true, false] : [true]) for (const nav of ['reload', 'back']) {
-      if (nav === 'back' && !s.child) continue
+      if (nav === 'back' && (!s.child || (s.backOn && !s.backOn.includes(viewport)))) continue
       if (!full && !signedIn && s.screen !== 'events') continue
       cases.push({ ...s, viewport, signedIn, nav })
     }

@@ -12,6 +12,7 @@ import { SCREENS } from './screens.mjs'
  * to the same offset on Back. `child` is how to leave for a child screen from
  * partway down the page: it is scrolled into the middle of the viewport (that
  * offset is what Back must restore), then clicked.
+ * `backOn`: the only surfaces where Back is checked, when it isn't both.
  * `guest`: also checked signed out. `pr`: also in PR mode (the rest run nightly).
  * `fresh`: reload without the device's saved reads (lib/querySnapshot), like a first visit.
  */
@@ -19,7 +20,8 @@ export const SCROLL_SCREENS = [
   { screen: 'events', path: '/', child: { testIdPrefix: 'event-card', nth: 5 }, guest: true, pr: true },
   { screen: 'profile', path: '/profile', child: { testIdPrefix: 'profile-menu-', last: true }, pr: true },
   { screen: 'clubs', path: '/clubs', child: null, guest: true },
-  { screen: 'chat', path: '/chat', child: { testIdPrefix: 'conversation-row', last: true } },
+  // Back on phones only: on desktop the list stays beside the chat and switching adds no history (chat-panes-flow.mjs).
+  { screen: 'chat', path: '/chat', child: { testIdPrefix: 'conversation-row', last: true }, backOn: ['phone'] },
   { screen: 'tournaments', path: '/tournaments', child: { testIdPrefix: 'tournament-row-', last: true }, guest: true, pr: true },
   // First visit: the club tournaments load while a placeholder holds their space (#288).
   { screen: 'tournaments-first', path: '/tournaments', child: null, fresh: true, pr: true },
@@ -124,7 +126,7 @@ export const NAV_CASES = [
   { name: 'profile-friends', from: '/profile', tap: { testId: 'profile-menu-friends' } },
   { name: 'profile-notifications', from: '/profile', tap: { testId: 'profile-menu-notifications' } },
   { name: 'clubs-club', from: '/clubs', tap: { testIdPrefix: 'club-tile-' }, pr: true },
-  { name: 'chat-conversation', from: '/chat', tap: { testIdPrefix: 'conversation-row' } },
+  { name: 'chat-conversation', from: '/chat', tap: { phone: { testIdPrefix: 'conversation-row' }, desktop: { testIdPrefix: 'conversation-row', nth: 1 } } },
   { name: 'tournaments-tournament', from: '/tournaments', tap: { testIdPrefix: 'tournament-row-' } },
 ]
 

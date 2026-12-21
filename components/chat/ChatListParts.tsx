@@ -67,9 +67,11 @@ export function ConversationListRow({ row, title, preview, time, avatarUri, onPr
       delayLongPress={480}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.row,
+        // Hover tints the row rather than fading it: faded grey text falls under the contrast minimum.
+        hovered && styles.rowHover,
         unread > 0 && styles.rowUnread,
         selected && styles.rowSelected,
-        (pressed || hovered) && { opacity: 0.88 },
+        pressed && { opacity: 0.88 },
       ]}
     >
       {isClub
@@ -108,6 +110,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   rowUnread: { backgroundColor: theme.colors.card, ...theme.shadow.card },
+  rowHover: { backgroundColor: theme.colors.borderSoft },
   rowSelected: { backgroundColor: theme.colors.navPill },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { flex: 1, fontFamily: theme.fonts.displayMedium, fontSize: theme.font.size.md, color: theme.colors.text },
