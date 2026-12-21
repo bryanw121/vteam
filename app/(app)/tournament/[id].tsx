@@ -10,6 +10,7 @@ import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { useHideBlocked } from '../../../hooks/useHideBlocked'
 import { notifyInfo } from '../../../utils/notify'
 import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
+import { searchProfiles } from '../../../hooks/tournament/api'
 import { useTournamentActions } from '../../../hooks/tournament/useTournamentActions'
 import { useTournamentData } from '../../../hooks/tournament/useTournamentData'
 import { RefreshControl } from '../../../components/RefreshControl'
@@ -546,6 +547,7 @@ export default function TournamentDetailScreen() {
               teams={teams}
               invitingId={invitingId}
               onInvite={inviteeId => { void sendInvite(inviteeId) }}
+              onSearch={searchProfiles}
             />
 
             <JoinRequestSheet

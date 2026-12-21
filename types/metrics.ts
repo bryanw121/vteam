@@ -252,3 +252,37 @@ export type SearchTermsMetrics = {
   terms: SearchTermRow[]
   no_results: SearchTermRow[]
 }
+
+/** What a metrics tab's hook hands its panel (hooks/metrics/useMetricsPanels, refactor 11/12). */
+type PanelRead = { isLoading: boolean; failed: boolean; onRetry: () => void }
+type PanelRange = { days: MetricsRangeDays; onDays: (days: MetricsRangeDays) => void }
+
+export type OverviewView = PanelRead & PanelRange & { data: MetricsOverview | undefined; events: MetricsEvents | null }
+export type LiveView = PanelRead & {
+  data: OnlineNow | undefined
+  series: TrafficSeries | undefined
+  seriesFailed: boolean
+  spanKey: TrafficSpan
+  onSpan: (span: TrafficSpan) => void
+}
+export type PeopleView = PanelRead & {
+  data: AdminUsersPage | undefined
+  isFetching: boolean
+  /** The search box, and whether a search is in force (typing has paused). */
+  input: string
+  onInput: (text: string) => void
+  searching: boolean
+  sort: AdminUserSort
+  onSort: (sort: AdminUserSort) => void
+  pageSize: number
+  onMore: () => void
+}
+export type RetentionView = PanelRead & { data: RetentionReport | undefined }
+export type SearchView = PanelRead & PanelRange & { terms: SearchTermsMetrics | undefined; events: MetricsEvents | undefined }
+export type RefundsView = PanelRead & PanelRange & { data: RefundMetrics | undefined }
+
+type OpenPerson = { onOpenPerson: (id: string) => void }
+export type OverviewPanelProps = OverviewView & { onOpenLive: () => void }
+export type LivePanelProps = LiveView & OpenPerson
+export type PeoplePanelProps = PeopleView & OpenPerson
+export type RefundsPanelProps = RefundsView & OpenPerson

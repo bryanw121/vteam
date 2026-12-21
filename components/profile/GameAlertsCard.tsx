@@ -8,10 +8,9 @@ import { GAME_ALERT_LEVELS, GAME_ALERT_SURFACES, GAME_ALERT_TIME_BUCKETS } from 
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { NeedsConnectionNote } from '../ui/NeedsConnectionNote'
-import { useUserSettings } from '../../hooks/useUserSettings'
 import { gameAlertSummary, toggleGameAlertFilter } from '../../utils/gameAlerts'
 import { track } from '../../lib/analytics'
-import type { GameAlertFilterKey, GameAlertPrefs } from '../../types'
+import type { GameAlertFilterKey, GameAlertPrefs, GameAlertsCardProps } from '../../types'
 
 /** Taps within this window are saved together (the whole object is written each time). */
 const SAVE_DELAY_MS = 600
@@ -27,8 +26,7 @@ const FILTER_ROWS: readonly { key: GameAlertFilterKey; label: string; options: r
  * (my clubs, hosts I've played with) and "only when it's" filters. No chip in
  * a row means any. The job that sends them is `send_new_game_alerts()`.
  */
-export function GameAlertsCard() {
-  const { gameAlerts, setGameAlerts } = useUserSettings()
+export function GameAlertsCard({ gameAlerts, setGameAlerts }: GameAlertsCardProps) {
   const offline = useNeedsConnection()
   const [draft, setDraft] = useState<GameAlertPrefs>(gameAlerts)
   const pending = useRef<GameAlertPrefs | null>(null)

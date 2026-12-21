@@ -3,7 +3,6 @@ import { Pressable, View } from 'react-native'
 import { Text, useWrappingRow } from '../ui/Text'
 import { BottomSheet } from '../ui'
 import { NotificationSettingRow as Row } from '../profile/NotificationSettingRow'
-import { GameAlertsCard } from '../profile/GameAlertsCard'
 import { NeedsConnectionNote } from '../ui/NeedsConnectionNote'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { shared, theme } from '../../constants'
@@ -84,10 +83,10 @@ export function ReminderLeadsSheet({ visible, onDismiss, leads, onChange }: Remi
 }
 
 /** New games › Change: the clubs, hosts and "only when it's" card, in a sheet. */
-export function GameAlertsSheet({ visible, onDismiss }: GameAlertsSheetProps) {
+export function GameAlertsSheet({ visible, onDismiss, children }: GameAlertsSheetProps) {
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} title="New game alerts">
-      <GameAlertsCard />
+      {children}
     </BottomSheet>
   )
 }

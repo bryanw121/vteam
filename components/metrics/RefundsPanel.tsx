@@ -1,19 +1,13 @@
-import { useMemo } from 'react'
 import { View } from 'react-native'
 import { Text } from '../ui/Text'
 import { Chip, ScreenState } from '../ui'
 import { theme } from '../../constants'
-import { useRefundMetrics } from '../../hooks/useRefundMetrics'
-import { metricsRange, percentOf } from '../../utils/metrics'
+import { percentOf } from '../../utils/metrics'
 import { hoursLabel, REFUND_TIMING_LABELS } from '../../utils/refundMetrics'
 import { formatCents } from '../../utils/price'
-import type { MetricsRangeDays, RefundMetrics } from '../../types'
+import type { MetricsRangeDays, RefundMetrics, RefundsPanelProps } from '../../types'
 import { CountRows, MetricCard, PersonRow, StatCard } from './MetricBits'
 import { metricsStyles as s } from './metricsStyles'
-import { useUrlParam } from '../../hooks/useUrlParam'
-import { VIEW } from '../../utils/urlViews'
-
-type Props = { onOpenPerson: (id: string) => void }
 
 const RANGES: MetricsRangeDays[] = [7, 30, 90]
 
@@ -21,18 +15,15 @@ const RANGES: MetricsRangeDays[] = [7, 30, 90]
  * Metrics → Refunds (#454): paying players who left asking for something back (money or an open
  * play credit), how early, what it came to, and which hosts refunded and how fast they answered.
  */
-export function RefundsPanel({ onOpenPerson }: Props) {
-  const [days, setDays] = useUrlParam('range', VIEW.metrics.range)
-  const range = useMemo(() => metricsRange(days), [days])
-  const { data, isLoading, error, refetch } = useRefundMetrics(range)
+export function RefundsPanel({ data, isLoading, failed, onRetry, days, onDays, onOpenPerson }: RefundsPanelProps) {
   return (
     <View style={s.stack}>
       <View style={s.chips} role="radiogroup" aria-label="Range">
         {RANGES.map(d => (
-          <Chip key={d} label={`${d} days`} active={d === days} role="radio" size="touch" onPress={() => setDays(d)} testID={`metrics-range-${d}`} />
+          <Chip key={d} label={`${d} days`} active={d === days} role="radio" size="touch" onPress={() => onDays(d)} testID={`metrics-range-${d}`} />
         ))}
       </View>
-      <ScreenState loading={isLoading} ready={!!data} error={error ? 'Could not load refunds.' : null} onRetry={() => void refetch({ force: true })}>
+      <ScreenState loading={isLoading} ready={!!data} error={failed ? 'Could not load refunds.' : null} onRetry={onRetry}>
         {data ? <Refunds data={data} onOpenPerson={onOpenPerson} /> : null}
       </ScreenState>
     </View>

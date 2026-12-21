@@ -40,7 +40,7 @@ const wizardSteps = n => Array.from({ length: n }, () => [{ tap: 'tournament-wiz
 const TOURNAMENT_DETAIL = ['app/(app)/tournament/[id].tsx', 'components/tournament/**', 'hooks/tournament/**', 'lib/tournament*.ts', 'constants/tournamentCopy.ts', 'types/tournament.ts', 'utils/tournamentHero.ts', 'components/event/EventHero.tsx']
 // settings/index.tsx only bounces back (settings live under Profile), so it has no screen of its own.
 const SETTINGS = ['app/(app)/(tabs)/settings/_layout.tsx', 'app/(app)/(tabs)/settings/index.tsx']
-const METRICS = [...SETTINGS, 'app/(app)/(tabs)/settings/metrics/**', 'components/metrics/**', 'hooks/useAdminMetrics.ts', 'utils/metrics.ts', 'types/metrics.ts']
+const METRICS = [...SETTINGS, 'app/(app)/(tabs)/settings/metrics/**', 'components/metrics/**', 'hooks/useAdminMetrics.ts', 'hooks/metrics/**', 'utils/metrics.ts', 'types/metrics.ts']
 
 export const SCREENS = {
   // ── Events ──────────────────────────────────────────────────────────────

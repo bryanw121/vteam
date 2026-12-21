@@ -1,22 +1,13 @@
-import { useEffect, useState } from 'react'
 import { View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../ui/Text'
 import { Chip, ScreenState } from '../ui'
 import { Button } from '../Button'
 import { theme } from '../../constants'
-import { ADMIN_USERS_PAGE, useAdminUsers } from '../../hooks/useAdminMetrics'
 import { lastSeenLabel, platformVersion } from '../../utils/metrics'
-import type { AdminUserRow, AdminUserSort } from '../../types'
+import type { AdminUserRow, AdminUserSort, PeoplePanelProps } from '../../types'
 import { PersonRow } from './MetricBits'
 import { metricsStyles as s } from './metricsStyles'
-import { useUrlParam } from '../../hooks/useUrlParam'
-import { VIEW } from '../../utils/urlViews'
-
-type Props = {
-  active: boolean
-  onOpenPerson: (id: string) => void
-}
 
 const SORTS: { id: AdminUserSort; label: string }[] = [
   { id: 'last_seen', label: 'Last seen' },
@@ -25,20 +16,9 @@ const SORTS: { id: AdminUserSort; label: string }[] = [
 ]
 
 /** Metrics → People: every account, searchable, with last seen, platform and sessions. */
-export function PeoplePanel({ active, onOpenPerson }: Props) {
-  const [input, setInput] = useState('')
-  const [search, setSearch] = useState('')
-  // The sort is in the URL; the search isn't (names and emails stay out of addresses and server logs).
-  const [sort, setSort] = useUrlParam('sort', VIEW.metrics.sort)
-  const [pages, setPages] = useState(1)
-
-  // Search once typing pauses.
-  useEffect(() => {
-    const t = setTimeout(() => { setSearch(input); setPages(1) }, 300)
-    return () => clearTimeout(t)
-  }, [input])
-
-  const { data, isLoading, isFetching, error, refetch } = useAdminUsers(search, sort, pages, { enabled: active })
+export function PeoplePanel({
+  data, isLoading, isFetching, failed, onRetry, input, onInput, searching, sort, onSort, pageSize, onMore, onOpenPerson,
+}: PeoplePanelProps) {
   const shown = data?.rows.length ?? 0
   const more = data ? Math.max(0, data.total - shown) : 0
 
@@ -48,7 +28,7 @@ export function PeoplePanel({ active, onOpenPerson }: Props) {
         <Ionicons name="search" size={18} color={theme.colors.subtext} />
         <TextInput
           value={input}
-          onChangeText={setInput}
+          onChangeText={onInput}
           placeholder="Search by name or username"
           placeholderTextColor={theme.colors.subtext}
           accessibilityLabel="Search people"
@@ -61,11 +41,11 @@ export function PeoplePanel({ active, onOpenPerson }: Props) {
       <View style={s.chips} role="radiogroup" aria-label="Sort">
         <Text style={s.label}>Sort</Text>
         {SORTS.map(o => (
-          <Chip key={o.id} label={o.label} active={sort === o.id} role="radio" size="touch" onPress={() => { setSort(o.id); setPages(1) }} testID={`metrics-sort-${o.id}`} />
+          <Chip key={o.id} label={o.label} active={sort === o.id} role="radio" size="touch" onPress={() => onSort(o.id)} testID={`metrics-sort-${o.id}`} />
         ))}
       </View>
-      <ScreenState loading={isLoading} ready={!!data} error={error ? 'Could not load people.' : null} onRetry={() => void refetch({ force: true })}
-        empty={!!data && data.rows.length === 0} emptyIcon="people-outline" emptyTitle={search ? 'Nobody matches' : 'No accounts yet'}>
+      <ScreenState loading={isLoading} ready={!!data} error={failed ? 'Could not load people.' : null} onRetry={onRetry}
+        empty={!!data && data.rows.length === 0} emptyIcon="people-outline" emptyTitle={searching ? 'Nobody matches' : 'No accounts yet'}>
         {data ? (
           <View style={s.stack}>
             <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: theme.spacing.sm }}>
@@ -89,10 +69,10 @@ export function PeoplePanel({ active, onOpenPerson }: Props) {
             </View>
             {more > 0 ? (
               <Button
-                label={`Show ${Math.min(more, ADMIN_USERS_PAGE)} more`}
+                label={`Show ${Math.min(more, pageSize)} more`}
                 variant="secondary"
                 loading={isFetching}
-                onPress={() => setPages(p => p + 1)}
+                onPress={onMore}
               />
             ) : null}
           </View>

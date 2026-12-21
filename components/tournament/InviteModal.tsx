@@ -5,8 +5,7 @@ import { theme } from '../../constants'
 import { TOURNAMENT_GENERIC_ERROR } from '../../constants/tournamentCopy'
 import { Button } from '../Button'
 import { Input } from '../Input'
-import type { Profile, TournamentTeamWithRoster } from '../../types'
-import { searchProfiles } from '../../hooks/tournament/api'
+import type { TournamentInviteCandidate, TournamentTeamWithRoster } from '../../types'
 
 type Props = {
   visible: boolean
@@ -16,12 +15,14 @@ type Props = {
   teams: TournamentTeamWithRoster[]
   invitingId: string | null
   onInvite: (userId: string) => void
+  /** Finds players by name or username, without the viewer. */
+  onSearch: (term: string, viewerId: string | null) => Promise<TournamentInviteCandidate[]>
 }
 
 /** Full-screen member search for the captain's "Invite players". */
-export function InviteModal({ visible, onClose, viewerId, teams, invitingId, onInvite }: Props) {
+export function InviteModal({ visible, onClose, viewerId, teams, invitingId, onInvite, onSearch }: Props) {
   const [query, setQuery] = useState('')
-  const [results, setResults] = useState<Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'>[]>([])
+  const [results, setResults] = useState<TournamentInviteCandidate[]>([])
   const [error, setError] = useState<string | null>(null)
 
   const close = () => { setQuery(''); onClose() }
@@ -31,14 +32,14 @@ export function InviteModal({ visible, onClose, viewerId, teams, invitingId, onI
     let cancelled = false
     const t = setTimeout(async () => {
       try {
-        const data = await searchProfiles(query, viewerId)
+        const data = await onSearch(query, viewerId)
         if (!cancelled) { setResults(data ?? []); setError(null) }
       } catch (e) {
         if (!cancelled) setError(e instanceof Error && e.message ? e.message : TOURNAMENT_GENERIC_ERROR)
       }
     }, 600)
     return () => { cancelled = true; clearTimeout(t) }
-  }, [query, viewerId])
+  }, [query, viewerId]) // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={close}>

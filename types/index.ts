@@ -3035,6 +3035,18 @@ export type AdminReport = {
   target_open_reports: number
 }
 
+/** Metrics → Reports: what hooks/metrics/useMetricsPanels hands the panel. */
+export type ReportsView = {
+  data: AdminReport[] | undefined
+  isLoading: boolean
+  failed: boolean
+  onRetry: () => void
+  status: 'open' | 'all'
+  onStatus: (status: 'open' | 'all') => void
+  onAct: (report: AdminReport, action: ReportAction) => void
+}
+export type ReportsPanelProps = ReportsView & { onOpenProfile: (id: string) => void }
+
 export type ReportSheetTarget = { id: string; name: string }
 
 /** components/ReportSheet (#243). */
@@ -3676,7 +3688,16 @@ export type ReminderLeadsSheetProps = {
   onChange: (leads: ReminderLeadMinutes[]) => void
 }
 
-export type GameAlertsSheetProps = { visible: boolean; onDismiss: () => void }
+export type GameAlertsSheetProps = {
+  visible: boolean
+  onDismiss: () => void
+  /** The card (GameAlertsCard), handed over with its settings by the screen. */
+  children: import('react').ReactNode
+}
+export type GameAlertsCardProps = {
+  gameAlerts: GameAlertPrefs
+  setGameAlerts: (prefs: GameAlertPrefs) => Promise<unknown>
+}
 
 /** Reading a metrics graph by dragging along it (#604): give every point a moment to read it. */
 export type ChartScrubProps = {
