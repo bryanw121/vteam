@@ -78,11 +78,14 @@ async function listState(page: Page) {
   })
 }
 
+/** The open chat's messages. On desktop the chat list is on the page too, and its preview repeats the newest message. */
+const room = (page: Page) => page.getByTestId('chat-swipe-area').filter({ visible: true })
+
 /** Right-click a message bubble and open the context menu. */
 async function openContextMenu(page: Page, messageText: string) {
   // Wait for the message to actually render (message history loads async and
   // can be slow); .last() targets the bubble when a reply quote also matches
-  const target = page.getByText(messageText).last()
+  const target = room(page).getByText(messageText).last()
   await target.waitFor({ state: 'visible', timeout: 20000 })
   // The app intentionally ignores right-click while a message is still in its
   // optimistic `_sending` state (MessageBubble.openActionMenu), and a freshly
@@ -104,7 +107,7 @@ async function openContextMenu(page: Page, messageText: string) {
  */
 async function sendMessageAndWait(page: Page, messageText: string) {
   const input = page.getByRole('textbox', { name: 'Message' })
-  const bubble = page.getByText(messageText).last()
+  const bubble = room(page).getByText(messageText).last()
 
   await expect(async () => {
     if (await bubble.isVisible().catch(() => false)) return
@@ -308,8 +311,8 @@ test.describe('Chat', () => {
     await page.waitForTimeout(2000)
 
     // The reply quote should reference the original message
-    await expect(page.getByText(original).first()).toBeVisible()
-    await expect(page.getByText(reply)).toBeVisible()
+    await expect(room(page).getByText(original).first()).toBeVisible()
+    await expect(room(page).getByText(reply)).toBeVisible()
   })
 
   test('chat room loads scrolled to the bottom (newest messages visible)', async ({ page }) => {
@@ -321,6 +324,7 @@ test.describe('Chat', () => {
     await expect(input).toBeVisible()
 
     // The message list itself (not the page) opens at its very end.
+    await page.locator('[data-testid="chat-message-list"] [data-index]').first().waitFor({ timeout: 20_000 })
     const state = await listState(page)
     expect(state).not.toBeNull()
     expect(state!.fromBottom).toBeLessThan(120)
@@ -378,8 +382,8 @@ test.describe('Chat', () => {
     await page.keyboard.press('Enter')
     await page.waitForTimeout(1500)
 
-    const firstBox = await page.getByText(first).boundingBox()
-    const secondBox = await page.getByText(second).boundingBox()
+    const firstBox = await room(page).getByText(first).boundingBox()
+    const secondBox = await room(page).getByText(second).boundingBox()
     expect(firstBox).not.toBeNull()
     expect(secondBox).not.toBeNull()
     // First message should be above (lower y) the second
@@ -398,7 +402,7 @@ test.describe('Chat', () => {
     await page.keyboard.press('Enter')
     await page.waitForTimeout(2000)
 
-    await expect(page.getByText(unique)).toBeVisible()
+    await expect(room(page).getByText(unique)).toBeVisible()
     // Input should be cleared after send
     await expect(input).toHaveValue('')
   })
@@ -414,7 +418,7 @@ test.describe('Chat', () => {
 
     const state = await listState(page)
     expect(state!.fromBottom).toBeLessThan(120)
-    await expect(page.getByText(unique)).toBeVisible()
+    await expect(room(page).getByText(unique)).toBeVisible()
   })
 
   // ── 4. Context menu ────────────────────────────────────────────────────────
@@ -464,9 +468,9 @@ test.describe('Chat', () => {
     await page.keyboard.press('Enter')
     await page.waitForTimeout(1500)
 
-    await expect(page.getByText(edited)).toBeVisible()
+    await expect(room(page).getByText(edited)).toBeVisible()
     // .last() — prior runs left other "(edited)" messages in the history
-    await expect(page.getByText('(edited)').last()).toBeVisible()
+    await expect(room(page).getByText('(edited)').last()).toBeVisible()
   })
 
   test('edit banner can be cancelled with the × button', async ({ page }) => {
@@ -508,7 +512,7 @@ test.describe('Chat', () => {
     await page.waitForTimeout(800)
 
     await expect(page.getByText('Replying to')).toBeVisible()
-    await expect(page.getByText(target).first()).toBeVisible()
+    await expect(room(page).getByText(target).first()).toBeVisible()
   })
 
   test('reply banner can be dismissed with ×', async ({ page }) => {
@@ -542,10 +546,10 @@ test.describe('Chat', () => {
     const unique = `e2e-reply-${Date.now()}`
     await sendMessageAndWait(page, unique)
 
-    await expect(page.getByText(unique)).toBeVisible()
+    await expect(room(page).getByText(unique)).toBeVisible()
     // The quote above the reply repeats the target text — so it appears twice
-    await expect(page.getByText(target).first()).toBeVisible()
-    expect(await page.getByText(target).count()).toBeGreaterThanOrEqual(2)
+    await expect(room(page).getByText(target).first()).toBeVisible()
+    expect(await room(page).getByText(target).count()).toBeGreaterThanOrEqual(2)
   })
 
   // ── 7. Emoji reactions ─────────────────────────────────────────────────────
@@ -564,7 +568,7 @@ test.describe('Chat', () => {
     await page.waitForTimeout(1500)
 
     // The reaction pill should now be visible near the message
-    await expect(page.getByText('👍').first()).toBeVisible()
+    await expect(room(page).getByText('👍').first()).toBeVisible()
   })
 
   // ── 8. Image sending ──────────────────────────────────────────────────────
@@ -643,7 +647,7 @@ test.describe('Chat', () => {
     // Reload to confirm the server persisted the soft-delete
     await page.reload()
     await page.waitForTimeout(3000)
-    await expect(page.getByText(unique)).not.toBeVisible()
+    await expect(room(page).getByText(unique)).not.toBeVisible()
     await expect(page.getByText('Message deleted').last()).toBeVisible()
   })
 })
