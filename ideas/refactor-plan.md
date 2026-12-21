@@ -105,5 +105,6 @@ The ideation task updates this table when it opens or merges a PR. `next` is the
 | 8 | done | #740 |
 | 9 | done | #748 |
 | 10 | done | #764 |
-| 11 | next | |
+| 11 | in review (part 1 of 2: metrics panels, game alerts, forecast, invite) | #766 |
+| 11b | todo: when #766 is merged, mark row 11 done and this one `next`. Components that hold a flow: `CourtQueueCard`, `PlayerPicker`, `ReportSheet`, `SendGameSheet`, `PollBlock`, `PollComposerSheet`, `ClubPostCard`, `ClubListParts`, `ChatGameCard`, `PlayedWithCard`, `FriendButton`, `PayProductSheet`, `DetailsSection` | |
 | 12 | todo | |

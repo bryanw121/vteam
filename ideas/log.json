@@ -1374,5 +1374,29 @@
     "bucket": "testing",
     "status": "proposed",
     "summary": "26 of 28 red e2e shards passed when rerun with the same code: run the browser tests on a Supabase started inside each run, trialled side by side for a week; beta gets a nightly run."
+  },
+  {
+    "date": "2026-12-21",
+    "n": 1,
+    "title": "No games at closed gyms on holidays",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "Outside games repeat on holidays (25 on Dec 24, 25, 31 and Jan 1; 3 at Austin rec centers the city says are closed). Step 1: closed dates in Skelly's manual.json. Then holiday names on day headers and 'Christmas Day: check it's on' on outside cards and sheets, from a rule per country (utils/holidays), with a Skelly guard."
+  },
+  {
+    "date": "2026-12-21",
+    "n": 2,
+    "title": "The card says who the game is for",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "45 of 101 outside games say 'All levels' only because the source gave none, 7 of them with Intermediate in the title; the card never shows a level. Read level, Women and 21+ from the title into a chip, tidy long titles, stop Skelly cutting '8:30PM' to '30PM'."
+  },
+  {
+    "date": "2026-12-21",
+    "n": 3,
+    "title": "\"It's not on\": players tell us, and the next one knows",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "'Something wrong? Tell us' on outside games: four choices, no typing; signed-in reports of 'not on' show on the card for that date, the rest go to the admin list. external_session_flags with rate limit. Gap vs Pickleheads 'Submit a Court Edit'."
   }
 ]

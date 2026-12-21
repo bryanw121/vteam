@@ -1,7 +1,12 @@
 {
-  "last_sha": "5c7b1969c81d9da9c91d69c3decdc9b4fb32022b",
-  "date": "2026-12-20",
+  "last_sha": "43f64e5e2f78c116c771353cbcf938a4d129e6bd",
+  "date": "2026-12-21",
   "findings": [
+    "Outside games listed at closed Austin rec centers: Dittmar Dec 23 after 6 PM, Gus Garcia Dec 25 and Jan 1 (Dec 21 idea 1)",
+    "UX/UI: outside games say All levels when nobody said so; the card shows no level; two broken titles in Houston (Dec 21 idea 2)",
+    "UX/UI: the Events day strip shows Jan instead of the weekday on the 1st",
+    "Admin reports: the first refused Dismiss/Warn/Suspend shows the success toast (hooks/metrics/useMetricsPanels useReportsPanel; pinned in panelData.test.tsx)",
+    "Shots: event-people-balanced differs on every run of the same build (ties broken at random)",
     "Phone apps: Calendar on a game throws silently since Expo SDK 58 (Dec 20 idea 1)",
     "UX/UI: guests on Tournaments see a sign-in block before the tournaments (376 px; Leagues 196 px)",
     "UX/UI: a place's page mixes 8:30 PM and 8:30pm (Nov 26 idea 2)",
