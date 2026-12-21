@@ -424,6 +424,10 @@ jobs:
       - name: Chat badge browser check
         if: success() || failure()
         run: node scripts/shots/chat-unread-flow.mjs --dist dist-mock --out a11y-report/chat-unread
+      # Chat on wide web: the list stays on the left while the chat in the middle changes (Dec 21 2026).
+      - name: Chat panes browser check
+        if: success() || failure()
+        run: node scripts/shots/chat-panes-flow.mjs --dist dist-mock --out a11y-report/chat-panes
       # Pull to refresh with real touch events on a phone-sized page (#490): the nightly real-phone
       # run caught a break only after merge.
       - name: Pull to refresh browser check

@@ -1,5 +1,6 @@
 What's new to try:
 
+- Chat on a computer: all your chats on the left, the open one in the middle.
 - Outside games show how far away they are and what they cost as their own tags, easier to read at a glance.
 - No signal at the gym? Your games and tournaments still open, marked with how old the copy is. Buttons that need a connection say so, and what you typed stays in view.
 - Fixed on phones: "You're offline" could stay for minutes after signal returned.
@@ -22,7 +23,6 @@ What's new to try:
 - Events only shows vteam games in the city you're looking at.
 - Filter Events by club or host. Your filters are saved for next time.
 - Every time is shown on the city's clock, with "your time" added when your phone is somewhere else.
-- Larger text settings now grow the cards and the game page too.
 - Played with: add people from your games as friends.
 - New look for the inbox, sorted by day.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.

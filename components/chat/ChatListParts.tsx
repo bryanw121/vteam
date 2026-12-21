@@ -15,6 +15,8 @@ type RowProps = {
   onPress: () => void
   /** Long press / right click: silence this person (DMs). */
   onSilence?: () => void
+  /** The chat open beside the list (wide web). */
+  selected?: boolean
 }
 
 /** The pink count of unread messages (`UnreadPip`, #426); `conversation-unread` sums to the tab badge (e2e). */
@@ -23,7 +25,7 @@ function RowUnread({ count }: { count: number }) {
 }
 
 /** A club's chat as a tile in the sideways row at the top of Chat (Party invite layout). */
-export function ClubChatTile({ row, title, preview, onPress }: Omit<RowProps, 'avatarUri' | 'time' | 'onSilence'>) {
+export function ClubChatTile({ row, title, preview, onPress }: Omit<RowProps, 'avatarUri' | 'time' | 'onSilence' | 'selected'>) {
   const unread = row.unread_count ?? 0
   // Wider with bigger text, so a club's name breaks between words (#605).
   const width = Math.max(TILE, useScaledFontSize(TILE))
@@ -49,7 +51,7 @@ export function ClubChatTile({ row, title, preview, onPress }: Omit<RowProps, 'a
  * One conversation: unread ones sit on a white card with a shadow and a pink count, read ones
  * sit flat on the page. People without a photo get their initials on their colour.
  */
-export function ConversationListRow({ row, title, preview, time, avatarUri, onPress, onSilence }: RowProps) {
+export function ConversationListRow({ row, title, preview, time, avatarUri, onPress, onSilence, selected }: RowProps) {
   const unread = row.unread_count ?? 0
   const isClub = row.type === 'club'
   return (
@@ -58,6 +60,7 @@ export function ConversationListRow({ row, title, preview, time, avatarUri, onPr
       accessibilityRole="button"
       onPress={onPress}
       onLongPress={onSilence}
+      aria-current={selected ? 'true' : undefined}
       {...(Platform.OS === 'web' && onSilence
         ? { onContextMenu: (e: { preventDefault?: () => void }) => { e.preventDefault?.(); onSilence() } }
         : {})}
@@ -65,6 +68,7 @@ export function ConversationListRow({ row, title, preview, time, avatarUri, onPr
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => [
         styles.row,
         unread > 0 && styles.rowUnread,
+        selected && styles.rowSelected,
         (pressed || hovered) && { opacity: 0.88 },
       ]}
     >
@@ -104,6 +108,7 @@ const styles = StyleSheet.create({
     borderRadius: 22,
   },
   rowUnread: { backgroundColor: theme.colors.card, ...theme.shadow.card },
+  rowSelected: { backgroundColor: theme.colors.navPill },
   line: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   name: { flex: 1, fontFamily: theme.fonts.displayMedium, fontSize: theme.font.size.md, color: theme.colors.text },
   nameUnread: { fontFamily: theme.fonts.display },

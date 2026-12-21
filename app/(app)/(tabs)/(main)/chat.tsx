@@ -1,352 +1,55 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { View, FlatList, TouchableOpacity, Modal, ScrollView, StyleSheet } from 'react-native'
-import { Text, TextInput } from '../../../../components/ui/Text'
-import { RefreshControl } from '../../../../components/RefreshControl'
-import { Image } from 'expo-image'
-import Ionicons from '@expo/vector-icons/Ionicons'
-import { useRouter, Stack } from 'expo-router'
-import { theme, shared, CHAT_TAB_INDEX } from '../../../../constants'
-import { BLOCK_COPY, NEEDS_CONNECTION_COPY } from '../../../../constants/copy'
-import { markAllConversationsRead, useConversations } from '../../../../hooks/useConversations'
-import { toast } from '../../../../lib/toast'
-import { track } from '../../../../lib/analytics'
-import { ANALYTICS_EVENTS } from '../../../../constants/analytics'
-import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
-import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
-import { useOpenDm } from '../../../../hooks/useOpenDm'
+import { useEffect } from 'react'
+import { Platform, View } from 'react-native'
+import { Stack, usePathname, useRouter } from 'expo-router'
+import { shared, CHAT_TAB_INDEX } from '../../../../constants'
 import { useTabsActive, useTabsShell } from '../../../../contexts/tabs'
-import { timeAgo, lastMessagePreview } from '../../../../utils/chatUtils'
-import { profileAvatarSmallUri, profileDisplayName } from '../../../../utils'
-import { searchMembers } from '../../../../lib/memberSearch'
-import { routes } from '../../../../utils/routes'
-import type { ConversationRow, Profile } from '../../../../types'
 import { useSession } from '../../../../contexts/session'
+import { useChatInbox } from '../../../../hooks/chat/useChatInbox'
+import { useConversations } from '../../../../hooks/useConversations'
+import { useIsNarrowWeb } from '../../../../hooks/useIsNarrowWeb'
+import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
+import { newestConversationId } from '../../../../utils/chatUtils'
+import { routes } from '../../../../utils/routes'
+import { ChatInbox } from '../../../../components/chat/ChatInbox'
 import { SignInPrompt } from '../../../../components/SignInPrompt'
-import { EmptyState, ScreenHeader, ScreenState, useConfirmDialog } from '../../../../components/ui'
-import { DELETED_USER_LABEL } from '../../../../constants/copy'
+import { EmptyState } from '../../../../components/ui'
 import { Spinner } from '../../../../components/ui/Spinner'
-import { ClubChatTile, ConversationListRow } from '../../../../components/chat/ChatListParts'
 
-function conversationTitle(row: ConversationRow): string {
-  if (row.type === 'club') return row.club_name ?? 'Club Chat'
-  // A DM whose other member is gone: that person deleted their account.
-  if (!row.other_user_id) return DELETED_USER_LABEL
-  return profileDisplayName({
-    username: row.other_user_username ?? 'Direct Message',
-    first_name: row.other_user_first_name,
-    last_name: row.other_user_last_name,
-  })
-}
-
-// ── User search for starting a new DM ─────────────────────────────────────────
-function NewDMModal({ visible, onDismiss, onSelect, silencedUserIds, myId }: {
-  visible: boolean
-  onDismiss: () => void
-  onSelect: (userId: string) => void
-  silencedUserIds: Set<string>
-  myId: string
-}) {
-  const [query, setQuery] = useState('')
-  const [results, setResults] = useState<Profile[]>([])
-  const [searching, setSearching] = useState(false)
-  // Offline (#556): say so instead of "No users found"; the search runs by itself once back.
-  const offline = useNeedsConnection()
-
-  useEffect(() => {
-    if (!query.trim() || offline) { setResults([]); return }
-    const t = setTimeout(async () => {
-      setSearching(true)
-      try {
-        setResults(await searchMembers(query, { limit: 20, exclude: [myId] }) as Profile[])
-      } catch (e) {
-        console.error('[NewDMModal] search', (e as Error)?.message)
-        setResults([])
-      }
-      setSearching(false)
-    }, 300)
-    return () => clearTimeout(t)
-  }, [query, myId, offline])
-
-  function handleDismiss() {
-    setQuery('')
-    setResults([])
-    onDismiss()
-  }
-
-  return (
-    <Modal visible={visible} animationType="slide" presentationStyle="pageSheet" onRequestClose={handleDismiss}>
-      <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-        <View style={{
-          flexDirection: 'row', alignItems: 'center',
-          paddingHorizontal: theme.spacing.md, paddingTop: theme.spacing.lg, paddingBottom: theme.spacing.md,
-          borderBottomWidth: 1, borderBottomColor: theme.colors.border,
-          gap: theme.spacing.md,
-        }}>
-          <TextInput
-            autoFocus
-            placeholder="Search by name or username…"
-            placeholderTextColor={theme.colors.subtext}
-            value={query}
-            onChangeText={setQuery}
-            style={{
-              flex: 1, height: 40,
-              backgroundColor: theme.colors.card,
-              borderRadius: theme.radius.lg,
-              paddingHorizontal: 14,
-              fontSize: theme.font.size.md,
-              color: theme.colors.text,
-            }}
-          />
-          <TouchableOpacity onPress={handleDismiss}>
-            <Text style={{ color: theme.colors.primaryText, fontSize: theme.font.size.md }}>Cancel</Text>
-          </TouchableOpacity>
-        </View>
-
-        {offline ? (
-          <EmptyState icon="cloud-offline-outline" title={NEEDS_CONNECTION_COPY.search} body={NEEDS_CONNECTION_COPY.hint} testID="new-chat-needs-connection" />
-        ) : searching ? (
-          <View style={{ padding: theme.spacing.xl, alignItems: 'center' }}>
-            <Spinner color={theme.colors.primaryText} />
-          </View>
-        ) : (
-          <FlatList
-            data={results.filter(p => !silencedUserIds.has(p.id))}
-            keyExtractor={p => p.id}
-            renderItem={({ item }) => {
-              const name = profileDisplayName(item)
-              return (
-                <TouchableOpacity
-                  onPress={() => {
-                    handleDismiss()
-                    onSelect(item.id)
-                  }}
-                  style={{
-                    flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md,
-                    paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md,
-                    borderBottomWidth: 1, borderBottomColor: theme.colors.border,
-                  }}
-                >
-                  <View style={{
-                    width: 44, height: 44, borderRadius: 22,
-                    backgroundColor: theme.colors.border,
-                    alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-                  }}>
-                    {profileAvatarSmallUri(item.avatar_url, 120) ? (
-                      <Image source={{ uri: profileAvatarSmallUri(item.avatar_url, 120)! }} style={{ width: 44, height: 44 }} contentFit="cover" transition={150} />
-                    ) : (
-                      <Ionicons name="person" size={22} color={theme.colors.subtext} />
-                    )}
-                  </View>
-                  <View>
-                    <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.medium, color: theme.colors.text }}>
-                      {name}
-                    </Text>
-                    <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>@{item.username}</Text>
-                  </View>
-                </TouchableOpacity>
-              )
-            }}
-            ListEmptyComponent={(query.trim() ? (
-              <Text style={[shared.caption, { textAlign: 'center', padding: theme.spacing.xl }]}>
-                No users found
-              </Text>
-            ) : null) ?? undefined}
-          />
-        )}
-      </View>
-    </Modal>
-  )
-}
-
-// ── Chat list screen ───────────────────────────────────────────────────────────
-function ChatScreenSignedIn({ myId }: { myId: string }) {
-  const router = useRouter()
+/** Phones and narrow web: the tab is the list. */
+function ChatTab({ myId }: { myId: string }) {
   const { tabBarHeight } = useTabsShell()
   const { activeTabIndex } = useTabsActive()
-  // Mobile / narrow web keep this screen mounted in the pager while another tab
-  // is showing; it then only reads the shared cache (no fetch, no channel).
-  const chatActive = activeTabIndex === CHAT_TAB_INDEX
-  const { conversations, hasData, loading, error, refetch, clearUnread } = useConversations(chatActive)
-  const { silencedUserIds, silenceUser } = useSilencedUsers()
-  const offline = useNeedsConnection()
-  const [newDMVisible, setNewDMVisible] = useState(false)
-  const [listRefreshing, setListRefreshing] = useState(false)
-
-  const handleChatListRefresh = useCallback(async () => {
-    setListRefreshing(true)
-    try {
-      await refetch()
-    } finally {
-      setListRefreshing(false)
-    }
-  }, [refetch])
-
-  const visibleConversations = useMemo(() => {
-    const filtered = conversations.filter(row => {
-      if (row.type !== 'dm') return true
-      if (!row.other_user_id) return true
-      return !silencedUserIds.has(row.other_user_id)
-    })
-    // Unread conversations first, then by most recent message
-    return filtered.sort((a, b) => {
-      const aUnread = (a.unread_count ?? 0) > 0
-      const bUnread = (b.unread_count ?? 0) > 0
-      if (aUnread !== bUnread) return aUnread ? -1 : 1
-      return (b.last_message_at ?? '').localeCompare(a.last_message_at ?? '')
-    })
-  }, [conversations, silencedUserIds])
-
-  const { openDm: openDM } = useOpenDm()
-
-  // "Mark all read": only there while something is unread, gone once it's tapped.
-  const unreadChats = useMemo(() => visibleConversations.filter(r => (r.unread_count ?? 0) > 0).length, [visibleConversations])
-  const [markingAll, setMarkingAll] = useState(false)
-  const markAllRead = useCallback(async () => {
-    if (markingAll) return
-    setMarkingAll(true)
-    try {
-      const marked = await markAllConversationsRead(myId)
-      track(ANALYTICS_EVENTS.chatReadAll, { chats: marked })
-    } catch (e) {
-      toast.error("Couldn't mark your chats read", e, { label: 'Retry', onPress: () => void markAllRead() })
-    } finally {
-      setMarkingAll(false)
-    }
-  }, [markingAll, myId])
-
-  function openConversation(row: ConversationRow) {
-    clearUnread(row.conversation_id)
-    router.push(routes.conversation(row.conversation_id))
-  }
-
-  const silenceConfirm = useConfirmDialog('silence-dialog')
-  function confirmSilenceFromList(otherUserId: string, label: string) {
-    silenceConfirm.ask({
-      title: `Block ${label}?`,
-      body: BLOCK_COPY.body,
-      confirmLabel: BLOCK_COPY.confirm,
-      onConfirm: () => { void silenceUser(otherUserId) },
-    })
-  }
-
-  function rowProps(item: ConversationRow) {
-    const title = conversationTitle(item)
-    const canSilenceDm = item.type === 'dm' && item.other_user_id && item.other_user_id !== myId
-    return {
-      row: item,
-      title,
-      preview: lastMessagePreview(item, myId, silencedUserIds),
-      time: timeAgo(item.last_message_at),
-      avatarUri: item.type === 'dm' ? profileAvatarSmallUri(item.other_user_avatar_url, 120) : null,
-      onPress: () => openConversation(item),
-      onSilence: canSilenceDm && !offline ? () => confirmSilenceFromList(item.other_user_id!, title) : undefined,
-    }
-  }
-
-  // Club chats as tiles on top, direct messages below (Party invite layout).
-  const clubChats = visibleConversations.filter(r => r.type === 'club')
-  const directChats = visibleConversations.filter(r => r.type !== 'club')
-
-  const listHeader = (
+  // The pager keeps this screen mounted while another tab is showing; it then only
+  // reads the shared cache (no fetch, no channel).
+  const inbox = useChatInbox({ myId, active: activeTabIndex === CHAT_TAB_INDEX })
+  return (
     <>
-      {unreadChats > 0 && (
-        <View style={styles.unreadRow}>
-          <Text style={styles.unreadText} testID="chat-unread-summary">
-            {unreadChats === 1 ? '1 unread chat' : `${unreadChats} unread chats`}
-          </Text>
-          <TouchableOpacity
-            onPress={() => void markAllRead()}
-            disabled={markingAll || offline}
-            accessibilityRole="button"
-            accessibilityLabel="Mark all chats read"
-            style={[styles.readAll, offline && shared.buttonDisabled]}
-            testID="chat-read-all"
-          >
-            <Ionicons name="checkmark-done" size={18} color={theme.colors.primaryText} />
-            <Text style={styles.readAllText}>Mark all read</Text>
-          </TouchableOpacity>
-        </View>
-      )}
-      {clubChats.length > 0 && (
-        <>
-          <Text style={styles.section} accessibilityRole="header">Club chats</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles} testID="club-chats">
-            {clubChats.map(r => <ClubChatTile key={r.conversation_id} {...rowProps(r)} />)}
-          </ScrollView>
-        </>
-      )}
-      {directChats.length > 0 && clubChats.length > 0 && (
-        <Text style={styles.section} accessibilityRole="header">Messages</Text>
-      )}
-      {visibleConversations.length === 0 && (
-        <View style={[shared.centered, { paddingTop: 60 }]}>
-          <Ionicons name="chatbubbles-outline" size={48} color={theme.colors.border} />
-          <Text style={[shared.body, { marginTop: theme.spacing.md, color: theme.colors.subtext, textAlign: 'center', paddingHorizontal: theme.spacing.xl }]}>
-            {conversations.length > 0
-              ? 'No conversations here. Direct chats with people you blocked stay hidden until you unblock them under Profile → Blocked people.'
-              : 'No messages yet.\nTap New to start a conversation.'}
-          </Text>
-        </View>
-      )}
+      <Stack.Screen options={{ headerShown: false }} />
+      <ChatInbox myId={myId} inbox={inbox} bottomInset={tabBarHeight} />
     </>
   )
+}
+
+/**
+ * Wide web: the list is the pane on the left ((app)/_layout), so this is the middle. Like
+ * Messenger, it opens the newest chat; someone with no chats yet gets a hint instead.
+ */
+function ChatDesktopStart() {
+  const router = useRouter()
+  const { conversations, hasData, loading } = useConversations()
+  const { silencedUserIds, loading: silencedLoading } = useSilencedUsers()
+  // This screen can stay mounted under another one: only the page on screen may navigate.
+  const onChat = usePathname() === routes.chat()
+  const newest = hasData && !silencedLoading ? newestConversationId(conversations, silencedUserIds) : null
+  useEffect(() => {
+    if (onChat && newest) router.replace(routes.conversation(newest))
+  }, [onChat, newest, router])
 
   return (
-    <View style={shared.screen}>
-      <Stack.Screen options={{ headerShown: false }} />
-      {/* Header: the same ScreenHeader as Events and Clubs, so the title doesn't jump between tabs */}
-      <ScreenHeader
-        title="Chat"
-        right={
-          <TouchableOpacity
-            onPress={() => setNewDMVisible(true)}
-            accessibilityRole="button"
-            accessibilityLabel="New message"
-            testID="chat-new"
-            style={styles.newButton}
-          >
-            <Ionicons name="add" size={20} color={theme.colors.white} />
-            <Text style={styles.newText}>New</Text>
-          </TouchableOpacity>
-        }
-      />
-      <View style={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.sm }}>
-        <TouchableOpacity onPress={() => setNewDMVisible(true)} accessibilityRole="button" accessibilityLabel="Search people" style={styles.search}>
-          <Ionicons name="search-outline" size={18} color={theme.colors.subtext} />
-          <Text style={styles.searchText}>Search people</Text>
-        </TouchableOpacity>
-      </View>
-
-      <ScreenState
-        loading={loading}
-        ready={hasData}
-        error={error ? "Couldn't load your chats. Check your connection and try again." : null}
-        onRetry={() => void handleChatListRefresh()}
-      >
-        <FlatList
-          data={directChats}
-          keyExtractor={r => r.conversation_id}
-          renderItem={({ item }) => <ConversationListRow {...rowProps(item)} />}
-          contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: tabBarHeight + 16 }}
-          refreshControl={
-            <RefreshControl
-              refreshing={listRefreshing}
-              onRefresh={() => void handleChatListRefresh()}
-              tintColor={theme.colors.primary}
-            />
-          }
-          ListHeaderComponent={listHeader}
-        />
-      </ScreenState>
-
-      <NewDMModal
-        visible={newDMVisible}
-        onDismiss={() => setNewDMVisible(false)}
-        onSelect={openDM}
-        silencedUserIds={silencedUserIds}
-        myId={myId}
-      />
-      {silenceConfirm.dialog}
+    <View style={[shared.screen, shared.centered]}>
+      {loading || silencedLoading || newest
+        ? <Spinner label="Loading chats" />
+        : hasData && <EmptyState icon="chatbubbles-outline" title="No chat open" body="Tap New to message someone." testID="chat-none-open" />}
     </View>
   )
 }
@@ -354,6 +57,7 @@ function ChatScreenSignedIn({ myId }: { myId: string }) {
 /** Guests see a sign-in prompt; the signed-in screen (and its data hooks) only mounts with a session. */
 export default function ChatScreen() {
   const { userId, loading } = useSession()
+  const narrow = useIsNarrowWeb()
   if (loading) return null
   if (!userId) {
     return (
@@ -364,48 +68,5 @@ export default function ChatScreen() {
       />
     )
   }
-  return <ChatScreenSignedIn myId={userId} />
+  return Platform.OS === 'web' && !narrow ? <ChatDesktopStart /> : <ChatTab myId={userId} />
 }
-
-const styles = StyleSheet.create({
-  newButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-    minHeight: 44,
-    paddingHorizontal: 16,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.primary,
-  },
-  newText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: theme.colors.white },
-  search: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 8,
-    minHeight: 48,
-    paddingHorizontal: 16,
-    borderRadius: theme.radius.full,
-    backgroundColor: theme.colors.card,
-    marginTop: theme.spacing.xs,
-  },
-  searchText: { fontFamily: theme.fonts.body, fontSize: theme.font.size.base, color: theme.colors.subtext },
-  section: {
-    fontFamily: theme.fonts.display,
-    fontSize: theme.font.size.lg,
-    color: theme.colors.text,
-    paddingHorizontal: theme.spacing.sm,
-    marginTop: theme.spacing.md,
-    marginBottom: theme.spacing.sm,
-  },
-  unreadRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingLeft: theme.spacing.sm,
-    marginTop: theme.spacing.xs,
-  },
-  unreadText: { fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.subtext, flexShrink: 1 },
-  readAll: { flexDirection: 'row', alignItems: 'center', gap: 6, minHeight: 44, paddingHorizontal: theme.spacing.sm },
-  readAllText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.primaryText },
-  tiles: { gap: 12, paddingHorizontal: theme.spacing.sm, paddingBottom: theme.spacing.xs },
-})

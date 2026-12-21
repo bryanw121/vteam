@@ -17,7 +17,7 @@ app/                         # Expo Router routes (screens compose hooks + compo
         index.tsx            # Events tab (calendar + feed)
         profile/index.tsx    # Profile tab
         clubs.tsx            # Clubs tab
-        chat.tsx             # Chat tab (conversation list)
+        chat.tsx             # Chat tab (conversation list; on wide web, opens the newest chat)
       settings/              # account, friends, hosted, history, cheers, silenced, hidden, notifications, feedback, badges, metrics/ (admins)
     event/[id].tsx           # Event detail (re-exports components/event/EventDetailRoute; web loads the screen lazily)
     club/[id].tsx, club/create.tsx

@@ -81,7 +81,7 @@ const CLAMPS: Record<string, number> = {
 
 /** Style objects with both a fixed height and a fontSize, per file (Dec 7 2026). */
 const FIXED_HEIGHT_TEXT: Record<string, number> = {
-  'app/(app)/(tabs)/(main)/chat.tsx': 1,
+  'components/chat/ChatInbox.tsx': 1,
   'constants/styles.ts': 1,
 }
 

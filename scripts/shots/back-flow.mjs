@@ -93,7 +93,7 @@ const skipped = []
 try {
   browser = await launchChromium()
   for (const viewport of Object.keys(VIEWPORTS)) {
-    const cases = [...await profileCases(viewport), ...BACK_CASES(IDS)]
+    const cases = [...await profileCases(viewport), ...BACK_CASES(IDS).filter(c => !c.viewports || c.viewports.includes(viewport))]
     for (const c of cases) {
       const r = await trip(viewport, c)
       if (r.skipped) { skipped.push(`${r.skipped} (${viewport})`); continue }

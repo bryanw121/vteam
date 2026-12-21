@@ -10,7 +10,7 @@ const ROOT = resolve(__dirname, '..')
 const ALLOWED: Record<string, string> = {
   'components/ui/ConfirmDialog.tsx': 'the shared dialog',
   'components/ui/BottomSheet.tsx': 'the shared sheet',
-  'app/(app)/(tabs)/(main)/chat.tsx': 'New message: a full-height page sheet with search, not a short sheet',
+  'components/chat/ChatInbox.tsx': 'New message: a full-height page sheet with search, not a short sheet',
   'components/tournament/InviteModal.tsx': 'invite players: a full-height page sheet with search',
   'components/ReactionPicker.tsx': 'reactions: a popover anchored to the message',
   'components/AnchorOptionsMenu.tsx': 'a menu anchored to the button that opened it',

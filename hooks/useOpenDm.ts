@@ -14,9 +14,10 @@ import type { ConversationRow } from '../types'
  * The one definition of "message this person": find or create the DM, then open
  * it (`openDm`), or post one message into it without opening it (`sendDm`). Shared by the event page (Message host, the People-tab roster menu), other
  * players' profiles and the Chat tab's new-message search. Guests go to sign-in
- * first; a failure is reported instead of silently doing nothing.
+ * first; a failure is reported instead of silently doing nothing. `onOpen` replaces how the chat
+ * opens (the chat list on wide web swaps it into the middle).
  */
-export function useOpenDm() {
+export function useOpenDm(onOpen?: (conversationId: string) => void) {
   const router = useRouter()
   const { userId } = useSession()
   const requireSignIn = useRequireSignIn()
@@ -31,7 +32,7 @@ export function useOpenDm() {
         const known = getQueryData<ConversationRow[]>(key)?.some(c => c.conversation_id === convId)
         return known ? [] : [key]
       },
-      onSuccess: convId => router.push(routes.conversation(convId)),
+      onSuccess: convId => (onOpen ? onOpen(convId) : router.push(routes.conversation(convId))),
       onError: () => chatAlert("Couldn't open chat", NETWORK_ERROR_MESSAGE),
     },
   )

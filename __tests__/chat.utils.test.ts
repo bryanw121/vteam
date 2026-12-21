@@ -190,3 +190,27 @@ describe('chatImageRef', () => {
     expect(chatImageRef('')).toBeNull()
   })
 })
+
+describe('the chat list beside the open chat (wide web)', () => {
+  const { byNewestMessage, byUnreadThenNewest, newestConversationId, openChatId } = jest.requireActual('../utils/chatUtils')
+  const row = (id: string, at: string | null, more = {}) => ({ conversation_id: id, type: 'dm', other_user_id: `u-${id}`, last_message_at: at, unread_count: 0, ...more })
+  const rows = [row('old', '2026-12-01T00:00:00Z', { unread_count: 3 }), row('none', null), row('new', '2026-12-20T00:00:00Z')]
+  const ids = (list: { conversation_id: string }[]) => list.map(r => r.conversation_id)
+
+  it('is newest first; the phone list puts unread first', () => {
+    expect(ids([...rows].sort(byNewestMessage))).toEqual(['new', 'old', 'none'])
+    expect(ids([...rows].sort(byUnreadThenNewest))).toEqual(['old', 'new', 'none'])
+  })
+
+  it('opens the newest chat, never one with a blocked player', () => {
+    expect(newestConversationId(rows, new Set())).toBe('new')
+    expect(newestConversationId(rows, new Set(['u-new']))).toBe('old')
+    expect(newestConversationId([], new Set())).toBeNull()
+  })
+
+  it('reads the open chat from the address', () => {
+    expect(openChatId('/chat/abc')).toBe('abc')
+    expect(openChatId('/chat')).toBeNull()
+    expect(openChatId('/club/abc')).toBeNull()
+  })
+})

@@ -8,7 +8,7 @@ import type { ChatRoomHeaderProps } from '../../types'
 import type { ViewInstance } from 'react-native'
 
 /**
- * The chat room's compact header (#318): back, the club's or player's picture and
+ * The chat room's compact header (#318): back (not beside the chat list on wide web), the club's or player's picture and
  * name, and (DMs with another player) the options menu, anchored to its button.
  */
 export function ChatRoomHeader({ title, avatarUri, isClub, onBack, onOpenMenu, onOpenTitle, openTitleLabel }: ChatRoomHeaderProps) {
@@ -16,9 +16,11 @@ export function ChatRoomHeader({ title, avatarUri, isClub, onBack, onOpenMenu, o
   const menuRef = useRef<ViewInstance>(null)
   return (
     <View style={[shared.chatRoomHeader, { paddingTop: insets.top + theme.spacing.sm }]}>
-      <TouchableOpacity onPress={onBack} style={shared.chatRoomBack} accessibilityRole="button" accessibilityLabel="Back to chats">
-        <Ionicons name="chevron-back" size={24} color={theme.colors.primaryText} />
-      </TouchableOpacity>
+      {onBack && (
+        <TouchableOpacity onPress={onBack} style={shared.chatRoomBack} accessibilityRole="button" accessibilityLabel="Back to chats">
+          <Ionicons name="chevron-back" size={24} color={theme.colors.primaryText} />
+        </TouchableOpacity>
+      )}
       {/* The picture and name are one link to the person or club (#575). */}
       <TouchableOpacity
         disabled={!onOpenTitle}

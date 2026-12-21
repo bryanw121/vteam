@@ -18,6 +18,14 @@ it('the wide layout is the top bar, the left rail and the screen', () => {
   expect(layout).not.toMatch(/<Sidebar\b/)
 })
 
+it('Chat is Messenger-style: the list takes the left rail\'s place, beside the open chat', () => {
+  // Dec 21 2026: on desktop the list and the chat were two pages. The pane lives in the layout, so
+  // it isn't rebuilt when the chat changes. In a browser: scripts/shots/chat-panes-flow.mjs.
+  const layout = read('app/(app)/_layout.tsx')
+  expect(layout).toMatch(/\? <ChatPane\b[^>]*\/>\s*: showLeftRail && <LeftRailSlot \/>/)
+  expect(DESKTOP.chatList).toBeLessThan(BREAKPOINTS.sidebar / 2)
+})
+
 it('the Events feed is one centred column, never the whole width, with two cards per row', () => {
   const feed = read('components/events/EventsFeedDesktop.tsx')
   expect(feed).toMatch(/maxWidth: DESKTOP\.feedColumn/)

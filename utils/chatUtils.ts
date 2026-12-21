@@ -5,6 +5,32 @@ import type {
 import { toast } from '../lib/toast'
 import { cityDate } from './cityTime'
 
+/** Newest message first; chats with none last. */
+export function byNewestMessage(a: ConversationRow, b: ConversationRow): number {
+  return (b.last_message_at ?? '').localeCompare(a.last_message_at ?? '')
+}
+
+/** Unread chats first, then newest message first (the phone list). */
+export function byUnreadThenNewest(a: ConversationRow, b: ConversationRow): number {
+  const unread = Number((b.unread_count ?? 0) > 0) - Number((a.unread_count ?? 0) > 0)
+  return unread || byNewestMessage(a, b)
+}
+
+/** A DM with someone the viewer blocked is hidden; every other chat shows. */
+export function isVisibleChat(row: ConversationRow, silencedUserIds: Set<string>): boolean {
+  return row.type !== 'dm' || !row.other_user_id || !silencedUserIds.has(row.other_user_id)
+}
+
+/** The chat wide web opens by itself on /chat: the one with the newest message, never a hidden one. */
+export function newestConversationId(rows: ConversationRow[], silencedUserIds: Set<string>): string | null {
+  return rows.filter(r => isVisibleChat(r, silencedUserIds)).sort(byNewestMessage)[0]?.conversation_id ?? null
+}
+
+/** The conversation an address shows: `/chat/<id>` → id, anything else → null. */
+export function openChatId(pathname: string): string | null {
+  return pathname.match(/^\/chat\/([^/?#]+)/)?.[1] ?? null
+}
+
 export function timeAgo(iso: string | null): string {
   if (!iso) return ''
   const diff = Date.now() - new Date(iso).getTime()

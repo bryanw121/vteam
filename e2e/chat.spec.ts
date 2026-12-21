@@ -226,7 +226,8 @@ test.describe('Chat', () => {
   test('compose button opens user search', async ({ page }) => {
     await page.getByRole('button', { name: 'New message' }).click()
     await page.waitForTimeout(1000)
-    await expect(page.getByRole('textbox')).toBeVisible()
+    // The new-message search (desktop also has the open chat's Message box on the page).
+    await expect(page.getByPlaceholder('Search by name or username…')).toBeVisible()
     // Exact: the seed DM's preview can contain "cancel" (another spec's e2e-cancel-edit message).
     await expect(page.getByText('Cancel', { exact: true })).toBeVisible()
   })
@@ -234,7 +235,7 @@ test.describe('Chat', () => {
   test('compose search returns matching users', async ({ page }) => {
     await page.getByRole('button', { name: 'New message' }).click()
     await page.waitForTimeout(500)
-    await page.getByRole('textbox').fill('e2ebud')
+    await page.getByPlaceholder('Search by name or username…').fill('e2ebud')
     // Wait for the answer, not a fixed time: beta (a free Nano server) can take
     // several seconds, and a 1.5 s sleep + 5 s expect failed 2 of 18 PR runs (Dec 6 2026).
     await expect(page.getByText('@e2ebuddy')).toBeVisible({ timeout: SEARCH_RESULT_TIMEOUT_MS })
@@ -243,7 +244,7 @@ test.describe('Chat', () => {
   test('selecting a user from compose opens the conversation', async ({ page }) => {
     await page.getByRole('button', { name: 'New message' }).click()
     await page.waitForTimeout(500)
-    await page.getByRole('textbox').fill('e2ebud')
+    await page.getByPlaceholder('Search by name or username…').fill('e2ebud')
     await expect(page.getByText('@e2ebuddy').first()).toBeVisible({ timeout: SEARCH_RESULT_TIMEOUT_MS })
     // Target the @username, not the display name: a member can rename
     // themselves at any time, and this test previously hard-coded a first/last
@@ -274,11 +275,16 @@ test.describe('Chat', () => {
     await expect(page).toHaveURL(chatUrl)
   })
 
-  test('back arrow returns to chat list', async ({ page }) => {
+  test('desktop shows the chat list beside the open chat, with no back arrow', async ({ page }) => {
     await gotoConversation(page)
-    await page.waitForTimeout(2000)
-    // Click the back arrow (leftmost interactive element near the top)
-    await page.goBack()
+    await expect(page.getByTestId('chat-pane').locator('[aria-current="true"]')).toHaveCount(1, { timeout: 20_000 })
+    await expect(page.getByRole('button', { name: 'Back to chats' })).toHaveCount(0)
+  })
+
+  test('on a phone, the back arrow returns to the chat list', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await gotoConversation(page)
+    await page.getByRole('button', { name: 'Back to chats' }).click()
     await expect(page).toHaveURL(`${BASE_URL}/chat`)
   })
 
