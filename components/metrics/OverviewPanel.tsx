@@ -1,22 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { Chip, ScreenState } from '../ui'
 import { theme } from '../../constants'
-import { useMetricsEvents, useMetricsOverview } from '../../hooks/useAdminMetrics'
 import {
-  clockTime, feedFilterLabel, formatDelta, formatSeconds, metricsRange, outsideKindsLine, percentOf, platformShares, quickVisitsLine, screenLabel, shortDay, weekdayDay,
+  clockTime, feedFilterLabel, formatDelta, formatSeconds, outsideKindsLine, percentOf, platformShares, quickVisitsLine, screenLabel, shortDay, weekdayDay,
 } from '../../utils/metrics'
-import type { MetricsEvents, MetricsOverview, MetricsPlatform, MetricsRangeDays } from '../../types'
+import type { MetricsEvents, MetricsOverview, MetricsPlatform, MetricsRangeDays, OverviewPanelProps } from '../../types'
 import { CountRows, FunnelBars, GridCell, MetricCard, StatCard } from './MetricBits'
 import { ChartScrubProvider, MetricBarChart, MetricLineChart } from './MetricCharts'
 import { metricsStyles as s } from './metricsStyles'
-import { useUrlParam } from '../../hooks/useUrlParam'
-import { VIEW } from '../../utils/urlViews'
-
-type Props = {
-  onOpenLive: () => void
-}
 
 const RANGES: MetricsRangeDays[] = [7, 30, 90]
 
@@ -27,22 +20,16 @@ export const PLATFORM_COLORS: Record<MetricsPlatform, string> = {
 }
 
 /** Metrics → Overview: headline numbers for the last 7, 30 or 90 days. */
-export function OverviewPanel({ onOpenLive }: Props) {
-  const [days, setDays] = useUrlParam('range', VIEW.metrics.range)
-  const range = useMemo(() => metricsRange(days), [days])
-  const { data, isLoading, error, refetch } = useMetricsOverview(range)
-  // The part-3 events load beside it; their cards wait for them without holding up the rest.
-  const events = useMetricsEvents(range)
-
+export function OverviewPanel({ data, events, isLoading, failed, onRetry, days, onDays, onOpenLive }: OverviewPanelProps) {
   return (
     <View style={s.stack}>
       <View style={s.chips} role="radiogroup" aria-label="Range">
         {RANGES.map(d => (
-          <Chip key={d} label={`${d} days`} active={d === days} role="radio" size="touch" onPress={() => setDays(d)} testID={`metrics-range-${d}`} />
+          <Chip key={d} label={`${d} days`} active={d === days} role="radio" size="touch" onPress={() => onDays(d)} testID={`metrics-range-${d}`} />
         ))}
       </View>
-      <ScreenState loading={isLoading} ready={!!data} error={error ? 'Could not load metrics.' : null} onRetry={() => void refetch({ force: true })}>
-        {data ? <Overview data={data} events={events.data ?? null} days={days} onOpenLive={onOpenLive} /> : null}
+      <ScreenState loading={isLoading} ready={!!data} error={failed ? 'Could not load metrics.' : null} onRetry={onRetry}>
+        {data ? <Overview data={data} events={events} days={days} onOpenLive={onOpenLive} /> : null}
       </ScreenState>
     </View>
   )

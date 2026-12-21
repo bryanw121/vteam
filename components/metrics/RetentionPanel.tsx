@@ -2,12 +2,10 @@ import { StyleSheet, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { ScreenState } from '../ui'
 import { COMPACT_TEXT_SCALE, theme } from '../../constants'
-import { useRetention } from '../../hooks/useAdminMetrics'
 import { mergeSmallCohorts, percentOf, RETENTION_WEEKS, retentionLevel, shortDay } from '../../utils/metrics'
+import type { RetentionView } from '../../types'
 import { MetricCard } from './MetricBits'
 import { metricsStyles as s } from './metricsStyles'
-
-type Props = { active: boolean }
 
 const WEEK_LABELS: Record<(typeof RETENTION_WEEKS)[number], string> = { w1: 'Week 1', w2: 'Week 2', w4: 'Week 4', w8: 'Week 8' }
 
@@ -15,13 +13,12 @@ const WEEK_LABELS: Record<(typeof RETENTION_WEEKS)[number], string> = { w1: 'Wee
 const LEVEL_BG = [theme.colors.borderSoft, theme.colors.primarySoft, theme.colors.timeBorder, theme.colors.primaryDark] as const
 
 /** Metrics → Retention: do new players come back? */
-export function RetentionPanel({ active }: Props) {
-  const { data, isLoading, error, refetch } = useRetention({ enabled: active })
+export function RetentionPanel({ data, isLoading, failed, onRetry }: RetentionView) {
   const cohorts = data ? mergeSmallCohorts(data.cohorts) : []
   const guestRate = data ? percentOf(data.guest_converted, data.guest_devices) : null
 
   return (
-    <ScreenState loading={isLoading} ready={!!data} error={error ? 'Could not load retention.' : null} onRetry={() => void refetch({ force: true })}>
+    <ScreenState loading={isLoading} ready={!!data} error={failed ? 'Could not load retention.' : null} onRetry={onRetry}>
       {data ? (
         <View style={s.stack}>
           <MetricCard title="Do new players come back?">

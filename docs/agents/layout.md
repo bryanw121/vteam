@@ -38,6 +38,7 @@ hooks/
   tournament/                # api.ts + useTournamentData / useTournamentActions
   chat/                      # api.ts (the list, read marks, DMs, blocked people) and rules.ts; room/api.ts (one room's messages, reactions, pictures, mentions, games sent in it), apart so it stays out of the first load (7/12)
   club/ profile/ friends/ history/ notifications/ place/ host/ settings/ accounts/ places/ cities/   # api.ts: their Supabase calls (accounts: sign-in, sign-up, password reset; refactor 2/12 took every screen off lib/supabase; places: the venue picker's places-proxy calls, 3/12; club: every club call, with rules.ts for the viewer's standing and polls, 4/12; profile: own and other profiles, cheers, points, badges, reports; friends: friendships, requests, played with, friends going; history: Games I played and hosted, paged, apart so its code stays out of the first load, 5/12; notifications: the inbox, marking read and push tokens, with the private settings row in settings, 6/12)
+  metrics/                   # useMetricsPanels: one hook per Admin metrics tab, called by the screen while that tab is open; the panels only draw (11/12)
   (top level)                # One hook per concern: useMyProfile, useMonthEvents, useConversations, useMessages, ...
 lib/
   query.ts                   # useQuery / useMutation / invalidate / setQueryData (module-level cache)

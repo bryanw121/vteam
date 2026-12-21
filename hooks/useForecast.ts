@@ -53,6 +53,11 @@ export function useForecast(court: ForecastCourt | null, enabled = true): Foreca
   return data
 }
 
+/** The game page's forecast: read only for a game that can show one now (outdoor, on the map, within a week). */
+export function useEventForecast(event: EventWithDetails): Forecast | null | undefined {
+  return useForecast(eventCourt(event), forecastWindow(event, Date.now()) === 'show')
+}
+
 /**
  * Chip summaries for the feed, by event id. Only events that can show one
  * (sand/grass, not cancelled, within 7 days) are looked at. Feed rows don't

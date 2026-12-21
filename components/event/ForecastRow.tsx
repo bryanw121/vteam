@@ -3,12 +3,15 @@ import { View } from 'react-native'
 import { Text } from '../ui/Text'
 import { shared, theme, COMPACT_TEXT_SCALE, TIGHT_TEXT_SCALE } from '../../constants'
 import { FORECAST_COPY } from '../../constants/weather'
-import { useForecast } from '../../hooks/useForecast'
 import { eventCourt, forecastSummary, forecastWindow, pickForecastHours } from '../../utils/forecast'
-import type { EventWithDetails, ForecastCell } from '../../types'
+import type { EventWithDetails, Forecast, ForecastCell } from '../../types'
 import { cityTime } from '../../utils/cityTime'
 
-type Props = { event: EventWithDetails }
+type Props = {
+  event: EventWithDetails
+  /** The court's forecast: undefined while loading, null when there is none (useEventForecast). */
+  forecast: Forecast | null | undefined
+}
 
 const hourLabel = (iso: string) => cityTime(new Date(iso), { hour: 'numeric' })
 
@@ -47,11 +50,9 @@ function HourCell({ cell }: CellProps) {
  * forecast will appear. Nothing at all for indoor events, events without
  * coordinates, or when there is no forecast: it never holds up the page.
  */
-export function ForecastRow({ event }: Props) {
-  const now = Date.now()
-  const when = forecastWindow(event, now)
+export function ForecastRow({ event, forecast }: Props) {
+  const when = forecastWindow(event, Date.now())
   const court = eventCourt(event)
-  const forecast = useForecast(court, when === 'show')
   if (!when || !court) return null
 
   if (when === 'later') {

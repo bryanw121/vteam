@@ -3,31 +3,18 @@ import { View } from 'react-native'
 import { Text } from '../ui/Text'
 import { Chip, ScreenState } from '../ui'
 import { theme } from '../../constants'
-import { useOnlineNow, useTrafficSeries } from '../../hooks/useAdminMetrics'
-import { useUrlParam } from '../../hooks/useUrlParam'
-import { VIEW } from '../../utils/urlViews'
 import {
   bucketLabel, clockTime, minutesSince, onlineLine, PLATFORM_LABELS, platformVersion, screenLabel, TRAFFIC_SPANS, trafficSpan, trafficTick,
 } from '../../utils/metrics'
-import type { MetricsPlatform } from '../../types'
+import type { LivePanelProps, MetricsPlatform } from '../../types'
 import { CountRows, GridCell, MetricCard, PersonRow } from './MetricBits'
 import { ChartScrubProvider, MetricBarChart, MetricLineChart } from './MetricCharts'
 import { momentLabel } from '../../utils/chartScrub'
 import { metricsStyles as s } from './metricsStyles'
 
-type Props = {
-  /** The Live tab is on screen: refresh every 15 s. */
-  active: boolean
-  onOpenPerson: (id: string) => void
-}
-
 /** Metrics → Live: who has the app open right now. */
-export function LivePanel({ active, onOpenPerson }: Props) {
-  const { data, isLoading, error, refetch } = useOnlineNow({ enabled: active })
-  const [spanKey, setSpanKey] = useUrlParam('span', VIEW.metrics.span)
+export function LivePanel({ data, isLoading, failed, onRetry, series, seriesFailed, spanKey, onSpan, onOpenPerson }: LivePanelProps) {
   const span = trafficSpan(spanKey)
-  const traffic = useTrafficSeries(span.minutes, { enabled: active })
-  const series = traffic.data
   const line = series ? onlineLine(series.points) : []
   // What each point reads when the graphs are dragged (#604): a day for daily points, else a day and time.
   const pointLabels = useMemo(() => (series ? series.points.map(pt => momentLabel(pt.at, series.bucket_seconds < 86_400)) : []), [series])
@@ -36,13 +23,12 @@ export function LivePanel({ active, onOpenPerson }: Props) {
     : undefined
   const [now, setNow] = useState(() => Date.now())
   useEffect(() => {
-    if (!active) return
     const t = setInterval(() => setNow(Date.now()), 5_000)
     return () => clearInterval(t)
-  }, [active])
+  }, [])
 
   return (
-    <ScreenState loading={isLoading} ready={!!data} error={error ? 'Could not load who is online.' : null} onRetry={() => void refetch({ force: true })}>
+    <ScreenState loading={isLoading} ready={!!data} error={failed ? 'Could not load who is online.' : null} onRetry={onRetry}>
       {data ? (
         <ChartScrubProvider>
         <View style={s.stack}>
@@ -58,7 +44,7 @@ export function LivePanel({ active, onOpenPerson }: Props) {
             </Text>
             <View style={s.chips} role="radiogroup" aria-label="How far back">
               {TRAFFIC_SPANS.map(t => (
-                <Chip key={t.key} label={t.label} active={t.key === spanKey} role="radio" size="touch" onPress={() => setSpanKey(t.key)} testID={`metrics-span-${t.key}`} />
+                <Chip key={t.key} label={t.label} active={t.key === spanKey} role="radio" size="touch" onPress={() => onSpan(t.key)} testID={`metrics-span-${t.key}`} />
               ))}
             </View>
             {series && line.length > 1 ? (
@@ -79,7 +65,7 @@ export function LivePanel({ active, onOpenPerson }: Props) {
                     : `No samples in ${span.phrase} yet.`}
                 </Text>
               </>
-            ) : traffic.error ? <Text style={s.note}>Could not load the chart.</Text> : null}
+            ) : seriesFailed ? <Text style={s.note}>Could not load the chart.</Text> : null}
           </MetricCard>
 
           {series ? (

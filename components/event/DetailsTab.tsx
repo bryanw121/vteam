@@ -19,6 +19,7 @@ import { NO_SHOW_MESSAGE_HOST, NO_SHOW_PLAYER_BODY, NO_SHOW_PLAYER_TITLE } from 
 import { ForecastRow } from './ForecastRow'
 import { EventFactChips, EventHostNote, EventWhenWhere, EventWhoIsIn } from './EventSummary'
 import { BringListCard } from './BringListCard'
+import { useEventForecast } from '../../hooks/useForecast'
 import { useEventBringList } from '../../hooks/event/useEventBringList'
 import { eventDateMs } from '../../hooks/event/derive'
 import { eventScrollKey } from '../../utils/scrollMemory'
@@ -143,6 +144,7 @@ export function DetailsTab({
     closed: !!event.cancelled_at || Date.now() >= eventDateMs(event.event_date),
   }), [userId, eventStatus.isAttending, isHostOrCohost, event.cancelled_at, event.event_date])
   const totalAttending = eventStatus.count
+  const forecast = useEventForecast(event)
   const { data: myFriends } = useFriends()
   const friendsGoing = useMemo(
     () => friendsGoingFromAttendees(event.id, attendeeRowsWithProfiles(event), myFriends.friends),
@@ -211,7 +213,7 @@ export function DetailsTab({
         />
       )}
       {/* Forecast, under the facts: sand / grass events with coordinates (#165) */}
-      <ForecastRow event={event} />
+      <ForecastRow event={event} forecast={forecast} />
 
       {/* Pay to join (#448), not urgent: the price before joining, or Paid */}
       {showPay && !payUrgent && payCard}

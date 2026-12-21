@@ -10,15 +10,28 @@ import { OverviewPanel } from '../../../../../components/metrics/OverviewPanel'
 import { LivePanel } from '../../../../../components/metrics/LivePanel'
 import { PeoplePanel } from '../../../../../components/metrics/PeoplePanel'
 import { RetentionPanel } from '../../../../../components/metrics/RetentionPanel'
+import {
+  useLivePanel, useOverviewPanel, usePeoplePanel, useRefundsPanel, useReportsPanel, useRetentionPanel, useSearchPanel,
+} from '../../../../../hooks/metrics/useMetricsPanels'
 import { useIsAdmin } from '../../../../../hooks/useAdminMetrics'
 import { useTabsShell } from '../../../../../contexts/tabs'
 import { shared, theme } from '../../../../../constants'
 import { routes } from '../../../../../utils/routes'
-import type { MetricsTab } from '../../../../../types'
+import type { LivePanelProps, MetricsTab, OverviewPanelProps, ReportsPanelProps } from '../../../../../types'
 import { useUrlParam } from '../../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../../utils/urlViews'
 import { APP_NAME } from '../../../../../constants/copy'
 
+// Each tab reads while it is open and not before: its hook runs in a component that is mounted
+// only then, and the panel draws what it returns.
+type OpenPerson = Pick<LivePanelProps, 'onOpenPerson'>
+const OverviewTab = (p: Pick<OverviewPanelProps, 'onOpenLive'>) => <OverviewPanel {...useOverviewPanel()} {...p} />
+const LiveTab = (p: OpenPerson) => <LivePanel {...useLivePanel()} {...p} />
+const PeopleTab = (p: OpenPerson) => <PeoplePanel {...usePeoplePanel()} {...p} />
+const RetentionTab = () => <RetentionPanel {...useRetentionPanel()} />
+const SearchTab = () => <SearchPanel {...useSearchPanel()} />
+const RefundsTab = (p: OpenPerson) => <RefundsPanel {...useRefundsPanel()} {...p} />
+const ReportsTab = (p: Pick<ReportsPanelProps, 'onOpenProfile'>) => <ReportsPanel {...useReportsPanel()} {...p} />
 
 /**
  * Profile → Admin metrics (#232 design, part 2): Overview · Live · People · Retention. Every
@@ -49,13 +62,13 @@ export default function AdminMetricsScreen() {
             <View style={{ gap: theme.spacing.md }}>
               <Text style={[shared.caption, { marginTop: -theme.spacing.xs }]}>Admins only · America/Chicago days</Text>
               <MetricsTabs active={tab} onChange={changeTab} />
-              {tab === 'overview' && <OverviewPanel onOpenLive={() => changeTab('live')} />}
-              {tab === 'live' && <LivePanel active onOpenPerson={openPerson} />}
-              {tab === 'people' && <PeoplePanel active onOpenPerson={openPerson} />}
-              {tab === 'retention' && <RetentionPanel active />}
-              {tab === 'search' && <SearchPanel />}
-              {tab === 'refunds' && <RefundsPanel onOpenPerson={openPerson} />}
-              {tab === 'reports' && <ReportsPanel active />}
+              {tab === 'overview' && <OverviewTab onOpenLive={() => changeTab('live')} />}
+              {tab === 'live' && <LiveTab onOpenPerson={openPerson} />}
+              {tab === 'people' && <PeopleTab onOpenPerson={openPerson} />}
+              {tab === 'retention' && <RetentionTab />}
+              {tab === 'search' && <SearchTab />}
+              {tab === 'refunds' && <RefundsTab onOpenPerson={openPerson} />}
+              {tab === 'reports' && <ReportsTab onOpenProfile={id => router.push(routes.profileOf(id))} />}
             </View>
           )}
         </ScreenContainer>

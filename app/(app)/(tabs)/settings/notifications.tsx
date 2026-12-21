@@ -19,12 +19,19 @@ import {
 import { reminderLeadsOf } from '../../../../utils/reminders'
 import type { NotificationGroup, NotificationPrefs, NotificationType } from '../../../../types'
 import { NotificationSettingRow as Row } from '../../../../components/profile/NotificationSettingRow'
+import { GameAlertsCard } from '../../../../components/profile/GameAlertsCard'
 import { WebPushCard } from '../../../../components/settings/WebPushCard'
 import { notificationStyles } from '../../../../components/settings/notificationStyles'
 import { GameAlertsSheet, NotificationGroupRows, ReminderLeadsSheet } from '../../../../components/settings/NotificationGroupRows'
 import { enablePush } from '../../../../utils/pushAskPlatform'
 import { PUSH_ASK_COPY } from '../../../../constants/pushAskCopy'
 import { toast } from '../../../../lib/toast'
+
+/** Mounted with its sheet, so opening it reads the settings again when they are stale. */
+function GameAlerts() {
+  const { gameAlerts, setGameAlerts } = useUserSettings()
+  return <GameAlertsCard gameAlerts={gameAlerts} setGameAlerts={setGameAlerts} />
+}
 
 /**
  * Settings → Notifications (Layout A, Dec 5 2026): the push switch, seven groups with one switch
@@ -156,7 +163,9 @@ export default function NotificationSettingsScreen() {
         leads={leads}
         onChange={next => void setReminderLeads(next)}
       />
-      <GameAlertsSheet visible={sheet === 'game-alerts'} onDismiss={() => setSheet(null)} />
+      <GameAlertsSheet visible={sheet === 'game-alerts'} onDismiss={() => setSheet(null)}>
+        <GameAlerts />
+      </GameAlertsSheet>
     </View>
   )
 }
