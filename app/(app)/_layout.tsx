@@ -1,9 +1,12 @@
 import { useEffect } from 'react'
 import { Image, Platform, View } from 'react-native'
 import { Stack, useRouter, usePathname } from 'expo-router'
-import { theme, BADGE_DEFINITIONS, BREAKPOINTS, DESKTOP, TABS, tabIndexFromPath, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
+import { theme, BADGE_DEFINITIONS, BREAKPOINTS, DESKTOP, TABS, tabIndexFromPath, CHAT_TAB_INDEX, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
 import { TopBar } from '../../components/nav/TopBar'
 import { LeftRailSlot } from '../../components/nav/LeftRailSlot'
+import { ChatInbox } from '../../components/chat/ChatInbox'
+import { useChatInbox } from '../../hooks/chat/useChatInbox'
+import { openChatId } from '../../utils/chatUtils'
 import { WebNavContext } from '../../contexts/webNav'
 import { SentryErrorBoundary } from '../../components/SentryErrorBoundary'
 import { ChatUnreadProvider, useChatUnread } from '../../hooks/useChatUnread'
@@ -53,6 +56,12 @@ export default function AppLayout() {
   )
 }
 
+/** Wide web: every chat, left of the open one. Its own component so other pages don't read chats for it. */
+function ChatPane({ myId, openId }: { myId: string; openId: string | null }) {
+  const inbox = useChatInbox({ myId, pane: true, openId })
+  return <ChatInbox pane myId={myId} inbox={inbox} openId={openId} />
+}
+
 function AppLayoutInner() {
   const router = useRouter()
   const pathname = usePathname()
@@ -74,7 +83,7 @@ function AppLayoutInner() {
     BADGE_IMAGE_URLS.forEach(url => { void Image.prefetch(url) })
   }, [])
   const isNarrowWeb = useIsNarrowWeb(BREAKPOINTS.sidebar)
-  const { isGuest } = useSession()
+  const { isGuest, userId } = useSession()
   // A guest on Chat or Profile sees only the sign-in card: no left rail beside it, so the
   // card sits in the middle of the window, not of what the rail leaves (v2, #470).
   const signInPage = isGuest && TABS.some(tab => tab.requiresAuth && tab.path === pathname)
@@ -86,6 +95,9 @@ function AppLayoutInner() {
   }
 
   const sidebarActive = tabIndexFromPath(pathname)
+  // Messenger's layout: on Chat the list takes the left rail's place, at every wide width. It lives
+  // here, not in the screens, so it keeps its scroll while the chat in the middle changes.
+  const chatListFor = sidebarActive === CHAT_TAB_INDEX ? userId : null
 
   // ── Web (wide): top bar, left rail, centred page ───────────────────────────────────
   if (Platform.OS === 'web' && !isNarrowWeb) {
@@ -96,13 +108,16 @@ function AppLayoutInner() {
           {/* Facebook-style frame (Dec 2 2026): top bar, then the left rail (wide enough) and the screen. */}
           <TopBar activeIndex={sidebarActive} chatUnread={chatUnread} onSelect={goToTab} />
           <View style={{ flex: 1, flexDirection: 'row', minHeight: 0 }}>
-          {showLeftRail && <LeftRailSlot />}
+          {chatListFor
+            ? <ChatPane myId={chatListFor} openId={openChatId(pathname)} />
+            : showLeftRail && <LeftRailSlot />}
 
           {/* Content */}
           <View style={{ flex: 1, minWidth: 0, backgroundColor: theme.colors.background }}>
             {/* Every page but Events (which has its own column and rail) is centred and at most
-                DESKTOP.page wide, like Facebook's: nothing stretches across a big monitor. */}
-            <View style={[{ flex: 1, width: '100%', alignSelf: 'center' }, pathname !== routes.events() && { maxWidth: DESKTOP.page }]}>
+                DESKTOP.page wide, like Facebook's: nothing stretches across a big monitor. An open
+                chat fills the space beside its list, like Messenger. */}
+            <View style={[{ flex: 1, width: '100%', alignSelf: 'center' }, pathname !== routes.events() && { maxWidth: DESKTOP.page }, chatListFor && { maxWidth: '100%' as const }]}>
             <Stack
               screenOptions={{
                 headerStyle: { backgroundColor: theme.colors.background },

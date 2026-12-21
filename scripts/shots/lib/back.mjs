@@ -11,7 +11,8 @@ export const PROFILE_MENU = '[data-testid^="profile-menu-"]'
 export const BACK_CASES = IDS => [
   { name: 'events → event', from: '/', child: '[data-testid="event-card"]', mark: '[data-testid="event-card"]' },
   { name: 'clubs → club', from: '/clubs', child: '[data-testid^="club-tile-"]', mark: '[data-testid^="club-tile-"]' },
-  { name: 'chat → conversation', from: '/chat', child: '[data-testid="conversation-row"]', mark: '[data-testid="conversation-row"]' },
+  // Phones only: on desktop the list is beside the chat, with no Back (chat-panes-flow.mjs).
+  { name: 'chat → conversation', from: '/chat', child: '[data-testid="conversation-row"]', mark: '[data-testid="conversation-row"]', viewports: ['phone'] },
   { name: 'tournaments → tournament', from: '/tournaments', child: '[data-testid^="tournament-row-"]', mark: '[data-testid^="tournament-row-"]' },
   { name: 'club → event', from: `/club/${IDS.club.eastside}`, child: '[data-testid="event-card"]', mark: '[data-testid="club-leave"], [data-testid="club-join"], [data-testid="club-new-post"]' },
   // #575: the chat header's name opens the other player; Back returns to the chat.

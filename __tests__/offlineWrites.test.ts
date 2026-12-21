@@ -9,6 +9,9 @@ const ROOT = join(__dirname, '..')
 
 /** The write is called here, but its button is drawn (and disabled) in the file named. */
 const GATED_IN: Record<string, string> = {
+  // The chat list on wide web and on the Chat tab (Mark all read, Block, a new chat).
+  'app/(app)/_layout.tsx': 'components/chat/ChatInbox.tsx',
+  'app/(app)/(tabs)/(main)/chat.tsx': 'components/chat/ChatInbox.tsx',
   'app/(app)/host.tsx': 'components/host/HostSubmitButton.tsx',
   'components/tournament/create/TournamentWizard.tsx': 'components/tournament/create/PreviewStep.tsx',
   // Offline the queue is shown without its buttons: PeopleTab passes canRun false.
@@ -22,7 +25,6 @@ const GATED_IN: Record<string, string> = {
 
 /** Reads through a hook that can also write, or only notes that a hint was seen: no button sends anything. */
 const SENDS_NOTHING: string[] = [
-  'app/(app)/_layout.tsx',
   'app/_layout.tsx',
   'components/LocationPickerField.tsx',
   'components/PushAskSheet.tsx',

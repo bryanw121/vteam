@@ -10,6 +10,7 @@ import { Text } from '../../../components/ui/Text'
 import { useSession } from '../../../contexts/session'
 import { useMessages } from '../../../hooks/useMessages'
 import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
+import { useIsNarrowWeb } from '../../../hooks/useIsNarrowWeb'
 import { useLiftStatusBar } from '../../../hooks/useLiftStatusBar'
 import { useConversationRow } from '../../../hooks/useConversations'
 import { useSilencedUsers } from '../../../hooks/useSilencedUsers'
@@ -58,6 +59,8 @@ export default function ChatRoomScreen() {
 
   // Offline (#556): read and type; sending, reacting, deleting and blocking wait for a connection.
   const offline = useNeedsConnection()
+  // Wide web shows the chat list on the left ((app)/_layout), so there is nothing to go back to.
+  const besideList = !useIsNarrowWeb() && Platform.OS === 'web'
   const onComposerLayout = useLiftStatusBar()
   const [listRefreshing, setListRefreshing] = useState(false)
   const [picker, setPicker] = useState<{ message: MessageWithDetails; pos: { x: number; y: number } } | null>(null)
@@ -194,7 +197,7 @@ export default function ChatRoomScreen() {
         title={headerTitle}
         avatarUri={headerAvatar}
         isClub={isClub}
-        onBack={() => (navigateBack(router, routes.chat()))}
+        onBack={besideList ? undefined : () => (navigateBack(router, routes.chat()))}
         onOpenMenu={dmHeaderMenuOptions.length > 0 ? setHeaderMenuAnchor : undefined}
         onOpenTitle={titleTarget ? () => router.push(titleTarget) : undefined}
         openTitleLabel={isClub ? `Open ${headerTitle}` : `Open ${headerTitle}'s profile`}

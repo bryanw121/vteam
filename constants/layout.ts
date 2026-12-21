@@ -19,6 +19,8 @@ export const DESKTOP = {
   topBar: 64,
   /** The left rail's width. */
   leftRail: 300,
+  /** Chat's list, left of the open chat (Messenger's layout, Dec 21 2026): at most this wide. */
+  chatList: 360,
   /** The Events feed's column: two cards per row (v2, #470), centred between the rails. */
   feedColumn: 680,
   /** Other pages' content (Profile, Clubs, Chat, Settings): centred, never wider. */

@@ -3242,11 +3242,42 @@ export type CrashReport = { screen: string; at: number; version: string; platfor
 export type ActiveMention = { query: string; atIndex: number }
 
 /** Chat room header (#318). `onOpenMenu` (DMs with another player) gets the menu button's place on screen. */
+/** What `useChatInbox` gives the chat list. */
+export type ChatInboxModel = {
+  /** The chats to show, in order; ones with a blocked player are left out. */
+  conversations: ConversationRow[]
+  anyHidden: boolean
+  hasData: boolean
+  loading: boolean
+  error: boolean
+  refreshing: boolean
+  refresh: () => Promise<void>
+  unreadChats: number
+  markingAll: boolean
+  markAllRead: () => Promise<void>
+  openConversation: (row: ConversationRow) => void
+  openDm: (userId: string) => Promise<void>
+  silencedUserIds: Set<string>
+  silenceUser: (userId: string) => Promise<void>
+}
+
+/** The chat list: the Chat tab on phones, the column left of the open chat on wide web (`pane`). */
+export type ChatInboxProps = {
+  myId: string
+  inbox: ChatInboxModel
+  /** Room to leave under the last row (the phone tab bar). */
+  bottomInset?: number
+  pane?: boolean
+  /** The chat open beside the list. */
+  openId?: string | null
+}
+
 export type ChatRoomHeaderProps = {
   title: string
   avatarUri: string | null | undefined
   isClub: boolean
-  onBack: () => void
+  /** Left out on wide web, where the chat list is beside the room. */
+  onBack?: () => void
   onOpenMenu?: (anchor: AnchorRect) => void
   /** Tapping the picture or name: the player's profile (DM) or the club page (#575). */
   onOpenTitle?: () => void
