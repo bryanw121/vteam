@@ -62,7 +62,7 @@ fi
 
 run_flow() { # <name>; runs $FLOW
   SINCE=$(date '+%Y-%m-%d %H:%M:%S')
-  maestro --device "$UDID" test "$FLOW" --exclude-tags android-only -e EVENT_ID="$EVENT_ID" \
+  maestro --device "$UDID" test "$FLOW" --exclude-tags android-only -e EVENT_ID="$EVENT_ID" -e JOIN_EVENT_ID="${JOIN_EVENT_ID:-}" \
     --format junit --output "$OUT/report-$1.xml" --test-output-dir "$OUT/$1" 2>&1 | tee "$OUT/$1.log"
 }
 # The link the simulator never opened, when that is what ended this flow. A crash is never that.
@@ -109,7 +109,16 @@ FAILED_FLOWS=""
 STUCK_FLOWS=""
 LATE_FLOWS=""
 RAN=0
-for FLOW in e2e/android/flows/0*.yaml; do
+# A flow still in flows-new that fails in a full run is a warning, not a red run: it may be the flow that
+# is wrong (move it to flows/ once it has passed a few nights). A crash, or a run of just that flow, counts.
+on_trial() { # <name>
+  case "$FLOW" in *flows-new*) ;; *) return 1 ;; esac
+  [ -z "${ONLY_FLOW:-}" ] && ! crashed "$OUT/$1.log" > /dev/null
+}
+# flows-new: flows still to be proved on a device. Nightly and by hand only (NEW_FLOWS=1), never on a PR.
+FLOWS=(e2e/android/flows/[0-9]*.yaml)
+[ "${NEW_FLOWS:-0}" = 1 ] && FLOWS+=(e2e/android/flows-new/[0-9]*.yaml)
+for FLOW in "${FLOWS[@]}"; do
   case "$(basename "$FLOW" .yaml)" in "${ONLY_FLOW:-}"*) ;; *) continue ;; esac
   for TRY in $(seq 1 "${TIMES:-1}"); do
     RAN=$((RAN + 1))
@@ -126,8 +135,12 @@ for FLOW in e2e/android/flows/0*.yaml; do
         continue
       fi
     fi
-    FAILED=1
-    FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
+    if on_trial "$NAME"; then
+      echo "::warning title=iPhone app: a flow on trial failed::$NAME"
+    else
+      FAILED=1
+      FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
+    fi
     node -e '
       const x = require("fs").readFileSync(process.argv[1], "utf8")
       for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
@@ -147,11 +160,11 @@ done
 # A mistyped `flow` or `times` runs nothing, which must not read as "all flows passed".
 if [ "$RAN" = 0 ]; then
   note "### iPhone app: no flow ran (flow '${ONLY_FLOW:-}', times '${TIMES:-1}')"
-  fail flows "No flow ran: no file in e2e/android/flows starts with '${ONLY_FLOW:-}', or times is not 1 or more"
+  fail flows "No flow ran: no flow starts with '${ONLY_FLOW:-}', or times is not 1 or more"
 fi
 if [ "$FAILED" = 1 ] || [ -n "$STUCK_FLOWS" ]; then
   DURING="$FAILED_FLOWS${STUCK_FLOWS:+${FAILED_FLOWS:+, }$STUCK_FLOWS}"
-  if CRASH=$(crashed "$OUT"/0*.log); then
+  if CRASH=$(crashed "$OUT"/[0-9]*.log); then
     note "### iPhone app: CRASH, $CRASH (during $DURING)"
     fail crash "$CRASH, during $DURING"
   fi

@@ -1,0 +1,52 @@
+# The customer's main action: a player joins a game someone else hosts, then leaves it. The game is
+# hosted by the second test account (e2e/android/fixture.mjs, JOIN_EVENT_ID).
+appId: com.vteamvolleyball.app
+name: Join a game, then leave it
+tags: [signed-in]
+---
+- launchApp:
+    clearState: true
+- runFlow: ../flows/_ready.yaml
+- tapOn:
+    id: header-sign-in
+- runFlow: ../flows/_sign-in.yaml
+- runFlow: ../flows/_ready.yaml
+- runFlow:
+    file: ../flows/_open-link.yaml
+    env:
+      LINK: event/${JOIN_EVENT_ID}
+      EXPECT: ".*(Join|Leave) game.*"
+# A retried run may find itself already in.
+- runFlow:
+    when:
+      visible:
+        id: leave-event
+    commands:
+      - tapOn:
+          id: leave-event
+      - tapOn:
+          id: leave-confirm
+- extendedWaitUntil:
+    visible:
+      id: join-event
+    timeout: 20000
+- tapOn:
+    id: join-event
+- extendedWaitUntil:
+    visible:
+      id: leave-event
+    timeout: 20000
+- takeScreenshot: joined
+- tapOn:
+    id: leave-event
+- extendedWaitUntil:
+    visible:
+      id: leave-confirm
+    timeout: 15000
+- takeScreenshot: leave-sheet
+- tapOn:
+    id: leave-confirm
+- extendedWaitUntil:
+    visible:
+      id: join-event
+    timeout: 20000

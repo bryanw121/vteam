@@ -9,7 +9,9 @@ import { join } from 'path'
 test('the phone push switch asks for permission when turned on', () => {
   const src = readFileSync(join(__dirname, '..', 'app/(app)/(tabs)/settings/notifications.tsx'), 'utf8')
   expect(src).toMatch(/import \{ enablePush \} from '[./]+\/utils\/pushAskPlatform'/)
-  expect(src).toMatch(/testID="push-all"/)
-  expect(src).toMatch(/onValueChange=\{v => void setPushOn\(v\)\}/)
+  // The switch is in PhonePushCard, which hands its change to the page.
+  const card = readFileSync(join(__dirname, '..', 'components/settings/PhonePushCard.tsx'), 'utf8')
+  expect(card).toMatch(/onValueChange=\{onChange\}\s+testID="push-all"/)
+  expect(src).toMatch(/<PhonePushCard[\s\S]*?onChange=\{v => void setPushOn\(v\)\}/)
   expect(src).toMatch(/await enablePush\(\)/)
 })

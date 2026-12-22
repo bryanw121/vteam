@@ -11,6 +11,7 @@ import { APP_STORE_URL } from '../constants/appStores'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import { track } from '../lib/analytics'
 import { toast } from '../lib/toast'
+import { phoneSettingsAction } from '../lib/phoneSettings'
 import { openExternalUrl } from '../lib/openExternalUrl'
 import { useSession } from '../contexts/session'
 import { useTour } from '../contexts/tour'
@@ -85,7 +86,7 @@ export function PushAskSheet() {
       const result = await enablePush()
       close('enable', { result })
       if (result === 'on') toast.show({ message: PUSH_ASK_COPY.on, variant: 'success' })
-      else if (result === 'blocked') toast.show({ message: PUSH_ASK_COPY.blocked, variant: 'info' })
+      else if (result === 'blocked') toast.show({ message: PUSH_ASK_COPY.blocked, variant: 'info', action: phoneSettingsAction() })
     } finally {
       setBusy(false)
     }

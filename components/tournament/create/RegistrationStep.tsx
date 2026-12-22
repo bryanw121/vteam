@@ -18,7 +18,7 @@ export function RegistrationStep({ draft, heading, update, errors, scroll }: Tou
   const solo = draft.teamMode === 'solo'
   const wraps = useWrappingRow(110)
   return (
-    <ScrollView ref={scroll?.scrollRef} style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scroll?.scrollRef} keyboardShouldPersistTaps="handled" style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
       {heading}
       <SectionLabel label="How do teams form?" />
       <View style={{ gap: 10, marginBottom: 16 }} accessibilityRole="radiogroup">

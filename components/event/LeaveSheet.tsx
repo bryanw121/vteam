@@ -60,11 +60,12 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
     if (visible) { setReason(null); setNote(''); setChoice(refund?.defaultChoice ?? null) }
   }, [visible]) // eslint-disable-line react-hooks/exhaustive-deps
 
-  // Focus starts on Stay in (web: keyboard and screen-reader users land on the safe choice).
+  // Focus starts on Stay in (web: keyboard and screen-reader users land on the safe choice), without
+  // scrolling to it: the sheet is still rising, so the browser moved it up off the bottom edge.
   useEffect(() => {
     if (!visible || Platform.OS !== 'web' || typeof document === 'undefined') return
     const t = setTimeout(() => {
-      (document.querySelector(`[data-testid="${STAY_TEST_ID}"]`) as HTMLElement | null)?.focus()
+      (document.querySelector(`[data-testid="${STAY_TEST_ID}"]`) as HTMLElement | null)?.focus({ preventScroll: true })
     }, 50)
     return () => clearTimeout(t)
   }, [visible])
@@ -81,7 +82,7 @@ export function LeaveSheet({ visible, layout, subtitle, lines, hostName, showRea
   const body = (
     <>
       <Text style={shared.leaveSubtitle}>{subtitle}</Text>
-      <ScrollView style={{ maxHeight: Math.max(240, height * 0.55) }} keyboardShouldPersistTaps="handled">
+      <ScrollView nestedScrollEnabled style={{ maxHeight: Math.max(240, height * 0.55) }} keyboardShouldPersistTaps="handled">
         <View role="list" style={shared.leaveLines}>
           {lines.map(line => (
             <View key={line.kind} role="listitem" style={shared.leaveLine} testID={`leave-line-${line.kind}`}>

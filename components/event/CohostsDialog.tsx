@@ -59,7 +59,7 @@ export function CohostsDialog({ cohosts: c }: Props) {
                 {c.searching && <Spinner size="small" color={theme.colors.primaryText} />}
                 {c.results.length > 0 && (
                   <View style={{ gap: theme.spacing.xs, maxHeight: 200 }}>
-                    <ScrollView nestedScrollEnabled>
+                    <ScrollView nestedScrollEnabled keyboardShouldPersistTaps="handled">
                       {c.results.map(p => (
                         <TouchableOpacity key={p.id} onPress={() => c.add(p)} disabled={c.adding} style={styles.resultRow}>
                           <Text style={styles.name} numberOfLines={1}>{profileDisplayName(p)}</Text>

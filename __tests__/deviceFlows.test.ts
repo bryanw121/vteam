@@ -6,23 +6,26 @@ import { join } from 'path'
 // and a flow that can only work on one platform says so with a tag the other run skips.
 const ROOT = join(__dirname, '..')
 const FLOWS = join(ROOT, 'e2e/android/flows')
+/** Flows still to be proved on a device: nightly and by hand, never on a PR (Dec 21 2026). */
+const NEW = join(ROOT, 'e2e/android/flows-new')
+const all = [FLOWS, NEW].flatMap(dir => readdirSync(dir).filter(n => /\.yaml$/.test(n) && n !== 'config.yaml').map(n => ({ f: n, src: readFileSync(join(dir, n), 'utf8') })))
+const numbered = all.filter(({ f }) => /^\d/.test(f))
 const read = (p: string) => readFileSync(join(ROOT, p), 'utf8')
 
 it('the Android and iPhone runs use the same flows', () => {
   // Both run the same files one at a time (each failure described as it happens).
   const android = read('e2e/android/run.sh')
-  expect(android).toMatch(/for FLOW in e2e\/android\/flows\/0\*\.yaml/)
+  expect(android).toMatch(/FLOWS=\(e2e\/android\/flows\/\[0-9\]\*\.yaml\)/)
   expect(android).toMatch(/maestro .*test "\$FLOW"/)
   const ios = read('e2e/ios/run.sh')
-  expect(ios).toMatch(/for FLOW in e2e\/android\/flows\/0\*\.yaml/)
+  expect(ios).toMatch(/FLOWS=\(e2e\/android\/flows\/\[0-9\]\*\.yaml\)/)
   expect(ios).toMatch(/maestro .*test "\$FLOW" --exclude-tags android-only/)
 })
 
 it('a flow that uses an Android-only step is tagged android-only', () => {
   // Android's system back button and hardware keys have no iPhone counterpart.
   const androidOnly = /^\s*- (back|pressKey: (Back|Home))\b/m
-  for (const f of readdirSync(FLOWS).filter(n => /^\d.*\.yaml$/.test(n))) {
-    const src = readFileSync(join(FLOWS, f), 'utf8')
+  for (const { f, src } of numbered) {
     if (androidOnly.test(src)) expect(`${f}: ${src.match(/^tags: \[(.*)\]/m)?.[1] ?? ''}`).toMatch(/android-only/)
   }
 })
@@ -32,8 +35,7 @@ it('flows both phones run never wait on an id the iPhone tree drops', () => {
   // 02-guest-event-link timed out on event-hero-title in 2 of 3 iPhone runs with the page drawn).
   // Wait on the text instead, or tag the flow android-only.
   const IOS_UNRELIABLE_IDS = ['event-hero-title']
-  for (const f of readdirSync(FLOWS).filter(n => /\.yaml$/.test(n))) {
-    const src = readFileSync(join(FLOWS, f), 'utf8')
+  for (const { f, src } of all) {
     if (/^tags: \[.*android-only/m.test(src)) continue
     for (const id of IOS_UNRELIABLE_IDS) expect(`${f}: ${src.includes(`id: ${id}`) ? id : ''}`).toBe(`${f}: `)
   }
@@ -41,8 +43,7 @@ it('flows both phones run never wait on an id the iPhone tree drops', () => {
 
 it('a flow that opens a link taps a late iOS "Open in VTeam?" prompt inside a retry', () => {
   // Dec 6 2026: the prompt came a minute after openLink, past the one-time wait for it.
-  for (const f of readdirSync(FLOWS).filter(n => /^\d.*\.yaml$/.test(n))) {
-    const src = readFileSync(join(FLOWS, f), 'utf8')
+  for (const { f, src } of numbered) {
     if (!/^\s*- openLink:/m.test(src)) continue
     const retry = src.slice(src.indexOf('- retry:'))
     expect(`${f}: ${src.includes('- retry:') && /Open in.*VTeam[\s\S]*tapOn: "Open"/.test(retry)}`).toBe(`${f}: true`)
@@ -53,8 +54,7 @@ it('a link is given time with Maestro quiet, before and inside the retry', () =>
   // Dec 18 2026: on the iPhone simulator the "Open in VTeam?" prompt, and then the link itself, came
   // only once Maestro stopped reading the screen, and a retried wait returned at once.
   const quiet = /- evalScript: \$\{\(function \(t\) \{ while .*Date\.now\(\) \+ 5000\)\}/
-  for (const f of readdirSync(FLOWS).filter(n => /\.yaml$/.test(n))) {
-    const src = readFileSync(join(FLOWS, f), 'utf8')
+  for (const { f, src } of all) {
     if (!/^\s*- openLink:/m.test(src)) continue
     expect(`${f}: ${quiet.test(src.slice(src.indexOf('- retry:')))}`).toBe(`${f}: true`)
   }
@@ -63,8 +63,7 @@ it('a link is given time with Maestro quiet, before and inside the retry', () =>
 it('a flow that swipes the feed waits for its games first', () => {
   // Dec 19 2026 (iPhone run 50458248955): the header's pills show while the feed loads, so a flow that
   // waited only for them swiped a feed with nothing to scroll, then failed on the header.
-  for (const f of readdirSync(FLOWS).filter(n => /^\d.*\.yaml$/.test(n))) {
-    const src = readFileSync(join(FLOWS, f), 'utf8')
+  for (const { f, src } of numbered) {
     const swipe = src.search(/^\s*- (swipe|scroll)\b/m)
     if (swipe < 0) continue
     expect(`${f}: ${/extendedWaitUntil:\s+visible:\s+id: feed-day-/.test(src.slice(0, swipe))}`).toBe(`${f}: true`)
@@ -103,4 +102,29 @@ it('an iPhone run where no flow ran is a failure, not "all flows passed"', () =>
   expect(none).toBeGreaterThan(-1)
   expect(ios.slice(none, ios.indexOf('\nfi', none))).toMatch(/fail flows/)
   expect(none).toBeLessThan(ios.indexOf('all flows passed ('))
+})
+
+it('no flow waits for a link by the title of the game it opens', () => {
+  // Dec 21 2026 (iPhone run 50877077977): Events shows the title on the game's card, so the wait passed
+  // with the link still unopened and the next step failed. Wait for words only the game page has.
+  const titles = [...read('e2e/android/fixture.mjs').matchAll(/TITLE = `\[e2e \$\{tag\}\] ([^`]+)`/g)].map(m => m[1])
+  expect(titles.length).toBeGreaterThan(0)
+  expect(all.flatMap(({ f, src }) => titles.filter(t => src.includes(t)).map(t => `${f}: ${t}`))).toEqual([])
+})
+
+it('every numbered flow is run, and a flow still to be proved is never run on a PR', () => {
+  // The runs took 0*.yaml only: a flow numbered 10 was skipped without a word.
+  for (const p of ['e2e/ios/run.sh', 'e2e/android/run.sh']) {
+    const src = read(p)
+    expect(src).not.toMatch(/flows\/0\*|\/0\*\.log/)
+    // On trial, a failure is a warning (a red night would cry wolf); a crash still fails the run.
+    expect(src).toMatch(/if on_trial "\$NAME"; then\n\s+echo "::warning/)
+    expect(src).toMatch(/! crashed "\$OUT\/\$1\.log"/)
+    expect(src).toMatch(/\[ "\$\{NEW_FLOWS:-0\}" = 1 \] && FLOWS\+=\(e2e\/android\/flows-new\/\[0-9\]\*\.yaml\)/)
+  }
+  for (const w of ['ios-app.yml', 'android-app.yml']) {
+    expect(read(`.github/workflows/${w}`)).toContain("NEW_FLOWS: ${{ github.event_name != 'pull_request' && '1' || '0' }}")
+  }
+  const numbers = numbered.map(({ f }) => f.slice(0, 2))
+  expect(numbers).toEqual([...new Set(numbers)])
 })

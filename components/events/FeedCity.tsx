@@ -7,6 +7,8 @@ import { BottomSheet, Spinner } from '../ui'
 import { Button } from '../Button'
 import { theme } from '../../constants'
 import { FEED_CITY_COPY, FEED_REGIONS } from '../../constants/feedRegions'
+import { PHONE_SETTINGS_COPY } from '../../constants/copy'
+import { openPhoneSettings } from '../../lib/phoneSettings'
 import { canLocateDevice } from '../../lib/deviceLocation'
 import { useFeedCity } from '../../hooks/useFeedCity'
 import { nearestFeedRegion } from '../../utils/feedRegion'
@@ -74,19 +76,24 @@ export function FeedCityPill() {
 export function FeedCitySheet({ visible, onDismiss, city }: FeedCitySheetProps) {
   const [locating, setLocating] = useState(false)
   const [note, setNote] = useState<string | null>(null)
+  const [refused, setRefused] = useState(false)
 
-  const close = () => { setNote(null); setLocating(false); onDismiss() }
+  const close = () => { setNote(null); setRefused(false); setLocating(false); onDismiss() }
 
   const locateMe = async () => {
     if (!canLocateDevice() || locating) return
     setLocating(true)
     setNote(null)
+    setRefused(false)
     // Asks for permission only here, from this tap. A fresh position, used once, never stored.
     const result = await city.locate()
     setLocating(false)
     if (result.kind === 'region') close()
     else if (result.kind === 'too-far') setNote(FEED_CITY_COPY.tooFar)
-    else setNote(FEED_CITY_COPY.denied)
+    else {
+      setNote(FEED_CITY_COPY.denied)
+      if (Platform.OS !== 'web') setRefused(result.kind === 'denied' && !!result.refused)
+    }
   }
 
   return (
@@ -119,6 +126,7 @@ export function FeedCitySheet({ visible, onDismiss, city }: FeedCitySheetProps) 
             <Button label={FEED_CITY_COPY.useLocation} icon="navigate-outline" variant="secondary" onPress={() => void locateMe()} testID="feed-city-locate" />
           )}
           <Text style={styles.note} role={note ? 'alert' : undefined}>{note ?? FEED_CITY_COPY.note}</Text>
+          {Platform.OS !== 'web' && refused ? <Button label={PHONE_SETTINGS_COPY.open} variant="secondary" onPress={openPhoneSettings} testID="feed-city-open-settings" /> : null}
         </View>
       ) : null}
     </BottomSheet>

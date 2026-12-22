@@ -13,7 +13,7 @@ import { fetchClubList } from '../../../../hooks/club/api'
 import { queryKey, useFocusRefetch, useQuery } from '../../../../lib/query'
 import { useSession } from '../../../../contexts/session'
 import { SignInButton } from '../../../../components/SignInButton'
-import { ScreenHeader, ScreenState } from '../../../../components/ui'
+import { KeyboardSpace, ScreenHeader, ScreenState } from '../../../../components/ui'
 import { CLUBS_TAB_INDEX, STALE, shared, theme } from '../../../../constants'
 import { DocScrollView } from '../../../../components/DocScrollView'
 import { useTabsActive, useTabsShell } from '../../../../contexts/tabs'
@@ -171,7 +171,7 @@ export default function ClubsScreen() {
       {!q && myClubs.length > 0 && (
         <>
           <Text style={styles.section} accessibilityRole="header">Your clubs</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles} testID="your-clubs">
+          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles} testID="your-clubs">
             {myClubs.map(club => (
               <ClubTile key={club.id} club={club} owner={isOwner(club)} onPress={() => router.push(routes.club(club.id))} />
             ))}
@@ -214,7 +214,7 @@ export default function ClubsScreen() {
         <DocScrollView
           docScroll
           memoryKey="tab:clubs"
-          automaticallyAdjustKeyboardInsets
+          automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
           style={shared.screen}
           contentContainerStyle={{ paddingBottom: tabBarHeight + 32 }}
           refreshControl={<RefreshControl refreshing={refreshing} onRefresh={() => void onRefresh()} tintColor={theme.colors.primary} />}
@@ -236,36 +236,39 @@ export default function ClubsScreen() {
             ))}
         </DocScrollView>
       ) : (
-        <FlatList
-          data={visibleClubs}
-          keyExtractor={c => c.id}
-          ListHeaderComponent={listHeader}
-          contentContainerStyle={{ paddingBottom: tabBarHeight + 32 }}
-          initialNumToRender={10}
-          maxToRenderPerBatch={10}
-          windowSize={7}
-          refreshControl={
-            <RefreshControl
-              refreshing={refreshing}
-              onRefresh={() => void onRefresh()}
-              tintColor={theme.colors.primary}
-              colors={[theme.colors.primaryText]}
-            />
-          }
-          ListEmptyComponent={emptyBody}
-          renderItem={({ item: club }) => (
-            <View style={{ paddingHorizontal: theme.spacing.lg }}>
-              <ClubRow
-                club={club}
-                userId={userId}
-                listKey={listKey}
-                isOwner={isOwner(club)}
-                isMember={isMember(club)}
-                onPress={() => router.push(routes.club(club.id))}
+        <KeyboardSpace>
+          <FlatList
+            keyboardShouldPersistTaps="handled"
+            data={visibleClubs}
+            keyExtractor={c => c.id}
+            ListHeaderComponent={listHeader}
+            contentContainerStyle={{ paddingBottom: tabBarHeight + 32 }}
+            initialNumToRender={10}
+            maxToRenderPerBatch={10}
+            windowSize={7}
+            refreshControl={
+              <RefreshControl
+                refreshing={refreshing}
+                onRefresh={() => void onRefresh()}
+                tintColor={theme.colors.primary}
+                colors={[theme.colors.primaryText]}
               />
-            </View>
-          )}
-        />
+            }
+            ListEmptyComponent={emptyBody}
+            renderItem={({ item: club }) => (
+              <View style={{ paddingHorizontal: theme.spacing.lg }}>
+                <ClubRow
+                  club={club}
+                  userId={userId}
+                  listKey={listKey}
+                  isOwner={isOwner(club)}
+                  isMember={isMember(club)}
+                  onPress={() => router.push(routes.club(club.id))}
+                />
+              </View>
+            )}
+          />
+        </KeyboardSpace>
       )}
     </View>
   )

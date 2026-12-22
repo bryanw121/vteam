@@ -21,7 +21,7 @@ import { ClubSection } from '../../components/host/ClubSection'
 import { SaveTemplateSection } from '../../components/host/SaveTemplateSection'
 import { HostSubmitButton } from '../../components/host/HostSubmitButton'
 import { ScreenState } from '../../components/ui'
-import { BackButton, ConfirmDialog, FormHeader } from '../../components/ui'
+import { BackButton, ConfirmDialog, FormHeader, KeyboardSpace } from '../../components/ui'
 import { shared, theme, GENERIC_ERROR_MESSAGE, HOST_SAVE_FAILED_MESSAGE } from '../../constants'
 import { routes } from '../../utils/routes'
 import { useSession } from '../../contexts/session'
@@ -288,6 +288,7 @@ export default function HostEventScreen() {
     <>
       <Stack.Screen options={backHeaderOptions} />
 
+      <KeyboardSpace>
       <ScrollView
         ref={fields.scrollRef}
         style={shared.screen}
@@ -352,6 +353,7 @@ export default function HostEventScreen() {
           label={isEdit ? 'Save changes' : publishLabel}
         />
       </ScrollView>
+      </KeyboardSpace>
       <ConfirmDialog
         visible={leaving.asking}
         title={isEdit ? DISCARD_COPY.changes : DISCARD_COPY.game}

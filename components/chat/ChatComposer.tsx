@@ -8,6 +8,7 @@ import { Spinner } from '../ui/Spinner'
 import { shared, theme } from '../../constants'
 import type { ChatComposerBandProps, ChatComposerProps } from '../../types'
 import type { TextInputInstance } from 'react-native'
+import { useKeyboardUp } from '../../hooks/useKeyboardSpace'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 
@@ -37,6 +38,8 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
   inputRef,
 ) {
   const insets = useSafeAreaInsets()
+  // The keyboard covers the home bar, so its room would only be a gap above the keys.
+  const bottom = useKeyboardUp() ? 0 : insets.bottom
   const c = composer
   const busy = c.sending || c.uploadingImage
   // Offline (#556): the message stays typed; Send waits for a connection.
@@ -87,7 +90,7 @@ export const ChatComposer = forwardRef<TextInputInstance, ChatComposerProps>(fun
         </View>
       ) : null}
 
-      <View testID="chat-composer" style={[shared.chatInputBar, { paddingBottom: insets.bottom + theme.spacing.sm }]}>
+      <View testID="chat-composer" style={[shared.chatInputBar, { paddingBottom: bottom + theme.spacing.sm }]}>
         <TouchableOpacity onPress={() => void c.pickImage()} style={shared.chatAttach} accessibilityRole="button" accessibilityLabel="Attach image">
           <Ionicons name="image-outline" size={22} color={theme.colors.subtext} />
         </TouchableOpacity>

@@ -6,7 +6,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { DELETE_CONFIRMATION, useAccountDeletion } from '../../../../hooks/useAccountDeletion'
 import { Button } from '../../../../components/Button'
 import { Input } from '../../../../components/Input'
-import { ScreenState } from '../../../../components/ui'
+import { KeyboardSpace, ScreenState } from '../../../../components/ui'
 import { DeletionPlanList } from '../../../../components/profile/DeletionPlanList'
 import { ReauthCard } from '../../../../components/profile/ReauthCard'
 import { shared, theme } from '../../../../constants'
@@ -41,62 +41,64 @@ export default function DeleteAccountScreen() {
   }
 
   return (
-    <ScrollView
-      style={shared.screen}
-      contentContainerStyle={[shared.scrollContentSubpage, { gap: theme.spacing.md, paddingBottom: tabBarHeight + theme.spacing.xl }]}
-      automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
-    >
-      <View style={[shared.card, { gap: theme.spacing.sm }]}>
-        <View style={[shared.row, { gap: theme.spacing.sm }]}>
-          <Ionicons name="warning-outline" size={22} color={theme.colors.error} />
-          <Text style={shared.subheading}>This can't be undone</Text>
-        </View>
-        <Text style={shared.body}>
-          Deleting your account removes your profile, photos, messages, comments, the games you joined and settings.
-          {ADS_LAUNCHED ? 'Your points and any ad-free time you bought with them are lost too.' : 'Your points are lost too.'}
-          Past games you hosted and cheers you gave stay for the people involved, without your name.
-        </Text>
-      </View>
-
-      <ScreenState
-        loading={isLoading}
-        ready={!!plan}
-        error={error ? 'Could not check what your account owns. Please try again.' : null}
-        onRetry={() => void refetch({ force: true })}
+    <KeyboardSpace>
+      <ScrollView
+        style={shared.screen}
+        contentContainerStyle={[shared.scrollContentSubpage, { gap: theme.spacing.md, paddingBottom: tabBarHeight + theme.spacing.xl }]}
+        automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
       >
-        {plan && <DeletionPlanList plan={plan} />}
-      </ScreenState>
-
-      {plan && needsReauth && (
-        <ReauthCard email={email} onPassword={reauthWithPassword} onSendCode={sendReauthCode} onVerifyCode={verifyReauthCode} />
-      )}
-
-      {plan && !needsReauth && (
         <View style={[shared.card, { gap: theme.spacing.sm }]}>
-          <Input
-            label={`Type ${DELETE_CONFIRMATION} to confirm`}
-            value={typed}
-            onChangeText={setTyped}
-            placeholder={DELETE_CONFIRMATION}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            testID="delete-account-confirm-input"
-          />
-          {deleteError && block !== 'reauth_required' && (
-            <Text style={[shared.caption, { color: theme.colors.error }]}>
-              {block === 'plan_changed' ? 'Something changed since you opened this screen. Review the list above, then confirm again.' : deleteError.message}
-            </Text>
-          )}
-          <Button
-            label="Delete my account"
-            variant="danger"
-            onPress={() => void handleDelete()}
-            loading={isDeleting}
-            disabled={!confirmed || isDeleting}
-            needsConnection="label"
-          />
+          <View style={[shared.row, { gap: theme.spacing.sm }]}>
+            <Ionicons name="warning-outline" size={22} color={theme.colors.error} />
+            <Text style={shared.subheading}>This can't be undone</Text>
+          </View>
+          <Text style={shared.body}>
+            Deleting your account removes your profile, photos, messages, comments, the games you joined and settings.
+            {ADS_LAUNCHED ? 'Your points and any ad-free time you bought with them are lost too.' : 'Your points are lost too.'}
+            Past games you hosted and cheers you gave stay for the people involved, without your name.
+          </Text>
         </View>
-      )}
-    </ScrollView>
+
+        <ScreenState
+          loading={isLoading}
+          ready={!!plan}
+          error={error ? 'Could not check what your account owns. Please try again.' : null}
+          onRetry={() => void refetch({ force: true })}
+        >
+          {plan && <DeletionPlanList plan={plan} />}
+        </ScreenState>
+
+        {plan && needsReauth && (
+          <ReauthCard email={email} onPassword={reauthWithPassword} onSendCode={sendReauthCode} onVerifyCode={verifyReauthCode} />
+        )}
+
+        {plan && !needsReauth && (
+          <View style={[shared.card, { gap: theme.spacing.sm }]}>
+            <Input
+              label={`Type ${DELETE_CONFIRMATION} to confirm`}
+              value={typed}
+              onChangeText={setTyped}
+              placeholder={DELETE_CONFIRMATION}
+              autoCapitalize="characters"
+              autoCorrect={false}
+              testID="delete-account-confirm-input"
+            />
+            {deleteError && block !== 'reauth_required' && (
+              <Text style={[shared.caption, { color: theme.colors.error }]}>
+                {block === 'plan_changed' ? 'Something changed since you opened this screen. Review the list above, then confirm again.' : deleteError.message}
+              </Text>
+            )}
+            <Button
+              label="Delete my account"
+              variant="danger"
+              onPress={() => void handleDelete()}
+              loading={isDeleting}
+              disabled={!confirmed || isDeleting}
+              needsConnection="label"
+            />
+          </View>
+        )}
+      </ScrollView>
+    </KeyboardSpace>
   )
 }

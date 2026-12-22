@@ -32,7 +32,7 @@ export default function FeedDaySheet({ visible, today, selectedDate, rangeEnd, m
   const months = useMemo(() => daySheetMonths(today), [today])
   const { width, height } = useWindowDimensions()
   const Scroll = width >= BREAKPOINTS.sidebar ? View : ScrollView
-  const scrollProps = width >= BREAKPOINTS.sidebar ? {} : { style: { maxHeight: Math.round(height * 0.6) }, testID: 'day-sheet-months' }
+  const scrollProps = width >= BREAKPOINTS.sidebar ? {} : { nestedScrollEnabled: true, style: { maxHeight: Math.round(height * 0.6) }, testID: 'day-sheet-months' }
   const anyDay = selectedDate === today && !rangeEnd
   const [pick, setPick] = useState<{ from: string | null; to: string | null }>(() => (anyDay ? { from: null, to: null } : { from: selectedDate, to: rangeEnd }))
   const shownCount = useMemo(() => {

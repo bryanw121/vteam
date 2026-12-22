@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { IconButton } from './IconButton'
 import { SheetGrabber } from './SheetGrabber'
 import { useSheetDrag } from '../../hooks/useSheetDrag'
+import { useFieldInView, useKeyboardUp } from '../../hooks/useKeyboardSpace'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
 import { shared, theme } from '../../constants'
 import type { BottomSheetProps } from '../../types'
@@ -15,6 +16,8 @@ import type { BottomSheetProps } from '../../types'
  * part of it): tap the dimmed area above it (or hardware back) to dismiss,
  * or drag it down by its grab bar and title (`SheetGrabber` + `useSheetDrag`; Nov 30 2026 the bar
  * was drawn but dragging did nothing).
+ * A tall one stops short of the top of the screen and its contents scroll under the title (Dec 21
+ * 2026: a poll with five choices ran off the top of a phone, with nothing to scroll).
  * The scrim fades in while the sheet rises (`useSheetDrag`). Padding-bottom adds the
  * safe-area inset, and the sheet lifts above the keyboard on native.
  *
@@ -44,6 +47,8 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
   }, [visible])
 
   const drag = useSheetDrag(onDismiss, visible)
+  const { scrollProps } = useFieldInView()
+  const keyboardUp = useKeyboardUp()
   const narrowWeb = useIsNarrowWeb()
   const dialog = Platform.OS === 'web' && !narrowWeb
   const label = title || accessibilityLabel || undefined
@@ -99,7 +104,7 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={shared.sheetScrim}>
         <Pressable
           // No focus ring: the Modal focuses this area on open, and its outline framed the scrim.
-          style={shared.sheetScrimTap}
+          style={[shared.sheetScrimTap, { minHeight: insets.top + theme.spacing.xl }]}
           onPress={onDismiss}
           accessibilityRole="button"
           accessibilityLabel="Dismiss"
@@ -108,7 +113,7 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
           testID="bottom-sheet-backdrop"
         />
         <Animated.View
-          style={[shared.sheetCard, { paddingBottom: insets.bottom + theme.spacing.lg }, maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : null, drag.sheetStyle]}
+          style={[shared.sheetCard, shared.sheetCardFits, maxWidth ? { width: '100%', maxWidth, alignSelf: 'center' } : null, drag.sheetStyle]}
           testID="bottom-sheet"
           role={title || accessibilityLabel ? 'dialog' : undefined}
           aria-label={title || accessibilityLabel || undefined}
@@ -116,7 +121,17 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
           <SheetGrabber {...drag.grabProps} style={shared.sheetGrabZoneLg}>
             {!!title && <Text style={shared.sheetTitle} accessibilityRole="header">{title}</Text>}
           </SheetGrabber>
-          {children}
+          <ScrollView
+            {...scrollProps}
+            style={[shared.sheetBody, !!title && shared.sheetBodyTitled]}
+            contentContainerStyle={[shared.sheetBodyContent, !!title && shared.sheetBodyContentTitled, { paddingBottom: (keyboardUp ? 0 : insets.bottom) + theme.spacing.lg }]}
+            keyboardShouldPersistTaps="handled"
+            alwaysBounceVertical={false}
+            nestedScrollEnabled
+            testID="bottom-sheet-body"
+          >
+            {children}
+          </ScrollView>
         </Animated.View>
       </KeyboardAvoidingView>
     </Modal>

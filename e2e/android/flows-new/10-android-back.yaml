@@ -1,0 +1,30 @@
+# Android's own Back: closes a sheet, then a game, and lands on Events with the app still open.
+appId: com.vteamvolleyball.app
+name: Android Back
+tags: [guest, android-only]
+---
+- launchApp:
+    clearState: true
+- runFlow: ../flows/_ready.yaml
+- tapOn:
+    id: feed-filter-button
+- extendedWaitUntil:
+    visible:
+      id: bottom-sheet
+    timeout: 15000
+- back
+- extendedWaitUntil:
+    notVisible:
+      id: bottom-sheet
+    timeout: 10000
+- assertVisible:
+    id: feed-filter-button
+- runFlow:
+    file: ../flows/_open-link.yaml
+    env:
+      LINK: event/${EVENT_ID}
+      EXPECT: ".*Join game.*"
+- back
+- extendedWaitUntil:
+    visible: ".*Events, current tab.*"
+    timeout: 15000
