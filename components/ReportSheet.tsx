@@ -6,20 +6,17 @@ import { Chip } from './ui/Chip'
 import { Button } from './Button'
 import { theme } from '../constants'
 import { REPORT_DETAILS_MAX, REPORT_REASONS, REPORT_REVIEW_HOURS } from '../constants/reports'
-import { useReportUser } from '../hooks/useReportUser'
-import { toast } from '../lib/toast'
 import type { ReportReason, ReportSheetProps } from '../types'
 
 /**
  * Report a player (#243): a reason, optional details, optionally silence them too.
- * Sends through report_user(); the team reviews within REPORT_REVIEW_HOURS.
+ * The screen sends it (`useReportSheet`, through report_user()); the team reviews within REPORT_REVIEW_HOURS.
  */
-export function ReportSheet({ visible, onDismiss, target, kind, contextId, offerSilence = false, silenceByDefault = false, onSilence }: ReportSheetProps) {
+export function ReportSheet({ visible, onDismiss, target, kind, contextId, offerSilence = false, silenceByDefault = false, onSilence, sendReport, sending }: ReportSheetProps) {
   const [reason, setReason] = useState<ReportReason | null>(null)
   const [details, setDetails] = useState('')
   const [silence, setSilence] = useState(silenceByDefault)
   const [sent, setSent] = useState(false)
-  const { send, isPending } = useReportUser()
   const firstName = target.name.split(' ')[0] || 'them'
 
   useEffect(() => {
@@ -27,17 +24,12 @@ export function ReportSheet({ visible, onDismiss, target, kind, contextId, offer
     setReason(null); setDetails(''); setSilence(silenceByDefault); setSent(false)
   }, [visible, silenceByDefault])
 
-  const submit = async () => {
-    if (!reason || isPending) return
-    const input = { targetId: target.id, kind, contextId, reason, details }
-    try {
-      const id = await send(input)
-      if (id === undefined) throw new Error('report failed')
-      if (offerSilence && silence) await onSilence?.()
-      setSent(true)
-    } catch (e) {
-      toast.error("Couldn't send the report", e, { label: 'Try again', onPress: () => void submit() })
-    }
+  const submit = () => {
+    if (!reason || sending) return
+    void sendReport(
+      { targetId: target.id, kind, contextId, reason, details },
+      { silence: offerSilence && silence ? onSilence : undefined, onSent: () => setSent(true) },
+    )
   }
 
   return (
@@ -92,7 +84,7 @@ export function ReportSheet({ visible, onDismiss, target, kind, contextId, offer
               />
             </Pressable>
           ) : null}
-          <Button label="Send report" needsConnection="label" onPress={() => void submit()} loading={isPending} disabled={!reason} testID="report-send" />
+          <Button label="Send report" needsConnection="label" onPress={submit} loading={sending} disabled={!reason} testID="report-send" />
         </View>
       )}
     </BottomSheet>

@@ -4,12 +4,11 @@ import { Text, TextInput } from '../ui/Text'
 import { BottomSheet, Chip, ScreenState } from '../ui'
 import { shared, theme } from '../../constants'
 import { PAY_FORM_COPY } from '../../constants/payHostCopy'
-import { useStoreProducts } from '../../hooks/host/useStoreProducts'
 import { formatCents } from '../../utils/price'
-import { activeStoreId, productChoices, productFromLink } from '../../utils/payProducts'
-import type { HostPayLink, PaymentStore } from '../../types'
+import { productChoices, productFromLink } from '../../utils/payProducts'
+import type { HostPayLink, PaymentStore, PayProductPicker } from '../../types'
 
-type Props = {
+type Props = PayProductPicker & {
   visible: boolean
   stores: PaymentStore[]
   current: HostPayLink | null
@@ -23,12 +22,10 @@ type Props = {
 
 /**
  * Pick what players buy (#448): the store (when there's more than one), then a product or one
- * of its date options, read from Squarespace; or paste the product's link.
+ * of its date options, read from Squarespace; or paste the product's link. The screen reads them
+ * (`usePayProductPicker`) and hands them in.
  */
-export function PayProductSheet({ visible, stores, current, onPick, onDismiss, title = PAY_FORM_COPY.pickerTitle, exclude = null }: Props) {
-  const [picked, setStoreId] = useState<string | null>(null)
-  const storeId = activeStoreId(picked, current?.storeId, stores)
-  const products = useStoreProducts(visible ? storeId : null)
+export function PayProductSheet({ visible, stores, current, onPick, onDismiss, title = PAY_FORM_COPY.pickerTitle, exclude = null, storeId, setStoreId, products }: Props) {
   const choices = useMemo(
     () => productChoices(products.data ?? []).filter(c => !exclude || c.productId !== exclude.productId || (c.variantId ?? null) !== (exclude.variantId ?? null)),
     [products.data, exclude],

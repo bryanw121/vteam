@@ -29,7 +29,7 @@ const SENDS_NOTHING: string[] = [
   'components/LocationPickerField.tsx',
   'components/PushAskSheet.tsx',
   'components/event/WebPushNudge.tsx',
-  'components/host/PayProductSheet.tsx',
+  'components/host/DetailsSection.tsx',
   'components/ui/OneTimeBanner.tsx',
 ]
 

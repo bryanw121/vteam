@@ -3143,6 +3143,14 @@ export type ReportSheetProps = {
   offerSilence?: boolean
   silenceByDefault?: boolean
   onSilence?: () => Promise<void> | void
+} & ReportSheetSending
+
+/** After a report is saved: block too (when asked), then show Report sent. */
+export type ReportSendAfter = { silence?: () => Promise<void> | void; onSent: () => void }
+/** What the screen hands ReportSheet (`useReportSheet`): the sending, and whether one is under way. */
+export type ReportSheetSending = {
+  sendReport: (input: ReportUserInput, after: ReportSendAfter) => Promise<void>
+  sending: boolean
 }
 
 /**
@@ -3712,6 +3720,13 @@ export type StoreProduct = {
   url: string | null
   priceCents: number | null
   variants: { id: string; label: string | null; priceCents: number | null }[]
+}
+
+/** The product picker's store and its products (`usePayProductPicker`), handed to `PayProductSheet`. */
+export type PayProductPicker = {
+  storeId: string | null
+  setStoreId: (storeId: string) => void
+  products: { data: StoreProduct[] | undefined; isLoading: boolean; error: Error | null; refetch: (opts?: { force?: boolean }) => Promise<unknown> }
 }
 
 /** The product a game is paid with, as the host form holds it. */

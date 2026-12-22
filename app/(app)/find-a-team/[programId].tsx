@@ -7,6 +7,7 @@ import { Chip, EmptyState, ScreenContainer, ScreenHeader, ScreenState } from '..
 import { Button } from '../../../components/Button'
 import { SignInPrompt } from '../../../components/SignInPrompt'
 import { ReportSheet } from '../../../components/ReportSheet'
+import { useReportSheet } from '../../../hooks/useReportUser'
 import { FreeAgentRow } from '../../../components/programs/FreeAgentRow'
 import { FreeAgentSheet } from '../../../components/programs/FreeAgentSheet'
 import { useSession } from '../../../contexts/session'
@@ -34,6 +35,7 @@ import { navigateBack } from '../../../lib/backNav'
  * partner, with Message. Public route: guests see how many are looking and sign in to see who.
  */
 export default function FindATeamScreen() {
+  const reportSending = useReportSheet()
   const { programId = '' } = useLocalSearchParams<{ programId: string }>()
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -184,6 +186,7 @@ export default function FindATeamScreen() {
       )}
       {reporting && (
         <ReportSheet
+          {...reportSending}
           visible
           onDismiss={() => setReporting(null)}
           target={{ id: reporting.user_id, name: reporting.profiles ? profileDisplayName(reporting.profiles) : 'Player' }}

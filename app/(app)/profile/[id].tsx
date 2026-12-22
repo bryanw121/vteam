@@ -24,6 +24,7 @@ import { TrophyCase } from '../../../components/profile/TrophyCase'
 import { PROFILE_HERO_AVATAR, ProfileHero } from '../../../components/profile/ProfileHero'
 import { usePointsBalance } from '../../../hooks/usePoints'
 import { ReportSheet } from '../../../components/ReportSheet'
+import { useReportSheet } from '../../../hooks/useReportUser'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { profileFullName } from '../../../utils'
 import { navigateBack } from '../../../lib/backNav'
@@ -32,6 +33,7 @@ import { windowCentredColumn } from '../../../utils/desktopColumn'
 import { useIsNarrowWeb } from '../../../hooks/useIsNarrowWeb'
 
 export default function UserProfileDetail() {
+  const reportSending = useReportSheet()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -232,6 +234,7 @@ export default function UserProfileDetail() {
       </ScreenState>
       {profile && id ? (
         <ReportSheet
+          {...reportSending}
           visible={reportOpen}
           onDismiss={() => setReportOpen(false)}
           target={{ id, name: displayName || profile.username || 'Player' }}
