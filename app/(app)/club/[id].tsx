@@ -32,6 +32,7 @@ import { profileDisplayName } from '../../../utils'
 import { routes } from '../../../utils/routes'
 import { shared, theme } from '../../../constants'
 import { ReportSheet } from '../../../components/ReportSheet'
+import { useReportSheet } from '../../../hooks/useReportUser'
 import { navigateBack } from '../../../lib/backNav'
 
 /**
@@ -39,6 +40,7 @@ import { navigateBack } from '../../../lib/backNav'
  * (`components/club/`); the pure rules are in `hooks/club/rules.ts` and `utils/clubForm.ts` (#305).
  */
 export default function ClubDetailScreen() {
+  const reportSending = useReportSheet()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const insets = useSafeAreaInsets()
@@ -235,7 +237,7 @@ export default function ClubDetailScreen() {
       />
       {leaveConfirm.dialog}
       {club && !owner ? (
-        <ReportSheet visible={reportOpen} onDismiss={() => setReportOpen(false)} target={{ id: club.created_by, name: club.name }} kind="club" contextId={club.id} />
+        <ReportSheet {...reportSending} visible={reportOpen} onDismiss={() => setReportOpen(false)} target={{ id: club.created_by, name: club.name }} kind="club" contextId={club.id} />
       ) : null}
     </View>
   )

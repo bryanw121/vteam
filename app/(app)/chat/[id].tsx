@@ -4,6 +4,7 @@ import type { ViewStyle } from 'react-native'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import type { TextInputInstance } from 'react-native'
 import { ReportSheet } from '../../../components/ReportSheet'
+import { useReportSheet } from '../../../hooks/useReportUser'
 import { theme, shared } from '../../../constants'
 import { BLOCK_COPY } from '../../../constants/copy'
 import { Text } from '../../../components/ui/Text'
@@ -47,6 +48,7 @@ const ChatMessageList = memo(MessageList)
  * prompt live in hooks/chat/*; the header and composer in components/chat/*.
  */
 export default function ChatRoomScreen() {
+  const reportSending = useReportSheet()
   const { id } = useLocalSearchParams<{ id: string }>()
   const router = useRouter()
   const inputRef = useRef<TextInputInstance>(null)
@@ -288,6 +290,7 @@ export default function ChatRoomScreen() {
       />
       {reportTarget ? (
         <ReportSheet
+          {...reportSending}
           visible={reportOpen}
           onDismiss={() => setReportOpen(false)}
           target={reportTarget}

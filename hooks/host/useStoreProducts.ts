@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { supabase } from '../../lib/supabase'
 import { useQuery } from '../../lib/query'
 import { STALE } from '../../constants'
 import { STORE_FUNCTION, storeKeys } from '../paymentStoreList'
-import type { RpcArgs, StoreProduct } from '../../types'
+import { activeStoreId } from '../../utils/payProducts'
+import type { HostPayLink, PaymentStore, PayProductPicker, RpcArgs, StoreProduct } from '../../types'
 
 /** A store's products for the host form's picker (read from Squarespace through the function). */
 export function useStoreProducts(storeId: string | null) {
@@ -15,6 +17,17 @@ export function useStoreProducts(storeId: string | null) {
     },
     { staleMs: STALE.detail },
   )
+}
+
+/**
+ * What `PayProductSheet` shows (refactor 11/12): the store it reads (the one the host tapped, else
+ * the game's, else the first) and that store's products, read only while the sheet is open.
+ */
+export function usePayProductPicker(visible: boolean, current: HostPayLink | null, stores: PaymentStore[]): PayProductPicker {
+  const [picked, setStoreId] = useState<string | null>(null)
+  const storeId = activeStoreId(picked, current?.storeId, stores)
+  const products = useStoreProducts(visible ? storeId : null)
+  return { storeId, setStoreId, products }
 }
 
 /** Link a saved game to a product (or unlink it with null). One call per game. */

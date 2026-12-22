@@ -12,6 +12,7 @@ import { Button } from '../Button'
 import { PayProductSheet } from './PayProductSheet'
 import { PAY_FORM_COPY } from '../../constants/payHostCopy'
 import { useStoreList } from '../../hooks/paymentStoreList'
+import { usePayProductPicker } from '../../hooks/host/useStoreProducts'
 import { formatCents } from '../../utils/price'
 import { routes } from '../../utils/routes'
 import type { HostDetailsSectionProps } from '../../types'
@@ -44,6 +45,9 @@ export function PriceSection({ form, setField, pay, errors, field }: HostDetails
   const storesLoading = storeList.isLoading
   const [picking, setPicking] = useState(false)
   const [pickingTeam, setPickingTeam] = useState(false)
+  const teamStores = stores.filter(st => st.id === pay.link?.storeId)
+  const gamePicker = usePayProductPicker(picking, pay.link, stores)
+  const teamPicker = usePayProductPicker(pickingTeam, pay.team, teamStores)
   return (
     <>
       {/* ── Price: Free or Paid, and Paid through Venmo or Squarespace (#448) ── */}
@@ -149,10 +153,11 @@ export function PriceSection({ form, setField, pay, errors, field }: HostDetails
         )}
         {errors?.price ? <Text style={host.error} testID="host-price-error">{errors.price}</Text> : null}
       </View>
-      <PayProductSheet visible={picking} stores={stores} current={pay.link} onPick={pay.pick} onDismiss={() => setPicking(false)} />
+      <PayProductSheet {...gamePicker} visible={picking} stores={stores} current={pay.link} onPick={pay.pick} onDismiss={() => setPicking(false)} />
       <PayProductSheet
+        {...teamPicker}
         visible={pickingTeam}
-        stores={stores.filter(st => st.id === pay.link?.storeId)}
+        stores={teamStores}
         current={pay.team}
         exclude={pay.link}
         title={PAY_FORM_COPY.teamPickerTitle}
