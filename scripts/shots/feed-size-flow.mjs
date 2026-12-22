@@ -151,10 +151,20 @@ try {
     await check(`${name} Back and reload`, size, {}, async ({ page, phone, served, allDrawn }) => {
       const total = await allDrawn()
       if (phone) await page.evaluate(() => window.scrollTo(0, 5000))
-      else { await page.mouse.move(600, 500); await page.mouse.wheel(0, 5000) }
+      else {
+        // The browser drops or delays a wheel while the page is busy, so turn it until the feed moves.
+        await page.mouse.move(600, 500)
+        for (let i = 0; i < 20 && await offsetOf(page) === 0; i++) {
+          await page.mouse.wheel(0, 5000)
+          await page.waitForTimeout(500)
+        }
+      }
+      await page.waitForTimeout(300)
+      const reached = await offsetOf(page)
+      assert.ok(reached > 3000, `${name}: the feed scrolled only to ${reached}`)
       await page.waitForTimeout(600)
       const before = await offsetOf(page)
-      assert.ok(before > 3000, `${name}: the feed scrolled only to ${before}`)
+      assert.ok(before >= reached, `${name}: the feed jumped back from ${reached} to ${before}`)
       const go = phone ? 'events-search-button' : 'top-bar-search'
       // The phone's search pill is above the window after a scroll: click it without scrolling to it.
       await page.getByTestId(go).first().evaluate(n => /** @type {HTMLElement} */ (n).click())
