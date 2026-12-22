@@ -102,6 +102,8 @@ export function useSilencedUsers() {
     entries,
     silencedUserIds,
     loading: !!userId && query.isLoading,
+    /** Not read yet and the read failed: "none" would be a guess. */
+    failed: !!query.error && query.data === undefined,
     refresh,
     silenceUser,
     unsilenceUser,

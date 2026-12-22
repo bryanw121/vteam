@@ -1,11 +1,11 @@
 import React, { useCallback, useRef, useState } from "react";
-import { useFocusEffect, Stack, usePathname, useRouter, useSegments } from "expo-router";
+import { useFocusEffect, useIsFocused, Stack, usePathname, useRouter, useSegments } from "expo-router";
 import { Platform, View } from "react-native";
-import { Slot } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { TabsProviders } from "../../../components/nav/TabsProviders";
 import { useWebNav } from "../../../contexts/webNav";
 import { theme, BREAKPOINTS, TABS, tabIndexFromPath, SWIPE_NAVIGATION } from "../../../constants";
+import { webTabsScreen } from "../../../components/nav/WebTabsScreen";
 import { TabBar } from "../../../components/nav/TabBar";
 import { useChatUnread } from "../../../hooks/useChatUnread";
 import { useDocScrollMode } from "../../../hooks/useDocScrollMode";
@@ -19,7 +19,7 @@ import { openTab } from "../../../lib/openTab";
 import { setTabAddress } from "../../../lib/tabAddress";
 
 // The pager's shell (#426): tab state, the contexts tab screens read, and the stack. The bar
-// itself is components/nav/TabBar; wide web draws the sidebar in (app)/_layout instead.
+// itself is components/nav/TabBar; wide web draws the top bar in (app)/_layout instead.
 const noopSetTabBarHidden = (_hidden: boolean) => {};
 
 export default function TabsLayout() {
@@ -102,40 +102,36 @@ export default function TabsLayout() {
     revealChrome: () => setTabBarHidden(false),
   });
 
-  // Wide web routes each tab as its own page, so the "active" tab is whichever the
-  // URL names. Clubs and Chat only fetch while active — a hardcoded 0 here meant
-  // they never fetched on desktop and spun forever.
-  const wideWebTabIndex = tabIndexFromPath(pathname);
+  // Wide web: the tab is the one the address names. Followed while rendering, not in an effect, so
+  // the page never draws the old tab first, and kept while a page is open over the tabs (Back
+  // returns to the same tab; crossing the breakpoint keeps it). Only the copy on show follows.
+  const focused = useIsFocused();
+  const addressTab = TABS.findIndex(tab => tab.path === pathname);
+  if (wideWeb && focused && addressTab >= 0 && addressTab !== activeTabIndex) setActiveTabIndex(addressTab);
 
-  const shownTab = Platform.OS === "web" && !isNarrowWeb ? wideWebTabIndex : activeTabIndex;
-  useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab });
+  useTabAddress({ pathname, onPager, focused, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab: activeTabIndex });
 
-  // ── Web (wide): sidebar in (app)/_layout — let Expo Router render the route ─
-  // Placed after all hooks so hook order is stable across the breakpoint.
-  if (Platform.OS === "web" && !isNarrowWeb) {
-    const wideValue = { goToTab: webNav.goToTab, eventsRefreshTick, pagerBlocked, setTabBarHidden: noopSetTabBarHidden, tabBarHeight: 0, docScrollActive: false, activeTabIndex: wideWebTabIndex };
-    return (
-      <TabsProviders value={wideValue}>
-        <View style={{ flex: 1 }}>
-          <Slot />
-        </View>
-      </TabsProviders>
-    );
-  }
+  // Wide web has the top bar ((app)/_layout) instead of the bar, and no document scroll. The tree
+  // is the same at every width, so nothing remounts when a window or a phone crosses 768 px.
+  const shell = wideWeb
+    ? { goToTab: webNav.goToTab, eventsRefreshTick, pagerBlocked, setTabBarHidden: noopSetTabBarHidden, tabBarHeight: 0, docScrollActive: false, activeTabIndex }
+    : { goToTab, eventsRefreshTick, pagerBlocked, setTabBarHidden, tabBarHeight, docScrollActive, activeTabIndex };
 
   return (
-    <TabsProviders value={{ goToTab, eventsRefreshTick, pagerBlocked, setTabBarHidden, tabBarHeight, docScrollActive, activeTabIndex }}>
+    <TabsProviders value={shell}>
       <View style={[
         { backgroundColor: theme.colors.background, paddingTop: topInset },
+        wideWeb && { paddingTop: 0 },
         // Doc-scroll mode: auto height so content extends the document (body scrolls)
         docScrollActive ? ({ minHeight: '100dvh' } as any) : { flex: 1 },
       ]}>
         <Stack
+          screenLayout={Platform.OS === "web" ? webTabsScreen : undefined}
           screenOptions={({ route }) => {
             const isMain = route.name === "(main)";
             return {
               // Settings draw their own ScreenHeader (settings/_layout, #377).
-              headerShown: !isMain && route.name !== "settings",
+              headerShown: !wideWeb && !isMain && route.name !== "settings",
               headerShadowVisible: false,
               headerTintColor: theme.colors.primaryText,
               headerStyle: { backgroundColor: theme.colors.background },
@@ -146,7 +142,7 @@ export default function TabsLayout() {
                 : {}),
               contentStyle: {
                 backgroundColor: theme.colors.background,
-                ...(isMain ? {} : { paddingBottom: tabBarHeight }),
+                ...(isMain ? {} : { paddingBottom: shell.tabBarHeight }),
               },
             };
           }}
@@ -155,14 +151,16 @@ export default function TabsLayout() {
           <Stack.Screen name="(main)" dangerouslySingular={Platform.OS !== "web"} />
         </Stack>
 
-        <TabBar
-          activeTabIndex={activeTabIndex}
-          chatUnread={chatUnread}
-          onTabPress={handleTabPress}
-          translateY={tabBar.translateY}
-          onLayout={tabBar.onLayout}
-          bottomInset={bottomInset}
-        />
+        {!wideWeb && (
+          <TabBar
+            activeTabIndex={activeTabIndex}
+            chatUnread={chatUnread}
+            onTabPress={handleTabPress}
+            translateY={tabBar.translateY}
+            onLayout={tabBar.onLayout}
+            bottomInset={bottomInset}
+          />
+        )}
       </View>
     </TabsProviders>
   );

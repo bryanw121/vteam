@@ -5,7 +5,7 @@ import { shared, theme } from '../../constants'
 import type { HostTypeSectionProps } from '../../types'
 
 const TYPE_META: Record<string, { color: string; subtitle: string }> = {
-  'Open Play': { color: theme.colors.primaryText, subtitle: 'casual' },
+  'Open Play': { color: theme.colors.primaryText, subtitle: '' },
 }
 
 /** The event type cards at the top of the host form (one type at a time). */

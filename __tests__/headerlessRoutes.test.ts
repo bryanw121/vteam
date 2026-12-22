@@ -45,9 +45,9 @@ describe('headerless stack routes', () => {
     expect(HEADERLESS_STACK_ROUTES.filter(r => !names.includes(r))).toEqual([])
   })
 
-  it('is used by both stacks in the app layout', () => {
+  it('is used by the stack in the app layout', () => {
     const layout = readFileSync(join(APP, '_layout.tsx'), 'utf8')
-    expect(layout.match(/HEADERLESS_STACK_ROUTES\.map/g)).toHaveLength(2)
+    expect(layout.match(/HEADERLESS_STACK_ROUTES\.map/g)).toHaveLength(1)
     for (const r of HEADERLESS_STACK_ROUTES) expect(layout).not.toContain(`name="${r}"`)
   })
 })

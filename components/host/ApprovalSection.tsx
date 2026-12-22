@@ -14,7 +14,7 @@ export function ApprovalSection({ value, onChange }: HostApprovalSectionProps) {
     <View style={shared.formField}>
       <View style={shared.hostSwitchRow}>
         <View style={{ flex: 1 }}>
-          <Text style={shared.formFieldLabel}>Require approval to join</Text>
+          <Text style={shared.formFieldLabel}>Approve who joins</Text>
           <Text style={shared.caption}>
             {value
               ? 'Players request a spot and you approve each one.'
@@ -25,7 +25,7 @@ export function ApprovalSection({ value, onChange }: HostApprovalSectionProps) {
           testID="event-requires-approval-switch"
           value={value}
           onValueChange={onChange}
-          accessibilityLabel="Require approval to join this game"
+          accessibilityLabel="Approve who joins this game"
           trackColor={{ false: theme.colors.border, true: theme.colors.primary + '80' }}
           thumbColor={value ? theme.colors.primary : theme.colors.subtext}
         />

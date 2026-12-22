@@ -41,12 +41,13 @@ import { formatCents } from '../../utils/price'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { theme, SWIPE_NAVIGATION } from '../../constants'
-import { SERVER_DOWN_COPY } from '../../constants/copy'
+import { EVENT_LOAD_ERROR, SERVER_DOWN_COPY } from '../../constants/copy'
 import { openTab } from '../../lib/openTab'
 import { EVENT_TAB } from '../../utils/eventDetail'
 import { profileDisplayName } from '../../utils'
 import { routes } from '../../utils/routes'
 import type { EventDialog } from '../../types'
+import { openPage } from '../../lib/openPage'
 
 // Handed to Events through this screen's chunk (hooks/useKeepMyGames says why).
 export { keepForOffline } from '../../hooks/offline/keepForOffline'
@@ -140,9 +141,9 @@ export default function EventDetail() {
       onManageCohosts={isOwner ? cohostsApi.open : undefined}
     />
   )
-  const loadError = data.loadError?.message ?? (data.notFound ? 'Game not found' : null)
+  const loadError = data.loadError ? EVENT_LOAD_ERROR : data.notFound ? 'Game not found' : null
   const notSaved = offline && !data.notFound && (data.isLoading || !!data.loadError)
-  const openProfile = (profileId: string) => router.push(routes.profileOf(profileId))
+  const openProfile = (profileId: string) => openPage(router, routes.profileOf(profileId))
   const placeholder = <View style={{ flex: 1 }} />
 
   return withWebGestureRoot(

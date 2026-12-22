@@ -9,6 +9,7 @@ import { normalizeVolleyballPositions, profileAvatarSmallUri, profileDisplayName
 import { routes } from '../../utils/routes'
 import { positionLabel, wantRowLabel } from '../../utils/freeAgents'
 import type { FreeAgentRowProps } from '../../types'
+import { openPage } from '../../lib/openPage'
 
 /** One player on a Find a team list: who, what they play, what they want, and Message (#304). */
 export function FreeAgentRow({ agent, mine, onMessage, onReport, onEdit, messaging }: FreeAgentRowProps) {
@@ -23,7 +24,7 @@ export function FreeAgentRow({ agent, mine, onMessage, onReport, onEdit, messagi
   ]
   return (
     <View style={[shared.freeAgentRow, wraps.row]} testID={`free-agent-${agent.user_id}`}>
-      <Pressable onPress={() => p && router.push(routes.profileOf(p.id))} accessibilityRole="link" accessibilityLabel={`${name}'s profile`}>
+      <Pressable onPress={() => p && openPage(router, routes.profileOf(p.id))} accessibilityRole="link" accessibilityLabel={`${name}'s profile`}>
         <ProfileAvatar uri={profileAvatarSmallUri(p?.avatar_url)} border={null} size={40} />
       </Pressable>
       <View style={[{ minWidth: 0, gap: theme.spacing.xxs }, wraps.words]}>

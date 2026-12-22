@@ -43,7 +43,7 @@ it('repeat: off shows only the switch; on shows the count it will create', () =>
   const { rerender } = render(<RepeatSection recurrence={recurrence} onChange={jest.fn()} eventCount={1} />)
   expect(screen.queryByText(/will be created/)).toBeNull()
   rerender(<RepeatSection recurrence={{ ...recurrence, enabled: true }} onChange={jest.fn()} eventCount={7} />)
-  expect(screen.getByText('7 events will be created')).toBeTruthy()
+  expect(screen.getByText('Posts 7 games')).toBeTruthy()
   expect(screen.getByText('On these days')).toBeTruthy()
   rerender(<RepeatSection recurrence={{ ...recurrence, enabled: true, cadence: 'monthly' }} onChange={jest.fn()} eventCount={2} />)
   expect(screen.queryByText('On these days')).toBeNull()

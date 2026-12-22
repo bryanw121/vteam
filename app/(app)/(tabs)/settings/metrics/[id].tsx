@@ -15,6 +15,7 @@ import {
 } from '../../../../../utils/metrics'
 import type { AdminSession, AdminUserActivity } from '../../../../../types'
 import { APP_NAME } from '../../../../../constants/copy'
+import { openPage } from '../../../../../lib/openPage'
 
 /** Shades for the active-days grid; index = activityLevel. */
 const DAY_BG = [theme.colors.borderSoft, theme.colors.primarySoft, theme.colors.timeBorder, theme.colors.primary] as const
@@ -43,7 +44,7 @@ export default function AdminPersonScreen() {
               emptyIcon="person-outline"
               emptyTitle="No such account"
             >
-              {data ? <Person data={data} onViewProfile={() => router.push(routes.profileOf(data.id))} /> : null}
+              {data ? <Person data={data} onViewProfile={() => openPage(router, routes.profileOf(data.id))} /> : null}
             </ScreenState>
           )}
         </ScreenContainer>

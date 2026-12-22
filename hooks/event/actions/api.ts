@@ -25,8 +25,7 @@ import { courtQueueFromRow, myTeamSpotFrom, recapFrom, splitTeamDraft, type Cour
  */
 export async function cancelEvent(eventId: string): Promise<CancelEventResult> {
   const args: CancelEventArgs = { p_event_id: eventId }
-  // TEMPORARY cast: cancel_event isn't in types/database.ts until it is regenerated from live after merge.
-  const { data, error } = await supabase.rpc('cancel_event' as never, args as never)
+  const { data, error } = await supabase.rpc('cancel_event', args)
   if (error) throw error
   return data as CancelEventResult
 }

@@ -454,6 +454,19 @@ export type Database = {
         }
         Relationships: []
       }
+      blocked_terms: {
+        Row: {
+          term: string
+        }
+        ComputedFields: never
+        Insert: {
+          term: string
+        }
+        Update: {
+          term?: string
+        }
+        Relationships: []
+      }
       chat_silences: {
         Row: {
           created_at: string
@@ -4510,6 +4523,7 @@ export type Database = {
       }
       can_read_chat_image: { Args: { p_name: string }; Returns: boolean }
       can_use_payment_store: { Args: { p_store_id: string }; Returns: boolean }
+      cancel_event: { Args: { p_event_id: string }; Returns: string }
       cancel_friend_request: { Args: { p_user_id: string }; Returns: string }
       chat_topic_allowed: { Args: { p_topic: string }; Returns: boolean }
       check_rate_limit: {
@@ -4563,6 +4577,10 @@ export type Database = {
       enforce_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: undefined
+      }
+      event_has_others: {
+        Args: { p_event_id: string; p_me: string }
+        Returns: boolean
       }
       event_is_tournament: { Args: { p_event_id: string }; Returns: boolean }
       event_reminder_text: {
@@ -5126,6 +5144,7 @@ export type Database = {
       skelly_v1: { Args: { path: string }; Returns: Json }
       skelly_v1_all: { Args: { path: string }; Returns: Json }
       store_open_credits: { Args: { p_store_id: string }; Returns: Json }
+      text_is_objectionable: { Args: { p_text: string }; Returns: boolean }
       tournament_open_to_me: { Args: { p_id: string }; Returns: boolean }
       tournament_registration_check: {
         Args: {
@@ -5284,3 +5303,4 @@ export const Constants = {
     Enums: {},
   },
 } as const
+

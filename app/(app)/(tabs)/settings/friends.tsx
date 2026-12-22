@@ -16,6 +16,7 @@ import { useFocusRefetch } from '../../../../lib/query'
 import { BEST_FRIEND_LIMIT, FRIEND_COPY, GENERIC_ERROR_MESSAGE, shared, theme } from '../../../../constants'
 import { friendErrorMessage, sortFriends, visibleIncoming } from '../../../../utils/friends'
 import { routes } from '../../../../utils/routes'
+import { openPage } from '../../../../lib/openPage'
 
 /** Settings → Friends (#15): incoming requests, requests I sent, and my friends (best friends first). */
 export default function FriendsScreen() {
@@ -68,7 +69,7 @@ export default function FriendsScreen() {
                     key={r.id}
                     profile={r.other}
                     caption="Wants to be friends"
-                    onPress={() => router.push(routes.profileOf(r.requester_id))}
+                    onPress={() => openPage(router, routes.profileOf(r.requester_id))}
                     last={i === incoming.length - 1}
                     testID="friend-request-row"
                     footer={
@@ -125,7 +126,7 @@ export default function FriendsScreen() {
                     <FriendRow
                       key={f.friend_id}
                       profile={f.profile}
-                      onPress={() => router.push(routes.profileOf(f.friend_id))}
+                      onPress={() => openPage(router, routes.profileOf(f.friend_id))}
                       last={i === friends.length - 1}
                       testID="friend-row"
                     >
@@ -157,7 +158,7 @@ export default function FriendsScreen() {
                     key={r.id}
                     profile={r.other}
                     caption={FRIEND_COPY.requested}
-                    onPress={() => router.push(routes.profileOf(r.addressee_id))}
+                    onPress={() => openPage(router, routes.profileOf(r.addressee_id))}
                     last={i === data.outgoing.length - 1}
                   >
                     <Button

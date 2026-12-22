@@ -10,6 +10,7 @@ import { Input } from './Input'
 import { theme } from '../constants'
 import type { MentionUser } from '../types'
 import { Spinner } from './ui/Spinner'
+import { useShortWindow } from '../hooks/useShortWindow'
 import { useNeedsConnection } from '../hooks/useNeedsConnection'
 import { NEEDS_CONNECTION_COPY } from '../constants/copy'
 
@@ -45,6 +46,8 @@ export function DiscussionComposer({
 }: DiscussionComposerProps) {
   const isEditing = editingBody != null
   // Offline (#556) the draft stays and Send waits: nothing is queued.
+  // A phone held sideways: one line to type in, so the comments keep their room.
+  const short = useShortWindow()
   const offline = useNeedsConnection()
   const [draft, setDraft] = useState(editingBody ?? '')
   const [isAnnouncement, setIsAnnouncement] = useState(false)
@@ -215,7 +218,7 @@ export function DiscussionComposer({
             onSelectionChange={handleSelectionChange}
             placeholder={offline ? NEEDS_CONNECTION_COPY.comment : placeholder}
             multiline
-            numberOfLines={4}
+            numberOfLines={short ? 1 : 4}
             blurOnSubmit={false}
             containerStyle={{ marginBottom: 0 }}
             inputStyle={{

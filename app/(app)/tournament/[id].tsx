@@ -42,6 +42,7 @@ import type { TournamentTeamWithRoster } from '../../../types'
 import type { ScheduleConfig, SetScore, TournamentCommentWithAuthor, TournamentConfirm, TournamentMatchRow } from '../../../types'
 import { navigateBack } from '../../../lib/backNav'
 import { APP_NAME } from '../../../constants/copy'
+import { openPage } from '../../../lib/openPage'
 
 // Handed to Events through this screen's chunk (hooks/offline/keepForOffline says why).
 export { keepMyTournaments } from '../../../hooks/tournament/offline/keepMyTournaments'
@@ -176,7 +177,7 @@ export default function TournamentDetailScreen() {
   const clubName = publicView?.club?.name ?? null
   const publicAction = () => {
     if (!requireSignIn()) return
-    if (publicView?.club) router.push(routes.club(publicView.club.id))
+    if (publicView?.club) openPage(router, routes.club(publicView.club.id))
   }
   const canAct = () => {
     if (!publicView) return requireSignIn()

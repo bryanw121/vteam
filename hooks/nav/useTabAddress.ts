@@ -12,6 +12,8 @@ type Options = {
   pathname: string
   /** The tab layout's route segments include "(main)": the pager is on screen. */
   onPager: boolean
+  /** This copy of the tabs is the one on show (a tab opened from another page can leave one under it). */
+  focused: boolean
   isNarrowWeb: boolean
   activeTabIndex: number
   setActiveTabIndex: (index: number) => void
@@ -30,7 +32,7 @@ type Options = {
  * - phones follow the address the same way (#737): a link, a push or a button to a tab's path moves
  *   the pager. A tab press writes it in the tabs layout (goToTab).
  */
-export function useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab }: Options) {
+export function useTabAddress({ pathname, onPager, focused, isNarrowWeb, activeTabIndex, setActiveTabIndex, shownTab }: Options) {
   const router = useRouter()
 
   useEffect(() => {
@@ -44,7 +46,7 @@ export function useTabAddress({ pathname, onPager, isNarrowWeb, activeTabIndex, 
     if (fromPath >= 0) setActiveTabIndex(fromPath)
   }, [native, onPager, pathname, setActiveTabIndex])
 
-  const narrowWebPager = Platform.OS === 'web' && isNarrowWeb && onPager
+  const narrowWebPager = Platform.OS === 'web' && isNarrowWeb && onPager && focused
   useEffect(() => {
     if (!narrowWebPager) return
     const tab = TABS[activeTabIndex]

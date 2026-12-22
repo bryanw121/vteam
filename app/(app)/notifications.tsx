@@ -19,6 +19,7 @@ import { NOTIFICATIONS_LOAD_FAILED } from '../../constants/copy'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { navigateBack } from '../../lib/backNav'
+import { openPage } from '../../lib/openPage'
 
 export default function NotificationsScreen() {
   const router = useRouter()
@@ -58,7 +59,7 @@ export default function NotificationsScreen() {
         return
       }
       if (item.data?.event_id) {
-        router.push(routes.event(item.data.event_id))
+        openPage(router, routes.event(item.data.event_id))
       }
     },
     [markRead, router],

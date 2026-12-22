@@ -2,7 +2,7 @@
 // Chat on wide web is Messenger's layout (Dec 21 2026): every chat on the left, the open one in the
 // middle. On the mocked export (`--dist dist-mock`), at tablet and desktop widths: Chat opens the
 // newest chat by itself, the list stays put (same scroll, same element) while the chat in the middle
-// changes, the open chat is highlighted, a draft doesn't follow to another chat, only one room is
+// changes, the open chat is highlighted, an unsent message waits in its own chat and never shows in another, only one room is
 // mounted, the room has no back arrow, and browsing chats adds nothing to the browser's history. On a phone the list and the chat stay two screens. `--out <dir>` keeps screenshots.
 import assert from 'node:assert/strict'
 import { mkdir } from 'node:fs/promises'
@@ -80,6 +80,18 @@ try {
       await page.waitForTimeout(1500)
       assert.deepEqual(await names(), order, `${name}: opening a chat doesn't move its row`)
       await shot('2-switched')
+
+      // Back in the first chat the unsent message is there; once sent it is gone for good.
+      const other = path(page)
+      await pane.locator(`[data-testid="conversation-row"]`).nth(0).click()
+      await page.waitForURL(u => u.pathname !== other, { timeout: 10_000 })
+      await expect(input).toHaveValue('half a thought')
+      await input.press('Enter')
+      await expect(input).toHaveValue('')
+      await rows.filter({ hasText: target }).first().click()
+      await page.waitForURL(u => u.pathname === other, { timeout: 10_000 })
+      await expect(input).toHaveValue('')
+      assert.equal(await page.evaluate(() => JSON.stringify({ ...localStorage, ...sessionStorage }).includes('half a thought')), false, `${name}: a draft is never saved to the device`)
 
       assert.equal(await page.evaluate(() => history.length), entries, `${name}: chats looked at don't pile up behind Back`)
     })

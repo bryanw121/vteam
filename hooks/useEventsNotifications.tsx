@@ -13,6 +13,7 @@ import { useNotifications } from './useNotifications'
 import { routes, isAppPath, toRoute } from '../utils/routes'
 import { openTab } from '../lib/openTab'
 import type { NotificationItem } from '../types'
+import { openPage } from '../lib/openPage'
 
 /**
  * `opensInbox` (phones: native, and web under the sidebar width; Dec 13 2026): the bell goes
@@ -48,7 +49,7 @@ export function useEventsNotifications({ opensInbox = false }: { opensInbox?: bo
         return
       }
       if (item.data?.event_id) {
-        router.push(routes.event(item.data.event_id))
+        openPage(router, routes.event(item.data.event_id))
       }
     },
     [markRead, router],

@@ -13,6 +13,7 @@ import { toast } from '../lib/toast'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
 import { OUTSIDE_SESSION_COPY } from '../constants/copy'
 import type { EventWithDetails, ExternalSession } from '../types'
+import { openPage } from '../lib/openPage'
 
 type Options = {
   /** The loaded feed (outside sessions carry `_external`). */
@@ -90,7 +91,7 @@ export function useOutsideSessionSheet({ events = NO_EVENTS, sessions: given, on
   const onClosed = useCallback(() => {
     const at = pendingPlace.current
     pendingPlace.current = null
-    if (at) router.push(routes.place(at.region, placeSlug(at.venue), source === 'search' ? 'search' : 'session'))
+    if (at) openPage(router, routes.place(at.region, placeSlug(at.venue), source === 'search' ? 'search' : 'session'))
     const item = pendingHide.current
     pendingHide.current = null
     if (item && onHide) onHide(item)

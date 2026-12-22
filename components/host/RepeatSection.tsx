@@ -81,7 +81,7 @@ export function RepeatSection({ recurrence, onChange, eventCount, errors, field 
           {errors?.repeat ? <Text style={shared.errorText} testID="host-repeat-error">{errors.repeat}</Text> : null}
           {eventCount > 0 && eventCount <= MAX_SERIES_GAMES && (
             <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.primaryText }}>
-              {eventCount} event{eventCount !== 1 ? 's' : ''} will be created
+              Posts {eventCount} game{eventCount !== 1 ? 's' : ''}
             </Text>
           )}
         </View>

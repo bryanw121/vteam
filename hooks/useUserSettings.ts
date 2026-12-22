@@ -66,6 +66,7 @@ export function useUserSettings() {
     setGameAlerts,
     isLoading: query.isLoading,
     error: query.error,
+    refetch: query.refetch,
     setHomeCity,
     savingHomeCity,
     setReminderLeads,

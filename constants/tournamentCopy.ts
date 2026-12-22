@@ -47,7 +47,7 @@ export const SCHEDULE_OPTIONS = {
 /** Tie-break labels for standings (in the order they apply). */
 export const TIEBREAKER_LABELS = {
   head_to_head: 'Head-to-head',
-  set_ratio: 'Set ratio',
+  set_ratio: 'Share of sets won',
   sets_won: 'Sets won',
   point_diff: 'Point difference',
   points_for: 'Points scored',

@@ -8,7 +8,7 @@ import { join } from 'path'
  */
 const ROOT = join(__dirname, '..')
 /** Functions not in types/database.ts yet. Remove the cast and the entry once it is regenerated from live. */
-const NOT_GENERATED_YET = ['cancel_event']
+const NOT_GENERATED_YET: string[] = []
 
 const files = (dir: string): string[] => readdirSync(join(ROOT, dir)).flatMap(name => {
   const p = `${dir}/${name}`

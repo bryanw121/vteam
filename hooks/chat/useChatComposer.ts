@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { RefObject } from 'react'
 import type { TextInputInstance } from 'react-native'
+import { useLocalSearchParams } from 'expo-router'
+import { chatDraft, keepChatDraft } from '../../utils/chatDrafts'
 import { chatAlert } from '../../utils/chatUtils'
 import { applyMention, canSend as canSendNow, detectMention, mentionIdsIn, mentionSuggestions } from '../../utils/chatComposer'
 import type { ActiveMention, MentionUser, MessageWithDetails } from '../../types'
@@ -20,17 +22,26 @@ type Deps = {
  * - a failed send leaves the composer empty: the bubble's "Not sent · Tap to retry"
  *   is the one way to retry (restoring the draft too invited a second copy);
  * - a picture that didn't upload sends nothing and puts text, picture and reply back;
+ * - what isn't sent stays with its chat (utils/chatDrafts): leave the chat and come back, or save
+ *   or cancel an edit, and it is there again;
  * - a failed edit rolls the bubble back and puts the edit back in the composer.
  */
 export function useChatComposer({ inputRef, mentionableUsers, sendMessage, editMessage, uploadImage }: Deps) {
-  const [text, setText] = useState('')
-  const [imageUri, setImageUri] = useState<string | null>(null)
+  const { id: conversationId } = useLocalSearchParams<{ id: string }>()
+  const [kept] = useState(() => chatDraft(conversationId))
+  const [text, setText] = useState(kept.text)
+  const [imageUri, setImageUri] = useState<string | null>(kept.imageUri)
   const [sending, setSending] = useState(false)
   const [uploadingImage, setUploadingImage] = useState(false)
-  const [replyTo, setReplyTo] = useState<MessageWithDetails | null>(null)
+  const [replyTo, setReplyTo] = useState<MessageWithDetails | null>(kept.replyTo)
   const [editingMessage, setEditingMessage] = useState<MessageWithDetails | null>(null)
   const [activeMention, setActiveMention] = useState<ActiveMention | null>(null)
   const cursorRef = useRef(0)
+  // The words of an edit belong to that message, so they never replace the draft.
+  const editing = !!editingMessage
+  useEffect(() => {
+    if (!editing) keepChatDraft(conversationId, { text, imageUri, replyTo })
+  }, [conversationId, editing, text, imageUri, replyTo])
 
   const hasUsers = mentionableUsers.length > 0
   const onChangeText = useCallback((t: string) => {
@@ -58,6 +69,14 @@ export function useChatComposer({ inputRef, mentionableUsers, sendMessage, editM
     inputRef.current?.clear()
   }, [inputRef])
 
+  /** The edit is done or dropped: the draft it covered comes back. */
+  const endEdit = useCallback(() => {
+    const { text: draft } = chatDraft(conversationId)
+    setEditingMessage(null)
+    if (draft) setText(draft)
+    else clearInput()
+  }, [conversationId, clearInput])
+
   const startEdit = useCallback((message: MessageWithDetails) => {
     setEditingMessage(message)
     setText(message.content ?? '')
@@ -65,22 +84,20 @@ export function useChatComposer({ inputRef, mentionableUsers, sendMessage, editM
   }, [inputRef])
 
   const cancelEdit = useCallback(() => {
-    setEditingMessage(null)
-    clearInput()
-  }, [clearInput])
+    endEdit()
+  }, [endEdit])
 
   const send = useCallback(async () => {
     const trimmed = text.trim()
     if (editingMessage) {
       if (!trimmed) return
       const editing = editingMessage
-      clearInput()
-      setEditingMessage(null)
+      endEdit()
       const ok = await editMessage(editing.id, trimmed)
       if (!ok) {
         // The bubble was rolled back; put the edit back in the composer.
         setEditingMessage(editing)
-        setText(cur => cur || trimmed)
+        setText(trimmed)
       }
       return
     }
@@ -104,6 +121,9 @@ export function useChatComposer({ inputRef, mentionableUsers, sendMessage, editM
           setText(cur => cur || trimmed)
           setImageUri(cur => cur ?? pickedImage)
           setReplyTo(cur => cur ?? replyingTo)
+          // The player may have opened another chat meanwhile: the draft waits in this one.
+          const now = chatDraft(conversationId)
+          keepChatDraft(conversationId, { text: now.text || trimmed, imageUri: now.imageUri ?? pickedImage, replyTo: now.replyTo ?? replyingTo })
           chatAlert("Couldn't upload image", 'Your message was not sent. Check your connection and try again.')
           return
         }
@@ -114,7 +134,7 @@ export function useChatComposer({ inputRef, mentionableUsers, sendMessage, editM
       setUploadingImage(false)
       setSending(false)
     }
-  }, [text, editingMessage, imageUri, replyTo, mentionableUsers, clearInput, editMessage, uploadImage, sendMessage])
+  }, [text, editingMessage, imageUri, replyTo, mentionableUsers, clearInput, endEdit, conversationId, editMessage, uploadImage, sendMessage])
 
   const pickImage = useCallback(async () => {
     const Picker = await loadImagePicker()

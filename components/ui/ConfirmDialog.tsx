@@ -3,6 +3,7 @@ import { Text } from './Text'
 import { shared, theme } from '../../constants'
 import { Button } from '../Button'
 import { useKeepWhileClosing } from '../../hooks/useKeepWhileClosing'
+import { useBackCloses } from '../../hooks/nav/useBackCloses'
 import type { ConfirmDialogProps } from '../../types'
 
 /**
@@ -20,6 +21,7 @@ export function ConfirmDialog(props: ConfirmDialogProps) {
     destructive, onConfirm, onCancel, loading, confirmDisabled, children, width, testIDPrefix = 'confirm-dialog',
   } = useKeepWhileClosing(props.visible, props)
   const dismiss = () => { if (!loading) onCancel() }
+  useBackCloses(visible, dismiss)
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={dismiss}>
       <KeyboardAvoidingView behavior="padding" style={shared.modalOverlayPlain} testID={testIDPrefix}>

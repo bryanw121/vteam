@@ -35,6 +35,7 @@ import { SEARCH_MAX_CHARS, isSearchable, searchResultCount } from '../../utils/s
 import type { SearchScope } from '../../types'
 import { navigateBack } from '../../lib/backNav'
 import { NEEDS_CONNECTION_COPY, SEARCH_COPY, searchPrompt } from '../../constants/copy'
+import { openPage } from '../../lib/openPage'
 
 /**
  * Search (#176, #730): upcoming games (vteam and other venues) by day, leagues and tournaments,
@@ -205,7 +206,7 @@ export default function SearchScreen() {
               <SearchSection title={SEARCH_COPY.places} items={places} testID="search-places">
                 {shown => shown.map(p => (
                   <SearchRow key={`${p.region}/${p.slug}`} icon="location-outline" name={p.name} line={p.city} testID={`search-place-${p.slug}`}
-                    onPress={() => { opened(); router.push(routes.place(p.region, p.slug, 'search')) }} />
+                    onPress={() => { opened(); openPage(router, routes.place(p.region, p.slug, 'search')) }} />
                 ))}
               </SearchSection>
               <SearchSection items={games} testID="search-games">
@@ -224,13 +225,13 @@ export default function SearchScreen() {
               <SearchSection title={userId ? SEARCH_COPY.players : SEARCH_COPY.hosts} items={people} testID="search-players">
                 {shown => shown.map(p => (
                   <SearchRow key={p.id} icon="person-circle-outline" name={profileDisplayName(p)} line={p.upcoming ? SEARCH_COPY.hosting(p.upcoming) : `@${p.username}`} testID={`search-player-${p.id}`}
-                    onPress={() => { opened(); router.push(routes.profileOf(p.id)) }} />
+                    onPress={() => { opened(); openPage(router, routes.profileOf(p.id)) }} />
                 ))}
               </SearchSection>
               <SearchSection title={SEARCH_COPY.clubs} items={results.clubs} testID="search-clubs">
                 {shown => shown.map(c => (
                   <SearchRow key={c.id} icon="people-circle-outline" name={c.name} line={[c.location_name, c.members === 1 ? '1 member' : `${c.members} members`].filter(Boolean).join(' · ')} testID={`search-club-${c.id}`}
-                    onPress={() => { opened(); router.push(routes.club(c.id)) }} />
+                    onPress={() => { opened(); openPage(router, routes.club(c.id)) }} />
                 ))}
               </SearchSection>
             </React.Fragment>

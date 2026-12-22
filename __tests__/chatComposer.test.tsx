@@ -5,6 +5,8 @@ const mockAlert = jest.fn()
 jest.mock('../utils/chatUtils', () => ({ chatAlert: (...a: unknown[]) => mockAlert(...a) }))
 const mockLoadAt = jest.fn(async (_id: string) => 0)
 const mockSaveAt = jest.fn(async (_id: string, _ts: number) => {})
+let mockChat = 'c1'
+jest.mock('expo-router', () => ({ useLocalSearchParams: () => ({ id: mockChat }) }))
 jest.mock('../constants/dmBadWords', () => ({
   DM_BAD_WORD_PROMPT_COOLDOWN_MS: 60 * 60 * 1000,
   dmMessageContainsBadWord: (c: string | null) => !!c && c.includes('badword'),
@@ -13,6 +15,7 @@ jest.mock('../constants/dmBadWords', () => ({
 }))
 
 import { useChatComposer } from '../hooks/chat/useChatComposer'
+import { clearChatDrafts } from '../utils/chatDrafts'
 import { useBadWordPrompt } from '../hooks/chat/useBadWordPrompt'
 import { applyMention, canSend, chatPeerName, detectMention, mentionIdsIn, mentionSuggestions } from '../utils/chatComposer'
 import type { MentionUser, MessageWithDetails } from '../types'
@@ -69,7 +72,51 @@ function setup(over: Partial<Parameters<typeof useChatComposer>[0]> = {}) {
 }
 
 describe('useChatComposer (#318)', () => {
-  beforeEach(() => jest.clearAllMocks())
+  beforeEach(() => { jest.clearAllMocks(); clearChatDrafts(); mockChat = 'c1' })
+
+  it('keeps what is not sent with its own chat: text, picture and reply', async () => {
+    const jordan = setup()
+    const reply = msg({ id: 'r1' })
+    act(() => { jordan.result.current.onChangeText('half a thought'); jordan.result.current.setImageUri('file://pic.jpg'); jordan.result.current.setReplyTo(reply) })
+    jordan.unmount()
+    mockChat = 'c2'
+    const priya = setup()
+    expect([priya.result.current.text, priya.result.current.imageUri, priya.result.current.replyTo]).toEqual(['', null, null])
+    priya.unmount()
+    mockChat = 'c1'
+    const back = setup()
+    expect([back.result.current.text, back.result.current.imageUri, back.result.current.replyTo]).toEqual(['half a thought', 'file://pic.jpg', reply])
+    await act(async () => { await back.result.current.send() })
+    back.unmount()
+    expect(setup().result.current.text).toBe('')
+  })
+
+  it('an edit never becomes the draft, and the draft comes back after it', async () => {
+    const { result, unmount } = setup()
+    act(() => result.current.onChangeText('a draft'))
+    act(() => result.current.startEdit(msg({ content: 'old words' })))
+    expect(result.current.text).toBe('old words')
+    act(() => result.current.cancelEdit())
+    expect(result.current.text).toBe('a draft')
+    act(() => result.current.startEdit(msg({ content: 'old words' })))
+    unmount()
+    expect(setup().result.current.text).toBe('a draft')
+  })
+
+  it('a picture that fails to upload after leaving waits in its own chat; signing out forgets it', async () => {
+    let fail: (v: string | null) => void = () => {}
+    const first = setup({ uploadImage: jest.fn(() => new Promise<string | null>(r => { fail = r })) })
+    act(() => { first.result.current.onChangeText('look'); first.result.current.setImageUri('file://pic.jpg') })
+    let sending: Promise<void> = Promise.resolve()
+    act(() => { sending = first.result.current.send() })
+    first.unmount()
+    await act(async () => { fail(null); await sending })
+    const back = setup()
+    expect([back.result.current.text, back.result.current.imageUri]).toEqual(['look', 'file://pic.jpg'])
+    back.unmount()
+    clearChatDrafts()
+    expect(setup().result.current.text).toBe('')
+  })
 
   it('sends text with mentions and the reply, then empties the composer', async () => {
     const { result, deps } = setup()

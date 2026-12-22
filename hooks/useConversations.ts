@@ -312,5 +312,6 @@ export function useConversationRow(conversationId: string) {
     if (listKey && list.data) invalidate(listKey)
     else void single.refetch({ force: true })
   }, [listKey, list.data, single])
-  return { row, refresh }
+  // Read, and there is no such chat for this player: not "still loading", not "couldn't load".
+  return { row, refresh, unavailable: !row && single.data === null }
 }

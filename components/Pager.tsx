@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { View, Animated, PanResponder, Dimensions } from 'react-native'
+import { View, Animated, PanResponder, Dimensions, Platform } from 'react-native'
 import { SWIPE_NAVIGATION } from '../constants/navigation'
 
 type Props = {
@@ -24,32 +24,13 @@ type Props = {
  * the gesture code below is kept so the flag can bring it back). Pass
  * swipeEnabled to override it for one pager.
  * Pass pagerBlockedRef to dynamically block swiping from specific inner areas.
+ *
+ * One tree for both ways of drawing, so a page keeps what was typed in it when a phone turns past
+ * the breakpoint that switches `staticRender`. On the web the pages off to the side are `inert`:
+ * Tab used to walk into them, and the browser slid the page sideways to show the focused one
+ * (Dec 21 2026, `scripts/shots/tab-key-flow.mjs`).
  */
 export function Pager({ page, onPageChange, children, swipeEnabled = SWIPE_NAVIGATION.tabs, pagerBlockedRef, staticRender = false, autoHeight = false }: Props) {
-  if (staticRender) {
-    return (
-      <View style={autoHeight ? undefined : { flex: 1 }}>
-        {(children as React.ReactNode[]).map((child, i) => (
-          <View
-            key={i}
-            style={
-              i !== page
-                ? { display: 'none' }
-                : autoHeight
-                  ? undefined // auto height — content extends the document
-                  : { flex: 1 }
-            }
-          >
-            {child}
-          </View>
-        ))}
-      </View>
-    )
-  }
-  return <SwipePager page={page} onPageChange={onPageChange} swipeEnabled={swipeEnabled} pagerBlockedRef={pagerBlockedRef}>{children}</SwipePager>
-}
-
-function SwipePager({ page, onPageChange, children, swipeEnabled = SWIPE_NAVIGATION.tabs, pagerBlockedRef }: Omit<Props, 'staticRender' | 'autoHeight'>) {
   const count = (children as React.ReactNode[]).length
   const [containerWidth, setContainerWidth] = useState(Dimensions.get('window').width)
   // Until the first layout measures the pager, pages are sized in % of it (the window width is
@@ -73,6 +54,9 @@ function SwipePager({ page, onPageChange, children, swipeEnabled = SWIPE_NAVIGAT
   const swipeEnabledRef = useRef(swipeEnabled)
   swipeEnabledRef.current = swipeEnabled
 
+  const staticRef = useRef(staticRender)
+  staticRef.current = staticRender
+
   const fallbackBlockedRef = useRef(false)
   const blockedRef = pagerBlockedRef ?? fallbackBlockedRef
 
@@ -80,6 +64,7 @@ function SwipePager({ page, onPageChange, children, swipeEnabled = SWIPE_NAVIGAT
     activePage.current = page
     // Before the first layout the % offset places the page; the layout sets translateX.
     if (!measuredRef.current) return
+    if (staticRef.current) { translateX.setValue(-page * widthRef.current); return }
     Animated.spring(translateX, {
       toValue: -page * widthRef.current,
       useNativeDriver: true,
@@ -106,6 +91,7 @@ function SwipePager({ page, onPageChange, children, swipeEnabled = SWIPE_NAVIGAT
     onStartShouldSetPanResponder: () => false,
     onMoveShouldSetPanResponder: (_, { dx, dy }) =>
       swipeEnabledRef.current &&
+      !staticRef.current &&
       !blockedRef.current &&
       Math.abs(dx) > Math.abs(dy) * 1.5 && Math.abs(dx) > 8,
     onPanResponderGrant: () => { translateX.stopAnimation() },
@@ -127,7 +113,7 @@ function SwipePager({ page, onPageChange, children, swipeEnabled = SWIPE_NAVIGAT
 
   return (
     <View
-      style={{ flex: 1, overflow: 'hidden' }}
+      style={!staticRender ? { flex: 1, overflow: 'hidden' } : autoHeight ? undefined : { flex: 1 }}
       onLayout={(e) => {
         const w = e.nativeEvent.layout.width
         if (w > 0 && (w !== widthRef.current || !measured)) {
@@ -140,7 +126,7 @@ function SwipePager({ page, onPageChange, children, swipeEnabled = SWIPE_NAVIGAT
       }}
       {...panResponder.panHandlers}
     >
-      <Animated.View style={{
+      <Animated.View style={staticRender ? { display: 'contents' } : {
         flex: 1,
         flexDirection: 'row',
         width: measured ? containerWidth * count : `${count * 100}%`,
@@ -148,7 +134,17 @@ function SwipePager({ page, onPageChange, children, swipeEnabled = SWIPE_NAVIGAT
         transform: [{ translateX }],
       }}>
         {(children as React.ReactNode[]).map((child, i) => (
-          <View key={i} style={{ width: measured ? containerWidth : `${100 / count}%`, flex: 1 }}>
+          <View
+            key={i}
+            {...(Platform.OS === 'web' && i !== page ? { inert: true } : null)}
+            style={!staticRender
+              ? { width: measured ? containerWidth : `${100 / count}%`, flex: 1 }
+              : i !== page
+                ? { display: 'none' }
+                : autoHeight
+                  ? undefined // auto height — content extends the document
+                  : { flex: 1 }}
+          >
             {child}
           </View>
         ))}

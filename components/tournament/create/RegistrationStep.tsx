@@ -59,7 +59,6 @@ export function RegistrationStep({ draft, heading, update, errors, scroll }: Tou
         <StepperRow
           style={{ marginBottom: 16 }}
           label="Max teams"
-          sub="Leave empty for unlimited"
           before={
             <TouchableOpacity
               onPress={() => update({ maxTeams: null })}
@@ -69,7 +68,7 @@ export function RegistrationStep({ draft, heading, update, errors, scroll }: Tou
               style={hitV(38)}
             >
               <View style={{ minHeight: 38, minWidth: 44, paddingHorizontal: 10, alignItems: 'center', justifyContent: 'center', borderRadius: 10, backgroundColor: draft.maxTeams === null ? theme.colors.primarySoft : theme.colors.background, borderWidth: 1, borderColor: draft.maxTeams === null ? theme.colors.primary : theme.colors.border }}>
-                <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.xs, color: draft.maxTeams === null ? theme.colors.primaryText : theme.colors.subtext }}>∞</Text>
+                <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.xs, color: draft.maxTeams === null ? theme.colors.primaryText : theme.colors.subtext }}>No limit</Text>
               </View>
             </TouchableOpacity>
           }

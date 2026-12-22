@@ -9,7 +9,7 @@ import type { ScrollViewInstance, ViewInstance } from 'react-native'
 
 type Props = ScrollViewProps & {
   /**
-   * When true (mobile web document-scroll mode), render a plain View so the
+   * When true (mobile web document-scroll mode), no box scrolls here: the
    * content flows in the document and the BODY scrolls — this is what lets
    * Safari/Chrome collapse their URL bars. When false, behave exactly like
    * a ScrollView (native + app-shell web).
@@ -105,32 +105,40 @@ export function DocScrollView({ docScroll, memoryKey, children, style, contentCo
     // eslint-disable-next-line react-hooks/exhaustive-deps -- refs are stable
   }, [remember, memoryKey, onLayout])
 
-  if (docScroll) {
-    // No ScrollView to hang `refreshControl` on: the body scrolls, so pull-to-refresh
-    // listens on the document instead (#35).
-    const pull = React.isValidElement<RefreshControlProps>(rest.refreshControl) ? rest.refreshControl.props : null
+  if (Platform.OS !== 'web') {
     return (
-      <View
-        ref={docRef}
-        onLayout={remember ? docLayout : onLayout}
-        style={[style as StyleProp<ViewStyle>, contentContainerStyle as StyleProp<ViewStyle>, { flex: undefined } as ViewStyle]}
-      >
-        {pull && <DocPullToRefresh {...pull} />}
+      <ScrollView ref={scrollRef} style={style} contentContainerStyle={contentContainerStyle} {...rest} onScroll={onScroll} onLayout={onLayout}>
         {children}
-      </View>
+      </ScrollView>
     )
   }
+
+  // Web: the same boxes in both modes, so what is typed inside stays when a phone turns past the
+  // sidebar breakpoint (Dec 21 2026: a ScrollView here and a View there rebuilt the profile and
+  // club editors). The boxes the mode doesn't use are `display: contents`: no part in the layout.
+  const pull = docScroll && React.isValidElement<RefreshControlProps>(rest.refreshControl) ? rest.refreshControl.props : null
   return (
     <ScrollView
       ref={scrollRef}
-      style={style}
-      contentContainerStyle={contentContainerStyle}
       {...rest}
-      onScroll={remember ? handleScroll : onScroll}
-      onLayout={remember ? handleLayout : onLayout}
+      style={docScroll ? NO_BOX : style}
+      contentContainerStyle={docScroll ? NO_BOX : contentContainerStyle}
+      refreshControl={docScroll && rest.refreshControl ? React.cloneElement(rest.refreshControl, { enabled: false, refreshing: false }) : rest.refreshControl}
+      onScroll={remember && !docScroll ? handleScroll : onScroll}
+      onLayout={docScroll ? undefined : remember ? handleLayout : onLayout}
       scrollEventThrottle={remember ? rest.scrollEventThrottle ?? 16 : rest.scrollEventThrottle}
     >
-      {children}
+      <View
+        ref={docRef}
+        onLayout={!docScroll ? undefined : remember ? docLayout : onLayout}
+        style={docScroll ? [style as StyleProp<ViewStyle>, contentContainerStyle as StyleProp<ViewStyle>, { flex: undefined } as ViewStyle] : NO_BOX}
+      >
+        {/* The body scrolls here, so pull-to-refresh listens on the document instead (#35). */}
+        {pull && <DocPullToRefresh {...pull} />}
+        {children}
+      </View>
     </ScrollView>
   )
 }
+
+const NO_BOX: ViewStyle = { display: 'contents', overflow: 'visible' }

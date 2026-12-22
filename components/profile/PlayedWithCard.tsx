@@ -12,6 +12,7 @@ import { usePlayedWith } from '../../hooks/usePlayedWith'
 import { playedWithCaption, visiblePlayedWith } from '../../utils/playedWith'
 import { routes } from '../../utils/routes'
 import type { PlayedWithCardProps } from '../../types'
+import { openPage } from '../../lib/openPage'
 
 /**
  * People you played with, each with Add friend (#442): under "Your game" on a finished game's
@@ -42,7 +43,7 @@ export function PlayedWithCard({ eventId, surface, initial }: PlayedWithCardProp
             key={r.user_id}
             profile={r}
             caption={playedWithCaption(r)}
-            onPress={() => router.push(routes.profileOf(r.user_id))}
+            onPress={() => openPage(router, routes.profileOf(r.user_id))}
             last={i === shown.length - 1 && (expanded || rows.length <= initial)}
             testID="played-with-row"
           >

@@ -3341,6 +3341,11 @@ export type ChatComposerProps = {
   replyBody: string
 }
 
+export type ChatUnavailableProps = { onOpenChat: () => void }
+
+/** What a player typed in a chat and hasn't sent (utils/chatDrafts). */
+export type ChatDraft = { text: string; imageUri: string | null; replyTo: MessageWithDetails | null }
+
 /** A chat picture full screen; null = closed. */
 export type ImageViewerProps = { uri: string | null; onClose: () => void }
 

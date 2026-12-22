@@ -21,6 +21,7 @@ import { cityDateTime } from '../utils/cityTime'
 import { hitSquare } from '../utils/hitArea'
 import { useNeedsConnection } from '../hooks/useNeedsConnection'
 import { NEEDS_CONNECTION_COPY } from '../constants/copy'
+import { openPage } from '../lib/openPage'
 
 function formatPostTime(iso: string): string {
   const normalized = /[Z+]/.test(iso) ? iso : iso + 'Z'
@@ -110,14 +111,14 @@ export function ClubPostCard({
     <View style={styles.card}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => author && router.push(routes.profileOf(author.id))}
+          onPress={() => author && openPage(router, routes.profileOf(author.id))}
           accessibilityRole="button"
           accessibilityLabel={`${authorName} profile`}
         >
           <ProfileAvatar uri={avatarUri} border={author?.selected_border ?? null} size={40} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <TouchableOpacity onPress={() => author && router.push(routes.profileOf(author.id))}>
+          <TouchableOpacity onPress={() => author && openPage(router, routes.profileOf(author.id))}>
             <Text style={styles.authorName}>{authorName}</Text>
           </TouchableOpacity>
           <Text style={styles.meta}>{formatPostTime(post.created_at)}</Text>
@@ -229,11 +230,11 @@ function ClubPostCommentLine({ comment }: { comment: ClubPostCommentWithAuthor }
 
   return (
     <View style={styles.commentRow}>
-      <TouchableOpacity onPress={() => router.push(routes.profileOf(comment.user_id))}>
+      <TouchableOpacity onPress={() => openPage(router, routes.profileOf(comment.user_id))}>
         <ProfileAvatar uri={avatarUri} border={p?.selected_border ?? null} size={28} />
       </TouchableOpacity>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <TouchableOpacity onPress={() => router.push(routes.profileOf(comment.user_id))}>
+        <TouchableOpacity onPress={() => openPage(router, routes.profileOf(comment.user_id))}>
           <Text style={styles.commentAuthor} numberOfLines={1}>{name}</Text>
         </TouchableOpacity>
         <LinkedText text={comment.body} style={styles.commentBody} />
