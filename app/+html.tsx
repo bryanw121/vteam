@@ -3,15 +3,14 @@ import { DOCUMENT_BACKGROUND } from '../constants/colorScheme'
 import { buildColorSchemeScript } from '../utils/colorSchemeScript'
 import { SPLASH_CSS } from '../components/splash/splashCss'
 import { APP_NAME } from '../constants/copy'
-import { HOME_SEO } from '../constants/seo'
-import { DEFAULT_WEB_ORIGIN } from '../constants/share'
+import { HOME_SEO, SEARCH_ORIGIN } from '../constants/seo'
 import { buildFeedPrefetchScript } from '../utils/feedPrefetchScript'
 
 // Read at build time (static export inlines EXPO_PUBLIC_*). Empty in tests.
 const SUPABASE_ORIGIN = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '')
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ''
 
-const SITE_JSON_LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: APP_NAME, alternateName: `${APP_NAME} Volleyball`, url: `${DEFAULT_WEB_ORIGIN}/` })
+const SITE_JSON_LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: APP_NAME, alternateName: `${APP_NAME} Volleyball`, url: `${SEARCH_ORIGIN}/` })
 
 const COLOR_SCHEME_SCRIPT = buildColorSchemeScript()
 
@@ -65,8 +64,8 @@ export default function Root({ children }: { children: React.ReactNode }) {
         <meta property="og:type" content="website" />
         <meta property="og:title" content={HOME_SEO.title} />
         <meta property="og:description" content={HOME_SEO.description} />
-        <meta property="og:url" content={DEFAULT_WEB_ORIGIN} />
-        <meta property="og:image" content={`${DEFAULT_WEB_ORIGIN}/api/og/event`} />
+        <meta property="og:url" content={SEARCH_ORIGIN} />
+        <meta property="og:image" content={`${SEARCH_ORIGIN}/api/og/event`} />
         <meta name="twitter:card" content="summary_large_image" />
         {/* The name Google writes above the address. */}
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
