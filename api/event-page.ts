@@ -88,14 +88,19 @@ export function escapeHtml(value: string): string {
   return value.replace(/[&<>"']/g, ch => HTML_ESCAPES[ch])
 }
 
-/** The <head> tags for a preview. All values escaped. */
-export function previewHeadTags(meta: EventPreviewMeta, pageUrl: string, imageUrl: string): string {
+/**
+ * The <head> tags for a preview. All values escaped. `canonicalPath` is the page's one address for
+ * Google, always on the real domain; `noindex` keeps a page that is over or gone out of its results.
+ */
+export function previewHeadTags(meta: EventPreviewMeta, pageUrl: string, imageUrl: string, seo: { canonicalPath?: string; noindex?: boolean } = {}): string {
   const e = escapeHtml
   const prop = (p: string, v: string) => `<meta property="${p}" content="${e(v)}"/>`
   const name = (n: string, v: string) => `<meta name="${n}" content="${e(v)}"/>`
   return [
     `<title>${e(meta.title)}</title>`,
     name('description', meta.description),
+    ...(seo.noindex ? [name('robots', 'noindex')] : []),
+    ...(seo.canonicalPath && !seo.noindex ? [`<link rel="canonical" href="${e(DEFAULT_WEB_ORIGIN + seo.canonicalPath)}"/>`] : []),
     prop('og:site_name', APP_NAME),
     prop('og:type', 'website'),
     prop('og:title', meta.title),
@@ -114,15 +119,18 @@ export function previewHeadTags(meta: EventPreviewMeta, pageUrl: string, imageUr
   ].join('')
 }
 
+/** The home page's own description and link-preview tags in the shell (app/+html.tsx). */
+const SHELL_META_RE = /<meta\b[^>]*\b(?:name|property)="(?:description|og:[^"]*|twitter:[^"]*)"[^>]*>/gi
+
 /**
- * Put `tags` into the shell's <head>: replaces the export's (empty) <title> and
+ * Put `tags` into the shell's <head>: replaces the export's <title> and home page tags and
  * goes right after `<meta charset>` so crawlers that read only the first bytes
  * find them. The <body> is returned byte for byte.
  */
 export function injectHeadTags(html: string, tags: string): string {
   const headEnd = html.search(/<\/head>/i)
   if (headEnd === -1) return html
-  let head = html.slice(0, headEnd).replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, '')
+  let head = html.slice(0, headEnd).replace(/<title\b[^>]*>[\s\S]*?<\/title>/i, '').replace(SHELL_META_RE, '')
   const rest = html.slice(headEnd)
   const charset = head.match(/<meta\s+charset=[^>]*>/i)
   if (charset && charset.index !== undefined) {

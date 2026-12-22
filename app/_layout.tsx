@@ -24,8 +24,9 @@ import { isAppPath, routes, toRoute } from '../utils/routes'
 import { openTab } from '../lib/openTab'
 import { isProtectedPath, returnPath, setPostSignInRedirect, takePostSignInRedirect } from '../utils/authGate'
 import { recoveryLinkAtStart } from '../hooks/accounts/api'
-import { APP_NAME, theme, SWIPE_NAVIGATION } from '../constants'
+import { theme, SWIPE_NAVIGATION } from '../constants'
 import { colorScheme } from '../constants/theme'
+import { pageTitle } from '../constants/seo'
 import { initSentry, Sentry } from '../lib/sentry'
 import { SentryErrorBoundary } from '../components/SentryErrorBoundary'
 import { registerPushToken, subscribeToPushTaps } from '../utils/pushNotifications'
@@ -49,6 +50,8 @@ startQuerySnapshot({ seed: !isSafeStart() })
 
 const SUPABASE_URL = process.env.EXPO_PUBLIC_SUPABASE_URL!
 const AVATARS_BUCKET = 'avatars'
+/** The title this page was served with, read before the head manager replaces it (constants/seo.ts). */
+const SERVED = Platform.OS === 'web' && typeof window !== 'undefined' ? { path: window.location.pathname, title: document.title } : null
 
 /**
  * Warms the signed-in user's avatar so the header and Profile don't pop it in.
@@ -238,12 +241,12 @@ function RootNavigator() {
       {/*
         Browser tab title. Outside the hydration gate on purpose: the static
         export renders it into every page's <title> (Expo Router's head manager
-        otherwise leaves an empty one, which tabs show as "Untitled"), and the
-        client renders the same string, so there is nothing to mismatch.
+        otherwise leaves an empty one, which tabs show as "Untitled"). It renders
+        no elements, so a served title can't cause a hydration mismatch.
       */}
       {Platform.OS === 'web' && (
         <Head>
-          <title>{APP_NAME}</title>
+          <title>{pageTitle(pathname, SERVED)}</title>
         </Head>
       )}
       {/* Status bar text: dark on the light theme, light on the dark one (native; no-op on web) */}

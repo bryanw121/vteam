@@ -78,7 +78,7 @@ describe('a place is its name', () => {
     expect(placeTown('Houston Stars', 'Houston')).toBe('Houston')
     expect(placeTown('Rec Center', null)).toBeNull()
     const row = session({ venue: 'Volleyworld (Pflugerville)', city: 'Pflugerville' })
-    expect(placePreviewMeta([row]).title).toBe('Volleyworld (Pflugerville)')
+    expect(placePreviewMeta([row]).title).toBe('Volleyball at Volleyworld (Pflugerville)')
     expect(placesNamed([row], 'volley')[0].city).toBeNull()
   })
 

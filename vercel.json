@@ -5,6 +5,10 @@
   "routes": [
     { "src": "/(.*)", "has": [{ "type": "host", "value": "beta.vteamvolleyball.com" }], "headers": { "x-robots-tag": "noindex, nofollow" }, "continue": true },
     { "src": "/(.*)", "has": [{ "type": "host", "value": ".*-git-beta-.*\\.vercel\\.app" }], "headers": { "x-robots-tag": "noindex, nofollow" }, "continue": true },
+    { "src": "/(event|profile|club|tournament|scores|find-a-team|chat|settings|scorekeeper)(/.*)?", "headers": { "x-robots-tag": "noindex" }, "continue": true },
+    { "src": "/(login|register|reset-password|welcome|search|host|book|notifications|clubs|ui-lab)/?", "headers": { "x-robots-tag": "noindex" }, "continue": true },
+    { "src": "/", "missing": [{ "type": "host", "value": "beta.vteamvolleyball.com" }, { "type": "query", "key": "session" }, { "type": "query", "key": "program" }], "headers": { "link": "<https://vteamvolleyball.com/>; rel=\"canonical\"" }, "continue": true },
+    { "src": "/(privacy|terms|delete-account)/?", "headers": { "link": "<https://vteamvolleyball.com/$1>; rel=\"canonical\"" }, "continue": true },
     {
       "src": "/(_expo/static|assets)/(.*)",
       "headers": { "cache-control": "public, max-age=31536000, immutable" },
@@ -20,6 +24,8 @@
     { "src": "/(tournaments|leagues)?/?", "has": [{ "type": "query", "key": "program" }], "dest": "/api/outside-page" },
     { "src": "/", "has": [{ "type": "query", "key": "session" }], "dest": "/api/outside-page" },
     { "src": "/place/(?<region>[a-z-]+)/(?<place>[^/]+)/?", "dest": "/api/outside-page?region=$region&place=$place" },
+    { "src": "/(?<list>tournaments|leagues)/?", "dest": "/api/outside-page?list=$list" },
+    { "src": "/sitemap\\.xml", "dest": "/api/sitemap" },
     { "handle": "filesystem" },
     { "src": "/(_expo/static|assets)/.*", "status": 404, "headers": { "cache-control": "no-store" } },
     { "src": "/event/(?<id>[0-9a-fA-F-]{36})/?", "dest": "/api/event-page?id=$id" },
@@ -32,6 +38,9 @@
     "api/outside-page.ts": {
       "memory": 128,
       "includeFiles": "dist/index.html"
+    },
+    "api/sitemap.ts": {
+      "memory": 128
     },
     "api/event-page.ts": {
       "memory": 128,

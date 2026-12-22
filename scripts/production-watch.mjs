@@ -144,6 +144,19 @@ async function gh(path, token) {
   return res.json()
 }
 
+/** Whether search engines get what they should (constants/seo.ts, vercel.json). */
+export function judgeSearch({ robots, map, home, person }) {
+  const wrong = [
+    !/^Sitemap: /m.test(robots.text) && 'robots.txt names no sitemap',
+    !/<urlset/.test(map.text) && `sitemap.xml isn't a sitemap (HTTP ${map.status})`,
+    /noindex/.test(home.robots) && 'the home page says noindex',
+    !/rel="canonical"/.test(home.link) && 'the home page has no canonical address',
+    !/<meta name="description"/.test(home.text) && 'the home page has no description',
+    !/noindex/.test(person.robots) && 'player profiles may be listed in Google',
+  ].filter(Boolean)
+  return { ok: !wrong.length, detail: wrong.length ? wrong.join('; ') : `${(map.text.match(/<loc>/g) ?? []).length} pages in the sitemap` }
+}
+
 async function fetchText(url, init = {}) {
   const res = await fetch(url, { redirect: 'follow', ...init, signal: AbortSignal.timeout(20_000) })
   return { status: res.status, type: res.headers.get('content-type') ?? '', text: await res.text() }
@@ -228,6 +241,17 @@ async function httpChecks(site) {
     results.push({ name: 'Missing script answers 404', ok, detail: `HTTP ${r.status}, cache-control "${cache}"` })
   } catch (e) {
     results.push({ name: 'Missing script answers 404', ok: false, detail: String(e.message ?? e) })
+  }
+  // What Google reads: robots.txt and the sitemap are files (until Dec 22 2026 both answered with the
+  // app's page), the home page may be listed, and a page that shows people's names may not.
+  try {
+    const [robots, map, home, person] = await Promise.all(['/robots.txt', '/sitemap.xml', '/', '/profile/x'].map(async p => {
+      const r = await fetch(`${site}${p}`, { signal: AbortSignal.timeout(20_000) })
+      return { status: r.status, robots: r.headers.get('x-robots-tag') ?? '', link: r.headers.get('link') ?? '', text: await r.text() }
+    }))
+    results.push({ name: 'Google can read the site', ...judgeSearch({ robots, map, home, person }) })
+  } catch (e) {
+    results.push({ name: 'Google can read the site', ok: false, detail: String(e.message ?? e) })
   }
   for (const [name, path, okStatuses] of [['/api/where', '/api/where', [200]], ['/api/forecast', '/api/forecast?lat=30.26&lng=-97.75', [200, 204]]]) {
     try {
