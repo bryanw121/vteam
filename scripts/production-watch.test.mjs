@@ -135,9 +135,10 @@ test('a site behind main only by commits that do not change it is fine', () => {
 })
 
 test('judgeSearch: the app\'s page in place of robots.txt or the sitemap fails, and so do listed profiles', () => {
-  const app = { status: 200, robots: '', link: '', text: '<html>' }
-  const good = { robots: { ...app, text: 'User-agent: *\nSitemap: https://x/sitemap.xml' }, map: { ...app, text: '<urlset><url><loc>a</loc></url></urlset>' }, home: { ...app, link: '<https://x/>; rel="canonical"', text: '<meta name="description" content="d"/>' }, person: { ...app, robots: 'noindex' } }
+  const app = { url: 'https://x/', status: 200, robots: '', link: '', text: '<html>' }
+  const good = { robots: { ...app, text: 'User-agent: *\nSitemap: https://x/sitemap.xml' }, map: { ...app, text: '<urlset><url><loc>https://x/a</loc></url></urlset>' }, home: { ...app, link: '<https://x/>; rel="canonical"', text: '<meta name="description" content="d"/>' }, person: { ...app, robots: 'noindex' } }
   assert.equal(judgeSearch(good).ok, true)
+  assert.match(judgeSearch({ ...good, home: { ...good.home, url: 'https://www.x/' } }).detail, /told https:\/\/x, but the site answers at https:\/\/www\.x/)
   const before = judgeSearch({ robots: app, map: app, home: app, person: app })
   assert.equal(before.ok, false)
   assert.match(before.detail, /robots\.txt.*sitemap\.xml.*canonical.*description.*profiles/)

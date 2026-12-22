@@ -6,6 +6,12 @@
 import { APP_NAME } from './copy'
 import { coveredCityNames } from './feedRegions'
 
+/**
+ * The address Google is told (canonicals, sitemap). With www: Vercel redirects vteamvolleyball.com
+ * there, and a canonical that redirects is ignored. Shared links keep the short one (constants/share.ts).
+ */
+export const SEARCH_ORIGIN = 'https://www.vteamvolleyball.com'
+
 type PageSeo = { title: string; description: string }
 
 const cities = coveredCityNames()
