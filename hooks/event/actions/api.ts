@@ -3,7 +3,7 @@ import { CHEER_SELECT, COHOST_SELECT, COMMENT_SELECT, GUEST_SELECT } from '../..
 import { EVENT_CARD_LIST_SELECT } from '../../../constants/events'
 import { yearStartIso } from '../../../utils/recap'
 import type {
-  Cheer, ClaimBringItemArgs, CourtQueue, CourtQueueRule, CourtQueueState, EventCohostWithProfile,
+  CancelEventArgs, CancelEventResult, Cheer, ClaimBringItemArgs, CourtQueue, CourtQueueRule, CourtQueueState, EventCohostWithProfile,
   EventCommentPostVars, EventCommentWithAuthor, EventGuest, EventPaymentRow, EventWithDetails,
   MyGameRecap, PendingCheer, ReleaseBringItemArgs, SetNoShowArgs, TeamAssignment,
 } from '../../../types'
@@ -17,14 +17,18 @@ import { courtQueueFromRow, myTeamSpotFrom, recapFrom, splitTeamDraft, type Cour
  * the page's own chunk: the reads a feed card starts early are in ../api.ts.
  */
 
-/** A host delete that matched no rows: RLS is missing the host-remove policy. */
-export class NothingDeletedError extends Error {}
-
 // ─── The game ─────────────────────────────────────────────────────────────────
 
-export async function deleteEvent(eventId: string): Promise<void> {
-  const { error } = await supabase.from('events').delete().eq('id', eventId)
+/**
+ * Calls off the viewer's game. With anyone else on it, it's kept as cancelled: they're told and paid
+ * spots are settled. With nobody else, it's deleted. The server decides which (cancel_event).
+ */
+export async function cancelEvent(eventId: string): Promise<CancelEventResult> {
+  const args: CancelEventArgs = { p_event_id: eventId }
+  // TEMPORARY cast: cancel_event isn't in types/database.ts until it is regenerated from live after merge.
+  const { data, error } = await supabase.rpc('cancel_event' as never, args as never)
   if (error) throw error
+  return data as CancelEventResult
 }
 
 // ─── Who is in (the viewer's own row is written by writeSelf in ../api.ts) ────
@@ -55,7 +59,11 @@ export async function setNoShowFlag(eventId: string, targetUserId: string, value
   if (error) throw error
 }
 
-/** The host takes someone else off the roster (`__tests__/attendanceWrites.test.ts` reads `target.userId`). */
+/**
+ * The host takes someone else off the roster (`__tests__/attendanceWrites.test.ts` reads `target.userId`).
+ * No row deleted usually means they were already off it (a co-host was first, or a slow first try did
+ * save): fine when a fresh look agrees, an error when they're still there.
+ */
 export async function removeAttendee(eventId: string, target: { userId: string }): Promise<void> {
   const { data: rows, error } = await supabase
     .from('event_attendees')
@@ -64,21 +72,20 @@ export async function removeAttendee(eventId: string, target: { userId: string }
     .eq('user_id', target.userId)
     .select('user_id')
   if (error) throw error
-  if (!rows?.length) {
-    throw new NothingDeletedError(
-      'Nothing was deleted. As host, add the Supabase policy so hosts can remove other attendees — run supabase/event_host_remove_attendees.sql in the SQL editor.',
-    )
-  }
+  if (rows?.length) return
+  const left = await supabase.from('event_attendees').select('user_id').eq('event_id', eventId).eq('user_id', target.userId)
+  if (left.error) throw left.error
+  if (left.data?.length) throw new Error('Removing a player deleted no row and they are still in')
 }
 
+/** The same for a +1. */
 export async function removeGuest(guestId: string): Promise<void> {
   const { data: rows, error } = await supabase.from('event_guests').delete().eq('id', guestId).select('id')
   if (error) throw error
-  if (!rows?.length) {
-    throw new NothingDeletedError(
-      'Nothing was deleted. As host, ensure the Supabase delete policy for event_guests is installed (see supabase/event_host_remove_attendees.sql).',
-    )
-  }
+  if (rows?.length) return
+  const left = await supabase.from('event_guests').select('id').eq('id', guestId)
+  if (left.error) throw left.error
+  if (left.data?.length) throw new Error('Removing a +1 deleted no row and it is still there')
 }
 
 /** The database may waitlist the guest if the event filled up meanwhile: the saved row says. */
@@ -163,7 +170,7 @@ export async function saveTeamDraft(eventId: string, draft: Record<string, TeamA
   const failed = attendeeResults.find(r => r.error)
   if (failed?.error) throw failed.error
   if (attendeeResults.some(r => !r.data || r.data.length === 0)) {
-    throw new Error('Update blocked — add an RLS UPDATE policy for event_attendees')
+    throw new Error('Saving teams changed no row')
   }
   await Promise.all(
     guests.map(([gid, { team, pinned }]) =>
@@ -309,7 +316,7 @@ export async function fetchMyGameRecap(eventId: string, userId: string, eventDat
     supabase.from('point_events').select('amount').eq('user_id', userId).eq('event_id', eventId),
     supabase.from('cheers').select('id', { count: 'exact', head: true }).eq('event_id', eventId).eq('receiver_id', userId),
     supabase.from('event_attendees').select('event_id, events!inner(event_date)', { count: 'exact', head: true })
-      .eq('user_id', userId).eq('status', 'attending')
+      .eq('user_id', userId).eq('status', 'attending').is('events.cancelled_at', null)
       .gte('events.event_date', yearStartIso(eventDate)).lte('events.event_date', new Date().toISOString()),
   ])
   for (const r of [points, cheers, games]) if (r.error) throw r.error

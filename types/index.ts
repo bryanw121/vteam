@@ -338,6 +338,13 @@ export type NoShowColumns = {
   no_show_marked_by: string | null
 }
 
+/** `cancel_event(p_event_id)` arguments and answer (TEMPORARY, until types/database.ts has it). */
+export type CancelEventArgs = { p_event_id: string }
+export type CancelEventResult = 'cancelled' | 'deleted'
+
+/** What a host may do with their game (`gameRemoval` in hooks/event/rules.ts). */
+export type GameRemoval = 'cancel' | 'delete'
+
 /** `set_no_show(p_event_id, p_user_id, p_value)` arguments (TEMPORARY, see `NoShowColumns`). */
 export type SetNoShowArgs = { p_event_id: string; p_user_id: string; p_value: boolean }
 
@@ -502,7 +509,7 @@ export type OfflineGame = {
   guests: EventGuest[]
   cohosts: EventCohostWithProfile[]
 }
-export type OfflineGames = { v: 1; owner: string; games: OfflineGame[] }
+export type OfflineGames = { v: 2; owner: string; games: OfflineGame[] }
 
 /** One of the viewer's tournaments kept for when there's no signal (#556, lib/offlineTournaments). `savedAt`: when it was read from the server. */
 export type OfflineTournament = TournamentCore & {

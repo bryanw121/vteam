@@ -25,6 +25,9 @@ test.afterAll(async () => {
   await me?.db.auth.signOut({ scope: 'local' })
 })
 
+/** The app's own call (`cancelEvent` in hooks/event/actions/api.ts). */
+const callOff = (id: string) => ok('cancel_event', () => me.db.rpc('cancel_event' as never, { p_event_id: id } as never))
+
 test('host a game: save_event writes the event and its tags in one call', async () => {
   const tags = await ok('tags', () => me.db.from('tags').select('id, name').eq('name', 'Open Play'))
   const ids = await ok('save_event', () => me.db.rpc('save_event', {
@@ -85,13 +88,32 @@ test('edit: save_event with the id changes the row and keeps the tags', async ()
   expect(row.event_tags).toHaveLength(tags.length)
 })
 
-test('leave, then cancel the game', async () => {
+test('leave, then call the game off the way the app does', async () => {
   test.skip(!eventId)
   await ok('leave', () => me.db.from('event_attendees').delete().eq('event_id', eventId).eq('user_id', me.id))
   const going = await ok('after leaving', () => me.db.from('event_attendees_attending').select('user_id').eq('event_id', eventId))
   expect((going as { user_id: string }[]).map(r => r.user_id)).not.toContain(me.id)
-  await ok('cancel', () => me.db.from('events').update({ cancelled_at: new Date().toISOString() }).eq('id', eventId))
+  // Someone else is on it (a co-host is enough), so it is cancelled, not deleted.
+  await ok('co-host', () => me.db.from('event_cohosts').insert({ event_id: eventId, user_id: BUDDY_ID, added_by: me.id }))
+  expect(await callOff(eventId)).toBe('cancelled')
+  expect(await callOff(eventId), 'again: nothing more to do').toBe('cancelled')
+  const row = await ok('the cancelled game', () => me.db.from('events').select('cancelled_at').eq('id', eventId).single()) as { cancelled_at: string | null }
+  expect(row.cancelled_at, 'its link still opens, and says so').not.toBeNull()
+  await refused('join a cancelled game', () => me.db.from('event_attendees').insert({ event_id: eventId, user_id: me.id }))
   const span = await ok('feed after cancel', () => me.db.rpc('get_feed_span', { p_start: daysFromNow(4, 0), p_end: daysFromNow(7, 0) } as never)) as { events?: { id: string; cancelled_at?: string | null }[] }
   const card = span.events?.find(e => e.id === eventId)
-  expect(!card || !!card.cancelled_at, 'a cancelled game is gone or marked cancelled').toBe(true)
+  expect(card, 'a cancelled game is not in the feed').toBeUndefined()
+  const found = await ok('search after cancel', () => me.db.rpc('search_feed', { q: 'Integration Gym 2' } as never)) as { events?: string[] }
+  expect(found.events ?? []).not.toContain(eventId)
+})
+
+test('a game nobody else is on is deleted', async () => {
+  const ids = await ok('save_event', () => me.db.rpc('save_event', {
+    p_edit_id: null,
+    p_event: { title: `${MINE} Solo`, description: 'Integration test game.', location: 'Integration Gym', duration_minutes: 60, max_attendees: 4, price: 0, requires_approval: false, surface: 'indoor', club_id: null },
+    p_dates: [daysFromNow(4)],
+    p_tag_ids: [],
+  } as never)) as string[]
+  expect(await callOff(ids[0])).toBe('deleted')
+  expect(await ok('it is gone', () => me.db.from('events').select('id').eq('id', ids[0]))).toEqual([])
 })

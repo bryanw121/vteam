@@ -70,6 +70,29 @@ const staleBefore = () => new Date(Date.now() - STALE_FIXTURE_HOURS * 3600_000).
  * row past the stale age, that the account owns.
  */
 export async function sweep(me: Me, table: 'events' | 'clubs' | 'user_event_templates', column: 'title' | 'name', ownerColumn: 'created_by' | 'user_id', prefix: string, staleToo = true) {
+  if (table === 'events') {
+    await clearGames(me, rows => rows.like(column, `${prefix}%`))
+    if (staleToo) await clearGames(me, rows => rows.like(column, '[int%').lt('created_at', staleBefore()))
+    return
+  }
   await me.db.from(table).delete().eq(ownerColumn, me.id).like(column, `${prefix}%`)
   if (staleToo) await me.db.from(table).delete().eq(ownerColumn, me.id).like(column, '[int%').lt('created_at', staleBefore())
+}
+
+const gamesOf = (me: Me) => me.db.from('events').select('id').eq('created_by', me.id)
+type GameRows = ReturnType<typeof gamesOf>
+
+/**
+ * Really delete the account's own games that `pick` names. A host's delete only cancels a game others are
+ * on, so the host takes them off first; one with a payment on it stays, cancelled.
+ */
+export async function clearGames(me: Me, pick: (rows: GameRows) => GameRows) {
+  const { data } = await pick(gamesOf(me))
+  const ids = (data ?? []).map(r => r.id)
+  if (ids.length === 0) return
+  await me.db.from('event_guests').delete().in('event_id', ids)
+  await me.db.from('event_attendees').delete().in('event_id', ids).neq('user_id', me.id)
+  await me.db.from('event_cohosts').delete().in('event_id', ids)
+  // One at a time: a started game that is still refused must not keep the others.
+  for (const id of ids) await me.db.from('events').delete().eq('id', id)
 }

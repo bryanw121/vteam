@@ -158,6 +158,29 @@ export const EVENT_FOOTER_COPY = {
   requestAgain: 'Request again',
 } as const
 
+/**
+ * Calling off a game (Dec 21 2026). Each line is what the server does (cancel_event): players are told, and only
+ * spots paid through the linked Squarespace store are settled.
+ */
+export const CANCEL_GAME_COPY = {
+  menu: { cancel: 'Cancel game', delete: 'Delete game' },
+  cancelTitle: 'Cancel this game?',
+  told: 'Players will be told.',
+  toldPaid: 'Players will be told. Anyone who paid gets an open play credit.',
+  toldTournament: 'Players will be told. Paid spots come to you as refund requests.',
+  keep: 'Keep it',
+  confirm: { cancel: 'Cancel it', delete: 'Delete it' },
+  deleteTitle: 'Delete this game?',
+  deleteBody: "Nobody else is in it. You can't undo this.",
+  cancelled: 'Game cancelled. Players have been told.',
+  failed: "Couldn't cancel the game",
+  started: "It has started, so it stays in its players' history.",
+  hostOnly: 'Only the host can cancel it.',
+  /** On the page of a cancelled game. */
+  chip: 'Cancelled',
+  footer: 'This game was cancelled',
+} as const
+
 /** The leave sheet (#171): what leaving costs, said before it happens. Lines come from utils/leaveConsequences.ts. */
 export const LEAVE_COPY = {
   title: 'Leave this game?',

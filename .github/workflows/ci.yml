@@ -457,6 +457,11 @@ jobs:
       - name: Pay to join browser check
         if: success() || failure()
         run: node scripts/shots/pay-join-flow.mjs --dist dist-mock --out a11y-report/pay-join
+      # Cancel or delete a game (Dec 21 2026): Cancel with others in it, Delete with nobody, and a
+      # cancelled game's page says so and offers no Join.
+      - name: Cancel a game browser check
+        if: success() || failure()
+        run: node scripts/shots/cancel-game-flow.mjs --dist dist-mock --out a11y-report/cancel-game
       # New game and New tournament (Dec 21 2026): a game posted touching only place and time, each
       # wrong entry named at its field, and a $5.50 fee that saves as 5.50 (it saved 550).
       - name: Host a game browser check

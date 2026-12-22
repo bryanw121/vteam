@@ -57,7 +57,7 @@ export const USER_BADGE_SELECT = 'id, user_id, badge_type, tier, awarded_at, dis
  * which then paints from it without waiting.
  */
 export const EVENT_DETAIL_COLUMNS =
-  'id, created_by, club_id, title, description, location, latitude, longitude, event_date, duration_minutes, max_attendees, created_at, price, venmo_handle, requires_approval, surface'
+  'id, created_by, club_id, title, description, location, latitude, longitude, event_date, duration_minutes, max_attendees, created_at, price, venmo_handle, requires_approval, surface, cancelled_at'
 
 /** The host edit form (`/host?edit=`): the editable columns and the tag ids. */
 export const EVENT_EDIT_SELECT =

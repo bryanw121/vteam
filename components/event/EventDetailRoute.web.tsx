@@ -28,6 +28,7 @@ function EventDetailFallback() {
         title={seed?.title}
         eventDate={seed?.event_date}
         canManage={false}
+        removal={null}
         deleting={false}
         onBack={goBack}
         onEdit={noop}

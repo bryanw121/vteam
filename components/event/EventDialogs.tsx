@@ -7,7 +7,8 @@ import { DeleteEventDialog } from './DeleteEventDialog'
 import { RemoveParticipantDialog } from './RemoveParticipantDialog'
 import { LeaveSheet } from './LeaveSheet'
 import { JoinIntentSheet } from './JoinIntentSheet'
-import type { AttendanceStatus, CohostsApi, EventAttendanceApi, EventDialog, EventWithDetails, JoinIntentApi, LeaveFlowApi, RemoveDialogApi } from '../../types'
+import { isTournamentEvent } from '../../utils/leaveConsequences'
+import type { AttendanceStatus, CohostsApi, EventAttendanceApi, EventDialog, EventWithDetails, GameRemoval, JoinIntentApi, LeaveFlowApi, RemoveDialogApi } from '../../types'
 
 type Props = {
   event: EventWithDetails | undefined
@@ -24,6 +25,8 @@ type Props = {
   leave: LeaveFlowApi
   onPlayerSetup: () => void
   onConfirmDelete: () => void
+  /** Cancel or delete, for the confirm's words (`gameRemoval`). */
+  removal: GameRemoval | null
   /** The game is paid on Squarespace: a +1 on VTeam joins and pays themselves (Dec 5 2026). */
   paidOnline: boolean
   /** Players attending the game (and the viewer). */
@@ -104,6 +107,9 @@ export function EventDialogs(p: Props) {
       />
       <DeleteEventDialog
         visible={p.dialog?.kind === 'delete'}
+        removal={p.removal}
+        paidOnline={p.paidOnline}
+        tournament={!!p.event && isTournamentEvent(p.event)}
         onCancel={p.onCloseDialog}
         onConfirm={() => { p.onCloseDialog(); p.onConfirmDelete() }}
       />

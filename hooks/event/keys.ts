@@ -46,4 +46,5 @@ export function forgetDeletedEvent(id: string): void {
   removeQueries(eventKeys.root(id))
   invalidate('feed')
   invalidate('club')
+  invalidate('history')
 }

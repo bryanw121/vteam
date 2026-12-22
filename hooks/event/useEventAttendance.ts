@@ -5,18 +5,18 @@ import { useGoToSignIn, useRequireSignIn } from '../useRequireSignIn'
 import { setPendingAction } from '../../utils/pendingAction'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
-import { ATTENDEE_SELECT, EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE, GENERIC_ERROR_MESSAGE } from '../../constants'
+import { ATTENDEE_SELECT, EVENT_JUST_FILLED_BODY, EVENT_JUST_FILLED_TITLE } from '../../constants'
 import type {
   EventAttendee, EventAttendeeWithProfile, EventGuest, EventWithDetails, Profile, RemoveTarget,
   SelfAttendanceAction,
 } from '../../types'
 import {
-  NothingDeletedError, addPlayerPlusOne, answerRequest, insertGuest, moveOffWaitlist, removeAttendee, removeGuest, setNoShowFlag,
+  addPlayerPlusOne, answerRequest, insertGuest, moveOffWaitlist, removeAttendee, removeGuest, setNoShowFlag,
 } from './actions/api'
 import { writeSelf } from './api'
 import { eventKeys, patchQuery } from './keys'
 import { fetchHold } from './pay/api'
-import { denialReason, isFullAt, spotsLeft } from './rules'
+import { denialReason, isFullAt, playersWords, spotsLeft } from './rules'
 import { payKeys } from './usePayToJoin'
 import { attendeeRowsWithProfiles } from './derive'
 import { eventBreadcrumb, reportEventError } from './telemetry'
@@ -176,7 +176,8 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
       },
       onError: (e, action) => {
         reportEventError(id, userId, ERROR_CONTEXT[action], e, action === 'join' || action === 'leave' ? { action } : undefined)
-        if (action === 'rerequest' && e.message) toast.show({ title: SELF_ACTION_FAILED[action], message: e.message, variant: 'error' })
+        const said = action === 'rerequest' ? playersWords(e.message) : null
+        if (said) toast.show({ title: SELF_ACTION_FAILED[action], message: said, variant: 'error' })
         else toast.error(SELF_ACTION_FAILED[action], e, { label: 'Retry', onPress: () => { void selfRef.current?.(action) } })
       },
     },
@@ -232,8 +233,9 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
       onError: (e, vars) => {
         setProcessingRequest(null)
         reportEventError(id, userId, vars.approve ? 'handleApproveRequest' : 'handleDenyRequest', e, { requestedUserId: vars.userId })
-        if (vars.approve || !e.message) toast.error(vars.approve ? "Couldn't approve the request" : "Couldn't deny the request", e)
-        else toast.show({ title: "Couldn't deny the request", message: e.message, variant: 'error' })
+        const said = vars.approve ? null : playersWords(e.message)
+        if (said) toast.show({ title: "Couldn't deny the request", message: said, variant: 'error' })
+        else toast.error(vars.approve ? "Couldn't approve the request" : "Couldn't deny the request", e)
       },
     },
   )
@@ -283,7 +285,8 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
       onSuccess: (_r, vars) => eventBreadcrumb(id, userId, vars.value ? 'event:mark_no_show' : 'event:undo_no_show', { targetUserId: vars.userId }),
       onError: (e, vars) => {
         reportEventError(id, userId, 'handleSetNoShow', e, { targetUserId: vars.userId, value: vars.value })
-        if (e.message) toast.show({ title: "Couldn't update the no-show", message: e.message, variant: 'error' })
+        const said = playersWords(e.message)
+        if (said) toast.show({ title: "Couldn't update the no-show", message: said, variant: 'error' })
         else toast.error("Couldn't update the no-show", e)
       },
     },
@@ -304,13 +307,8 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
       onError: (e, target) => {
         const context = target.kind === 'guest' ? 'confirmRemoveFromModal:guest' : 'confirmRemoveFromModal:attendee'
         const extra = target.kind === 'guest' ? { guestId: target.guestId } : { removedUserId: target.userId }
-        if (e instanceof NothingDeletedError) {
-          if (target.kind === 'attendee') reportEventError(id, userId, context, new Error('Delete returned empty — missing RLS policy'), extra)
-          toast.show({ title: "Couldn't remove", message: e.message, variant: 'error' })
-        } else {
-          reportEventError(id, userId, context, e, extra)
-          toast.show({ title: "Couldn't remove", message: e.message || GENERIC_ERROR_MESSAGE, variant: 'error' })
-        }
+        reportEventError(id, userId, context, e, extra)
+        toast.error("Couldn't remove them", e)
       },
     },
   )

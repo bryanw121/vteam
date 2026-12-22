@@ -82,13 +82,15 @@ export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer
   const ratio = cap ? Math.min(1, count / cap) : 0
   // Green with room, amber when nearly full, red when full: how urgent it is, at a glance.
   const tone = status.isFull ? theme.colors.error : ratio >= 0.85 ? theme.colors.warning : theme.colors.success
-  const spots = status.isFull ? 'Full' : cap ? `${status.spotsLeft} left` : null
+  // A cancelled game keeps who was in, but nobody is going and there are no spots.
+  const cancelled = !!event.cancelled_at
+  const spots = cancelled ? null : status.isFull ? 'Full' : cap ? `${status.spotsLeft} left` : null
 
   return (
     <TouchableOpacity activeOpacity={0.85} onPress={onOpenPeople} accessibilityRole="button" accessibilityLabel={`Who's in: ${count}${cap ? ` of ${cap}` : ''}. Open People`} style={shared.evCard} testID="event-who">
       <View style={shared.evCardHead}>
         <IconTile icon="people" color={theme.colors.success} label="Who's in" />
-        <Text style={shared.evCount}>{count}{cap ? <Text style={shared.evCountOf}>/{cap}</Text> : null}<Text style={shared.evCountOf}> going</Text></Text>
+        <Text style={shared.evCount}>{count}{cap ? <Text style={shared.evCountOf}>/{cap}</Text> : null}<Text style={shared.evCountOf}>{cancelled ? ' were in' : ' going'}</Text></Text>
         {spots && (
           <View style={[shared.evSpotsPill, { backgroundColor: tone + '1F' }]}>
             <Text style={[shared.evSpotsText, { color: tone }]}>{spots}</Text>
@@ -104,7 +106,7 @@ export function EventWhoIsIn({ event, status, friendsGoing, onOpenPeople, footer
         {previews.length > 0
           ? <AttendeeStack previews={previews} overflow={Math.max(0, count - previews.length)} variant="hero" />
           : <Text style={shared.evCardMeta}>Be the first in.</Text>}
-        {(status.isAttending || status.isWaitlisted) && (
+        {!cancelled && (status.isAttending || status.isWaitlisted) && (
           <View style={[shared.evStatusPill, (status.isWaitlisted || awaitingPayment) && shared.evStatusPillWait]}>
             <Text style={[shared.evStatusText, (status.isWaitlisted || awaitingPayment) && shared.evStatusTextWait]}>
               {paymentPending ? PAY_COPY.pending : awaitingPayment ? PAY_COPY.pill : status.isAttending ? "You're going" : `#${status.waitlistPosition} on waitlist`}

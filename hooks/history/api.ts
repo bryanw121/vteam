@@ -24,6 +24,7 @@ export async function fetchEventHistoryPage(kind: PastEventsKind, userId: string
       .select(EVENT_CARD_LIST_SELECT_MINIMAL)
       .eq('created_by', userId)
       .lt('event_date', now)
+  query = query.is('cancelled_at', null)
   const after = decodeCursor(cursor)
   if (after) query = query.or(afterCursorFilter('event_date', after, 'desc'))
   const { data, error } = await query
