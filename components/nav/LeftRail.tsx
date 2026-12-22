@@ -11,6 +11,7 @@ import { useMyClubsBrief } from '../../hooks/useMyClubsBrief'
 import type { Href } from 'expo-router'
 import { PROFILE_MENU_SECTIONS } from '../../constants/profileMenu'
 import type { SettingsSection } from '../../utils/routes'
+import { openPage } from '../../lib/openPage'
 
 type Shortcut = { label: string; icon: ComponentProps<typeof Ionicons>['name']; ink: string; fill: string; href: Href; account: boolean; section?: SettingsSection }
 
@@ -72,7 +73,7 @@ export function LeftRail() {
           <View style={styles.leftRailDivider} />
           <Text style={styles.leftRailHeading} accessibilityRole="header">Your clubs</Text>
           {clubs.map(c => (
-            <RailRow key={c.id} label={c.name} onPress={() => router.push(routes.club(c.id))} testID="left-rail-club">
+            <RailRow key={c.id} label={c.name} onPress={() => openPage(router, routes.club(c.id))} testID="left-rail-club">
               {/* Initials only: the club picture code would add to every desktop page's first load. */}
               <View style={[styles.leftRailIcon, { backgroundColor: nameColor(c.name) }]}>
                 <Text style={styles.leftRailInitials} maxFontSizeMultiplier={1}>{clubInitials(c.name)}</Text>

@@ -11,6 +11,7 @@ import { profileAvatarSmallUri, profileDisplayName, formatCommentTime } from '..
 import { ProfileAvatar } from './ProfileAvatar'
 import { hitSquare } from '../utils/hitArea'
 import { useNeedsConnection } from '../hooks/useNeedsConnection'
+import { openPage } from '../lib/openPage'
 
 const SEGMENT_RE = /(https?:\/\/[^\s]+|@\w+)/g
 
@@ -53,7 +54,7 @@ function CommentBody({
               <Text
                 key={i}
                 style={styles.mention}
-                onPress={() => router.push(routes.profileOf(profileId))}
+                onPress={() => openPage(router, routes.profileOf(profileId))}
                 accessibilityRole="link"
                 accessibilityLabel={`View profile of ${username}`}
               >
@@ -107,7 +108,7 @@ export function EventCommentRow({
   const deleteConfirm = useConfirmDialog('comment-delete-dialog')
 
   function goProfile() {
-    router.push(routes.profileOf(comment.user_id))
+    openPage(router, routes.profileOf(comment.user_id))
   }
 
   function confirmDelete() {

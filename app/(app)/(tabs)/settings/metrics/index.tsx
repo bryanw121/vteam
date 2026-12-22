@@ -21,6 +21,7 @@ import type { LivePanelProps, MetricsTab, OverviewPanelProps, ReportsPanelProps 
 import { useUrlParam } from '../../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../../utils/urlViews'
 import { APP_NAME } from '../../../../../constants/copy'
+import { openPage } from '../../../../../lib/openPage'
 
 // Each tab reads while it is open and not before: its hook runs in a component that is mounted
 // only then, and the panel draws what it returns.
@@ -69,7 +70,7 @@ export default function AdminMetricsScreen() {
                 {tab === 'retention' && <RetentionTab />}
                 {tab === 'search' && <SearchTab />}
                 {tab === 'refunds' && <RefundsTab onOpenPerson={openPerson} />}
-                {tab === 'reports' && <ReportsTab onOpenProfile={id => router.push(routes.profileOf(id))} />}
+                {tab === 'reports' && <ReportsTab onOpenProfile={id => openPage(router, routes.profileOf(id))} />}
               </View>
             )}
           </ScreenContainer>

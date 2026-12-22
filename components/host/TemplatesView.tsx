@@ -25,14 +25,14 @@ export function TemplatesView({ templates, loading, error, refreshing, onRefresh
       contentContainerStyle={shared.scrollContent}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.primary} />}
     >
-      <Text style={[shared.subheading, shared.mb_md]}>My Templates</Text>
+      <Text style={[shared.subheading, shared.mb_md]}>Start from a template</Text>
 
       <ScreenState loading={loading} ready={!!templates} error={error} onRetry={onRetry}>
         {!templates || templates.length === 0 ? (
           <View style={[shared.card, { alignItems: 'center', gap: theme.spacing.sm }]}>
             <Ionicons name="document-outline" size={32} color={theme.colors.subtext} />
             <Text style={[shared.caption, { textAlign: 'center' }]}>
-              No templates yet. Create an event and check "Save as template" to save it here.
+              No templates yet. Turn on "Save as template" when you post a game and it will be here next time.
             </Text>
           </View>
         ) : (

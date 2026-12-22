@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useKeepWhileClosing } from '../../hooks/useKeepWhileClosing'
+import { useBackCloses } from '../../hooks/nav/useBackCloses'
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
 import { Text } from './Text'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -46,6 +47,7 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
     wasVisible.current = visible
   }, [visible])
 
+  useBackCloses(visible, onDismiss)
   const drag = useSheetDrag(onDismiss, visible)
   const { scrollProps } = useFieldInView()
   const keyboardUp = useKeyboardUp()

@@ -9,6 +9,7 @@ import { routes } from '../../utils/routes'
 import type { TournamentCommentWithAuthor } from '../../types'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { AutoAvatar } from './TournamentBits'
+import { openPage } from '../../lib/openPage'
 
 const SEGMENT_RE = /(https?:\/\/[^\s]+|@\w+)/g
 
@@ -23,7 +24,7 @@ function CommentBody({ body, usernameToId }: { body: string; usernameToId: Map<s
           const uid = usernameToId.get(part.slice(1))
           if (uid) return (
             <Text key={i} style={{ color: theme.colors.primaryText, fontWeight: '600' }}
-              onPress={() => router.push(routes.profileOf(uid))}>{part}</Text>
+              onPress={() => openPage(router, routes.profileOf(uid))}>{part}</Text>
           )
         }
         return part
@@ -53,7 +54,7 @@ export function CommentRow({ comment, indent = 0, replies = [], viewerId, isOrga
   const isDeleted = !!comment.deleted_at
   // Editing and deleting need a connection (#556): offline the two icons go.
   const offline = useNeedsConnection()
-  const openProfile = () => router.push(routes.profileOf(comment.user_id))
+  const openProfile = () => openPage(router, routes.profileOf(comment.user_id))
 
   return (
     <View style={{ marginLeft: indent > 0 ? 36 : 0 }}>

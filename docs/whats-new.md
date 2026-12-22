@@ -3,6 +3,7 @@ What's new to try:
 - Sharing vteamvolleyball.com itself shows a card with a picture and a line about VTeam, like a game link does.
 - Cancel a game and everyone in it is told. Spots paid online become open play credits, and the game's link says it's cancelled.
 - Fixed: deleting your account works if you played on a friend's team pass.
+- Plainer words on the game, tournament and pay screens.
 - Posting a game or tournament: if something's missing, the form shows you where, and leaving a half-filled one asks first.
 - Fixed: tournament fees like $5.50 save exactly as you type them, and a repeating game keeps every date.
 - Fixed on Android: pick a game's date and time with two clear buttons.
@@ -11,13 +12,12 @@ What's new to try:
 - The keyboard no longer covers what you're typing, or the Add button when you bring a +1.
 - Search results and Invite buttons work on the first tap.
 - Notifications off on your phone? Settings now says so and takes you there.
+- In a browser: turning your phone sideways or resizing the window keeps what you typed, and Back closes an open pop-up instead of leaving the page.
+- Fixed: a half-written chat message waits for you when you look at another chat.
 - Events opens faster on the web when there are lots of games, and a link to a day opens right at that day.
 - Chat on a computer: all your chats on the left, the open one in the middle.
 - Outside games show how far away they are and what they cost as their own tags, easier to read at a glance.
 - No signal at the gym? Your games and tournaments still open, marked with how old the copy is. Buttons that need a connection say so, and what you typed stays in view.
-- Fixed on phones: "You're offline" could stay for minutes after signal returned.
-- Fixed on phones: Events could say "No upcoming games" near the end of a month.
-- Fixed on phones: the top of Events could vanish when a notice came or went while you scrolled.
 - Fixed on phones: Find a game, and links to a tab, open the right tab.
 - Bigger text (Profile > Display): names wrap instead of being cut off, words no longer split in half, round labels don't cut words, and buttons and switches drop under them.
 - Every place has a page: its usual week, what's on by day, and leagues there. Tap "more here" on a session, or search for the gym.

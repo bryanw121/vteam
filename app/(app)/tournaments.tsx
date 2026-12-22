@@ -27,6 +27,7 @@ import { cityDate } from '../../utils/cityTime'
 import { CLUB_TILE_COLORS } from '../../constants/theme'
 import { navigateBack } from '../../lib/backNav'
 import { APP_NAME } from '../../constants/copy'
+import { openPage } from '../../lib/openPage'
 
 // Handed over through this screen's chunk (hooks/offline/keepForOffline says why).
 export { keepTournamentList } from '../../hooks/useTournamentList'
@@ -42,7 +43,7 @@ function coverColor(name: string): string {
 
 /** What a club tournament's cover says about it (the tournament page keeps its own badge). */
 const STATUS_LABEL: Record<string, string> = {
-  published: 'Registration open', in_progress: 'In progress', completed: 'Completed', draft: 'Draft', cancelled: 'Cancelled',
+  published: 'Sign-ups open', in_progress: 'In progress', completed: 'Completed', draft: 'Draft', cancelled: 'Cancelled',
 }
 /** A blank line of text in a placeholder: the same font metrics as the real line, with a bar instead of words. */
 const BLANK = '\u00a0'
@@ -232,7 +233,7 @@ export default function TournamentsScreen() {
             <FlatList
               data={items}
               keyExtractor={t => t.id}
-              renderItem={({ item }) => <TournamentRow item={item} onPress={() => router.push(routes.tournament(item.id))} />}
+              renderItem={({ item }) => <TournamentRow item={item} onPress={() => openPage(router, routes.tournament(item.id))} />}
               ListHeaderComponent={(clubHeader) ?? undefined}
               ListEmptyComponent={(clubEmpty) ?? undefined}
               ListFooterComponent={(outsideNode ?? outsideLoading) ?? undefined}

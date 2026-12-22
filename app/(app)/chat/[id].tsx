@@ -24,6 +24,7 @@ import { ChatRevealContext, useChatSwipe } from '../../../hooks/chat/useChatSwip
 import { ChatMessageList as MessageList } from '../../../components/ChatMessageList'
 import { ReactionPicker } from '../../../components/ReactionPicker'
 import { ChatRoomHeader } from '../../../components/chat/ChatRoomHeader'
+import { ChatUnavailable } from '../../../components/chat/ChatUnavailable'
 import { ChatComposer } from '../../../components/chat/ChatComposer'
 import { ImageViewer } from '../../../components/chat/ImageViewer'
 import { ConfirmDialog, ScreenState, useConfirmDialog } from '../../../components/ui'
@@ -51,7 +52,7 @@ export default function ChatRoomScreen() {
   const inputRef = useRef<TextInputInstance>(null)
   const { userId: myId } = useSession()
   // Header data comes from the shared conversations store (no request once the list has loaded).
-  const { row: convRow, refresh: refreshConvRow } = useConversationRow(id)
+  const { row: convRow, refresh: refreshConvRow, unavailable } = useConversationRow(id)
   const isClub = convRow?.type === 'club'
   const isDm = convRow?.type === 'dm'
 
@@ -194,6 +195,8 @@ export default function ChatRoomScreen() {
   const replyBody = replyTo?.profiles?.id && myId && replyTo.profiles.id !== myId && silencedUserIds.has(replyTo.profiles.id)
     ? 'Hidden'
     : (replyTo?.content ?? (replyTo?.image_url ? '📷 Image' : ''))
+
+  if (unavailable) return <ChatUnavailable onOpenChat={() => openTab(router, routes.chat(), 'replace')} />
 
   return (
     <View style={{ flex: 1, backgroundColor: theme.colors.background }}>

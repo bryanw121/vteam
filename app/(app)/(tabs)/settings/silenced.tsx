@@ -5,12 +5,13 @@ import { RefreshControl } from '../../../../components/RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { useFocusEffect } from 'expo-router'
 import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
+import { ScreenState } from '../../../../components/ui'
+import { SILENCED_LOAD_ERROR } from '../../../../constants/copy'
 import { NeedsConnectionNote } from '../../../../components/ui/NeedsConnectionNote'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { shared, theme } from '../../../../constants'
 import { profileAvatarSmallUri, profileDisplayName } from '../../../../utils'
 import { hitV } from '../../../../utils/hitArea'
-import { Spinner } from '../../../../components/ui/Spinner'
 
 /** 44-pt tap target around the Unblock pill, drawn about 31 pt tall. */
 const UNBLOCK_HIT = hitV(31)
@@ -22,7 +23,7 @@ function displayName(p: { first_name: string | null; last_name: string | null; u
 }
 
 export default function SilencedPeopleScreen() {
-  const { entries, loading, refresh, unsilenceUser } = useSilencedUsers()
+  const { entries, loading, failed, refresh, unsilenceUser } = useSilencedUsers()
   const offline = useNeedsConnection()
   // Unblock drops under the person when big text leaves no room beside them (#605).
   const wraps = useWrappingRow(100, 44 + theme.spacing.md)
@@ -52,11 +53,8 @@ export default function SilencedPeopleScreen() {
           These people can't message you or send you friend requests, and you don't see their messages, comments or posts.
         </Text>
 
-        {loading && entries.length === 0 ? (
-          <View style={{ paddingVertical: theme.spacing.xl, alignItems: 'center' }}>
-            <Spinner color={theme.colors.primaryText} />
-          </View>
-        ) : entries.length === 0 ? (
+        <ScreenState loading={loading} ready={!loading && !failed} error={failed ? SILENCED_LOAD_ERROR : null} onRetry={() => void refresh()}>
+        {entries.length === 0 ? (
           <View style={[shared.card, { alignItems: 'center', paddingVertical: theme.spacing.xl, gap: theme.spacing.sm }]}>
             <Ionicons name="eye-outline" size={40} color={theme.colors.subtext} />
             <Text style={[shared.body, { textAlign: 'center', color: theme.colors.subtext }]}>
@@ -132,6 +130,7 @@ export default function SilencedPeopleScreen() {
           </View>
           </>
         )}
+        </ScreenState>
       </ScrollView>
     </View>
   )

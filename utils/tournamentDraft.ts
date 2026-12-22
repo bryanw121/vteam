@@ -55,9 +55,9 @@ export function newTournamentDraft(): TournamentDraft {
 }
 
 export const TOURNAMENT_FORMAT_OPTIONS: readonly TournamentFormatOption[] = [
-  { id: 'pool_bracket', icon: '🏊🏆', label: 'Pool Play + Bracket', description: 'Group stage, then elimination' },
+  { id: 'pool_bracket', icon: '👥🏆', label: 'Pool Play + Bracket', description: 'Small groups first, then knockout' },
   { id: 'bracket',      icon: '🏆',    label: 'Bracket Only',        description: 'Single or double elimination' },
-  { id: 'pool_play',    icon: '🏊',    label: 'Pool Play Only',      description: 'Round robin within pools' },
+  { id: 'pool_play',    icon: '👥',    label: 'Pool Play Only',      description: 'Everyone plays everyone in a small group' },
   { id: 'round_robin',  icon: '🔄',    label: 'Full Round Robin',    description: 'Everyone plays everyone' },
 ]
 

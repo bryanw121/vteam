@@ -428,6 +428,16 @@ jobs:
       - name: Chat panes browser check
         if: success() || failure()
         run: node scripts/shots/chat-panes-flow.mjs --dist dist-mock --out a11y-report/chat-panes
+      # Crossing 768 px (a phone turned, a window narrowed) keeps typed text, steps, sheets and the
+      # address (Dec 21 2026: it swapped the whole app and lost them).
+      - name: Resize browser check
+        if: success() || failure()
+        run: node scripts/shots/resize-flow.mjs --dist dist-mock --out a11y-report/resize
+      # Tab key, a phone held sideways, double-clicks, a chat that isn't yours, a failing server, and
+      # the browser's Back with a sheet open (Dec 21 2026).
+      - name: Page shell browser check
+        if: success() || failure()
+        run: node scripts/shots/page-shell-flow.mjs --dist dist-mock --out a11y-report/page-shell
       # Pull to refresh with real touch events on a phone-sized page (#490): the nightly real-phone
       # run caught a break only after merge.
       - name: Pull to refresh browser check

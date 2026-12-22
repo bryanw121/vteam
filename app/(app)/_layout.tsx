@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
-import { Image, Platform, View } from 'react-native'
-import { Stack, useRouter, usePathname } from 'expo-router'
+import { useEffect, useLayoutEffect, useRef } from 'react'
+import { Image, Platform, StyleSheet, View } from 'react-native'
+import { Stack, useRouter, usePathname, useSegments } from 'expo-router'
 import { theme, BADGE_DEFINITIONS, BREAKPOINTS, DESKTOP, TABS, tabIndexFromPath, CHAT_TAB_INDEX, SWIPE_NAVIGATION, HEADERLESS_STACK_ROUTES } from '../../constants'
 import { TopBar } from '../../components/nav/TopBar'
 import { LeftRailSlot } from '../../components/nav/LeftRailSlot'
@@ -21,6 +21,9 @@ import { AppBadgeSync } from '../../components/AppBadgeSync'
 import { TourProvider } from '../../contexts/tour'
 import { ToastHost } from '../../components/ToastHost'
 import { toast } from '../../lib/toast'
+import { setTabAddress } from '../../lib/tabAddress'
+import { backGoesToParent } from '../../lib/backNav'
+import { notePath } from '../../lib/openPage'
 import { takeUpdateNotice } from '../../lib/staleBuild'
 import { UPDATE_COPY } from '../../constants/copy'
 import { ServerStatusBar } from '../../components/ServerStatusBar'
@@ -84,14 +87,26 @@ function AppLayoutInner() {
   }, [])
   const isNarrowWeb = useIsNarrowWeb(BREAKPOINTS.sidebar)
   const { isGuest, userId } = useSession()
+  // Double taps (lib/openPage): the page on show.
+  useLayoutEffect(() => { notePath(pathname) }, [pathname])
+  // A chat that was beside the list has no list under it once the window is a phone's: its Back opens the list.
+  const wasNarrow = useRef(isNarrowWeb)
+  useEffect(() => {
+    if (Platform.OS === 'web' && isNarrowWeb && !wasNarrow.current && openChatId(pathname)) backGoesToParent()
+    wasNarrow.current = isNarrowWeb
+  }, [isNarrowWeb, pathname])
   // A guest on Chat or Profile sees only the sign-in card: no left rail beside it, so the
   // card sits in the middle of the window, not of what the rail leaves (v2, #470).
   const signInPage = isGuest && TABS.some(tab => tab.requiresAuth && tab.path === pathname)
   const showLeftRail = !useIsNarrowWeb(BREAKPOINTS.leftRail) && !signInPage
 
+  const onTabs = (useSegments() as string[]).includes('(main)')
   function goToTab(index: number) {
     // Back to the tab with the filters it last had (utils/tabViews).
-    router.replace(toRoute(TABS[index].path + queryString(tabParams(TABS[index].key))))
+    const address = toRoute(TABS[index].path + queryString(tabParams(TABS[index].key)))
+    // Between tabs only the address changes; from any other page the tab takes its place.
+    if (onTabs) setTabAddress(router, address)
+    else router.replace(address)
   }
 
   const sidebarActive = tabIndexFromPath(pathname)
@@ -99,52 +114,7 @@ function AppLayoutInner() {
   // here, not in the screens, so it keeps its scroll while the chat in the middle changes.
   const chatListFor = sidebarActive === CHAT_TAB_INDEX ? userId : null
 
-  // ── Web (wide): top bar, left rail, centred page ───────────────────────────────────
-  if (Platform.OS === 'web' && !isNarrowWeb) {
-    return (
-      <WebNavContext.Provider value={{ activeTab: sidebarActive, goToTab }}>
-        <SentryErrorBoundary>
-        <View style={{ flex: 1, backgroundColor: theme.colors.background }}>
-          {/* Facebook-style frame (Dec 2 2026): top bar, then the left rail (wide enough) and the screen. */}
-          <TopBar activeIndex={sidebarActive} chatUnread={chatUnread} onSelect={goToTab} />
-          <View style={{ flex: 1, flexDirection: 'row', minHeight: 0 }}>
-          {chatListFor
-            ? <ChatPane myId={chatListFor} openId={openChatId(pathname)} />
-            : showLeftRail && <LeftRailSlot />}
-
-          {/* Content */}
-          <View style={{ flex: 1, minWidth: 0, backgroundColor: theme.colors.background }}>
-            {/* Every page but Events (which has its own column and rail) is centred and at most
-                DESKTOP.page wide, like Facebook's: nothing stretches across a big monitor. An open
-                chat fills the space beside its list, like Messenger. */}
-            <View style={[{ flex: 1, width: '100%', alignSelf: 'center' }, pathname !== routes.events() && { maxWidth: DESKTOP.page }, chatListFor && { maxWidth: '100%' as const }]}>
-            <Stack
-              screenOptions={{
-                headerStyle: { backgroundColor: theme.colors.background },
-                headerTintColor: theme.colors.primaryText,
-                headerShadowVisible: false,
-                gestureEnabled: SWIPE_NAVIGATION.back,
-                contentStyle: { backgroundColor: theme.colors.background },
-              }}
-            >
-              <Stack.Screen name="(tabs)" options={{ headerShown: false, headerBackTitle: 'Back' }} />
-              <Stack.Screen name="host" options={{ title: 'Host a game', headerBackTitle: 'Events', gestureEnabled: SWIPE_NAVIGATION.back, presentation: 'modal', ...(Platform.OS === 'web' ? { animationEnabled: false } : {}) }} />
-              {HEADERLESS_STACK_ROUTES.map(name => (
-                <Stack.Screen key={name} name={name} options={{ headerShown: false, gestureEnabled: SWIPE_NAVIGATION.back }} />
-              ))}
-            </Stack>
-            </View>
-          </View>
-          </View>
-        </View>
-        </SentryErrorBoundary>
-      </WebNavContext.Provider>
-    )
-  }
-
-  // ── Mobile: plain Stack — WebNavContext not needed on mobile ─────────────
-  return (
-    <SentryErrorBoundary>
+  const stack = (
     <Stack
       screenOptions={{
         headerStyle: { backgroundColor: theme.colors.background },
@@ -161,6 +131,47 @@ function AppLayoutInner() {
         <Stack.Screen key={name} name={name} options={{ headerShown: false, gestureEnabled: SWIPE_NAVIGATION.back }} />
       ))}
     </Stack>
-    </SentryErrorBoundary>
+  )
+
+  if (Platform.OS !== 'web') return <SentryErrorBoundary>{stack}</SentryErrorBoundary>
+
+  // ── Web: one tree at every width (Dec 21 2026) ─────────────────────────────────────
+  // The top bar, the rail and the chat list come and go around a Stack that never moves. Two
+  // trees, one per side of 768, remounted every screen when a phone turned or a window narrowed:
+  // half a form, a wizard's step and an open sheet were gone. On narrow web the frame's boxes are
+  // `display: contents`, so the page lays out (and scrolls the document) as if they weren't there.
+  // `scripts/shots/resize-flow.mjs` checks.
+  const wide = !isNarrowWeb
+  return (
+    <WebNavContext.Provider value={{ activeTab: sidebarActive, goToTab }}>
+      <SentryErrorBoundary>
+        {/* Facebook-style frame (Dec 2 2026): top bar, then the left rail (wide enough) and the screen. */}
+        <View style={wide ? frame.page : frame.none}>
+          {wide && <TopBar activeIndex={sidebarActive} chatUnread={chatUnread} onSelect={goToTab} />}
+          <View style={wide ? frame.row : frame.none}>
+            {wide && (chatListFor
+              ? <ChatPane myId={chatListFor} openId={openChatId(pathname)} />
+              : showLeftRail && <LeftRailSlot />)}
+            <View style={wide ? frame.content : frame.none}>
+              {/* Every page but Events (which has its own column and rail) is centred and at most
+                  DESKTOP.page wide, like Facebook's: nothing stretches across a big monitor. An open
+                  chat fills the space beside its list, like Messenger. */}
+              <View style={wide ? [frame.column, pathname !== routes.events() && { maxWidth: DESKTOP.page }, chatListFor && { maxWidth: '100%' as const }] : frame.none}>
+                {stack}
+              </View>
+            </View>
+          </View>
+        </View>
+      </SentryErrorBoundary>
+    </WebNavContext.Provider>
   )
 }
+
+const frame = StyleSheet.create({
+  /** Narrow web: the box is there (so nothing under it remounts) but has no part in the layout. */
+  none: { display: 'contents' },
+  page: { flex: 1, backgroundColor: theme.colors.background },
+  row: { flex: 1, flexDirection: 'row', minHeight: 0 },
+  content: { flex: 1, minWidth: 0, backgroundColor: theme.colors.background },
+  column: { flex: 1, width: '100%', alignSelf: 'center' },
+})

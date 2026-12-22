@@ -19,6 +19,8 @@ export const GENERIC_ERROR_MESSAGE = 'Something went wrong. Please try again.'
 
 /** A list or profile that failed to load (not "not found"): shown with Retry (#185). */
 export const PROFILE_LOAD_ERROR = "Couldn't load this profile. Check your connection and try again."
+export const EVENT_LOAD_ERROR = "Couldn't load this game. Check your connection and try again."
+export const SILENCED_LOAD_ERROR = "Couldn't load who you blocked. Check your connection and try again."
 export const HISTORY_LOAD_ERROR = "Couldn't load your games. Check your connection and try again."
 export const CHEERS_LOAD_ERROR = "Couldn't load your cheers. Check your connection and try again."
 
@@ -26,6 +28,9 @@ export const CHEERS_LOAD_ERROR = "Couldn't load your cheers. Check your connecti
 export const EVENT_JUST_FILLED_TITLE = 'Game just filled up'
 export const EVENT_JUST_FILLED_BODY =
   "The last spot was taken a moment before you. You're on the waitlist and will be notified if you get in."
+
+/** A chat the viewer isn't in, or that doesn't exist (an old link, a chat they left). */
+export const CHAT_UNAVAILABLE_COPY = { title: "This chat isn't available", action: 'Go to Chat' } as const
 
 /** Alert body for a failed write that is almost certainly a connectivity problem. */
 export const NETWORK_ERROR_MESSAGE = 'Check your connection and try again.'
@@ -513,7 +518,9 @@ export const BLOCK_COPY = {
 
 /** Forms a host fills in (#708): New game, New club and the tournament wizard share one header. */
 export const FORM_COPY = {
-  subtitle: 'Fill in the basics — you can edit later.',
+  subtitle: 'You can change anything later.',
+  /** Edit game: what a save does to the people in it. */
+  editGameSubtitle: 'Players get a message if you change the time or place.',
   /** "Step 1 of 5 · Basics" under the tournament wizard's title. */
   step: (n: number, of: number, name: string) => `Step ${n} of ${of} · ${name}`,
 } as const

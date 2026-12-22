@@ -5,7 +5,6 @@ import { TABS, type TabKey } from '../constants/navigation'
 import { firstParam, queryString } from '../utils/urlState'
 import { toRoute } from '../utils/routes'
 import { setTabAddress } from '../lib/tabAddress'
-import { BREAKPOINTS } from '../constants/layout'
 import { rememberTabParam, tabParams } from '../utils/tabViews'
 import type { UrlCodec } from '../types'
 
@@ -74,13 +73,11 @@ export function useUrlParam<T>(name: string, codec: UrlCodec<T>, opts: Options<T
     // Tab screens write only while they're the tab in the address, and only on the web (native has no address bar to keep in step).
     if (!ownsRef.current || (opts.tab && Platform.OS !== 'web')) return
     if ((rawRef.current || undefined) === formatted) return
-    // Narrow web draws the tab screens itself (no route under them), so setParams can't reach
-    // their address: write the tab's whole address with setTabAddress (lib/tabAddress), which
-    // keeps the screens mounted.
-    // Width is read now, not from a hook, so the first write after mount takes the right path.
+    // On the web the (main) layout draws the tab screens (no route under them), so setParams can't
+    // reach their address: write the tab's whole address with setTabAddress (lib/tabAddress),
+    // which keeps the screens mounted.
     const write = () => {
-      const narrowWeb = typeof window !== 'undefined' && window.innerWidth < BREAKPOINTS.sidebar
-      if (opts.tab && narrowWeb && tabPath) setTabAddress(router, toRoute(tabPath + queryString(tabParams(opts.tab!))))
+      if (opts.tab && tabPath) setTabAddress(router, toRoute(tabPath + queryString(tabParams(opts.tab!))))
       else router.setParams({ [name]: formatted })
     }
     if (navReadyRef.current) write()

@@ -14,6 +14,7 @@ import type { ClubPollOption, PollBlockProps } from '../../types'
 import { cityDateTime } from '../../utils/cityTime'
 import { pollGameTitle, votersOtherThan } from '../../hooks/club/rules'
 import { NEEDS_CONNECTION_COPY, POLL_GAME_COPY } from '../../constants/copy'
+import { openPage } from '../../lib/openPage'
 
 /**
  * A club poll inside its post (#175): one row per option with the count and a
@@ -80,7 +81,7 @@ export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwn
       </View>
 
       {poll.event_id ? (
-        <TouchableOpacity onPress={() => router.push(routes.event(poll.event_id as string))} style={shared.pollAction} accessibilityRole="link" testID="poll-event-link">
+        <TouchableOpacity onPress={() => openPage(router, routes.event(poll.event_id as string))} style={shared.pollAction} accessibilityRole="link" testID="poll-event-link">
           <Text style={shared.emptyStateAction}>Game posted →</Text>
         </TouchableOpacity>
       ) : isOwner && tally.closed && poll.kind === 'time' ? (

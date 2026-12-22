@@ -6,6 +6,7 @@ import type { EventHeroProps } from '../../types'
 import { ClubPaint } from '../club/ClubPaint'
 import { clubStyleOf } from '../../utils/clubStyle'
 import { CANCEL_GAME_COPY, SERVER_DOWN_COPY } from '../../constants/copy'
+import { useShortWindow } from '../../hooks/useShortWindow'
 import { formatAge } from '../../utils/courts'
 
 const EVENT_HOSTED_BY = (club: string) => `Hosted by ${club}`
@@ -39,6 +40,7 @@ export function EventHero({ event, topInset = 0, savedAt = null }: EventHeroProp
 /**
  * The Party invite cover, edge to edge: a colour block with rings, a white chip and the title.
  * The event page and the tournament page (#623) both open on it, so the two read as one app.
+ * On a phone held sideways it is one row, level with the buttons, so the page keeps its room.
  * `children` draws under the rings (a club's paint).
  */
 export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipTestID, note, cancelled = false, children }: {
@@ -54,12 +56,13 @@ export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipT
   titleTestID?: string
   children?: React.ReactNode
 }) {
+  const short = useShortWindow()
   return (
-    <View testID="event-hero" style={[shared.eventHero, { backgroundColor: color, paddingTop: topInset + EVENT_HERO_TOP }]}>
+    <View testID="event-hero" style={[shared.eventHero, { backgroundColor: color, paddingTop: topInset + EVENT_HERO_TOP }, short && shared.eventHeroShort]}>
       {children}
       <View pointerEvents="none" style={shared.eventHeroRing} />
       <View pointerEvents="none" style={shared.eventHeroDot} />
-      <View style={shared.eventHeroChip}>
+      <View style={[shared.eventHeroChip, short && shared.eventHeroShortChip]}>
         <Text testID={chipTestID} style={[shared.eventHeroChipText, { color }]}>{chip}</Text>
       </View>
       {cancelled ? (
@@ -72,7 +75,7 @@ export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipT
           <Text style={shared.eventHeroNoteText}>{note}</Text>
         </View>
       ) : null}
-      <Text testID={titleTestID} style={shared.eventHeroTitle} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{title}</Text>
+      <Text testID={titleTestID} style={[shared.eventHeroTitle, short && shared.eventHeroShortTitle]} maxFontSizeMultiplier={TIGHT_TEXT_SCALE}>{title}</Text>
     </View>
   )
 }

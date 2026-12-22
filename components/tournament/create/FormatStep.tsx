@@ -81,7 +81,7 @@ export function FormatStep({ draft, heading, update }: TournamentStepProps) {
 
       {hasPool && (
         <>
-          <FormField label="Pool advancement">
+          <FormField label="Who goes to the bracket">
             {/* #403: pools can just set the seeds, with every team playing the bracket. */}
             <Toggle
               value={draft.teamsAdvancePerPool === 0}
@@ -100,8 +100,8 @@ export function FormatStep({ draft, heading, update }: TournamentStepProps) {
         <Toggle
           value={draft.hasRefs}
           onChange={v => update({ hasRefs: v })}
-          label="Enable referee rotation"
-          sub="3 teams per match slot — 2 playing, 1 reffing"
+          label="Teams take turns reffing"
+          sub="Two teams play while a third refs"
         />
       </FormField>
     </ScrollView>

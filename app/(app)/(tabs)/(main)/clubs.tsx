@@ -24,6 +24,7 @@ import { VIEW } from '../../../../utils/urlViews'
 import type { ClubListItem } from '../../../../types'
 import { ClubRow, ClubTile, memberCount, resolvedMajorCity } from '../../../../components/club/ClubListParts'
 import { useFeedCity } from '../../../../hooks/useFeedCity'
+import { openPage } from '../../../../lib/openPage'
 
 const EMPTY_CLUBS: ClubListItem[] = []
 
@@ -173,7 +174,7 @@ export default function ClubsScreen() {
           <Text style={styles.section} accessibilityRole="header">Your clubs</Text>
           <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles} testID="your-clubs">
             {myClubs.map(club => (
-              <ClubTile key={club.id} club={club} owner={isOwner(club)} onPress={() => router.push(routes.club(club.id))} />
+              <ClubTile key={club.id} club={club} owner={isOwner(club)} onPress={() => openPage(router, routes.club(club.id))} />
             ))}
           </ScrollView>
         </>
@@ -230,7 +231,7 @@ export default function ClubsScreen() {
                   listKey={listKey}
                   isOwner={isOwner(club)}
                   isMember={isMember(club)}
-                  onPress={() => router.push(routes.club(club.id))}
+                  onPress={() => openPage(router, routes.club(club.id))}
                 />
               </View>
             ))}
@@ -263,7 +264,7 @@ export default function ClubsScreen() {
                   listKey={listKey}
                   isOwner={isOwner(club)}
                   isMember={isMember(club)}
-                  onPress={() => router.push(routes.club(club.id))}
+                  onPress={() => openPage(router, routes.club(club.id))}
                 />
               </View>
             )}

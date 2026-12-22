@@ -4,6 +4,7 @@ import { clearPendingAction } from '../utils/pendingAction'
 import { clearRecentSearches } from './useRecentSearches'
 import { useSession } from '../contexts/session'
 import { clearScrollMemory } from '../utils/scrollMemory'
+import { clearChatDrafts } from '../utils/chatDrafts'
 import { resetChatReadState } from './useConversations'
 import { clearOfflineCopies } from '../lib/offlineClear'
 import { discardSeededSnapshot, setSnapshotOwner, snapshotOwner } from '../lib/querySnapshot'
@@ -47,5 +48,7 @@ export function useCacheUserScope(): void {
     clearScrollMemory()
     // So do chat reads still saving or retrying (#146).
     resetChatReadState()
+    // And messages typed and not sent.
+    clearChatDrafts()
   }, [userId, loading])
 }

@@ -990,6 +990,10 @@ export const shared = StyleSheet.create({
   eventHeroNote: { alignSelf: 'flex-start', maxWidth: '100%', paddingHorizontal: 10, paddingVertical: 5, borderRadius: radius.full, backgroundColor: colors.black + '8C' },
   eventHeroNoteText: { fontFamily: fonts.bodySemiBold, fontSize: font.size.sm, color: colors.white },
   eventHeroTitle: { fontFamily: fonts.display, fontSize: font.heading.xxl, lineHeight: 38, letterSpacing: -1, color: colors.white },
+  /** A phone held sideways: chip and title in one row between Back and the page's actions, which float over it. */
+  eventHeroShort: { minHeight: 68, paddingTop: 6, paddingBottom: 6, paddingLeft: 72, paddingRight: 230, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
+  eventHeroShortChip: { alignSelf: 'center', maxWidth: '50%', flexShrink: 1 },
+  eventHeroShortTitle: { flex: 1, minWidth: 0, fontSize: font.heading.sm, lineHeight: 26, letterSpacing: 0 },
   evPairRow: { flexDirection: 'row', gap: 10, marginBottom: 12 },
   evTile: { flex: 1, minWidth: 0, backgroundColor: colors.card, borderRadius: 18, padding: 14, gap: 6, alignItems: 'flex-start' },
   evIconTile: { width: 32, height: 32, borderRadius: 10, alignItems: 'center', justifyContent: 'center', marginBottom: 4 },

@@ -299,7 +299,7 @@ export default function HostEventScreen() {
         }
       >
         {/* Header */}
-        <FormHeader title={isEdit ? 'Edit game.' : 'New game.'} subtitle={FORM_COPY.subtitle} />
+        <FormHeader title={isEdit ? 'Edit game.' : 'New game.'} subtitle={isEdit ? FORM_COPY.editGameSubtitle : FORM_COPY.subtitle} />
 
         <TypeSection loading={tagsLoading} tags={availableTags} selectedTagIds={selectedTagIds} onChangeTags={setSelectedTagIds} />
         <BasicsSection

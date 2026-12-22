@@ -20,7 +20,7 @@ import { hitV } from '../../../../utils/hitArea'
 const UNHIDE_HIT = hitV(40)
 
 export default function HiddenFeedScreen() {
-  const { isLoading, error } = useUserSettings()
+  const { settings, isLoading, error, refetch } = useUserSettings()
   const { entries, unhide, restore } = useHiddenFeed()
   const offline = useNeedsConnection()
   // Unhide drops under the name when big text leaves no room beside it (#605).
@@ -35,8 +35,9 @@ export default function HiddenFeedScreen() {
       <ScrollView contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: 32 }]}>
         <ScreenState
           loading={isLoading}
-          ready={!isLoading || entries.length > 0}
-          error={error && entries.length === 0 ? 'Could not load what you hid. Please try again.' : null}
+          ready={settings !== undefined}
+          error={error ? "Couldn't load what you hid. Check your connection and try again." : null}
+          onRetry={() => void refetch({ force: true })}
         >
           <>
             <Text style={[shared.caption, styles.intro]}>

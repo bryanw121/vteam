@@ -79,6 +79,7 @@ import { useProgramSheet } from '../../../../hooks/useProgramSheet'
 import { ShareLinkButton } from '../../../../components/ShareLinkButton'
 import { buildMarkedDates, monthForIdx, weekForIdx } from '../../../../utils/calendarWeeks'
 import { APP_NAME } from '../../../../constants/copy'
+import { openPage } from '../../../../lib/openPage'
 
 const EMPTY_FORECASTS = new Map()
 
@@ -368,7 +369,7 @@ export default function EventsScreen() {
   const railNode = (
     <MyEventsRail
       items={myUpcoming}
-      onPressEvent={eventId => router.push(routes.event(eventId))}
+      onPressEvent={eventId => openPage(router, routes.event(eventId))}
       inset={isMobile ? theme.spacing.lg : 0}
     />
   )
@@ -390,7 +391,7 @@ export default function EventsScreen() {
   // other venues and outside tournaments (their `program:` ids have no page here).
   const nextClubEvent = useMemo(() => allEvents.find(e => !e._external && !e._program), [allEvents])
   const openNextUp = useCallback(() => {
-    if (nextClubEvent) router.push(nextClubEvent._isTournament ? routes.tournament(nextClubEvent.id) : routes.event(nextClubEvent.id))
+    if (nextClubEvent) openPage(router, nextClubEvent._isTournament ? routes.tournament(nextClubEvent.id) : routes.event(nextClubEvent.id))
   }, [nextClubEvent, router])
 
   // Ads: everything goes through useAdsEnabled + planFeedAds; the render paths

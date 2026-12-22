@@ -1,6 +1,7 @@
 import type { Href, useRouter } from 'expo-router'
 
 type Router = ReturnType<typeof useRouter>
+import { backOverSheets, startSheetHistory } from './sheetHistory'
 import { canStepBackInHistory, rememberPushedId } from '../utils/backNav'
 
 const KEY = 'vteam.pushedEntries'
@@ -25,12 +26,20 @@ export function startBackTracking(): void {
     const saved = JSON.parse(sessionStorage.getItem(KEY) ?? '[]')
     if (Array.isArray(saved)) pushed = new Set(saved.filter((x): x is string => typeof x === 'string'))
   } catch { /* nothing saved */ }
-  const push = window.history.pushState.bind(window.history)
-  window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
-    push(state, unused, url)
+  startSheetHistory(state => {
     const id = (state as { id?: unknown } | null)?.id
     if (typeof id === 'string') save(rememberPushedId([...pushed], id))
-  }
+  })
+}
+
+/**
+ * From here the app's Back opens the screen's parent, not the page before: a chat opened beside
+ * the list on wide web never pushed the list, so once the window is a phone's, the page before is
+ * whatever was open before Chat.
+ */
+export function backGoesToParent(): void {
+  const id = window.history.state?.id
+  if (typeof id === 'string' && pushed.has(id)) save([...pushed].filter(x => x !== id))
 }
 
 /**
@@ -39,6 +48,6 @@ export function startBackTracking(): void {
  * rather than leaving the site or landing on whatever a navigator thinks is first.
  */
 export function navigateBack(router: Router, fallback: Href): void {
-  if (canStepBackInHistory(window.history.state?.id, pushed)) window.history.back()
+  if (canStepBackInHistory(window.history.state?.id, pushed)) backOverSheets()
   else router.replace(fallback)
 }

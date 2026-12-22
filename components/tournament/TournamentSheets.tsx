@@ -60,7 +60,7 @@ export function RegisterSheet({ visible, onDismiss, tournament, full, busy, onSu
         </>
       ) : (
         <Text style={{ fontSize: theme.font.size.smd, color: theme.colors.subtext, marginBottom: 20 }}>
-          You'll be placed in the free agent pool. You can request to join a team later, or the organizer may assign you.
+          You need a team to play. Ask to join one, or the organizer will place you.
         </Text>
       )}
 

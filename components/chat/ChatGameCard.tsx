@@ -17,6 +17,7 @@ import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { useSession } from '../../contexts/session'
 import type { Surface } from '../../types'
+import { openPage } from '../../lib/openPage'
 
 type Props = {
   eventId: string
@@ -52,7 +53,7 @@ export function ChatGameCard({ eventId, fallbackText }: Props) {
 
   function open(label: string) {
     track(ANALYTICS_EVENTS.chatGameOpened, { label })
-    router.push(routes.event(eventId))
+    openPage(router, routes.event(eventId))
   }
 
   function onButton() {
