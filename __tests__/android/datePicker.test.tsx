@@ -49,7 +49,7 @@ it('opens no dialog by itself on any form, however often it renders', async () =
   const r = render(form(''))
   for (const t of ['O', 'Op', 'Ope']) r.rerender(form(t))
   const draft = newTournamentDraft()
-  const step = (title: string) => wrap(<BasicsStep draft={{ ...draft, title }} update={() => {}} clubs={[]} clubsLoading={false} clubsError={false} onRetryClubs={() => {}} />)
+  const step = (title: string) => wrap(<BasicsStep draft={{ ...draft, title }} update={() => {}} userId={null} recentVenues={[]} clubs={[]} clubsLoading={false} clubsError={false} onRetryClubs={() => {}} />)
   const s = render(step(''))
   s.rerender(step('S'))
   render(wrap(<RepeatSection recurrence={{ enabled: true, days: [], cadence: 'weekly', endDate: SEVEN_PM }} onChange={() => {}} eventCount={5} />))

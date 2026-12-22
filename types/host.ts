@@ -55,6 +55,9 @@ export type HostNameSectionProps = HostFieldErrors & {
 /** The day and time controls of the When block (components/host/WhenPickers, .android and .web). */
 export type WhenPickerProps = { value: Date; onChange: (date: Date) => void }
 
+/** A day or a time that may not be picked yet: the box says `placeholder` until it is. */
+export type WhenFieldProps = { value: Date | null; onChange: (date: Date) => void; placeholder: string; testID: string }
+
 /** What players will see, beside the form on a wide window. */
 export type HostPreviewProps = { form: CreateEventForm; title: string; price: string; level: string }
 

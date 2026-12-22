@@ -1,133 +1,220 @@
-import React from 'react'
-import { View, ScrollView, TouchableOpacity } from 'react-native'
+import React, { useState } from 'react'
+import { TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../../ui/Text'
-import { theme, shared, SKILL_LEVEL_LABELS } from '../../../constants'
-import { TOURNAMENT_CLUBS_ERROR, TOURNAMENT_CLUBS_LINKED_HINT, TOURNAMENT_CLUBS_OPEN_HINT } from '../../../constants/tournamentCopy'
-import { isClubRunner } from '../../../utils/tournamentDraft'
-import { DatePickerField } from '../../DatePickerField'
-import { LocationPickerField } from '../../LocationPickerField'
-import { useSession } from '../../../contexts/session'
-import { Button } from '../../Button'
-import { Spinner } from '../../ui/Spinner'
-import { Field, TextBox } from './CreateBits'
-import { Chip } from '../../ui'
 import { FormField } from '../../ui/FormField'
-import type { TournamentBasicsStepProps } from '../../../types'
+import { Spinner } from '../../ui/Spinner'
+import { Button } from '../../Button'
+import { LocationPickerField } from '../../LocationPickerField'
+import { DayField, TimeField } from '../../host/WhenPickers'
+import { hostStyles as host } from '../../host/hostStyles'
+import { shared, theme } from '../../../constants'
+import { HOST_FORM_COPY } from '../../../constants/hostFormErrors'
+import { TOURNAMENT_CLUBS_ERROR } from '../../../constants/tournamentCopy'
+import { TOURNAMENT_FORM_WORDS as W } from '../../../constants/tournamentFormErrors'
+import { isClubRunner, withRoster, withStartDay } from '../../../utils/tournamentDraft'
+import { Field, StepperRow, TextBox } from './CreateBits'
+import { FeeField } from './FeeField'
+import type { TournamentBasicsStepProps, WizardChoiceProps } from '../../../types'
 
-/** Wizard step 1: name, description, linked clubs (optional, #401), skill levels, when and where. */
-export function BasicsStep({ draft, heading, update, clubs, clubsLoading, clubsError, onRetryClubs, errors, scroll }: TournamentBasicsStepProps) {
-  const { userId } = useSession()
+const PLACES = 3
+/** What save_tournament takes. */
+const MAX_CLUBS = 10
+const shortName = (display: string) => display.split(',')[0].trim() || display
+
+/** Step 1, enough to publish: name, when, where, teams, the fee and who can see it. */
+export function BasicsStep({ draft, update, userId, recentVenues, clubs, clubsLoading, clubsError, onRetryClubs, errors, scroll }: TournamentBasicsStepProps) {
+  const solo = draft.teamMode === 'solo'
+  const recent = recentVenues.slice(0, PLACES).map(v => v.display)
+  const places = draft.location && !recent.includes(draft.location) ? [draft.location, ...recent.slice(0, PLACES - 1)] : recent
+  // Only what is ticked limits it, so "My clubs only" can never be showing on a tournament everyone would see.
+  const clubsOnly = draft.clubIds.length > 0
+  const [exact, setExact] = useState(false)
+  /** A time picked before the day waits for it: no day is ever assumed. */
+  const [waiting, setWaiting] = useState<Date | null>(null)
+  const at = (day: Date, time: Date) => new Date(day.getFullYear(), day.getMonth(), day.getDate(), time.getHours(), time.getMinutes()) // wall clock: the form's own value
+
   return (
-    <ScrollView ref={scroll?.scrollRef} style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
-      {heading}
+    <>
       <View ref={scroll?.field('title')}>
-        <Field label="Tournament name" error={errors?.title} errorTestID="tournament-title-error">
-          <TextBox value={draft.title} onChangeText={v => update({ title: v })} placeholder="e.g. Summer Slam 2026" />
+        <Field label={W.name} error={errors?.title} errorTestID="tournament-title-error">
+          <TextBox value={draft.title} onChangeText={v => update({ title: v })} placeholder="e.g. Summer Slam 2026" testID="tournament-title-input" />
         </Field>
       </View>
-      <Field label="Description">
-        <TextBox value={draft.description} onChangeText={v => update({ description: v })} placeholder="What should players know?" multiline />
-      </Field>
 
-      <FormField label="Clubs (optional)">
-        <Text style={[shared.formFieldHint, { marginTop: 0, marginBottom: 10 }]}>
-          {draft.clubIds.length ? TOURNAMENT_CLUBS_LINKED_HINT : TOURNAMENT_CLUBS_OPEN_HINT}
-        </Text>
-        {clubsLoading && clubs.length === 0
-          ? <Spinner label="Loading your clubs" />
-          : clubsError
-          ? <View style={{ gap: 8, alignItems: 'flex-start' }}>
-              <Text style={shared.formFieldHint}>{TOURNAMENT_CLUBS_ERROR}</Text>
-              <Button label="Try again" variant="secondary" onPress={onRetryClubs} />
-            </View>
-          : clubs.length > 0 && (
-            <View style={{ gap: 8 }}>
-              {clubs.map(c => {
-                const on = draft.clubIds.includes(c.id)
-                return (
-                  <TouchableOpacity
-                    key={c.id}
-                    testID="tournament-club-option"
-                    role="checkbox"
-                    aria-checked={on}
-                    onPress={() => update({ clubIds: on ? draft.clubIds.filter(id => id !== c.id) : [...draft.clubIds, c.id] })}
-                    style={{
-                      flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 44,
-                      paddingHorizontal: 12, paddingVertical: 10, borderRadius: theme.radius.md,
-                      backgroundColor: on ? theme.colors.primarySoft : theme.colors.background,
-                      borderWidth: 1.5,
-                      borderColor: on ? theme.colors.primary : theme.colors.border,
-                    }}
-                  >
-                    <View style={{ flex: 1 }}>
-                      <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.md, color: theme.colors.text }}>{c.name}</Text>
-                      {isClubRunner(c.role) && (
-                        <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.xs, color: theme.colors.subtext }}>You run it</Text>
-                      )}
-                    </View>
-                    <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={on ? theme.colors.primaryText : theme.colors.subtext} />
-                  </TouchableOpacity>
-                )
-              })}
-            </View>
-          )
-        }
-      </FormField>
+      <View ref={node => { scroll?.field('startDate')(node); scroll?.field('startTime')(node) }}>
+        <FormField label={W.when} error={errors?.startDate ?? errors?.startTime} errorTestID="tournament-start-error">
+          <View style={[host.boxes, { marginTop: 6 }]}>
+            <DayField value={draft.startDate} onChange={d => update(waiting && !draft.startTimeSet ? { startDate: at(d, waiting), startTimeSet: true } : withStartDay(draft, d))} placeholder={W.pickDay} testID="tournament-day" />
+            <TimeField
+              value={draft.startTimeSet ? draft.startDate : waiting}
+              onChange={t => { if (draft.startDate) update({ startDate: at(draft.startDate, t), startTimeSet: true }); else setWaiting(t) }}
+              placeholder={W.pickTime}
+              testID="tournament-time"
+            />
+          </View>
+        </FormField>
+      </View>
 
-      <FormField label="Skill level">
-        <View style={shared.chipRowWrap}>
-          {Object.entries(SKILL_LEVEL_LABELS).map(([id, label]) => ({ id: id as (typeof draft.skillLevels)[number], label })).map(opt => {
-            const active = draft.skillLevels.includes(opt.id)
+      <FormField label={HOST_FORM_COPY.where}>
+        <View style={[host.row, { marginTop: 6 }]}>
+          {places.map((name, i) => {
+            const on = name === draft.location
             return (
-              // At least 44 pt wide, so a one-letter level ("A") is as easy to tap as the rest.
-              <View key={opt.id} style={{ minWidth: 44 }}>
-              <Chip
-                label={opt.label}
-                active={active}
-                onPress={() => update({
-                  skillLevels: active
-                    ? draft.skillLevels.filter(l => l !== opt.id)
-                    : [...draft.skillLevels, opt.id],
-                })}
-                testID={`tournament-skill-${opt.id}`}
-              />
-              </View>
+              <TouchableOpacity
+                key={name}
+                testID={`tournament-place-${i}`}
+                onPress={() => update({ location: on ? '' : name })}
+                accessibilityRole="button"
+                accessibilityState={{ selected: on }}
+                aria-pressed={on}
+                accessibilityLabel={name}
+                style={[host.pill, on && host.on]}
+              >
+                <Text style={[host.pillText, on && host.onText]}>{shortName(name)}</Text>
+              </TouchableOpacity>
             )
           })}
+          {/* Tournaments keep the place's name only. */}
+          <LocationPickerField
+            value={draft.location ? { display: draft.location, latitude: null, longitude: null } : null}
+            onChange={loc => update({ location: loc.display })}
+            userId={userId}
+            recentVenues={[...recentVenues]}
+            trigger={open => (
+              <TouchableOpacity testID="location-picker-trigger" onPress={open} accessibilityRole="button" aria-haspopup="dialog" style={host.pill}>
+                <Ionicons name="search" size={16} color={theme.colors.primaryText} />
+                <Text style={[host.pillText, host.pillAction]}>{HOST_FORM_COPY.search}</Text>
+              </TouchableOpacity>
+            )}
+          />
         </View>
       </FormField>
 
-      <Field label="Location">
-        {/* Google place search with matches as you type, like the event host form (#401). Tournaments keep the name only. */}
-        <LocationPickerField
-          value={draft.location ? { display: draft.location, latitude: null, longitude: null } : null}
-          onChange={loc => update({ location: loc.display })}
-          userId={userId}
-          placeholder="Gym name, address…"
-        />
-      </Field>
-      <View ref={scroll?.field('startDate')}>
-        <Field label="Start date & time" error={errors?.startDate} errorTestID="tournament-start-error">
-          <DatePickerField
-            value={draft.startDate}
-            onChange={d => update({ startDate: d })}
-            placeholder="Pick a date"
-            label={null}
+      <View ref={node => { scroll?.field('roster')(node); scroll?.field('teamSize')(node) }}>
+        <FormField label={W.teams} error={errors?.roster ?? errors?.teamSize}>
+          <Choice
+            label={W.teams}
+            options={[{ id: 'captains', label: W.captains, testID: 'team-mode-captains' }, { id: 'solo', label: W.solo, testID: 'team-mode-solo' }]}
+            value={draft.teamMode}
+            onChange={id => update({ teamMode: id as typeof draft.teamMode })}
           />
-        </Field>
-      </View>
-      <View ref={scroll?.field('registrationDeadline')}>
-        <Field label="Registration deadline" error={errors?.registrationDeadline} errorTestID="tournament-deadline-error">
-          <DatePickerField
-            value={draft.registrationDeadline}
-            onChange={d => update({ registrationDeadline: d })}
-            onClear={() => update({ registrationDeadline: null })}
-            placeholder="Optional"
-            label={null}
+          {solo ? <Text style={[shared.formFieldHint, { marginBottom: theme.spacing.sm }]}>{W.soloNote}</Text> : (
+            <StepperRow
+              style={{ marginTop: theme.spacing.sm }}
+              label={W.howMany}
+              before={
+                <TouchableOpacity
+                  testID="tournament-no-limit"
+                  onPress={() => update({ maxTeams: draft.maxTeams === null ? 8 : null })}
+                  accessibilityRole="button"
+                  accessibilityLabel="No limit on teams"
+                  accessibilityState={{ selected: draft.maxTeams === null }}
+                  aria-pressed={draft.maxTeams === null}
+                  style={[host.pill, draft.maxTeams === null && host.on]}
+                >
+                  <Text style={[host.pillText, draft.maxTeams === null && host.onText]}>{HOST_FORM_COPY.noLimit}</Text>
+                </TouchableOpacity>
+              }
+              value={draft.maxTeams}
+              from={8}
+              onChange={v => update({ maxTeams: v })}
+              min={2} max={128}
+            />
+          )}
+          <StepperRow
+            style={{ marginTop: theme.spacing.sm }}
+            label={W.each}
+            value={solo ? draft.teamSize : draft.minRosterSize}
+            onChange={v => update(solo ? { teamSize: v } : withRoster(draft, v))}
+            min={solo ? 2 : 1} max={solo ? 9 : 20}
           />
-        </Field>
+          {!solo && (exact ? (
+            <StepperRow
+              style={{ marginTop: theme.spacing.sm }}
+              label={W.most}
+              value={draft.maxRosterSize}
+              onChange={v => update({ maxRosterSize: v })}
+              min={draft.minRosterSize} max={20}
+            />
+          ) : (
+            <TouchableOpacity testID="tournament-roster-most" onPress={() => setExact(true)} accessibilityRole="button" style={{ minHeight: 44, justifyContent: 'center', alignSelf: 'flex-start' }}>
+              <Text style={[shared.caption, { color: theme.colors.primaryText }]}>{`Up to ${draft.maxRosterSize} on a team. Change`}</Text>
+            </TouchableOpacity>
+          ))}
+        </FormField>
       </View>
-    </ScrollView>
+
+      <FeeField draft={draft} update={update} error={errors?.price} field={scroll?.field('price')} />
+
+      {/* Only someone in a club has a choice to make. */}
+      {(clubsLoading || clubsError || clubs.length > 0) && (
+        <FormField label={W.who}>
+          {clubsLoading && clubs.length === 0 ? <Spinner label="Loading your clubs" /> : clubsError ? (
+            <View style={{ gap: 8, alignItems: 'flex-start', marginTop: theme.spacing.sm }}>
+              <Text style={shared.formFieldHint}>{TOURNAMENT_CLUBS_ERROR}</Text>
+              <Button label="Try again" variant="secondary" onPress={onRetryClubs} />
+            </View>
+          ) : (
+            <>
+              <Choice
+                label={W.who}
+                options={[{ id: 'everyone', label: W.everyone, testID: 'tournament-who-everyone' }, { id: 'clubs', label: clubs.length === 1 ? W.myClub : W.myClubs, testID: 'tournament-who-clubs' }]}
+                value={clubsOnly ? 'clubs' : 'everyone'}
+                onChange={id => update({ clubIds: id === 'clubs' ? clubs.slice(0, MAX_CLUBS).map(c => c.id) : [] })}
+              />
+              {clubsOnly && (
+                <View style={{ gap: 8, marginTop: theme.spacing.sm }}>
+                  {clubs.map(c => {
+                    const on = draft.clubIds.includes(c.id)
+                    return (
+                      <TouchableOpacity
+                        key={c.id}
+                        testID="tournament-club-option"
+                        role="checkbox"
+                        aria-checked={on}
+                        disabled={!on && draft.clubIds.length >= MAX_CLUBS}
+                        onPress={() => update({ clubIds: on ? draft.clubIds.filter(id => id !== c.id) : [...draft.clubIds, c.id] })}
+                        style={[host.box, { flexBasis: 'auto' }, on && { backgroundColor: theme.colors.primarySoft }]}
+                      >
+                        <View style={{ flex: 1 }}>
+                          <Text style={host.pillText}>{c.name}</Text>
+                          {isClubRunner(c.role) && <Text style={shared.caption}>You run it</Text>}
+                        </View>
+                        <Ionicons name={on ? 'checkmark-circle' : 'ellipse-outline'} size={20} color={on ? theme.colors.primaryText : theme.colors.subtext} />
+                      </TouchableOpacity>
+                    )
+                  })}
+                </View>
+              )}
+            </>
+          )}
+        </FormField>
+      )}
+    </>
+  )
+}
+
+/** Two answers side by side, one of them picked. */
+function Choice({ label, options, value, onChange }: WizardChoiceProps) {
+  return (
+    <View style={[host.row, { marginTop: 6 }]} accessibilityRole="radiogroup" aria-label={label}>
+      {options.map(o => {
+        const on = o.id === value
+        return (
+          <TouchableOpacity
+            key={o.id}
+            testID={o.testID}
+            onPress={() => { if (!on) onChange(o.id) }}
+            accessibilityRole="radio"
+            accessibilityState={{ checked: on }}
+            aria-checked={on}
+            style={[host.pill, { flexGrow: 1 }, on && host.on]}
+          >
+            <Text style={[host.pillText, on && host.onText]}>{o.label}</Text>
+          </TouchableOpacity>
+        )
+      })}
+    </View>
   )
 }

@@ -11,8 +11,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 jest.mock('../lib/supabase', () => ({ supabase: { from: jest.fn(), rpc: jest.fn() } }))
 jest.mock('../hooks/paymentStoreList', () => ({ useStoreList: () => ({ data: [], isLoading: false }) }))
 
-import { RegistrationStep } from '../components/tournament/create/RegistrationStep'
-import { PreviewStep } from '../components/tournament/create/PreviewStep'
+import { FeeField } from '../components/tournament/create/FeeField'
 import { PriceSection } from '../components/host/DetailsSection'
 import { emptyForm, eventColumns } from '../utils/hostForm'
 import { newTournamentDraft, saveTournamentArgs } from '../utils/tournamentDraft'
@@ -28,7 +27,7 @@ let draft: TournamentDraft
 function Fee() {
   const [d, set] = useState(newTournamentDraft)
   draft = d
-  return <SafeAreaProvider initialMetrics={metrics}><RegistrationStep draft={d} update={p => set(x => ({ ...x, ...p }))} /></SafeAreaProvider>
+  return <SafeAreaProvider initialMetrics={metrics}><FeeField draft={d} update={p => set(x => ({ ...x, ...p }))} /></SafeAreaProvider>
 }
 let form: CreateEventForm
 function Price() {
@@ -50,11 +49,6 @@ describe.each(Object.entries(fields))('%s', (_, field) => {
   })
 })
 
-it('the preview shows the fee that will be saved', () => {
-  render(<SafeAreaProvider initialMetrics={metrics}><PreviewStep draft={{ ...newTournamentDraft(), priceText: '5.5' }} clubs={[]} onSaveDraft={() => {}} onPublish={() => {}} saving={false} /></SafeAreaProvider>)
-  expect(screen.getByText('$5.50 entry')).toBeTruthy()
-})
-
 describe('guard: money goes through utils/price', () => {
   const root = resolve(__dirname, '..')
   const files = (dir: string): string[] => readdirSync(join(root, dir)).flatMap(n => {
@@ -70,6 +64,6 @@ describe('guard: money goes through utils/price', () => {
   it('every decimal field cleans its text with sanitizePriceInput, and is one of the fields above', () => {
     const money = src.filter(x => /keyboardType="decimal-pad"/.test(x.s))
     expect(money.filter(x => !/onChangeText=\{v => [^\n]*sanitizePriceInput\(v\)/.test(x.s)).map(x => x.f)).toEqual([])
-    expect(money.map(x => x.f).sort()).toEqual(['components/host/DetailsSection.tsx', 'components/tournament/create/RegistrationStep.tsx'])
+    expect(money.map(x => x.f).sort()).toEqual(['components/host/DetailsSection.tsx', 'components/tournament/create/FeeField.tsx'])
   })
 })

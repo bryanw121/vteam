@@ -5,7 +5,9 @@
 import {
   DEFAULT_TOURNAMENT_DRAFT, formatHasBracket, formatHasPools, moveItem, newTournamentDraft,
   saveTournamentArgs, tournamentProblems, sortTournamentClubs, draftFromTournament, updateTournamentArgs, tournamentPlayers,
+  SCORING_PRESETS, nightBefore, presetOf, withRoster, withStartDay,
 } from '../utils/tournamentDraft'
+import { baseScoring } from '../utils/tournamentPhases'
 import { DEFAULT_TIEBREAKERS } from '../lib/tournamentStandings'
 import { TOURNAMENT_FORM_ERRORS as E } from '../constants/tournamentFormErrors'
 import { setCityTimeZone, toCityWall } from '../utils/cityTime'
@@ -19,6 +21,7 @@ const ready = (patch: Partial<TournamentDraft> = {}): TournamentDraft => ({
   title: '  Summer Slam ',
   clubIds: ['club-1'],
   startDate: toCityWall(new Date('2026-12-05T15:00:42.123Z')),
+  startTimeSet: true,
   ...patch,
 })
 
@@ -38,12 +41,14 @@ describe('tournament draft rules', () => {
     expect(stops(newTournamentDraft())).toEqual([`0 title: ${E.title}`, `0 startDate: ${E.startDate}`])
     expect(stops(ready({ title: '   ' }))).toEqual([`0 title: ${E.title}`])
     expect(stops(ready({ clubIds: [] }))).toEqual([])
+    // The time is the organizer's to pick: nobody publishes a tournament at a time the form guessed.
+    expect(stops(ready({ startTimeSet: false }))).toEqual([`0 startTime: ${E.startTime}`])
   })
 
   it('a start in the past and a deadline after the start are refused (Dec 21 2026: both published)', () => {
     const wall = (iso: string) => toCityWall(new Date(iso))
     expect(stops(ready({ startDate: wall('2026-11-20T11:00:00Z') }))).toEqual([`0 startDate: ${E.past}`])
-    expect(stops(ready({ registrationDeadline: wall('2027-02-01T15:00:00Z') }))).toEqual([`0 registrationDeadline: ${E.deadline}`])
+    expect(stops(ready({ registrationDeadline: wall('2027-02-01T15:00:00Z') }))).toEqual([`1 registrationDeadline: ${E.deadline}`])
     expect(stops(ready({ registrationDeadline: ready().startDate }))).toEqual([])
   })
 
@@ -51,13 +56,13 @@ describe('tournament draft rules', () => {
     const wall = (iso: string) => toCityWall(new Date(iso))
     const old = ready({ startDate: wall('2026-10-01T15:00:00Z'), registrationDeadline: wall('2026-10-05T15:00:00Z') })
     expect(stops({ ...old, description: 'New note' }, old)).toEqual([])
-    expect(stops({ ...old, registrationDeadline: wall('2026-10-06T15:00:00Z') }, old)).toEqual([`0 registrationDeadline: ${E.deadline}`])
+    expect(stops({ ...old, registrationDeadline: wall('2026-10-06T15:00:00Z') }, old)).toEqual([`1 registrationDeadline: ${E.deadline}`])
     expect(stops({ ...old, registrationDeadline: null }, old)).toEqual([])
   })
 
-  it('step 3 keeps the roster sizes in order and the fee an amount', () => {
-    expect(stops(ready({ minRosterSize: 11, maxRosterSize: 10 }))).toEqual([`2 roster: ${E.roster}`])
-    expect(stops(ready({ priceText: '10-15' }))).toEqual(['2 price: Type one amount, like 5.50.'])
+  it('step 1 keeps the roster sizes in order and the fee an amount', () => {
+    expect(stops(ready({ minRosterSize: 11, maxRosterSize: 10 }))).toEqual([`0 roster: ${E.roster}`])
+    expect(stops(ready({ priceText: '10-15' }))).toEqual(['0 price: Type one amount, like 5.50.'])
     expect(stops(ready({ priceText: '' }))).toEqual([])
   })
 
@@ -102,7 +107,7 @@ describe('saveTournamentArgs', () => {
 
   it('checks the team size in solo and the roster only with captains', () => {
     expect(stops(ready({ teamMode: 'solo', minRosterSize: 11, maxRosterSize: 10 }))).toEqual([])
-    expect(stops(ready({ teamMode: 'solo', teamSize: 1 }))).toEqual([`2 teamSize: ${E.teamSize}`])
+    expect(stops(ready({ teamMode: 'solo', teamSize: 1 }))).toEqual([`0 teamSize: ${E.teamSize}`])
   })
 
   it('plays a third-place match only in a single-elimination bracket', () => {
@@ -209,5 +214,26 @@ describe('editing (#402)', () => {
       { captain_user_id: 'p2', members: [member('p2', 'Ben'), member('p1', 'Ana')] },
     ] as unknown as TournamentTeamWithRoster[]
     expect(tournamentPlayers(teams, 'host')).toEqual([{ id: 'p1', name: 'Ana' }, { id: 'p2', name: 'Ben' }])
+  })
+})
+
+describe('the two-step form', () => {
+  it('names a common scoring, and the line under it says when a later phase differs', () => {
+    for (const p of SCORING_PRESETS) expect(presetOf({ ...baseScoring(newTournamentDraft()), ...p.rules })).toBe(p.id)
+    expect(presetOf({ ...baseScoring(newTournamentDraft()), winningScore: 23 })).toBeNull()
+  })
+
+  it('a day keeps the time once picked, and the night before is the evening before', () => {
+    const d = ready({ startDate: new Date(2027, 0, 9, 9, 30) })
+    expect(withStartDay(d, new Date(2027, 0, 16)).startDate).toEqual(new Date(2027, 0, 16, 9, 30))
+    const eve = nightBefore(new Date(2027, 0, 1, 9, 0))
+    expect([eve.getFullYear(), eve.getMonth(), eve.getDate()]).toEqual([2026, 11, 31])
+  })
+
+  it('players each never ends above the most on a team', () => {
+    const d = ready({ minRosterSize: 6, maxRosterSize: 7 })
+    const next = { ...d, ...withRoster(d, 9) }
+    expect(next.minRosterSize).toBe(9)
+    expect(next.maxRosterSize).toBeGreaterThanOrEqual(9)
   })
 })

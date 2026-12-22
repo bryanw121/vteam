@@ -26,6 +26,7 @@ export const hostStyles = StyleSheet.create({
     alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.sm, backgroundColor: theme.colors.background,
   },
   boxText: { fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.lgs, color: theme.colors.text, flexShrink: 1 },
+  unset: { color: theme.colors.primaryText },
   surfaces: { flexDirection: 'row', flexWrap: 'wrap', gap: 4, marginTop: 4 },
   surface: { flexGrow: 1, minHeight: 48, paddingHorizontal: theme.spacing.sm, borderRadius: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: theme.spacing.sm },
   surfaceOn: { backgroundColor: theme.colors.primarySoft },
