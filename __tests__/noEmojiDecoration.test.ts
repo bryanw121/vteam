@@ -41,6 +41,7 @@ it('no emoji drawn as a watermark (decoration) outside the shrinking list', () =
 })
 
 it('a tournament chip label carries no emoji', () => {
-  const preview = readFileSync(join(__dirname, '..', 'components/tournament/create/PreviewStep.tsx'), 'utf8')
-  expect(preview).not.toMatch(EMOJI)
+  for (const f of ['PlaysStep', 'FormatSheet', 'ScoringSheet']) {
+    expect(readFileSync(join(__dirname, '..', `components/tournament/create/${f}.tsx`), 'utf8')).not.toMatch(EMOJI)
+  }
 })

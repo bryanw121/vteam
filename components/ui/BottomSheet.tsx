@@ -9,6 +9,7 @@ import { SheetGrabber } from './SheetGrabber'
 import { useSheetDrag } from '../../hooks/useSheetDrag'
 import { useFieldInView, useKeyboardUp } from '../../hooks/useKeyboardSpace'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
+import { TAP_MIN } from '../../utils/hitArea'
 import { shared, theme } from '../../constants'
 import type { BottomSheetProps } from '../../types'
 
@@ -106,7 +107,7 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={shared.sheetScrim}>
         <Pressable
           // No focus ring: the Modal focuses this area on open, and its outline framed the scrim.
-          style={[shared.sheetScrimTap, { minHeight: insets.top + theme.spacing.xl }]}
+          style={[shared.sheetScrimTap, { minHeight: Math.max(TAP_MIN, insets.top + theme.spacing.xl) }]}
           onPress={onDismiss}
           accessibilityRole="button"
           accessibilityLabel="Dismiss"

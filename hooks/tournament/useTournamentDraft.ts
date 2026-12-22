@@ -37,7 +37,7 @@ export async function fetchTournamentClubIds(id: string, fallback: string | null
 export function useTournamentDraft(userId: string | null, seed: TournamentDraft | null = null) {
   const [draft, setDraft] = useState<TournamentDraft>(newTournamentDraft)
   const [step, setStep] = useState(0)
-  /** Steps whose Continue (or the save) found something: their errors stay up to date from then on. */
+  /** Steps whose Next (or the save) found something: their errors stay up to date from then on. */
   const [tried, setTried] = useState<readonly number[]>([])
   /** The blank draft, or the saved tournament's: `changed` compares with it. */
   const blank = useRef(draft)
@@ -63,8 +63,8 @@ export function useTournamentDraft(userId: string | null, seed: TournamentDraft 
 
   // Checked when asked, not only on the last draw: a start can pass while the preview is open.
   const findProblems = () => tournamentProblems(draft, { nowMs: Date.now(), saved: seed })
-  const errors: TournamentFormErrors = tried.includes(step)
-    ? Object.fromEntries(findProblems().filter(p => p.step === step).map(p => [p.field, p.message]))
+  const errors: TournamentFormErrors = tried.length > 0
+    ? Object.fromEntries(findProblems().filter(p => tried.includes(p.step)).map(p => [p.field, p.message]))
     : {}
 
   /** Goes to the step of a problem and shows it at its field; the wizard scrolls to it. */
@@ -98,10 +98,11 @@ export function useTournamentDraft(userId: string | null, seed: TournamentDraft 
     step,
     errors,
     changed: JSON.stringify(draft) !== JSON.stringify(seed ?? blank.current),
-    isLastStep: step === TOURNAMENT_TOTAL_STEPS - 1,
     goNext,
     checkAll,
     goBack,
+    /** Both steps on screen: the one being filled in, so a narrowed window opens on it. */
+    setStep,
     clubs,
     clubsLoading: clubsQuery.isLoading,
     clubsError: !!clubsQuery.error && !clubsQuery.data,

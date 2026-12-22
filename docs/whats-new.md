@@ -5,7 +5,7 @@ What's new to try:
 - Sharing vteamvolleyball.com itself shows a card with a picture and a line about VTeam, like a game link does.
 - Cancel a game and everyone in it is told. Spots paid online become open play credits, and the game's link says it's cancelled.
 - Fixed: deleting your account works if you played on a friend's team pass.
-- Plainer words on the game, tournament and pay screens.
+- New tournament is two short steps, and you can publish from the first.
 - Posting a game or tournament: if something's missing, the form shows you where, and leaving a half-filled one asks first.
 - Fixed: tournament fees like $5.50 save exactly as you type them, and a repeating game keeps every date.
 - Joining a paid game? The price stays in view through sign-up.

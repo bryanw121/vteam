@@ -1691,22 +1691,25 @@ export type TournamentSet = Tables<'tournament_sets'>
 
 /** Full tournament draft form state used during multi-step creation */
 export type TournamentDraft = {
-  // Step 1 — Basic Info
+  // The basics
   title: string
   /** Clubs it is linked to (#401): none means anyone on vteam can find it; the first is `club_id`. */
   clubIds: string[]
   location: string
   skillLevels: (VolleyballSkillLevel | 'open')[]
+  /** The day and, once `startTimeSet`, the time. */
   startDate: Date | null
+  /** The organizer picked the start time: a day alone never publishes at a time nobody chose. */
+  startTimeSet: boolean
   registrationDeadline: Date | null
   description: string
 
-  // Step 2 — Format
+  // Format
   format: TournamentFormat
   bracketType: TournamentBracketType
   teamsAdvancePerPool: number
 
-  // Step 3 — Registration
+  // Teams and the fee
   /** Captains build teams, or players sign up solo and the organizer makes teams (#282). */
   teamMode: TournamentTeamMode
   /** Solo: players per team the organizer aims for. */
@@ -1719,7 +1722,7 @@ export type TournamentDraft = {
   priceText: string
   venmoHandle: string
 
-  // Step 4 — Rules
+  // Scoring
   startingScore: number
   winningScore: number
   decidingSetScore: number
@@ -1766,7 +1769,7 @@ export type UpdateTournamentInput = { id: string; draft: TournamentDraft; newHos
 export type SaveTournamentInput = { draft: TournamentDraft; status: TournamentSaveStatus }
 
 /** One choice on the wizard's Format step. */
-export type TournamentFormatOption = { id: TournamentFormat; icon: string; label: string; description: string }
+export type TournamentFormatOption = { id: TournamentFormat; label: string; description: string }
 
 /** A club the creator can attach a tournament to. */
 export type TournamentClubOption = Pick<Club, 'id' | 'name'> & {
@@ -1782,12 +1785,9 @@ export type TournamentEditState = {
   players: readonly TournamentPlayerOption[]
   newHostId: string | null
   setNewHostId: (id: string | null) => void
-  onSave: () => void
 }
 
 /** The wizard's small form pieces (`components/tournament/create/CreateBits.tsx`). */
-export type WizardStepIndicatorProps = { current: number }
-export type WizardSectionLabelProps = { label: string }
 export type WizardFieldProps = { label: string; children: React.ReactNode; error?: string | null; errorTestID?: string }
 export type WizardTextBoxProps = {
   value: string
@@ -1800,7 +1800,9 @@ export type WizardTextBoxProps = {
   testID?: string
 }
 export type WizardStepperProps = {
-  value: number
+  /** null: no number picked (no limit); the first tap starts at `from`. */
+  value: number | null
+  from?: number
   onChange: (v: number) => void
   min?: number
   max?: number
@@ -1814,22 +1816,29 @@ export type WizardStepperRowProps = WizardStepperProps & {
   style?: ViewStyle
 }
 export type WizardToggleProps = { value: boolean; onChange: (v: boolean) => void; label: string; sub?: string }
-export type WizardPreviewRowProps = { icon: IoniconName; label: string; value: string }
+/** Two answers side by side. */
+export type WizardChoiceProps = { label: string; options: readonly { id: string; label: string; testID: string }[]; value: string; onChange: (id: string) => void }
+/** One of a list of choices in a sheet. */
+export type WizardPickRowProps = { icon?: IoniconName; label: string; sub?: string; on: boolean; onPress: () => void; testID: string }
+export type TournamentFeeFieldProps = {
+  draft: Pick<TournamentDraft, 'priceText' | 'venmoHandle' | 'teamMode'>
+  update: (patch: Partial<TournamentDraft>) => void
+  error?: string
+  field?: (node: import('react-native').ViewInstance | null) => void
+}
 
 /** Props shared by the wizard's step sections (`components/tournament/create`). */
 export type TournamentStepProps = {
   draft: TournamentDraft
   update: (patch: Partial<TournamentDraft>) => void
-  /** The wizard's title ("New tournament." and the step), drawn at the top of the step so it scrolls (#708). */
-  heading?: React.ReactNode
-  /** What stops Continue or a save, by field; drawn at the field. */
+  /** What stops Next or a save, by field; drawn at the field. */
   errors?: TournamentFormErrors
   /** The step's scroll view and fields, so the first error scrolls into view (`useFieldScroll`). */
   scroll?: FieldScroll<TournamentFormField>
 }
 
 /** The wizard's fields that can stop Continue or a save. */
-export type TournamentFormField = 'title' | 'startDate' | 'registrationDeadline' | 'teamSize' | 'roster' | 'price'
+export type TournamentFormField = 'title' | 'startDate' | 'startTime' | 'registrationDeadline' | 'teamSize' | 'roster' | 'price'
 export type TournamentFormProblem = { step: number; field: TournamentFormField; message: string }
 export type TournamentFormErrors = Partial<Record<TournamentFormField, string>>
 /** `saved` when editing: what the tournament had, so an old date the host didn't touch never blocks the edit. */
@@ -1844,21 +1853,33 @@ export type FieldScroll<F extends string> = {
 }
 
 export type TournamentBasicsStepProps = TournamentStepProps & {
+  userId: string | null
+  recentVenues: readonly LocationValue[]
   clubs: readonly TournamentClubOption[]
   clubsLoading: boolean
   clubsError: boolean
   onRetryClubs: () => void
 }
 
-export type TournamentPreviewStepProps = {
-  draft: TournamentDraft
-  heading?: React.ReactNode
-  clubs: readonly TournamentClubOption[]
-  /** Set when editing: one Save that tells the players, and the host picker. */
+/** How it plays: what players will see, and a line per rule that opens its sheet. */
+export type TournamentPlaysStepProps = TournamentStepProps & {
+  /** Set when editing: who hosts it next. */
   edit?: TournamentEditState
+}
+
+/** One line of How it plays: what it is set to, and a tap to change it. */
+export type TournamentPlanLineProps = { title: string; sub?: string; onPress: () => void; testID: string; error?: string; errorTestID?: string }
+
+/** Publish and Save draft, or one Save when editing. */
+export type TournamentSaveButtonsProps = {
+  saving: boolean
+  /** Players who hear about an edit; null for a new tournament. */
+  telling: number | null
   onSaveDraft: () => void
   onPublish: () => void
-  saving: boolean
+  onSave: () => void
+  /** Step 1: on to How it plays. */
+  onNext?: () => void
 }
 
 // ─── Tournament Discussion ────────────────────────────────────────────────────

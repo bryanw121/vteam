@@ -19,10 +19,10 @@ const FORMS = [
   'components/host/SurfaceSection.tsx',
   'components/host/NameSection.tsx',
   'components/tournament/create/BasicsStep.tsx',
-  'components/tournament/create/FormatStep.tsx',
-  'components/tournament/create/RegistrationStep.tsx',
-  'components/tournament/create/RulesStep.tsx',
-  'components/tournament/create/PreviewStep.tsx',
+  'components/tournament/create/FeeField.tsx',
+  'components/tournament/create/PlaysStep.tsx',
+  'components/tournament/create/FormatSheet.tsx',
+  'components/tournament/create/ScoringSheet.tsx',
   'components/tournament/create/CreateBits.tsx',
 ]
 const src = (f: string) => readFileSync(join(ROOT, f), 'utf8')

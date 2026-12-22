@@ -12,11 +12,11 @@ import { cleanDate, parsePrice, priceTextProblem } from './index'
 import { fromCityWall, toCityWall } from './cityTime'
 import { TOURNAMENT_FORM_ERRORS } from '../constants/tournamentFormErrors'
 import type {
-  Tournament, TournamentDraft, TournamentFormCheck, TournamentFormProblem, TournamentFormat, TournamentFormatOption, TournamentPlayerOption, TournamentRules,
+  PhaseScoring, Tournament, TournamentDraft, TournamentFormCheck, TournamentFormProblem, TournamentFormat, TournamentFormatOption, TournamentPlayerOption, TournamentRules,
   TournamentSaveStatus, TournamentTeamWithRoster,
 } from '../types'
 
-export const TOURNAMENT_STEP_LABELS = ['Basics', 'Format', 'Registration', 'Rules', 'Preview'] as const
+export const TOURNAMENT_STEP_LABELS = ['The basics', 'How it plays'] as const
 export const TOURNAMENT_TOTAL_STEPS = TOURNAMENT_STEP_LABELS.length
 
 export const DEFAULT_TOURNAMENT_DRAFT: TournamentDraft = {
@@ -25,6 +25,7 @@ export const DEFAULT_TOURNAMENT_DRAFT: TournamentDraft = {
   location: '',
   skillLevels: [],
   startDate: null,
+  startTimeSet: false,
   registrationDeadline: null,
   description: '',
   format: 'pool_bracket',
@@ -55,18 +56,11 @@ export function newTournamentDraft(): TournamentDraft {
 }
 
 export const TOURNAMENT_FORMAT_OPTIONS: readonly TournamentFormatOption[] = [
-  { id: 'pool_bracket', icon: '👥🏆', label: 'Pool Play + Bracket', description: 'Small groups first, then knockout' },
-  { id: 'bracket',      icon: '🏆',    label: 'Bracket Only',        description: 'Single or double elimination' },
-  { id: 'pool_play',    icon: '👥',    label: 'Pool Play Only',      description: 'Everyone plays everyone in a small group' },
-  { id: 'round_robin',  icon: '🔄',    label: 'Full Round Robin',    description: 'Everyone plays everyone' },
+  { id: 'pool_bracket', label: 'Pools, then a bracket',    description: 'Everyone gets a few matches first' },
+  { id: 'bracket',      label: 'Bracket only',             description: 'Lose and you’re out' },
+  { id: 'pool_play',    label: 'Pools only',               description: 'No final' },
+  { id: 'round_robin',  label: 'Everyone plays everyone',  description: 'Best for 6 teams or fewer' },
 ]
-
-export const TOURNAMENT_FORMAT_LABELS: Record<TournamentFormat, string> = {
-  pool_bracket: 'Pool Play + Bracket',
-  bracket:      'Bracket Only',
-  pool_play:    'Pool Play Only',
-  round_robin:  'Round Robin',
-}
 
 export function formatHasBracket(format: TournamentFormat): boolean {
   return format === 'pool_bracket' || format === 'bracket'
@@ -81,12 +75,13 @@ const instant = (wall: Date) => fromCityWall(wall)
 const sameDate = (a: Date | null, b: Date | null) => (a?.getTime() ?? null) === (b?.getTime() ?? null)
 
 /**
- * Everything that stops Continue or a save, by step and field. Dates are checked for a new
+ * Everything that stops Next or a save, by step and field. Dates are checked for a new
  * tournament, and in an edit only when the host changed them: one that has started, or was saved
  * with a late deadline, can still be edited.
  */
 export function tournamentProblems(draft: TournamentDraft, check: TournamentFormCheck): TournamentFormProblem[] {
   const problems: TournamentFormProblem[] = []
+  let late = false
   const add = (step: number, field: TournamentFormProblem['field'], message: string) => { problems.push({ step, field, message }) }
   const { startDate: start, registrationDeadline: deadline } = draft
   const saved = check.saved
@@ -95,15 +90,69 @@ export function tournamentProblems(draft: TournamentDraft, check: TournamentForm
 
   if (!draft.title.trim()) add(0, 'title', TOURNAMENT_FORM_ERRORS.title)
   if (!start) add(0, 'startDate', TOURNAMENT_FORM_ERRORS.startDate)
+  else if (!draft.startTimeSet) add(0, 'startTime', TOURNAMENT_FORM_ERRORS.startTime)
   // Correcting the date of a tournament that was played is still allowed.
   else if (!saved && instant(start).getTime() <= check.nowMs) add(0, 'startDate', TOURNAMENT_FORM_ERRORS.past)
-  if (start && deadline && deadline > start && (startTouched || deadlineTouched)) add(0, 'registrationDeadline', TOURNAMENT_FORM_ERRORS.deadline)
+  if (start && draft.startTimeSet && deadline && deadline > start && (startTouched || deadlineTouched)) late = true
 
-  if (draft.teamMode === 'captains' && draft.minRosterSize > draft.maxRosterSize) add(2, 'roster', TOURNAMENT_FORM_ERRORS.roster)
-  if (draft.teamMode === 'solo' && (draft.teamSize < 2 || draft.teamSize > 9)) add(2, 'teamSize', TOURNAMENT_FORM_ERRORS.teamSize)
+  if (draft.teamMode === 'captains' && draft.minRosterSize > draft.maxRosterSize) add(0, 'roster', TOURNAMENT_FORM_ERRORS.roster)
+  if (draft.teamMode === 'solo' && (draft.teamSize < 2 || draft.teamSize > 9)) add(0, 'teamSize', TOURNAMENT_FORM_ERRORS.teamSize)
   const badPrice = priceTextProblem(draft.priceText)
-  if (badPrice) add(2, 'price', badPrice)
+  if (badPrice) add(0, 'price', badPrice)
+  if (late) add(1, 'registrationDeadline', TOURNAMENT_FORM_ERRORS.deadline)
   return problems
+}
+
+/** Scoring a tap away; anything else is "Set my own". One set is played to its own target, so both targets say it. */
+export const SCORING_PRESETS: readonly { id: string; label: string; sub: string; rules: PhaseScoring }[] = [
+  { id: 'to25', label: 'Best of 3, to 25', sub: 'Third set to 15', rules: { startingScore: 0, winningScore: 25, decidingSetScore: 15, winByMargin: 2, pointCap: null, setsToWin: 2 } },
+  { id: 'one21', label: 'One set to 21', sub: 'Quick, for many teams', rules: { startingScore: 0, winningScore: 21, decidingSetScore: 21, winByMargin: 2, pointCap: null, setsToWin: 1 } },
+  { id: 'to15', label: 'Best of 3, to 15', sub: 'Good for sand', rules: { startingScore: 0, winningScore: 15, decidingSetScore: 15, winByMargin: 2, pointCap: null, setsToWin: 2 } },
+]
+
+/** The preset these rules are, or null when the organizer set their own. */
+export function presetOf(rules: PhaseScoring): string | null {
+  return SCORING_PRESETS.find(p => (Object.keys(p.rules) as (keyof PhaseScoring)[]).every(k => p.rules[k] === rules[k]))?.id ?? null
+}
+
+/** "Best of 3, sets to 25" and "Third set to 15, win by 2": the scoring line of How it plays. */
+export function scoringLine(s: PhaseScoring, changesLater: boolean): { title: string; sub: string } {
+  const one = s.setsToWin === 1
+  return {
+    title: one ? `One set to ${s.winningScore}` : `Best of ${s.setsToWin * 2 - 1}, sets to ${s.winningScore}`,
+    sub: [
+      one ? null : `Last set to ${s.decidingSetScore}`,
+      `win by ${s.winByMargin}`,
+      s.pointCap ? `cap ${s.pointCap}` : null,
+      s.startingScore ? `start at ${s.startingScore}` : null,
+      changesLater ? 'later rounds differ' : null,
+    ].filter(Boolean).join(', ').replace(/^./, c => c.toUpperCase()),
+  }
+}
+
+/** "Pools, then a bracket" and what decides who goes on. */
+export function formatLine(d: Pick<TournamentDraft, 'format' | 'bracketType' | 'teamsAdvancePerPool' | 'thirdPlaceMatch'>): { title: string; sub: string } {
+  const out = d.bracketType === 'double' ? 'Two losses and you’re out' : 'One loss and you’re out'
+  const third = formatHasBracket(d.format) && d.bracketType === 'single' && d.thirdPlaceMatch ? ', match for third' : ''
+  const on = d.teamsAdvancePerPool === 0 ? 'Every team plays the bracket' : `Top ${d.teamsAdvancePerPool} in each pool go on`
+  const title = TOURNAMENT_FORMAT_OPTIONS.find(o => o.id === d.format)?.label ?? ''
+  return { title, sub: d.format === 'pool_bracket' ? on + third : formatHasBracket(d.format) ? out + third : d.format === 'pool_play' ? 'No final' : 'Every team meets every other' }
+}
+
+/** The evening before a start, a common time to close sign-up. */
+export function nightBefore(start: Date): Date {
+  return new Date(start.getFullYear(), start.getMonth(), start.getDate() - 1, 21, 0) // wall clock: the form's own value
+}
+
+/** A day picked for the start: it keeps the time already picked, or waits for one. */
+export function withStartDay(draft: Pick<TournamentDraft, 'startDate' | 'startTimeSet'>, day: Date): Pick<TournamentDraft, 'startDate'> {
+  const at = draft.startTimeSet && draft.startDate ? draft.startDate : null
+  return { startDate: new Date(day.getFullYear(), day.getMonth(), day.getDate(), at?.getHours() ?? 0, at?.getMinutes() ?? 0) } // wall clock: the form's own value
+}
+
+/** Fewest players on a team, keeping how many more a roster may hold. */
+export function withRoster(draft: Pick<TournamentDraft, 'minRosterSize' | 'maxRosterSize'>, min: number): Pick<TournamentDraft, 'minRosterSize' | 'maxRosterSize'> {
+  return { minRosterSize: min, maxRosterSize: Math.min(20, min + (draft.maxRosterSize - draft.minRosterSize)) }
 }
 
 /** A copy with item `i` moved one step up (-1) or down (1). */
@@ -179,6 +228,7 @@ export function draftFromTournament(t: Tournament, rules: TournamentRules | null
     location: t.location ?? '',
     skillLevels: (t.skill_levels ?? []) as TournamentDraft['skillLevels'],
     startDate: t.start_date ? toCityWall(new Date(t.start_date)) : null,
+    startTimeSet: !!t.start_date,
     registrationDeadline: t.registration_deadline ? toCityWall(new Date(t.registration_deadline)) : null,
     description: t.description ?? '',
     format: t.format,
