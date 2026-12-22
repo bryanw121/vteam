@@ -102,6 +102,8 @@ async function runAction(page, action, now) {
   }
   else if (action.tap) {
     const byId = page.getByTestId(action.tap).first()
+    // `phone`: a control only the narrow layout draws (the tournament form's Next; wide shows both steps).
+    if (action.phone && page.viewportSize().width >= 1080) return
     // `text` is the fallback for older refs that didn't have the testID yet.
     if (action.text && !(await byId.waitFor({ state: 'visible', timeout: 5000 }).then(() => true, () => false))) {
       await page.getByText(action.text, { exact: true }).first().click({ timeout: 5000 })

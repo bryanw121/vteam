@@ -2,7 +2,9 @@ import React from 'react'
 import { View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../../constants'
-import type { WhenPickerProps } from '../../types'
+import { Text } from '../ui/Text'
+import type { WhenFieldProps, WhenPickerProps } from '../../types'
+import { fieldDayLabel, fieldTimeLabel } from '../../utils/whenFields'
 import { HOST_FORM_COPY } from '../../constants/hostFormErrors'
 import { dateInputValue, earliestPick } from '../../utils/datePicker'
 import { hostStyles as styles } from './hostStyles'
@@ -65,5 +67,59 @@ export function TimePicker({ value, onChange }: WhenPickerProps) {
         }}
       />
     </div>
+  )
+}
+
+/** A box showing what is picked (or what to pick), with the browser's own control laid over it. */
+function Laid({ words, set, children }: { words: string; set: boolean; children: React.ReactNode }) {
+  return (
+    <View style={styles.box}>
+      <style>{css}</style>
+      <Text style={[styles.boxText, !set && styles.unset]}>{words}</Text>
+      <Ionicons name="chevron-down" size={16} color={theme.colors.subtext} />
+      <div className="host-day-wrap" style={{ position: 'absolute', inset: 0, borderRadius: 16 }}>{children}</div>
+    </View>
+  )
+}
+
+/** A day that may not be picked yet (a tournament's). */
+export function DayField({ value, onChange, placeholder, testID }: WhenFieldProps) {
+  return (
+    <Laid words={value ? fieldDayLabel(value) : placeholder} set={!!value}>
+      <input
+        type="date"
+        className="host-day-input"
+        data-testid={testID}
+        aria-label={placeholder}
+        min={dateInputValue(earliestPick(value))}
+        value={value ? dateInputValue(value) : ''}
+        onClick={openPicker}
+        onChange={e => {
+          const [y, m, d] = e.target.value.split('-').map(Number)
+          if (y > 2000 && m && d) onChange(new Date(y, m - 1, d))
+        }}
+      />
+    </Laid>
+  )
+}
+
+/** A time that may not be picked yet; it answers with that time on any day. */
+export function TimeField({ value, onChange, placeholder, testID }: WhenFieldProps) {
+  return (
+    <Laid words={value ? fieldTimeLabel(value) : placeholder} set={!!value}>
+      <input
+        type="time"
+        step={300}
+        className="host-day-input"
+        data-testid={testID}
+        aria-label={placeholder}
+        value={value ? `${pad(value.getHours())}:${pad(value.getMinutes())}` : ''} // wall clock: the picker's own value
+        onClick={openPicker}
+        onChange={e => {
+          const [h, min] = e.target.value.split(':').map(Number)
+          if (Number.isFinite(h) && Number.isFinite(min)) onChange(new Date(2000, 0, 1, h, min)) // wall clock: the picker's own value
+        }}
+      />
+    </Laid>
   )
 }

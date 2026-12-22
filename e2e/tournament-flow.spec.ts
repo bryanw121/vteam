@@ -45,6 +45,13 @@ async function openTab(page: Page, tab: string) {
   await press(page, `tournament-tab-${tab}`)
 }
 
+/** On to step 2; a wide window shows both steps at once, with no Next. */
+async function toHowItPlays(page: Page) {
+  const next = page.getByTestId('tournament-wizard-continue')
+  if (await next.count()) await next.click({ force: true })
+  await expect(page.getByTestId('tournament-line-format')).toBeVisible()
+}
+
 /** What the edit test writes into the description (#402). */
 const EDITED_NOTE = 'Edited by the e2e host: bring water.'
 
@@ -62,17 +69,22 @@ test.describe('Tournament flow', () => {
     const titleField = page.getByPlaceholder('e.g. Summer Slam 2026')
     await gotoReady(page, `${BASE_URL}/tournament/create`, titleField)
     // The club list loads after the form: wait for it before picking.
-    // The wizard's own club option: the desktop left rail lists the club too.
+    const clubsOnly = page.getByTestId('tournament-who-clubs')
+    await expect(clubsOnly).toBeVisible({ timeout: 20_000 })
+    await clubsOnly.click({ force: true })
+    // The form's own club option: the desktop left rail lists the club too.
     const clubOption = page.getByTestId('tournament-club-option').filter({ hasText: CLUB_NAME })
     await expect(clubOption).toBeVisible({ timeout: 20_000 })
     await titleField.fill(TOURNAMENT_TITLE)
-    // One club: picked automatically. Pick it anyway in case the account has others.
-    await clubOption.click({ force: true })
-    await page.locator('input[type="date"]').first().fill(inDays(7))
-    await page.getByText('Continue', { exact: true }).click({ force: true })
+    // "My clubs only" ticks every club of theirs, this one with them.
+    await expect(clubOption).toHaveAttribute('aria-checked', 'true')
+    await page.getByTestId('tournament-day').fill(inDays(7))
+    await page.getByTestId('tournament-time').fill('09:00')
+    await toHowItPlays(page)
 
-    await page.getByText('Bracket Only', { exact: true }).click({ force: true })
-    for (let i = 0; i < 3; i++) await page.getByText('Continue', { exact: true }).click({ force: true })
+    await press(page, 'tournament-line-format')
+    await press(page, 'tournament-format-bracket')
+    await press(page, 'tournament-sheet-done')
 
     await page.getByTestId('tournament-publish').click({ force: true })
     await expect(page).toHaveURL(/\/tournament\/[0-9a-f-]{36}$/, { timeout: 20_000 })
@@ -109,12 +121,12 @@ test.describe('Tournament flow', () => {
     test.skip(!tournamentUrl, 'needs the tournament from the previous tests')
     await gotoReady(page, tournamentUrl, page.getByTestId('tournament-edit-button'))
     await press(page, 'tournament-edit-button')
-    const description = page.getByPlaceholder('What should players know?')
+    const description = page.getByTestId('tournament-note')
     await expect(page.getByText(/^Edit tournament\.?$/).first()).toBeVisible({ timeout: 20_000 })
     // Seeded from the saved tournament, not a blank draft.
     await expect(page.getByPlaceholder('e.g. Summer Slam 2026')).toHaveValue(TOURNAMENT_TITLE, { timeout: 20_000 })
+    await toHowItPlays(page)
     await description.fill(EDITED_NOTE)
-    for (let i = 0; i < 4; i++) await page.getByText('Continue', { exact: true }).click({ force: true })
     await pressWhenEnabled(page, 'tournament-edit-save')
     await expect(page).toHaveURL(/\/tournament\/[0-9a-f-]{36}$/, { timeout: 20_000 })
     await expect(page.getByText(EDITED_NOTE).first()).toBeVisible({ timeout: 20_000 })

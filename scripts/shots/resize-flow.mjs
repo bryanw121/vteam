@@ -18,19 +18,18 @@ const box = page => page.locator('input, textarea').filter({ visible: true })
 const FORMS = {
   'new game': { path: '/host', fill: async p => { await shownById(p, 'host-title-input').fill('Friday Fives') } },
   'new club': { path: '/club/create', fill: async p => { await shownById(p, 'club-name').fill('My new club'); await p.locator('textarea').first().fill('About us') } },
-  'new tournament, step 3': {
+  // Wide shows both steps; narrowed, the one being typed in, and the other's values wait behind it.
+  'new tournament, step 2': {
+    folds: true,
     path: '/tournament/create',
     fill: async p => {
       await box(p).first().fill('Winter Cup')
-      const step = n => p.waitForFunction(n => new RegExp(`Step ${n} of`, 'i').test(document.body.innerText), n)
-      for (const next of [2, 3]) {
-        const date = p.locator('input[type="date"]').filter({ visible: true })
-        if (await date.count()) await date.first().fill('2027-02-06')
-        const place = p.getByPlaceholder(/venue|location|gym|address/i).filter({ visible: true })
-        if (await place.count()) await place.first().fill('Zilker')
-        await shownById(p, 'tournament-wizard-continue').click()
-        await step(next)
-      }
+      await shownById(p, 'tournament-day').fill('2027-02-06')
+      await shownById(p, 'tournament-time').fill('09:00')
+      // A wide window shows both steps at once, with no Next.
+      const next = shownById(p, 'tournament-wizard-continue')
+      if (await next.count()) await next.click()
+      await shownById(p, 'tournament-note').fill('Bring water')
     },
   },
   'club edit': { path: `/club/${IDS.club.eastside}`, fill: async p => { await shownById(p, 'club-edit').click(); await box(p).first().fill('Renamed club') } },
@@ -59,12 +58,16 @@ for (const [name, form] of Object.entries(FORMS).filter(([n]) => wants(n))) {
       await form.fill(page)
       await page.waitForTimeout(400)
       const before = await doing(page)
-      if (name.includes('step 3') && !/3/.test(before.step ?? '')) problem(`at ${before.step}, not step 3: the case is broken`)
+      if (name.includes('step 2') && touch && !/2/.test(before.step ?? '')) problem(`at ${before.step}, not step 2: the case is broken`)
       if (!before.values.length && !before.step) problem('nothing was typed: the case is broken')
       for (const size of sizes.slice(1)) {
         await page.setViewportSize(size)
         await settle(page)
         const after = await doing(page)
+        if (form.folds && !touch && size.width < sizes[0].width) {
+          if (after.step !== 'Step 2' || !after.values.includes('Bring water')) problem(`at ${size.width} px it shows ${after.step} with ${JSON.stringify(after.values)}, not the step being typed in`)
+          continue
+        }
         for (const k of Object.keys(before)) if (JSON.stringify(before[k]) !== JSON.stringify(after[k])) problem(`at ${size.width} px the ${k} went from ${JSON.stringify(before[k])} to ${JSON.stringify(after[k])}`)
       }
     }, { touch })

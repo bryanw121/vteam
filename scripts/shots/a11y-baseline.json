@@ -363,18 +363,6 @@
     "mobile": {},
     "desktop": {}
   },
-  "tournament-edit-registration": {
-    "mobile": {},
-    "desktop": {}
-  },
-  "tournament-edit-registration-solo": {
-    "mobile": {},
-    "desktop": {}
-  },
-  "tournament-edit-rules": {
-    "mobile": {},
-    "desktop": {}
-  },
   "tournament-edit-save": {
     "mobile": {},
     "desktop": {}
@@ -440,6 +428,22 @@
     "desktop": {}
   },
   "welcome-position": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit-solo": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit-scoring": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit-closes": {
+    "mobile": {},
+    "desktop": {}
+  },
+  "tournament-edit-levels": {
     "mobile": {},
     "desktop": {}
   }
