@@ -81,8 +81,8 @@ describe('what Google may list', () => {
   })
 
   it('one address each: the home page and the fixed pages name theirs', () => {
-    expect(headersFor('/').link).toBe('<https://vteamvolleyball.com/>; rel="canonical"')
-    expect(headersFor('/privacy').link).toBe('<https://vteamvolleyball.com/privacy>; rel="canonical"')
+    expect(headersFor('/').link).toBe('<https://www.vteamvolleyball.com/>; rel="canonical"')
+    expect(headersFor('/privacy').link).toBe('<https://www.vteamvolleyball.com/privacy>; rel="canonical"')
     expect(headersFor('/chat').link).toBeUndefined()
     // A shared game's link (/?session=) has its own canonical, from api/outside-page.ts.
     const home = routes.find(r => r.src === '/' && r.headers?.link)!
@@ -90,7 +90,7 @@ describe('what Google may list', () => {
   })
 
   it('robots.txt points at the sitemap, which vercel.json serves', () => {
-    expect(readFileSync(join(__dirname, '..', 'public', 'robots.txt'), 'utf8')).toContain('Sitemap: https://vteamvolleyball.com/sitemap.xml')
+    expect(readFileSync(join(__dirname, '..', 'public', 'robots.txt'), 'utf8')).toContain('Sitemap: https://www.vteamvolleyball.com/sitemap.xml')
     expect(routes.find(r => r.dest === '/api/sitemap')!.src).toBe('/sitemap\\.xml')
     expect(existsSync(join(__dirname, '..', 'public', 'sitemap.xml'))).toBe(false) // the function's, not a stale file
   })
@@ -101,7 +101,7 @@ describe('GET /sitemap.xml', () => {
     answer([{ id: 'a', region: 'austin', venue: 'The Crossover' }, { id: 'b', region: 'austin', venue: 'The Crossover' }, { id: 'c', region: 'nowhere', venue: 'X' }])
     const res = await call(sitemap)
     const locs = [...res.body.matchAll(/<loc>([^<]*)<\/loc>/g)].map(m => m[1])
-    expect(locs).toEqual([...SITEMAP_PATHS.map(p => `https://vteamvolleyball.com${p}`), 'https://vteamvolleyball.com/place/austin/crossover'])
+    expect(locs).toEqual([...SITEMAP_PATHS.map(p => `https://www.vteamvolleyball.com${p}`), 'https://www.vteamvolleyball.com/place/austin/crossover'])
     for (const l of locs) expect(noindex(new URL(l).pathname)).toBe(false)
   })
 
@@ -118,7 +118,7 @@ describe('a page’s own tags', () => {
   it('/tournaments and /leagues get their title, description and canonical', async () => {
     const res = await call(outsidePage, { list: 'leagues' })
     expect(res.body).toMatch(/<title>Volleyball leagues in /)
-    expect(res.body).toContain('<link rel="canonical" href="https://vteamvolleyball.com/leagues"/>')
+    expect(res.body).toContain('<link rel="canonical" href="https://www.vteamvolleyball.com/leagues"/>')
     expect(res.body).not.toContain('Home words')
   })
 
@@ -126,7 +126,7 @@ describe('a page’s own tags', () => {
     answer([{ venue: 'The Crossover', city: 'Cedar Park', title: 'Open play' }])
     const on = await call(outsidePage, { region: 'austin', place: 'crossover' })
     expect(on.body).toContain('<title>Volleyball at The Crossover, Cedar Park</title>')
-    expect(on.body).toContain('<link rel="canonical" href="https://vteamvolleyball.com/place/austin/crossover"/>')
+    expect(on.body).toContain('<link rel="canonical" href="https://www.vteamvolleyball.com/place/austin/crossover"/>')
     answer([])
     expect((await call(outsidePage, { region: 'austin', place: 'crossover' })).body).toContain('<meta name="robots" content="noindex"/>')
     answer([], 503)

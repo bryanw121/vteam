@@ -146,7 +146,13 @@ async function gh(path, token) {
 
 /** Whether search engines get what they should (constants/seo.ts, vercel.json). */
 export function judgeSearch({ robots, map, home, person }) {
+  // Where the site really answers, after redirects. Dec 22 2026: vteamvolleyball.com redirects to
+  // www, and the canonicals and sitemap named the address that redirects.
+  const origin = new URL(home.url).origin
+  const named = [...home.link.matchAll(/<(https?:[^>]+)>/g), ...map.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).origin)
+  const redirects = named.find(o => o !== origin)
   const wrong = [
+    redirects && `Google is told ${redirects}, but the site answers at ${origin}`,
     !/^Sitemap: /m.test(robots.text) && 'robots.txt names no sitemap',
     !/<urlset/.test(map.text) && `sitemap.xml isn't a sitemap (HTTP ${map.status})`,
     /noindex/.test(home.robots) && 'the home page says noindex',
@@ -247,7 +253,7 @@ async function httpChecks(site) {
   try {
     const [robots, map, home, person] = await Promise.all(['/robots.txt', '/sitemap.xml', '/', '/profile/x'].map(async p => {
       const r = await fetch(`${site}${p}`, { signal: AbortSignal.timeout(20_000) })
-      return { status: r.status, robots: r.headers.get('x-robots-tag') ?? '', link: r.headers.get('link') ?? '', text: await r.text() }
+      return { url: r.url, status: r.status, robots: r.headers.get('x-robots-tag') ?? '', link: r.headers.get('link') ?? '', text: await r.text() }
     }))
     results.push({ name: 'Google can read the site', ...judgeSearch({ robots, map, home, person }) })
   } catch (e) {

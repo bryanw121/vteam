@@ -1,6 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
-import { SITEMAP_PATHS } from '../constants/seo'
-import { DEFAULT_WEB_ORIGIN } from '../constants/share'
+import { SEARCH_ORIGIN, SITEMAP_PATHS } from '../constants/seo'
 import { routes } from '../utils/routes'
 import { supabaseRestConfig } from './_lib/eventPreview'
 import { fetchPlaces } from './_lib/outsidePreview'
@@ -31,7 +30,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       console.error('sitemap: could not read the places', err)
     }
   }
-  const urls = paths.map(p => `<url><loc>${escapeHtml(DEFAULT_WEB_ORIGIN + p)}</loc></url>`).join('\n')
+  const urls = paths.map(p => `<url><loc>${escapeHtml(SEARCH_ORIGIN + p)}</loc></url>`).join('\n')
   res.setHeader('content-type', 'application/xml; charset=utf-8')
   res.setHeader('cache-control', cache)
   res.status(200).send(req.method === 'HEAD' ? '' : `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`)

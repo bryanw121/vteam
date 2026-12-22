@@ -2,6 +2,7 @@ import { readFile } from 'fs/promises'
 import { join } from 'path'
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { APP_NAME } from '../constants/copy'
+import { SEARCH_ORIGIN } from '../constants/seo'
 import { DEFAULT_WEB_ORIGIN } from '../constants/share'
 import { buildEventMeta, GENERIC_PREVIEW } from '../utils/eventShare'
 import type { EventPreviewMeta, EventSeed } from '../types'
@@ -100,7 +101,7 @@ export function previewHeadTags(meta: EventPreviewMeta, pageUrl: string, imageUr
     `<title>${e(meta.title)}</title>`,
     name('description', meta.description),
     ...(seo.noindex ? [name('robots', 'noindex')] : []),
-    ...(seo.canonicalPath && !seo.noindex ? [`<link rel="canonical" href="${e(DEFAULT_WEB_ORIGIN + seo.canonicalPath)}"/>`] : []),
+    ...(seo.canonicalPath && !seo.noindex ? [`<link rel="canonical" href="${e(SEARCH_ORIGIN + seo.canonicalPath)}"/>`] : []),
     prop('og:site_name', APP_NAME),
     prop('og:type', 'website'),
     prop('og:title', meta.title),

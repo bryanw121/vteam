@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://vteamvolleyball.com/sitemap.xml
+Sitemap: https://www.vteamvolleyball.com/sitemap.xml
