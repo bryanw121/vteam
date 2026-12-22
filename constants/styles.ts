@@ -1047,9 +1047,13 @@ export const shared = StyleSheet.create({
     padding: spacing.xl,
     width: 320,
     maxWidth: '92%',
+    flexShrink: 1,
     gap: spacing.md,
     zIndex: 1,
   },
+  /** What a dialog asks scrolls when it's too tall; its buttons stay (big text, a small phone, the keyboard up). */
+  dialogBodyScroll:   { flexGrow: 0, flexShrink: 1 },
+  dialogBodyContent:  { gap: spacing.md },
   dialogTitle:   { fontSize: font.size.lg, fontWeight: font.weight.semibold, color: colors.text },
   dialogBody:    { fontSize: font.size.sm, color: colors.subtext },
   dialogActions: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.xs },
@@ -1067,6 +1071,14 @@ export const shared = StyleSheet.create({
     padding: spacing.lg,
     ...theme.shadow.sheet,
   },
+  /** A tall sheet stops under the dimmed strip (`sheetScrimTap`'s minHeight) and its body scrolls. */
+  sheetCardFits:    { flexShrink: 1, paddingBottom: 0 },
+  /** Edge to edge, so rows that reach the sheet's edges aren't cut by the scroller. */
+  sheetBody:        { flexGrow: 0, flexShrink: 1, marginHorizontal: -spacing.lg },
+  sheetBodyContent: { paddingHorizontal: spacing.lg },
+  /** Under a title the scroller starts where the title's margin does, so a first line pulled up to it (the leave sheet's) isn't cut. */
+  sheetBodyTitled:        { marginTop: -spacing.md },
+  sheetBodyContentTitled: { paddingTop: spacing.md },
   /** Wide web: the same sheet as a centred dialog (BottomSheet). */
   sheetDialogRoot:     { flex: 1, alignItems: 'center', justifyContent: 'center', padding: spacing.lg },
   sheetDialogBackdrop: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, backgroundColor: colors.overlay },

@@ -225,7 +225,8 @@ describe('BottomSheet', () => {
     )
     expect(screen.getByText('Add Prize')).toBeTruthy()
     expect(screen.getByText('form')).toBeTruthy()
-    expect(flat(screen.getByTestId('bottom-sheet')).paddingBottom).toBe(34 + theme.spacing.lg)
+    // The body scrolls (Dec 21 2026), so the inset is the end of what scrolls.
+    expect(StyleSheet.flatten(screen.getByTestId('bottom-sheet-body').props.contentContainerStyle).paddingBottom).toBe(34 + theme.spacing.lg)
     fireEvent.press(screen.getByTestId('bottom-sheet-backdrop'))
     expect(onDismiss).toHaveBeenCalledTimes(1)
   })

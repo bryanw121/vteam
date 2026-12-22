@@ -35,7 +35,7 @@ jest.mock('../lib/sentry', () => ({ Sentry: { addBreadcrumb: jest.fn(), captureE
 jest.mock('../lib/toast', () => ({ toast: { show: jest.fn(), error: jest.fn() } }))
 jest.mock('../contexts/session', () => ({ useSession: () => ({ userId: 'me', isGuest: false, loading: false }) }))
 jest.mock('../contexts/tabs', () => ({ useTabsShell: () => ({ tabBarHeight: 0 }) }))
-jest.mock('../utils/pushAskPlatform', () => ({ enablePush: jest.fn() }))
+jest.mock('../utils/pushAskPlatform', () => ({ enablePush: jest.fn(), getPushState: async () => 'on' }))
 jest.mock('../hooks/useMyProfile', () => ({
   useMyProfile: () => ({ profile: { id: 'me', notification_prefs: {} }, isLoading: false, error: null, refetch: jest.fn(), updateProfile: jest.fn() }),
 }))

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { phoneSettingsAction } from '../../lib/phoneSettings'
 import { Platform } from 'react-native'
 import { setClubMediaPath } from './api'
 import { toast } from '../../lib/toast'
@@ -77,7 +78,7 @@ export function useClubMedia(club: ClubWithDetails | null, onSaved: () => void) 
       const Picker = await loadImagePicker()
       const permission = await Picker.requestMediaLibraryPermissionsAsync()
       if (!permission.granted) {
-        toast.show({ title: 'Photo access needed', message: 'Allow access to your photo library.', variant: 'warning' })
+        toast.show({ title: 'Photo access needed', message: 'Allow access to your photo library.', variant: 'warning', action: phoneSettingsAction() })
         return
       }
       const result = await Picker.launchImageLibraryAsync({

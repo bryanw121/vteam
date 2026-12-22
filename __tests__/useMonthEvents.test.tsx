@@ -379,7 +379,7 @@ describe('useMonthEvents with get_feed_span', () => {
     expect(previewRpcCalls()).toHaveLength(0)
 
     const args = feedRpcCalls()[0].args
-    expect(args.p_start).toBe(new Date(Number(NEXT_MONTH.slice(0, 4)), Number(NEXT_MONTH.slice(5)) - 1, 1).toISOString())
+    expect(args.p_start).toBe(new Date(Number(NEXT_MONTH.slice(0, 4)), Number(NEXT_MONTH.slice(5)) - 1, 0).toISOString())
     expect(typeof args.p_end).toBe('string')
     expect(Date.parse(args.p_external_updated_since as string)).toBeLessThan(Date.now() - 11 * 60 * 60 * 1000)
 

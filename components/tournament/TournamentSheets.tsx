@@ -107,7 +107,7 @@ export function PickTeamSheet({ visible, title, subtitle, teams, onPick, onDismi
   return (
     <BottomSheet visible={visible} onDismiss={onDismiss} title={title}>
       <Text style={{ fontSize: theme.font.size.smd, color: theme.colors.subtext, marginBottom: 16 }}>{subtitle}</Text>
-      <ScrollView style={{ maxHeight: height * 0.45 }}>
+      <ScrollView style={{ maxHeight: height * 0.45 }} nestedScrollEnabled keyboardShouldPersistTaps="handled">
         {teams.map(t => (
           <TouchableOpacity
             key={t.id}

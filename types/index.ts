@@ -2156,6 +2156,21 @@ export type BottomSheetProps = {
   accessibilityLabel?: string
 }
 
+/** Settings → Notifications in the apps: what the player chose and what the phone allows (`usePushState`). */
+export type PhonePushCardProps = {
+  wanted: boolean
+  phone: WebPushState | null
+  disabled: boolean
+  onChange: (on: boolean) => void
+  onOpenSettings: () => void
+}
+
+export type KeyboardSpaceProps = {
+  children?: import('react').ReactNode
+  /** The page ends in a box that stays at the bottom (a comment box): lift it on iPhone too. */
+  pinned?: boolean
+}
+
 export type ScreenContainerProps = {
   children?: import('react').ReactNode
   /** Max content width on wide web. Default 960. */

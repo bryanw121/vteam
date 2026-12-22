@@ -12,7 +12,7 @@ on:
   workflow_dispatch:
     inputs:
       flow:
-        description: 'Only this flow, by the start of its name (02). Empty runs them all.'
+        description: 'Only this flow, by the start of its name (02, 08). Empty runs them all.'
         default: ''
       times:
         description: 'How many times to run it on the one build, to catch a flow that fails now and then'
@@ -44,7 +44,7 @@ jobs:
   app:
     name: Build and run the flows (simulator)
     runs-on: macos-26
-    timeout-minutes: 90
+    timeout-minutes: 110
     env:
       E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
       E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
@@ -56,6 +56,8 @@ jobs:
       MAESTRO_DRIVER_STARTUP_TIMEOUT: '480000'
       ONLY_FLOW: ${{ inputs.flow }}
       TIMES: ${{ inputs.times || '1' }}
+      # e2e/android/flows-new: not proved on a device yet, so never on a PR.
+      NEW_FLOWS: ${{ github.event_name != 'pull_request' && '1' || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

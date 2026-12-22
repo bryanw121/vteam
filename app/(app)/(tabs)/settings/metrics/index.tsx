@@ -1,7 +1,7 @@
 import { ScrollView, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Text } from '../../../../../components/ui/Text'
-import { EmptyState, ScreenContainer, Spinner } from '../../../../../components/ui'
+import { EmptyState, KeyboardSpace, ScreenContainer, Spinner } from '../../../../../components/ui'
 import { MetricsTabs } from '../../../../../components/metrics/MetricsTabs'
 import { ReportsPanel } from '../../../../../components/metrics/ReportsPanel'
 import { RefundsPanel } from '../../../../../components/metrics/RefundsPanel'
@@ -49,30 +49,32 @@ export default function AdminMetricsScreen() {
 
   return (
     <View style={shared.screen}>
-      <ScrollView
-        contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: tabBarHeight + theme.spacing.xl }]}
-        automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
-      >
-        <ScreenContainer>
-          {!checked ? (
-            <View style={shared.screenStateCenter}><Spinner label="Checking access" /></View>
-          ) : !isAdmin ? (
-            <EmptyState icon="lock-closed-outline" title="Admins only" body={`Usage metrics are only available to ${APP_NAME} admins.`} />
-          ) : (
-            <View style={{ gap: theme.spacing.md }}>
-              <Text style={[shared.caption, { marginTop: -theme.spacing.xs }]}>Admins only · America/Chicago days</Text>
-              <MetricsTabs active={tab} onChange={changeTab} />
-              {tab === 'overview' && <OverviewTab onOpenLive={() => changeTab('live')} />}
-              {tab === 'live' && <LiveTab onOpenPerson={openPerson} />}
-              {tab === 'people' && <PeopleTab onOpenPerson={openPerson} />}
-              {tab === 'retention' && <RetentionTab />}
-              {tab === 'search' && <SearchTab />}
-              {tab === 'refunds' && <RefundsTab onOpenPerson={openPerson} />}
-              {tab === 'reports' && <ReportsTab onOpenProfile={id => router.push(routes.profileOf(id))} />}
-            </View>
-          )}
-        </ScreenContainer>
-      </ScrollView>
+      <KeyboardSpace>
+        <ScrollView
+          contentContainerStyle={[shared.scrollContentSubpage, { paddingBottom: tabBarHeight + theme.spacing.xl }]}
+          automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+        >
+          <ScreenContainer>
+            {!checked ? (
+              <View style={shared.screenStateCenter}><Spinner label="Checking access" /></View>
+            ) : !isAdmin ? (
+              <EmptyState icon="lock-closed-outline" title="Admins only" body={`Usage metrics are only available to ${APP_NAME} admins.`} />
+            ) : (
+              <View style={{ gap: theme.spacing.md }}>
+                <Text style={[shared.caption, { marginTop: -theme.spacing.xs }]}>Admins only · America/Chicago days</Text>
+                <MetricsTabs active={tab} onChange={changeTab} />
+                {tab === 'overview' && <OverviewTab onOpenLive={() => changeTab('live')} />}
+                {tab === 'live' && <LiveTab onOpenPerson={openPerson} />}
+                {tab === 'people' && <PeopleTab onOpenPerson={openPerson} />}
+                {tab === 'retention' && <RetentionTab />}
+                {tab === 'search' && <SearchTab />}
+                {tab === 'refunds' && <RefundsTab onOpenPerson={openPerson} />}
+                {tab === 'reports' && <ReportsTab onOpenProfile={id => router.push(routes.profileOf(id))} />}
+              </View>
+            )}
+          </ScreenContainer>
+        </ScrollView>
+      </KeyboardSpace>
     </View>
   )
 }

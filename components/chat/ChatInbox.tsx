@@ -11,7 +11,7 @@ import { lastMessagePreview, timeAgo } from '../../utils/chatUtils'
 import { profileAvatarSmallUri, profileDisplayName } from '../../utils'
 import { searchMembers } from '../../lib/memberSearch'
 import type { ChatInboxProps, ConversationRow, Profile } from '../../types'
-import { EmptyState, ScreenHeader, ScreenState, useConfirmDialog } from '../ui'
+import { EmptyState, KeyboardSpace, ScreenHeader, ScreenState, useConfirmDialog } from '../ui'
 import { DELETED_USER_LABEL } from '../../constants/copy'
 import { Spinner } from '../ui/Spinner'
 import { ClubChatTile, ConversationListRow } from './ChatListParts'
@@ -98,49 +98,52 @@ function NewDMModal({ visible, onDismiss, onSelect, silencedUserIds, myId }: {
             <Spinner color={theme.colors.primaryText} />
           </View>
         ) : (
-          <FlatList
-            data={results.filter(p => !silencedUserIds.has(p.id))}
-            keyExtractor={p => p.id}
-            renderItem={({ item }) => {
-              const name = profileDisplayName(item)
-              return (
-                <TouchableOpacity
-                  onPress={() => {
-                    handleDismiss()
-                    onSelect(item.id)
-                  }}
-                  style={{
-                    flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md,
-                    paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md,
-                    borderBottomWidth: 1, borderBottomColor: theme.colors.border,
-                  }}
-                >
-                  <View style={{
-                    width: 44, height: 44, borderRadius: 22,
-                    backgroundColor: theme.colors.border,
-                    alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
-                  }}>
-                    {profileAvatarSmallUri(item.avatar_url, 120) ? (
-                      <Image source={{ uri: profileAvatarSmallUri(item.avatar_url, 120)! }} style={{ width: 44, height: 44 }} contentFit="cover" transition={150} />
-                    ) : (
-                      <Ionicons name="person" size={22} color={theme.colors.subtext} />
-                    )}
-                  </View>
-                  <View>
-                    <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.medium, color: theme.colors.text }}>
-                      {name}
-                    </Text>
-                    <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>@{item.username}</Text>
-                  </View>
-                </TouchableOpacity>
-              )
-            }}
-            ListEmptyComponent={(query.trim() ? (
-              <Text style={[shared.caption, { textAlign: 'center', padding: theme.spacing.xl }]}>
-                No users found
-              </Text>
-            ) : null) ?? undefined}
-          />
+          <KeyboardSpace>
+            <FlatList
+              keyboardShouldPersistTaps="handled"
+              data={results.filter(p => !silencedUserIds.has(p.id))}
+              keyExtractor={p => p.id}
+              renderItem={({ item }) => {
+                const name = profileDisplayName(item)
+                return (
+                  <TouchableOpacity
+                    onPress={() => {
+                      handleDismiss()
+                      onSelect(item.id)
+                    }}
+                    style={{
+                      flexDirection: 'row', alignItems: 'center', gap: theme.spacing.md,
+                      paddingHorizontal: theme.spacing.lg, paddingVertical: theme.spacing.md,
+                      borderBottomWidth: 1, borderBottomColor: theme.colors.border,
+                    }}
+                  >
+                    <View style={{
+                      width: 44, height: 44, borderRadius: 22,
+                      backgroundColor: theme.colors.border,
+                      alignItems: 'center', justifyContent: 'center', overflow: 'hidden',
+                    }}>
+                      {profileAvatarSmallUri(item.avatar_url, 120) ? (
+                        <Image source={{ uri: profileAvatarSmallUri(item.avatar_url, 120)! }} style={{ width: 44, height: 44 }} contentFit="cover" transition={150} />
+                      ) : (
+                        <Ionicons name="person" size={22} color={theme.colors.subtext} />
+                      )}
+                    </View>
+                    <View>
+                      <Text style={{ fontSize: theme.font.size.md, fontWeight: theme.font.weight.medium, color: theme.colors.text }}>
+                        {name}
+                      </Text>
+                      <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>@{item.username}</Text>
+                    </View>
+                  </TouchableOpacity>
+                )
+              }}
+              ListEmptyComponent={(query.trim() ? (
+                <Text style={[shared.caption, { textAlign: 'center', padding: theme.spacing.xl }]}>
+                  No users found
+                </Text>
+              ) : null) ?? undefined}
+            />
+          </KeyboardSpace>
         )}
       </View>
     </Modal>
@@ -213,7 +216,7 @@ export function ChatInbox({ myId, inbox, bottomInset = 0, pane = false, openId =
       {clubChats.length > 0 && (
         <>
           <Text style={styles.section} accessibilityRole="header">Club chats</Text>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles} testID="club-chats">
+          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} contentContainerStyle={styles.tiles} testID="club-chats">
             {clubChats.map(r => <ClubChatTile key={r.conversation_id} {...rowProps(r)} />)}
           </ScrollView>
         </>
@@ -266,6 +269,7 @@ export function ChatInbox({ myId, inbox, bottomInset = 0, pane = false, openId =
         onRetry={() => void refresh()}
       >
         <FlatList
+          keyboardShouldPersistTaps="handled"
           data={directChats}
           keyExtractor={r => r.conversation_id}
           renderItem={({ item }) => <ConversationListRow {...rowProps(item)} selected={item.conversation_id === openId} />}

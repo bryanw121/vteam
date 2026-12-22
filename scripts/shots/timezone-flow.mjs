@@ -48,6 +48,24 @@ async function readTimes(page) {
   })
 }
 
+/**
+ * The feed once it has stopped growing: late in a month the next month's games arrive after the first
+ * cards, and a visit read between the two looked like a different set of times (Dec 22 2026).
+ */
+async function settledTimes(page) {
+  let last = ''
+  let steady = 0
+  for (let i = 0; i < 40; i++) {
+    await page.waitForTimeout(400)
+    const feed = await readTimes(page)
+    const now = JSON.stringify(feed)
+    steady = now === last ? steady + 1 : 0
+    last = now
+    if (steady >= 5) return feed
+  }
+  throw new Error('Events never stopped changing')
+}
+
 async function visit(viewport, zone) {
   const context = await browser.newContext({ ...VIEWPORTS[viewport], locale: 'en-US', timezoneId: zone, reducedMotion: 'reduce', serviceWorkers: 'block' })
   await context.clock.install({ time: now.getTime() })
@@ -55,8 +73,7 @@ async function visit(viewport, zone) {
   await installSupabaseMock(page, { now, signedIn: true, seenIds, relationships })
   await page.goto(`${server.url}/`, { waitUntil: 'load' })
   await page.getByTestId('event-card-time').first().waitFor({ timeout: 20000 })
-  await page.waitForTimeout(800)
-  const feed = await readTimes(page)
+  const feed = await settledTimes(page)
   await page.goto(`${server.url}/event/${EVENT}`, { waitUntil: 'load' })
   const hero = page.getByTestId('event-hero-time').first()
   await hero.waitFor({ timeout: 20000 })
@@ -70,7 +87,7 @@ function differences(base, got) {
   for (const key of ['cards', 'rail', 'days']) {
     const a = base.feed[key].join(' | ')
     const b = got.feed[key].join(' | ')
-    if (a !== b) out.push(`${key}: Chicago "${a.slice(0, 160)}" vs "${b.slice(0, 160)}"`)
+    if (a !== b) out.push(`${key} (${base.feed[key].length} vs ${got.feed[key].length}): Chicago "${a.slice(0, 160)}" vs "${b.slice(0, 160)}"`)
   }
   if (base.eventTime !== got.eventTime) out.push(`game page time: Chicago "${base.eventTime}" vs "${got.eventTime}"`)
   return out

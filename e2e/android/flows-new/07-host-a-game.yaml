@@ -1,0 +1,45 @@
+# Hosting from the phone: Host > Open Play, a title, Publish. Red on Android until the date field stops
+# opening its dialogs by itself (Dec 21 2026 audit). The game is titled like the fixture, so
+# e2e/android/fixture.mjs and e2e/sweep.mjs delete it.
+appId: com.vteamvolleyball.app
+name: Host a game
+tags: [signed-in]
+---
+- launchApp:
+    clearState: true
+- runFlow: ../flows/_ready.yaml
+- tapOn:
+    id: header-sign-in
+- runFlow: ../flows/_sign-in.yaml
+- runFlow: ../flows/_ready.yaml
+- tapOn:
+    id: create-menu-button
+- extendedWaitUntil:
+    visible:
+      id: create-menu-vteam-open-play
+    timeout: 15000
+- tapOn:
+    id: create-menu-vteam-open-play
+- extendedWaitUntil:
+    visible:
+      id: host-title-input
+    timeout: 30000
+# No dialog opens by itself.
+- assertNotVisible: "Cancel"
+- tapOn:
+    id: host-title-input
+- inputText: "[e2e maestro] Android hosted game"
+- assertNotVisible: "Cancel"
+- takeScreenshot: host-form
+# The last field and Publish can be reached with the keyboard still up.
+- scrollUntilVisible:
+    element:
+      id: host-submit
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: host-submit
+- extendedWaitUntil:
+    visible: ".*Game created.*"
+    timeout: 30000
+- takeScreenshot: host-saved

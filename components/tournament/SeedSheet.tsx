@@ -50,7 +50,7 @@ export function SeedSheet({ visible, teams, busy, onDismiss, onSave }: Props) {
       <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.smd, color: theme.colors.subtext, marginBottom: theme.spacing.md }}>
         Strongest team first. Seeds spread the top teams across pools and give the top seeds any first-round byes.
       </Text>
-      <ScrollView style={{ maxHeight: height * 0.5 }} contentContainerStyle={{ gap: theme.spacing.xs }}>
+      <ScrollView nestedScrollEnabled style={{ maxHeight: height * 0.5 }} contentContainerStyle={{ gap: theme.spacing.xs }}>
         {order.map((id, i) => (
           <View key={id} style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, paddingVertical: 4 }}>
             <Text style={{ width: 28, fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: theme.colors.subtext }}>{i + 1}</Text>

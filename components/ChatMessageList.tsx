@@ -12,13 +12,15 @@ const keyOf = (m: MessageWithDetails) => m.id
  * virtualized and bottom-anchored for free. Web uses react-virtuoso
  * (`ChatMessageList.web.tsx`).
  */
-export function ChatMessageList({ messages, renderMessage, hasMore, onLoadMore, refreshing, onRefresh }: ChatMessageListProps) {
+export function ChatMessageList({ messages, renderMessage, hasMore, onLoadMore, refreshing, onRefresh, onUserDrag }: ChatMessageListProps) {
   return (
     <FlatList
       data={messages}
       keyExtractor={keyOf}
       renderItem={({ item }) => renderMessage(item)}
       inverted
+      onScrollBeginDrag={onUserDrag}
+      keyboardShouldPersistTaps="handled"
       contentContainerStyle={{ paddingVertical: theme.spacing.md }}
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={onRefresh} tintColor={theme.colors.primary} />}
       onEndReached={hasMore ? onLoadMore : undefined}

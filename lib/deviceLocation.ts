@@ -20,9 +20,9 @@ export async function deviceRegion({ ask }: { ask: boolean }): Promise<DeviceReg
     const current = await Location.getForegroundPermissionsAsync()
     let granted = current.granted
     if (!granted) {
-      if (!ask || !current.canAskAgain) return { kind: ask ? 'denied' : 'unavailable' }
+      if (!ask || !current.canAskAgain) return ask ? { kind: 'denied', refused: true } : { kind: 'unavailable' }
       granted = (await Location.requestForegroundPermissionsAsync()).granted
-      if (!granted) return { kind: 'denied' }
+      if (!granted) return { kind: 'denied', refused: true }
     }
     const pos = await Promise.race([
       Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low }),

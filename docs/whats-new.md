@@ -7,6 +7,10 @@ What's new to try:
 - Fixed: tournament fees like $5.50 save exactly as you type them, and a repeating game keeps every date.
 - Fixed on Android: pick a game's date and time with two clear buttons.
 - Joining a paid game? The price stays in view through sign-up.
+- Long pop-ups, like a poll with many choices, now scroll on small phones.
+- The keyboard no longer covers what you're typing, or the Add button when you bring a +1.
+- Search results and Invite buttons work on the first tap.
+- Notifications off on your phone? Settings now says so and takes you there.
 - Chat on a computer: all your chats on the left, the open one in the middle.
 - Outside games show how far away they are and what they cost as their own tags, easier to read at a glance.
 - No signal at the gym? Your games and tournaments still open, marked with how old the copy is. Buttons that need a connection say so, and what you typed stays in view.
@@ -23,12 +27,9 @@ What's new to try:
 - Hateful slurs and explicit words can't be posted anywhere in VTeam. If something you write has one, you'll be told so you can change it.
 - Cheers: after you pick people, a bar shows how many cheers aren't sent yet, with a button back to the cheers screen to send them.
 - Games near you: the first time you open the app it asks for your location (only while the app is open) and shows games in the nearest city. Say no and it still picks a city for you. Pick a city yourself and it stays.
-- Filter Events by club or host. Your filters are saved for next time.
-- Every time is shown on the city's clock, with "your time" added when your phone is somewhere else.
 - Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
 - Share a game with friends on vteam: tap Share on a game, pick people or a club chat, and they get the game in chat with a Join button. Texting someone not on vteam is still one tap below.
 
 Tell us if anything looks off: Profile > Help & feedback.
 - Tournament pages look like game pages now: a cover, the key facts at the top, when and where with directions, and once it's over, the podium and how your team did.
-- Paying on a host's Squarespace site doesn't put you in a game by itself anymore: join the game in VTeam first, then pay. Hosts see store payments from people who didn't join under Payments.
 - Every game says its day: Search, Games I played, Games I host and club pages group games under the day, like Events. Games that are over say who went instead of spots left.
