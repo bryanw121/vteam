@@ -1,11 +1,21 @@
-import type { AccountDeletionPlan } from '../types'
+import type { AccountDeletionPlan, CreditsLost, StoreCreditHolder } from '../types'
 
 /** Must match REAUTH_MAX_AGE_SECONDS in supabase/functions/_shared/accountDeletion.ts (the server decides). */
 export const REAUTH_MAX_AGE_SECONDS = 10 * 60
 
 /** True when deleting the account deletes or hands over nothing beyond the person's own data. */
-export function deletionPlanIsEmpty(plan: Pick<AccountDeletionPlan, 'clubs' | 'tournaments' | 'events' | 'past_events_kept'>): boolean {
-  return plan.clubs.length === 0 && plan.tournaments.length === 0 && plan.events.length === 0 && plan.past_events_kept === 0
+export function deletionPlanIsEmpty(plan: Pick<AccountDeletionPlan, 'clubs' | 'tournaments' | 'events' | 'past_events_kept' | 'credits_lost'>): boolean {
+  return !plan.credits_lost?.credits && plan.clubs.length === 0 && plan.tournaments.length === 0 && plan.events.length === 0 && plan.past_events_kept === 0
+}
+
+/** Everyone holding unused credits across the account's stores; a player with credits at two counts once. */
+export function creditsLost(holders: Pick<StoreCreditHolder, 'user_id' | 'credits'>[]): CreditsLost {
+  return { players: new Set(holders.map(h => h.user_id)).size, credits: holders.reduce((n, h) => n + h.credits, 0) }
+}
+
+/** "3 players still have 5 unused credits with you." */
+export function creditsLostText({ players, credits }: CreditsLost): string {
+  return `${players} ${players === 1 ? 'player still has' : 'players still have'} ${credits} unused ${credits === 1 ? 'credit' : 'credits'} with you.`
 }
 
 /**

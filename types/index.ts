@@ -2859,7 +2859,6 @@ export type SessionLinkNotice =
   | Exclude<SessionLinkDecision, { action: 'open' }>
   | { action: 'confirm'; kind: 'blocked' }
 
-export type CreateMenuSectionKey = 'vteam' | 'venue'
 
 // ─── Usage metrics (lib/analytics.ts) ─────────────────────────────────────────
 
@@ -2923,6 +2922,9 @@ export type AccountDeletionSuccessor = Pick<Profile, 'id' | 'username' | 'first_
  * What deleting the signed-in account does, from `get_account_deletion_preview()`
  * (the same plan `prepare_account_deletion` then carries out).
  */
+/** How many players hold how many unused open play credits. */
+export type CreditsLost = { players: number; credits: number }
+
 export type AccountDeletionPlan = {
   clubs: {
     id: string; name: string; action: 'transfer' | 'delete'; to: AccountDeletionSuccessor | null
@@ -2934,6 +2936,8 @@ export type AccountDeletionPlan = {
   past_events_kept: number
   /** Kudos the person gave: recipients keep them, from "Deleted user". */
   kudos_given_kept: number
+  /** Players' unused credits at the account's own stores, which go with it. Read by the app beside the server's plan. */
+  credits_lost?: CreditsLost
   /** md5 of the plan; sent back on delete so a stale confirmation is refused. */
   hash: string
 }

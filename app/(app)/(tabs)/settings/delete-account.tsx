@@ -53,8 +53,8 @@ export default function DeleteAccountScreen() {
             <Text style={shared.subheading}>This can't be undone</Text>
           </View>
           <Text style={shared.body}>
-            Deleting your account removes your profile, photos, messages, comments, the games you joined and settings.
-            {ADS_LAUNCHED ? 'Your points and any ad-free time you bought with them are lost too.' : 'Your points are lost too.'}
+            Deleting your account removes your profile, photos, messages, comments, the games you joined and settings.{' '}
+            {ADS_LAUNCHED ? 'Your points and any ad-free time you bought with them are lost too.' : 'Your points are lost too.'}{' '}
             Past games you hosted and cheers you gave stay for the people involved, without your name.
           </Text>
         </View>

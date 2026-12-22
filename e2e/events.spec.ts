@@ -265,10 +265,11 @@ test.describe('Events', () => {
     async function savePrice(price: string) {
       await page.getByTestId('event-edit-button').first().click()
       await page.waitForURL(/\/host\?edit=/, { timeout: 20000 })
-      // Price is Free | Squarespace | Venmo (#448): a typed price is the Venmo option.
+      // Free or Paid, and Paid through Venmo or Squarespace (#448): a typed price is the Venmo option.
       if (!price) {
         await page.getByTestId('event-pay-free').first().click()
       } else {
+        await page.getByTestId('event-pay-paid').first().click()
         await page.getByTestId('event-pay-venmo').first().click()
         const priceInput = page.getByTestId('event-price-input')
         await expect(priceInput).toBeVisible({ timeout: 20000 })
@@ -453,9 +454,10 @@ test.describe('Events', () => {
     const proxyCalls = await mockPlacesProxy(page)
     await clearPlacesCache(page)
 
-    const trigger = page.getByTestId('location-picker-trigger')
-    await expect(trigger).toContainText('E2E Gym', { timeout: 20_000 })
-    await trigger.click()
+    // The picked place is the chip that is on; Search is beside it.
+    const picked = page.locator('[data-testid^="host-place-"][aria-pressed="true"]')
+    await expect(picked).toContainText('E2E Gym', { timeout: 20_000 })
+    await page.getByTestId('location-picker-trigger').click()
 
     // Under MIN_LEN the component short-circuits before the network, so this
     // first fill proves the debounce gate, not the mock.
@@ -477,7 +479,7 @@ test.describe('Events', () => {
     // Selecting closes the sheet and fires the details lookup for coordinates.
     await prediction.click()
     await expect(search).toHaveCount(0, { timeout: 15_000 })
-    await expect(trigger).toContainText(MOCK_VENUE_NAME, { timeout: 15_000 })
+    await expect(picked).toContainText(MOCK_VENUE_NAME, { timeout: 15_000 })
 
     await page.getByText('Save changes', { exact: true }).click()
     await expect(page.getByText('Game updated')).toBeVisible({ timeout: 20_000 })

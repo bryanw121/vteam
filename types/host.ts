@@ -18,16 +18,45 @@ export type HostTypeSectionProps = {
   onChangeTags: (update: (prev: string[]) => string[]) => void
 }
 
-/** Title, location, date & time, duration. */
-export type HostBasicsSectionProps = HostFieldErrors & {
+/** A place the host has used, with the surface of their last game there. */
+export type HostVenue = LocationValue & { surface: Surface | null }
+
+/** The host's latest game: what a new one starts from, and what Post again repeats. */
+export type HostLastGame = {
+  id: string
+  title: string
+  event_date: string
+  duration_minutes: number | null
+  max_attendees: number | null
+  venmo_handle: string | null
+}
+export type HostRecent = { venues: HostVenue[]; last: HostLastGame | null }
+
+export type HostWhereSectionProps = HostFieldErrors & {
+  form: CreateEventForm
+  userId: string | null
+  recentVenues: HostVenue[]
+  onPick: (place: LocationValue & { surface?: Surface | null }) => void
+}
+
+export type HostWhenSectionProps = HostFieldErrors & {
   form: CreateEventForm
   setField: SetHostField
-  userId: string | null
-  recentVenues: LocationValue[]
   onChangeDate: (date: Date) => void
-  /** Shown in an empty Title: the game type's name, which a blank title saves as. */
-  titlePlaceholder?: string
 }
+
+export type HostNameSectionProps = HostFieldErrors & {
+  value: string
+  /** What the game is called when the host types nothing ("Sand open play at Butler Park"). */
+  auto: string
+  onChange: (title: string) => void
+}
+
+/** The day and time controls of the When block (components/host/WhenPickers, .android and .web). */
+export type WhenPickerProps = { value: Date; onChange: (date: Date) => void }
+
+/** What players will see, beside the form on a wide window. */
+export type HostPreviewProps = { form: CreateEventForm; title: string; price: string; level: string }
 
 /** Max players and the skill-level (non-type) tags. */
 export type HostPlayersSectionProps = {
@@ -93,7 +122,6 @@ export type HostSubmitButtonProps = {
 
 /** What the host form's More options card holds, for its summary line and whether it starts open. */
 export type HostMoreOptions = {
-  surface: Surface | null
   /** Picked skill tags' names, best first. */
   skillNames: string[]
   description: string

@@ -7,13 +7,13 @@ import { colorScheme, theme } from './theme'
 export const DEFAULT_DURATION_MINUTES = 120
 
 export const DURATION_OPTIONS: { label: string; minutes: number }[] = [
-  { label: '30 min', minutes: 30  },
-  { label: '1h',     minutes: 60  },
-  { label: '1.5h',   minutes: 90  },
-  { label: '2h',     minutes: 120 },
-  { label: '2.5h',   minutes: 150 },
-  { label: '3h',     minutes: 180 },
-  { label: '4h',     minutes: 240 },
+  { label: '30 min',    minutes: 30  },
+  { label: '1 hour',    minutes: 60  },
+  { label: '1.5 hours', minutes: 90  },
+  { label: '2 hours',   minutes: 120 },
+  { label: '2.5 hours', minutes: 150 },
+  { label: '3 hours',   minutes: 180 },
+  { label: '4 hours',   minutes: 240 },
 ]
 
 // ─── Cheers ───────────────────────────────────────────────────────────────────
@@ -40,6 +40,9 @@ export const CHEER_TYPES: CheerTypeConfig[] = [
 
 /** The type a new game starts as (a `tags` name). */
 export const DEFAULT_GAME_TYPE = 'Open Play'
+
+/** A first game's player limit; the next ones start from the host's last game. */
+export const DEFAULT_MAX_PLAYERS = 18
 
 /** Most games one Repeat can post; `save_event` refuses more. */
 export const MAX_SERIES_GAMES = 52

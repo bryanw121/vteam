@@ -34,6 +34,9 @@ type Props = {
   onDelete: () => void
   /** Owner only: adds "Manage co-hosts" to the overflow. */
   onManageCohosts?: () => void
+  /** Its host just published it (`?posted=1`): the page opens with the share sheet up. */
+  posted?: boolean
+  onPostedSeen?: () => void
   /** The tab on show: People (1) and Discussion (2) are shared with the link (`?tab=people`); the rest share the plain event link. */
   tab?: number
 }
@@ -66,12 +69,12 @@ function ShareMenuItem({ icon, label, onPress, active }: { icon: IoniconName; la
  * (copy link / Web Share); on native the OS share sheet. Signed-in players get `SendGameSheet`
  * instead: vteam people first, then the same outside options. Every surface shares the same https link.
  */
-export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canManage, removal, deleting, onBack, onEdit, onDelete, onManageCohosts }: Props) {
+export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canManage, removal, deleting, onBack, onEdit, onDelete, onManageCohosts, posted = false, onPostedSeen }: Props) {
   const insets = useSafeAreaInsets()
   const { userId } = useSession()
-  const [sendOpen, setSendOpen] = useState(false)
+  const [sendOpen, setSendOpen] = useState(posted && !!userId)
   // Mounted from the first Share on, so the page reads no chats until someone shares.
-  const [sendUsed, setSendUsed] = useState(false)
+  const [sendUsed, setSendUsed] = useState(posted && !!userId)
   const [menuOpen, setMenuOpen] = useState(false)
   const [linkCopied, setLinkCopied] = useState(false)
   const [overflowAnchor, setOverflowAnchor] = useState<AnchorRect | null>(null)
@@ -194,7 +197,8 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
       </View>
       {sendUsed && <SendGameSheetSlot
         visible={sendOpen}
-        onDismiss={() => setSendOpen(false)}
+        onDismiss={() => { setSendOpen(false); if (posted) onPostedSeen?.() }}
+        posted={posted}
         eventId={eventId}
         title={title}
         eventDate={eventDate}

@@ -37,8 +37,8 @@ function createButton(page: Page): Locator {
   return page.getByTestId('create-menu-button').filter({ visible: true }).first()
 }
 
-function menuOption(page: Page, group: 'venue' | 'vteam', label: string): Locator {
-  const id = `create-menu-${group}-${label.toLowerCase().replace(/\s+/g, '-')}`
+function menuOption(page: Page, label: string): Locator {
+  const id = `create-menu-${label.toLowerCase().replace(/\s+/g, '-')}`
   return page.getByTestId(id).filter({ visible: true }).first()
 }
 
@@ -55,27 +55,26 @@ const facility = (page: Page, id: string) => page.getByTestId(`book-facility-${i
 
 test.describe('Host sheet (guest)', () => {
   for (const [name, viewport] of [['phone Host', MOBILE], ['desktop Host', DESKTOP]] as const) {
-    test(`${name}: both groups show, Book a court opens /book`, async ({ page }) => {
+    test(`${name}: every choice shows, Book a court opens /book`, async ({ page }) => {
       await page.setViewportSize(viewport)
       await mockCourts(page, 'live')
       const menu = await openCreateMenu(page)
 
-      await expect(menu.getByText('Book at a venue', { exact: true })).toBeVisible()
-      await expect(menu.getByText('Create on VTeam', { exact: true })).toBeVisible()
-      for (const label of ['Open Play', 'Tournament', 'From Template']) {
-        await expect(menuOption(page, 'vteam', label)).toBeVisible()
+      await expect(menu).toBeVisible()
+      for (const label of ['New game', 'Tournament', 'My templates']) {
+        await expect(menuOption(page, label)).toBeVisible()
       }
 
-      await menuOption(page, 'venue', 'Book a court').click()
+      await menuOption(page, 'Book a court').click()
       await expect(page).toHaveURL(`${BASE_URL}/book`, { timeout: 20_000 })
       await expect(facility(page, FIXTURE_FACILITIES[0].id)).toBeVisible({ timeout: 20_000 })
     })
   }
 
-  test('Open Play sends a guest to login', async ({ page }) => {
+  test('New game sends a guest to login', async ({ page }) => {
     await page.setViewportSize(MOBILE)
     await openCreateMenu(page)
-    await menuOption(page, 'vteam', 'Open Play').click()
+    await menuOption(page, 'New game').click()
     await expect(page).toHaveURL(/\/login/, { timeout: 20_000 })
   })
 })

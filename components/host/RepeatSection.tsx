@@ -1,6 +1,7 @@
 import React from 'react'
-import { Switch, TouchableOpacity, View } from 'react-native'
+import { TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
+import { Chip } from '../ui/Chip'
 import { DatePickerField } from '../DatePickerField'
 import { DAY_LABELS_SHORT, shared, theme } from '../../constants'
 import { MAX_SERIES_GAMES } from '../../constants/events'
@@ -8,9 +9,9 @@ import type { RecurrenceCadence } from '../../constants'
 import type { HostRepeatSectionProps } from '../../types'
 
 const CADENCE_OPTIONS: { value: RecurrenceCadence; label: string }[] = [
-  { value: 'weekly',   label: 'Weekly'    },
-  { value: 'biweekly', label: 'Bi-weekly' },
-  { value: 'monthly',  label: 'Monthly'   },
+  { value: 'weekly',   label: 'Every week' },
+  { value: 'biweekly', label: 'Every 2 weeks' },
+  { value: 'monthly',  label: 'Every month' },
 ]
 
 /** Repeat (create only): cadence, weekdays, until, and how many games it makes. */
@@ -22,31 +23,22 @@ export function RepeatSection({ recurrence, onChange, eventCount, errors, field 
   })
   return (
     <View style={shared.formField} ref={field?.('repeat')}>
-      <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-        <Text style={shared.formFieldLabel}>Repeat</Text>
-        <Switch
-          accessibilityLabel="Repeat this game"
-          value={recurrence.enabled}
-          onValueChange={v => onChange(prev => ({ ...prev, enabled: v }))}
-          trackColor={{ false: theme.colors.border, true: theme.colors.primary + '80' }}
-          thumbColor={recurrence.enabled ? theme.colors.primary : theme.colors.subtext}
-        />
+      <Text style={shared.formFieldLabel} testID="form-field-label">Repeat</Text>
+      <View style={[shared.chipRowWrap, { marginTop: 8 }]}>
+        <Chip role="radio" label="Once" active={!recurrence.enabled} onPress={() => onChange(prev => ({ ...prev, enabled: false }))} testID="host-repeat-once" />
+        {CADENCE_OPTIONS.map(opt => (
+          <Chip
+            key={opt.value}
+            role="radio"
+            label={opt.label}
+            active={recurrence.enabled && recurrence.cadence === opt.value}
+            onPress={() => onChange(prev => ({ ...prev, enabled: true, cadence: opt.value }))}
+            testID={`host-repeat-${opt.value}`}
+          />
+        ))}
       </View>
       {recurrence.enabled && (
         <View style={{ marginTop: 14, gap: 12 }}>
-          <View style={{ flexDirection: 'row', borderRadius: theme.radius.md, overflow: 'hidden', borderWidth: 1, borderColor: theme.colors.border, alignSelf: 'flex-start' }}>
-            {CADENCE_OPTIONS.map(opt => (
-              <TouchableOpacity
-                key={opt.value}
-                onPress={() => onChange(prev => ({ ...prev, cadence: opt.value }))}
-                style={{ paddingHorizontal: theme.spacing.md, paddingVertical: theme.spacing.xs, backgroundColor: recurrence.cadence === opt.value ? theme.colors.primary : 'transparent' }}
-              >
-                <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.medium, color: recurrence.cadence === opt.value ? theme.colors.white : theme.colors.subtext }}>
-                  {opt.label}
-                </Text>
-              </TouchableOpacity>
-            ))}
-          </View>
           {showDayPicker && (
             <View>
               <Text style={[shared.caption, { marginBottom: theme.spacing.xs }]}>On these days</Text>

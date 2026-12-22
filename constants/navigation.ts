@@ -1,7 +1,6 @@
 import type { ComponentProps } from 'react'
 import type { Ionicons } from '@expo/vector-icons'
 import { routes, type RouteString } from '../utils/routes'
-import type { CreateMenuSectionKey } from '../types'
 import { APP_NAME } from './copy'
 
 /**
@@ -137,42 +136,17 @@ export type CreateMenuOption = {
   icon: ComponentProps<typeof Ionicons>['name']
   /** Guests are sent to sign in first (creating on vteam); false = anyone may open it. */
   requiresAuth: boolean
-}
-
-export type CreateMenuSection = {
-  key: CreateMenuSectionKey
-  /** Small caption above the group. */
-  title: string
-  options: readonly CreateMenuOption[]
+  /** Offered only where the city has court calendars (Book a court, #658). */
+  needsCourts?: boolean
 }
 
 /**
- * The create ("+") menu: the bottom bar's centre button on mobile and the FAB on
- * wide web. Both render these sections top to bottom, so the vteam group (the
- * common case) sits right above the button. Two kinds of choice:
- * - book a court at a venue: browse open court time, then book on the venue's
- *   own site (public, guests included);
- * - create on vteam: needs an account.
- *
- * Note: on wide web the FAB is only shown on the Events tab (pathname === '/'),
- * while mobile shows the button on every tab. That difference is long-standing
- * and intentionally unchanged.
+ * The Host sheet's choices, top to bottom (`CreateMenuList` puts Post again above them for someone
+ * who has hosted). Creating on vteam needs an account; booking a court at a venue is public.
  */
-export const CREATE_MENU: readonly CreateMenuSection[] = [
-  {
-    key: 'venue',
-    title: 'Book at a venue',
-    options: [
-      { label: 'Book a court', path: routes.book(), icon: 'calendar-clear-outline', requiresAuth: false },
-    ],
-  },
-  {
-    key: 'vteam',
-    title: `Create on ${APP_NAME}`,
-    options: [
-      { label: 'Open Play',     path: routes.host({ maxAttendees: 18 }), icon: 'people-outline', requiresAuth: true },
-      { label: 'Tournament',    path: routes.tournamentCreate(),         icon: 'trophy-outline', requiresAuth: true },
-      { label: 'From Template', path: routes.host({ mode: 'templates' }), icon: 'copy-outline',  requiresAuth: true },
-    ],
-  },
+export const CREATE_MENU: readonly CreateMenuOption[] = [
+  { label: 'New game',     path: routes.host(),                      icon: 'add-circle-outline',     requiresAuth: true },
+  { label: 'Tournament',   path: routes.tournamentCreate(),          icon: 'trophy-outline',         requiresAuth: true },
+  { label: 'Book a court', path: routes.book(),                      icon: 'calendar-clear-outline', requiresAuth: false, needsCourts: true },
+  { label: 'My templates', path: routes.host({ mode: 'templates' }), icon: 'copy-outline',           requiresAuth: true },
 ]

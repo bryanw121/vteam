@@ -130,6 +130,15 @@ describe('browser checks name testIDs the app still renders (#444)', () => {
     expect([...new Set(missing)]).toEqual([])
   })
 
+  // #775: the New game menu was reworded and the page flow, still tapping "Open Play", failed only in CI.
+  it('a browser flow taps controls by testID, never by their words', () => {
+    // Shrink-only, by the words tapped: a chat's name and two older taps.
+    const BY_WORDS = ["cancel-game-flow.mjs: 'Cancel game'", "chat-unread-flow.mjs: 'Jordan'", "stability-flow.mjs: 'Check out our tour'"]
+    const found = files('scripts/shots', /-flow\.mjs$/).flatMap(f =>
+      [...readFileSync(f, 'utf8').matchAll(/getByText\(('[^']*'|\/[^\n]*?\/\w*)[^\n]*\.click\(/g)].map(m => `${relative(join(ROOT, 'scripts/shots'), f)}: ${m[1]}`))
+    expect(found.sort()).toEqual(BY_WORDS)
+  })
+
   it('KNOWN_DYNAMIC only lists ids the scan really cannot see', () => {
     for (const id of Object.keys(KNOWN_DYNAMIC)) expect(known(id, declared)).toBe(false)
   })

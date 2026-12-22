@@ -48,7 +48,7 @@ describe('copy and Book a court follow the configured cities', () => {
 
   it('offers Book a court only in a city with court calendars', () => {
     expect(courtRegions().map(r => r.id)).toEqual(['austin'])
-    expect(createMenuFor(CREATE_MENU, true).map(s => s.key)).toEqual(['venue', 'vteam'])
-    expect(createMenuFor(CREATE_MENU, false).map(s => s.key)).toEqual(['vteam'])
+    expect(createMenuFor(CREATE_MENU, true).map(o => o.label)).toContain('Book a court')
+    expect(createMenuFor(CREATE_MENU, false).map(o => o.label)).toEqual(['New game', 'Tournament', 'My templates'])
   })
 })

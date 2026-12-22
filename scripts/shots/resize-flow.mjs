@@ -16,7 +16,7 @@ const NARROW = { width: 700, height: 800 }
 
 const box = page => page.locator('input, textarea').filter({ visible: true })
 const FORMS = {
-  'new game': { path: '/host', fill: async p => { await box(p).first().fill('Friday Fives') } },
+  'new game': { path: '/host', fill: async p => { await shownById(p, 'host-title-input').fill('Friday Fives') } },
   'new club': { path: '/club/create', fill: async p => { await shownById(p, 'club-name').fill('My new club'); await p.locator('textarea').first().fill('About us') } },
   'new tournament, step 3': {
     path: '/tournament/create',

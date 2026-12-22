@@ -36,9 +36,9 @@ export function tabPressResetsStack(pathname: string): boolean {
 }
 
 /**
- * The Host sheet's sections for a city (#658): "Book at a venue" only where Book a court has the
- * city's court calendars (`courts` in FEED_REGIONS), so a Dallas host isn't sent to Austin's courts.
+ * The Host sheet's choices for a city (#658): Book a court only where it has the city's court
+ * calendars (`courts` in FEED_REGIONS), so a Dallas host isn't sent to Austin's courts.
  */
-export function createMenuFor<T extends { key: string }>(sections: readonly T[], cityHasCourts: boolean): T[] {
-  return sections.filter(s => s.key !== 'venue' || cityHasCourts)
+export function createMenuFor<T extends { needsCourts?: boolean }>(options: readonly T[], cityHasCourts: boolean): T[] {
+  return options.filter(o => !o.needsCourts || cityHasCourts)
 }

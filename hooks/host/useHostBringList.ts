@@ -13,10 +13,12 @@ import { STALE } from '../../constants'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { eventKeys } from '../event/keys'
 import { fetchBringList } from '../event/setup/api'
-import { bringDraftsChanged, draftsFromItems, saveBringArgs } from '../../utils/bringList'
+import { bringDraftsChanged, draftsFromItems, draftsFromTemplate, saveBringArgs, templateBringItems } from '../../utils/bringList'
 import type { BringItem, BringItemDraft } from '../../types'
 
-export function useHostBringList(editId: string | null, userId: string | null) {
+/** `againId`: Post again starts from that game's list, as new items nobody has claimed. */
+export function useHostBringList(editId: string | null, userId: string | null, againId: string | null = null) {
+  const sourceId = editId ?? againId
   const [drafts, setDrafts] = useState<BringItemDraft[]>([])
   const touchedRef = useRef(false)
   const savedRef = useRef<BringItemDraft[]>([])
@@ -27,17 +29,18 @@ export function useHostBringList(editId: string | null, userId: string | null) {
   }, [])
 
   const savedQuery = useQuery<BringItem[]>(
-    editId ? eventKeys.bring(editId, userId ?? null) : null,
-    () => fetchBringList(editId as string),
-    { staleMs: STALE.detail, enabled: !!editId && !!userId },
+    sourceId ? eventKeys.bring(sourceId, userId ?? null) : null,
+    () => fetchBringList(sourceId as string),
+    { staleMs: STALE.detail, enabled: !!sourceId && !!userId },
   )
   useEffect(() => {
     const items = savedQuery.data
     if (!items || touchedRef.current) return
-    const next = draftsFromItems(items, userId ?? null)
+    const saved = draftsFromItems(items, userId ?? null)
+    const next = editId ? saved : draftsFromTemplate(templateBringItems(saved))
     savedRef.current = next
     setDrafts(next)
-  }, [savedQuery.data, userId])
+  }, [savedQuery.data, userId, editId])
 
   /** Writes the list after the event row; a failure here says so but doesn't undo the event. */
   const save = useCallback(async (eventIds: string[], keepIds: boolean, surface: string | null): Promise<void> => {
