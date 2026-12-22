@@ -81,6 +81,15 @@ async function listState(page: Page) {
 /** The open chat's messages. On desktop the chat list is on the page too, and its preview repeats the newest message. */
 const room = (page: Page) => page.getByTestId('chat-swipe-area').filter({ visible: true })
 
+/**
+ * Opens the chat again, so what shows came from the server: a message that failed to send stays on
+ * screen as "Not sent" and looked like a sent one (Dec 21 2026). Waits for "Sending…" to end first.
+ */
+async function reopenSaved(page: Page) {
+  await expect(room(page).getByText('Sending…')).toHaveCount(0, { timeout: 30_000 })
+  await gotoConversation(page)
+}
+
 /** Right-click a message bubble and open the context menu. */
 async function openContextMenu(page: Page, messageText: string) {
   // Wait for the message to actually render (message history loads async and
@@ -380,7 +389,8 @@ test.describe('Chat', () => {
     await page.waitForTimeout(1000)
     await page.getByRole('textbox', { name: 'Message' }).fill(second)
     await page.keyboard.press('Enter')
-    await page.waitForTimeout(1500)
+    await reopenSaved(page)
+    await expect(room(page).getByText(second)).toBeVisible({ timeout: 20_000 })
 
     const firstBox = await room(page).getByText(first).boundingBox()
     const secondBox = await room(page).getByText(second).boundingBox()
@@ -405,6 +415,8 @@ test.describe('Chat', () => {
     await expect(room(page).getByText(unique)).toBeVisible()
     // Input should be cleared after send
     await expect(input).toHaveValue('')
+    await reopenSaved(page)
+    await expect(room(page).getByText(unique)).toBeVisible({ timeout: 20_000 })
   })
 
   test('after sending a message the view stays scrolled to the bottom', async ({ page }) => {

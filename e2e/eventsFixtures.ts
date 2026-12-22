@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs'
 import path from 'node:path'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { e2eCredentials, E2E_TITLE_PREFIX, STALE_FIXTURE_HOURS, SUPABASE_ANON_KEY, SUPABASE_URL } from './env'
-import { withNetworkRetry } from './retry'
+import { withNetworkRetry, withSetupRetry } from './retry'
 
 /** This run's title prefix, e.g. `[e2e r123-1]`; see E2E_RUN_TAG in ./env. */
 export const TITLE_PREFIX = E2E_TITLE_PREFIX
@@ -160,7 +160,9 @@ export async function readEventLocation(title: string): Promise<{
   }
 }
 
-export async function seedEventFixtures(): Promise<void> {
+export const seedEventFixtures = () => withSetupRetry(seedEvents, { label: 'seed events' })
+
+async function seedEvents(): Promise<void> {
   const { supabase, userId } = await signInE2eClient()
 
   // Scrub leftovers from a prior crashed run, then create a fresh pair.
@@ -219,7 +221,9 @@ export async function seedEventFixtures(): Promise<void> {
   await supabase.auth.signOut({ scope: 'local' })
 }
 
-export async function cleanupEventFixtures(): Promise<void> {
+export const cleanupEventFixtures = () => withSetupRetry(cleanupEvents, { label: 'clean events' })
+
+async function cleanupEvents(): Promise<void> {
   const { supabase, userId } = await signInE2eClient()
   await deleteE2eEvents(supabase, userId)
   await supabase.auth.signOut({ scope: 'local' })

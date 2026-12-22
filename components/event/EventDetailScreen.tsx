@@ -266,10 +266,9 @@ export default function EventDetail() {
                 payPriceCents={pay.link && !isHostOrCohost ? pay.link.price_cents : null}
                 creditJoinLabel={!isHostOrCohost && canJoinWithCredit(pay.creditSpots) ? REFUND_COPY.joinWithCredit : null}
                 onJoinWithCredit={() => { void pay.joinWithCredit() }}
-                payHeld={(() => {
-                  const f = !isHostOrCohost && eventStatus.isAttending ? heldFooter(pay.phase, pay.priceCents, pay.msLeft) : null
-                  return f ? { ...f, onPress: pay.openSheet, giveUpLabel: pay.isTeam ? PAY_COPY.giveUpTeam : undefined } : null
-                })()}
+                payHeld={!isHostOrCohost && eventStatus.isAttending && heldFooter(pay.phase, pay.priceCents, 0)
+                  ? { phase: pay.phase, priceCents: pay.priceCents, msLeft: pay.msLeft, onPress: pay.openSheet, giveUpLabel: pay.isTeam ? PAY_COPY.giveUpTeam : undefined }
+                  : null}
                 onJoinPick={offerPasses ? () => { track(ANALYTICS_EVENTS.payPassPickerShown, {}); pay.openPassSheet() } : undefined}
                 joinPickLabel={offerPasses && pay.link ? TEAM_COPY.joinFrom(formatCents(Math.min(pay.link.price_cents, pay.teamPass?.price_cents ?? Infinity))) : null}
                 hideAddGuest={!!pay.teamPass && !isHostOrCohost}

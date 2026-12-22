@@ -43,14 +43,6 @@ export function getWeekStart(date: Date): Date {
   return d
 }
 
-export function getWeekDays(start: Date): Date[] {
-  return Array.from({ length: 7 }, (_, i) => {
-    const d = new Date(start)
-    d.setDate(start.getDate() + i)
-    return d
-  })
-}
-
 export function offsetDate(date: Date, days: number): Date {
   const d = new Date(date)
   d.setDate(d.getDate() + days)

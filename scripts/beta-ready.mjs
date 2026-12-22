@@ -8,11 +8,14 @@
  * anon key) and starts only after HEALTHY_IN_A_ROW quick answers in a row. If beta stays slow for
  * --wait minutes, the job fails saying beta is busy, not that the PR is broken.
  *
- * `--report` (#577, run after a failed e2e shard): probes beta a few times and writes to the job
+ * `--sample <file>` runs beside the shard's tests and probes beta every 10 s, one JSON line each: a stall
+ * lasts seconds and is over by the time a report looks (Dec 21 2026).
+ *
+ * `--report [--samples <file>]` (#577, run after a failed e2e shard): reads those, probes beta a few times and writes to the job
  * summary whether beta was slow, so a slow beta is never mistaken for the PR's bug (and a quick
  * beta says the failure is worth reading). It never fails the job.
  *
- * Usage: node scripts/beta-ready.mjs [--wait <minutes> | --report]   (EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY)
+ * Usage: node scripts/beta-ready.mjs [--wait <minutes> | --sample <file> | --report [--samples <file>]]   (EXPO_PUBLIC_SUPABASE_URL / _ANON_KEY)
  */
 import { pathToFileURL } from 'node:url'
 
@@ -30,17 +33,27 @@ export function nextStreak(streak, healthy) {
   return { streak: next, ready: next >= HEALTHY_IN_A_ROW }
 }
 
-/** Pure (#577): what a failed shard's summary says about beta, from a few probes. */
-export function slowVerdict(probes) {
-  const all = probes.flat()
-  const worst = all.reduce((m, r) => Math.max(m, r.status >= 200 && r.status < 300 ? r.ms : Infinity), 0)
-  const slow = probes.filter(p => !probeHealthy(p)).length
-  if (!probes.length) return { slow: false, line: 'Beta was not probed.' }
-  if (slow * 2 >= probes.length) {
-    const ms = Number.isFinite(worst) ? `${worst} ms at worst` : 'some requests failed'
-    return { slow: true, line: `**Beta was slow when this shard failed** (${slow} of ${probes.length} probes slow or failing, ${ms}). Likely the shared test server, not this PR: rerun the failed jobs once, later.` }
+/** Pure (#577): what a failed shard's summary says about beta. `during`: samples taken while the tests ran. */
+export function slowVerdict(probes, during = []) {
+  const all = [...during, ...probes]
+  if (!all.length) return { slow: false, line: 'Beta was not probed.' }
+  const bad = all.filter(p => !probeHealthy(p))
+  const reqs = all.flat()
+  const failed = reqs.filter(r => r.status < 200 || r.status >= 300).length
+  const worst = Math.max(0, ...reqs.map(r => r.ms))
+  // One bad sample is enough to stop us calling beta quick: a stall lasts seconds, the samples are few.
+  if (bad.length) {
+    const why = [failed && `${failed} requests failed`, `${worst} ms at worst`].filter(Boolean).join(', ')
+    const when = during.some(p => !probeHealthy(p)) ? 'while this shard ran' : 'when this shard failed'
+    return { slow: true, line: `**Beta was slow or failing ${when}** (${bad.length} of ${all.length} probes, ${why}). Likely the shared test server, not this PR: rerun the failed jobs once, later.` }
   }
-  return { slow: false, line: `Beta answered quickly when this shard failed (${worst} ms at worst): the failure is probably real.` }
+  if (!during.length) return { slow: false, line: `Beta answers quickly now (${worst} ms at worst), but nobody measured it while the tests ran.` }
+  return { slow: false, line: `Beta answered quickly the whole time (${all.length} probes, ${worst} ms at worst): the failure is probably real.` }
+}
+
+/** Pure: the probes in a samples file; the last line may be cut off, since the shard's end stops the sampler. */
+export function readSamples(text) {
+  return text.split('\n').flatMap(l => { try { return l ? [JSON.parse(l)] : [] } catch { return [] } })
 }
 
 async function timed(url, headers) {
@@ -65,13 +78,27 @@ async function main() {
     timed(`${base}/auth/v1/health`, headers),
     timed(`${base}/rest/v1/tags?select=id&limit=1`, headers),
   ])
+  const samplesAt = process.argv.indexOf('--samples')
+  const samplesFile = samplesAt > 0 ? process.argv[samplesAt + 1] : null
+  // `--sample <file>`: one probe every 10 s, one JSON line each, until the step ends.
+  const sampleAt = process.argv.indexOf('--sample')
+  if (sampleAt > 0) {
+    const { appendFileSync } = await import('node:fs')
+    for (;;) {
+      appendFileSync(process.argv[sampleAt + 1], JSON.stringify(await probe()) + '\n')
+      await new Promise(r => setTimeout(r, 10_000))
+    }
+  }
   if (process.argv.includes('--report')) {
+    const { existsSync, readFileSync } = await import('node:fs')
+    const during = samplesFile && existsSync(samplesFile)
+      ? readSamples(readFileSync(samplesFile, 'utf8')) : []
     const probes = []
     for (let n = 0; n < 3; n++) {
       probes.push(await probe())
       if (n < 2) await new Promise(r => setTimeout(r, 5_000))
     }
-    const { slow, line } = slowVerdict(probes)
+    const { slow, line } = slowVerdict(probes, during)
     console.log(slow ? `::warning title=Beta was slow::${line.replace(/\*/g, '')}` : line)
     if (process.env.GITHUB_STEP_SUMMARY) {
       const { appendFileSync } = await import('node:fs')

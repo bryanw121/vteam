@@ -5,7 +5,7 @@
  * otherwise. Moved as is from the screen.
  */
 import React, { memo, useRef } from 'react'
-import { Platform, ScrollView, SectionList, StyleSheet, TouchableOpacity, View } from 'react-native'
+import { Platform, ScrollView, SectionList, StyleSheet, TouchableOpacity, useWindowDimensions, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { DocPullToRefresh } from '../RefreshControl'
@@ -20,6 +20,8 @@ import { EventsHeader } from './EventsHeader'
 import { FeedItemShell, HiddenCountRow } from './FeedHiding'
 import { UpcomingDaysStrip, weekNavStyles } from './CalendarPagers'
 import { myStatusFor } from '../../hooks/feed/rules'
+import { useDrawRest } from '../../hooks/feed/useDrawRest'
+import { firstCardCount, firstCards } from '../../utils/firstCards'
 import { TOUR_TARGETS, shared, theme } from '../../constants'
 import { dayLabel } from '../../utils'
 import { CollapsingFeed } from './CollapsingFeed'
@@ -86,12 +88,20 @@ function FeedEvent({ item, cards }: { item: EventWithDetails; cards: FeedCardCon
 }
 
 export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobileProps) {
-  const { sections, cards, sectionYRef, refreshControl } = p
+  const { sections, cards, refreshControl } = p
   const lastScrollY = useRef(0)
   // Phones (the app): the header collapses with the feed, Instagram and Apple style (Dec 5 2026).
   // Narrow web scrolls the whole page instead (doc-scroll), so the header leaves with it there.
   const collapsing = Platform.OS !== 'web' && !p.docScrollActive && sections.length > 0
   const emptyOrLoading = sections.length === 0 ? p.feedEmpty : null
+  // Narrow web: the cards that fill the window first, the rest once those are painted.
+  const { height } = useWindowDimensions()
+  const drawAll = useDrawRest({
+    ready: p.docScrollActive && sections.length > 0,
+    now: p.selectedDate !== p.today,
+    memoryKey: 'tab:events',
+  })
+  const drawnDays = firstCards(sections, drawAll ? Infinity : firstCardCount(height))
   const footerSpinner = p.loading && sections.length > 0
     ? <Spinner style={{ marginVertical: theme.spacing.lg }} color={theme.colors.primaryText} />
     : null
@@ -99,7 +109,6 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
   const renderSectionHeader = (section: FeedDaySection) => (
     <DayHeader
       style={styles.sectionHeader}
-      onLayout={e => { sectionYRef.current[section.date] = e.nativeEvent.layout.y }}
       label={dayLabel(section.date, p.today)}
       count={section.data.length}
       testID={`feed-day-${section.date}`}
@@ -152,15 +161,15 @@ export const EventsFeedMobile = memo(function EventsFeedMobile(p: EventsFeedMobi
         <DocPullToRefresh {...refreshControl.props} />
         {railRow}
         <View testID="events-feed">
-        {emptyOrLoading ?? sections.map(section => (
-          <View key={section.date} onLayout={e => { sectionYRef.current[section.date] = e.nativeEvent.layout.y }}>
+        {emptyOrLoading ?? drawnDays.map(({ section, shown }) => (
+          <View key={section.date} ref={section.date === p.selectedDate ? p.pickedDayRef : undefined}>
             {renderSectionHeader(section)}
-            {section.data.map(item => <FeedEvent key={item.id} item={item} cards={cards} />)}
-            {renderSectionFooter(section)}
+            {shown.map(item => <FeedEvent key={item.id} item={item} cards={cards} />)}
+            {shown.length === section.data.length ? renderSectionFooter(section) : null}
           </View>
         ))}
-        {footerSpinner}
-        {p.feedEnd ? <View style={PAD}>{p.feedEnd}</View> : null}
+        {drawAll ? footerSpinner : null}
+        {drawAll && p.feedEnd ? <View style={PAD}>{p.feedEnd}</View> : null}
         </View>
       </View>
     )

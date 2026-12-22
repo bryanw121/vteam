@@ -12,6 +12,7 @@ import { cityDate } from '../../utils/cityTime'
 import { copyText } from '../../lib/clipboard'
 import { toast } from '../../lib/toast'
 import { hitV, TAP_MIN } from '../../utils/hitArea'
+import { useCountdown } from '../../hooks/event/useCountdown'
 
 /** The Copy pill's drawn height; its touchable reaches 44 pt around it (hitV). */
 const COPY_HEIGHT = 32
@@ -131,6 +132,12 @@ function AltEmail({ pay }: { pay: PayToJoinApi }) {
   )
 }
 
+/** The held spot's time left; only this text redraws each second. */
+function Countdown({ msLeft }: Pick<PayToJoinApi, 'msLeft'>) {
+  const left = formatCountdown(useCountdown(msLeft))
+  return <Text testID="pay-countdown" style={styles.countdown} accessibilityLabel={`${left} left`}>{left}</Text>
+}
+
 function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
   const checkingNow = pay.checking
   // Copy drops under the email when big text leaves no room beside it (#605).
@@ -149,11 +156,7 @@ function HeldPanel({ pay, price }: { pay: PayToJoinApi; price: string }) {
           {checkingNow ? PAY_COPY.checking : pay.isTeam ? TEAM_COPY.held(pay.teamSpots.length + 1) : PAY_COPY.held}
         </Text>
         {checkingNow && <Spinner label={PAY_COPY.checking} />}
-        {!checkingNow && (
-          <Text testID="pay-countdown" style={styles.countdown} accessibilityLabel={`${formatCountdown(pay.msLeft)} left`}>
-            {formatCountdown(pay.msLeft)}
-          </Text>
-        )}
+        {!checkingNow && <Countdown msLeft={pay.msLeft} />}
       </View>
 
       {pay.email && (

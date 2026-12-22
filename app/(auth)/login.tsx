@@ -136,7 +136,7 @@ export default function Login() {
     setOtpLoading(true)
     try {
       await verifyEmailOtp(otpEmail.toLowerCase().trim(), code)
-      // Navigation is handled by useAuth / _layout.tsx on SIGNED_IN event
+      // Navigation is handled by _layout.tsx on SIGNED_IN event
     } catch (e: any) {
       setOtpError(e?.message ?? 'Invalid or expired code')
     } finally {

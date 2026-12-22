@@ -43,6 +43,15 @@ export function textFitNow(real = new Date()) {
   return wallToDate(y, m, 22, 10, 0)
 }
 
+/**
+ * The real-size feed's "now" (lib/bigFeed.mjs): 10:00 in Austin on the 2nd of this month. A phone opens
+ * with this month's games, so near a month's end the same feed is a few cards.
+ */
+export function bigFeedNow(real = new Date()) {
+  const { y, m } = localParts(real, TIME_ZONE)
+  return wallToDate(y, m, 2, 10, 0)
+}
+
 function wallToDate(y, m, d, hh, mm) {
   const guess = new Date(Date.UTC(y, m - 1, d, hh, mm))
   const off = offsetMinutes(guess, TIME_ZONE)

@@ -20,7 +20,7 @@ import { test, expect, type Page } from '@playwright/test'
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { E2E_BASE_URL as BASE_URL, E2E_RUN_TAG, STALE_FIXTURE_HOURS } from './env'
 import { signInE2eClient } from './eventsFixtures'
-import { gotoReady, withNetworkRetry } from './retry'
+import { gotoReady, withNetworkRetry, withSetupRetry } from './retry'
 import { PROFILE_ROSTER } from '../constants/selects'
 
 const PREFIX = `[e2e-ns ${E2E_RUN_TAG}]`
@@ -47,7 +47,7 @@ const setNoShow = (userId: string, value: boolean, id = eventId) =>
 
 test.beforeAll(async () => {
   ;({ supabase: client, userId: myId } = await signInE2eClient())
-  await withNetworkRetry(async () => {
+  await withSetupRetry(async () => {
     await deleteFixtures(client, myId)
     const ev = await client.from('events').insert({
       title: TITLE,
@@ -70,7 +70,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   try {
-    await withNetworkRetry(() => deleteFixtures(client, myId), { label: 'clean no-show events' })
+    await withSetupRetry(() => deleteFixtures(client, myId), { label: 'clean no-show events' })
   } finally {
     await client?.auth.signOut({ scope: 'local' })
   }

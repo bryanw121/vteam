@@ -45,7 +45,7 @@ export async function runFriendAction(action: FriendAction): Promise<unknown> {
 
 /** People the viewer played with (#442): one finished game's players, or the last 90 days. */
 export async function fetchPlayedWith(eventId?: string): Promise<PlayedWithRow[]> {
-  const { data, error } = await supabase.rpc('get_played_with' as never, (eventId ? { p_event_id: eventId, p_limit: 20 } : { p_days: 90, p_limit: 8 }) as never) // until types/database.ts is regenerated (#553)
+  const { data, error } = await supabase.rpc('get_played_with', eventId ? { p_event_id: eventId, p_limit: 20 } : { p_days: 90, p_limit: 8 })
   if (error) throw error
   return ((data ?? []) as Omit<PlayedWithRow, 'id'>[]).map(r => ({ ...r, id: r.user_id }))
 }

@@ -95,5 +95,30 @@
       "POST rpc/get_feed_span",
       "POST rpc/get_my_conversations"
     ]
+  },
+  "paid-game": {
+    "paintMs": null,
+    "requests": 18,
+    "allowedDuplicates": [],
+    "requestList": [
+      "GET app_config select=platform,min_version,store_url,message",
+      "GET chat_silences select=silenced_user_id,created_at,profiles!chat_silences_silenced_",
+      "GET event_cohosts select=event_id,user_id,added_by,added_at,profiles!event_cohosts_us",
+      "GET event_comments select=id,event_id,body,is_announcement,created_at,user_id,mentions",
+      "GET event_court_queues select=event_id,rule,stay_max,state,version,ended_at,updated_at",
+      "GET event_guests select=id,event_id,status,added_by,joined_at,team_number,team_pinne",
+      "GET event_payment_holds select=id,event_id,user_id,held_at,expires_at,paid_at,released_at,l",
+      "GET event_payment_links select=event_id,store_id,product_id,variant_id,product_url,product_",
+      "GET event_team_passes select=event_id,store_id,product_id,variant_id,product_url,product_",
+      "GET events select=id,created_by,club_id,title,description,location,latitude,lo",
+      "GET friend_requests select=id,requester_id,addressee_id,created_at,requester:profiles!f",
+      "GET friendships select=friend_id,is_best_friend,created_at,profile:profiles!friends",
+      "GET profiles select=id,username,first_name,last_name,avatar_url,position,skill_l",
+      "GET profiles select=id,username,first_name,last_name,avatar_url,selected_border",
+      "GET user_settings select=user_id,home_city_id,seen_banners,reminder_lead_minutes,remi",
+      "POST rpc/get_event_bring_list",
+      "POST rpc/get_my_conversations",
+      "POST rpc/my_credit_for_event"
+    ]
   }
 }

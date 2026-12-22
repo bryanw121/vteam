@@ -4,7 +4,7 @@
  * screen, which builds the shared pieces (header, chips, rail, overlays).
  */
 import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { ScrollView, StyleSheet, TouchableOpacity, View, type ViewInstance, type ViewStyle } from 'react-native'
+import { ScrollView, StyleSheet, TouchableOpacity, useWindowDimensions, View, type ViewInstance, type ViewStyle } from 'react-native'
 import { Text } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { DocScrollView } from '../DocScrollView'
@@ -18,6 +18,9 @@ import { FeedItemShell, HiddenCountRow } from './FeedHiding'
 import { MonthGridContent } from './CalendarPagers'
 import { NextUpCard } from './NextUpCard'
 import { myStatusFor } from '../../hooks/feed/rules'
+import { useDrawRest } from '../../hooks/feed/useDrawRest'
+import { firstDayCount } from '../../utils/firstCards'
+import { scrollerOf, scrollToMoving } from '../../utils/scrollToMoving'
 import { DESKTOP, DESKTOP_DAY_GAMES, TOUR_TARGETS, shared, theme, TIGHT_TEXT_SCALE } from '../../constants'
 import { collapseDay, dayToScrollTo, desktopFeedMonths, gamesCount } from '../../utils/feedDays'
 import type { DesktopFeedDay, EventWithDetails, EventsFeedDesktopProps, FeedCardContext } from '../../types'
@@ -129,6 +132,18 @@ function DaySection({ day, cards, open, onToggleOpen, revealed, onToggleReveal, 
 
 export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDesktopProps) {
   const months = useMemo(() => desktopFeedMonths(p.sections, p.today), [p.sections, p.today])
+  // The days that fill the window first, the rest once those are painted.
+  const { height } = useWindowDimensions()
+  const drawAll = useDrawRest({ ready: months.length > 0, now: p.selectedDate !== p.today, memoryKey: 'tab:events' })
+  const drawnMonths = useMemo(() => {
+    if (drawAll) return months
+    let left = firstDayCount(months.flatMap(m => m.days), DESKTOP_DAY_GAMES, height)
+    return months.flatMap(m => {
+      const days = m.days.slice(0, Math.max(0, left))
+      left -= m.days.length
+      return days.length ? [{ ...m, days }] : []
+    })
+  }, [months, drawAll, height])
   const [openDays, setOpenDays] = useState<ReadonlySet<string>>(() => new Set())
   const toggleOpen = useCallback((date: string) => setOpenDays(prev => {
     const next = new Set(prev)
@@ -151,16 +166,18 @@ export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDe
     if (!picked) return
     const target = dayToScrollTo(dayDates, picked)
     const node = target ? nodes.current.get(target) as unknown as HTMLElement | undefined : undefined
-    if (!node?.scrollIntoView) return
+    if (!node?.getBoundingClientRect) return
     pending.current = null
-    node.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    const list = scrollerOf(node)
+    // scrollBy: React Native's ScrollView puts its own `scrollTo` on this box.
+    if (list) scrollToMoving(node, () => list.scrollTop - list.getBoundingClientRect().top, top => list.scrollBy({ top: top - list.scrollTop, behavior: 'smooth' }))
   }, [dayDates])
   const { scrollToDayRef } = p
   useEffect(() => {
     scrollToDayRef.current = (date: string) => { pending.current = date; tryScroll() }
     return () => { scrollToDayRef.current = null }
   }, [scrollToDayRef, tryScroll])
-  useEffect(() => { tryScroll() }, [tryScroll])
+  useEffect(() => { tryScroll() }, [tryScroll, drawAll])
 
   // The day at the top of the list as it scrolls, ringed in the calendar.
   const [inViewDate, setInViewDate] = useState<string | null>(null)
@@ -168,11 +185,7 @@ export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDe
   const updateInView = useCallback(() => {
     const first = nodes.current.get(dayDates[0] ?? '') as unknown as HTMLElement | undefined
     if (!first?.getBoundingClientRect) return
-    if (!scroller.current?.isConnected) {
-      let el: HTMLElement | null = first.parentElement
-      while (el && !(el.scrollHeight > el.clientHeight && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement
-      scroller.current = el
-    }
+    if (!scroller.current?.isConnected) scroller.current = scrollerOf(first)
     const top = (scroller.current?.getBoundingClientRect().top ?? 0) + 80
     let current: string | null = null
     for (const date of dayDates) {
@@ -197,7 +210,7 @@ export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDe
         contentContainerStyle={{ paddingHorizontal: 24, paddingTop: 20, paddingBottom: 48, width: '100%', maxWidth: DESKTOP.feedColumn + 48, alignSelf: 'center' }}
         scrollEventThrottle={200}
         onScroll={({ nativeEvent: { contentOffset, contentSize, layoutMeasurement } }) => {
-          if (contentSize.height - contentOffset.y - layoutMeasurement.height < 400) {
+          if (drawAll && contentSize.height - contentOffset.y - layoutMeasurement.height < 400) {
             p.onNearBottom()
           }
           updateInView()
@@ -215,7 +228,7 @@ export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDe
         <View testID="events-feed">
         {p.sections.length === 0 ? p.feedEmpty : (
           <>
-            {months.map(month => (
+            {drawnMonths.map(month => (
               <View key={month.month} style={{ marginBottom: 32 }}>
                 <Text style={styles.monthLabel}>{month.label}</Text>
                 {month.days.map(day => (
@@ -233,10 +246,10 @@ export const EventsFeedDesktop = memo(function EventsFeedDesktop(p: EventsFeedDe
               </View>
             ))}
 
-            {p.loading && (
+            {drawAll && p.loading && (
               <Spinner style={{ marginVertical: theme.spacing.lg }} color={theme.colors.primaryText} />
             )}
-            {p.feedEnd}
+            {drawAll && p.feedEnd}
           </>
         )}
         </View>

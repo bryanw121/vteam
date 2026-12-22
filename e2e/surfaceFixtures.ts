@@ -8,7 +8,7 @@
 import type { SupabaseClient } from '@supabase/supabase-js'
 import { E2E_TITLE_PREFIX, STALE_FIXTURE_HOURS } from './env'
 import { signInE2eClient } from './eventsFixtures'
-import { withNetworkRetry } from './retry'
+import { withSetupRetry } from './retry'
 
 export const CLUB_NAME = `${E2E_TITLE_PREFIX} Club`
 export const TOURNAMENT_TITLE = `${E2E_TITLE_PREFIX} Cup`
@@ -26,7 +26,7 @@ async function deleteClubs(supabase: SupabaseClient, userId: string) {
 export async function seedSurfaceFixtures(): Promise<SurfaceFixtures> {
   const { supabase, userId } = await signInE2eClient()
   try {
-    return await withNetworkRetry(async () => {
+    return await withSetupRetry(async () => {
       await deleteClubs(supabase, userId)
       const city = await supabase.from('major_cities').select('id').eq('city_name', 'Austin').limit(1).single()
       if (city.error) throw new Error(`Failed to load Austin: ${city.error.message}`)
@@ -60,7 +60,7 @@ export async function seedSurfaceFixtures(): Promise<SurfaceFixtures> {
 export async function cleanupSurfaceFixtures(): Promise<void> {
   const { supabase, userId } = await signInE2eClient()
   try {
-    await withNetworkRetry(() => deleteClubs(supabase, userId), { label: 'clean club fixtures' })
+    await withSetupRetry(() => deleteClubs(supabase, userId), { label: 'clean club fixtures' })
   } finally {
     await supabase.auth.signOut({ scope: 'local' })
   }

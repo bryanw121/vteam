@@ -23,6 +23,12 @@ export type { Database, Json, Tables, TablesInsert, TablesUpdate }
 export type RpcReturns<F extends keyof AppDatabase['public']['Functions']> = AppDatabase['public']['Functions'][F]['Returns']
 
 /**
+ * RPC arguments, for the calls that send null: the generator types every argument as required and never
+ * null, though the SQL takes null. Cast the arguments to this, not `as never`, so the names stay checked.
+ */
+export type RpcArgs<F extends keyof AppDatabase['public']['Functions']> = AppDatabase['public']['Functions'][F]['Args']
+
+/**
  * Replace some columns of a generated row type. Every key of `O` must be a real
  * column of `Row`, so an override cannot invent a column the DB lacks.
  */
@@ -1253,8 +1259,8 @@ export type EventsFeedMobileProps = EventsFeedLayoutBase & {
   screenRootRef: { current: ViewInstance | null }
   feedContentRef: { current: ViewInstance | null }
   sectionListRef: { current: SectionList<EventWithDetails, FeedDaySection> | null }
-  /** Each day's y offset in the feed, for scrolling to a picked day. */
-  sectionYRef: { current: Record<string, number> }
+  /** Narrow web: the picked day's own box, so a scroll to it asks where it is now. */
+  pickedDayRef: { current: ViewInstance | null }
   /** Phones: the collapsing header registers its height and reveal here, for scrolling to a picked day. */
   feedHeaderRef: { current: FeedHeaderHandle }
 }
@@ -3235,15 +3241,6 @@ export type MarkedDates = Record<string, {
   rangeEnd?: boolean
 }>
 
-export type WeekStripContentProps = {
-  weekDays: Date[]
-  selectedDate: string
-  markedDates: MarkedDates
-  onSelectDate: (date: string) => void
-  onPrevWeek: () => void
-  onNextWeek: () => void
-}
-
 export type FeedDayPillProps = {
   today: string
   selectedDate: string
@@ -3272,16 +3269,6 @@ export type MonthGridContentProps = {
   lastDay?: string
 }
 
-export type WeekPagerProps = {
-  curWeekPage: number
-  selectedDate: string
-  markedDates: MarkedDates
-  onSelectDate: (date: string) => void
-  onPrevWeek: () => void
-  onNextWeek: () => void
-  /** Right of the month name (the city pill on the Events feed). */
-  right?: import('react').ReactNode
-}
 export * from './club'
 export * from './freeAgents'
 
@@ -3614,6 +3601,9 @@ export type PayHoldState = 'none' | 'held' | 'checking' | 'paid' | 'released'
 /** An open hold with its game's title, for the 5- and 1-minute banners on any screen. */
 export type OpenPaymentHold = PaymentHoldRow & { events: { title: string } | null }
 
+/** The footer of a held spot not paid yet: "Pay $12 · 9:41" (or "Payment pending") and "Give up spot". */
+export type HeldSpotFooter = Pick<PayToJoinApi, 'phase' | 'priceCents' | 'msLeft'> & { onPress: () => void; giveUpLabel?: string }
+
 /** What the event screen's pay panel and sheet need (`usePayToJoin`). */
 export type PayToJoinApi = {
   link: PaymentLinkRow | null
@@ -3621,7 +3611,8 @@ export type PayToJoinApi = {
   state: PayHoldState
   /** What the panel shows: `pending` once the player opened the checkout (utils/payToJoin `payPhase`). */
   phase: import('../utils/payToJoin').PayPhase
-  msLeft: number
+  /** The time left right now. Show it through `useCountdown`, so only its own text ticks. */
+  msLeft: () => number
   /** The email the player pays with: their vteam email. */
   email: string | null
   checking: boolean

@@ -322,8 +322,8 @@ export default function EventsScreen() {
   // The picked day, the calendar pages, and scrolling the feed to a day.
   const {
     selectedDate, rangeEnd, curWeekPage, curMonthPage, selectDate, selectRange,
-    goPrevWeek, goNextWeek, goToday, goPrevMonth, goNextMonth, sectionListRef, sectionYRef, feedHeaderRef,
-  } = useFeedDay({ today, sections, docScrollActive, feedContentRef, desktopScrollRef })
+    goPrevWeek, goNextWeek, goToday, goPrevMonth, goNextMonth, sectionListRef, pickedDayRef, feedHeaderRef,
+  } = useFeedDay({ today, sections, docScrollActive, desktopScrollRef })
 
   // The month(s) the week strip is showing: a week can straddle two months.
   const visibleMonths = useMemo((): string[] => {
@@ -593,7 +593,7 @@ export default function EventsScreen() {
       screenRootRef={screenRootRef}
       feedContentRef={feedContentRef}
       sectionListRef={sectionListRef}
-      sectionYRef={sectionYRef}
+      pickedDayRef={pickedDayRef}
       feedHeaderRef={feedHeaderRef}
     />
   )

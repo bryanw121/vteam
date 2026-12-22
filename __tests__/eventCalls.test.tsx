@@ -523,7 +523,7 @@ describe('pay to join', () => {
     const p = mount(() => usePayToJoin({ eventId: 'e1', isAttending: false, title: 'Friday' }))
     await flush()
     expect(h.now).toBe(false)
-    expect([p.now.state, p.now.priceCents, p.now.msLeft]).toEqual(['none', null, 0])
+    expect([p.now.state, p.now.priceCents, p.now.msLeft()]).toEqual(['none', null, 0])
     expect(mockCalls).toMatchSnapshot()
     p.unmount()
   })
@@ -531,7 +531,7 @@ describe('pay to join', () => {
   it('a held spot: the reads, the price and the time left', async () => {
     const h = await open({ my_credit_for_event: [{ data: 2 }], my_credit_expiry_for_event: [{ data: [{ expires_at: 'x', credits: 1 }] }] })
     expect(unique(mockCalls)).toMatchSnapshot()
-    expect([h.now.state, h.now.phase, h.now.priceCents, h.now.isTeam, h.now.msLeft, h.now.creditSpots, h.now.creditSoonest])
+    expect([h.now.state, h.now.phase, h.now.priceCents, h.now.isTeam, h.now.msLeft(), h.now.creditSpots, h.now.creditSoonest])
       .toEqual(['held', 'held', 1200, false, 300_000, 2, { expires_at: 'x', credits: 1 }])
     h.unmount()
   })

@@ -1,6 +1,6 @@
 /**
  * The flows that need two signed-in people: the e2e account ("host") and e2efriend
- * ("friend", e2e/integration/friend.ts). Skipped until e2efriend exists on beta.
+ * ("friend", e2e/integration/friend.ts). In CI a failed sign-in fails them; on your own machine they skip.
  *  - waitlist: a full game waitlists the friend; the host moves them up, or adds a spot
  *  - approval: the friend asks to join an approval-only game, the host approves
  *  - tournaments: the friend accepts the captain's invite; a join request is approved

@@ -24,6 +24,7 @@ import { serveDist } from './lib/server.mjs'
 import { installSupabaseMock } from './lib/supabaseMock.mjs'
 import { loadRelationships, loadSeenIds } from './lib/schema.mjs'
 import { defaultNow } from './fixtures/time.mjs'
+import { IDS } from './fixtures/index.mjs'
 import { compareStartup, describeRequest, duplicates, formatStartupSummary } from './lib/startupBudget.mjs'
 
 const args = parseArgs(process.argv.slice(2))
@@ -39,6 +40,8 @@ export const ENTRIES = [
   { name: 'chat', path: '/chat', signedIn: true, target: 'conversation-row' },
   { name: 'tournaments', path: '/tournaments', signedIn: true, target: 'external-program-card' },
   { name: 'events-guest', path: '/', signedIn: false, target: 'event-card' },
+  // A game paid on Squarespace: the viewer's hold was read twice on every open (Dec 21 2026).
+  { name: 'paid-game', path: `/event/${IDS.event.grassTriples}`, signedIn: true, target: 'join-event', readsOnly: true },
   // Desktop on a day whose week began last month (Thu Dec 3 2026, week from Sun Nov 29): the page's
   // own feed request must be the one the app uses, so get_feed_span is read once (Dec 2026: twice).
   { name: 'events-desktop-month-start', path: '/', signedIn: true, target: 'event-card', desktop: true, day: '2026-12-03', readsOnly: true },
@@ -123,7 +126,7 @@ try { budget = JSON.parse(await readFile(budgetFile, 'utf8')) } catch { /* first
 let result
 try {
   browser = await launchChromium()
-  for (const entry of ENTRIES) {
+  for (const entry of ENTRIES.filter(e => !args.only || e.name === args.only)) {
     const requestList = await countReads(entry)
     // readsOnly: the entry guards what is read; the paint on a fixed page clock isn't comparable.
     let paintMs = entry.readsOnly ? null : await measurePaint(entry)
@@ -144,7 +147,8 @@ console.log(summary)
 if (process.env.GITHUB_STEP_SUMMARY) await writeFile(process.env.GITHUB_STEP_SUMMARY, `${summary}\n`, { flag: 'a' })
 
 if (args.update) {
-  const next = {}
+  // `--only <name>` measures and writes that entry alone.
+  const next = args.only ? { ...budget } : {}
   for (const [name, m] of Object.entries(measured)) {
     // Paint gets headroom for slower CI machines; reads are exact.
     next[name] = { paintMs: m.paintMs == null ? null : Math.max(1000, Math.ceil((m.paintMs * 2) / 100) * 100), requests: m.requests, allowedDuplicates: m.duplicates, requestList: m.requestList }

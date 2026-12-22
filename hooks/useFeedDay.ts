@@ -9,14 +9,14 @@ import { useUrlParam } from './useUrlParam'
 import { feedDayRange, feedDayValue } from '../utils/urlState'
 import { feedWindowEnd } from '../utils/feedWindow'
 import { VIEW } from '../utils/urlViews'
+import { scrollToMoving } from '../utils/scrollToMoving'
 import { getWeekStart, idxForMonth, idxForWeek } from '../utils/calendarWeeks'
 import type { EventWithDetails, FeedDaySection, FeedHeaderHandle } from '../types'
 
-export function useFeedDay({ today, sections, docScrollActive, feedContentRef, desktopScrollRef }: {
+export function useFeedDay({ today, sections, docScrollActive, desktopScrollRef }: {
   today: string
   sections: FeedDaySection[]
   docScrollActive: boolean
-  feedContentRef: { current: ViewInstance | null }
   /** Wide web: the desktop feed registers how it scrolls to a day (EventsFeedDesktop). */
   desktopScrollRef: { current: ((date: string) => void) | null }
 }) {
@@ -36,7 +36,8 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
   const [curMonthPage, setCurMonthPage] = useState(() => idxForMonth(selectedDate.substring(0, 7)))
 
   const sectionListRef = useRef<SectionList<EventWithDetails, FeedDaySection>>(null)
-  const sectionYRef = useRef<Record<string, number>>({})
+  /** Narrow web: the picked day's own box (EventsFeedMobile). */
+  const pickedDayRef = useRef<ViewInstance>(null)
   /** Phones: the collapsing header over the list (EventsFeedMobile): how tall it is, and how to bring it back. */
   const feedHeaderRef = useRef<FeedHeaderHandle>({ inset: 0, reveal: null })
   const docScrollRef = useRef(docScrollActive)
@@ -56,13 +57,8 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
         return
       }
       if (docScrollRef.current) {
-        const y = sectionYRef.current[dateStr]
-        if (y === undefined) return
-        const node = feedContentRef.current as unknown as HTMLElement | null
-        if (node?.getBoundingClientRect) {
-          const top = node.getBoundingClientRect().top + window.scrollY + y
-          window.scrollTo({ top, behavior: 'smooth' })
-        }
+        const day = pickedDayRef.current as unknown as HTMLElement | null
+        if (day?.getBoundingClientRect) scrollToMoving(day, () => window.scrollY, top => window.scrollTo({ top, behavior: 'smooth' }))
         return
       }
       if (sectionIndex >= 0) {
@@ -81,7 +77,7 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
         }
       }
     }, 50)
-  }, [sections, today, setUrlDay, feedContentRef, desktopScrollRef])
+  }, [sections, today, setUrlDay, desktopScrollRef])
 
   /** A range from the day sheet: the feed lists only those days, from the top. */
   const selectRange = useCallback((from: string, to: string) => {
@@ -129,6 +125,6 @@ export function useFeedDay({ today, sections, docScrollActive, feedContentRef, d
   return {
     selectedDate, rangeEnd, curWeekPage, curMonthPage, selectDate, selectRange,
     goPrevWeek, goNextWeek, goToday, goPrevMonth, goNextMonth,
-    sectionListRef, sectionYRef, feedHeaderRef,
+    sectionListRef, pickedDayRef, feedHeaderRef,
   }
 }

@@ -6,9 +6,11 @@ import { Button } from '../Button'
 import { APPROVAL_REQUIRED_NOTE, EVENT_FOOTER_COPY, shared, theme } from '../../constants'
 import { eventDateMs } from '../../hooks/event'
 import { resolveJoinAction } from '../../hooks/event/derive'
-import type { AttendanceStatus } from '../../types'
+import type { AttendanceStatus, HeldSpotFooter } from '../../types'
 import type { EventAttendanceApi } from '../../types'
 import { formatCents } from '../../utils/price'
+import { heldFooter } from '../../utils/payToJoin'
+import { useCountdown } from '../../hooks/event/useCountdown'
 import { PAY_COPY } from '../../constants/payCopy'
 import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
@@ -34,12 +36,18 @@ type Props = {
   creditJoinLabel?: string | null
   onJoinWithCredit?: () => void
   /** A held spot not paid yet (Dec 3 2026): "Pay $12 · 9:41" (or "Payment pending") and "Give up spot" instead of "Leave event". */
-  payHeld?: { label: string; pending: boolean; onPress: () => void; giveUpLabel?: string } | null
+  payHeld?: HeldSpotFooter | null
   /** A game with a Team pass (Dec 5 2026): Join opens the pass picker instead of joining. */
   onJoinPick?: () => void
   joinPickLabel?: string | null
   /** No free +1 where a Team pass is how a group pays. */
   hideAddGuest?: boolean
+}
+
+/** "Pay $12 · 9:41": its own component, so the countdown redraws this button and not the page. */
+function HeldPayButton({ held }: { held: HeldSpotFooter }) {
+  const footer = heldFooter(held.phase, held.priceCents, useCountdown(held.msLeft))
+  return <Button label={footer?.label ?? ''} onPress={held.onPress} style={[shared.evFooterButton, { flex: 1.6 }]} variant={footer?.pending ? 'secondary' : 'primary'} testID="pay-held-button" />
 }
 
 /**
@@ -76,7 +84,7 @@ export function JoinFooter({ eventDate, eventStatus, requiresApproval, attendanc
             <Button label={NEEDS_CONNECTION_COPY.action} onPress={() => {}} disabled style={shared.evFooterButton} variant="secondary" testID="join-needs-connection" />
           ) : action === 'leave' && payHeld ? (
             <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-              <Button label={payHeld.label} onPress={payHeld.onPress} style={[shared.evFooterButton, { flex: 1.6 }]} variant={payHeld.pending ? 'secondary' : 'primary'} testID="pay-held-button" />
+              <HeldPayButton held={payHeld} />
               <Button label={payHeld.giveUpLabel ?? PAY_COPY.giveUp} onPress={onLeave} loading={joining} style={[shared.evFooterButton, { flex: 1 }]} variant="secondary" testID="give-up-spot" />
             </View>
           ) : action === 'leave' ? (

@@ -5,7 +5,7 @@ import { JoinFooter } from './JoinFooter'
 import { RecapFooter } from './RecapFooter'
 import { shared, theme } from '../../constants'
 import { CANCEL_GAME_COPY } from '../../constants/copy'
-import type { AttendanceStatus, EventAttendanceApi, EventRecapApi, EventWithDetails } from '../../types'
+import type { AttendanceStatus, EventAttendanceApi, EventRecapApi, EventWithDetails, HeldSpotFooter } from '../../types'
 
 type Props = {
   event: EventWithDetails
@@ -24,7 +24,7 @@ type Props = {
   /** Refund credit (#454): "Join · use open play credit" when the viewer has one this game takes. */
   creditJoinLabel?: string | null
   onJoinWithCredit?: () => void
-  payHeld?: { label: string; pending: boolean; onPress: () => void; giveUpLabel?: string } | null
+  payHeld?: HeldSpotFooter | null
   /** A game with a Team pass (Dec 5 2026): Join opens the pass picker. */
   onJoinPick?: () => void
   joinPickLabel?: string | null

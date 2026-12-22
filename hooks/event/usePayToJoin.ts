@@ -74,9 +74,9 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     { staleMs: STALE.detail },
   )
 
-  // Redrawn by the countdown's ticks; the time itself is read on every draw, so a hold that arrives
-  // after the screen sat open never shows more than its length (Dec 6 2026: "10:12" for a moment).
-  const [, setTick] = useState(0)
+  // Redrawn when what the page says about the hold changes, never each second: only the countdown's
+  // own text ticks (`useCountdown`, Dec 21 2026).
+  const [, redraw] = useState(0)
   const now = Date.now()
   const deadline = hold.data ? holdDeadlineFor(hold.data, now) : null
   const state = holdState(hold.data, now, deadline)
@@ -85,14 +85,25 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
   const [checkoutHold, setCheckoutHold] = useState<string | null>(null)
   const holdId = hold.data?.id ?? null
   const checkoutOpened = !!holdId && (checkoutHold === holdId || wasCheckoutOpened(holdId))
+  const openedDrawn = useRef(checkoutOpened)
+  openedDrawn.current = checkoutOpened
   const phase = payPhase(state, checkoutOpened)
+  // The time left, read whenever the countdown draws, so a hold that arrives after the screen sat open
+  // never shows more than its length (Dec 6 2026: "10:12" for a moment).
+  const holdMs = hold.data ? holdLengthMs(hold.data) : 0
+  const msLeft = useCallback(() => countdownMsLeft(deadline, Date.now(), holdMs), [deadline, holdMs])
   const [sheetOpen, setSheetOpen] = useState(false)
   const openedFor = useRef<string | null>(null)
 
   // A hold appears a moment after joining: re-read it when attendance changes, and keep looking
   // while the player shows as in but no live hold has been read (Join shows them in before the
-  // server has saved it).
-  useEffect(() => { if (holdKey) void hold.refetch({ force: true }) }, [isAttending, holdKey]) // eslint-disable-line react-hooks/exhaustive-deps
+  // server has saved it). On opening the page `useQuery` above reads it, unless it was read moments ago.
+  const readFor = useRef<string | null>(null)
+  useEffect(() => {
+    const opened = readFor.current !== holdKey
+    readFor.current = holdKey
+    if (holdKey && !(opened && hold.isStale)) void hold.refetch({ force: true })
+  }, [isAttending, holdKey]) // eslint-disable-line react-hooks/exhaustive-deps
   const recheck = !!holdKey && needsHoldRecheck(isAttending, hold.data)
   useEffect(() => {
     if (!recheck) return
@@ -114,12 +125,16 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     }
   }, [hold.data])
 
-  // Tick on each second of the countdown while held or checking; re-read the hold every 15 s.
+  // On each second while held or checking, redraw only if the time ran out or the checkout was opened
+  // (from the reminder banner, say); re-read the hold every 15 s.
   useEffect(() => {
     if (state !== 'held' && state !== 'checking') return
     let timer: ReturnType<typeof setTimeout>
     const schedule = () => {
-      timer = setTimeout(() => { setTick(t => t + 1); schedule() }, nextCountdownTick((deadline ?? 0) - Date.now()))
+      timer = setTimeout(() => {
+        if (holdState(hold.data, Date.now(), deadline) !== state || wasCheckoutOpened(holdId) !== openedDrawn.current) redraw(t => t + 1)
+        schedule()
+      }, nextCountdownTick((deadline ?? 0) - Date.now()))
     }
     schedule()
     const poll = setInterval(() => { void hold.refetch({ force: true }) }, 15_000)
@@ -288,7 +303,7 @@ export function usePayToJoin({ eventId, isAttending, title }: Options): PayToJoi
     hold: hold.data ?? null,
     state,
     phase,
-    msLeft: hold.data ? countdownMsLeft(deadline, now, holdLengthMs(hold.data)) : 0,
+    msLeft,
     email: session?.user?.email ?? null,
     checking,
     sheetOpen,

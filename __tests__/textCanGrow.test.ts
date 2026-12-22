@@ -48,7 +48,7 @@ const CLAMPS: Record<string, number> = {
   'components/event/JoinIntentSheet.tsx': 1,
   'components/event/people/CourtQueueCard.tsx': 1,
   'components/event/people/RosterCard.tsx': 1,
-  'components/events/CalendarPagers.tsx': 5,
+  'components/events/CalendarPagers.tsx': 2,
   'components/events/FeedHiding.tsx': 1,
   'components/host/DetailsSection.tsx': 1,
   'components/host/PayProductSheet.tsx': 1,

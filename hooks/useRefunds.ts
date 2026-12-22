@@ -24,7 +24,7 @@ export function useRefundRequests(storeIds: string[]) {
   const q = useQuery<RefundRequest[]>(
     key,
     async () => {
-      const { data, error } = await db.from('payment_refund_requests' as never)
+      const { data, error } = await db.from('payment_refund_requests')
         .select('id, event_id, event_title, user_id, store_id, amount_cents, order_number, late, status, created_at, profiles(first_name, last_name, username)')
         .eq('status', 'open').in('store_id', storeIds).order('created_at').limit(50)
       if (error) throw error
@@ -33,7 +33,7 @@ export function useRefundRequests(storeIds: string[]) {
     { staleMs: STALE.detail },
   )
   const resolve = useCallback(async (r: RefundRequest, action: 'refunded' | 'credited' | 'declined') => {
-    const { error } = await db.rpc('resolve_refund_request' as never, { p_id: r.id, p_action: action } as never)
+    const { error } = await db.rpc('resolve_refund_request', { p_id: r.id, p_action: action })
     if (error) { toast.error("Couldn't save that", error); return }
     track(ANALYTICS_EVENTS.payRefundResolved, { action })
     if (userId) invalidate(refundKeys.requests(userId))
@@ -50,7 +50,7 @@ export function useStoreOpenCredits(storeId: string | null) {
   const q = useQuery<StoreOpenCredits>(
     userId && storeId ? queryKey('payOpenCredits', userId, storeId) : null,
     async () => {
-      const { data, error } = await db.rpc('store_open_credits' as never, { p_store_id: storeId } as never)
+      const { data, error } = await db.rpc('store_open_credits', { p_store_id: storeId as string })
       if (error) throw error
       const v = data as unknown as StoreOpenCredits | null
       return { price_cents: v?.price_cents ?? null, players: Array.isArray(v?.players) ? v.players : [] }
