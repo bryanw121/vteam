@@ -231,7 +231,7 @@ exports[`small reads the recap: points, cheers and games this year, or an error 
 [
   "point_events.select("amount").eq("user_id", "me").eq("event_id", "e1")",
   "cheers.select("id", {"count":"exact","head":true}).eq("event_id", "e1").eq("receiver_id", "me")",
-  "event_attendees.select("event_id, events!inner(event_date)", {"count":"exact","head":true}).eq("user_id", "me").eq("status", "attending").gte("events.event_date", <start of the year>).lte("events.event_date", "2026-12-19T18:00:00.000Z")",
+  "event_attendees.select("event_id, events!inner(event_date)", {"count":"exact","head":true}).eq("user_id", "me").eq("status", "attending").is("events.cancelled_at", null).gte("events.event_date", <start of the year>).lte("events.event_date", "2026-12-19T18:00:00.000Z")",
 ]
 `;
 
@@ -353,21 +353,6 @@ exports[`who is in every host action that fails says so and leaves the roster as
     "title": "Couldn't update the no-show",
     "variant": "error",
   },
-  {
-    "message": "down",
-    "title": "Couldn't remove",
-    "variant": "error",
-  },
-  {
-    "message": "Nothing was deleted. As host, add the Supabase policy so hosts can remove other attendees — run supabase/event_host_remove_attendees.sql in the SQL editor.",
-    "title": "Couldn't remove",
-    "variant": "error",
-  },
-  {
-    "message": "Nothing was deleted. As host, ensure the Supabase delete policy for event_guests is installed (see supabase/event_host_remove_attendees.sql).",
-    "title": "Couldn't remove",
-    "variant": "error",
-  },
 ]
 `;
 
@@ -380,6 +365,18 @@ exports[`who is in every host action that fails says so and leaves the roster as
   [
     "Couldn't move them off the waitlist",
     [Error: down],
+  ],
+  [
+    "Couldn't remove them",
+    [Error: down],
+  ],
+  [
+    "Couldn't remove them",
+    [Error: Removing a player deleted no row and they are still in],
+  ],
+  [
+    "Couldn't remove them",
+    [Error: Removing a +1 deleted no row and it is still there],
   ],
 ]
 `;

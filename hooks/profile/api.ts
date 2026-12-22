@@ -189,6 +189,7 @@ export async function fetchUpcomingHosted(userId: string): Promise<EventWithDeta
     .from('events')
     .select(EVENT_CARD_LIST_SELECT_MINIMAL)
     .eq('created_by', userId)
+    .is('cancelled_at', null)
     .gte('event_date', new Date().toISOString())
     .order('event_date', { ascending: true })
   if (error) throw error

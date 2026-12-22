@@ -1,6 +1,10 @@
 import React from 'react'
+import { View } from 'react-native'
+import { Text } from '../ui/Text'
 import { JoinFooter } from './JoinFooter'
 import { RecapFooter } from './RecapFooter'
+import { shared, theme } from '../../constants'
+import { CANCEL_GAME_COPY } from '../../constants/copy'
 import type { AttendanceStatus, EventAttendanceApi, EventRecapApi, EventWithDetails } from '../../types'
 
 type Props = {
@@ -27,10 +31,20 @@ type Props = {
   hideAddGuest?: boolean
 }
 
-/** The Details tab's bottom bar: Join / Leave while a game is ahead (or cancelled), the recap once it has been played (#227). */
+/** The Details tab's bottom bar: Join / Leave while a game is ahead, the recap once it has been played (#227), one line when it was cancelled. */
 export function EventFooter(p: Props) {
-  const played = p.over && !p.event.cancelled_at
-  return played ? (
+  if (p.event.cancelled_at) {
+    return (
+      <View
+        testID="cancelled-footer"
+        onLayout={e => p.onHeightChange(e.nativeEvent.layout.height)}
+        style={[shared.recapFooter, { position: (p.docScrollActive ? 'fixed' : 'absolute') as 'absolute', paddingBottom: Math.max(p.bottomInset, theme.spacing.md) }]}
+      >
+        <Text style={[shared.caption, { flex: 1, textAlign: 'center', paddingVertical: theme.spacing.sm }]}>{CANCEL_GAME_COPY.footer}</Text>
+      </View>
+    )
+  }
+  return p.over ? (
     <RecapFooter
       attended={p.recap.attended}
       onShare={() => { void p.recap.share() }}

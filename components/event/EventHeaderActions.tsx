@@ -5,6 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { theme, TIGHT_TEXT_SCALE } from '../../constants'
 import { routes } from '../../utils/routes'
+import { CANCEL_GAME_COPY } from '../../constants/copy'
 import { shareUrl } from '../../constants/share'
 import { eventShareMessage } from '../../utils/eventShare'
 import { track } from '../../lib/analytics'
@@ -14,7 +15,7 @@ import { IconButton } from '../ui'
 import { AnchorOptionsMenu } from '../AnchorOptionsMenu'
 import { SendGameSheetSlot } from '../share/SendGameSheetSlot'
 import { useSession } from '../../contexts/session'
-import type { AnchorMenuOption, AnchorRect, IoniconName } from '../../types'
+import type { AnchorMenuOption, AnchorRect, GameRemoval, IoniconName } from '../../types'
 import type { ViewInstance } from 'react-native'
 
 type Props = {
@@ -22,12 +23,14 @@ type Props = {
   title: string | undefined
   /** `events.event_date`, for the share text ("Sat, Oct 31, 4:00 PM"). */
   eventDate?: string
-  /** Host or co-host: show Edit + the ⋯ overflow (Delete). */
+  /** Host or co-host: show Edit + the ⋯ overflow (Cancel or Delete). */
   canManage: boolean
   deleting: boolean
   onBack: () => void
   onEdit: () => void
-  /** Opens the delete confirmation; never deletes directly. */
+  /** Cancel (others are on it), Delete (nobody is), or null: neither (`gameRemoval`). */
+  removal: GameRemoval | null
+  /** Opens the confirmation; never cancels or deletes directly. */
   onDelete: () => void
   /** Owner only: adds "Manage co-hosts" to the overflow. */
   onManageCohosts?: () => void
@@ -56,14 +59,14 @@ function ShareMenuItem({ icon, label, onPress, active }: { icon: IoniconName; la
  * Back + Share (+ Edit and a ⋯ overflow for hosts) for the event page. Every
  * control is a ≥44pt target: back and ⋯ are 44pt `IconButton`s; Share and Edit
  * are labelled `touch`-size `Button`s, so the two actions people reach for are
- * words, not glyphs. Delete sits behind ⋯ (and still confirms), so it is no
+ * words, not glyphs. Cancel / Delete sits behind ⋯ (and still confirms), so it is no
  * longer a mis-tap away from Edit.
  *
  * Floats over the event cover on every platform. On web Share opens a dropdown
  * (copy link / Web Share); on native the OS share sheet. Signed-in players get `SendGameSheet`
  * instead: vteam people first, then the same outside options. Every surface shares the same https link.
  */
-export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canManage, deleting, onBack, onEdit, onDelete, onManageCohosts }: Props) {
+export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canManage, removal, deleting, onBack, onEdit, onDelete, onManageCohosts }: Props) {
   const insets = useSafeAreaInsets()
   const { userId } = useSession()
   const [sendOpen, setSendOpen] = useState(false)
@@ -119,7 +122,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
 
   const overflowOptions: AnchorMenuOption[] = [
     ...(onManageCohosts ? [{ key: 'cohosts', label: 'Manage co-hosts', onPress: onManageCohosts }] : []),
-    { key: 'delete', label: 'Delete game', destructive: true, onPress: onDelete },
+    ...(removal ? [{ key: 'delete', label: CANCEL_GAME_COPY.menu[removal], destructive: true, onPress: onDelete }] : []),
   ]
 
   // Over the coloured cover a transparent outline pill would be unreadable.
@@ -176,7 +179,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
               testID="event-edit-button"
               onPress={onEdit}
             />
-            <View ref={overflowRef} collapsable={false}>
+            {overflowOptions.length > 0 && <View ref={overflowRef} collapsable={false}>
               <IconButton
                 icon="ellipsis-horizontal"
                 label="More game actions"
@@ -185,7 +188,7 @@ export function EventHeaderActions({ eventId, tab = 0, title, eventDate, canMana
                 onPress={openOverflow}
                 testID="event-more-button"
               />
-            </View>
+            </View>}
           </>
         )}
       </View>

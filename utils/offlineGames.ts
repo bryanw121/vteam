@@ -7,7 +7,7 @@ import { parseEventDate } from './eventDate'
  */
 
 /** Bump when the saved shape (the event page's reads) changes: an older copy is then dropped. */
-export const OFFLINE_GAMES_VERSION = 1
+export const OFFLINE_GAMES_VERSION = 2
 /** Games starting within this are kept. */
 export const OFFLINE_AHEAD_MS = 14 * 24 * 60 * 60 * 1000
 /** A game stays this long after it ends (the drive home, who was there). */

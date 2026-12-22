@@ -129,6 +129,7 @@ export async function fetchClubDetail(clubId: string, userId: string | null): Pr
     .from('events')
     .select(userId ? `${EVENT_CARD_LIST_SELECT}, ${EVENT_CARD_MY_ATTENDANCE_SELECT}` : EVENT_CARD_LIST_SELECT)
     .eq('club_id', clubId)
+    .is('cancelled_at', null)
     .gte('event_date', nowIso)
     .order('event_date', { ascending: true })
   if (userId) eventsQuery = eventsQuery.eq('my_attendance.user_id', userId)
@@ -136,7 +137,7 @@ export async function fetchClubDetail(clubId: string, userId: string | null): Pr
   const [clubRes, eventsRes, pastRes] = await Promise.all([
     supabase.from('clubs').select(CLUB_DETAIL_SELECT).eq('id', clubId).maybeSingle(),
     eventsQuery,
-    supabase.from('events').select('id', { count: 'exact', head: true }).eq('club_id', clubId).lt('event_date', nowIso),
+    supabase.from('events').select('id', { count: 'exact', head: true }).eq('club_id', clubId).is('cancelled_at', null).lt('event_date', nowIso),
   ])
   if (clubRes.error) throw clubRes.error
   if (eventsRes.error) throw eventsRes.error

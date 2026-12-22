@@ -2,7 +2,7 @@ import { CHEERS_MAX_PER_EVENT } from '../../constants'
 import { REFUND_COPY } from '../../constants/payCopy'
 import { parseQueueState, ruleFromColumns } from '../../utils/courtQueue'
 import type {
-  Cheer, CheerType, CourtQueue, CourtQueueRule, CourtQueueState, MyGameRecap, PaymentHoldRow, PaymentLinkRow,
+  Cheer, CheerType, CourtQueue, CourtQueueRule, CourtQueueState, GameRemoval, MyGameRecap, PaymentHoldRow, PaymentLinkRow,
   PendingCheer, ProfileBrief, RefundChoice, TeamAssignment, TeamPassRow, TeamSpot,
 } from '../../types'
 
@@ -32,6 +32,32 @@ export function denialReason(reason: string | undefined): string | null {
 /** Who added the viewer, when their spot is on that person's Team pass. */
 export function myTeamSpotFrom(row: { pass_hold_id: string | null; added_by: string | null } | null): string | null {
   return row?.pass_hold_id ? row.added_by : null
+}
+
+// ─── Calling a game off ───────────────────────────────────────────────────────
+
+/**
+ * What the host's ⋯ menu offers. 'cancel': someone else is on the game. 'delete': nobody is. null: it's
+ * cancelled already, or it has started with others on it (it stays in their history). A guess from what the
+ * page has loaded, for the wording; the server decides (cancel_event), since it also knows who paid and left.
+ */
+export function gameRemoval(g: {
+  cancelled: boolean; startsAtMs: number; userId: string | null; hostId: string | null
+  playerIds: string[]; guestAdders: string[]; cohostIds: string[]
+}, now: number = Date.now()): GameRemoval | null {
+  // Only the host may (the DELETE policy on events): a co-host isn't offered what would be refused.
+  if (g.cancelled || !g.userId || g.userId !== g.hostId) return null
+  const others = [...g.playerIds, ...g.guestAdders, ...g.cohostIds].some(id => !!id && id !== g.userId)
+  if (!others) return 'delete'
+  return now >= g.startsAtMs ? null : 'cancel'
+}
+
+/** Words only someone who builds the app would write; the server's own errors are full of them. */
+const DATABASE_WORDS = /supabase|\bsql\b|\brpc\b|\brls\b|polic(y|ies)|schema|relation|constraint|violates|permission denied|function|column|\bjwt\b/i
+
+/** A server message a player can read, or null when it's the database talking. */
+export function playersWords(message: string | undefined): string | null {
+  return message && !DATABASE_WORDS.test(message) ? message : null
 }
 
 // ─── Teams ────────────────────────────────────────────────────────────────────

@@ -32,6 +32,7 @@ export async function fetchSearch(q: string, scope: SearchScope, region: string,
       .from('events')
       .select(userId ? `${EVENT_CARD_LIST_SELECT}, ${EVENT_CARD_MY_ATTENDANCE_SELECT}` : EVENT_CARD_LIST_SELECT)
       .in('id', found.events)
+      .is('cancelled_at', null)
     if (userId) query = query.eq('my_attendance.user_id', userId)
     const res = await query
     if (res.error) throw res.error

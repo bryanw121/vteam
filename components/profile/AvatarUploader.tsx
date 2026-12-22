@@ -43,7 +43,7 @@ export function AvatarUploader({ profile, uploader, editMode, size = AVATAR_SIZE
           </Text>
           {uploader.uriError && profile.avatar_url ? (
             <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.hot, textAlign: 'center' }}>
-              Could not load image. Fix Storage SELECT policy for the avatars bucket.
+              Your photo didn't load. Try again later.
             </Text>
           ) : null}
         </>

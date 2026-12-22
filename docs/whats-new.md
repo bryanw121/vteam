@@ -1,5 +1,7 @@
 What's new to try:
 
+- Cancel a game and everyone in it is told. Spots paid online become open play credits, and the game's link says it's cancelled.
+- Fixed: deleting your account works if you played on a friend's team pass.
 - Posting a game or tournament: if something's missing, the form shows you where, and leaving a half-filled one asks first.
 - Fixed: tournament fees like $5.50 save exactly as you type them, and a repeating game keeps every date.
 - Fixed on Android: pick a game's date and time with two clear buttons.

@@ -190,9 +190,9 @@ describe('who is in', () => {
     const before = [row('a', 'requested'), row('c', 'waitlisted'), row('d')]
     const data = eventData(before)
     const h = mount(() => useEventAttendance(data))
-    mockQueued.event_attendees = [{ error: DOWN }, { error: DOWN }, { error: DOWN }, { error: DOWN }, { data: [] }]
+    mockQueued.event_attendees = [{ error: DOWN }, { error: DOWN }, { error: DOWN }, { error: DOWN }, { data: [] }, { data: [{ user_id: 'd' }] }]
     mockQueued.set_no_show = [{ error: DOWN }]
-    mockQueued.event_guests = [{ data: [] }]
+    mockQueued.event_guests = [{ data: [] }, { data: [{ id: 'g1' }] }]
     await callsOf(() => h.now.approveRequest('a'))
     await callsOf(() => h.now.denyRequest('a', 'no'))
     await callsOf(() => h.now.approveFromWaitlist('c'))
@@ -259,7 +259,7 @@ describe('teams', () => {
     mockQueued.event_attendees = [{ error: DOWN }]
     await callsOf(() => h.now.saveTeams())
     expect(error.mock.calls.map(c => [c[0], c[1].message])).toEqual([
-      ["Couldn't save teams", 'Update blocked — add an RLS UPDATE policy for event_attendees'], ["Couldn't save teams", 'down'],
+      ["Couldn't save teams", 'Saving teams changed no row'], ["Couldn't save teams", 'down'],
     ])
   })
 })
@@ -429,12 +429,50 @@ describe('small reads', () => {
     expect(mockCalls).toMatchSnapshot()
   })
 
-  it('deleting a game', async () => {
+  it('calling off a game: the server cancels or deletes, and says why not', async () => {
     const h = mount(() => useDeleteEvent('e1', 'me'))
-    expect(await callsOf(() => h.now.mutate(undefined))).toEqual(['events.delete().eq("id", "e1")'])
-    mockQueued.events = [{ error: DOWN }]
-    await callsOf(() => h.now.mutate(undefined))
-    expect(toasted()).toEqual(["Couldn't delete the game"])
+    mockQueued.cancel_event = [
+      { data: 'deleted' }, { data: 'cancelled' }, { error: DOWN },
+      { error: { message: 'x', code: '22023' } }, { error: { message: 'x', code: '42501' } },
+    ]
+    const calls = await callsOf(() => h.now.mutate(undefined))
+    expect(calls).toHaveLength(1)
+    expect(calls[0]).toMatch(/cancel_event.*"p_event_id": ?"e1"/)
+    expect([...show.mock.calls, ...error.mock.calls]).toEqual([])
+    const said: (string | undefined)[] = []
+    for (let i = 0; i < 4; i++) {
+      await callsOf(() => h.now.mutate(undefined))
+      said.push(show.mock.calls.at(-1)?.[0].message ?? (error.mock.calls.length ? 'the generic message' : undefined))
+      show.mockClear(); error.mockClear()
+    }
+    expect(said).toEqual([
+      'Game cancelled. Players have been told.',
+      'the generic message',
+      "It has started, so it stays in its players' history.",
+      'Only the host can cancel it.',
+    ])
+  })
+
+  it('removing someone who is already gone takes their card away; one still there is an error', async () => {
+    const data = eventData([row('d'), row('x')], [guest('g1'), guest('g2')])
+    const h = mount(() => useEventAttendance(data))
+    const player = (userId: string) => ({ kind: 'attendee', userId, firstName: '', lastName: '', username: '' }) as never
+    const plusOne = (guestId: string) => ({ kind: 'guest', guestId, firstName: '', lastName: '' }) as never
+    let gone: boolean | undefined
+    // Nothing deleted, and a fresh look finds nobody.
+    mockQueued.event_attendees = [{ data: [] }, { data: [] }]
+    await callsOf(async () => { gone = await h.now.removeParticipant(player('d')) })
+    expect([gone, statuses()]).toEqual([true, ['x:attending']])
+    mockQueued.event_guests = [{ data: [] }, { data: [] }]
+    await callsOf(async () => { gone = await h.now.removeParticipant(plusOne('g1')) })
+    expect(gone).toBe(true)
+    expect((getQueryData(eventKeys.guests('e1')) as { id: string }[]).map(g => g.id)).toEqual(['g2'])
+    expect(error).not.toHaveBeenCalled()
+    // Nothing deleted, and they're still there.
+    mockQueued.event_attendees = [{ data: [] }, { data: [{ user_id: 'x' }] }]
+    await callsOf(async () => { gone = await h.now.removeParticipant(player('x')) })
+    expect([gone, statuses()]).toEqual([false, ['x:attending']])
+    expect(error.mock.calls.map(c => c[0])).toEqual(["Couldn't remove them"])
   })
 
   it('the recap: points, cheers and games this year, or an error from any of them', async () => {

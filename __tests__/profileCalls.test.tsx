@@ -362,18 +362,20 @@ describe('friends', () => {
 describe('games I played and host', () => {
   const ORDER = ['events.order("event_date", {"ascending":false})', 'events.order("id", {"ascending":false})', 'events.limit(21)']
 
+  const NOT_CANCELLED = 'events.is("cancelled_at", null)'
+
   it('played, hosted and upcoming hosted read events with these filters', async () => {
     await fetchEventHistoryPage('attended', 'u1', null)
     expect(noTimes(mockCalls).slice(1)).toEqual([
-      'events.eq("event_attendees.user_id", "u1")', 'events.eq("event_attendees.status", "attending")', 'events.lt("event_date", "<now>")', ...ORDER,
+      'events.eq("event_attendees.user_id", "u1")', 'events.eq("event_attendees.status", "attending")', 'events.lt("event_date", "<now>")', NOT_CANCELLED, ...ORDER,
     ])
     mockCalls = []
     await fetchEventHistoryPage('hosted-past', 'u1', null)
-    expect(noTimes(mockCalls).slice(1)).toEqual(['events.eq("created_by", "u1")', 'events.lt("event_date", "<now>")', ...ORDER])
+    expect(noTimes(mockCalls).slice(1)).toEqual(['events.eq("created_by", "u1")', 'events.lt("event_date", "<now>")', NOT_CANCELLED, ...ORDER])
     mockCalls = []
     await expect(fetchUpcomingHosted('u1')).resolves.toEqual([])
     expect(noTimes(mockCalls).slice(1)).toEqual([
-      'events.eq("created_by", "u1")', 'events.gte("event_date", "<now>")', 'events.order("event_date", {"ascending":true})',
+      'events.eq("created_by", "u1")', NOT_CANCELLED, 'events.gte("event_date", "<now>")', 'events.order("event_date", {"ascending":true})',
     ])
     mockQueued = { events: [{ error: ERR }] }
     await expect(fetchUpcomingHosted('u1')).rejects.toBe(ERR)

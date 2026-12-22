@@ -28,7 +28,7 @@ jest.mock('../lib/supabase', () => ({
         mockCalls.push(call)
         const take = () => (mockQueued[table] ?? []).shift() ?? { data: [], error: null }
         const chain: Record<string, unknown> = {}
-        for (const op of ['eq', 'lt', 'gte', 'not', 'or', 'order', 'limit']) {
+        for (const op of ['eq', 'lt', 'gte', 'is', 'not', 'or', 'order', 'limit']) {
           chain[op] = (...args: unknown[]) => { call.ops.push(`${op}(${args.map(a => JSON.stringify(a)).join(',')})`); return chain }
         }
         chain.maybeSingle = () => Promise.resolve(take())
@@ -84,6 +84,7 @@ describe('fetchEventHistoryPage', () => {
     expect(ops).toContain('eq("event_attendees.user_id","u1")')
     expect(ops).toContain('eq("event_attendees.status","attending")')
     expect(ops).toContain('lt("event_date"')
+    expect(ops).toContain('is("cancelled_at",null)')
     expect(ops).toContain(`limit(${HISTORY_PAGE + 1})`)
     expect(ops).not.toContain('or(')
   })

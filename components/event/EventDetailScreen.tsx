@@ -8,11 +8,12 @@ import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useOpenDm } from '../../hooks/useOpenDm'
 import { useSilencedUserIds } from '../../hooks/useSilencedUsers'
 import {
-  attendeeRemoveTarget, eventCardSeed, guestRemoveTarget, isEventOver, isViewerNoShow,
+  attendeeRemoveTarget, eventCardSeed, eventDateMs, guestRemoveTarget, isEventOver, isViewerNoShow,
   useCohosts, useDeleteEvent, useEventAttendance, useEventData,
   useEventDiscussion, useEventRecap, useEventTabs, useEventTeams, useEventViewerStatus, useJoinIntent,
   useLeaveFlow, useRemoveDialog, useTeamDrag,
 } from '../../hooks/event'
+import { gameRemoval } from '../../hooks/event/rules'
 import { useEventBack } from '../../hooks/event/useEventBack'
 import { useEventFirstPaint } from '../../hooks/event/useEventFirstPaint'
 import { Pager } from '../../components/Pager'
@@ -78,7 +79,9 @@ export default function EventDetail() {
   const { event, userId, cohosts, roster } = data
   const isOwner = !!event && event.created_by === userId
   const isHostOrCohost = isOwner || cohosts.some(c => c.user_id === userId)
-  const eventOver = isEventOver(event)
+  const cancelled = !!event?.cancelled_at
+  /** Played to the end: a cancelled game has no recap, cheers or score. */
+  const eventOver = isEventOver(event) && !cancelled
   useEventFirstPaint(!!event)
 
   const payLinked = usePaymentLinked(id)
@@ -114,6 +117,10 @@ export default function EventDetail() {
   const recap = useEventRecap({ eventId: id, userId, event, rows: roster.rows, over: eventOver })
   const goBack = useEventBack()
   const deleteEvent = useDeleteEvent(id, userId)
+  const removal = event ? gameRemoval({
+    cancelled, userId, startsAtMs: eventDateMs(event.event_date), hostId: event.created_by,
+    playerIds: roster.rows.map(r => r.user_id), guestAdders: data.allGuests.map(g => g.added_by), cohostIds: cohosts.map(c => c.user_id),
+  }) : null
 
   // No signal (#556): the viewer's own games open from the device's copy; any other says it isn't saved.
   // Edit and Delete go; each button below asks useNeedsConnection itself.
@@ -124,7 +131,8 @@ export default function EventDetail() {
       tab={activeTab}
       title={event?.title}
       eventDate={event?.event_date}
-      canManage={isHostOrCohost && !offline}
+      canManage={isHostOrCohost && !offline && !cancelled}
+      removal={removal}
       deleting={deleteEvent.isPending}
       onBack={goBack}
       onEdit={() => router.push(routes.host({ edit: id }))}
@@ -287,6 +295,7 @@ export default function EventDetail() {
         leave={leave}
         onPlayerSetup={() => router.push(routes.welcome(routes.event(id)))}
         onConfirmDelete={() => { void deleteEvent.mutate(undefined) }}
+        removal={removal}
         paidOnline={payLinked}
         inGame={[...(userId ? [userId] : []), ...roster.attendingRows.map(r => r.user_id)]}
       />

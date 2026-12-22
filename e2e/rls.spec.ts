@@ -3,16 +3,20 @@
  * CI Supabase project (vteam beta) with its public anon key and the e2e
  * account. No browser. Nothing here writes: every insert is one RLS must
  * reject, `find_or_create_dm` finds the existing seed DM, and the reminder
- * lead-time check writes back the account's current value.
+ * lead-time check writes back the account's current value. The one exception is
+ * "someone else's rows" at the end, which sets up a game, a club and a team of
+ * its own for a second account to try to change, and removes them after.
  *
  * Asserts the policies as they are on main; drafts that tighten them (#100+)
  * update these expectations in their own PRs.
  */
 import { test, expect } from '@playwright/test'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
-import { SUPABASE_ANON_KEY, SUPABASE_URL } from './env'
+import { E2E_RUN_TAG, SUPABASE_ANON_KEY, SUPABASE_URL } from './env'
 import { EVENT_PREVIEW_COLUMNS, TOURNAMENT_FEED_SELECT, TOURNAMENT_LIST_SELECT } from '../constants/selects'
 import { signInE2eClient } from './eventsFixtures'
+import { signInFriend } from './integration/friend'
+import { clearGames, daysFromNow } from './integration/helpers'
 import { withNetworkRetry } from './retry'
 
 const BUDDY_ID = 'b0dd1e00-0000-4000-8000-0000000e2e02'
@@ -765,5 +769,122 @@ test.describe('solo sign-up tournaments (#282)', () => {
   test('only the organizer can post teams', async () => {
     const res = await q(() => me.rpc('post_solo_teams', { p_tournament_id: '00000000-0000-4000-8000-000000000000', p_teams: TEAMS }), 'post_solo_teams on a tournament I do not run')
     expect(res.error?.code).toBe(RLS_DENIED)
+  })
+})
+
+/**
+ * Someone else's rows (Dec 21 2026): the matrix probes reads and inserts; here a second signed-in
+ * account (e2efriend) tries to change or delete what the e2e account owns. A refused UPDATE or DELETE
+ * is usually no error and no row, so each check reads the row back as its owner.
+ */
+test.describe("someone else's rows", () => {
+  const MINE = `[e2e-rls ${E2E_RUN_TAG}]`
+  let friend: SupabaseClient
+  let friendId = ''
+  let gameId = ''
+  let guestId = ''
+  let clubId = ''
+  let closedClubId = ''
+  let teamId = ''
+
+  // Each caller states the row it expects, as in e2e/integration/helpers.ts.
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  async function must(label: string, run: () => PromiseLike<Result<unknown>>): Promise<any> {
+    const res = await q(run, label)
+    expect(res.error, `${label}: ${res.error?.message ?? ''}`).toBeNull()
+    return res.data
+  }
+  /** The write changed nothing: refused outright, or no row was theirs to touch. */
+  async function touchedNothing(label: string, run: () => PromiseLike<Result<unknown[]>>) {
+    const res = await q(run, label)
+    if (!res.error) expect(res.data ?? [], label).toEqual([])
+  }
+  async function cleanUp() {
+    await clearGames({ db: me, id: myId }, rows => rows.like('title', `${MINE}%`))
+    await me.from('clubs').delete().eq('created_by', myId).like('name', `${MINE}%`)
+  }
+
+  test.beforeAll(async () => {
+    const f = await signInFriend()
+    // Never a skip: a run without the second account would look like a pass.
+    if (!f) throw new Error('e2efriend could not sign in (node scripts/e2e-friend.mjs creates it)')
+    friend = f.db
+    friendId = f.id
+    await cleanUp()
+    const game = await must('game', () => me.from('events').insert({
+      title: `${MINE} Game`, location: 'E2E Gym', event_date: daysFromNow(6), duration_minutes: 120, max_attendees: 12, created_by: myId,
+    }).select('id').single())
+    gameId = game.id
+    await must('my roster row', () => me.from('event_attendees').insert({ event_id: gameId, user_id: myId }).select('user_id'))
+    guestId = (await must('my +1', () => me.from('event_guests').insert({ event_id: gameId, added_by: myId, first_name: 'Pat', last_name: 'Plus' }).select('id').single())).id
+    const city = await must('a city', () => me.from('major_cities').select('id').limit(1).single())
+    const club = (membership_type: string) => must(`${membership_type} club`, () => me.from('clubs').insert({
+      name: `${MINE} ${membership_type}`, created_by: myId, major_city_id: city.id, membership_type,
+    }).select('id').single())
+    clubId = (await club('open')).id
+    closedClubId = (await club('invite')).id
+    const tid = await must('tournament', () => me.rpc('save_tournament', {
+      p_tournament: { title: `${MINE} Cup`, club_id: clubId, start_date: daysFromNow(10, 15), status: 'published', format: 'pool_play', max_teams: 8, min_roster_size: 1, max_roster_size: 6 },
+      p_rules: { winning_score: 21, sets_to_win: 1 },
+    } as never)) as unknown as string
+    teamId = (await must('team', () => me.from('tournament_teams').insert({ tournament_id: tid, name: `${MINE} Team`, captain_user_id: myId, status: 'registered', is_approved: true }).select('id').single())).id
+    await must('me on the team', () => me.from('tournament_team_members').insert({ team_id: teamId, user_id: myId, is_captain: true }).select('id'))
+  })
+  test.afterAll(async () => {
+    try { await cleanUp() } finally { await friend?.auth.signOut({ scope: 'local' }) }
+  })
+
+  test('a game: not edited, cancelled or deleted, and nobody is put in it', async () => {
+    await touchedNothing('edit', () => friend.from('events').update({ title: 'taken' }).eq('id', gameId).select('id'))
+    await touchedNothing('take over', () => friend.from('events').update({ created_by: friendId }).eq('id', gameId).select('id'))
+    await touchedNothing('mark cancelled', () => friend.from('events').update({ cancelled_at: new Date().toISOString() }).eq('id', gameId).select('id'))
+    await touchedNothing('delete', () => friend.from('events').delete().eq('id', gameId).select('id'))
+    // TEMPORARY cast: cancel_event isn't in types/database.ts until it is regenerated from live.
+    const cancel = await q(() => friend.rpc('cancel_event' as never, { p_event_id: gameId } as never), 'cancel_event')
+    expect(cancel.error?.code).toBe(RLS_DENIED)
+    const save = await q(() => friend.rpc('save_event', { p_edit_id: gameId, p_event: { title: 'taken', duration_minutes: 60 }, p_dates: [daysFromNow(7)], p_tag_ids: [] } as never), 'save_event')
+    expect(save.error?.code).toBe(RLS_DENIED)
+    const cohost = await q(() => friend.from('event_cohosts').insert({ event_id: gameId, user_id: friendId, added_by: friendId }), 'make myself co-host')
+    expect(cohost.error?.code).toBe(RLS_DENIED)
+    const row = await must('the game', () => me.from('events').select('title, created_by, cancelled_at').eq('id', gameId).single())
+    expect(row).toEqual({ title: `${MINE} Game`, created_by: myId, cancelled_at: null })
+  })
+
+  test('a roster row and a +1: not changed or removed', async () => {
+    await touchedNothing('waitlist someone', () => friend.from('event_attendees').update({ status: 'waitlisted' }).eq('event_id', gameId).eq('user_id', myId).select('user_id'))
+    await touchedNothing('remove someone', () => friend.from('event_attendees').delete().eq('event_id', gameId).eq('user_id', myId).select('user_id'))
+    await touchedNothing('rename a +1', () => friend.from('event_guests').update({ first_name: 'taken' }).eq('id', guestId).select('id'))
+    await touchedNothing('remove a +1', () => friend.from('event_guests').delete().eq('id', guestId).select('id'))
+    const roster = await must('roster', () => me.from('event_attendees').select('user_id, status').eq('event_id', gameId))
+    expect(roster).toEqual([{ user_id: myId, status: 'attending' }])
+    const guests = await must('+1s', () => me.from('event_guests').select('id, first_name').eq('event_id', gameId))
+    expect(guests).toEqual([{ id: guestId, first_name: 'Pat' }])
+  })
+
+  test('a club: not edited or deleted, and joined only as a member, only when open', async () => {
+    await touchedNothing('edit', () => friend.from('clubs').update({ name: 'taken' }).eq('id', clubId).select('id'))
+    await touchedNothing('delete', () => friend.from('clubs').delete().eq('id', clubId).select('id'))
+    const asOwner = await q(() => friend.from('club_members').insert({ club_id: clubId, user_id: friendId, role: 'owner' }), 'join as owner')
+    expect(asOwner.error?.code).toBe(RLS_DENIED)
+    const closed = await q(() => friend.from('club_members').insert({ club_id: closedClubId, user_id: friendId, role: 'member' }), 'join a club that is not open')
+    expect(closed.error?.code).toBe(RLS_DENIED)
+    await must('join as a member', () => friend.from('club_members').insert({ club_id: clubId, user_id: friendId, role: 'member' }).select('role'))
+    await touchedNothing('make myself owner', () => friend.from('club_members').update({ role: 'owner' }).eq('club_id', clubId).eq('user_id', friendId).select('role'))
+    await touchedNothing('remove the owner', () => friend.from('club_members').delete().eq('club_id', clubId).eq('user_id', myId).select('role'))
+    const roles = await must('roles', () => me.from('club_members').select('user_id, role').eq('club_id', clubId)) as { user_id: string; role: string }[]
+    expect(Object.fromEntries(roles.map(r => [r.user_id, r.role]))).toEqual({ [myId]: 'owner', [friendId]: 'member' })
+    expect(await must('the club', () => me.from('clubs').select('name').eq('id', clubId).single())).toEqual({ name: `${MINE} open` })
+  })
+
+  test('a team: not renamed, taken over, deleted or joined without an invite', async () => {
+    await touchedNothing('rename', () => friend.from('tournament_teams').update({ name: 'taken' }).eq('id', teamId).select('id'))
+    await touchedNothing('take over', () => friend.from('tournament_teams').update({ captain_user_id: friendId }).eq('id', teamId).select('id'))
+    await touchedNothing('delete', () => friend.from('tournament_teams').delete().eq('id', teamId).select('id'))
+    await touchedNothing('remove a player', () => friend.from('tournament_team_members').delete().eq('team_id', teamId).select('user_id'))
+    const join = await q(() => friend.from('tournament_team_members').insert({ team_id: teamId, user_id: friendId }), 'join without an invite')
+    expect(join.error, 'join without an invite').not.toBeNull()
+    expect(await must('the team', () => me.from('tournament_teams').select('name, captain_user_id').eq('id', teamId).single()))
+      .toEqual({ name: `${MINE} Team`, captain_user_id: myId })
+    expect(await must('its players', () => me.from('tournament_team_members').select('user_id').eq('team_id', teamId))).toEqual([{ user_id: myId }])
   })
 })

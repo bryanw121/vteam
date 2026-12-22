@@ -444,9 +444,15 @@ cases:
     persona: host
     platforms: [ios, android, mweb, dweb]
     priority: P0
-    steps: [Edit → Cancel game → confirm]
-    expect: [Asks first; attendees notified; game marked cancelled]
-    auto: [int:events.int.spec.ts]
+    steps:
+      - With a player in it, open my game, ⋯ → Cancel game → confirm
+      - Open the game's link as that player
+      - Do the same on a game nobody else is in (⋯ → Delete game), and on one already played
+    expect:
+      - Asks "Cancel this game?"; everyone on it is told; paid spots become open play credits (a tournament, refund requests)
+      - The link says Cancelled and offers nothing to join; the game leaves Events, search, the club's page and my lists
+      - A game nobody else is in is deleted; a played game with others in it offers neither
+    auto: [int:events.int.spec.ts, pgtap:cancel_game.test.sql, jest:headerAction.test.tsx, jest:cancelledGames.test.ts, rls:rls.spec.ts]
     manual: [mweb]
 
   - id: HOST-05
@@ -843,7 +849,7 @@ cases:
     expect:
       - Plan lists clubs, tournaments and games and what happens to each
       - Account gone; owned things handed over or deleted as shown; public /delete-account page explains email deletion
-    auto: [int:account.int.spec.ts, jest:accountDeletion.test.tsx, rls:rls.spec.ts]
+    auto: [int:account.int.spec.ts, pgtap:account_deletion.test.sql, jest:accountDeletion.test.tsx, rls:rls.spec.ts]
     route: /settings/delete-account
     manual: [mweb, ios]
     note: Walk on a throwaway account only.

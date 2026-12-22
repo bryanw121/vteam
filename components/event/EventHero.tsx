@@ -5,7 +5,7 @@ import { HOSTED_ON_VTEAM, shared, theme, TIGHT_TEXT_SCALE } from '../../constant
 import type { EventHeroProps } from '../../types'
 import { ClubPaint } from '../club/ClubPaint'
 import { clubStyleOf } from '../../utils/clubStyle'
-import { SERVER_DOWN_COPY } from '../../constants/copy'
+import { CANCEL_GAME_COPY, SERVER_DOWN_COPY } from '../../constants/copy'
 import { formatAge } from '../../utils/courts'
 
 const EVENT_HOSTED_BY = (club: string) => `Hosted by ${club}`
@@ -30,7 +30,7 @@ export function EventHero({ event, topInset = 0, savedAt = null }: EventHeroProp
   const label = [host, ...typeTags.map(et => et.tags.name)].join(' · ')
 
   return (
-    <CoverHero color={cover} chip={label} title={event.title} topInset={topInset} titleTestID="event-hero-title" note={savedAt ? SERVER_DOWN_COPY.savedAgo(formatAge(Date.now() - savedAt)) : null}>
+    <CoverHero color={cover} chip={label} title={event.title} topInset={topInset} titleTestID="event-hero-title" cancelled={!!event.cancelled_at} note={savedAt ? SERVER_DOWN_COPY.savedAgo(formatAge(Date.now() - savedAt)) : null}>
       {club ? <ClubPaint colors={club.colors} layout={club.layout} /> : null}
     </CoverHero>
   )
@@ -41,12 +41,14 @@ export function EventHero({ event, topInset = 0, savedAt = null }: EventHeroProp
  * The event page and the tournament page (#623) both open on it, so the two read as one app.
  * `children` draws under the rings (a club's paint).
  */
-export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipTestID, note, children }: {
+export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipTestID, note, cancelled = false, children }: {
   color: string
   chip: string
   chipTestID?: string
   /** A second, quieter chip above the title: how old this copy is while offline (#556). */
   note?: string | null
+  /** The host called the game off: said right above the title. */
+  cancelled?: boolean
   title: string
   topInset?: number
   titleTestID?: string
@@ -60,6 +62,11 @@ export function CoverHero({ color, chip, title, topInset = 0, titleTestID, chipT
       <View style={shared.eventHeroChip}>
         <Text testID={chipTestID} style={[shared.eventHeroChipText, { color }]}>{chip}</Text>
       </View>
+      {cancelled ? (
+        <View style={shared.eventHeroNote} testID="event-cancelled-chip">
+          <Text style={shared.eventHeroNoteText}>{CANCEL_GAME_COPY.chip}</Text>
+        </View>
+      ) : null}
       {note ? (
         <View style={shared.eventHeroNote} testID="event-saved-chip">
           <Text style={shared.eventHeroNoteText}>{note}</Text>

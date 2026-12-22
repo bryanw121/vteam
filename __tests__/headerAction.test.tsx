@@ -3,6 +3,10 @@ import { Share, StyleSheet, View } from 'react-native'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { readFileSync } from 'fs'
 import { resolve } from 'path'
+import { DeleteEventDialog } from '../components/event/DeleteEventDialog'
+import { EventFooter } from '../components/event/EventFooter'
+import { EventHero } from '../components/event/EventHero'
+import { gameRemoval } from '../hooks/event/rules'
 import { EventHeaderActions } from '../components/event/EventHeaderActions'
 
 jest.mock('react-native-safe-area-context', () => ({
@@ -31,6 +35,7 @@ function renderHeader(over: Partial<React.ComponentProps<typeof EventHeaderActio
     eventId: 'e1',
     title: 'Open Play',
     canManage: true,
+    removal: 'delete' as const,
     deleting: false,
     onBack: jest.fn(),
     onEdit: jest.fn(),
@@ -102,6 +107,59 @@ describe('event header actions', () => {
     } finally {
       measure.mockRestore()
       jest.useRealTimers()
+    }
+  })
+})
+
+describe('calling a game off (Dec 21 2026)', () => {
+  const game = { cancelled: false, startsAtMs: 1000, userId: 'me', hostId: 'me', playerIds: ['me'], guestAdders: ['me'], cohostIds: [] as string[] }
+
+  it('is Cancel with others on it, Delete with nobody, neither once it has started or is cancelled', () => {
+    expect(gameRemoval(game, 0)).toBe('delete')
+    expect(gameRemoval(game, 2000)).toBe('delete')
+    for (const other of [{ playerIds: ['me', 'amy'] }, { guestAdders: ['amy'] }, { cohostIds: ['amy'] }]) {
+      expect(gameRemoval({ ...game, ...other }, 0)).toBe('cancel')
+      expect(gameRemoval({ ...game, ...other }, 2000)).toBeNull()
+    }
+    expect(gameRemoval({ ...game, cancelled: true }, 0)).toBeNull()
+    // A co-host: only the host may cancel.
+    expect(gameRemoval({ ...game, hostId: 'amy', cohostIds: ['me'] }, 0)).toBeNull()
+  })
+
+  it('the ⋯ button goes when there is nothing in it', () => {
+    renderHeader({ removal: null })
+    expect(screen.queryByTestId('event-more-button')).toBeNull()
+    expect(screen.getByTestId('event-edit-button')).toBeTruthy()
+  })
+
+  it('the confirm says what the server does, and "Keep it" backs out', () => {
+    const onCancel = jest.fn()
+    const dialog = (over: Partial<React.ComponentProps<typeof DeleteEventDialog>>) => (
+      <DeleteEventDialog visible removal="cancel" paidOnline={false} tournament={false} onCancel={onCancel} onConfirm={jest.fn()} {...over} />
+    )
+    const view = render(dialog({}))
+    expect(screen.getByText('Cancel this game?')).toBeTruthy()
+    expect(screen.getByText('Players will be told.')).toBeTruthy()
+    view.rerender(dialog({ paidOnline: true }))
+    expect(screen.getByText(/open play credit/)).toBeTruthy()
+    view.rerender(dialog({ paidOnline: true, tournament: true }))
+    expect(screen.getByText(/refund requests/)).toBeTruthy()
+    view.rerender(dialog({ removal: 'delete', paidOnline: true }))
+    expect(screen.getByText('Delete this game?')).toBeTruthy()
+    expect(screen.queryByText(/told/)).toBeNull()
+    fireEvent.press(screen.getByText('Keep it'))
+    expect(onCancel).toHaveBeenCalledTimes(1)
+  })
+
+  it('a cancelled game says so and offers nothing to join, before or after its time', () => {
+    const event = { id: 'e1', title: 'Sand', event_date: '2026-12-30T18:00:00', cancelled_at: '2026-12-21T00:00:00Z', event_tags: [] } as never
+    render(<EventHero event={event} />)
+    expect(screen.getByTestId('event-cancelled-chip')).toBeTruthy()
+    for (const over of [false, true]) {
+      const view = render(<EventFooter {...({ event, over, onHeightChange: () => {}, bottomInset: 0, docScrollActive: false } as unknown as React.ComponentProps<typeof EventFooter>)} />)
+      expect(view.getByTestId('cancelled-footer')).toBeTruthy()
+      expect(view.queryByRole('button')).toBeNull()
+      view.unmount()
     }
   })
 })

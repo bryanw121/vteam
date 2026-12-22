@@ -34,7 +34,6 @@ insert into client_writes values
     ('event_guests', 'update'),
     ('event_payments', 'delete'),
     ('event_payments', 'insert'),
-    ('events', 'delete'),
     ('feedback_submissions', 'insert'),
     ('message_reactions', 'delete'),
     ('message_reactions', 'insert'),

@@ -36,7 +36,7 @@ export async function fetchRecap(eventId: string, userId: string, cfg: SupabaseR
   if (now < ended) return null
 
   const gamesRes = await rest(
-    `event_attendees?select=event_id,events!inner(event_date)&user_id=eq.${userId}&status=eq.attending`
+    `event_attendees?select=event_id,events!inner(event_date)&user_id=eq.${userId}&status=eq.attending&events.cancelled_at=is.null`
       + `&events.event_date=gte.${yearStartIso(event.event_date)}&events.event_date=lte.${new Date(now).toISOString()}`,
     { method: 'HEAD', headers: { Prefer: 'count=exact' } },
   )
