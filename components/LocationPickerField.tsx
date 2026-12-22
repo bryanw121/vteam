@@ -26,6 +26,8 @@ type Props = {
   placeholder?: string
   /** Extra style for the trigger row, e.g. to make it look and tap like a form input. */
   triggerStyle?: StyleProp<ViewStyle>
+  /** Draws its own trigger (the game form's Search chip) instead of the field's row. */
+  trigger?: (open: () => void) => React.ReactNode
 }
 
 // ─── Config ───────────────────────────────────────────────────────────────────
@@ -108,7 +110,7 @@ function ResultRow({
 const TRIGGER_PAD = hitV(18).paddingVertical as number
 const TRIGGER_HIT = { paddingVertical: TRIGGER_PAD, marginTop: 2 - TRIGGER_PAD, marginBottom: -TRIGGER_PAD }
 
-export function LocationPickerField({ value, onChange, recentVenues = [], placeholder = 'Search for a venue…', triggerStyle }: Props) {
+export function LocationPickerField({ value, onChange, recentVenues = [], placeholder = 'Search for a venue…', triggerStyle, trigger }: Props) {
   // The viewer's city's venues (#658): a Dallas host never sees Austin gyms; a city without a list shows Recent and search.
   const city = useFeedCity()
   const cityVenues = regionVenues(city.region)
@@ -199,7 +201,7 @@ export function LocationPickerField({ value, onChange, recentVenues = [], placeh
   return (
     <>
       {/* ── Trigger ── */}
-      <TouchableOpacity testID="location-picker-trigger" onPress={openSheet} activeOpacity={0.7} accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={value?.display || placeholder} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }, triggerStyle ?? TRIGGER_HIT]}>
+      {trigger ? trigger(openSheet) : <TouchableOpacity testID="location-picker-trigger" onPress={openSheet} activeOpacity={0.7} accessibilityRole="button" aria-haspopup="dialog" accessibilityLabel={value?.display || placeholder} style={[{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 2 }, triggerStyle ?? TRIGGER_HIT]}>
         <Ionicons
           name="location-outline"
           size={16}
@@ -221,7 +223,7 @@ export function LocationPickerField({ value, onChange, recentVenues = [], placeh
         ) : (
           <Ionicons name="chevron-forward" size={14} color={theme.colors.subtext} />
         )}
-      </TouchableOpacity>
+      </TouchableOpacity>}
 
       {/* ── Sheet ── */}
       <Modal

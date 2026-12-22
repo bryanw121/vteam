@@ -37,8 +37,8 @@ export const VIEW = {
     /** An outside tournament's sheet over the feed (#395): `/?program=<external_programs.id>`. */
     program: rowId,
   },
-  /** `r=1`: opened from a shared game recap (#227), counted once as `recap_link_opened`. */
-  event: { tab: tabIndexCodec(EVENT_TAB_LABELS), r: flag },
+  /** `r=1`: opened from a shared game recap (#227), counted once as `recap_link_opened`. `posted=1`: just published by its host, who gets the share sheet. */
+  event: { tab: tabIndexCodec(EVENT_TAB_LABELS), r: flag, posted: flag },
   tournament: { tab: tabIndexCodec(TOURNAMENT_TAB_LABELS) },
   tournaments: {
     view: oneOf(['upcoming', 'past'] as const, 'upcoming'),

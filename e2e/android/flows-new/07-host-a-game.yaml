@@ -1,4 +1,4 @@
-# Hosting from the phone: Host > Open Play, a title, Publish. Red on Android until the date field stops
+# Hosting from the phone: Host > New game, a place, a title, Publish. Red on Android until the date field stops
 # opening its dialogs by itself (Dec 21 2026 audit). The game is titled like the fixture, so
 # e2e/android/fixture.mjs and e2e/sweep.mjs delete it.
 appId: com.vteamvolleyball.app
@@ -16,14 +16,19 @@ tags: [signed-in]
     id: create-menu-button
 - extendedWaitUntil:
     visible:
-      id: create-menu-vteam-open-play
+      id: create-menu-new-game
     timeout: 15000
 - tapOn:
-    id: create-menu-vteam-open-play
+    id: create-menu-new-game
 - extendedWaitUntil:
     visible:
       id: host-title-input
     timeout: 30000
+# The first place Search offers.
+- tapOn:
+    id: location-picker-trigger
+- tapOn:
+    id: location-result-common-roots
 # No dialog opens by itself.
 - assertNotVisible: "Cancel"
 - tapOn:
@@ -40,6 +45,6 @@ tags: [signed-in]
 - tapOn:
     id: host-submit
 - extendedWaitUntil:
-    visible: ".*Game created.*"
+    visible: ".*It.s live.*"
     timeout: 30000
 - takeScreenshot: host-saved

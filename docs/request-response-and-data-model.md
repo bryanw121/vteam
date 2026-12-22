@@ -474,7 +474,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `event_payment_links` | [`hooks/event/setup/api.ts`](../hooks/event/setup/api.ts) |
 | `event_payments` | [`hooks/event/actions/api.ts`](../hooks/event/actions/api.ts) |
 | `event_team_passes` | [`hooks/event/setup/api.ts`](../hooks/event/setup/api.ts) |
-| `events` | [`hooks/chat/room/api.ts`](../hooks/chat/room/api.ts)<br>[`hooks/club/api.ts`](../hooks/club/api.ts)<br>[`hooks/event/actions/api.ts`](../hooks/event/actions/api.ts)<br>[`hooks/event/api.ts`](../hooks/event/api.ts)<br>[`hooks/event/offline/api.ts`](../hooks/event/offline/api.ts)<br>[`hooks/feed/api.ts`](../hooks/feed/api.ts)<br>+8 more files |
+| `events` | [`hooks/chat/room/api.ts`](../hooks/chat/room/api.ts)<br>[`hooks/club/api.ts`](../hooks/club/api.ts)<br>[`hooks/event/actions/api.ts`](../hooks/event/actions/api.ts)<br>[`hooks/event/api.ts`](../hooks/event/api.ts)<br>[`hooks/event/offline/api.ts`](../hooks/event/offline/api.ts)<br>[`hooks/feed/api.ts`](../hooks/feed/api.ts)<br>+7 more files |
 | `external_programs` | [`hooks/programs/api.ts`](../hooks/programs/api.ts) |
 | `external_sessions` | [`hooks/feed/api.ts`](../hooks/feed/api.ts)<br>[`hooks/place/api.ts`](../hooks/place/api.ts)<br>[`hooks/programs/api.ts`](../hooks/programs/api.ts)<br>[`utils/alsoOnQuery.ts`](../utils/alsoOnQuery.ts) |
 | `feedback_submissions` | [`hooks/settings/api.ts`](../hooks/settings/api.ts)<br>[`supabase/functions/send-feedback-email/handler.ts`](../supabase/functions/send-feedback-email/handler.ts) |
@@ -486,7 +486,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `notifications` | [`hooks/notifications/api.ts`](../hooks/notifications/api.ts) |
 | `payment_order_items` | [`hooks/usePaymentStores.ts`](../hooks/usePaymentStores.ts) |
 | `payment_refund_requests` | [`hooks/useRefunds.ts`](../hooks/useRefunds.ts) |
-| `payment_stores` | [`hooks/paymentStoreList.ts`](../hooks/paymentStoreList.ts)<br>[`supabase/functions/squarespace-store/handler.ts`](../supabase/functions/squarespace-store/handler.ts) |
+| `payment_stores` | [`hooks/paymentStoreList.ts`](../hooks/paymentStoreList.ts)<br>[`hooks/useAccountDeletion.ts`](../hooks/useAccountDeletion.ts)<br>[`supabase/functions/squarespace-store/handler.ts`](../supabase/functions/squarespace-store/handler.ts) |
 | `point_balances` | [`hooks/profile/api.ts`](../hooks/profile/api.ts) |
 | `point_events` | [`hooks/event/actions/api.ts`](../hooks/event/actions/api.ts) |
 | `profiles` | [`hooks/accounts/api.ts`](../hooks/accounts/api.ts)<br>[`hooks/chat/room/api.ts`](../hooks/chat/room/api.ts)<br>[`hooks/event/api.ts`](../hooks/event/api.ts)<br>[`hooks/profile/api.ts`](../hooks/profile/api.ts)<br>[`hooks/tournament/api.ts`](../hooks/tournament/api.ts)<br>[`supabase/functions/generate-badge-art/index.ts`](../supabase/functions/generate-badge-art/index.ts)<br>+3 more files |
@@ -602,7 +602,7 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | `set_payment_store_refunds` | [`supabase/functions/squarespace-store/handler.ts`](../supabase/functions/squarespace-store/handler.ts) | [`supabase/migrations/20261202210000_payment_refund_sync.sql`](../supabase/migrations/20261202210000_payment_refund_sync.sql) |
 | `set_team_spot_name` | [`hooks/event/pay/api.ts`](../hooks/event/pay/api.ts) | [`supabase/migrations/20261205220000_team_pass.sql`](../supabase/migrations/20261205220000_team_pass.sql) |
 | `set_team_spot_player` | [`hooks/event/pay/api.ts`](../hooks/event/pay/api.ts) | [`supabase/migrations/20261205230000_player_plus_ones.sql`](../supabase/migrations/20261205230000_player_plus_ones.sql) |
-| `store_open_credits` | [`hooks/useRefunds.ts`](../hooks/useRefunds.ts) | [`supabase/migrations/20261206030000_credit_expiry.sql`](../supabase/migrations/20261206030000_credit_expiry.sql) |
+| `store_open_credits` | [`hooks/useAccountDeletion.ts`](../hooks/useAccountDeletion.ts)<br>[`hooks/useRefunds.ts`](../hooks/useRefunds.ts) | [`supabase/migrations/20261206030000_credit_expiry.sql`](../supabase/migrations/20261206030000_credit_expiry.sql) |
 | `update_tournament` | [`hooks/tournament/useSaveTournament.ts`](../hooks/tournament/useSaveTournament.ts) | [`supabase/migrations/20261126040000_tournament_hosting.sql`](../supabase/migrations/20261126040000_tournament_hosting.sql) |
 | `vote_club_poll` | [`hooks/club/api.ts`](../hooks/club/api.ts) | [`supabase/migrations/20261113180000_club_polls.sql`](../supabase/migrations/20261113180000_club_polls.sql) |
 
@@ -674,11 +674,11 @@ fast lookup layer; the surrounding prose explains intent and relationships.
 | Chat hooks / utils | [`SenderProfile`](../types/index.ts), [`ReplySnapshot`](../types/index.ts), [`MessageRecord`](../types/index.ts), [`DebouncedCall`](../types/index.ts), [`PendingSend`](../types/index.ts), [`ConversationLookupRow`](../types/index.ts) |
 | Shared component contracts | [`EventCardRsvpHandler`](../types/index.ts), [`RowEventCardRsvpHandler`](../types/index.ts), [`TeamCardActions`](../types/index.ts), [`CheerCounts`](../types/index.ts), [`AnchorRect`](../types/index.ts), [`AnchorMenuOption`](../types/index.ts), [`LocationValue`](../types/index.ts), [`ClubLocationFields`](../types/index.ts) |
 | Badges, previews, tournament tabs | [`BadgeStats`](../types/index.ts), [`BadgeAwardPlan`](../types/index.ts), [`EventCardPreviews`](../types/index.ts), [`EventCardPreviewRow`](../types/index.ts), [`FeedSpanRows`](../types/index.ts), [`StoredFeedFilters`](../types/index.ts), [`TournamentTabName`](../types/index.ts) |
-| Schelagg court availability and session checks (lib/schelagg, utils/courts) | [`HHMM`](../types/index.ts), [`HHMMRange`](../types/index.ts), [`MinuteRange`](../types/index.ts), [`CourtsCourt`](../types/index.ts), [`CourtsFacility`](../types/index.ts), [`CourtsVenue`](../types/index.ts), [`CourtsError`](../types/index.ts), [`CourtsResponse`](../types/index.ts), [`CourtsData`](../types/index.ts), [`CityNow`](../types/index.ts), [`CourtLane`](../types/index.ts), [`FacilityDay`](../types/index.ts), [`DayOption`](../types/index.ts), [`SessionCheckStatus`](../types/index.ts), [`SessionCheckResult`](../types/index.ts), [`OutsideSessionLookup`](../types/index.ts), [`SessionLinkDecision`](../types/index.ts), [`SessionLinkNotice`](../types/index.ts), [`CreateMenuSectionKey`](../types/index.ts) |
+| Schelagg court availability and session checks (lib/schelagg, utils/courts) | [`HHMM`](../types/index.ts), [`HHMMRange`](../types/index.ts), [`MinuteRange`](../types/index.ts), [`CourtsCourt`](../types/index.ts), [`CourtsFacility`](../types/index.ts), [`CourtsVenue`](../types/index.ts), [`CourtsError`](../types/index.ts), [`CourtsResponse`](../types/index.ts), [`CourtsData`](../types/index.ts), [`CityNow`](../types/index.ts), [`CourtLane`](../types/index.ts), [`FacilityDay`](../types/index.ts), [`DayOption`](../types/index.ts), [`SessionCheckStatus`](../types/index.ts), [`SessionCheckResult`](../types/index.ts), [`OutsideSessionLookup`](../types/index.ts), [`SessionLinkDecision`](../types/index.ts), [`SessionLinkNotice`](../types/index.ts) |
 | Usage metrics (lib/analytics.ts) | [`AnalyticsEventName`](../types/index.ts), [`AnalyticsProps`](../types/index.ts) |
 | Legal pages (/terms, /privacy) | [`LegalSpan`](../types/index.ts), [`LegalBlock`](../types/index.ts), [`VenmoLinks`](../types/index.ts) |
 | Text size (#43) | [`TextSizeId`](../types/index.ts), [`TextSizeOption`](../types/index.ts), [`WrappingRow`](../types/index.ts), [`TextScaleContextValue`](../types/index.ts) |
-| Account deletion (#99) | [`AccountDeletionSuccessor`](../types/index.ts), [`AccountDeletionPlan`](../types/index.ts), [`AccountDeletionBlock`](../types/index.ts), [`WebScrollableRef`](../types/index.ts) |
+| Account deletion (#99) | [`AccountDeletionSuccessor`](../types/index.ts), [`CreditsLost`](../types/index.ts), [`AccountDeletionPlan`](../types/index.ts), [`AccountDeletionBlock`](../types/index.ts), [`WebScrollableRef`](../types/index.ts) |
 | Weather on outdoor games (#165) | [`ForecastHour`](../types/index.ts), [`Forecast`](../types/index.ts), [`ForecastWindow`](../types/index.ts), [`ForecastCell`](../types/index.ts), [`ForecastTone`](../types/index.ts), [`ForecastSummary`](../types/index.ts), [`ForecastCourt`](../types/index.ts) |
 | Public profile, history, cheers summary (#185) | [`UserProfileData`](../types/index.ts), [`EventHistoryKind`](../types/index.ts), [`PastEventsKind`](../types/index.ts), [`CheersReceived`](../types/index.ts), [`CheersSummary`](../types/index.ts), [`RecoveryLink`](../types/index.ts) |
 | Join intent (#229) | [`PendingAction`](../types/index.ts), [`PendingActionTake`](../types/index.ts), [`JoinOffer`](../types/index.ts), [`JoinIntentOutcome`](../types/index.ts) |
@@ -715,7 +715,6 @@ TypeScript `enum` keyword.
 | `ClubPollKind` | `text`, `time` | [`types/index.ts`](../types/index.ts) |
 | `ColorScheme` | `light`, `dark` | [`types/index.ts`](../types/index.ts) |
 | `ConversationType` | `dm`, `club` | [`types/index.ts`](../types/index.ts) |
-| `CreateMenuSectionKey` | `vteam`, `venue` | [`types/index.ts`](../types/index.ts) |
 | `EventCardRsvpHandler` | `join`, `leave` | [`types/index.ts`](../types/index.ts) |
 | `EventHistoryKind` | `attended`, `hosted-past`, `hosted-upcoming` | [`types/index.ts`](../types/index.ts) |
 | `EventPreviewState` | `upcoming`, `cancelled`, `ended`, `missing` | [`types/index.ts`](../types/index.ts) |

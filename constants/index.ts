@@ -30,7 +30,7 @@ export {
   SWIPE_NAVIGATION,
   HEADERLESS_STACK_ROUTES,
 } from './navigation'
-export type { Tab, TabKey, CreateMenuOption, CreateMenuSection } from './navigation'
+export type { Tab, TabKey, CreateMenuOption } from './navigation'
 export { formatEventDate, eventAttendeeDisplayCount } from '../utils'
 export {
   DAY_LABELS_SHORT,

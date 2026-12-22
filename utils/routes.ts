@@ -54,7 +54,9 @@ export type SettingsSection =
 export type HostRouteOptions = {
   /** Event id to edit. */
   edit?: string
-  /** Prefill the max-attendees field (the "Open Play" shortcut uses 18). */
+  /** Post again: a new game filled in from this one, a week (or more) later. */
+  again?: string
+  /** Prefill the player limit. */
   maxAttendees?: number
   /** Open the host screen on the template picker. */
   mode?: 'templates'
@@ -119,6 +121,7 @@ export const routes = {
   host: (opts: HostRouteOptions = {}) => {
     const query: string[] = []
     if (opts.edit !== undefined) query.push(`edit=${encodeURIComponent(opts.edit)}`)
+    if (opts.again !== undefined) query.push(`again=${encodeURIComponent(opts.again)}`)
     if (opts.maxAttendees !== undefined) query.push(`maxAttendees=${opts.maxAttendees}`)
     if (opts.mode !== undefined) query.push(`mode=${opts.mode}`)
     if (opts.location) query.push(`location=${encodeURIComponent(opts.location)}`)

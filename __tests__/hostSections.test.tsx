@@ -21,7 +21,7 @@ it('approval: the caption follows the switch', () => {
   expect(screen.getByText(/you approve each one/)).toBeTruthy()
 })
 
-it('players: Unlimited toggles the cap, and skill tags group by category', () => {
+it('players: one more, one fewer, typed or no limit, and skill tags group by category', () => {
   const setField = jest.fn()
   const onToggleTag = jest.fn()
   const tags = [
@@ -29,8 +29,14 @@ it('players: Unlimited toggles the cap, and skill tags group by category', () =>
     { id: 't2', name: 'Intermediate', category: 'skill_level' },
   ] as Tag[]
   render(<PlayersSection form={form} setField={setField} />)
-  fireEvent.press(screen.getByLabelText('Unlimited players'))
-  expect(setField).toHaveBeenCalledWith('maxAttendees', 18)
+  for (const [id, next] of [['host-players-more', 19], ['host-players-fewer', 17], ['host-no-limit', null]] as const) {
+    fireEvent.press(screen.getByTestId(id))
+    expect(setField).toHaveBeenLastCalledWith('maxAttendees', next)
+  }
+  fireEvent.changeText(screen.getByTestId('host-players'), '24')
+  expect(setField).toHaveBeenLastCalledWith('maxAttendees', 24)
+  fireEvent.changeText(screen.getByTestId('host-players'), '')
+  expect(setField).toHaveBeenLastCalledWith('maxAttendees', null)
   render(<SkillLevelSection tags={tags} selectedTagIds={[]} onToggleTag={onToggleTag} />)
   expect(screen.getByText('Skill Level')).toBeTruthy()
   expect(screen.queryByText('Open Play')).toBeNull()
@@ -38,10 +44,10 @@ it('players: Unlimited toggles the cap, and skill tags group by category', () =>
   expect(onToggleTag).toHaveBeenCalledWith('t2')
 })
 
-it('repeat: off shows only the switch; on shows the count it will create', () => {
+it('repeat: once shows only the choices; on shows the count it will create', () => {
   const recurrence: HostRecurrence = { enabled: false, days: [], cadence: 'weekly', endDate: new Date(2026, 11, 31) }
   const { rerender } = render(<RepeatSection recurrence={recurrence} onChange={jest.fn()} eventCount={1} />)
-  expect(screen.queryByText(/will be created/)).toBeNull()
+  expect(screen.queryByText(/^Posts/)).toBeNull()
   rerender(<RepeatSection recurrence={{ ...recurrence, enabled: true }} onChange={jest.fn()} eventCount={7} />)
   expect(screen.getByText('Posts 7 games')).toBeTruthy()
   expect(screen.getByText('On these days')).toBeTruthy()
@@ -51,7 +57,7 @@ it('repeat: off shows only the switch; on shows the count it will create', () =>
 
 it('club: hidden without owned clubs; tapping the picked club clears it', () => {
   const { rerender } = render(<ClubSection clubs={[]} selectedClubId={null} onSelect={jest.fn()} />)
-  expect(screen.queryByText('Club (optional)')).toBeNull()
+  expect(screen.queryByText('Club')).toBeNull()
   const onSelect = jest.fn()
   rerender(<ClubSection clubs={[{ id: 'c1', name: 'ATX Sand' }]} selectedClubId="c1" onSelect={onSelect} />)
   fireEvent.press(screen.getByText('ATX Sand'))

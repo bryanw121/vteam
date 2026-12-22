@@ -1,6 +1,7 @@
 // Pay to join (#448): the host form's words, in their own file so they load with the form.
 export const PAY_FORM_COPY = {
   priceHeading: 'Price',
+  howHeading: 'How players pay',
   modes: { free: 'Free', squarespace: 'Squarespace', venmo: 'Venmo' },
   connectFirst: 'Connect your Squarespace store to take payments.',
   connect: 'Connect a store',

@@ -28,6 +28,8 @@ type Props = {
   eventDate: string | undefined
   /** The https link to the game (the tab the sharer is on, for People and Discussion). */
   link: string
+  /** Its host just published it: the sheet's title says so. */
+  posted?: boolean
 }
 
 const FACE = 60
@@ -38,7 +40,7 @@ const IS_WEB = Platform.OS === 'web'
  * club chats, search for anyone else), then one row to share outside vteam. Picking faces swaps
  * that row for a note and Send.
  */
-export function SendGameSheet({ visible, onDismiss, eventId, title, eventDate, link }: Props) {
+export function SendGameSheet({ visible, onDismiss, eventId, title, eventDate, link, posted = false }: Props) {
   const { userId } = useSession()
   const { conversations, loading } = useConversations(visible)
   const { silencedUserIds } = useSilencedUserIds(visible)
@@ -115,7 +117,7 @@ export function SendGameSheet({ visible, onDismiss, eventId, title, eventDate, l
   const body = encodeURIComponent(outsideText)
 
   return (
-    <BottomSheet visible={visible} onDismiss={onDismiss} title="Send to" maxWidth={560}>
+    <BottomSheet visible={visible} onDismiss={onDismiss} title={posted ? "It's live. Send it out." : 'Send to'} maxWidth={560}>
       <View style={styles.search}>
         <Ionicons name="search" size={18} color={theme.colors.subtext} />
         <TextInput

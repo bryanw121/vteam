@@ -8,9 +8,10 @@ import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 let mockParams: Record<string, string> = {}
 const mockBack = jest.fn()
+const mockReplace = jest.fn()
 jest.mock('expo-router', () => ({
   useLocalSearchParams: () => mockParams,
-  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: jest.fn(), replace: jest.fn() }),
+  useRouter: () => ({ canGoBack: () => true, back: mockBack, push: jest.fn(), replace: mockReplace }),
   useIsFocused: () => true,
   Stack: { Screen: ({ options }: { options: { headerLeft?: () => React.ReactNode } }) => options.headerLeft?.() ?? null },
 }))
@@ -21,8 +22,9 @@ const mockRows: Record<string, unknown[]> = {}
 jest.mock('../lib/supabase', () => {
   const from = (table: string) => {
     const q: Record<string, unknown> = {}
-    for (const m of ['select', 'eq', 'not', 'order', 'limit', 'in', 'is', 'maybeSingle', 'single']) q[m] = () => q
-    q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: mockRows[table] ?? [], error: null }).then(ok)
+    let one = false
+    for (const m of ['select', 'eq', 'not', 'order', 'limit', 'in', 'is', 'maybeSingle', 'single']) q[m] = () => { if (/single/i.test(m)) one = true; return q }
+    q.then = (ok: (v: unknown) => unknown) => Promise.resolve({ data: one ? mockRows[table]?.[0] ?? null : mockRows[table] ?? [], error: null }).then(ok)
     return q
   }
   return { supabase: { from, rpc: (...a: unknown[]) => mockRpc(...a) } }
@@ -30,8 +32,8 @@ jest.mock('../lib/supabase', () => {
 jest.mock('../components/LocationPickerField', () => {
   const { Text } = jest.requireActual('react-native')
   return {
-    LocationPickerField: ({ value, onChange }: { value: { display: string } | null; onChange: (v: unknown) => void }) =>
-      <Text testID="pick-place" onPress={() => onChange({ display: 'Zilker', latitude: 30.26, longitude: -97.77 })}>{value?.display ?? 'none'}</Text>,
+    LocationPickerField: ({ onChange }: { onChange: (v: unknown) => void }) =>
+      <Text testID="pick-place" onPress={() => onChange({ display: 'Zilker', latitude: 30.26, longitude: -97.77 })}>Search</Text>,
   }
 })
 
@@ -57,19 +59,22 @@ const saved = () => mockRpc.mock.calls.filter(c => c[0] === 'save_event').map(c 
 beforeEach(() => {
   __resetQueryCache()
   mockBack.mockClear()
+  mockReplace.mockClear()
   mockRpc.mockReset().mockResolvedValue({ data: ['e1'], error: null })
   for (const k of Object.keys(mockRows)) delete mockRows[k]
   mockRows.tags = [{ id: 'op', name: 'Open Play', category: 'event_type', display_order: 1 }, { id: 'bb', name: 'BB', category: 'skill_level', display_order: 2 }]
 })
 
 it('a new game can be posted touching only the place: it is Open Play, and starts later than now', async () => {
-  await open({ maxAttendees: '18' })
+  await open()
   fireEvent.press(screen.getByTestId('pick-place'))
   await publish()
   expect(saved()).toHaveLength(1)
-  expect(saved()[0]).toMatchObject({ p_event: { title: 'Open Play', location: 'Zilker', latitude: 30.26, price: null, max_attendees: 18 }, p_tag_ids: ['op'] })
+  expect(saved()[0]).toMatchObject({ p_event: { title: 'Open Play at Zilker', location: 'Zilker', latitude: 30.26, price: null, max_attendees: 18 }, p_tag_ids: ['op'] })
   expect(Date.parse(saved()[0].p_dates[0])).toBeGreaterThan(Date.now() + 59 * 60_000)
-  expect(mockBack).toHaveBeenCalledTimes(1)
+  // Straight to the game, with the share sheet open.
+  expect(mockReplace).toHaveBeenCalledWith('/event/e1?posted=1')
+  expect(mockBack).not.toHaveBeenCalled()
 })
 
 it('Publish can always be pressed, and says what is missing at the field', async () => {
@@ -84,6 +89,7 @@ it('Publish can always be pressed, and says what is missing at the field', async
 it.each([['venmo', E.venmoPrice], ['squarespace', E.product]])('a %s game without its price is never sent as free', async (mode, message) => {
   await open()
   fireEvent.press(screen.getByTestId('pick-place'))
+  await act(async () => { fireEvent.press(screen.getByTestId('event-pay-paid')) })
   await act(async () => { fireEvent.press(screen.getByTestId(`event-pay-${mode}`)) })
   await publish()
   expect(screen.getByTestId('host-price-error').props.children).toBe(message)
@@ -99,7 +105,7 @@ it('a venue that came with only a name is placed by the host’s last game there
   expect(screen.getByTestId('host-location-error').props.children).toBe(E.placeAgain)
   first.unmount()
   __resetQueryCache()
-  mockRows.events = [{ location: 'Butler Park', latitude: 30.26, longitude: -97.75 }]
+  mockRows.events = [{ ...LAST, location: 'Butler Park', latitude: 30.26, longitude: -97.75 }]
   await open({ location: 'Butler Park' })
   await publish()
   expect(saved()[0].p_event).toMatchObject({ location: 'Butler Park', latitude: 30.26, longitude: -97.75 })
@@ -117,4 +123,39 @@ it('Back leaves an untouched form at once, and asks once something changed', asy
   expect(screen.getByText('Discard this game?')).toBeTruthy()
   fireEvent.press(screen.getByTestId('host-discard-confirm'))
   expect(mockBack).toHaveBeenCalledTimes(2)
+})
+
+const LAST = { id: 'old', title: 'Sand open play at Zilker', description: 'Bring water', location: 'Zilker', latitude: 30.26, longitude: -97.77, surface: 'sand', event_date: '2026-01-06T01:00:00Z', duration_minutes: 90, max_attendees: 12, price: 10, venmo_handle: 'maya', requires_approval: false, club_id: null, cancelled_at: null, event_tags: [{ tag_id: 'op' }] }
+
+it('starts at the last game’s weekday, length and limit; its place is one tap and brings its surface; its price isn’t assumed', async () => {
+  mockRows.events = [LAST]
+  await open()
+  expect(hasUnsavedForm()).toBe(false)
+  await publish()
+  expect(screen.getByTestId('host-location-error').props.children).toBe(E.place)
+  fireEvent.press(screen.getByTestId('host-place-0'))
+  expect(screen.getByTestId('host-title-input').props.value).toBe('Sand open play at Zilker')
+  await publish()
+  expect(saved()[0].p_event).toMatchObject({ title: 'Sand open play at Zilker', surface: 'sand', duration_minutes: 90, max_attendees: 12, price: null })
+  expect(new Date(saved()[0].p_dates[0]).getUTCDay()).toBe(new Date(LAST.event_date).getUTCDay())
+})
+
+it('Post again is ready to publish: the same game on a date still to come', async () => {
+  mockRows.events = [LAST]
+  await open({ again: 'old' })
+  await publish()
+  expect(saved()).toHaveLength(1)
+  expect(saved()[0]).toMatchObject({ p_edit_id: null, p_event: { title: 'Sand open play at Zilker', location: 'Zilker', price: 10, venmo_handle: 'maya', description: 'Bring water' }, p_tag_ids: ['op'] })
+  expect(Date.parse(saved()[0].p_dates[0])).toBeGreaterThan(Date.now())
+})
+
+it('clearing the name brings the written one back', async () => {
+  await open()
+  const name = () => screen.getByTestId('host-title-input')
+  fireEvent.changeText(name(), 'Friday 6s')
+  expect(name().props.value).toBe('Friday 6s')
+  fireEvent.changeText(name(), '')
+  expect(name().props.value).toBe('')
+  fireEvent(name(), 'blur')
+  expect(name().props.value).toBe('Open Play')
 })

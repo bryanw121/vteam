@@ -13,8 +13,8 @@ type Props = {
 }
 
 /**
- * The host form's optional fields behind one row (Dec 2 2026): surface, skill level,
- * description, What to bring, approval, Repeat, club and Save as template. Closed, the
+ * The host form's optional fields behind one row (Dec 2 2026): Repeat, skill level,
+ * a note, What to bring, approval, club and Save as template. Closed, the
  * row says what they are set to, so most games publish without opening it.
  */
 export function MoreOptionsSection({ open, onToggle, summary, children }: Props) {

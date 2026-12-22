@@ -1,5 +1,6 @@
 import { supabase } from '../../lib/supabase'
-import type { PlaceCoordinates, TablesInsert, Tag } from '../../types'
+import { recentVenuesFrom } from '../../utils/hostForm'
+import type { HostRecent, PlaceCoordinates, TablesInsert, Tag } from '../../types'
 
 /**
  * The host form's Supabase calls (refactor 2/12, ideas/refactor-plan.md), modeled on
@@ -36,4 +37,24 @@ export async function fetchPlaceUsedBefore(userId: string, location: string): Pr
   if (error) throw error
   const row = data?.[0]
   return row && row.latitude != null && row.longitude != null ? { latitude: row.latitude, longitude: row.longitude } : null
+}
+
+/** The host's latest games: their places (newest first) and the last game that wasn't cancelled. */
+export async function fetchHostRecent(userId: string): Promise<HostRecent> {
+  const { data, error } = await supabase
+    .from('events')
+    .select('id, title, location, latitude, longitude, surface, event_date, duration_minutes, max_attendees, venmo_handle, cancelled_at')
+    .eq('created_by', userId)
+    .order('event_date', { ascending: false })
+    .limit(20)
+  if (error) throw error
+  const rows = data ?? []
+  const last = rows.find(r => !r.cancelled_at)
+  return {
+    venues: recentVenuesFrom(rows),
+    last: last ? {
+      id: last.id, title: last.title, event_date: last.event_date, duration_minutes: last.duration_minutes,
+      max_attendees: last.max_attendees, venmo_handle: last.venmo_handle,
+    } : null,
+  }
 }

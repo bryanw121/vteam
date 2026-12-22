@@ -24,7 +24,7 @@ jest.mock('../../components/LocationPickerField', () => ({ LocationPickerField: 
 jest.mock('../../lib/supabase', () => ({ supabase: { from: jest.fn() } }))
 
 import { DatePickerField } from '../../components/DatePickerField'
-import { BasicsSection } from '../../components/host/BasicsSection'
+import { WhenSection } from '../../components/host/WhenSection'
 import { RepeatSection } from '../../components/host/RepeatSection'
 import { BasicsStep } from '../../components/tournament/create/BasicsStep'
 import { emptyForm } from '../../utils/hostForm'
@@ -45,7 +45,7 @@ beforeEach(() => { mockAsks.length = 0 })
 it('this suite runs the Android files', () => expect(Platform.OS).toBe('android'))
 
 it('opens no dialog by itself on any form, however often it renders', async () => {
-  const form = (title: string) => wrap(<BasicsSection form={{ ...emptyForm(), title }} setField={() => {}} userId="u" recentVenues={[]} onChangeDate={() => {}} />)
+  const form = (title: string) => wrap(<WhenSection form={{ ...emptyForm(), title }} setField={() => {}} onChangeDate={() => {}} />)
   const r = render(form(''))
   for (const t of ['O', 'Op', 'Ope']) r.rerender(form(t))
   const draft = newTournamentDraft()
@@ -105,4 +105,18 @@ it('Repeat asks for a day only', () => {
   render(wrap(<RepeatSection recurrence={{ enabled: true, days: [], cadence: 'weekly', endDate: SEVEN_PM }} onChange={() => {}} eventCount={5} />))
   expect(screen.getByTestId('date-picker-date')).toBeTruthy()
   expect(screen.queryByTestId('date-picker-time')).toBeNull()
+})
+
+it('the game form’s calendar and time open one dialog each, when tapped', async () => {
+  const onChangeDate = jest.fn()
+  render(wrap(<WhenSection form={{ ...emptyForm(), date: SEVEN_PM }} setField={() => {}} onChangeDate={onChangeDate} />))
+  fireEvent.press(screen.getByTestId('host-day-other'))
+  await flush()
+  await act(async () => { mockAsks[0].answer({ action: 'dateSetAction', timestamp: new Date(2027, 0, 16, 3, 33).getTime() }) })
+  expect(onChangeDate).toHaveBeenLastCalledWith(new Date(2027, 0, 16, 19, 0))
+  fireEvent.press(screen.getByTestId('host-time'))
+  await flush()
+  await act(async () => { mockAsks[1].answer({ action: 'timeSetAction', timestamp: new Date(2027, 0, 9, 18, 30).getTime() }) })
+  expect(onChangeDate).toHaveBeenLastCalledWith(new Date(2027, 0, 9, 18, 30))
+  expect(mockAsks.map(a => a.name)).toEqual(['RNCDatePicker', 'RNCTimePicker'])
 })

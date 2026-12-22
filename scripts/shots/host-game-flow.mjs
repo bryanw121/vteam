@@ -7,7 +7,7 @@
 // On the mocked export (`--dist dist-mock`), phone and desktop, reading what the page sends:
 //   1. New game, touching only the place and the time: Publish sends one Open Play game with them.
 //   2. Each thing that stops a game: Publish sends nothing, and the reason is on screen at its field.
-//   3. Repeat, then a later time: still five games, all at the new time.
+//   3. Post again from the Host menu publishes the last game on a new date. Repeat, then a later time: still five games, all at the new time.
 //   4. Back asks before dropping a changed form, and leaves an untouched one at once.
 //   5. New tournament, from a browser in Los Angeles: a past start and a deadline after the start
 //      stop Continue; a 5.50 fee and a 9 AM start are sent as 5.5 and 9 AM in the city.
@@ -87,11 +87,11 @@ async function scenario(name, surface, opts, run) {
   }
 }
 
-/** Events, then the form the Host menu's Open Play opens, so Back has somewhere to go. */
+/** Events, then the form the Host menu's New game opens, so Back has somewhere to go. */
 async function openHost({ page, at }) {
   await page.goto(`${server.url}/`, { waitUntil: 'load' })
   await at('create-menu-button').first().click()
-  await at('create-menu-vteam-open-play').click()
+  await at('create-menu-new-game').click()
   await at('host-submit').waitFor({ timeout: 20_000 })
   await page.waitForTimeout(600)
 }
@@ -99,6 +99,13 @@ async function pickPlace({ at }) {
   await at('location-picker-trigger').first().click()
   await at('location-result-common-roots').click()
   await at('location-picker-input').waitFor({ state: 'detached', timeout: 10_000 })
+}
+/** Published: the game's own page, with the share sheet up. */
+async function posted({ page, at }) {
+  await page.waitForURL(/\/event\/[0-9a-f-]{36}/, { timeout: 10_000 })
+  const sheet = at('bottom-sheet').first()
+  await sheet.waitFor({ timeout: 10_000 })
+  assert.match(await sheet.innerText(), /It's live/, 'the share sheet opens')
 }
 const settle = page => page.waitForTimeout(400)
 
@@ -108,18 +115,16 @@ try {
     await scenario('a game with only a place and a time', surface, {}, async t => {
       await openHost(t)
       await pickPlace(t)
-      await t.labelled('Date').first().fill(dayFrom(3))
-      await t.labelled('Hour').selectOption('7')
-      await t.labelled('Minute').selectOption('30')
-      await t.labelled('AM or PM').selectOption('PM')
+      await t.at('host-day-3').click()
+      await t.at('host-time').fill('19:30')
       await t.at('host-submit').click()
-      await t.page.waitForURL(`${server.url}/`, { timeout: 10_000 })
+      await posted(t)
       assert.equal(t.sent.length, 1, 'one save')
       const { p_event, p_dates, p_tag_ids, p_edit_id } = t.sent[0].body
       assert.equal(p_edit_id, null)
       assert.deepEqual(p_dates.map(cityWall), [`${dayFrom(3)} 19:30`])
       assert.deepEqual(p_tag_ids, [t.openPlay], 'it is an Open Play')
-      assert.equal(p_event.title, 'Open Play')
+      assert.equal(p_event.title, 'Open Play at Roots', 'named by itself')
       assert.equal(p_event.location, 'Roots')
       assert.ok(p_event.latitude && p_event.longitude, 'the place has coordinates')
       assert.equal(p_event.price, null)
@@ -135,6 +140,7 @@ try {
       await pickPlace(t)
       await at('host-location-error').waitFor({ state: 'detached', timeout: 5_000 })
 
+      await at('event-pay-paid').click()
       for (const [mode, words] of [['venmo', /Add a price/], ['squarespace', /Pick what players buy/]]) {
         await at(`event-pay-${mode}`).click()
         await publish()
@@ -146,40 +152,55 @@ try {
       await seen('host-price-error', /one amount/)
       await at('event-pay-free').click()
 
-      await labelled('Date').first().fill(dayFrom(-20))
+      await at('host-day-other').fill(dayFrom(-20))
       await publish()
       await seen('host-date-error', /time has passed/)
-      await labelled('Date').first().fill(dayFrom(3))
+      await at('host-day-other').fill(dayFrom(3))
 
       await at('host-more-options').click()
-      await page.getByRole('switch', { name: 'Repeat this game' }).click()
-      await labelled('Date').nth(1).fill(dayFrom(1))
+      await at('host-repeat-weekly').click()
+      await labelled('Date').first().fill(dayFrom(1))
       await publish()
       await seen('host-repeat-error', /after the first game/)
-      await labelled('Date').nth(1).fill(dayFrom(900))
+      await labelled('Date').first().fill(dayFrom(900))
       await publish()
       await seen('host-repeat-error', /more than 52/)
       await settle(page)
       assert.deepEqual(sent, [], 'nothing was sent')
-      await labelled('Date').nth(1).fill(dayFrom(10))
+      await labelled('Date').first().fill(dayFrom(10))
       await publish()
-      await page.waitForURL(`${server.url}/`, { timeout: 10_000 })
+      await posted(t)
       assert.equal(sent[0].body.p_dates.length, 2, 'sent once every reason is gone')
     })
 
     await scenario('Repeat keeps every game', surface, { zone: 'America/Los_Angeles' }, async t => {
       await openHost(t)
       await pickPlace(t)
-      await t.labelled('Hour').selectOption('10')
-      await t.labelled('AM or PM').selectOption('AM')
-      await t.labelled('Date').first().fill(dayFrom(3))
+      await t.at('host-time').fill('10:00')
+      await t.at('host-day-other').fill(dayFrom(3))
       await t.at('host-more-options').click()
-      await t.page.getByRole('switch', { name: 'Repeat this game' }).click()
-      await t.labelled('Hour').first().selectOption('7')
-      await t.labelled('AM or PM').first().selectOption('PM')
+      await t.at('host-repeat-weekly').click()
+      await t.at('host-time').fill('19:00')
       await t.at('host-submit').click()
-      await t.page.waitForURL(`${server.url}/`, { timeout: 10_000 })
+      await posted(t)
       assert.deepEqual(t.sent[0].body.p_dates.map(cityWall), [3, 10, 17, 24, 31].map(d => `${dayFrom(d)} 19:00`))
+    })
+
+    await scenario('Post again', surface, {}, async t => {
+      await t.page.goto(`${server.url}/`, { waitUntil: 'load' })
+      await t.at('create-menu-button').first().click()
+      await t.at('create-menu-post-again').click({ timeout: 10_000 })
+      await t.at('host-submit').waitFor({ timeout: 20_000 })
+      await t.page.waitForTimeout(600)
+      assert.ok(await t.at('host-footer').count() === (surface === 'phone' ? 1 : 0), 'Publish is in the footer on a phone')
+      const box = await t.at('host-submit').boundingBox()
+      assert.ok(box && box.y + box.height <= t.page.viewportSize().height, 'Publish is on screen without scrolling')
+      await t.at('host-submit').click()
+      await posted(t)
+      const { p_event, p_dates, p_edit_id } = t.sent[0].body
+      assert.equal(p_edit_id, null, 'a new game')
+      assert.ok(p_event.location && p_event.latitude, 'the same place')
+      assert.ok(Date.parse(p_dates[0]) > now.getTime(), 'on a date still to come')
     })
 
     await scenario('leaving a game', surface, {}, async t => {

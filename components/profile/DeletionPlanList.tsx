@@ -4,7 +4,7 @@ import { Text } from '../ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { shared, theme } from '../../constants'
 import { formatEventDate, profileDisplayName } from '../../utils'
-import { deletionPlanIsEmpty } from '../../utils/accountDeletion'
+import { creditsLostText, deletionPlanIsEmpty } from '../../utils/accountDeletion'
 import type { AccountDeletionPlan, AccountDeletionSuccessor } from '../../types'
 
 type Props = { plan: AccountDeletionPlan }
@@ -69,6 +69,18 @@ export function DeletionPlanList({ plan }: Props) {
   }
   return (
     <View style={{ gap: theme.spacing.md }} testID="deletion-plan">
+      {!!plan.credits_lost?.credits && (
+        <View testID="deletion-credits">
+          <Section title="Players' credits">
+            <Row
+              title={creditsLostText(plan.credits_lost)}
+              subtitle="They lose these spots. If they paid, refund them in Squarespace first."
+              destructive
+              outcome="Deleted with your account"
+            />
+          </Section>
+        </View>
+      )}
       {plan.clubs.length > 0 && (
         <Section title="Clubs you created">
           {plan.clubs.map(c => (

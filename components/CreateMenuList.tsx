@@ -6,38 +6,57 @@ import type { CreateMenuOption } from '../constants'
 import { courtRegions } from '../constants/feedRegions'
 import { useFeedRegion } from '../hooks/useFeedCity'
 import { createMenuFor } from '../utils/navShell'
+import { useSession } from '../contexts/session'
+import { useHostRecent } from '../hooks/host/useHostRecent'
+import { HOST_FORM_COPY } from '../constants/hostFormErrors'
+import { cityDate, cityTime, fromCityWall } from '../utils/cityTime'
+import { sameSlotNext } from '../utils/hostForm'
+import { routes } from '../utils/routes'
 
 type Props = {
   onSelect: (option: CreateMenuOption) => void
 }
 
 /**
- * The Host sheet's choices, grouped: "Book at a venue" (browse court time, book on the
- * venue's site) above "Create on vteam" (needs an account). `HostButton` owns the sheet
- * and what selecting does.
+ * The Host sheet's choices: Post again first for someone who has hosted (their last game, a week
+ * or more on), then a new game, a tournament, a court to book and their templates. `HostButton`
+ * owns the sheet and what selecting does.
  */
 export function CreateMenuList({ onSelect }: Props) {
   const region = useFeedRegion()
-  const sections = createMenuFor(CREATE_MENU, courtRegions().some(r => r.id === region))
+  const { userId } = useSession()
+  const last = useHostRecent(userId).data?.last ?? null
+  const options = createMenuFor(CREATE_MENU, courtRegions().some(r => r.id === region))
+  const next = last ? fromCityWall(sameSlotNext(last.event_date)) : null
   return (
-    <View style={shared.createMenuSheet} testID="create-menu">
-      {sections.map(section => (
-        <View key={section.key} style={shared.createMenuSection}>
-          <Text style={shared.createMenuCaption} accessibilityRole="header">{section.title}</Text>
-          {section.options.map(opt => (
-            <TouchableOpacity
-              key={opt.label}
-              onPress={() => onSelect(opt)}
-              accessibilityRole="button"
-              accessibilityLabel={opt.label}
-              testID={`create-menu-${section.key}-${opt.label.toLowerCase().replace(/\s+/g, '-')}`}
-              style={shared.createMenuPill}
-            >
-              <Ionicons name={opt.icon} size={20} color={section.key === 'venue' ? theme.colors.accent : theme.colors.primaryText} />
-              <Text style={shared.createMenuLabel}>{opt.label}</Text>
-            </TouchableOpacity>
-          ))}
-        </View>
+    <View style={shared.createMenuSection} testID="create-menu">
+      {last && next ? (
+        <TouchableOpacity
+          onPress={() => onSelect({ label: HOST_FORM_COPY.postAgain, path: routes.host({ again: last.id }), icon: 'repeat', requiresAuth: true })}
+          accessibilityRole="button"
+          accessibilityLabel={`${HOST_FORM_COPY.postAgain}: ${last.title}, ${cityDate(next)}, ${cityTime(next)}`}
+          testID="create-menu-post-again"
+          style={[shared.createMenuPill, { backgroundColor: theme.colors.primarySoft, paddingVertical: theme.spacing.sm }]}
+        >
+          <Ionicons name="repeat" size={20} color={theme.colors.primaryText} />
+          <View style={{ flex: 1 }}>
+            <Text style={shared.createMenuLabel}>{HOST_FORM_COPY.postAgain}</Text>
+            <Text style={shared.caption}>{`${last.title} · ${cityDate(next)}, ${cityTime(next)}`}</Text>
+          </View>
+        </TouchableOpacity>
+      ) : null}
+      {options.map(opt => (
+        <TouchableOpacity
+          key={opt.label}
+          onPress={() => onSelect(opt)}
+          accessibilityRole="button"
+          accessibilityLabel={opt.label}
+          testID={`create-menu-${opt.label.toLowerCase().replace(/\s+/g, '-')}`}
+          style={shared.createMenuPill}
+        >
+          <Ionicons name={opt.icon} size={20} color={theme.colors.primaryText} />
+          <Text style={shared.createMenuLabel}>{opt.label}</Text>
+        </TouchableOpacity>
       ))}
     </View>
   )

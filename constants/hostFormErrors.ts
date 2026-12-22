@@ -13,3 +13,22 @@ export const HOST_FORM_ERRORS = {
   repeatEnd: 'Pick an end date after the first game.',
   repeatTooMany: `That's more than ${MAX_SERIES_GAMES} games. Pick an earlier end date.`,
 } as const
+
+/** The game form's own words (Dec 22 2026). */
+export const HOST_FORM_COPY = {
+  where: 'Where',
+  search: 'Search',
+  when: 'When',
+  otherDay: 'Pick another day',
+  time: 'Start time',
+  length: 'Length',
+  surface: 'Surface',
+  players: 'Players',
+  noLimit: 'No limit',
+  price: 'Price',
+  free: 'Free',
+  paid: 'Paid',
+  name: 'Name',
+  preview: 'What players see',
+  postAgain: 'Post again',
+} as const
