@@ -1,7 +1,15 @@
 {
-  "last_sha": "43f64e5e2f78c116c771353cbcf938a4d129e6bd",
-  "date": "2026-12-21",
+  "last_sha": "3fdb3e10379b40ffa9d4d82d6f5c9da8334fa6aa",
+  "date": "2026-12-22",
   "findings": [
+    "iPhone app nightly red once (Dec 22, 02-guest-event-link); not twice yet",
+    "Product picker: a failed Squarespace read says 'No products in this store yet' (ScreenState ready={!isLoading}; Dec 22 idea 1)",
+    "Report a player: a refused report loses the server's reason ('You already reported this.') and offers Try again (useMutation answers undefined; Dec 19 idea 2)",
+    "UX/UI: New game and New tournament ask When two ways; create titles at y 68/72/52 on phone (Dec 22 idea 2)",
+    "UX/UI: price is Free|Paid pills on New game, a typed amount on New tournament",
+    "UX/UI: three kinds of Back on phone: pill (26 screens), text on gutter (22), text off gutter at x 44 (7)",
+    "UX/UI: four screen title sizes: 34 (28), 32 bold (13), 18 (23), 22 on a place (2)",
+    "Server: run_health_alerts 38% of live database time (Dec 14 idea 1)",
     "Outside games listed at closed Austin rec centers: Dittmar Dec 23 after 6 PM, Gus Garcia Dec 25 and Jan 1 (Dec 21 idea 1)",
     "UX/UI: outside games say All levels when nobody said so; the card shows no level; two broken titles in Houston (Dec 21 idea 2)",
     "UX/UI: the Events day strip shows Jan instead of the weekday on the 1st",
@@ -16,13 +24,10 @@
     "iPhone: build 23 crashed on first open and App Review rejected it; #757 adds a store build behind a fresh-install check (Dec 19 idea 1)",
     "UX/UI: server refusals shown as 'Something went wrong', Retry that can't work; two written messages never show (Dec 19 idea 2)",
     "UX/UI: Back on New game / Edit game sits 20 px further left than New club; Edit game says 'you can edit later' (Dec 10 idea 1)",
-    "iPhone app flow 02 red on and off, green Dec 19 (#723)",
     "UX/UI: a player without a photo is drawn 4 ways; a club's colour differs between Clubs and Chat/desktop sidebar (Dec 18 idea 2)",
     "UX/UI: club edit save is silent and lands on Club updates (Dec 14 idea 3)",
-    "UX/UI: two kinds of Back, text and square (Dec 10 idea 1)",
     "iPhone app stuck on the launch picture, 1 of 6 launches on Dec 17, none on Dec 18 or 19 (Dec 17 idea 1)",
     "Android push: register fails (no googleServicesFile), 0 Android tokens (Dec 15 idea 2)",
-    "Server: health-alerts 35% of database time (Dec 14 idea 1)",
     "Shots mock: friendships and friend_requests are unmocked on Events and the game page",
     "Live: 0 upcoming vteam games"
   ]

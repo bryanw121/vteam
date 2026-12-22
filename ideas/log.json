@@ -1398,5 +1398,29 @@
     "bucket": "competitor-gap",
     "status": "proposed",
     "summary": "'Something wrong? Tell us' on outside games: four choices, no typing; signed-in reports of 'not on' show on the card for that date, the rest go to the admin list. external_session_flags with rate limit. Gap vs Pickleheads 'Submit a Court Edit'."
+  },
+  {
+    "date": "2026-12-22",
+    "n": 1,
+    "title": "When Squarespace doesn't answer, the product picker says so",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "PayProductSheet passes ready={!products.isLoading} to ScreenState, so a failed products read never shows its error and says 'No products in this store yet. Add one in Squarespace.' (pinned in sheetData.test.tsx, #779). ready from data; a test fails on any ScreenState whose ready is only 'not loading'."
+  },
+  {
+    "date": "2026-12-22",
+    "n": 2,
+    "title": "One \"When\" on every create form, and the titles line up",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "New game (#775) picks a day with five chips + calendar; New tournament (#777) with Pick a day / Start time dropdowns. Titles at y 68/72/52 on phone. Shared DayChips for both forms and one CreateHeader for New game, New club, New tournament; create-header UI-consistency rule."
+  },
+  {
+    "date": "2026-12-22",
+    "n": 3,
+    "title": "The every-minute payment job skips its work when nobody is paying",
+    "bucket": "latency",
+    "status": "proposed",
+    "summary": "remind_payment_holds (20.8 ms) and release_expired_payment_holds (13.0 ms) run every minute: 7.9% of live DB time since Nov 13 with 0 open holds. Guard both with payment_holds_due() (1.7 ms measured); pgTAP; beta first."
   }
 ]
