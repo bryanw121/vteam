@@ -18,15 +18,20 @@ export function addMonths(month: string, n: number): string {
  * Jan 31 9pm CST event is Feb 1 in UTC, so it was fetched with February and
  * went missing from the January view. Constructing a local Date instead pins
  * the boundary to the month the viewer actually sees.
+ *
+ * With a day to spare on each side: a game belongs to its month on the city's clock, and a phone set
+ * to another zone turns the month at another moment. In London, December ended at 6 PM Austin time and
+ * Dec 31's evening games were missing (Dec 22 2026). Rows outside the asked months are dropped by
+ * `bucketByMonthKey`. `utils/feedFirstSpan.ts` must ask for the same bounds.
  */
 export function monthStartIso(month: string): string {
   const [y, m] = month.split('-').map(Number)
-  return new Date(y, m - 1, 1, 0, 0, 0, 0).toISOString()
+  return new Date(y, m - 1, 0, 0, 0, 0, 0).toISOString()
 }
 
 export function monthEndIso(month: string): string {
   const [y, m] = month.split('-').map(Number)
-  return new Date(y, m, 1, 0, 0, 0, 0).toISOString()
+  return new Date(y, m, 2, 0, 0, 0, 0).toISOString()
 }
 
 /** Inclusive `startMonth` through inclusive `endMonth`, sorted. */

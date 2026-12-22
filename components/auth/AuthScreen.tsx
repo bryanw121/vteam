@@ -2,6 +2,7 @@ import { ScrollView, TouchableOpacity, View, useWindowDimensions } from 'react-n
 import { useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text } from '../ui/Text'
+import { KeyboardSpace } from '../ui/KeyboardSpace'
 import { BackButton } from '../ui/BackButton'
 import { VteamMark } from '../brand/VteamMark'
 import { shared, theme } from '../../constants'
@@ -51,25 +52,27 @@ export function AuthScreen({ heading, sub, tab, children }: AuthScreenProps) {
   )
 
   return (
-    <ScrollView
-      style={shared.authPage}
-      contentContainerStyle={[wide ? shared.authPageWide : shared.authPageNarrow, { paddingTop: insets.top + theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xl }]}
-      automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
-    >
-      {!wide && (
-        // Back, not ✕ (Dec 4 2026): this is a page you stepped into, so it reads as going back
-        // to where you were. It still returns to the page that asked you to sign in.
-        <View style={shared.authBack}>
-          <BackButton variant="pill" label="Back" onPress={keepBrowsing} testID="continue-as-guest" />
-        </View>
-      )}
-      {wide ? (
-        <View style={shared.authWideRow}>
-          <AuthPanel />
-          {form}
-        </View>
-      ) : form}
-    </ScrollView>
+    <KeyboardSpace>
+      <ScrollView
+        style={shared.authPage}
+        contentContainerStyle={[wide ? shared.authPageWide : shared.authPageNarrow, { paddingTop: insets.top + theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xl }]}
+        automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+      >
+        {!wide && (
+          // Back, not ✕ (Dec 4 2026): this is a page you stepped into, so it reads as going back
+          // to where you were. It still returns to the page that asked you to sign in.
+          <View style={shared.authBack}>
+            <BackButton variant="pill" label="Back" onPress={keepBrowsing} testID="continue-as-guest" />
+          </View>
+        )}
+        {wide ? (
+          <View style={shared.authWideRow}>
+            <AuthPanel />
+            {form}
+          </View>
+        ) : form}
+      </ScrollView>
+    </KeyboardSpace>
   )
 }
 

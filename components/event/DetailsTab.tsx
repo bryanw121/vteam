@@ -5,6 +5,7 @@ import { RefreshControl } from '../RefreshControl'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import * as Calendar from 'expo-calendar'
 import { DocScrollView } from '../DocScrollView'
+import { phoneSettingsAction } from '../../lib/phoneSettings'
 import { VenmoPayButton } from '../VenmoPayButton'
 import { WebPushNudge } from './WebPushNudge'
 import { useFriends } from '../../hooks/useFriends'
@@ -52,7 +53,7 @@ async function addToCalendar(title: string, startIso: string, durationMinutes: n
 
   const { status } = await Calendar.requestCalendarPermissionsAsync()
   if (status !== 'granted') {
-    toast.show({ title: 'Calendar access needed', message: 'Allow calendar access in Settings to add this game.', variant: 'warning' })
+    toast.show({ title: 'Calendar access needed', message: 'Allow calendar access in Settings to add this game.', variant: 'warning', action: phoneSettingsAction() })
     return
   }
 

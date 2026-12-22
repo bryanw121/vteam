@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Keyboard, Platform, type KeyboardEvent } from 'react-native'
+import { Dimensions, Platform } from 'react-native'
+import { keyboardTop, onKeyboard } from '../useKeyboardSpace'
 
 /**
- * Height of the on-screen keyboard while `active` (native only; web lets the
- * browser resize the viewport). Resets to 0 when inactive.
+ * How much of the bottom of the window the on-screen keyboard covers while `active` (native only;
+ * web lets the browser resize the viewport). Resets to 0 when inactive. On Android the keyboard's
+ * own height leaves out the navigation buttons under it (Dec 21 2026: the comment box sat 48 pt low).
  */
 export function useKeyboardInset(active: boolean): number {
   const [inset, setInset] = useState(0)
@@ -13,13 +15,9 @@ export function useKeyboardInset(active: boolean): number {
       return
     }
     if (Platform.OS === 'web') return
-    const showEvt = Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow'
-    const hideEvt = Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide'
-    const subShow = Keyboard.addListener(showEvt, (e: KeyboardEvent) => setInset(e.endCoordinates.height))
-    const subHide = Keyboard.addListener(hideEvt, () => setInset(0))
+    const stop = onKeyboard(e => setInset(e ? Math.max(0, Dimensions.get('window').height - keyboardTop(e.endCoordinates)) : 0))
     return () => {
-      subShow.remove()
-      subHide.remove()
+      stop()
       setInset(0)
     }
   }, [active])

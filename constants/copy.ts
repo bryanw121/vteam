@@ -275,6 +275,12 @@ export const JOIN_INTENT_COPY = {
 } as const
 
 /** Settings → Notifications → Push on this device (#189, components/settings/WebPushCard.tsx). */
+/** When the phone refuses something (notifications, photos, location): where to turn it on. */
+export const PHONE_SETTINGS_COPY = {
+  open: 'Open settings',
+  pushBlocked: "Off in your phone's settings",
+} as const
+
 export const WEB_PUSH_COPY = {
   title: 'Push on this device',
   ask: `Get reminders before your games, waitlist spots and messages, even when ${APP_NAME} is closed.`,

@@ -12,6 +12,10 @@ on:
   schedule:
     - cron: '41 8 * * *' # 08:41 UTC, nightly
   workflow_dispatch:
+    inputs:
+      flow:
+        description: 'Only this flow, by the start of its name (02, 08). Empty runs them all.'
+        default: ''
   pull_request:
     branches: [main]
     paths:
@@ -74,8 +78,11 @@ jobs:
     name: Maestro flows (emulator)
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 65
     env:
+      ONLY_FLOW: ${{ inputs.flow }}
+      # e2e/android/flows-new: not proved on a device yet, so never on a PR.
+      NEW_FLOWS: ${{ github.event_name != 'pull_request' && '1' || '0' }}
       E2E_USERNAME: ${{ secrets.E2E_USERNAME }}
       E2E_PASSWORD: ${{ secrets.E2E_PASSWORD }}
       E2E_RUN_TAG: android-r${{ github.run_id }}-${{ github.run_attempt }}

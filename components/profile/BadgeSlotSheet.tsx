@@ -53,6 +53,7 @@ export function BadgeSlotSheet({ slot, badges, onPick, onDismiss }: Props) {
         </Text>
       ) : (
         <ScrollView
+          nestedScrollEnabled
           onLayout={e => setGridWidth(e.nativeEvent.layout.width)}
           style={{ maxHeight: 360 }}
           contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: theme.spacing.md, justifyContent: 'center' }}

@@ -82,10 +82,27 @@ fi
 # A flow that passed only because a step was tried again says so (#723, e2e/mobile/retried.mjs).
 FAILED_FLOWS=""
 LATE_FLOWS=""
-for FLOW in e2e/android/flows/0*.yaml; do
+RAN=0
+# A flow still in flows-new that fails in a full run is a warning, not a red run: it may be the flow that
+# is wrong (move it to flows/ once it has passed a few nights). A crash, or a run of just that flow, counts.
+on_trial() { # <name>
+  case "$FLOW" in *flows-new*) ;; *) return 1 ;; esac
+  [ -z "${ONLY_FLOW:-}" ] && ! crashed "$OUT/$1.log" > /dev/null
+}
+# flows-new: flows still to be proved on a device. Nightly and by hand only (NEW_FLOWS=1), never on a PR.
+FLOWS=(e2e/android/flows/[0-9]*.yaml)
+[ "${NEW_FLOWS:-0}" = 1 ] && FLOWS+=(e2e/android/flows-new/[0-9]*.yaml)
+for FLOW in "${FLOWS[@]}"; do
   NAME=$(basename "$FLOW" .yaml)
-  if ! maestro test "$FLOW" --exclude-tags ios-only -e EVENT_ID="$EVENT_ID" --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME" 2>&1 | tee "$OUT/$NAME.log"; then
-    FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
+  # ONLY_FLOW (the workflow's `flow` input): just the flows whose name starts with it.
+  case "$NAME" in "${ONLY_FLOW:-}"*) ;; *) continue ;; esac
+  RAN=$((RAN + 1))
+  if ! maestro test "$FLOW" --exclude-tags ios-only -e EVENT_ID="$EVENT_ID" -e JOIN_EVENT_ID="${JOIN_EVENT_ID:-}" --format junit --output "$OUT/report-$NAME.xml" --test-output-dir "$OUT/$NAME" 2>&1 | tee "$OUT/$NAME.log"; then
+    if on_trial "$NAME"; then
+      echo "::warning title=Android app: a flow on trial failed::$NAME"
+    else
+      FAILED_FLOWS="${FAILED_FLOWS:+$FAILED_FLOWS, }$NAME"
+    fi
     node -e '
       const x = require("fs").readFileSync(process.argv[1], "utf8")
       for (const m of x.matchAll(/<testcase[^>]*name="([^"]*)"[^>]*>\s*<failure[^>]*message="([^"]*)"/g)) console.log(`- **${m[1]}**: ${m[2]}`)
@@ -97,8 +114,13 @@ for FLOW in e2e/android/flows/0*.yaml; do
     echo "::warning title=Android app: passed only after a retry::$NAME: $LINE"
   fi
 done
+# A mistyped `flow` runs nothing, which must not read as "all flows passed".
+if [ "$RAN" = 0 ]; then
+  note "### Android app: no flow ran (flow '${ONLY_FLOW:-}')"
+  fail flows "No flow ran: none starts with '${ONLY_FLOW:-}'"
+fi
 if [ -n "$FAILED_FLOWS" ]; then
-  if CRASH=$(crashed "$OUT"/0*.log); then
+  if CRASH=$(crashed "$OUT"/[0-9]*.log); then
     note "### Android app: CRASH, $CRASH (during $FAILED_FLOWS)"
     fail crash "$CRASH, during $FAILED_FLOWS"
   fi

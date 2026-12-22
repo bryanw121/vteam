@@ -1,0 +1,21 @@
+# A link that starts the app (a push tap takes the same path): the game opens, and Back goes to Events.
+# Every other flow opens links with the app already running.
+appId: com.vteamvolleyball.app
+name: A link starts the app
+tags: [guest]
+---
+- launchApp:
+    clearState: true
+- runFlow: ../flows/_ready.yaml
+- stopApp
+- runFlow:
+    file: ../flows/_open-link.yaml
+    env:
+      LINK: event/${EVENT_ID}
+      EXPECT: ".*Join game.*"
+- takeScreenshot: cold-link-event
+- tapOn:
+    id: event-back-button
+- extendedWaitUntil:
+    visible: ".*Events, current tab.*"
+    timeout: 30000

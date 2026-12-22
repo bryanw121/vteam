@@ -18,6 +18,9 @@ import {
 } from '../../../../utils/notificationPrefs'
 import { reminderLeadsOf } from '../../../../utils/reminders'
 import type { NotificationGroup, NotificationPrefs, NotificationType } from '../../../../types'
+import { PhonePushCard } from '../../../../components/settings/PhonePushCard'
+import { usePushState } from '../../../../hooks/usePushState'
+import { openPhoneSettings, phoneSettingsAction } from '../../../../lib/phoneSettings'
 import { NotificationSettingRow as Row } from '../../../../components/profile/NotificationSettingRow'
 import { GameAlertsCard } from '../../../../components/profile/GameAlertsCard'
 import { WebPushCard } from '../../../../components/settings/WebPushCard'
@@ -43,6 +46,7 @@ export default function NotificationSettingsScreen() {
   const me = useMyProfile()
   const { settings, setReminderLeads } = useUserSettings()
   const offline = useNeedsConnection()
+  const phonePush = usePushState()
   const [saveFailed, setSaveFailed] = useState(false)
   const [refreshing, setRefreshing] = useState(false)
   const [fineTune, setFineTune] = useState(false)
@@ -71,7 +75,8 @@ export default function NotificationSettingsScreen() {
     void save(patchPushOn(prefs, on))
     if (!on) return
     const result = await enablePush()
-    if (result === 'blocked') toast.show({ message: PUSH_ASK_COPY.blocked, variant: 'info' })
+    if (result === 'blocked') toast.show({ message: PUSH_ASK_COPY.blocked, variant: 'info', action: phoneSettingsAction() })
+    phonePush.refresh()
   }
 
   async function handleRefresh() {
@@ -106,17 +111,13 @@ export default function NotificationSettingsScreen() {
               // Web push (#189): this browser's push, the web's push switch.
               <WebPushCard />
             ) : (
-              <View style={shared.card}>
-                <Row
-                  label="Push on this phone"
-                  subtitle="Off: you still see everything in your inbox"
-                  icon="notifications-outline"
-                  value={isPushOn(prefs)}
-                  disabled={offline}
-                  onValueChange={v => void setPushOn(v)}
-                  testID="push-all"
-                />
-              </View>
+              <PhonePushCard
+                wanted={isPushOn(prefs)}
+                phone={phonePush.state}
+                disabled={offline}
+                onChange={v => void setPushOn(v)}
+                onOpenSettings={openPhoneSettings}
+              />
             )}
 
             <Text style={notificationStyles.settingCaption} role="heading">Tell me about</Text>

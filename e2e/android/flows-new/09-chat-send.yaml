@@ -1,0 +1,31 @@
+# Chat with the real keyboard up: the message box stays above it and a message sends.
+# The chat is the e2e account's with @e2ebuddy (e2e/chat.spec.ts).
+appId: com.vteamvolleyball.app
+name: Send a chat message
+tags: [signed-in]
+---
+- launchApp:
+    clearState: true
+- runFlow: ../flows/_ready.yaml
+- tapOn:
+    id: header-sign-in
+- runFlow: ../flows/_sign-in.yaml
+- runFlow: ../flows/_ready.yaml
+- runFlow:
+    file: ../flows/_open-link.yaml
+    env:
+      LINK: chat/1e473b01-c06a-48b0-9308-21b3f593f603
+      EXPECT: "Message…?"
+- evalScript: ${output.said = 'maestro ' + Date.now()}
+- tapOn:
+    id: chat-input-pill
+- waitForAnimationToEnd
+- assertVisible:
+    id: chat-input-pill
+- inputText: ${output.said}
+- takeScreenshot: chat-keyboard-up
+- tapOn: "Send"
+- extendedWaitUntil:
+    visible: ".*${output.said}.*"
+    timeout: 20000
+- takeScreenshot: chat-sent

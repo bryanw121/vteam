@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { KeyboardAvoidingView, Platform, ScrollView, TouchableOpacity, View } from 'react-native'
+import { ScrollView, TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import type { RefreshControlProps } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
@@ -14,6 +14,8 @@ import { useLiftStatusBar } from '../../hooks/useLiftStatusBar'
 import { SERVER_DOWN_COPY } from '../../constants/copy'
 import { CommentRow } from './CommentRow'
 import { Spinner } from '../ui/Spinner'
+import { KeyboardSpace } from '../ui/KeyboardSpace'
+import { useKeyboardUp } from '../../hooks/useKeyboardSpace'
 import type { ScrollViewInstance } from 'react-native'
 
 type Props = {
@@ -37,6 +39,7 @@ type Props = {
 
 export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarlier, loading, error, onRetry, viewerId, isCreator, mentionableUsers, onPost, onRequestDelete, refreshControl }: Props) {
   const insets = useSafeAreaInsets()
+  const keyboardUp = useKeyboardUp()
   const offline = useNeedsConnection()
   const liftStatusBar = useLiftStatusBar()
   const scrollRef = useRef<ScrollViewInstance>(null)
@@ -81,7 +84,7 @@ export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarl
   }
 
   return (
-    <KeyboardAvoidingView style={{ flex: 1 }} behavior={Platform.OS === 'ios' ? 'padding' : undefined} keyboardVerticalOffset={insets.top + 88}>
+    <KeyboardSpace pinned>
       {loading && comments.length === 0 ? (
         <View style={shared.centered}><Spinner color={theme.colors.primaryText} /></View>
       ) : error && comments.length === 0 ? (
@@ -144,9 +147,9 @@ export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarl
       )}
 
       {viewerId && (
-        <View onLayout={liftStatusBar} style={{
+        <View onLayout={liftStatusBar} testID="tournament-discussion-box" style={{
           paddingHorizontal: theme.spacing.lg, paddingTop: 8,
-          paddingBottom: insets.bottom + 8,
+          paddingBottom: (keyboardUp ? 0 : insets.bottom) + 8,
           borderTopWidth: 1, borderTopColor: theme.colors.border,
           backgroundColor: theme.colors.background,
         }}>
@@ -164,6 +167,6 @@ export function DiscussionTab({ comments, hasEarlier, loadingEarlier, onLoadEarl
           />
         </View>
       )}
-    </KeyboardAvoidingView>
+    </KeyboardSpace>
   )
 }

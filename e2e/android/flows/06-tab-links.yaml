@@ -39,7 +39,7 @@ tags: [guest]
     file: _open-link.yaml
     env:
       LINK: event/${EVENT_ID}
-      EXPECT: ".*Android open play.*"
+      EXPECT: ".*Join game.*"
 - runFlow:
     file: _open-link.yaml
     env:

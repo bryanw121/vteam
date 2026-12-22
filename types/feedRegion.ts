@@ -25,7 +25,8 @@ export type FeedCitySheetProps = { visible: boolean; onDismiss: () => void; city
 export type DeviceRegionResult =
   | { kind: 'region'; region: FeedRegionId }
   | { kind: 'too-far' }
-  | { kind: 'denied' }
+  /** `refused`: the phone's permission is off, so only its Settings can turn it on. */
+  | { kind: 'denied'; refused?: boolean }
   | { kind: 'unavailable' }
 
 /** Miles or kilometres: a city's unit for how far a game is (#709, `FEED_REGIONS[].distanceUnit`). */

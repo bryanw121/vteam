@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { phoneSettingsAction } from '../../lib/phoneSettings'
 import type * as ImagePicker from 'expo-image-picker'
 import { replaceStoredFile, removeStoredFile } from '../../lib/storedFile'
 import { Sentry } from '../../lib/sentry'
@@ -51,7 +52,7 @@ export function useAvatarUploader({ profile, updateProfile, onSaved, onToast }: 
       const Picker = await loadImagePicker()
       const perm = await Picker.requestMediaLibraryPermissionsAsync()
       if (!perm.granted) {
-        toast.show({ title: 'Photo access needed', message: 'Allow photo library access to upload a profile picture.', variant: 'warning' })
+        toast.show({ title: 'Photo access needed', message: 'Allow photo library access to upload a profile picture.', variant: 'warning', action: phoneSettingsAction() })
         return
       }
       const result = await Picker.launchImageLibraryAsync({

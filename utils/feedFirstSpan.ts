@@ -15,7 +15,7 @@
  *   asked again on desktop about one day in eight (0.55 s at 800 ms).
  *   `utils/feedFirstMonths.ts` is what the screen asks for; the test holds the
  *   two equal on every day.
- * Bounds are local midnights as UTC instants (utils/monthKeys monthStartIso).
+ * Bounds are local midnights, a day to spare on each side, as UTC instants (utils/monthKeys monthStartIso).
  * Written in ES5 on purpose: it runs as-is in the page's <head>.
  */
 export function feedSpanArgs(nowMs: number, wide: boolean, maxAgeMs: number): FeedSpanArgs {
@@ -35,8 +35,8 @@ export function feedSpanArgs(nowMs: number, wide: boolean, maxAgeMs: number): Fe
   y = weekStart.getFullYear()
   m = weekStart.getMonth()
   return {
-    p_start: new Date(y, m, 1, 0, 0, 0, 0).toISOString(),
-    p_end: new Date(endY, endM + 1, 1, 0, 0, 0, 0).toISOString(),
+    p_start: new Date(y, m, 0, 0, 0, 0, 0).toISOString(),
+    p_end: new Date(endY, endM + 1, 2, 0, 0, 0, 0).toISOString(),
     p_external_updated_since: new Date(nowMs - maxAgeMs).toISOString(),
   }
 }

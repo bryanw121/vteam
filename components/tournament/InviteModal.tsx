@@ -5,6 +5,7 @@ import { theme } from '../../constants'
 import { TOURNAMENT_GENERIC_ERROR } from '../../constants/tournamentCopy'
 import { Button } from '../Button'
 import { Input } from '../Input'
+import { KeyboardSpace } from '../ui/KeyboardSpace'
 import type { TournamentInviteCandidate, TournamentTeamWithRoster } from '../../types'
 
 type Props = {
@@ -59,27 +60,30 @@ export function InviteModal({ visible, onClose, viewerId, teams, invitingId, onI
           </TouchableOpacity>
         </View>
         {error && <Text style={{ textAlign: 'center', padding: 16, color: theme.colors.error }}>{error}</Text>}
-        <FlatList
-          data={results}
-          keyExtractor={p => p.id}
-          renderItem={({ item }) => {
-            const name = [item.first_name, item.last_name].filter(Boolean).join(' ') || item.username
-            const alreadyOnTeam = teams.some(t => t.members.some(m => m.user_id === item.id))
-            return (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
-                <View style={{ flex: 1 }}>
-                  <Text style={{ fontSize: theme.font.size.md, fontWeight: '600', color: theme.colors.text }}>{name}</Text>
-                  <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>@{item.username}</Text>
-                  {alreadyOnTeam && <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext }}>Already registered</Text>}
+        <KeyboardSpace>
+          <FlatList
+            keyboardShouldPersistTaps="handled"
+            data={results}
+            keyExtractor={p => p.id}
+            renderItem={({ item }) => {
+              const name = [item.first_name, item.last_name].filter(Boolean).join(' ') || item.username
+              const alreadyOnTeam = teams.some(t => t.members.some(m => m.user_id === item.id))
+              return (
+                <View style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, borderBottomWidth: 1, borderBottomColor: theme.colors.border }}>
+                  <View style={{ flex: 1 }}>
+                    <Text style={{ fontSize: theme.font.size.md, fontWeight: '600', color: theme.colors.text }}>{name}</Text>
+                    <Text style={{ fontSize: theme.font.size.sm, color: theme.colors.subtext }}>@{item.username}</Text>
+                    {alreadyOnTeam && <Text style={{ fontSize: theme.font.size.xs, color: theme.colors.subtext }}>Already registered</Text>}
+                  </View>
+                  {!alreadyOnTeam && (
+                    <Button label="Invite" size="sm" fullWidth={false} loading={invitingId === item.id} onPress={() => onInvite(item.id)} />
+                  )}
                 </View>
-                {!alreadyOnTeam && (
-                  <Button label="Invite" size="sm" fullWidth={false} loading={invitingId === item.id} onPress={() => onInvite(item.id)} />
-                )}
-              </View>
-            )
-          }}
-          ListEmptyComponent={(query.trim() && !error ? <Text style={{ textAlign: 'center', padding: 24, color: theme.colors.subtext }}>No users found</Text> : null) ?? undefined}
-        />
+              )
+            }}
+            ListEmptyComponent={(query.trim() && !error ? <Text style={{ textAlign: 'center', padding: 24, color: theme.colors.subtext }}>No users found</Text> : null) ?? undefined}
+          />
+        </KeyboardSpace>
       </View>
     </Modal>
   )

@@ -1,0 +1,6 @@
+# Flows that have not proved themselves on a device yet. They run nightly and by hand, never on a PR
+# (NEW_FLOWS in both workflows). Once one has passed a few nights on both phones, move it to ../flows.
+flows:
+  - "[0-9]*.yaml"
+executionOrder:
+  continueOnFailure: true
