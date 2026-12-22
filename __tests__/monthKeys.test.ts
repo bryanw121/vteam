@@ -24,10 +24,20 @@ describe('monthKeys', () => {
     expect(enumerateMonths('2026-11', '2026-08')).toEqual([])
   })
 
-  it('uses local-midnight month bounds', () => {
-    expect(monthStartIso('2026-08')).toBe(new Date(2026, 7, 1, 0, 0, 0, 0).toISOString())
-    expect(monthEndIso('2026-08')).toBe(new Date(2026, 8, 1, 0, 0, 0, 0).toISOString())
-    expect(monthEndIso('2026-11')).toBe(new Date(2026, 11, 1, 0, 0, 0, 0).toISOString())
+  it('uses local-midnight month bounds, a day to spare on each side', () => {
+    expect(monthStartIso('2026-08')).toBe(new Date(2026, 6, 31, 0, 0, 0, 0).toISOString())
+    expect(monthEndIso('2026-08')).toBe(new Date(2026, 8, 2, 0, 0, 0, 0).toISOString())
+    expect(monthEndIso('2026-11')).toBe(new Date(2026, 11, 2, 0, 0, 0, 0).toISOString())
+  })
+
+  it("covers the city's whole month from a phone in any zone", () => {
+    // Dec 22 2026: in London, Austin's 7:30 PM game on Dec 31 was missing. Zones run from -12 to +14.
+    const own = -new Date(2026, 11, 1).getTimezoneOffset() / 60
+    const phoneIn = (iso: string, zone: number) => new Date(iso).getTime() + (own - zone) * 3_600_000
+    for (let zone = -12; zone <= 14; zone++) {
+      expect(phoneIn(monthStartIso('2026-12'), zone)).toBeLessThanOrEqual(Date.parse('2026-12-01T00:00:00-06:00'))
+      expect(phoneIn(monthEndIso('2026-12'), zone)).toBeGreaterThanOrEqual(Date.parse('2027-01-01T00:00:00-06:00'))
+    }
   })
 
   it('buckets events into the requested months and drops out-of-span rows', () => {
