@@ -35,3 +35,11 @@ test('photo picker and phone sign-in helpers are imported only on demand', () =>
   }
   expect(offenders).toEqual([])
 })
+
+// 47 KB every web visit downloaded and never used (Dec 21 2026): `react-native-url-polyfill/auto`
+// does nothing in a browser, but importing it still brings its whole URL parser.
+test('the URL polyfill is imported only where the web has its own file', () => {
+  const offenders = ROOTS.flatMap(files).filter(file => !NATIVE_ONLY.test(file) && !HAS_WEB_TWIN(file)
+    && /(import|require\()\s*['"]react-native-url-polyfill|from ['"]react-native-url-polyfill/.test(readFileSync(file, 'utf8')))
+  expect(offenders).toEqual([])
+})

@@ -4,7 +4,7 @@ import type { AppDatabase, RecoveryLink } from '../types'
 import { parseRecoveryLink } from '../utils/recoveryLink'
 import { timedFetch } from './serverHealth'
 import { AppState, Platform } from 'react-native'
-import 'react-native-url-polyfill/auto'
+import './urlPolyfill'
 
 const supabaseUrl = process.env.EXPO_PUBLIC_SUPABASE_URL!
 const supabaseAnonKey = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY!
