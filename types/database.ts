@@ -2389,12 +2389,76 @@ export type Database = {
           },
         ]
       }
+      payment_credit_days: {
+        Row: {
+          checked_at: string
+          day: string
+          expired: number
+          given_free: number
+          given_paid: number
+          open_free: number
+          open_paid: number
+          open_value_cents: number
+          payments: number
+          payments_cents: number
+          problems: NonNullable<Json>
+          refunded: number
+          refunds_cents: number
+          store_id: string
+          used: number
+        }
+        ComputedFields: never
+        Insert: {
+          checked_at?: string
+          day: string
+          expired: number
+          given_free: number
+          given_paid: number
+          open_free: number
+          open_paid: number
+          open_value_cents: number
+          payments: number
+          payments_cents: number
+          problems?: NonNullable<Json>
+          refunded: number
+          refunds_cents: number
+          store_id: string
+          used: number
+        }
+        Update: {
+          checked_at?: string
+          day?: string
+          expired?: number
+          given_free?: number
+          given_paid?: number
+          open_free?: number
+          open_paid?: number
+          open_value_cents?: number
+          payments?: number
+          payments_cents?: number
+          problems?: NonNullable<Json>
+          refunded?: number
+          refunds_cents?: number
+          store_id?: string
+          used?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "payment_credit_days_store_id_fkey"
+            columns: ["store_id"]
+            isOneToOne: false
+            referencedRelation: "payment_stores"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       payment_credits: {
         Row: {
           created_at: string
           earned_id: string | null
           event_id: string | null
           expires_at: string | null
+          given_by: string | null
           id: string
           reason: string
           reminded_days: number | null
@@ -2409,6 +2473,7 @@ export type Database = {
           earned_id?: string | null
           event_id?: string | null
           expires_at?: string | null
+          given_by?: string | null
           id?: string
           reason: string
           reminded_days?: number | null
@@ -2422,6 +2487,7 @@ export type Database = {
           earned_id?: string | null
           event_id?: string | null
           expires_at?: string | null
+          given_by?: string | null
           id?: string
           reason?: string
           reminded_days?: number | null
@@ -2450,6 +2516,13 @@ export type Database = {
             columns: ["event_id"]
             isOneToOne: false
             referencedRelation: "events"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "payment_credits_given_by_fkey"
+            columns: ["given_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
           {
@@ -2482,6 +2555,7 @@ export type Database = {
           reason: string | null
           refunded_at: string | null
           refunded_cents: number | null
+          spots: number | null
           status: string
           store_id: string
           user_id: string | null
@@ -2500,6 +2574,7 @@ export type Database = {
           reason?: string | null
           refunded_at?: string | null
           refunded_cents?: number | null
+          spots?: number | null
           status: string
           store_id: string
           user_id?: string | null
@@ -2517,6 +2592,7 @@ export type Database = {
           reason?: string | null
           refunded_at?: string | null
           refunded_cents?: number | null
+          spots?: number | null
           status?: string
           store_id?: string
           user_id?: string | null
@@ -4526,6 +4602,7 @@ export type Database = {
       cancel_event: { Args: { p_event_id: string }; Returns: string }
       cancel_friend_request: { Args: { p_user_id: string }; Returns: string }
       chat_topic_allowed: { Args: { p_topic: string }; Returns: boolean }
+      check_credits: { Args: Record<PropertyKey, never>; Returns: number }
       check_rate_limit: {
         Args: { p_key: string; p_max: number; p_window_seconds: number }
         Returns: boolean
@@ -4560,6 +4637,13 @@ export type Database = {
           p_question: string
         }
         Returns: string
+      }
+      credit_problems: {
+        Args: { p_store_id: string }
+        Returns: {
+          check_name: string
+          detail: string
+        }[]
       }
       credit_team_spot: { Args: { p_guest_id: string }; Returns: number }
       current_user_is_admin: {
@@ -4933,6 +5017,7 @@ export type Database = {
         Returns: undefined
       }
       push_webhook_secret: { Args: Record<PropertyKey, never>; Returns: string }
+      record_credit_day: { Args: { p_day?: string }; Returns: number }
       record_payment_matches: {
         Args: { p_matched: Json; p_store_id: string; p_unmatched: Json }
         Returns: number
@@ -5303,4 +5388,3 @@ export const Constants = {
     Enums: {},
   },
 } as const
-

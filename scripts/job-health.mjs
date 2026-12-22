@@ -43,7 +43,7 @@ export const EXPECTATIONS = {
   'prune-app-events': { maxAgeMs: 26 * HOUR, what: 'usage metrics daily and hourly rollup (daily)' },
   'prune-app-online': { maxAgeMs: 26 * HOUR, what: 'online-now daily and hourly rollup (daily)' },
   'expire-payment-credits': { maxAgeMs: 2.5 * HOUR, what: 'open play credits: reminders and expiry (hourly)' },
-  'check-credits': { maxAgeMs: 26 * HOUR, what: 'open play credits checked against payments (daily)' },
+  'check-credits': { since: '2026-12-22T12:00:00Z', maxAgeMs: 26 * HOUR, what: 'open play credits checked against payments (daily)' },
   'payment-holds': { maxAgeMs: 10 * MIN, betaMaxAgeMs: 75 * MIN, what: 'paid-game holds: release and Squarespace check (every minute)' },
   'prune-search-terms': { maxAgeMs: 26 * HOUR, what: 'search terms older than 90 days removed (daily, #574)' },
   'prune-rate-limits': { maxAgeMs: 2.5 * HOUR, betaMaxAgeMs: 13 * HOUR, what: 'rate limit cleanup (hourly)' },
@@ -112,7 +112,9 @@ export function evaluate(project, rows, { now = Date.now(), expectations = EXPEC
       const problems = []
       if (row.ok === false) problems.push('inactive')
       const maxAgeMs = project === 'beta' && exp.betaMaxAgeMs ? exp.betaMaxAgeMs : exp.maxAgeMs
-      if (since > maxAgeMs) problems.push(`no successful run within ${formatAge(maxAgeMs).replace(' ago', '')}`)
+      // `since`: when a new job went in. With no run yet, it is only late once its limit has passed from then.
+      const waiting = !row.last_ok_at && !!exp.since && age(exp.since, now) <= maxAgeMs
+      if (since > maxAgeMs && !waiting) problems.push(`no successful run within ${formatAge(maxAgeMs).replace(' ago', '')}`)
       if ((row.failures_24h ?? 0) >= MAX_FAILURES_24H) problems.push(`${row.failures_24h} failed runs in 24h`)
       out.push({
         check: name,
