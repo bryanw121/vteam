@@ -39,7 +39,7 @@ export function bigFeedSessions(now, games = REAL_FEED_GAMES) {
   })
 }
 
-/** Answers the feed's read with those sessions (the ones inside the span it asks for); `served` collects their ids. */
+/** Answers the feed's read with those sessions (the ones inside the span it asks for); `served` collects the ids of those in the months it is for. */
 export async function installBigFeed(page, now, games = REAL_FEED_GAMES) {
   const sessions = bigFeedSessions(now, games)
   const served = new Set()
@@ -47,7 +47,10 @@ export async function installBigFeed(page, now, games = REAL_FEED_GAMES) {
     if (route.request().method() === 'OPTIONS') return route.fallback()
     const { p_start: from, p_end: to } = route.request().postDataJSON()
     const external = sessions.filter(s => Date.parse(s.starts_at) >= Date.parse(from) && Date.parse(s.starts_at) < Date.parse(to))
-    external.forEach(s => served.add(s.id))
+    // The app asks a day extra on each side for other time zones (utils/monthKeys.ts) and shows those games
+    // only when their own month is loaded, so they don't count as asked for.
+    const DAY = 86_400_000
+    external.filter(s => Date.parse(s.starts_at) >= Date.parse(from) + DAY && Date.parse(s.starts_at) < Date.parse(to) - DAY).forEach(s => served.add(s.id))
     await route.fulfill({ json: { events: [], tournaments: [], external, previews: [] }, headers: { 'access-control-allow-origin': '*' } })
   })
   return { sessions, served }
