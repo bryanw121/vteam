@@ -661,6 +661,14 @@ export type HostRecurrence = {
   endDate: Date
 }
 
+/** Where a place is on the map. */
+export type PlaceCoordinates = { latitude: number; longitude: number }
+
+/** The host form's fields that can stop a save, and what each says. */
+export type HostFormField = 'title' | 'location' | 'date' | 'price' | 'repeat'
+export type HostFormProblem = { field: HostFormField; message: string }
+export type HostFormCheck = { isEdit: boolean; nowMs: number; payMode: HostPayMode; hasProduct: boolean }
+
 /** What a link can prefill on a new event (Book a court, a club poll's winning time). Raw search params. */
 export type HostFormParams = {
   maxAttendees?: string
@@ -1694,7 +1702,8 @@ export type TournamentDraft = {
   minRosterSize: number
   maxRosterSize: number
   hasRefs: boolean
-  price: number
+  /** The entry fee as typed ("5.", "5.50"), like the game form's: turned into a number once, on save. */
+  priceText: string
   venmoHandle: string
 
   // Step 4 — Rules
@@ -1766,7 +1775,7 @@ export type TournamentEditState = {
 /** The wizard's small form pieces (`components/tournament/create/CreateBits.tsx`). */
 export type WizardStepIndicatorProps = { current: number }
 export type WizardSectionLabelProps = { label: string }
-export type WizardFieldProps = { label: string; children: React.ReactNode }
+export type WizardFieldProps = { label: string; children: React.ReactNode; error?: string | null; errorTestID?: string }
 export type WizardTextBoxProps = {
   value: string
   onChangeText: (v: string) => void
@@ -1774,6 +1783,8 @@ export type WizardTextBoxProps = {
   multiline?: boolean
   keyboardType?: 'default' | 'numeric' | 'decimal-pad'
   style?: object
+  onBlur?: () => void
+  testID?: string
 }
 export type WizardStepperProps = {
   value: number
@@ -1798,6 +1809,25 @@ export type TournamentStepProps = {
   update: (patch: Partial<TournamentDraft>) => void
   /** The wizard's title ("New tournament." and the step), drawn at the top of the step so it scrolls (#708). */
   heading?: React.ReactNode
+  /** What stops Continue or a save, by field; drawn at the field. */
+  errors?: TournamentFormErrors
+  /** The step's scroll view and fields, so the first error scrolls into view (`useFieldScroll`). */
+  scroll?: FieldScroll<TournamentFormField>
+}
+
+/** The wizard's fields that can stop Continue or a save. */
+export type TournamentFormField = 'title' | 'startDate' | 'registrationDeadline' | 'teamSize' | 'roster' | 'price'
+export type TournamentFormProblem = { step: number; field: TournamentFormField; message: string }
+export type TournamentFormErrors = Partial<Record<TournamentFormField, string>>
+/** `saved` when editing: what the tournament had, so an old date the host didn't touch never blocks the edit. */
+export type TournamentFormCheck = { nowMs: number; saved?: Pick<TournamentDraft, 'startDate' | 'registrationDeadline'> | null }
+
+/** `useFieldScroll`: refs for a form's scroll view and fields, and the jump to one. */
+export type FieldScroll<F extends string> = {
+  scrollRef: import('react').RefObject<import('react-native').ScrollViewInstance | null>
+  field: (name: F) => (node: import('react-native').ViewInstance | null) => void
+  /** Scrolls to the field and has a screen reader say why. */
+  show: (name: F, message: string) => void
 }
 
 export type TournamentBasicsStepProps = TournamentStepProps & {
@@ -2979,7 +3009,7 @@ export type RecoveryLink = 'recovery' | 'expired' | null
  * "join club"). `title`, `startsAt` and `spotsLeft` (when Join was tapped) are
  * for the sign-up screen's context card; `at` is when it was saved (ms), for expiry.
  */
-export type PendingAction = { kind: 'join'; eventId: string; title: string; startsAt: string; at: number; spotsLeft?: number | null }
+export type PendingAction = { kind: 'join'; eventId: string; title: string; startsAt: string; at: number; spotsLeft?: number | null; /** In dollars, as on the game; null or 0 is free. */ price?: number | null }
 
 /** `takePendingAction`: a fresh action for this event, one that is too old, or nothing for it. */
 export type PendingActionTake = { status: 'ok'; action: PendingAction } | { status: 'expired' } | null

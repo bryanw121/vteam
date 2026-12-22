@@ -18,6 +18,8 @@ export function useHostPayLink(editId: string | null, setPriceText: (text: strin
   // The optional Team pass (Dec 5 2026), linked beside the product.
   const [team, setTeam] = useState<HostTeamPass | null>(null)
   const savedTeam = useRef(false)
+  /** The host changed how players pay (what loading an edit does isn't a change). */
+  const [changed, setChanged] = useState(false)
 
   useEffect(() => {
     if (!editId) return
@@ -42,12 +44,14 @@ export function useHostPayLink(editId: string | null, setPriceText: (text: strin
   }, [priceText]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const setMode = useCallback((next: HostPayMode) => {
+    setChanged(true)
     setModeState(next)
     if (next === 'free') setPriceText('')
     if (next === 'squarespace' && link) setPriceText(formatPriceAmount(link.priceCents / 100))
   }, [link, setPriceText])
 
   const pick = useCallback((next: HostPayLink) => {
+    setChanged(true)
     setLink(next)
     setModeState('squarespace')
     setPriceText(formatPriceAmount(next.priceCents / 100))
@@ -56,12 +60,14 @@ export function useHostPayLink(editId: string | null, setPriceText: (text: strin
   }, [setPriceText])
 
   const pickTeam = useCallback((next: HostPayLink) => {
+    setChanged(true)
     setTeam(t => ({ ...next, spots: t?.spots ?? DEFAULT_TEAM_SPOTS }))
   }, [])
   const setTeamSpots = useCallback((spots: number) => {
+    setChanged(true)
     setTeam(t => (t ? { ...t, spots: clampTeamSpots(spots) } : t))
   }, [])
-  const clearTeam = useCallback(() => setTeam(null), [])
+  const clearTeam = useCallback(() => { setChanged(true); setTeam(null) }, [])
 
   /** After save_event: link (or unlink) each saved game. False when a link didn't save. */
   const save = useCallback(async (ids: string[]): Promise<boolean> => {
@@ -87,7 +93,7 @@ export function useHostPayLink(editId: string | null, setPriceText: (text: strin
     }
   }, [mode, link, team])
 
-  const reset = useCallback(() => { setLink(null); setTeam(null); setModeState('free'); savedLink.current = false; savedTeam.current = false }, [])
+  const reset = useCallback(() => { setLink(null); setTeam(null); setModeState('free'); setChanged(false); savedLink.current = false; savedTeam.current = false }, [])
 
-  return { mode, setMode, link, pick, team, pickTeam, setTeamSpots, clearTeam, save, saveTeam, reset }
+  return { mode, setMode, link, pick, team, pickTeam, setTeamSpots, clearTeam, save, saveTeam, reset, changed }
 }

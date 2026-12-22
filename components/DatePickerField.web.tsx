@@ -2,20 +2,10 @@ import { useRef } from 'react'
 import { View } from 'react-native'
 import { Text } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
+import { DatePickerFieldClear } from './DatePickerFieldClear'
 import { shared, theme } from '../constants'
-
-type Props = {
-  value: Date | null
-  onChange: (date: Date) => void
-  placeholder?: string
-  /** The field's label; null when the form already labels the section (the host form, #526). */
-  label?: string | null
-}
-
-function toDateInputValue(date: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0')
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`
-}
+import { dateInputValue, earliestPick, nextFullHour } from '../utils/datePicker'
+import type { DatePickerFieldProps } from '../types/datePicker'
 
 const MINUTES = [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]
 const HOURS12 = [12, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]
@@ -92,15 +82,10 @@ function openPicker(input: HTMLInputElement | null) {
   }
 }
 
-export function DatePickerField({ value: date, onChange, placeholder, label }: Props) {
+export function DatePickerField({ value: date, onChange, onClear, placeholder, label, dayOnly }: DatePickerFieldProps) {
   const dateInput = useRef<HTMLInputElement | null>(null)
-  // When null, provide a default so controls can render; onChange fires immediately on interaction
-  const effective = date ?? (() => {
-    const d = new Date()
-    d.setSeconds(0, 0)
-    d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5) // wall clock: the picker's own value
-    return d
-  })()
+  // What the controls start from while nothing is set; onChange fires on the first pick.
+  const effective = date ?? nextFullHour()
 
   const hours24 = effective.getHours() // wall clock: the picker's own value
   const period  = hours24 >= 12 ? 'PM' : 'AM'
@@ -108,7 +93,8 @@ export function DatePickerField({ value: date, onChange, placeholder, label }: P
   const minutes = Math.round(effective.getMinutes() / 5) * 5 % 60 // wall clock: the picker's own value
 
   function handleDateChange(e: React.ChangeEvent<HTMLInputElement>) {
-    if (!e.target.value) return
+    // Emptied with the browser's own control: an optional date is cleared, a required one stays.
+    if (!e.target.value) { onClear?.(); return }
     const [y, m, d] = e.target.value.split('-').map(Number)
     const updated = new Date(effective)
     updated.setFullYear(y, m - 1, d)
@@ -153,15 +139,15 @@ export function DatePickerField({ value: date, onChange, placeholder, label }: P
             type="date"
             aria-label="Date"
             className="vteam-date-input"
-            min={toDateInputValue(new Date())}
-            value={date ? toDateInputValue(effective) : ''}
+            min={dateInputValue(earliestPick(date))}
+            value={date ? dateInputValue(effective) : ''}
             placeholder={placeholder ?? 'Pick a date'}
             onChange={handleDateChange}
             style={{ color: date ? undefined : theme.colors.subtext } as any}
           />
         </div>
         {/* Only show time pickers once a date is chosen */}
-        {date && (
+        {date && !dayOnly && (
           /* @ts-ignore */
           <div className="vteam-field-wrap" style={{ gap: 2 }}>
             <Ionicons name="time-outline" size={16} color={theme.colors.subtext} />
@@ -190,6 +176,7 @@ export function DatePickerField({ value: date, onChange, placeholder, label }: P
             </select>
           </div>
         )}
+        {date && onClear && <DatePickerFieldClear onClear={onClear} />}
       </div>
     </View>
   )

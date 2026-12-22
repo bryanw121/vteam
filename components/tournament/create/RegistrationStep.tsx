@@ -5,6 +5,7 @@ import { theme, shared } from '../../../constants'
 import { Field, NumericStepper, SectionLabel, StepperRow, TextBox } from './CreateBits'
 import { FormField } from '../../ui/FormField'
 import { hitV } from '../../../utils/hitArea'
+import { normalizePriceText, parsePrice, sanitizePriceInput } from '../../../utils'
 import type { TournamentStepProps, TournamentTeamMode } from '../../../types'
 
 const TEAM_MODES: { id: TournamentTeamMode; title: string; body: string }[] = [
@@ -13,11 +14,11 @@ const TEAM_MODES: { id: TournamentTeamMode; title: string; body: string }[] = [
 ]
 
 /** Wizard step 3: how teams form (#282), team count, roster size, entry fee and Venmo. */
-export function RegistrationStep({ draft, heading, update }: TournamentStepProps) {
+export function RegistrationStep({ draft, heading, update, errors, scroll }: TournamentStepProps) {
   const solo = draft.teamMode === 'solo'
   const wraps = useWrappingRow(110)
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scroll?.scrollRef} style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
       {heading}
       <SectionLabel label="How do teams form?" />
       <View style={{ gap: 10, marginBottom: 16 }} accessibilityRole="radiogroup">
@@ -46,15 +47,15 @@ export function RegistrationStep({ draft, heading, update }: TournamentStepProps
       </View>
 
       {solo && (
-        <FormField label="Players per team">
+        <View ref={scroll?.field('teamSize')}><FormField label="Players per team" error={errors?.teamSize}>
           <View style={[{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: theme.spacing.md }, wraps.row]}>
             <Text style={[shared.formFieldHint, { marginTop: 0 }, wraps.words]}>Teams can end up one bigger when sign-ups don't divide evenly</Text>
             <NumericStepper label="Players per team" value={draft.teamSize} onChange={v => update({ teamSize: v })} min={2} max={9} />
           </View>
-        </FormField>
+        </FormField></View>
       )}
 
-      {!solo && <FormField label="Teams">
+      {!solo && <View ref={scroll?.field('roster')}><FormField label="Teams" error={errors?.roster}>
         <StepperRow
           style={{ marginBottom: 16 }}
           label="Max teams"
@@ -82,17 +83,22 @@ export function RegistrationStep({ draft, heading, update }: TournamentStepProps
         <Text style={[shared.formFieldLabel, { marginBottom: 12 }]}>Roster size</Text>
         <StepperRow style={{ marginBottom: 12 }} label="Minimum players" value={draft.minRosterSize} onChange={v => update({ minRosterSize: Math.min(v, draft.maxRosterSize) })} min={1} max={draft.maxRosterSize} />
         <StepperRow label="Maximum players" value={draft.maxRosterSize} onChange={v => update({ maxRosterSize: Math.max(v, draft.minRosterSize) })} min={draft.minRosterSize} max={20} />
-      </FormField>}
+      </FormField></View>}
 
-      <Field label={solo ? 'Entry fee per player ($)' : 'Entry fee per team ($)'}>
-        <TextBox
-          value={draft.price === 0 ? '' : String(draft.price)}
-          onChangeText={v => update({ price: parseFloat(v) || 0 })}
-          placeholder="0 = free"
-          keyboardType="decimal-pad"
-        />
-      </Field>
-      {draft.price > 0 && (
+      <View ref={scroll?.field('price')}>
+        <Field label={solo ? 'Entry fee per player ($)' : 'Entry fee per team ($)'} error={errors?.price} errorTestID="tournament-price-error">
+          <TextBox
+            // The text as typed, never a number per keystroke: "5." read back as "5", so 5.50 became $550.
+            value={draft.priceText}
+            onChangeText={v => update({ priceText: sanitizePriceInput(v) })}
+            onBlur={() => update({ priceText: normalizePriceText(draft.priceText) })}
+            placeholder="0 = free"
+            keyboardType="decimal-pad"
+            testID="tournament-price-input"
+          />
+        </Field>
+      </View>
+      {parsePrice(draft.priceText) !== null && (
         <Field label="Venmo handle (optional)">
           {/* The host form's Venmo field (#708): "@" then the handle. */}
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>

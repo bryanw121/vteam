@@ -34,19 +34,47 @@
     "og:render": "tsx scripts/render-og.tsx"
   },
   "jest": {
-    "preset": "jest-expo",
-    "transformIgnorePatterns": [
-      "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/.*|native-base|standard-navigation))",
-      "/node_modules/react-native-reanimated/plugin/",
-      "/node_modules/@react-native/babel-preset/"
+    "projects": [
+      {
+        "displayName": "app",
+        "preset": "jest-expo",
+        "transformIgnorePatterns": [
+          "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/.*|native-base|standard-navigation))",
+          "/node_modules/react-native-reanimated/plugin/",
+          "/node_modules/@react-native/babel-preset/"
+        ],
+        "setupFiles": [
+          "./jest.setup.js"
+        ],
+        "globalSetup": "./jest.globalSetup.js",
+        "testMatch": [
+          "**/__tests__/**/*.test.[jt]s?(x)"
+        ],
+        "testPathIgnorePatterns": [
+          "/node_modules/",
+          "/__tests__/android/"
+        ]
+      },
+      {
+        "displayName": "android",
+        "preset": "jest-expo/android",
+        "roots": [
+          "<rootDir>/__tests__/android"
+        ],
+        "transformIgnorePatterns": [
+          "/node_modules/(?!(.pnpm|react-native|@react-native|@react-native-community|expo|@expo|@expo-google-fonts|react-navigation|@react-navigation|@sentry/.*|native-base|standard-navigation))",
+          "/node_modules/react-native-reanimated/plugin/",
+          "/node_modules/@react-native/babel-preset/"
+        ],
+        "setupFiles": [
+          "./jest.setup.js"
+        ],
+        "globalSetup": "./jest.globalSetup.js",
+        "testMatch": [
+          "**/__tests__/android/**/*.test.[jt]s?(x)"
+        ]
+      }
     ],
-    "testMatch": [
-      "**/__tests__/**/*.test.[jt]s?(x)"
-    ],
-    "setupFiles": [
-      "./jest.setup.js"
-    ],
-    "globalSetup": "./jest.globalSetup.js",
     "collectCoverageFrom": [
       "{app,components,contexts,hooks,lib,utils,constants}/**/*.{ts,tsx}",
       "!**/*.d.ts"

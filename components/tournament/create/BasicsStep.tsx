@@ -16,14 +16,16 @@ import { FormField } from '../../ui/FormField'
 import type { TournamentBasicsStepProps } from '../../../types'
 
 /** Wizard step 1: name, description, linked clubs (optional, #401), skill levels, when and where. */
-export function BasicsStep({ draft, heading, update, clubs, clubsLoading, clubsError, onRetryClubs }: TournamentBasicsStepProps) {
+export function BasicsStep({ draft, heading, update, clubs, clubsLoading, clubsError, onRetryClubs, errors, scroll }: TournamentBasicsStepProps) {
   const { userId } = useSession()
   return (
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
+    <ScrollView ref={scroll?.scrollRef} style={{ flex: 1 }} contentContainerStyle={shared.scrollContent} showsVerticalScrollIndicator={false}>
       {heading}
-      <Field label="Tournament name">
-        <TextBox value={draft.title} onChangeText={v => update({ title: v })} placeholder="e.g. Summer Slam 2026" />
-      </Field>
+      <View ref={scroll?.field('title')}>
+        <Field label="Tournament name" error={errors?.title} errorTestID="tournament-title-error">
+          <TextBox value={draft.title} onChangeText={v => update({ title: v })} placeholder="e.g. Summer Slam 2026" />
+        </Field>
+      </View>
       <Field label="Description">
         <TextBox value={draft.description} onChangeText={v => update({ description: v })} placeholder="What should players know?" multiline />
       </Field>
@@ -105,22 +107,27 @@ export function BasicsStep({ draft, heading, update, clubs, clubsLoading, clubsE
           placeholder="Gym name, address…"
         />
       </Field>
-      <Field label="Start date & time">
-        <DatePickerField
-          value={draft.startDate}
-          onChange={d => update({ startDate: d })}
-          placeholder="Pick a date"
-          label={null}
-        />
-      </Field>
-      <Field label="Registration deadline">
-        <DatePickerField
-          value={draft.registrationDeadline}
-          onChange={d => update({ registrationDeadline: d })}
-          placeholder="Optional"
-          label={null}
-        />
-      </Field>
+      <View ref={scroll?.field('startDate')}>
+        <Field label="Start date & time" error={errors?.startDate} errorTestID="tournament-start-error">
+          <DatePickerField
+            value={draft.startDate}
+            onChange={d => update({ startDate: d })}
+            placeholder="Pick a date"
+            label={null}
+          />
+        </Field>
+      </View>
+      <View ref={scroll?.field('registrationDeadline')}>
+        <Field label="Registration deadline" error={errors?.registrationDeadline} errorTestID="tournament-deadline-error">
+          <DatePickerField
+            value={draft.registrationDeadline}
+            onChange={d => update({ registrationDeadline: d })}
+            onClear={() => update({ registrationDeadline: null })}
+            placeholder="Optional"
+            label={null}
+          />
+        </Field>
+      </View>
     </ScrollView>
   )
 }

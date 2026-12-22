@@ -3,6 +3,7 @@ import {
   formatPriceAmount,
   normalizePriceText,
   parsePrice,
+  priceTextProblem,
   sanitizePriceInput,
 } from '../utils'
 
@@ -80,9 +81,9 @@ describe('sanitizePriceInput', () => {
     expect(sanitizePriceInput('1.2.3')).toBe('1.23')
   })
 
-  it('strips currency symbols and separators from a paste', () => {
+  it('strips currency symbols and spaces from a paste, and leaves commas for parsePrice', () => {
     expect(sanitizePriceInput('$5.50')).toBe('5.50')
-    expect(sanitizePriceInput('5,50')).toBe('550')
+    expect(sanitizePriceInput('5,50')).toBe('5,50')
     expect(sanitizePriceInput('  12.30  ')).toBe('12.30')
   })
 
@@ -96,7 +97,7 @@ describe('sanitizePriceInput', () => {
   })
 
   it('is idempotent', () => {
-    for (const v of ['5.50', '5.', '.5', '', '1.23', '100']) {
+    for (const v of ['5.50', '5.', '.5', '5,50', '1,250.50', '10-15', '', '1.23', '100']) {
       expect(sanitizePriceInput(sanitizePriceInput(v))).toBe(sanitizePriceInput(v))
     }
   })
@@ -126,6 +127,23 @@ describe('parsePrice', () => {
     expect(parsePrice('5.55')).toBe(5.55)
     expect(Number.isInteger((parsePrice('5.55') as number) * 100)).toBe(true)
   })
+})
+
+describe('commas and text that is no amount (Dec 21 2026: "5,50" was read as $550)', () => {
+  it.each([['5,50', 5.5], ['5,5', 5.5], ['5,', 5], ['1,250', 1250], ['12,500', 12500], ['1,250.50', 1250.5]])('typed %s is %s', (keys, price) => {
+    const shown = typeInto(keys)
+    expect(priceTextProblem(shown)).toBeNull()
+    expect(parsePrice(shown)).toBe(price)
+  })
+
+  it.each(['10-15', '-5', '1,2,3', '1,25,000', '5,5050'])('%s is an error, never an amount, and stays for the host to see', text => {
+    const shown = typeInto(text)
+    expect(priceTextProblem(shown)).toBe('Type one amount, like 5.50.')
+    expect(parsePrice(shown)).toBeNull()
+    expect(normalizePriceText(shown)).toBe(shown)
+  })
+
+  it.each(['', '.', '0', '5.50', '100'])('%s is fine as text', text => expect(priceTextProblem(text)).toBeNull())
 })
 
 describe('normalizePriceText (on blur)', () => {

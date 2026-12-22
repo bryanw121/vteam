@@ -1,8 +1,14 @@
 /** Props of the host form's sections (#188 part 3; components/host/*Section). */
-import type { CreateEventForm, HostRecurrence, LocationValue, OwnedClubOption, Tag, HostPayApi, Surface } from './index'
+import type { CreateEventForm, FieldScroll, HostFormField, HostRecurrence, LocationValue, OwnedClubOption, Tag, HostPayApi, Surface } from './index'
 import type { PollVoter } from './club'
 
 export type SetHostField = <K extends keyof CreateEventForm>(key: K, value: CreateEventForm[K]) => void
+
+/** Why a field can't be saved, and the ref that scrolls it into view. Only sections with a checked field take them. */
+export type HostFieldErrors = {
+  errors?: Partial<Record<HostFormField, string>>
+  field?: FieldScroll<HostFormField>['field']
+}
 
 /** Open Play (and later types): one type at a time, tap again to clear. */
 export type HostTypeSectionProps = {
@@ -13,7 +19,7 @@ export type HostTypeSectionProps = {
 }
 
 /** Title, location, date & time, duration. */
-export type HostBasicsSectionProps = {
+export type HostBasicsSectionProps = HostFieldErrors & {
   form: CreateEventForm
   setField: SetHostField
   userId: string | null
@@ -33,7 +39,7 @@ export type HostPlayersSectionProps = {
 }
 
 /** Description, price + how players pay, surface. */
-export type HostDetailsSectionProps = {
+export type HostDetailsSectionProps = HostFieldErrors & {
   form: CreateEventForm
   setField: SetHostField
   /** Free | Squarespace | Venmo (#448). */
@@ -46,7 +52,7 @@ export type HostApprovalSectionProps = {
 }
 
 /** Repeat (create only): cadence, weekdays, until, how many games it makes. */
-export type HostRepeatSectionProps = {
+export type HostRepeatSectionProps = HostFieldErrors & {
   recurrence: HostRecurrence
   onChange: (update: (prev: HostRecurrence) => HostRecurrence) => void
   eventCount: number

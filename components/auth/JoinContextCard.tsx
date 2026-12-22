@@ -6,6 +6,7 @@ import { shared, theme } from '../../constants'
 import { peekPendingAction } from '../../utils/pendingAction'
 import { eventDateMs } from '../../hooks/event/derive'
 import { cityDate, cityTime } from '../../utils/cityTime'
+import { formatPrice } from '../../utils/price'
 
 /** "Sun, Nov 15 · 9:00 AM" in the viewer's zone, like the join footer. */
 function whenLabel(startsAt: string): string {
@@ -28,6 +29,8 @@ export function JoinContextCard() {
   const spots = pending.spotsLeft
   const spotsLine = spots == null ? null : spots === 0 ? 'Full: you can join the waitlist' : `${spots} ${spots === 1 ? 'spot' : 'spots'} left`
 
+  const details = [whenLabel(pending.startsAt), pending.price ? formatPrice(pending.price) : null, spotsLine].filter(Boolean).join(' · ')
+
   return (
     <View testID="join-context">
       <View style={shared.joinContextCard}>
@@ -35,7 +38,7 @@ export function JoinContextCard() {
         <Text style={shared.joinContextTitle} numberOfLines={2} testID="join-context-title">{pending.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.xs }}>
           <Ionicons name="time" size={14} color={theme.colors.timeText} aria-hidden />
-          <Text style={shared.joinContextMeta}>{whenLabel(pending.startsAt)}{spotsLine ? ` · ${spotsLine}` : ''}</Text>
+          <Text style={shared.joinContextMeta} testID="join-context-details">{details}</Text>
         </View>
       </View>
     </View>

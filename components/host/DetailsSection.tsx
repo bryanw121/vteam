@@ -35,7 +35,7 @@ export function DescriptionSection({ form, setField }: Pick<HostDetailsSectionPr
 }
 
 /** Price and how players pay (Free | Squarespace | Venmo, #448): on the main form. */
-export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
+export function PriceSection({ form, setField, pay, errors, field }: HostDetailsSectionProps) {
   const router = useRouter()
   const storeList = useStoreList()
   const stores = storeList.data ?? []
@@ -45,7 +45,8 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
   return (
     <>
       {/* ── Price: Free | Squarespace | Venmo (#448) ── */}
-      <FormField label={PAY_FORM_COPY.priceHeading}>
+      <View ref={field?.('price')}>
+      <FormField label={PAY_FORM_COPY.priceHeading} error={errors?.price} errorTestID="host-price-error">
         <View style={[shared.segments, shared.segmentsFit, { marginTop: 4 }]} accessibilityRole="radiogroup" aria-label={PAY_FORM_COPY.priceHeading}>
           {(['free', 'squarespace', 'venmo'] as const).map(m => (
             <Pressable
@@ -123,6 +124,7 @@ export function PriceSection({ form, setField, pay }: HostDetailsSectionProps) {
           </>
         )}
       </FormField>
+      </View>
       <PayProductSheet visible={picking} stores={stores} current={pay.link} onPick={pay.pick} onDismiss={() => setPicking(false)} />
       <PayProductSheet
         visible={pickingTeam}

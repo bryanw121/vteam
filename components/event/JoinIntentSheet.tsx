@@ -3,6 +3,7 @@ import { Text } from '../ui/Text'
 import { BottomSheet, ConfirmDialog, TimePill } from '../ui'
 import { Button } from '../Button'
 import { JOIN_INTENT_COPY, shared, theme } from '../../constants'
+import { formatPrice } from '../../utils/price'
 import type { JoinOffer } from '../../types'
 
 type Props = {
@@ -16,6 +17,8 @@ type Props = {
   /** TimePill label, e.g. "Sun 9:00 AM". */
   when: string
   spotsLeft: number | null
+  /** What the game costs, in dollars; null when free. */
+  price: number | null
   joining: boolean
   onJoin: () => void
   onNotNow: () => void
@@ -36,7 +39,7 @@ const JOIN_LABEL: Record<JoinOffer, string> = {
  * joined without this tap. Then, for a new player, player setup as a choice
  * here instead of a screen pushed over the game. Presentational; no navigation.
  */
-export function JoinIntentSheet({ stage, layout, offer, firstName, title, when, spotsLeft, joining, onJoin, onNotNow, onSetup, onLater }: Props) {
+export function JoinIntentSheet({ stage, layout, offer, firstName, title, when, spotsLeft, price, joining, onJoin, onNotNow, onSetup, onLater }: Props) {
   const visible = stage !== null
   const setup = stage === 'setup'
   const heading = setup ? JOIN_INTENT_COPY.setupTitle : JOIN_INTENT_COPY.title(firstName)
@@ -50,6 +53,7 @@ export function JoinIntentSheet({ stage, layout, offer, firstName, title, when, 
       <Text style={shared.body} numberOfLines={2}>{title}</Text>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: theme.spacing.sm, flexWrap: 'wrap' }}>
         <TimePill label={when} />
+        {price ? <Text style={shared.captionStrong} testID="join-intent-price">{formatPrice(price)}</Text> : null}
         {spotsLeft != null && spotsLeft > 0 && (
           <Text style={shared.captionStrong}>{spotsLeft} {spotsLeft === 1 ? 'spot' : 'spots'} left</Text>
         )}
@@ -58,7 +62,7 @@ export function JoinIntentSheet({ stage, layout, offer, firstName, title, when, 
     </View>
   )
 
-  const confirmLabel = setup ? JOIN_INTENT_COPY.setup : JOIN_LABEL[offer]
+  const confirmLabel = setup ? JOIN_INTENT_COPY.setup : offer === 'join' && price ? JOIN_INTENT_COPY.joinFor(formatPrice(price)) : JOIN_LABEL[offer]
   const cancelLabel = setup ? JOIN_INTENT_COPY.later : JOIN_INTENT_COPY.notNow
   const confirm = setup ? onSetup : onJoin
   const cancel = () => { if (!joining) (setup ? onLater : onNotNow)() }

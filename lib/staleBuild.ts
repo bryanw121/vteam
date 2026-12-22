@@ -1,6 +1,7 @@
 import { AppState, Keyboard, type AppStateStatus } from 'react-native'
 import { currentScreen, flush, track } from './analytics'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
+import { hasUnsavedForm } from './unsavedForm'
 import { reloadAllowed, shouldReloadOnResume, type ChunkErrorAction, type UpdateReloadHow } from '../utils/staleBuild'
 
 /**
@@ -14,7 +15,8 @@ import { reloadAllowed, shouldReloadOnResume, type ChunkErrorAction, type Update
  * the app was closed and opened again). `startStaleBuildWatch` (root layout)
  * moves the app onto a downloaded or newly published update the way the web
  * moves a tab onto a new build: when the app comes back after 10+ minutes in
- * the background, unless the keyboard is up (someone is typing). Opening is never slowed down.
+ * the background, unless the keyboard is up (someone is
+ * typing) or a form has unsaved work (`lib/unsavedForm`). Opening is never slowed down.
  */
 
 type UpdatesModule = typeof import('expo-updates')
@@ -83,7 +85,7 @@ export function startStaleBuildWatch(): () => void {
         const reload = shouldReloadOnResume({
           hiddenMs: awayMs,
           relation: ready ? 'newer' : 'same',
-          typing: isTyping(),
+          typing: isTyping() || hasUnsavedForm(),
           allowed: reloadAllowed(lastReloadAt, Date.now()),
         })
         if (reload) return reloadInto(mod, 'resume')

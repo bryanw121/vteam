@@ -1,6 +1,6 @@
 /**
  * The tournament creation wizard's rules (#325), pure so they can be tested:
- * defaults, which steps need what, and the rows a draft saves as. The screen
+ * defaults, what stops each step, and the rows a draft saves as. The screen
  * (`app/(app)/tournament/create.tsx`) and its step sections only draw them.
  */
 import { DEFAULT_TIEBREAKERS } from '../lib/tournamentStandings'
@@ -8,9 +8,11 @@ import { phaseDiffers, phaseRulesArgs, phasesFor, rulesForPhase } from './tourna
 
 /** The wizard's list: the standard four, then sets won, so a host can move it up (a new tournament only reaches it when the others leave a tie). */
 const DRAFT_TIEBREAKERS = [...DEFAULT_TIEBREAKERS, 'sets_won'] as const
-import { cleanDate } from './index'
+import { cleanDate, parsePrice, priceTextProblem } from './index'
+import { fromCityWall, toCityWall } from './cityTime'
+import { TOURNAMENT_FORM_ERRORS } from '../constants/formErrors'
 import type {
-  Tournament, TournamentDraft, TournamentFormat, TournamentFormatOption, TournamentPlayerOption, TournamentRules,
+  Tournament, TournamentDraft, TournamentFormCheck, TournamentFormProblem, TournamentFormat, TournamentFormatOption, TournamentPlayerOption, TournamentRules,
   TournamentSaveStatus, TournamentTeamWithRoster,
 } from '../types'
 
@@ -34,7 +36,7 @@ export const DEFAULT_TOURNAMENT_DRAFT: TournamentDraft = {
   minRosterSize: 6,
   maxRosterSize: 10,
   hasRefs: false,
-  price: 0,
+  priceText: '',
   venmoHandle: '',
   startingScore: 0,
   winningScore: 25,
@@ -74,26 +76,34 @@ export function formatHasPools(format: TournamentFormat): boolean {
   return format === 'pool_bracket' || format === 'pool_play'
 }
 
-/** What is missing before leaving `step` (or saving from it), or null. */
-export function validateTournamentStep(step: number, draft: TournamentDraft): string | null {
-  if (step === 0) {
-    if (!draft.title.trim()) return 'Please enter a tournament name.'
-    if (!draft.startDate) return 'Please set a start date.'
-  }
-  if (step === 2) {
-    if (draft.teamMode === 'captains' && draft.minRosterSize > draft.maxRosterSize) return 'Min roster cannot exceed max.'
-    if (draft.teamMode === 'solo' && (draft.teamSize < 2 || draft.teamSize > 9)) return 'Teams need 2 to 9 players.'
-  }
-  return null
-}
+/** The instant a draft's date stands for: like the game form's, it is the city's wall clock (#527). */
+const instant = (wall: Date) => fromCityWall(wall)
+const sameDate = (a: Date | null, b: Date | null) => (a?.getTime() ?? null) === (b?.getTime() ?? null)
 
-/** The first step (in order) with something missing, and what, or null when the draft can be saved. */
-export function firstInvalidStep(draft: TournamentDraft): { step: number; message: string } | null {
-  for (let step = 0; step < TOURNAMENT_TOTAL_STEPS; step++) {
-    const message = validateTournamentStep(step, draft)
-    if (message) return { step, message }
-  }
-  return null
+/**
+ * Everything that stops Continue or a save, by step and field. Dates are checked for a new
+ * tournament, and in an edit only when the host changed them: one that has started, or was saved
+ * with a late deadline, can still be edited.
+ */
+export function tournamentProblems(draft: TournamentDraft, check: TournamentFormCheck): TournamentFormProblem[] {
+  const problems: TournamentFormProblem[] = []
+  const add = (step: number, field: TournamentFormProblem['field'], message: string) => { problems.push({ step, field, message }) }
+  const { startDate: start, registrationDeadline: deadline } = draft
+  const saved = check.saved
+  const startTouched = !saved || !sameDate(saved.startDate, start)
+  const deadlineTouched = !saved || !sameDate(saved.registrationDeadline, deadline)
+
+  if (!draft.title.trim()) add(0, 'title', TOURNAMENT_FORM_ERRORS.title)
+  if (!start) add(0, 'startDate', TOURNAMENT_FORM_ERRORS.startDate)
+  // Correcting the date of a tournament that was played is still allowed.
+  else if (!saved && instant(start).getTime() <= check.nowMs) add(0, 'startDate', TOURNAMENT_FORM_ERRORS.past)
+  if (start && deadline && deadline > start && (startTouched || deadlineTouched)) add(0, 'registrationDeadline', TOURNAMENT_FORM_ERRORS.deadline)
+
+  if (draft.teamMode === 'captains' && draft.minRosterSize > draft.maxRosterSize) add(2, 'roster', TOURNAMENT_FORM_ERRORS.roster)
+  if (draft.teamMode === 'solo' && (draft.teamSize < 2 || draft.teamSize > 9)) add(2, 'teamSize', TOURNAMENT_FORM_ERRORS.teamSize)
+  const badPrice = priceTextProblem(draft.priceText)
+  if (badPrice) add(2, 'price', badPrice)
+  return problems
 }
 
 /** A copy with item `i` moved one step up (-1) or down (1). */
@@ -115,6 +125,7 @@ export function saveTournamentArgs(draft: TournamentDraft, status: TournamentSav
   // Solo (#282): sign-ups are one-player entries, so there is no team cap, and a
   // drawn team holds the chosen size or one more (sign-ups rarely divide evenly).
   const solo = draft.teamMode === 'solo'
+  const price = parsePrice(draft.priceText) ?? 0
   return {
     p_tournament: {
       club_id:                draft.clubIds[0] ?? null,
@@ -123,8 +134,8 @@ export function saveTournamentArgs(draft: TournamentDraft, status: TournamentSav
       description:            draft.description.trim() || null,
       location:               draft.location.trim() || null,
       skill_levels:           draft.skillLevels,
-      start_date:             draft.startDate ? cleanDate(draft.startDate) : null,
-      registration_deadline:  draft.registrationDeadline ? cleanDate(draft.registrationDeadline) : null,
+      start_date:             draft.startDate ? cleanDate(instant(draft.startDate)) : null,
+      registration_deadline:  draft.registrationDeadline ? cleanDate(instant(draft.registrationDeadline)) : null,
       status,
       format:                 draft.format,
       bracket_type:           bracket ? draft.bracketType : null,
@@ -133,8 +144,8 @@ export function saveTournamentArgs(draft: TournamentDraft, status: TournamentSav
       max_roster_size:        solo ? draft.teamSize + 1 : draft.maxRosterSize,
       teams_advance_per_pool: draft.teamsAdvancePerPool,
       has_refs:               draft.hasRefs,
-      price:                  draft.price,
-      venmo_handle:           draft.price > 0 ? (draft.venmoHandle.trim() || null) : null,
+      price,
+      venmo_handle:           price > 0 ? (draft.venmoHandle.trim() || null) : null,
       team_mode:              draft.teamMode,
       team_size:              solo ? draft.teamSize : null,
     },
@@ -167,8 +178,8 @@ export function draftFromTournament(t: Tournament, rules: TournamentRules | null
     clubIds: clubIds.length ? [...clubIds] : t.club_id ? [t.club_id] : [],
     location: t.location ?? '',
     skillLevels: (t.skill_levels ?? []) as TournamentDraft['skillLevels'],
-    startDate: t.start_date ? new Date(t.start_date) : null,
-    registrationDeadline: t.registration_deadline ? new Date(t.registration_deadline) : null,
+    startDate: t.start_date ? toCityWall(new Date(t.start_date)) : null,
+    registrationDeadline: t.registration_deadline ? toCityWall(new Date(t.registration_deadline)) : null,
     description: t.description ?? '',
     format: t.format,
     bracketType: t.bracket_type ?? base.bracketType,
@@ -179,7 +190,7 @@ export function draftFromTournament(t: Tournament, rules: TournamentRules | null
     minRosterSize: t.min_roster_size,
     maxRosterSize: t.max_roster_size,
     hasRefs: t.has_refs,
-    price: Number(t.price ?? 0),
+    priceText: Number(t.price ?? 0) > 0 ? Number(t.price).toFixed(2) : '',
     venmoHandle: t.venmo_handle ?? '',
   }
   if (!rules) return draft

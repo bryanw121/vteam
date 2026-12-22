@@ -12,12 +12,13 @@ import { cityDate } from '../../utils/cityTime'
 import { formStart } from '../../utils/hostForm'
 
 /** Title, location, date & time, duration. */
-export function BasicsSection({ form, setField, userId, recentVenues, onChangeDate, titlePlaceholder }: HostBasicsSectionProps) {
+export function BasicsSection({ form, setField, userId, recentVenues, onChangeDate, titlePlaceholder, errors, field }: HostBasicsSectionProps) {
   const [durationModalOpen, setDurationModalOpen] = useState(false)
   return (
     <>
       {/* ── Title ── */}
-      <FormField label="Title">
+      <View ref={field?.('title')}>
+      <FormField label="Title" error={errors?.title} errorTestID="host-title-error">
         <TextInput
           testID="host-title-input"
           value={form.title}
@@ -27,9 +28,11 @@ export function BasicsSection({ form, setField, userId, recentVenues, onChangeDa
           style={shared.formFieldInput}
         />
       </FormField>
+      </View>
 
       {/* ── Location ── */}
-      <FormField label="Location">
+      <View ref={field?.('location')}>
+      <FormField label="Location" error={errors?.location} errorTestID="host-location-error">
         <LocationPickerField
           value={form.location ? { display: form.location, latitude: form.locationLatitude, longitude: form.locationLongitude } : null}
           onChange={loc => {
@@ -41,13 +44,16 @@ export function BasicsSection({ form, setField, userId, recentVenues, onChangeDa
           recentVenues={recentVenues}
         />
       </FormField>
+      </View>
 
       {/* ── Date + Time (DatePickerField handles both) ── */}
-      <FormField label="Date & time">
+      <View ref={field?.('date')}>
+      <FormField label="Date & time" error={errors?.date} errorTestID="host-date-error">
         <DatePickerField value={form.date} onChange={onChangeDate} label={null} />
         {/* Every date in the app says its day (the picker's own field can't): "Sat, Dec 5". */}
         {form.date && <Text style={shared.caption} testID="host-date-weekday">{cityDate(formStart(form))}</Text>}
       </FormField>
+      </View>
 
       {/* ── Duration ── */}
       <FormField label="Duration">

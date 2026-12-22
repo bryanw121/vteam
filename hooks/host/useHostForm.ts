@@ -14,10 +14,10 @@ import { emptyForm, formFromEvent, formFromParams } from '../../utils/hostForm'
 import { defaultRecurrenceEndDate } from '../../utils/recurrence'
 import type { CreateEventForm, EventEditSource, EventWithDetails, HostFormParams, HostRecurrence } from '../../types'
 
-// Built once, like before: the reset after a create goes back to it.
-const EMPTY_FORM = emptyForm()
+const freshRecurrence = (start: Date): HostRecurrence => ({ enabled: false, days: [], cadence: 'weekly', endDate: defaultRecurrenceEndDate(start) })
 
-const freshRecurrence = (): HostRecurrence => ({ enabled: false, days: [], cadence: 'weekly', endDate: defaultRecurrenceEndDate(new Date()) })
+/** What the host could lose by leaving, as one comparable value. */
+const snapshot = (form: CreateEventForm, tags: readonly string[], club: string | null) => JSON.stringify([form, [...tags].sort(), club])
 
 /**
  * The event detail page caches EVENT_DETAIL_SELECT under `event:<id>`, which
@@ -31,17 +31,19 @@ function cachedEditSource(editId: string | null): EventEditSource | null {
   return row as unknown as EventEditSource
 }
 
-export function useHostForm({ editId, params, clubIdParam, userId, sessionLoading }: {
+export function useHostForm({ editId, params, clubIdParam, userId, sessionLoading, defaultTagId = null }: {
   editId: string | null
   params: HostFormParams
   clubIdParam: string | null
   userId: string | null
   sessionLoading: boolean
+  /** The type a new game starts as (Open Play), once the tags have loaded. */
+  defaultTagId?: string | null
 }) {
   // Read once on mount: the cached detail row seeds the form's initial state.
   const [seed] = useState(() => cachedEditSource(editId))
-  const [form, setForm] = useState<CreateEventForm>(() => seed ? formFromEvent(seed) : formFromParams(EMPTY_FORM, params))
-  const [recurrence, setRecurrence] = useState<HostRecurrence>(freshRecurrence)
+  const [form, setForm] = useState<CreateEventForm>(() => seed ? formFromEvent(seed) : formFromParams(emptyForm(), params))
+  const [recurrence, setRecurrence] = useState<HostRecurrence>(() => freshRecurrence(form.date))
   const [selectedTagIds, setSelectedTagIds] = useState<string[]>(() => seed ? seed.event_tags.map(et => et.tag_id) : [])
   const [selectedClubId, setSelectedClubId] = useState<string | null>(seed?.club_id ?? clubIdParam)
   const formRef = useRef(form)
@@ -53,6 +55,24 @@ export function useHostForm({ editId, params, clubIdParam, userId, sessionLoadin
 
   // Editing: the event being edited is loaded into the form once
   const [editState, setEditState] = useState<'idle' | 'loading' | 'loaded' | 'error'>(seed ? 'loaded' : editId ? 'loading' : 'idle')
+  /** The form before the host touched it: `changed` compares with this. */
+  const [unchanged, setUnchanged] = useState(() => snapshot(form, selectedTagIds, selectedClubId))
+  const changed = recurrence.enabled || snapshot(form, selectedTagIds, selectedClubId) !== unchanged
+
+  // A new game starts as Open Play, so it can be posted with just a place and a time. Once: the
+  // host can still turn it off.
+  const typed = useRef(!!editId)
+  useEffect(() => {
+    if (typed.current || !defaultTagId) return
+    typed.current = true
+    const before = selectedTagIdsRef.current
+    const next = before.includes(defaultTagId) ? before : [...before, defaultTagId]
+    setSelectedTagIds(next)
+    const wasBlank = snapshot(formRef.current, before, selectedClubIdRef.current)
+    const nowBlank = snapshot(formRef.current, next, selectedClubIdRef.current)
+    setUnchanged(u => (u === wasBlank ? nowBlank : u))
+  }, [defaultTagId])
+
   /** What the form showed when last filled from the server (seed or fetch). */
   const filledRef = useRef<{ form: CreateEventForm; tags: string[]; club: string | null } | null>(
     seed ? { form, tags: selectedTagIds, club: selectedClubId } : null,
@@ -80,6 +100,7 @@ export function useHostForm({ editId, params, clubIdParam, userId, sessionLoadin
     setForm(nextForm)
     setSelectedTagIds(loadedTagIds)
     setSelectedClubId(nextClub)
+    setUnchanged(snapshot(nextForm, loadedTagIds, nextClub))
     filledRef.current = { form: nextForm, tags: loadedTagIds, club: nextClub }
     return true
   }, [])
@@ -117,15 +138,18 @@ export function useHostForm({ editId, params, clubIdParam, userId, sessionLoadin
 
   /** After a create: a blank form for the next game. */
   const reset = useCallback(() => {
-    setForm(EMPTY_FORM)
-    setRecurrence(freshRecurrence())
-    setSelectedTagIds([])
+    const blank = emptyForm()
+    const tags = defaultTagId ? [defaultTagId] : []
+    setForm(blank)
+    setRecurrence(freshRecurrence(blank.date))
+    setSelectedTagIds(tags)
     setSelectedClubId(null)
-  }, [])
+    setUnchanged(snapshot(blank, tags, null))
+  }, [defaultTagId])
 
   return {
     seed, form, setForm, setField, recurrence, setRecurrence,
     selectedTagIds, setSelectedTagIds, toggleTag, selectedClubId, setSelectedClubId,
-    editState, loadEdit, reloadEdit, reset,
+    editState, loadEdit, reloadEdit, reset, changed,
   }
 }

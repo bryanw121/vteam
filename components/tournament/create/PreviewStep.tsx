@@ -15,17 +15,19 @@ import { NEEDS_CONNECTION_COPY } from '../../../constants/copy'
 import { PreviewRow } from './CreateBits'
 import type { IoniconName, TournamentPreviewStepProps } from '../../../types'
 import { formatDate } from '../../../utils/dateFormat'
+import { formatPrice, parsePrice } from '../../../utils'
 
 /** Wizard step 5: how the tournament will look, then Publish or Save as Draft; when editing (#402), the host and one Save that tells the players. */
 export function PreviewStep({ draft, heading, clubs, onSaveDraft, onPublish, saving, edit }: TournamentPreviewStepProps) {
   const offline = useNeedsConnection()
+  const price = parsePrice(draft.priceText)
   const clubNames = draft.clubIds.map(id => clubs.find(c => c.id === id)?.name).filter(Boolean).join(', ')
   const fmtDate = (d: Date | null) => d ? formatDate(d, { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) : '—' // wall clock: the wizard's picker values
   const previewFacts: { key: string; icon: IoniconName; label: string; color: string }[] = [
     { key: 'when', icon: 'calendar', label: draft.startDate ? fmtDate(draft.startDate) : 'Date to be set', color: theme.colors.primaryText },
     ...(draft.location ? [{ key: 'where', icon: 'location' as IoniconName, label: draft.location, color: theme.colors.cool }] : []),
     { key: 'teams', icon: FACT_LOOK.teams.icon, label: draft.teamMode === 'solo' ? `Solo sign-up · teams of ${draft.teamSize}` : draft.maxTeams ? `Up to ${draft.maxTeams} teams` : 'Any number of teams', color: FACT_LOOK.teams.color },
-    { key: 'price', icon: FACT_LOOK.price.icon, label: draft.price > 0 ? `$${draft.price} entry${draft.teamMode === 'solo' ? ' each' : ''}` : 'Free', color: FACT_LOOK.price.color },
+    { key: 'price', icon: FACT_LOOK.price.icon, label: price ? `${formatPrice(price)} entry${draft.teamMode === 'solo' ? ' each' : ''}` : 'Free', color: FACT_LOOK.price.color },
     { key: 'format', icon: FACT_LOOK.format.icon, label: TOURNAMENT_FORMAT_LABELS[draft.format], color: FACT_LOOK.format.color },
   ]
 

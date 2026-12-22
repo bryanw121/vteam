@@ -196,7 +196,7 @@ export function useEventAttendance(data: EventData, { joinAtOnce = true }: { joi
       if (OPTIMISTIC_STATUS[action]) {
         if (event) {
           const taken = roster.attendingRows.length + roster.attendingGuests.length
-          setPendingAction({ kind: 'join', eventId: id, title: event.title, startsAt: event.event_date, at: Date.now(), spotsLeft: spotsLeft(event.max_attendees, taken) })
+          setPendingAction({ kind: 'join', eventId: id, title: event.title, startsAt: event.event_date, at: Date.now(), spotsLeft: spotsLeft(event.max_attendees, taken), price: event.price })
           track(ANALYTICS_EVENTS.joinIntentSaved, { action })
           goToSignIn('register')
         } else {

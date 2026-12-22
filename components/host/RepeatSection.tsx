@@ -3,6 +3,7 @@ import { Switch, TouchableOpacity, View } from 'react-native'
 import { Text } from '../ui/Text'
 import { DatePickerField } from '../DatePickerField'
 import { DAY_LABELS_SHORT, shared, theme } from '../../constants'
+import { MAX_SERIES_GAMES } from '../../constants/events'
 import type { RecurrenceCadence } from '../../constants'
 import type { HostRepeatSectionProps } from '../../types'
 
@@ -13,14 +14,14 @@ const CADENCE_OPTIONS: { value: RecurrenceCadence; label: string }[] = [
 ]
 
 /** Repeat (create only): cadence, weekdays, until, and how many games it makes. */
-export function RepeatSection({ recurrence, onChange, eventCount }: HostRepeatSectionProps) {
+export function RepeatSection({ recurrence, onChange, eventCount, errors, field }: HostRepeatSectionProps) {
   const showDayPicker = recurrence.enabled && recurrence.cadence !== 'monthly'
   const toggleDay = (dayIdx: number) => onChange(prev => {
     const already = prev.days.includes(dayIdx)
     return { ...prev, days: already ? prev.days.filter(d => d !== dayIdx) : [...prev.days, dayIdx] }
   })
   return (
-    <View style={shared.formField}>
+    <View style={shared.formField} ref={field?.('repeat')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
         <Text style={shared.formFieldLabel}>Repeat</Text>
         <Switch
@@ -75,9 +76,10 @@ export function RepeatSection({ recurrence, onChange, eventCount }: HostRepeatSe
           )}
           <View>
             <Text style={[shared.caption, { marginBottom: theme.spacing.xs }]}>Until</Text>
-            <DatePickerField value={recurrence.endDate} onChange={d => onChange(prev => ({ ...prev, endDate: d }))} />
+            <DatePickerField value={recurrence.endDate} onChange={d => onChange(prev => ({ ...prev, endDate: d }))} label={null} dayOnly />
           </View>
-          {eventCount > 0 && (
+          {errors?.repeat ? <Text style={shared.errorText} testID="host-repeat-error">{errors.repeat}</Text> : null}
+          {eventCount > 0 && eventCount <= MAX_SERIES_GAMES && (
             <Text style={{ fontFamily: theme.fonts.body, fontSize: theme.font.size.sm, color: theme.colors.primaryText }}>
               {eventCount} event{eventCount !== 1 ? 's' : ''} will be created
             </Text>

@@ -1,17 +1,26 @@
 /** #188 part 1: the host form's pure core, without the screen. */
-import { emptyForm, eventColumns, formWithTemplate, recentVenuesFrom, eventDates, formFromEvent, formFromParams, hostFormProblem, roundToNearest5, formStart } from '../utils/hostForm'
+jest.mock('../lib/supabase', () => ({ supabase: { rpc: jest.fn() } }))
+
+import { emptyForm, eventColumns, formWithTemplate, recentVenuesFrom, eventDates, formFromEvent, formFromParams, hostFormProblems, placeToFind, withPlace, formStart } from '../utils/hostForm'
+import { HOST_FORM_ERRORS as E } from '../constants/formErrors'
+import { fromCityWall, setCityTimeZone } from '../utils/cityTime'
+import { gameInFeedRegion } from '../utils/feedRegion'
+import { saveEventArgs } from '../hooks/host/useSaveEvent'
 import { localDate } from './helpers/clock'
-import type { CreateEventForm, EventEditSource, HostRecurrence } from '../types'
+import type { CreateEventForm, EventEditSource, HostFormCheck, HostRecurrence } from '../types'
 
 const NOW = localDate(2026, 11, 13, 18, 2)
 const base = emptyForm(NOW)
 const single: HostRecurrence = { enabled: false, days: [], cadence: 'weekly', endDate: localDate(2026, 12, 31) }
 const form = (f: Partial<CreateEventForm> = {}): CreateEventForm => ({ ...base, title: 'Tuesday 6s', ...f })
 
-describe('roundToNearest5 / emptyForm', () => {
-  it('starts a new game at the next 5 minutes', () => {
-    expect(roundToNearest5(NOW)).toEqual(localDate(2026, 11, 13, 18, 5))
-    expect(roundToNearest5(localDate(2026, 11, 13, 18, 55))).toEqual(localDate(2026, 11, 13, 18, 55))
+describe('emptyForm', () => {
+  it('a new game starts at the next full hour at least an hour away, never now', () => {
+    // 6:02 PM in the city → 8 PM; on the hour → exactly an hour later; late at night → the next day.
+    const start = (now: string) => formStart(emptyForm(new Date(now))).toISOString()
+    expect(start('2026-12-22T00:02:00Z')).toBe('2026-12-22T02:00:00.000Z')
+    expect(start('2026-12-22T00:00:00Z')).toBe('2026-12-22T01:00:00.000Z')
+    expect(start('2026-12-22T05:30:00Z')).toBe('2026-12-22T07:00:00.000Z')
     expect(base).toMatchObject({ title: '', maxAttendees: null, priceText: '', surface: null, requiresApproval: false })
   })
 })
@@ -48,6 +57,8 @@ describe('formFromEvent', () => {
       description: '', locationLatitude: 30.26, durationMinutes: base.durationMinutes, priceText: '5.50',
       venmoHandle: 'ana', requiresApproval: false, surface: 'sand',
     })
+    // A stored 0 is a free game, not Venmo with no amount.
+    expect(formFromEvent({ ...row, price: 0 }).priceText).toBe('')
   })
 })
 
@@ -58,11 +69,66 @@ describe('eventDates / hostFormProblem', () => {
     expect(eventDates(form(), weekly).length).toBeGreaterThan(1)
   })
 
-  it('names what stops a save', () => {
-    expect(hostFormProblem(form({ title: '  ' }), single)).toBe('Add a title.')
-    const none = { ...single, enabled: true, days: [], endDate: localDate(2026, 11, 1) }
-    expect(hostFormProblem(form(), none)).toMatch(/no valid dates/)
-    expect(hostFormProblem(form(), single)).toBeNull()
+})
+
+describe('hostFormProblems (Dec 21 2026: each of these used to publish)', () => {
+  const nowMs = NOW.getTime()
+  const at = { locationLatitude: 30.26, locationLongitude: -97.77 }
+  const later = localDate(2027, 1, 9, 19, 0)
+  const good = form({ location: 'Zilker', ...at, date: later })
+  const check = (o: Partial<HostFormCheck> = {}): HostFormCheck => ({ isEdit: false, nowMs, payMode: 'free', hasProduct: false, ...o })
+  const problems = (f: Partial<CreateEventForm> = {}, r: HostRecurrence = single, o: Partial<HostFormCheck> = {}) =>
+    hostFormProblems({ ...good, ...f }, r, check(o)).map(p => [p.field, p.message])
+
+  it('a filled-in game has none', () => {
+    expect(problems()).toEqual([])
+    expect(problems({ priceText: '5.50' }, single, { payMode: 'venmo' })).toEqual([])
+    expect(problems({ priceText: '12' }, single, { payMode: 'squarespace', hasProduct: true })).toEqual([])
+  })
+
+  it('a paid game never goes out free: Venmo needs an amount, Squarespace a product', () => {
+    for (const priceText of ['', '.', '0', '0.00']) expect(problems({ priceText }, single, { payMode: 'venmo' })).toEqual([['price', E.venmoPrice]])
+    expect(problems({ priceText: '10-15' }, single, { payMode: 'venmo' })).toEqual([['price', 'Type one amount, like 5.50.']])
+    expect(problems({}, single, { payMode: 'squarespace' })).toEqual([['price', E.product]])
+    // An edit is held to it too.
+    expect(problems({}, single, { payMode: 'venmo', isEdit: true })).toEqual([['price', E.venmoPrice]])
+  })
+
+  it('needs a start that has not passed, in the city, for a new game only', () => {
+    expect(problems({ date: localDate(2026, 11, 13, 17, 0) })).toEqual([['date', E.past]])
+    expect(problems({ date: localDate(2026, 11, 13, 17, 0) }, single, { isEdit: true })).toEqual([])
+  })
+
+  it('needs a place that is on the map, for a new game only', () => {
+    const nowhere = { location: '', locationLatitude: null, locationLongitude: null }
+    expect(problems(nowhere)).toEqual([['location', E.place]])
+    expect(problems({ ...nowhere, location: 'Butler Park' })).toEqual([['location', E.placeAgain]])
+    expect(problems({ ...nowhere, location: 'Butler Park' }, single, { isEdit: true })).toEqual([])
+  })
+
+  it('Repeat needs 1 to 52 games', () => {
+    const weekly = (endDate: Date): HostRecurrence => ({ ...single, enabled: true, endDate })
+    expect(problems({}, weekly(localDate(2027, 1, 2)))).toEqual([['repeat', E.repeatEnd]])
+    expect(problems({}, weekly(localDate(2028, 1, 1)))).toEqual([])
+    expect(problems({}, weekly(localDate(2028, 1, 8)))).toEqual([['repeat', E.repeatTooMany]])
+    expect(problems({}, weekly(localDate(9999, 1, 8)))).toEqual([['repeat', E.repeatTooMany]])
+  })
+
+  it('lists them in the order the form shows them', () => {
+    expect(hostFormProblems(form({ title: ' ', date: localDate(2020, 1, 1) }), { ...single, enabled: true, endDate: localDate(2019, 1, 1) }, check({ payMode: 'venmo' })).map(p => p.field))
+      .toEqual(['title', 'location', 'date', 'price', 'repeat'])
+  })
+})
+
+describe('Repeat keeps every game when the time changes later', () => {
+  afterEach(() => setCityTimeZone(null))
+  it.each(['America/Chicago', 'America/Los_Angeles', 'Europe/London'])('10 AM to 7 PM is still 5 games, at 7 PM in %s, across a clock change', zone => {
+    setCityTimeZone(zone)
+    const morning = localDate(2026, 10, 12, 10, 0)
+    const until = new Date(morning); until.setDate(until.getDate() + 28)
+    const evening = localDate(2026, 10, 12, 19, 0)
+    const args = saveEventArgs({ editId: null, form: form({ date: evening }), recurrence: { ...single, enabled: true, endDate: until }, tagIds: [], clubId: null })
+    expect(args.p_dates).toEqual([12, 19, 26, 33, 40].map(d => fromCityWall(localDate(2026, 10, d, 19, 0), zone).toISOString()))
   })
 })
 
@@ -81,11 +147,27 @@ describe('eventColumns', () => {
 })
 
 describe('recentVenuesFrom / formWithTemplate', () => {
-  it('keeps the first five distinct venues, newest first', () => {
-    const row = (location: string | null, latitude: number | null = null) => ({ location, latitude, longitude: null })
-    const rows = [row('Zilker', 1), row(null), row('Zilker', 2), row('A'), row('B'), row('C'), row('D'), row('E')]
+  it('keeps the first five distinct venues that are on the map, newest first', () => {
+    const row = (location: string | null, latitude: number | null = 9) => ({ location, latitude, longitude: latitude })
+    const rows = [row('Zilker', 1), row(null), row('Unplaced', null), row('Zilker', 2), row('A'), row('B'), row('C'), row('D'), row('E')]
     expect(recentVenuesFrom(rows).map(v => v.display)).toEqual(['Zilker', 'A', 'B', 'C', 'D'])
     expect(recentVenuesFrom(rows)[0].latitude).toBe(1)
+  })
+
+  it('a template or a booked court is placed by the venue list or the host\'s last game there, so it stays in its city (Dec 21 2026)', () => {
+    const f = formWithTemplate(form({ locationLatitude: 1, locationLongitude: 2 }), { title: 'Sand', description: null, location: 'Butler Park', max_attendees: 8 })
+    expect(placeToFind(f)).toBe('Butler Park')
+    expect(withPlace(f, null)).toBe(f)
+    const placed = withPlace(f, { latitude: 30.26, longitude: -97.75 })
+    const cols = eventColumns(placed, null)
+    expect(gameInFeedRegion(cols, 'austin')).toBe(true)
+    expect(gameInFeedRegion(cols, 'houston')).toBe(false)
+    // A listed venue needs no lookup; a place already on the map is left alone.
+    const roots = form({ location: 'Roots' })
+    expect(placeToFind(roots)).toBeNull()
+    expect(withPlace(roots, null).locationLatitude).toBeCloseTo(30.45, 1)
+    expect(withPlace(placed, { latitude: 0, longitude: 0 })).toBe(placed)
+    expect(placeToFind(form())).toBeNull()
   })
 
   it('applies a template and clears coordinates it does not have', () => {

@@ -3,10 +3,12 @@
  * save, which is one save_tournament call.
  */
 import {
-  DEFAULT_TOURNAMENT_DRAFT, firstInvalidStep, formatHasBracket, formatHasPools, moveItem, newTournamentDraft,
-  saveTournamentArgs, validateTournamentStep, sortTournamentClubs, draftFromTournament, updateTournamentArgs, tournamentPlayers,
+  DEFAULT_TOURNAMENT_DRAFT, formatHasBracket, formatHasPools, moveItem, newTournamentDraft,
+  saveTournamentArgs, tournamentProblems, sortTournamentClubs, draftFromTournament, updateTournamentArgs, tournamentPlayers,
 } from '../utils/tournamentDraft'
 import { DEFAULT_TIEBREAKERS } from '../lib/tournamentStandings'
+import { TOURNAMENT_FORM_ERRORS as E } from '../constants/formErrors'
+import { setCityTimeZone, toCityWall } from '../utils/cityTime'
 import type { Tournament, TournamentDraft, TournamentRules, TournamentTeamWithRoster } from '../types'
 
 const mockRpc = jest.fn()
@@ -16,9 +18,13 @@ const ready = (patch: Partial<TournamentDraft> = {}): TournamentDraft => ({
   ...newTournamentDraft(),
   title: '  Summer Slam ',
   clubIds: ['club-1'],
-  startDate: new Date('2026-12-05T15:00:42.123Z'),
+  startDate: toCityWall(new Date('2026-12-05T15:00:42.123Z')),
   ...patch,
 })
+
+const NOW = Date.parse('2026-11-20T12:00:00Z')
+/** What stops the draft, as "step field". */
+const stops = (draft: TournamentDraft, saved: TournamentDraft | null = null) => tournamentProblems(draft, { nowMs: NOW, saved }).map(p => `${p.step} ${p.field}: ${p.message}`)
 
 describe('tournament draft rules', () => {
   it('a fresh draft never shares its tiebreaker list with the defaults', () => {
@@ -29,24 +35,30 @@ describe('tournament draft rules', () => {
   })
 
   it('step 1 needs a name and a start date; clubs are optional (#401)', () => {
-    expect(validateTournamentStep(0, newTournamentDraft())).toBe('Please enter a tournament name.')
-    expect(validateTournamentStep(0, ready({ title: '   ' }))).toBe('Please enter a tournament name.')
-    expect(validateTournamentStep(0, ready({ clubIds: [] }))).toBeNull()
-    expect(validateTournamentStep(0, ready({ startDate: null }))).toBe('Please set a start date.')
-    expect(validateTournamentStep(0, ready())).toBeNull()
+    expect(stops(newTournamentDraft())).toEqual([`0 title: ${E.title}`, `0 startDate: ${E.startDate}`])
+    expect(stops(ready({ title: '   ' }))).toEqual([`0 title: ${E.title}`])
+    expect(stops(ready({ clubIds: [] }))).toEqual([])
   })
 
-  it('step 3 keeps the roster sizes in order; other steps have nothing to check', () => {
-    expect(validateTournamentStep(2, ready({ minRosterSize: 11, maxRosterSize: 10 }))).toBe('Min roster cannot exceed max.')
-    expect(validateTournamentStep(2, ready())).toBeNull()
-    expect(validateTournamentStep(1, newTournamentDraft())).toBeNull()
-    expect(validateTournamentStep(3, newTournamentDraft())).toBeNull()
+  it('a start in the past and a deadline after the start are refused (Dec 21 2026: both published)', () => {
+    const wall = (iso: string) => toCityWall(new Date(iso))
+    expect(stops(ready({ startDate: wall('2026-11-20T11:00:00Z') }))).toEqual([`0 startDate: ${E.past}`])
+    expect(stops(ready({ registrationDeadline: wall('2027-02-01T15:00:00Z') }))).toEqual([`0 registrationDeadline: ${E.deadline}`])
+    expect(stops(ready({ registrationDeadline: ready().startDate }))).toEqual([])
   })
 
-  it('saving checks every step, not only the one on screen', () => {
-    expect(firstInvalidStep(ready())).toBeNull()
-    expect(firstInvalidStep(ready({ minRosterSize: 12 }))).toEqual({ step: 2, message: 'Min roster cannot exceed max.' })
-    expect(firstInvalidStep(ready({ title: '' }))?.step).toBe(0)
+  it('an edit is never blocked by dates the host did not touch', () => {
+    const wall = (iso: string) => toCityWall(new Date(iso))
+    const old = ready({ startDate: wall('2026-10-01T15:00:00Z'), registrationDeadline: wall('2026-10-05T15:00:00Z') })
+    expect(stops({ ...old, description: 'New note' }, old)).toEqual([])
+    expect(stops({ ...old, registrationDeadline: wall('2026-10-06T15:00:00Z') }, old)).toEqual([`0 registrationDeadline: ${E.deadline}`])
+    expect(stops({ ...old, registrationDeadline: null }, old)).toEqual([])
+  })
+
+  it('step 3 keeps the roster sizes in order and the fee an amount', () => {
+    expect(stops(ready({ minRosterSize: 11, maxRosterSize: 10 }))).toEqual([`2 roster: ${E.roster}`])
+    expect(stops(ready({ priceText: '10-15' }))).toEqual(['2 price: Type one amount, like 5.50.'])
+    expect(stops(ready({ priceText: '' }))).toEqual([])
   })
 
   it('knows which formats have a bracket and pools', () => {
@@ -79,7 +91,7 @@ describe('saveTournamentArgs', () => {
   it('has no bracket type without a bracket, and Venmo only when there is a fee', () => {
     expect(saveTournamentArgs(ready({ format: 'pool_play' }), 'draft').p_tournament.bracket_type).toBeNull()
     expect(saveTournamentArgs(ready({ venmoHandle: 'me' }), 'draft').p_tournament.venmo_handle).toBeNull()
-    expect(saveTournamentArgs(ready({ price: 20, venmoHandle: ' me ' }), 'draft').p_tournament.venmo_handle).toBe('me')
+    expect(saveTournamentArgs(ready({ priceText: '20', venmoHandle: ' me ' }), 'draft').p_tournament.venmo_handle).toBe('me')
   })
 
   it('captains by default; solo sends the team size, no team cap and rosters around it (#282)', () => {
@@ -89,8 +101,8 @@ describe('saveTournamentArgs', () => {
   })
 
   it('checks the team size in solo and the roster only with captains', () => {
-    expect(validateTournamentStep(2, ready({ teamMode: 'solo', minRosterSize: 11, maxRosterSize: 10 }))).toBeNull()
-    expect(validateTournamentStep(2, ready({ teamMode: 'solo', teamSize: 1 }))).toBe('Teams need 2 to 9 players.')
+    expect(stops(ready({ teamMode: 'solo', minRosterSize: 11, maxRosterSize: 10 }))).toEqual([])
+    expect(stops(ready({ teamMode: 'solo', teamSize: 1 }))).toEqual([`2 teamSize: ${E.teamSize}`])
   })
 
   it('plays a third-place match only in a single-elimination bracket', () => {
@@ -98,6 +110,26 @@ describe('saveTournamentArgs', () => {
     expect(third({})).toBe(true)
     expect(third({ bracketType: 'double' })).toBe(false)
     expect(third({ format: 'pool_play' })).toBe(false)
+  })
+})
+
+describe('the city\'s clock (Dec 21 2026: 9 AM typed in Los Angeles saved as 11 AM Austin)', () => {
+  afterEach(() => setCityTimeZone(null))
+
+  it.each([['America/Chicago', '2027-01-09T15:00:00.000Z'], ['America/Los_Angeles', '2027-01-09T17:00:00.000Z'], ['Europe/London', '2027-01-09T09:00:00.000Z']])(
+    '9 AM typed for a tournament in %s is 9 AM there, wherever the organizer is', (zone, iso) => {
+      setCityTimeZone(zone)
+      const typed = new Date(2027, 0, 9, 9, 0)
+      expect(saveTournamentArgs(ready({ startDate: typed, registrationDeadline: typed }), 'draft').p_tournament).toMatchObject({ start_date: iso, registration_deadline: iso })
+    })
+
+  it.each(['America/Chicago', 'America/Los_Angeles', 'Europe/London', 'Asia/Tokyo'])('saving an existing one unchanged never moves it (%s), on either side of a clock change', zone => {
+    setCityTimeZone(zone)
+    for (const start_date of ['2026-12-05T15:00:00.000Z', '2027-06-05T15:00:00.000Z', '2027-03-14T18:30:00.000Z', '2026-11-01T18:00:00.000Z']) {
+      const registration_deadline = '2026-10-31T04:59:00.000Z'
+      const t = { title: 'T', start_date, registration_deadline, format: 'bracket', price: 5.5, min_roster_size: 6, max_roster_size: 9 } as unknown as Tournament
+      expect(updateTournamentArgs('t1', draftFromTournament(t, null, []), null).p_tournament).toMatchObject({ start_date, registration_deadline, price: 5.5 })
+    }
   })
 })
 
@@ -149,9 +181,10 @@ describe('editing (#402)', () => {
     const d = draftFromTournament(tournament, rules, ['c1', 'c2'])
     expect(d).toMatchObject({
       title: 'Fall Slam', clubIds: ['c1', 'c2'], location: 'Gym', format: 'pool_bracket', bracketType: 'double',
-      teamsAdvancePerPool: 0, price: 20, venmoHandle: '@host', startingScore: 4, tiebreakers: ['point_diff'],
+      teamsAdvancePerPool: 0, priceText: '20.00', venmoHandle: '@host', startingScore: 4, tiebreakers: ['point_diff'],
     })
-    expect(d.startDate?.toISOString()).toBe('2026-12-05T15:00:00.000Z')
+    // The city's clock, whatever the device's zone: 9 AM in Austin.
+    expect([d.startDate?.getHours(), d.startDate?.getDate()]).toEqual([9, 5])
     expect(d.phaseRules.final).toMatchObject({ startingScore: 0, pointCap: 27, winningScore: 25 })
     expect(d.phaseRules.bracket).toBeUndefined()
     // Saved again unchanged, it sends the same phase rules.
