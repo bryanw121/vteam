@@ -97,6 +97,7 @@ export const RLS_MATRIX: Record<TableName, RlsExpectation> = {
   message_reactions: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'user_id', ownRowsOnly: false, noInsertAsOther: true } },
   messages: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'sender_id', ownRowsOnly: false, noInsertAsOther: true } },
   notifications: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'user_id', ownRowsOnly: true, noInsertAsOther: false } },
+  payment_credit_days: { anonSelect: 'none', anonInsert: 'none', signedInSelect: 'none', why: 'service-only: each store\'s credits checked against its payments, a row a day (check_credits)' },
   payment_credits: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'user_id', ownRowsOnly: true, noInsertAsOther: true }, why: 'refund credit (#454): a player reads their own ledger; written only by leave_paid_game(), join_with_credit() and resolve_refund_request()' },
   payment_order_items: { anonSelect: 'none', anonInsert: 'none', why: 'pay to join (#448): the store\'s host reads orders nobody matched; written only by record_payment_matches()' },
   payment_refund_requests: { anonSelect: 'none', anonInsert: 'none', owner: { column: 'user_id', ownRowsOnly: false, noInsertAsOther: true }, why: 'refund requests (#454): the asking player and the store\'s host read them; written only by leave_paid_game() and resolve_refund_request()' },

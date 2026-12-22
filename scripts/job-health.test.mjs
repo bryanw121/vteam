@@ -143,3 +143,12 @@ test('the database alerts use the same job limits as this script (#health-alerts
   const expected = Object.fromEntries(Object.entries(EXPECTATIONS).map(([job, e]) => [job, e.maxAgeMs / 60_000]))
   assert.deepEqual(seeded, expected)
 })
+
+test('a new daily job is not late before its first run could have happened (Dec 22 2026)', () => {
+  const added = Date.parse('2026-12-22T12:00:00Z')
+  const expectations = { 'new-daily': { maxAgeMs: 26 * 3_600_000, since: new Date(added).toISOString(), what: 'x' } }
+  const rows = [{ check_name: 'cron: new-daily', ok: true, last_ok_at: null, failures_24h: 0 }]
+  const ok = hours => evaluate('live', rows, { now: added + hours * 3_600_000, expectations })[0].ok
+  assert.equal(ok(3), true)
+  assert.equal(ok(27), false)
+})
