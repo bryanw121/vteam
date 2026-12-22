@@ -7,7 +7,8 @@ jest.mock('@react-native-community/datetimepicker', () => {
   return { __esModule: true, default: ({ mode }: { mode: string }) => <Text testID={`native-${mode}`}>{mode}</Text> }
 })
 import { DatePickerField } from '../components/DatePickerField'
-import { dateInputValue, earliestPick, nextFullHour, withDayAndTime } from '../utils/datePicker'
+import { dateInputValue, earliestPick, nextFullHour } from '../utils/datePicker'
+import { withDayAndTime } from '../utils/datePickerAndroid'
 import { setCityTimeZone } from '../utils/cityTime'
 
 function Field({ optional = false }) {

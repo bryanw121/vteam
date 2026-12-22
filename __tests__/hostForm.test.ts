@@ -2,7 +2,7 @@
 jest.mock('../lib/supabase', () => ({ supabase: { rpc: jest.fn() } }))
 
 import { emptyForm, eventColumns, formWithTemplate, recentVenuesFrom, eventDates, formFromEvent, formFromParams, hostFormProblems, placeToFind, withPlace, formStart } from '../utils/hostForm'
-import { HOST_FORM_ERRORS as E } from '../constants/formErrors'
+import { HOST_FORM_ERRORS as E } from '../constants/hostFormErrors'
 import { fromCityWall, setCityTimeZone } from '../utils/cityTime'
 import { gameInFeedRegion } from '../utils/feedRegion'
 import { saveEventArgs } from '../hooks/host/useSaveEvent'
@@ -72,7 +72,7 @@ describe('eventDates / hostFormProblem', () => {
 })
 
 describe('hostFormProblems (Dec 21 2026: each of these used to publish)', () => {
-  const nowMs = NOW.getTime()
+  const nowMs = fromCityWall(NOW).getTime()
   const at = { locationLatitude: 30.26, locationLongitude: -97.77 }
   const later = localDate(2027, 1, 9, 19, 0)
   const good = form({ location: 'Zilker', ...at, date: later })

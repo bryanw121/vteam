@@ -3,8 +3,9 @@ import { DateTimePickerAndroid } from '@react-native-community/datetimepicker'
 import { Text } from './ui/Text'
 import { DatePickerFieldClear } from './DatePickerFieldClear'
 import { shared } from '../constants'
-import { DATE_FIELD_COPY } from '../constants/formErrors'
-import { earliestPick, nextFullHour, pickedDayLabel, pickedTimeLabel, withDayAndTime } from '../utils/datePicker'
+import { DATE_FIELD_COPY } from '../constants/formCopy'
+import { earliestPick, nextFullHour } from '../utils/datePicker'
+import { pickedDayLabel, pickedTimeLabel, withDayAndTime } from '../utils/datePickerAndroid'
 import type { DatePickerFieldProps } from '../types/datePicker'
 
 /**

@@ -38,7 +38,7 @@ jest.mock('../components/LocationPickerField', () => {
 import HostEventScreen from '../app/(app)/host'
 import { __resetQueryCache } from '../lib/query'
 import { hasUnsavedForm } from '../lib/unsavedForm'
-import { HOST_FORM_ERRORS as E } from '../constants/formErrors'
+import { HOST_FORM_ERRORS as E } from '../constants/hostFormErrors'
 
 jest.setTimeout(30_000)
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }

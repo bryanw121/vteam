@@ -7,7 +7,7 @@ import {
   saveTournamentArgs, tournamentProblems, sortTournamentClubs, draftFromTournament, updateTournamentArgs, tournamentPlayers,
 } from '../utils/tournamentDraft'
 import { DEFAULT_TIEBREAKERS } from '../lib/tournamentStandings'
-import { TOURNAMENT_FORM_ERRORS as E } from '../constants/formErrors'
+import { TOURNAMENT_FORM_ERRORS as E } from '../constants/tournamentFormErrors'
 import { setCityTimeZone, toCityWall } from '../utils/cityTime'
 import type { Tournament, TournamentDraft, TournamentRules, TournamentTeamWithRoster } from '../types'
 

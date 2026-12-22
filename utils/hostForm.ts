@@ -7,7 +7,7 @@
  */
 import { DEFAULT_DURATION_MINUTES, SURFACE_LABELS } from '../constants'
 import { venueByName } from '../constants/feedRegions'
-import { HOST_FORM_ERRORS } from '../constants/formErrors'
+import { HOST_FORM_ERRORS } from '../constants/hostFormErrors'
 import { MAX_SERIES_GAMES } from '../constants/events'
 import { isSurface, parsePrice, priceTextProblem } from './index'
 import { nextFullHour } from './datePicker'

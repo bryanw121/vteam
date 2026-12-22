@@ -10,7 +10,7 @@ import { phaseDiffers, phaseRulesArgs, phasesFor, rulesForPhase } from './tourna
 const DRAFT_TIEBREAKERS = [...DEFAULT_TIEBREAKERS, 'sets_won'] as const
 import { cleanDate, parsePrice, priceTextProblem } from './index'
 import { fromCityWall, toCityWall } from './cityTime'
-import { TOURNAMENT_FORM_ERRORS } from '../constants/formErrors'
+import { TOURNAMENT_FORM_ERRORS } from '../constants/tournamentFormErrors'
 import type {
   Tournament, TournamentDraft, TournamentFormCheck, TournamentFormProblem, TournamentFormat, TournamentFormatOption, TournamentPlayerOption, TournamentRules,
   TournamentSaveStatus, TournamentTeamWithRoster,

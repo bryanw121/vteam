@@ -43,7 +43,7 @@ import { PollVotersSection } from '../../components/host/PollVotersSection'
 import { usePollVoters } from '../../hooks/host/usePollVoters'
 import { linkPollGame } from '../../hooks/club/api'
 import { FORM_COPY, POLL_GAME_COPY } from '../../constants/copy'
-import { DISCARD_COPY } from '../../constants/formErrors'
+import { DISCARD_COPY } from '../../constants/formCopy'
 import { DEFAULT_GAME_TYPE, MAX_SERIES_GAMES } from '../../constants/events'
 
 /**

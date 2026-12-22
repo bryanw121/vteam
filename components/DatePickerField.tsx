@@ -4,7 +4,7 @@ import DateTimePicker from '@react-native-community/datetimepicker'
 import { DatePickerFieldClear } from './DatePickerFieldClear'
 import { shared, theme } from '../constants'
 import { colorScheme } from '../constants/theme'
-import { DATE_FIELD_COPY } from '../constants/formErrors'
+import { DATE_FIELD_COPY } from '../constants/formCopy'
 import { earliestPick, nextFullHour } from '../utils/datePicker'
 import type { DatePickerFieldProps } from '../types/datePicker'
 

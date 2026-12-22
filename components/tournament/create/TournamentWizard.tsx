@@ -15,7 +15,7 @@ import { useSaveTournament, useUpdateTournament } from '../../../hooks/tournamen
 import { useTournamentEdit } from '../../../hooks/tournament/useTournamentEdit'
 import { useFieldScroll } from '../../../hooks/useFieldScroll'
 import { useLeaveForm } from '../../../hooks/useLeaveForm'
-import { DISCARD_COPY } from '../../../constants/formErrors'
+import { DISCARD_COPY } from '../../../constants/formCopy'
 import { TOURNAMENT_FORM_COPY, tournamentSavedMessage } from '../../../constants/tournamentCopy'
 import { StepIndicator } from './CreateBits'
 import { BasicsStep } from './BasicsStep'

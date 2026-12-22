@@ -2,7 +2,7 @@ import React from 'react'
 import { TouchableOpacity } from 'react-native'
 import { Text } from './ui/Text'
 import { shared } from '../constants'
-import { DATE_FIELD_COPY } from '../constants/formErrors'
+import { DATE_FIELD_COPY } from '../constants/formCopy'
 import { hitV } from '../utils/hitArea'
 import type { DatePickerFieldClearProps } from '../types/datePicker'
 

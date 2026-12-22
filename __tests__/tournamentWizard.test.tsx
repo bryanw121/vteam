@@ -27,7 +27,7 @@ jest.mock('../components/DatePickerField', () => {
 })
 
 import { TournamentWizard } from '../components/tournament/create/TournamentWizard'
-import { TOURNAMENT_FORM_ERRORS as E } from '../constants/formErrors'
+import { TOURNAMENT_FORM_ERRORS as E } from '../constants/tournamentFormErrors'
 import { hasUnsavedForm } from '../lib/unsavedForm'
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }
