@@ -3,11 +3,15 @@ import { DOCUMENT_BACKGROUND } from '../constants/colorScheme'
 import { buildColorSchemeScript } from '../utils/colorSchemeScript'
 import { SPLASH_CSS } from '../components/splash/splashCss'
 import { APP_NAME } from '../constants/copy'
+import { HOME_SEO } from '../constants/seo'
+import { DEFAULT_WEB_ORIGIN } from '../constants/share'
 import { buildFeedPrefetchScript } from '../utils/feedPrefetchScript'
 
 // Read at build time (static export inlines EXPO_PUBLIC_*). Empty in tests.
 const SUPABASE_ORIGIN = (process.env.EXPO_PUBLIC_SUPABASE_URL ?? '').replace(/\/+$/, '')
 const SUPABASE_ANON_KEY = process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ?? ''
+
+const SITE_JSON_LD = JSON.stringify({ '@context': 'https://schema.org', '@type': 'WebSite', name: APP_NAME, alternateName: `${APP_NAME} Volleyball`, url: `${DEFAULT_WEB_ORIGIN}/` })
 
 const COLOR_SCHEME_SCRIPT = buildColorSchemeScript()
 
@@ -50,7 +54,22 @@ export default function Root({ children }: { children: React.ReactNode }) {
           browser restores or keeps a tab without running it. api/event-page.ts
           replaces it with the event's title for shared links.
         */}
-        <title>{APP_NAME}</title>
+        <title>{HOME_SEO.title}</title>
+        {/*
+          Google's and link previews' words for the home page. The functions in api/ replace these
+          with a page's own (`injectHeadTags`). No canonical here: every screen is served this file,
+          so vercel.json sends it as a Link header per address.
+        */}
+        <meta name="description" content={HOME_SEO.description} />
+        <meta property="og:site_name" content={APP_NAME} />
+        <meta property="og:type" content="website" />
+        <meta property="og:title" content={HOME_SEO.title} />
+        <meta property="og:description" content={HOME_SEO.description} />
+        <meta property="og:url" content={DEFAULT_WEB_ORIGIN} />
+        <meta property="og:image" content={`${DEFAULT_WEB_ORIGIN}/api/og/event`} />
+        <meta name="twitter:card" content="summary_large_image" />
+        {/* The name Google writes above the address. */}
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: SITE_JSON_LD }} />
         {/* PWA / Add to Home Screen */}
         <meta name="mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-capable" content="yes" />

@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { GRACE_MINUTES, judgeDeploy, judgeSignIn, metaTags, renderSummary, seriousErrors } from './production-watch.mjs'
+import { judgeSearch, GRACE_MINUTES, judgeDeploy, judgeSignIn, metaTags, renderSummary, seriousErrors } from './production-watch.mjs'
 
 const at = iso => Date.parse(iso)
 
@@ -132,4 +132,13 @@ test('a site behind main only by commits that do not change it is fine', () => {
   assert.equal(ok.status, 'ok')
   const fail = judgeDeploy({ head, served: { sha: 'aaaaaaaaaa' }, siteUnchanged: false, behind: 2, now })
   assert.equal(fail.status, 'fail')
+})
+
+test('judgeSearch: the app\'s page in place of robots.txt or the sitemap fails, and so do listed profiles', () => {
+  const app = { status: 200, robots: '', link: '', text: '<html>' }
+  const good = { robots: { ...app, text: 'User-agent: *\nSitemap: https://x/sitemap.xml' }, map: { ...app, text: '<urlset><url><loc>a</loc></url></urlset>' }, home: { ...app, link: '<https://x/>; rel="canonical"', text: '<meta name="description" content="d"/>' }, person: { ...app, robots: 'noindex' } }
+  assert.equal(judgeSearch(good).ok, true)
+  const before = judgeSearch({ robots: app, map: app, home: app, person: app })
+  assert.equal(before.ok, false)
+  assert.match(before.detail, /robots\.txt.*sitemap\.xml.*canonical.*description.*profiles/)
 })

@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { LIST_SEO } from '../constants/seo'
 import { DEFAULT_WEB_ORIGIN } from '../constants/share'
 import { GENERIC_PREVIEW } from '../utils/eventShare'
 import { programPath, programPreviewMeta, sessionPreviewMeta, shareToday } from '../utils/outsideShare'
@@ -13,7 +14,8 @@ import { injectHeadTags, loadIndexHtml, previewHeadTags } from './event-page'
 /**
  * Links to games run outside vteam (#395): `/?session=<id>` and `/tournaments` or `/leagues`
  * (or `/`) with `?program=<id>`; vercel.json routes them here when the query has the id.
- * A place's page (#724), `/place/<region>/<slug>`, comes here too.
+ * A place's page (#724), `/place/<region>/<slug>`, comes here too, and so do `/tournaments` and
+ * `/leagues` themselves, for their own title and description in Google (`LIST_SEO`).
  * Serves the web app's `index.html` with preview tags for that session or program in the
  * <head>, like `api/event-page.ts` (whose helpers it uses); the <body> is untouched, and the
  * app opens the game's sheet from the address as usual. A row that is gone gets the generic card.
@@ -46,6 +48,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   let meta: EventPreviewMeta = GENERIC_PREVIEW
   let path = '/'
   let cacheControl = PREVIEW_CACHE_CONTROL
+  let read = false // a failed read must not tell Google the page is gone
   const cfg = supabaseRestConfig(process.env)
   if ((sessionId || programId || place) && cfg) {
     try {
@@ -61,6 +64,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         meta = programPreviewMeta(program, shareToday(now))
         if (program) path = programPath(program)
       }
+      read = true
     } catch (err) {
       console.error('outside-page: could not read the row', err)
       cacheControl = PREVIEW_ERROR_CACHE_CONTROL
@@ -68,10 +72,17 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   } else if (sessionId || programId || place) {
     console.error('outside-page: SUPABASE_URL / SUPABASE_ANON_KEY not set')
     cacheControl = PREVIEW_ERROR_CACHE_CONTROL
+  } else {
+    const list = req.query.list === 'tournaments' ? '/tournaments' : req.query.list === 'leagues' ? '/leagues' : null
+    if (list) {
+      meta = { ...GENERIC_PREVIEW, state: 'upcoming', ...LIST_SEO[list] }
+      path = list
+    }
   }
 
+  const seo = { canonicalPath: meta.state === 'missing' ? undefined : path, noindex: read && meta.state !== 'upcoming' }
   // The generic vteam card picture: outside games have no picture of their own yet.
-  const html = injectHeadTags(shell, previewHeadTags(meta, `${origin}${path}`, `${origin}/api/og/event`))
+  const html = injectHeadTags(shell, previewHeadTags(meta, `${origin}${path}`, `${origin}/api/og/event`, seo))
   res.setHeader('content-type', 'text/html; charset=utf-8')
   res.setHeader('cache-control', cacheControl)
   res.status(200).send(req.method === 'HEAD' ? '' : html)
