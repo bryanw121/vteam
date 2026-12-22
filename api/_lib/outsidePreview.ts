@@ -5,6 +5,8 @@
  */
 import { EXTERNAL_PROGRAM_SELECT, EXTERNAL_SESSION_SELECT, FEED_WINDOW_DAYS } from '../../constants/events'
 import { isPlace, placePattern } from '../../utils/place'
+import { isFeedRegion } from '../../utils/feedRegion'
+import { placeSlug } from '../../utils/placeSlug'
 import { rowId } from '../../utils/urlState'
 import type { ExternalProgram, ExternalSession } from '../../types'
 import type { SupabaseRestConfig } from './eventPreview'
@@ -50,6 +52,37 @@ export async function fetchPlaceSessions(region: string, slug: string, now: Date
   if (!res.ok) throw new Error(`PostgREST ${res.status} for external_sessions`)
   const rows = (await res.json()) as Pick<ExternalSession, 'venue' | 'city' | 'title'>[]
   return Array.isArray(rows) ? rows.filter(r => isPlace(r.venue, slug)) : []
+}
+
+/** PostgREST's page size, and a stop well above what the covered cities list in a month. */
+const PLACES_PAGE = 1000
+const PLACES_MAX_PAGES = 20
+
+/** Every place with something on in the feed's window, each once (the sitemap). */
+export async function fetchPlaces(now: Date, cfg: SupabaseRestConfig, fetchImpl: FetchLike = fetch): Promise<{ region: string; slug: string }[]> {
+  const until = new Date(now.getTime() + FEED_WINDOW_DAYS * 86_400_000).toISOString()
+  const found = new Map<string, { region: string; slug: string }>()
+  let after = ''
+  for (let page = 0; page < PLACES_MAX_PAGES; page++) {
+    const query = new URLSearchParams({
+      select: 'id,region,venue', canceled: 'eq.false', and: `(starts_at.gte.${now.toISOString()},starts_at.lt.${until})`,
+      order: 'id.asc', limit: String(PLACES_PAGE), ...(after ? { id: `gt.${after}` } : {}),
+    })
+    const signal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined
+    const res = await fetchImpl(`${cfg.url}/rest/v1/external_sessions?${query}`, {
+      headers: { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}`, Accept: 'application/json' },
+      signal,
+    })
+    if (!res.ok) throw new Error(`PostgREST ${res.status} for external_sessions`)
+    const rows = (await res.json()) as Pick<ExternalSession, 'id' | 'region' | 'venue'>[]
+    for (const r of rows) {
+      const slug = placeSlug(r.venue)
+      if (slug && isFeedRegion(r.region)) found.set(`${r.region}/${slug}`, { region: r.region, slug })
+    }
+    if (rows.length < PLACES_PAGE) break
+    after = rows[rows.length - 1].id
+  }
+  return [...found.values()]
 }
 
 /** The tournament or league, or null when it's gone. */

@@ -73,7 +73,7 @@ export function placePreviewMeta(games: readonly Pick<ExternalSession, 'venue' |
   const titles = [...new Set(games.map(g => g.title.trim()))].slice(0, 3)
   return {
     state: 'upcoming',
-    title: city ? `${venue}, ${city}` : venue,
+    title: `Volleyball at ${city ? `${venue}, ${city}` : venue}`,
     description: `${games.length === 1 ? '1 game' : `${games.length} games`} coming up: ${titles.join(', ')}.`,
     imageAlt: venue,
   }

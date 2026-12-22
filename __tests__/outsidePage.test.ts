@@ -103,7 +103,7 @@ describe('outside game link previews (#395)', () => {
     ]
     const fetchMock = mockPostgrest({ sessions: rows })
     const res = await call({ region: 'houston', place: 'northside-volley' })
-    expect(meta(res.body!, 'og:title')).toBe('The Northside Volley, Houston')
+    expect(meta(res.body!, 'og:title')).toBe('Volleyball at The Northside Volley, Houston')
     expect(meta(res.body!, 'og:description')).toBe('2 games coming up: Open Gym, Coed Net.')
     expect(decodeURIComponent(String(fetchMock.mock.calls[0][0]))).toContain('venue=ilike.*northside*volley*')
     const none = await call({ region: 'nowhere', place: 'northside-volley' })
