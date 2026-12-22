@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { Text } from '../ui/Text'
+import { Text, useScaledFontSize } from '../ui/Text'
 import { FormField } from '../ui/FormField'
 import { BottomSheet } from '../ui/BottomSheet'
 import { DURATION_OPTIONS, TIGHT_TEXT_SCALE, shared, theme } from '../../constants'
@@ -17,6 +17,7 @@ import { hostStyles as styles } from './hostStyles'
 export function WhenSection({ form, setField, onChangeDate, errors, field }: HostWhenSectionProps) {
   const [picking, setPicking] = useState(false)
   const days = dayChoices(form.date)
+  const room = { flexBasis: useScaledFontSize(34, TIGHT_TEXT_SCALE) }
   // Past the five days the chip's number alone doesn't say which month.
   const far = !days.slice(0, -1).some(d => sameDay(d, form.date)) || days[0] > days[1]
   return (
@@ -34,7 +35,7 @@ export function WhenSection({ form, setField, onChangeDate, errors, field }: Hos
                 accessibilityState={{ selected: on }}
                 aria-pressed={on}
                 accessibilityLabel={dayLabel(d, { weekday: 'long', month: 'long', day: 'numeric' })}
-                style={[styles.day, on && styles.on]}
+                style={[styles.day, room, on && styles.on]}
               >
                 <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={[styles.dayName, on && styles.onText]}>{dayLabel(d, { weekday: 'short' })}</Text>
                 <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={[styles.dayNumber, on && styles.onText]}>{d.getDate()}</Text>
