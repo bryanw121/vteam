@@ -58,20 +58,23 @@ export function SectionLabel({ label }: WizardSectionLabelProps) {
 }
 
 /** One field: a FormField card (#708), the host form's. */
-export function Field({ label, children }: WizardFieldProps) {
-  return <FormField label={label}>{children}</FormField>
+export function Field({ label, error, errorTestID, children }: WizardFieldProps) {
+  return <FormField label={label} error={error} errorTestID={errorTestID}>{children}</FormField>
 }
 
 /** A text field inside a Field: the host form's borderless input. */
-export function TextBox({ value, onChangeText, placeholder, multiline, keyboardType, style }: WizardTextBoxProps) {
+export function TextBox({ value, onChangeText, placeholder, multiline, keyboardType, style, onBlur, testID }: WizardTextBoxProps) {
   return (
     <TextInput
       value={value}
       onChangeText={onChangeText}
+      onBlur={onBlur}
+      testID={testID}
       placeholder={placeholder}
       placeholderTextColor={theme.colors.subtext}
       multiline={multiline}
       keyboardType={keyboardType ?? 'default'}
+      inputMode={keyboardType === 'decimal-pad' ? 'decimal' : undefined}
       accessibilityLabel={placeholder}
       style={[shared.formFieldInput, multiline && shared.formFieldInputMultiline, style]}
     />

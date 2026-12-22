@@ -238,6 +238,8 @@ export const JOIN_INTENT_COPY = {
   title: (name: string | null) => (name ? `You're signed in, ${name}` : "You're signed in"),
   question: 'Grab your spot?',
   join: 'Join the game',
+  /** A paid game, like its page's Join button. */
+  joinFor: (price: string) => `Join · ${price}`,
   waitlist: 'Join the waitlist',
   request: 'Request to join',
   waitlistNote: "It's full right now: you'll get a spot if someone drops.",

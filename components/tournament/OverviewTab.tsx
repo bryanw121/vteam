@@ -67,7 +67,7 @@ type Props = {
 }
 
 const PODIUM_COLORS = [theme.colors.medalGold, theme.colors.medalSilver, theme.colors.medalBronze]
-const PODIUM_HEIGHTS = [76, 58, 44]
+const PODIUM_HEIGHTS = [76, 58, 44] // by place: 1st is the tallest
 const MEDALS = ['🥇', '🥈', '🥉']
 const PODIUM_ORDER = [1, 0, 2] // show 2nd left, 1st center, 3rd right
 
@@ -223,15 +223,14 @@ export function OverviewTab(p: Props) {
             <Text style={ts.muted13}>No prizes configured yet.</Text>
           ) : (
             <View style={{ flexDirection: 'row', gap: 8, alignItems: 'flex-end' }}>
-              {prizes.slice(0, 3).map((_, idx) => {
-                const displayIdx = PODIUM_ORDER[idx]
+              {PODIUM_ORDER.map(displayIdx => {
                 const prize = prizes[displayIdx]
                 if (!prize) return null
                 return (
                   <View key={prize.id} style={{ flex: 1, alignItems: 'center' }}>
                     <Text style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.md, color: theme.colors.text, marginBottom: 4 }}>{prize.amount ?? prize.place_label}</Text>
-                    <View style={{
-                      height: PODIUM_HEIGHTS[idx], width: '100%', borderTopLeftRadius: 8, borderTopRightRadius: 8,
+                    <View testID={`prize-step-${displayIdx + 1}`} style={{
+                      height: PODIUM_HEIGHTS[displayIdx], width: '100%', borderTopLeftRadius: 8, borderTopRightRadius: 8,
                       backgroundColor: PODIUM_COLORS[displayIdx], alignItems: 'center', justifyContent: 'flex-start', paddingTop: 8,
                     }}>
                       <Text maxFontSizeMultiplier={TIGHT_TEXT_SCALE} style={{ fontSize: theme.font.emoji.sm }}>{MEDALS[displayIdx]}</Text>

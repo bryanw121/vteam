@@ -6,6 +6,7 @@ import type { AppearanceApplied, AppearancePref } from '../types'
 import { shouldFollowDevice } from '../utils/appearanceFollow'
 import { readAppearancePref, readFollowReloadAt, writeAppearancePref, writeFollowReloadAt } from './appearanceStore'
 import { flush, track } from './analytics'
+import { hasUnsavedForm } from './unsavedForm'
 
 /** Restarts the JS app (the colours are built once per run). Release builds: expo-updates; dev: the dev reload. */
 function restartApp(): boolean {
@@ -34,7 +35,8 @@ const SETTLE_MS = 700
 
 /**
  * "Match device": when the phone switches light/dark while the app is open or in the
- * background, restart in the new scheme once it's in front and nobody is typing (Dec 6 2026).
+ * background, restart in the new scheme once it's in front, nobody is typing (Dec 6 2026)
+ * and no form has unsaved work.
  * Returns the cleanup.
  */
 export function startAppearanceFollow(): () => void {
@@ -51,7 +53,7 @@ export function startAppearanceFollow(): () => void {
         device: Appearance.getColorScheme(),
         startDevice,
         active: AppState.currentState === 'active',
-        typing: Keyboard.isVisible(),
+        typing: Keyboard.isVisible() || hasUnsavedForm(),
         now,
         lastReloadAt: readFollowReloadAt(),
       })

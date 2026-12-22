@@ -6,25 +6,23 @@
  * same rules.
  */
 import { DEFAULT_DURATION_MINUTES, SURFACE_LABELS } from '../constants'
-import { isSurface, parsePrice } from './index'
+import { venueByName } from '../constants/feedRegions'
+import { HOST_FORM_ERRORS } from '../constants/hostFormErrors'
+import { MAX_SERIES_GAMES } from '../constants/events'
+import { isSurface, parsePrice, priceTextProblem } from './index'
+import { nextFullHour } from './datePicker'
 import { parsePrefillDate } from './clubPoll'
 import { generateEventDates } from './recurrence'
 import { parseEventDate } from './eventDate'
 import { fromCityWall, toCityWall } from './cityTime'
-import type { CreateEventForm, HostMoreOptions, EventEditSource, HostFormParams, HostRecurrence, LocationValue, TablesInsert, UserEventTemplate } from '../types'
+import type { CreateEventForm, HostMoreOptions, EventEditSource, HostFormCheck, HostFormParams, HostFormProblem, HostRecurrence, LocationValue, PlaceCoordinates, TablesInsert, UserEventTemplate } from '../types'
 
 /**
- * Now, rounded up to the next 5 minutes: the default start of a new game.
- * The form's `date` is a city-wall Date (#527: its local fields are the game city's clock, so a
- * travelling host's 7:00 PM is 7:00 PM at the court); `formStart` / `eventDates` give instants.
+ * A new game starts at the next full hour at least an hour away, never "now" (a host who changed
+ * nothing posted a game that had started). The form's `date` is a city-wall Date (#527: its local
+ * fields are the game city's clock, so a travelling host's 7:00 PM is 7:00 PM at the court);
+ * `formStart` / `eventDates` give instants.
  */
-export function roundToNearest5(now: Date = new Date()): Date {
-  const d = new Date(now)
-  d.setSeconds(0, 0)
-  d.setMinutes(Math.ceil(d.getMinutes() / 5) * 5) // wall clock: the form's picker value
-  return d
-}
-
 export function emptyForm(now: Date = new Date()): CreateEventForm {
   return {
     title: '',
@@ -32,7 +30,7 @@ export function emptyForm(now: Date = new Date()): CreateEventForm {
     location: '',
     locationLatitude: null,
     locationLongitude: null,
-    date: roundToNearest5(toCityWall(now)),
+    date: nextFullHour(now),
     durationMinutes: DEFAULT_DURATION_MINUTES,
     maxAttendees: null,
     priceText: '',
@@ -73,7 +71,8 @@ export function formFromEvent(data: EventEditSource): CreateEventForm {
     date: toCityWall(parseEventDate(data.event_date)),
     durationMinutes: data.duration_minutes ?? DEFAULT_DURATION_MINUTES,
     maxAttendees: data.max_attendees,
-    priceText: data.price != null ? Number(data.price).toFixed(2) : '',
+    // 0 is free, like no price: "0.00" would open the form as Venmo without an amount.
+    priceText: Number(data.price ?? 0) > 0 ? Number(data.price).toFixed(2) : '',
     venmoHandle: data.venmo_handle ?? '',
     requiresApproval: data.requires_approval ?? false,
     surface: isSurface(data.surface) ? data.surface : null,
@@ -94,11 +93,47 @@ export function eventDates(form: CreateEventForm, recurrence: HostRecurrence): D
   return generateEventDates(form.date, recurrence.enabled, recurrence.days, recurrence.cadence, recurrence.endDate).map(d => fromCityWall(d))
 }
 
-/** Why the form can't be saved as it is, or null. */
-export function hostFormProblem(form: CreateEventForm, recurrence: HostRecurrence): string | null {
-  if (!form.title.trim()) return 'Add a title.'
-  if (eventDates(form, recurrence).length === 0) return 'The recurrence settings produced no valid dates. Check the end date.'
-  return null
+/**
+ * Everything that stops a save, in the order the form shows it: each names its field, which draws
+ * the words and scrolls into view. The start and the place are checked only for a new game: a past
+ * or running game can still be edited, and so can an older one saved without a place.
+ */
+export function hostFormProblems(form: CreateEventForm, recurrence: HostRecurrence, check: HostFormCheck): HostFormProblem[] {
+  const problems: HostFormProblem[] = []
+  const add = (field: HostFormProblem['field'], message: string) => { problems.push({ field, message }) }
+  const isNew = !check.isEdit
+  if (!form.title.trim()) add('title', HOST_FORM_ERRORS.title)
+  // A game without coordinates shows in every city's feed (utils/feedRegion gameInFeedRegion).
+  if (isNew && !form.location.trim()) add('location', HOST_FORM_ERRORS.place)
+  else if (isNew && !hasCoordinates(form)) add('location', HOST_FORM_ERRORS.placeAgain)
+  if (isNew && formStart(form).getTime() <= check.nowMs) add('date', HOST_FORM_ERRORS.past)
+  // Squarespace without a product, or Venmo without an amount, would post a free game.
+  const badPrice = check.payMode === 'venmo' ? priceTextProblem(form.priceText) : null
+  if (badPrice) add('price', badPrice)
+  else if (check.payMode === 'venmo' && parsePrice(form.priceText) === null) add('price', HOST_FORM_ERRORS.venmoPrice)
+  else if (check.payMode === 'squarespace' && !check.hasProduct) add('price', HOST_FORM_ERRORS.product)
+  if (isNew && recurrence.enabled) {
+    const games = eventDates(form, recurrence).length
+    if (games === 0) add('repeat', HOST_FORM_ERRORS.repeatEnd)
+    else if (games > MAX_SERIES_GAMES) add('repeat', HOST_FORM_ERRORS.repeatTooMany)
+  }
+  return problems
+}
+
+function hasCoordinates(form: CreateEventForm): boolean {
+  return form.locationLatitude != null && form.locationLongitude != null
+}
+
+/** The place's name when the form has only that (a template, Book a court): what `useHostPlace` looks up. */
+export function placeToFind(form: CreateEventForm): string | null {
+  return form.location.trim() && !hasCoordinates(form) && !venueByName(form.location) ? form.location : null
+}
+
+/** The form with its place on the map: a listed venue's coordinates, or the ones the host's last game there had (`found`). */
+export function withPlace(form: CreateEventForm, found: PlaceCoordinates | null): CreateEventForm {
+  if (!form.location.trim() || hasCoordinates(form)) return form
+  const at = venueByName(form.location) ?? found
+  return at ? { ...form, locationLatitude: at.latitude, locationLongitude: at.longitude } : form
 }
 
 type EventColumns = Omit<TablesInsert<'events'>, 'event_date' | 'created_by'>
@@ -127,20 +162,25 @@ export function eventColumns(form: CreateEventForm, clubId: string | null): Even
 }
 
 
-/** Up to five distinct venues from the host's latest events (newest first), for the location field's quick picks. */
+/**
+ * Up to five distinct venues from the host's latest events (newest first), for the location field's
+ * quick picks. One saved without coordinates is left out (unless it is a listed venue): a new game
+ * there couldn't be posted.
+ */
 export function recentVenuesFrom(rows: { location: string | null; latitude: number | null; longitude: number | null }[]): LocationValue[] {
   const seen = new Set<string>()
   const unique: LocationValue[] = []
   for (const e of rows) {
-    if (e.location && !seen.has(e.location)) {
+    const at = e.latitude != null && e.longitude != null ? e : venueByName(e.location)
+    if (e.location && at && !seen.has(e.location)) {
       seen.add(e.location)
-      unique.push({ display: e.location, latitude: e.latitude ?? null, longitude: e.longitude ?? null })
+      unique.push({ display: e.location, latitude: at.latitude, longitude: at.longitude })
     }
   }
   return unique.slice(0, 5)
 }
 
-/** A saved template applied to the form: its text and cap; the template has no coordinates, so they clear. */
+/** A saved template applied to the form: its text and cap; the template has no coordinates, so `withPlace` finds them. */
 export function formWithTemplate(form: CreateEventForm, t: Pick<UserEventTemplate, 'title' | 'description' | 'location' | 'max_attendees'>): CreateEventForm {
   return {
     ...form,

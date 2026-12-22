@@ -112,7 +112,7 @@ export function profileInitial(profile: NameParts): string {
   return single ? single.charAt(0).toUpperCase() : '?'
 }
 
-export { sanitizePriceInput, parsePrice, normalizePriceText, formatPrice, formatPriceAmount } from './price'
+export { sanitizePriceInput, parsePrice, priceTextProblem, normalizePriceText, formatPrice, formatPriceAmount } from './price'
 
 export function cleanDate(d: Date) {
   const clean = new Date(d)

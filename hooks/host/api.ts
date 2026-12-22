@@ -1,5 +1,5 @@
 import { supabase } from '../../lib/supabase'
-import type { TablesInsert, Tag } from '../../types'
+import type { PlaceCoordinates, TablesInsert, Tag } from '../../types'
 
 /**
  * The host form's Supabase calls (refactor 2/12, ideas/refactor-plan.md), modeled on
@@ -20,4 +20,20 @@ export async function fetchTags(): Promise<Tag[]> {
   const { data, error } = await supabase.from('tags').select(TAG_SELECT).order('display_order', { ascending: true })
   if (error) throw error
   return (data ?? []) as Tag[]
+}
+
+/** Where the host's last game at this place was, for a template or Book a court, which carry only its name. */
+export async function fetchPlaceUsedBefore(userId: string, location: string): Promise<PlaceCoordinates | null> {
+  const { data, error } = await supabase
+    .from('events')
+    .select('latitude, longitude')
+    .eq('created_by', userId)
+    .eq('location', location)
+    .not('latitude', 'is', null)
+    .not('longitude', 'is', null)
+    .order('event_date', { ascending: false })
+    .limit(1)
+  if (error) throw error
+  const row = data?.[0]
+  return row && row.latitude != null && row.longitude != null ? { latitude: row.latitude, longitude: row.longitude } : null
 }

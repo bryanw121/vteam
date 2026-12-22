@@ -57,10 +57,22 @@ describe('generateEventDates', () => {
     ])
   })
 
-  it('includes an event that lands exactly on the end date and excludes one a minute later', () => {
+  it('the end date is a day: a game on it counts whatever the time, the day after never', () => {
     const start = local(2026, 3, 6)
-    expect(generateEventDates(start, true, [], 'weekly', local(2026, 3, 13, 19, 0))).toHaveLength(2)
-    expect(generateEventDates(start, true, [], 'weekly', local(2026, 3, 13, 18, 59))).toHaveLength(1)
+    for (const end of [local(2026, 3, 13, 0, 0), local(2026, 3, 13, 18, 59), local(2026, 3, 13, 19, 0), local(2026, 3, 13, 23, 59)]) {
+      expect(generateEventDates(start, true, [], 'weekly', end)).toHaveLength(2)
+      expect(generateEventDates(start, true, [], 'monthly', local(2026, 4, 6, end.getHours()))).toHaveLength(2)
+    }
+    expect(generateEventDates(start, true, [], 'weekly', local(2026, 3, 12, 23, 59))).toHaveLength(1)
+  })
+
+  it('monthly from the 31st uses a shorter month\'s last day and comes back to the 31st', () => {
+    const dates = generateEventDates(local(2026, 1, 31), true, [], 'monthly', local(2026, 5, 31))
+    expect(dates.map(fmt)).toEqual(['2026-01-31 19:00', '2026-02-28 19:00', '2026-03-31 19:00', '2026-04-30 19:00', '2026-05-31 19:00'])
+  })
+
+  it('a start with seconds still counts', () => {
+    expect(generateEventDates(new Date(2026, 2, 6, 19, 0, 42), true, [], 'weekly', local(2026, 3, 13))).toHaveLength(2)
   })
 
   it('an end date before the start produces nothing', () => {

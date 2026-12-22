@@ -38,6 +38,12 @@ export const CHEER_TYPES: CheerTypeConfig[] = [
 
 // ─── Recurrence ───────────────────────────────────────────────────────────────
 
+/** The type a new game starts as (a `tags` name). */
+export const DEFAULT_GAME_TYPE = 'Open Play'
+
+/** Most games one Repeat can post; `save_event` refuses more. */
+export const MAX_SERIES_GAMES = 52
+
 export type RecurrenceCadence = 'weekly' | 'biweekly' | 'monthly'
 
 export const DAY_LABELS_SHORT = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'] as const

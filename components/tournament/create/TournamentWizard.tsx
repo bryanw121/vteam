@@ -3,16 +3,19 @@ import { View, TouchableOpacity, KeyboardAvoidingView, Platform } from 'react-na
 import { useRouter, Stack } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text } from '../../ui/Text'
-import { BackButton, FormHeader, ScreenHeader, ScreenState } from '../../ui'
+import { BackButton, ConfirmDialog, FormHeader, ScreenHeader, ScreenState } from '../../ui'
 import { useSession } from '../../../contexts/session'
 import { shared, theme } from '../../../constants'
 import { FORM_COPY } from '../../../constants/copy'
 import { routes } from '../../../utils/routes'
 import { toast } from '../../../lib/toast'
-import { TOURNAMENT_STEP_LABELS, firstInvalidStep } from '../../../utils/tournamentDraft'
+import { TOURNAMENT_STEP_LABELS } from '../../../utils/tournamentDraft'
 import { useTournamentDraft } from '../../../hooks/tournament/useTournamentDraft'
 import { useSaveTournament, useUpdateTournament } from '../../../hooks/tournament/useSaveTournament'
 import { useTournamentEdit } from '../../../hooks/tournament/useTournamentEdit'
+import { useFieldScroll } from '../../../hooks/useFieldScroll'
+import { useLeaveForm } from '../../../hooks/useLeaveForm'
+import { DISCARD_COPY } from '../../../constants/formCopy'
 import { TOURNAMENT_FORM_COPY, tournamentSavedMessage } from '../../../constants/tournamentCopy'
 import { StepIndicator } from './CreateBits'
 import { BasicsStep } from './BasicsStep'
@@ -20,7 +23,7 @@ import { FormatStep } from './FormatStep'
 import { RegistrationStep } from './RegistrationStep'
 import { RulesStep } from './RulesStep'
 import { PreviewStep } from './PreviewStep'
-import type { TournamentSaveStatus, TournamentWizardProps } from '../../../types'
+import type { TournamentFormField, TournamentFormProblem, TournamentSaveStatus, TournamentWizardProps } from '../../../types'
 import { navigateBack } from '../../../lib/backNav'
 
 /**
@@ -35,19 +38,27 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
   const { userId } = useSession()
   const edit = useTournamentEdit(editId, userId)
   const wizard = useTournamentDraft(userId, edit.seed)
-  const { draft, update, step, isLastStep, goNext, clubs } = wizard
+  const { draft, update, step, isLastStep, errors, clubs } = wizard
+  const scroll = useFieldScroll<TournamentFormField>()
   const save = useSaveTournament()
   const saveEdit = useUpdateTournament(editId ?? '')
   const [newHostId, setNewHostId] = useState<string | null>(null)
 
-  function goBack() {
-    if (wizard.goBack()) return
-    navigateBack(router, routes.app())
+  // On step 1, leaving; on a later one, Back (Android's too) is the step before.
+  const { back: goBack, asking, keep, discard } = useLeaveForm({
+    changed: wizard.changed || newHostId !== null,
+    step: wizard.goBack,
+    leave: () => navigateBack(router, editId ? routes.tournament(editId) : routes.app()),
+  })
+
+  /** Takes the organizer to what stops them; true when there is something. */
+  function stopped(problem: TournamentFormProblem | null): boolean {
+    if (problem) scroll.show(problem.field, problem.message)
+    return !!problem
   }
 
   async function handleSave(status: TournamentSaveStatus) {
-    const invalid = firstInvalidStep(draft)
-    if (invalid) { toast.show({ title: 'Missing info', message: invalid.message, variant: 'warning' }); return }
+    if (stopped(wizard.checkAll())) return
     if (!userId) { toast.show({ title: 'Sign in required', message: 'Sign in to create a tournament.', variant: 'info' }); return }
     // A failed save toasts from the hook and leaves nothing written.
     const id = await save.mutate({ draft, status })
@@ -56,8 +67,7 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
 
   async function handleSaveEdit() {
     if (!editId) return
-    const invalid = firstInvalidStep(draft)
-    if (invalid) { toast.show({ title: 'Missing info', message: invalid.message, variant: 'warning' }); return }
+    if (stopped(wizard.checkAll())) return
     const told = await saveEdit.mutate({ id: editId, draft, newHostId })
     if (told === undefined) return
     toast.show({ message: tournamentSavedMessage(told), variant: 'success' })
@@ -113,6 +123,8 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
           draft={draft}
           update={update}
           heading={heading}
+          errors={errors}
+          scroll={scroll}
           clubs={clubs}
           clubsLoading={wizard.clubsLoading}
           clubsError={wizard.clubsError}
@@ -120,7 +132,7 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
         />
       )}
       {step === 1 && <FormatStep draft={draft} update={update} heading={heading} />}
-      {step === 2 && <RegistrationStep draft={draft} update={update} heading={heading} />}
+      {step === 2 && <RegistrationStep draft={draft} update={update} heading={heading} errors={errors} scroll={scroll} />}
       {step === 3 && <RulesStep draft={draft} update={update} heading={heading} />}
       {step === 4 && (
         <PreviewStep
@@ -150,7 +162,7 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
             <Text style={{ fontFamily: theme.fonts.bodyMedium, fontSize: theme.font.size.lgs, color: theme.colors.text }}>Back</Text>
           </TouchableOpacity>
           <TouchableOpacity
-            onPress={goNext}
+            onPress={() => stopped(wizard.goNext())}
             testID="tournament-wizard-continue"
             style={{ flex: 2, padding: 14, borderRadius: theme.radius.full, backgroundColor: theme.colors.primary, alignItems: 'center' }}
           >
@@ -158,6 +170,16 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
           </TouchableOpacity>
         </View>
       )}
+      <ConfirmDialog
+        visible={asking}
+        title={editId ? DISCARD_COPY.changes : DISCARD_COPY.tournament}
+        confirmLabel={DISCARD_COPY.confirm}
+        cancelLabel={DISCARD_COPY.keep}
+        destructive
+        onConfirm={discard}
+        onCancel={keep}
+        testIDPrefix="tournament-discard"
+      />
     </KeyboardAvoidingView>
   )
 }

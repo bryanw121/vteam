@@ -5,7 +5,7 @@ import { Text, TextInput } from '../ui/Text'
 import { BottomSheet, Chip } from '../ui'
 import { DatePickerField } from '../DatePickerField'
 import { shared, theme } from '../../constants'
-import { EVENT_TIME_ZONE } from '../../constants/time'
+import { cityTimeZone, fromCityWall } from '../../utils/cityTime'
 import { useClubPollActions } from '../../hooks/useClubPollActions'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
@@ -53,12 +53,14 @@ export function PollComposerSheet({ visible, clubId, onClose, onCreated }: PollC
   async function submit() {
     const now = Date.now()
     const closesAt = closeHours ? new Date(now + closeHours * 3_600_000) : null
-    const why = pollDraftProblem(question, kind, options, closesAt, now)
+    // The picker holds the city's clock, like a game's start: 7:00 PM typed anywhere is 7:00 PM at the court.
+    const picked = options.map(o => (o.startsAt ? { ...o, startsAt: fromCityWall(o.startsAt) } : o))
+    const why = pollDraftProblem(question, kind, picked, closesAt, now)
     if (why) { setProblem(why); return }
     setProblem(null)
     const id = await createPoll({
       clubId, question, kind, multi, closesAt, notify,
-      options: pollOptionsPayload(kind, options, EVENT_TIME_ZONE),
+      options: pollOptionsPayload(kind, picked, cityTimeZone()),
     })
     if (!id) { setProblem("Couldn't post the poll. Check your connection and try again."); return }
     reset()

@@ -88,6 +88,21 @@ describe('native: a newer update is applied when the app comes back', () => {
     stop()
   })
 
+  it('never reloads over a half-filled form with the keyboard down (Dec 21 2026)', async () => {
+    let form: typeof import('../lib/unsavedForm') | undefined
+    let build: typeof import('../lib/staleBuild') | undefined
+    jest.isolateModules(() => { form = require('../lib/unsavedForm'); build = require('../lib/staleBuild') })
+    const stop = build!.startStaleBuildWatch()
+    form!.setUnsavedForm('host', true)
+    await awayFor(11 * MIN)
+    expect(mockUpdates.reloadAsync).not.toHaveBeenCalled()
+    // Saved or discarded: the next return may restart.
+    form!.setUnsavedForm('host', false)
+    await awayFor(11 * MIN)
+    expect(mockUpdates.reloadAsync).toHaveBeenCalledTimes(1)
+    stop()
+  })
+
   it('measures only the latest trip to the background, never time since launch', async () => {
     const stop = load().startStaleBuildWatch()
     // 20 minutes in use, a system dialog (inactive), then a 1-minute trip away

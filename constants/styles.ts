@@ -181,6 +181,10 @@ export const shared = StyleSheet.create({
   pickerRow:     { flexDirection: 'row', alignItems: 'center' },
   pickerItem:    { alignItems: 'flex-start', gap: spacing.xs },
   pickerLabel:   { fontSize: font.size.xs, fontWeight: font.weight.medium, color: colors.subtext },
+  /** Android's date and time buttons, and an unset date on iPhone. */
+  pickerButton:  { minHeight: 44, justifyContent: 'center', gap: spacing.xs },
+  pickerValue:   { fontFamily: theme.fonts.bodyMedium, fontSize: font.size.lgs, color: colors.text },
+  pickerPlaceholder: { fontFamily: theme.fonts.bodyMedium, fontSize: font.size.lgs, color: colors.primaryText },
   pickerDivider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
 
   // ─── Stepper (create event) ───────────────────────────────

@@ -28,6 +28,10 @@ export const LAZY_ONLY = [
   'react-native-gesture-handler',
   '@egjs/hammerjs',
   'react-virtuoso',
+  // Browsers have URL: only the phone apps load it (lib/urlPolyfill.ts, Dec 21 2026).
+  'react-native-url-polyfill',
+  'whatwg-url-without-unicode',
+  'buffer',
 ]
 
 /** node_modules package of a source path, or null for app code. */

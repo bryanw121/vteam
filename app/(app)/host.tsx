@@ -21,7 +21,7 @@ import { ClubSection } from '../../components/host/ClubSection'
 import { SaveTemplateSection } from '../../components/host/SaveTemplateSection'
 import { HostSubmitButton } from '../../components/host/HostSubmitButton'
 import { ScreenState } from '../../components/ui'
-import { BackButton, FormHeader } from '../../components/ui'
+import { BackButton, ConfirmDialog, FormHeader } from '../../components/ui'
 import { shared, theme, GENERIC_ERROR_MESSAGE, HOST_SAVE_FAILED_MESSAGE } from '../../constants'
 import { routes } from '../../utils/routes'
 import { useSession } from '../../contexts/session'
@@ -30,21 +30,26 @@ import { useHostForm } from '../../hooks/host/useHostForm'
 import { useHostBringList } from '../../hooks/host/useHostBringList'
 import { useSaveEvent } from '../../hooks/host/useSaveEvent'
 import { useHostPayLink } from '../../hooks/host/useHostPayLink'
+import { useHostPlace } from '../../hooks/host/useHostPlace'
+import { useFieldScroll } from '../../hooks/useFieldScroll'
+import { useLeaveForm } from '../../hooks/useLeaveForm'
 import { PAY_FORM_COPY } from '../../constants/payHostCopy'
-import { eventDates, formWithTemplate, moreOptionsChanged, moreOptionsSummary, titleForSave } from '../../utils/hostForm'
+import { eventDates, formWithTemplate, hostFormProblems, moreOptionsChanged, moreOptionsSummary, titleForSave } from '../../utils/hostForm'
 import { draftsFromTemplate, templateBringItems } from '../../utils/bringList'
 import { defaultRecurrenceEndDate } from '../../utils/recurrence'
-import type { HostSaveOutcome, UserEventTemplate } from '../../types'
+import type { HostFormField, HostSaveOutcome, UserEventTemplate } from '../../types'
 import { navigateBack } from '../../lib/backNav'
 import { PollVotersSection } from '../../components/host/PollVotersSection'
 import { usePollVoters } from '../../hooks/host/usePollVoters'
 import { linkPollGame } from '../../hooks/club/api'
 import { FORM_COPY, POLL_GAME_COPY } from '../../constants/copy'
+import { DISCARD_COPY } from '../../constants/formCopy'
+import { DEFAULT_GAME_TYPE, MAX_SERIES_GAMES } from '../../constants/events'
 
 /**
  * Create or edit an event (#188): composition only. The form's state and edit
  * loading are in useHostForm, its reads in useHostContext, What to bring in
- * useHostBringList, the save (one save_event transaction) in useSaveEvent,
+ * useHostBringList, the place's coordinates in useHostPlace, the save (one save_event transaction) in useSaveEvent,
  * the pure rules in utils/hostForm and each card in components/host.
  */
 export default function HostEventScreen() {
@@ -65,12 +70,15 @@ export default function HostEventScreen() {
 
   const [view, setView] = useState<'form' | 'templates'>(modeParam === 'templates' ? 'templates' : 'form')
   // A club poll's winning time (#175) or Book a court opens Host with fields filled in (formFromParams).
+  const { tags: availableTags, tagsLoading, ownedClubs, recentVenues, templatesQuery, refetchAll } = useHostContext(userId, view === 'templates')
   const {
     seed, form, setForm, setField, recurrence, setRecurrence, selectedTagIds, setSelectedTagIds, toggleTag,
-    selectedClubId, setSelectedClubId, editState, loadEdit, reloadEdit, reset,
-  } = useHostForm({ editId, params: { maxAttendees, location, surface, date, title }, clubIdParam: clubFromLink, userId, sessionLoading })
+    selectedClubId, setSelectedClubId, editState, loadEdit, reloadEdit, reset, changed,
+  } = useHostForm({ editId, params: { maxAttendees, location, surface, date, title }, clubIdParam: clubFromLink, userId, sessionLoading,
+    defaultTagId: availableTags.find(t => t.category === 'event_type' && t.name === DEFAULT_GAME_TYPE)?.id ?? null,
+  })
+  const placed = useHostPlace(form, userId, isEdit)
   const bring = useHostBringList(editId, userId)
-  const { tags: availableTags, tagsLoading, ownedClubs, recentVenues, templatesQuery, refetchAll } = useHostContext(userId, view === 'templates')
   const saveMutation = useSaveEvent()
   // How players pay (#448): Free, a product on the host's Squarespace store, or Venmo.
   const pay = useHostPayLink(editId ?? null, text => setField('priceText', text), form.priceText)
@@ -90,7 +98,7 @@ export default function HostEventScreen() {
 
   // A blank title saves as the game type's name ("Open Play"), so a host can publish with just the basics.
   const typeName = availableTags.find(t => t.category === 'event_type' && selectedTagIds.includes(t.id))?.name ?? null
-  const saveForm = { ...form, title: titleForSave(form.title, typeName) }
+  const saveForm = { ...placed, title: titleForSave(form.title, typeName) }
   const moreOptions = {
     surface: form.surface,
     skillNames: availableTags.filter(t => t.category !== 'event_type' && selectedTagIds.includes(t.id)).map(t => t.name),
@@ -102,6 +110,21 @@ export default function HostEventScreen() {
     saveAsTemplate,
   }
   const moreOpen = moreOpened ?? moreOptionsChanged(moreOptions)
+
+  // What stops the save: shown at the fields once the host has tried to publish, then kept up to
+  // date as they fix them.
+  const [tried, setTried] = useState(false)
+  const problems = tried ? findProblems() : []
+  const errors = Object.fromEntries(problems.map(p => [p.field, p.message])) as Partial<Record<HostFormField, string>>
+  const fields = useFieldScroll<HostFormField>()
+  function findProblems() {
+    return hostFormProblems(saveForm, recurrence, { isEdit, nowMs: Date.now(), payMode: pay.mode, hasProduct: !!pay.link })
+  }
+
+  const leaving = useLeaveForm({
+    changed: changed || pay.changed || bring.changedSinceSaved() || saveAsTemplate,
+    leave: goBack,
+  })
 
   // Only the edit row gates the form: tags, clubs and venues fill in when they land.
   const initialLoading = editState === 'loading' || (isEdit && sessionLoading && !seed)
@@ -137,9 +160,12 @@ export default function HostEventScreen() {
   }
 
   async function handleSubmit() {
-    if (!userId || !saveForm.title) return
-    if (!isEdit && eventDates(form, recurrence).length === 0) {
-      toast.show({ title: "Couldn't create these games", message: 'The repeat settings give no dates. Check the end date.', variant: 'error' })
+    if (!userId) return
+    const found = findProblems()
+    setTried(true)
+    if (found.length > 0) {
+      if (found[0].field === 'repeat') setMoreOpened(true)
+      fields.show(found[0].field, found[0].message)
       return
     }
     setLoading(true)
@@ -201,6 +227,7 @@ export default function HostEventScreen() {
       }
 
       showResult('saved', ids.length > 1 ? `${ids.length} games created` : 'Game created', told > 0 ? POLL_GAME_COPY.told(told) : undefined)
+      setTried(false)
       reset()
       bring.reset()
       pay.reset()
@@ -212,6 +239,7 @@ export default function HostEventScreen() {
   }
 
   const eventCount = recurrence.enabled ? eventDates(form, recurrence).length : 1
+  const publishLabel = eventCount > 1 && eventCount <= MAX_SERIES_GAMES ? `Publish ${eventCount} games` : 'Publish game'
 
   // ── Templates view ────────────────────────────────────────────────────────
   if (view === 'templates') {
@@ -243,7 +271,7 @@ export default function HostEventScreen() {
   const backHeaderOptions = {
     title: '',
     headerLeft: () => (
-      <BackButton onPress={goBack} testID="host-back" />
+      <BackButton onPress={leaving.back} testID="host-back" />
     ),
   }
 
@@ -261,6 +289,7 @@ export default function HostEventScreen() {
       <Stack.Screen options={backHeaderOptions} />
 
       <ScrollView
+        ref={fields.scrollRef}
         style={shared.screen}
         contentContainerStyle={[shared.scrollContent, { paddingBottom: 48 }]}
         automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
@@ -275,6 +304,8 @@ export default function HostEventScreen() {
         <BasicsSection
           form={form}
           setField={setField}
+          errors={errors}
+          field={fields.field}
           userId={userId}
           recentVenues={recentVenues}
           titlePlaceholder={typeName ?? undefined}
@@ -287,7 +318,7 @@ export default function HostEventScreen() {
         {pollOptionId ? (
           <PollVotersSection voters={pollVoters.voters} optionLabel={pollVoters.label} enabled={tellVoters} onToggle={setTellVoters} />
         ) : null}
-        <PriceSection form={form} setField={setField} pay={pay} />
+        <PriceSection form={form} setField={setField} pay={pay} errors={errors} field={fields.field} />
         <MoreOptionsSection open={moreOpen} onToggle={() => setMoreOpened(!moreOpen)} summary={moreOptionsSummary(moreOptions)}>
           <SurfaceSection form={form} setField={setField} />
           <SkillLevelSection tags={availableTags} selectedTagIds={selectedTagIds} onToggleTag={toggleTag} />
@@ -301,7 +332,7 @@ export default function HostEventScreen() {
             labelStyle={shared.formFieldLabel}
           />
           <ApprovalSection value={form.requiresApproval} onChange={v => setField('requiresApproval', v)} />
-          {!isEdit && <RepeatSection recurrence={recurrence} onChange={setRecurrence} eventCount={eventCount} />}
+          {!isEdit && <RepeatSection recurrence={recurrence} onChange={setRecurrence} eventCount={eventCount} errors={errors} field={fields.field} />}
           <ClubSection clubs={ownedClubs} selectedClubId={selectedClubId} onSelect={setSelectedClubId} />
           {!isEdit && (
             <SaveTemplateSection
@@ -316,11 +347,21 @@ export default function HostEventScreen() {
 
         <HostSubmitButton
           onPress={handleSubmit}
-          disabled={!saveForm.title || !userId}
+          disabled={!userId}
           busy={loading}
-          label={isEdit ? 'Save changes' : (eventCount > 1 ? `Publish ${eventCount} games` : 'Publish game')}
+          label={isEdit ? 'Save changes' : publishLabel}
         />
       </ScrollView>
+      <ConfirmDialog
+        visible={leaving.asking}
+        title={isEdit ? DISCARD_COPY.changes : DISCARD_COPY.game}
+        confirmLabel={DISCARD_COPY.confirm}
+        cancelLabel={DISCARD_COPY.keep}
+        destructive
+        onConfirm={leaving.discard}
+        onCancel={leaving.keep}
+        testIDPrefix="host-discard"
+      />
     </>
   )
 }

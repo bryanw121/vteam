@@ -60,6 +60,7 @@ export function EventDialogs(p: Props) {
           title={p.event.title}
           when={p.joinIntent.when}
           spotsLeft={p.status.spotsLeft}
+          price={p.event.price && p.event.price > 0 ? p.event.price : null}
           joining={p.attendance.joining}
           onJoin={() => { void p.joinIntent.confirm() }}
           onNotNow={p.joinIntent.dismiss}

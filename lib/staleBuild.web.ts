@@ -1,5 +1,6 @@
 import { currentScreen, flush, track } from './analytics'
 import { ANALYTICS_EVENTS } from '../constants/analytics'
+import { hasUnsavedForm } from './unsavedForm'
 import {
   buildRelation,
   chunkErrorAction,
@@ -116,7 +117,7 @@ export function startStaleBuildWatch(): () => void {
       const reload = shouldReloadOnResume({
         hiddenMs,
         relation: buildRelation(RUNNING, served.sha),
-        typing: isTyping(),
+        typing: isTyping() || hasUnsavedForm(),
         allowed: reloadAllowed(readMark()?.at ?? null, Date.now()),
       })
       if (reload) void reloadInto('resume')
