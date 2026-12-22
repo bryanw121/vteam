@@ -7,6 +7,7 @@ import { CHAT_GAME_SELECT, EVENT_DETAIL_COLUMNS, EVENT_PREVIEW_COLUMNS } from '.
 // link. Every read of `events` filters `cancelled_at`, or is here with the reason it doesn't.
 const ROOT = join(__dirname, '..')
 const REVIEWED: Record<string, string> = {
+  'hooks/host/api.ts': 'the coordinates of a place from the last game hosted there; cancelled or not, the place is the same',
   'hooks/event/api.ts': 'one game by its link: the page says it was cancelled',
   'api/_lib/eventPreview.ts': 'the link preview of one game: it says Cancelled',
   'hooks/event/offline/api.ts': "one player's own games by id: the page says it was cancelled",

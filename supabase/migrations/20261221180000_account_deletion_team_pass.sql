@@ -57,6 +57,10 @@ begin
     from public.event_payment_holds h, public.events e
    where h.user_id = OLD.id and a.pass_hold_id = h.id and e.id = h.event_id
      and (e.event_date <= (now() at time zone 'utc') or e.cancelled_at is not null);
+  -- Then the passes themselves, here rather than by the profile's cascade: that one clears a teammate's
+  -- added_by and removes the pass in an order that depends on when each key was made, and could leave
+  -- the teammate's row pointing at a pass already gone, which failed the whole deletion.
+  delete from public.event_payment_holds where user_id = OLD.id;
   return OLD;
 end;
 $$;
