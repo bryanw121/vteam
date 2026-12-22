@@ -727,7 +727,7 @@ cases:
     priority: P1
     steps: [DM header ⋯ → Report player (also silence); Settings → Silenced → lift]
     expect: [Report saved; silenced player's messages hidden; lifting restores]
-    auto: [int:chat.int.spec.ts, int:account.int.spec.ts, jest:reports.test.tsx]
+    auto: [int:chat.int.spec.ts, int:account.int.spec.ts, jest:reports.test.tsx, jest:sheetData.test.tsx]
     route: /settings/silenced
     manual: [mweb]
 

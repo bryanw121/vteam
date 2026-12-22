@@ -1,57 +1,8 @@
-import React from 'react'
 import fs from 'fs'
 import path from 'path'
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react-native'
-jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }) }))
-
-const mockRpc = jest.fn()
-jest.mock('../lib/supabase', () => ({ supabase: { rpc: (...a: unknown[]) => mockRpc(...a) } }))
-const mockToastError = jest.fn()
-jest.mock('../lib/toast', () => ({ toast: { error: (...a: unknown[]) => mockToastError(...a), show: jest.fn() } }))
-
-import { ReportSheet } from '../components/ReportSheet'
 import { reportDueLabel } from '../utils/reports'
-import { REPORT_REASONS } from '../constants/reports'
 
-const target = { id: 'u-2', name: 'Ana Ruiz' }
-
-beforeEach(() => { mockRpc.mockReset(); mockToastError.mockReset() })
-
-describe('ReportSheet (#243)', () => {
-  it('needs a reason, then sends report_user with the context and details', async () => {
-    mockRpc.mockResolvedValue({ data: 'r-1', error: null })
-    render(<ReportSheet visible onDismiss={jest.fn()} target={target} kind="dm" contextId="c-1" />)
-    fireEvent.press(screen.getByTestId('report-send'))
-    expect(mockRpc).not.toHaveBeenCalled()
-    fireEvent.press(screen.getByTestId('report-reason-harassment'))
-    fireEvent.changeText(screen.getByTestId('report-details'), '  kept messaging after I said stop  ')
-    await act(async () => { fireEvent.press(screen.getByTestId('report-send')) })
-    expect(mockRpc).toHaveBeenCalledWith('report_user', {
-      p_target: 'u-2', p_kind: 'dm', p_context_id: 'c-1', p_reason: 'harassment', p_details: 'kept messaging after I said stop',
-    })
-    await waitFor(() => expect(screen.getByTestId('report-sent')).toBeTruthy())
-    expect(screen.getByText(/won't know who reported them/)).toBeTruthy()
-  })
-
-  it('blocks too when asked', async () => {
-    mockRpc.mockResolvedValue({ data: 'r-1', error: null })
-    const onSilence = jest.fn()
-    render(<ReportSheet visible onDismiss={jest.fn()} target={target} kind="dm" offerSilence silenceByDefault onSilence={onSilence} />)
-    expect(screen.getByText('Also block Ana')).toBeTruthy()
-    fireEvent.press(screen.getByTestId(`report-reason-${REPORT_REASONS[0].key}`))
-    await act(async () => { fireEvent.press(screen.getByTestId('report-send')) })
-    expect(onSilence).toHaveBeenCalled()
-  })
-
-  it('shows an error and stays open when the report fails', async () => {
-    mockRpc.mockResolvedValue({ data: null, error: { message: 'You already reported this.', code: 'P0001' } })
-    render(<ReportSheet visible onDismiss={jest.fn()} target={target} kind="profile" />)
-    fireEvent.press(screen.getByTestId('report-reason-spam'))
-    await act(async () => { fireEvent.press(screen.getByTestId('report-send')) })
-    expect(mockToastError).toHaveBeenCalled()
-    expect(screen.queryByTestId('report-sent')).toBeNull()
-  })
-})
+// The sheet itself (what it sends, blocking, failures) is pinned in sheetData.test.tsx.
 
 describe('reportDueLabel', () => {
   const created = '2026-11-12T00:00:00Z'
