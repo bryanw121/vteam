@@ -17,7 +17,7 @@ import { test, expect, type Page } from '@playwright/test'
 import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 import { E2E_BASE_URL as BASE_URL, E2E_RUN_TAG, STALE_FIXTURE_HOURS, SUPABASE_ANON_KEY, SUPABASE_URL } from './env'
 import { signInE2eClient } from './eventsFixtures'
-import { gotoReady, withNetworkRetry } from './retry'
+import { gotoReady, withNetworkRetry, withSetupRetry } from './retry'
 import type { BringItem } from '../types'
 
 const PREFIX = `[e2e-bring ${E2E_RUN_TAG}]`
@@ -55,7 +55,7 @@ async function rsvp() {
 
 test.beforeAll(async () => {
   ;({ supabase: client, userId: myId } = await signInE2eClient())
-  await withNetworkRetry(async () => {
+  await withSetupRetry(async () => {
     await deleteFixtures(client, myId)
     const ev = await client.from('events').insert({
       title: TITLE,
@@ -75,7 +75,7 @@ test.beforeAll(async () => {
 
 test.afterAll(async () => {
   try {
-    await withNetworkRetry(() => deleteFixtures(client, myId), { label: 'clean bring-list events' })
+    await withSetupRetry(() => deleteFixtures(client, myId), { label: 'clean bring-list events' })
   } finally {
     await client?.auth.signOut({ scope: 'local' })
   }

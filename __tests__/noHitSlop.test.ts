@@ -33,7 +33,6 @@ const LEFT: Record<string, number> = {
   'components/event/JoinFooter.tsx': 1,
   'components/event/people/RosterCard.tsx': 1,
   'components/event/people/WaitlistList.tsx': 1,
-  'components/events/CalendarPagers.tsx': 2,
   'components/events/FeedCity.tsx': 1,
   'components/events/FeedFilterSheet.tsx': 1,
   'components/events/FeedHiding.tsx': 3,

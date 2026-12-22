@@ -17,6 +17,17 @@ export function isNetworkFlake(error: unknown): boolean {
   return FLAKE.test(msg)
 }
 
+/**
+ * A request beta gave up on while it stalled (Dec 21 2026): the statement ran out of time, or the
+ * connection was left in a failed transaction and refused whatever came next. Either way nothing was saved.
+ */
+const STALL = /current transaction is aborted|canceling statement due to (statement|lock) timeout|\b(25P02|57014|55P03)\b/i
+
+/** True when a fixture's step failed because the shared test server stalled, not because of what it asked. */
+export function isServerStall(error: unknown): boolean {
+  return STALL.test(error instanceof Error ? error.message : String(error))
+}
+
 type RetryOptions = { attempts?: number; delayMs?: number; label?: string }
 
 /**
@@ -24,13 +35,25 @@ type RetryOptions = { attempts?: number; delayMs?: number; label?: string }
  * flake (Supabase calls from fixtures and API tests). Supabase-js returns
  * `{ error }` instead of throwing: throw it inside `fn` to opt in.
  */
-export async function withNetworkRetry<T>(fn: () => Promise<T>, { attempts = 3, delayMs = 1000, label = 'request' }: RetryOptions = {}): Promise<T> {
+export async function withNetworkRetry<T>(fn: () => Promise<T>, options: RetryOptions = {}): Promise<T> {
+  return retrying(fn, isNetworkFlake, options)
+}
+
+/**
+ * For fixtures only, seeding and cleaning up, never around what a test checks: also waits out a stalled
+ * beta (`isServerStall`), for up to about 30 s. `fn` runs again from the top, so it clears its own rows first.
+ */
+export async function withSetupRetry<T>(fn: () => Promise<T>, options: RetryOptions = {}): Promise<T> {
+  return retrying(fn, e => isNetworkFlake(e) || isServerStall(e), { attempts: 4, delayMs: 5000, ...options })
+}
+
+async function retrying<T>(fn: () => Promise<T>, retryable: (error: unknown) => boolean, { attempts = 3, delayMs = 1000, label = 'request' }: RetryOptions): Promise<T> {
   for (let attempt = 1; ; attempt++) {
     try {
       return await fn()
     } catch (error) {
-      if (attempt >= attempts || !isNetworkFlake(error)) throw error
-      console.warn(`[e2e retry] ${label}: network flake on attempt ${attempt}/${attempts}, retrying: ${error instanceof Error ? error.message : error}`)
+      if (attempt >= attempts || !retryable(error)) throw error
+      console.warn(`[e2e retry] ${label}: server or network trouble on attempt ${attempt}/${attempts}, retrying: ${error instanceof Error ? error.message : error}`)
       await new Promise(r => setTimeout(r, delayMs * attempt))
     }
   }

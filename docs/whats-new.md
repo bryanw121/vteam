@@ -10,6 +10,7 @@ What's new to try:
 - The keyboard no longer covers what you're typing, or the Add button when you bring a +1.
 - Search results and Invite buttons work on the first tap.
 - Notifications off on your phone? Settings now says so and takes you there.
+- Events opens faster on the web when there are lots of games, and a link to a day opens right at that day.
 - Chat on a computer: all your chats on the left, the open one in the middle.
 - Outside games show how far away they are and what they cost as their own tags, easier to read at a glance.
 - No signal at the gym? Your games and tournaments still open, marked with how old the copy is. Buttons that need a connection say so, and what you typed stays in view.

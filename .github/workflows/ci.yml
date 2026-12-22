@@ -487,20 +487,6 @@ jobs:
       - name: Keep-mounted check (sheets close whole, screens stay put)
         if: success() || failure()
         run: node scripts/shots/keep-mounted-flow.mjs --dist dist-mock --out a11y-report/keep-mounted
-      # The app's own Back lands on the screen the player came from (Nov 28 2026: desktop Back from
-      # every Settings page went to Events); phone and desktop, every Profile menu row and the main trips.
-      - name: Back check (in-app Back returns where you came from)
-        if: success() || failure()
-        run: node scripts/shots/back-flow.mjs --dist dist-mock --out a11y-report/back
-      - name: Alignment check (sibling screens put the same thing at the same height)
-        if: success() || failure()
-        run: node scripts/shots/alignment-flow.mjs --dist dist-mock --out a11y-report/alignment
-      # The same kind of thing looks the same on every screen (#377): Back size, page titles,
-      # Outfit everywhere, font tokens, 44-pt targets on phones; counts above
-      # ui-consistency-baseline.json fail, and the baseline only shrinks (npm run ui:baseline).
-      - name: UI consistency check
-        if: success() || failure()
-        run: node scripts/shots/ui-consistency-flow.mjs --dist dist-mock --out a11y-report/ui-consistency --strict
       - name: Crash recovery browser check
         if: success() || failure()
         run: node scripts/shots/crash-recovery-flow.mjs --dist dist-mock --out a11y-report/crash-recovery
@@ -535,6 +521,56 @@ jobs:
           path: a11y-report/
           retention-days: 14
 
+  # Split from Browser: flows on Dec 21 2026 (it took 20 of its 25 minutes): how screens look, where Back
+  # goes, and the walks the acceptance catalog counts on. "Accessibility (axe)" below reports it too.
+  browser-looks:
+    name: "Browser: looks and walks"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [build-web]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/browser-setup
+      # The app's own Back lands on the screen the player came from (Nov 28 2026: desktop Back from
+      # every Settings page went to Events); phone and desktop, every Profile menu row and the main trips.
+      - name: Back check (in-app Back returns where you came from)
+        if: success() || failure()
+        run: node scripts/shots/back-flow.mjs --dist dist-mock --out a11y-report/back
+      - name: Alignment check (sibling screens put the same thing at the same height)
+        if: success() || failure()
+        run: node scripts/shots/alignment-flow.mjs --dist dist-mock --out a11y-report/alignment
+      # The same kind of thing looks the same on every screen (#377): Back size, page titles,
+      # Outfit everywhere, font tokens, 44-pt targets on phones; counts above
+      # ui-consistency-baseline.json fail, and the baseline only shrinks (npm run ui:baseline).
+      - name: UI consistency check
+        if: success() || failure()
+        run: node scripts/shots/ui-consistency-flow.mjs --dist dist-mock --out a11y-report/ui-consistency --strict
+      # Events with about 190 games (Dec 21 2026): the first cards fill the window, the rest arrive without
+      # moving anything, ?day= and a picked day land on their day, Back returns to the same place.
+      - name: Real-size feed browser check
+        if: success() || failure()
+        run: node scripts/shots/feed-size-flow.mjs --dist dist-mock --out a11y-report/feed-size
+      # A returning player on a server that takes 8 s: Events, Profile, Chat and Tournaments show from the
+      # device's copy, before the server answers.
+      - name: Cold open browser check
+        if: success() || failure()
+        run: node scripts/shots/cold-open-flow.mjs --dist dist-mock --delay 8000 --out a11y-report/cold-open
+      # A match from setup to the end, and back exactly as it was after closing the page mid-set.
+      - name: Scorekeeper browser check
+        if: success() || failure()
+        run: node scripts/shots/scorekeeper-flow.mjs --dist dist-mock --out a11y-report/scorekeeper
+      # The top of Events fits every iPhone size, at Default and Extra large text.
+      - name: iPhone sizes browser check
+        if: success() || failure()
+        run: node scripts/shots/iphone-sizes-flow.mjs --dist dist-mock --schemes light
+      - name: Upload report
+        if: always() && hashFiles('a11y-report/**') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report-looks
+          path: a11y-report/
+          retention-days: 14
+
   # Text size (#605): screens at every size in TEXT_SIZE_OPTIONS on a 320-px phone, a 390-px phone
   # and desktop; text cut off with "…", spilling out of its box or card, or a page scrolling
   # sideways beyond text-fit-baseline.json fails (shrink-only). PRs check the screens their files
@@ -566,13 +602,13 @@ jobs:
   a11y:
     name: Accessibility (axe)
     runs-on: ubuntu-latest
-    needs: [browser-upgrade, browser-axe, browser-flows, browser-text-size]
+    needs: [browser-upgrade, browser-axe, browser-flows, browser-looks, browser-text-size]
     if: always()
     steps:
       - name: All browser checks passed
         run: |
           fail=0
-          for r in "upgrade=${{ needs.browser-upgrade.result }}" "axe=${{ needs.browser-axe.result }}" "flows=${{ needs.browser-flows.result }}" "text-size=${{ needs.browser-text-size.result }}"; do
+          for r in "upgrade=${{ needs.browser-upgrade.result }}" "axe=${{ needs.browser-axe.result }}" "flows=${{ needs.browser-flows.result }}" "looks=${{ needs.browser-looks.result }}" "text-size=${{ needs.browser-text-size.result }}"; do
             # The upgrade job runs on pull requests only (skipped on pushes); a skip
             # elsewhere means the build failed, which its own job reports.
             case "${r#*=}" in success|skipped) ;; *) echo "::error::browser ${r%%=*}: ${r#*=}"; fail=1 ;; esac
@@ -595,6 +631,9 @@ jobs:
     needs: [build-web, changes, beta-ready]
     strategy:
       fail-fast: false
+      # Two shards at a time (Dec 21 2026): beta, a free server, stalls for seconds under four. They still
+      # end before Browser: flows does (about 6 minutes against 13), so a run takes no longer.
+      max-parallel: 2
       matrix:
         # Split by spec file. Each shard signs in itself (auth.setup + auth.verify).
         include:
@@ -662,13 +701,15 @@ jobs:
             echo "::error::static server did not answer on :8081 within 30s"
             exit 1
           fi
+          # How beta did while the tests ran, for the report below.
+          node scripts/beta-ready.mjs --sample beta.jsonl &
           npx playwright test e2e/auth.setup.ts e2e/auth.verify.ts ${{ matrix.specs }}
       - name: Was beta slow? (#577)
         # Says in the job summary whether the shared beta was slow when this shard failed,
         # so a slow server isn't read as this PR's bug. Never fails the job.
         if: failure()
         continue-on-error: true
-        run: node scripts/beta-ready.mjs --report
+        run: node scripts/beta-ready.mjs --report --samples beta.jsonl
       - name: Sweep this run's [e2e] events
         # A cancelled or crashed run skips the suite's afterAll cleanup. Never
         # let a failed sweep turn a green run red (or hide the real failure).

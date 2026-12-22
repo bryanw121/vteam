@@ -4,7 +4,7 @@
  * every CI time zone (npm run test:tz).
  */
 import {
-  buildMarkedDates, getWeekDays, getWeekStart, idxForMonth, idxForWeek, monthForIdx, offsetDate,
+  buildMarkedDates, getWeekStart, idxForMonth, idxForWeek, monthForIdx, offsetDate,
   MONTH_CENTER, REF_MONTH, REF_WEEK, WEEK_CENTER, weekForIdx,
 } from '../utils/calendarWeeks'
 import { localDateKey } from '../utils'
@@ -12,17 +12,11 @@ import { theme } from '../constants/theme'
 import { DST_DAYS, cityWall, localDate } from './helpers/clock'
 import type { EventWithDetails } from '../types'
 
-describe('getWeekStart / getWeekDays / offsetDate', () => {
+describe('getWeekStart / offsetDate', () => {
   it('starts weeks on Sunday at local midnight', () => {
     const start = getWeekStart(localDate(2026, 11, 13, 18, 30)) // a Friday evening
     expect(localDateKey(start)).toBe('2026-11-08')
     expect([start.getHours(), start.getMinutes()]).toEqual([0, 0])
-  })
-
-  it('lists seven local days, across a DST change', () => {
-    const days = getWeekDays(getWeekStart(new Date(`${DST_DAYS.fallBack}T12:00:00`)))
-    expect(days.map(localDateKey)).toEqual(['2026-11-01', '2026-11-02', '2026-11-03', '2026-11-04', '2026-11-05', '2026-11-06', '2026-11-07'])
-    expect(days.every(d => d.getHours() === 0)).toBe(true)
   })
 
   it('moves by calendar days', () => {

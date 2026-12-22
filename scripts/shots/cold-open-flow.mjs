@@ -93,6 +93,12 @@ try {
   report.serverDelayMs = delay
   await writeFile(`${out}/report.json`, JSON.stringify(report, null, 2))
   console.log(JSON.stringify(report))
+  // From the device's copy means well before the server's first answer.
+  const late = Object.entries(report).filter(([k, ms]) => k !== 'serverDelayMs' && (ms == null || ms > delay * 0.75))
+  if (late.length) {
+    console.error(`Waited for the server instead of showing the saved copy: ${late.map(([k, ms]) => `${k} (${ms == null ? 'never' : `${ms} ms`})`).join(', ')}`)
+    process.exitCode = 1
+  }
 } finally {
   await browser?.close()
   await server.close()

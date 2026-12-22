@@ -9,7 +9,7 @@ import { join } from 'path'
  * a file's number when you remove sleeps, and never add a file or raise one.
  */
 const FIXED_WAITS: Record<string, number> = {
-  'chat.spec.ts': 49,
+  'chat.spec.ts': 48,
   'scrollRestore.spec.ts': 5,
   'pull-to-refresh.guest.spec.ts': 2,
   'events.spec.ts': 2,

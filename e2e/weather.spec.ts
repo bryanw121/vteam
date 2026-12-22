@@ -12,7 +12,7 @@
 import { test, expect, type Page } from '@playwright/test'
 import { E2E_BASE_URL as BASE_URL, E2E_RUN_TAG, STALE_FIXTURE_HOURS } from './env'
 import { signInE2eClient } from './eventsFixtures'
-import { gotoReady, withNetworkRetry } from './retry'
+import { gotoReady, withSetupRetry } from './retry'
 import { expectInFeed } from './feed'
 
 const PREFIX = `[e2e-wx ${E2E_RUN_TAG}]`
@@ -28,7 +28,7 @@ let start = 0
 async function deleteWeatherEvents() {
   const { supabase, userId } = await signInE2eClient()
   try {
-    await withNetworkRetry(async () => {
+    await withSetupRetry(async () => {
       const own = await supabase.from('events').delete().eq('created_by', userId).like('title', `${PREFIX}%`)
       if (own.error) throw new Error(`Failed to clean weather events: ${own.error.message}`)
       const staleBefore = new Date(Date.now() - STALE_FIXTURE_HOURS * HOUR).toISOString()
@@ -81,7 +81,7 @@ test.beforeAll(async () => {
       max_attendees: null,
       created_by: userId,
     }
-    const inserted = await withNetworkRetry(async () => {
+    const inserted = await withSetupRetry(async () => {
       const res = await supabase.from('events').insert([
         { ...common, title: SAND_TITLE, location: 'E2E Sand Courts', latitude: 30.26204, longitude: -97.75196, surface: 'sand' },
         { ...common, title: INDOOR_TITLE, location: 'E2E Gym', latitude: 30.26204, longitude: -97.75196, surface: 'indoor' },
@@ -102,13 +102,11 @@ test.afterAll(async () => {
 const card = (page: Page, title: string) =>
   page.getByTestId('events-feed').getByTestId('event-card').filter({ hasText: title }).first()
 
-test('feed cards omit weather chips (staying on the event page) and send no feed forecast requests (#423)', async ({ page }) => {
+test('the feed asks for no forecasts (the weather stays on the event page) (#423)', async ({ page }) => {
   const requests = await routeForecast(page, 'rain')
   await gotoReady(page, `${BASE_URL}/`, page.getByTestId('events-feed'))
   await expectInFeed(page, card(page, SAND_TITLE))
-  await expect(card(page, SAND_TITLE).getByTestId('forecast-chip')).toHaveCount(0)
   await expectInFeed(page, card(page, INDOOR_TITLE), 5000)
-  await expect(card(page, INDOOR_TITLE).getByTestId('forecast-chip')).toHaveCount(0)
   expect(requests).toHaveLength(0)
 })
 

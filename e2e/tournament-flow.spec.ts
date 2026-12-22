@@ -11,7 +11,7 @@
  */
 import { test, expect, type Page } from '@playwright/test'
 import { E2E_BASE_URL as BASE_URL } from './env'
-import { gotoReady, withNetworkRetry } from './retry'
+import { gotoReady, withSetupRetry } from './retry'
 import { tapWhenEnabled } from './press'
 import {
   CLUB_NAME, MY_TEAM, RIVAL_TEAM, TOURNAMENT_TITLE, addRivalTeam, cleanupTournamentClub, seedTournamentClub,
@@ -51,8 +51,8 @@ const EDITED_NOTE = 'Edited by the e2e host: bring water.'
 test.describe('Tournament flow', () => {
   let tournamentUrl = ''
 
-  test.beforeAll(async () => { await withNetworkRetry(seedTournamentClub, { label: 'seed club' }) })
-  test.afterAll(async () => { await withNetworkRetry(cleanupTournamentClub, { label: 'clean club' }) })
+  test.beforeAll(async () => { await withSetupRetry(seedTournamentClub, { label: 'seed club' }) })
+  test.afterAll(async () => { await withSetupRetry(cleanupTournamentClub, { label: 'clean club' }) })
 
   test.beforeEach(async ({ page }) => {
     page.on('pageerror', err => console.error(`[page error] ${err.message}`))
@@ -84,13 +84,15 @@ test.describe('Tournament flow', () => {
   test('host registers a team', async ({ page }) => {
     test.skip(!tournamentUrl, 'needs the tournament from the previous test')
     await gotoReady(page, tournamentUrl, page.getByTestId('tournament-tab-teams'))
-    // Let the viewer's own registration load before deciding: on a retry the
-    // first attempt may already have registered, and the button then goes away.
-    // On the first attempt it must be there: a late button would skip registering in
-    // silence, and the test would wait 20 s for a team nobody had made (#721).
-    await page.waitForLoadState('networkidle')
-    if (test.info().retry === 0) await expect(page.getByTestId('register-team').first()).toBeVisible({ timeout: 20_000 })
-    if (await page.getByTestId('register-team').count()) {
+    // The button or the team, never `networkidle` (Dec 21 2026): on a slow beta that used up the first try,
+    // and on the retry a button that came late read as "already registered". A first attempt that did
+    // register shows its team on the Teams tab; the button is on Overview.
+    const team = page.getByText(MY_TEAM, { exact: true }).first()
+    await openTab(page, 'teams')
+    const registered = test.info().retry > 0 && await team.waitFor({ state: 'visible', timeout: 15_000 }).then(() => true, () => false)
+    if (!registered) {
+      await openTab(page, 'overview')
+      await expect(page.getByTestId('register-team').first()).toBeVisible({ timeout: 45_000 })
       await pressWhenEnabled(page, 'register-team')
       const name = page.getByPlaceholder('e.g. Block Party')
       await expect(name).toBeVisible()
@@ -100,7 +102,7 @@ test.describe('Tournament flow', () => {
       await expect(page.getByTestId('register-submit')).toBeHidden({ timeout: 20_000 })
     }
     await openTab(page, 'teams')
-    await expect(page.getByText(MY_TEAM, { exact: true }).first()).toBeVisible({ timeout: 20_000 })
+    await expect(team).toBeVisible({ timeout: 20_000 })
   })
 
   test('host edits the tournament: same wizard, filled in, one Save that tells the players (#402)', async ({ page }) => {
@@ -121,7 +123,7 @@ test.describe('Tournament flow', () => {
   test('schedule generates a bracket; recording the final completes the tournament', async ({ page }) => {
     test.skip(!tournamentUrl, 'needs the tournament from the previous tests')
     const tournamentId = tournamentUrl.split('/').pop() as string
-    await withNetworkRetry(() => addRivalTeam(tournamentId), { label: 'add rival team' })
+    await withSetupRetry(() => addRivalTeam(tournamentId), { label: 'add rival team' })
     await gotoReady(page, tournamentUrl, page.getByTestId('tournament-tab-schedule'))
     await openTab(page, 'schedule')
     // On a retry the bracket may already exist; generate only when the button is there.

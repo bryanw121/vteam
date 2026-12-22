@@ -4,6 +4,8 @@
  *   without someone deciding how it is accepted;
  * - every `auto` reference names a file that exists, so a renamed test or workflow
  *   doesn't leave a case claiming coverage it no longer has;
+ * - every browser flow a case names runs in a workflow (Dec 21 2026: the scorekeeper and cold-open
+ *   flows were cited as proof and ran nowhere);
  * - ids are unique and well formed, platforms and priorities are known values,
  *   and `manual` only lists platforms the case runs on.
  */
@@ -99,6 +101,17 @@ describe('UAT catalog', () => {
       }
     }
     expect(missing).toEqual([])
+  })
+
+  it('every browser flow named as proof runs in a workflow', () => {
+    const dir = path.join(ROOT, '.github/workflows')
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8')) as { scripts: Record<string, string> }
+    // Commented-out lines don't run; `npm run a11y` runs what its script says.
+    const runs = fs.readdirSync(dir).map(f => fs.readFileSync(path.join(dir, f), 'utf8')).join('\n')
+      .split('\n').filter(l => !l.trim().startsWith('#')).join('\n')
+      .replace(/npm run ([\w:-]+)/g, (all, name: string) => `${all} ${pkg.scripts[name] ?? ''}`)
+    const idle = cases.flatMap(c => c.auto.filter(r => r.startsWith('shots:') && !runs.includes(`scripts/shots/${r.slice(6)}`)).map(r => `${c.id} ${r}`))
+    expect(idle).toEqual([])
   })
 
   it('every screen in app/ has a case', () => {

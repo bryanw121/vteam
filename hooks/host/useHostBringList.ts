@@ -45,7 +45,7 @@ export function useHostBringList(editId: string | null, userId: string | null) {
     try {
       for (const id of eventIds) {
         // TEMPORARY cast: save_event_bring_items isn't in types/database.ts until it is regenerated from live after merge (#256).
-        const { error } = await supabase.rpc('save_event_bring_items' as never, saveBringArgs(id, drafts, keepIds) as never)
+        const { error } = await supabase.rpc('save_event_bring_items', saveBringArgs(id, drafts, keepIds))
         if (error) throw error
         invalidate(eventKeys.root(id))
       }

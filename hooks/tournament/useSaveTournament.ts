@@ -9,11 +9,10 @@ import { Sentry } from '../../lib/sentry'
 import { toast } from '../../lib/toast'
 import { saveTournamentArgs, updateTournamentArgs } from '../../utils/tournamentDraft'
 import { tournamentKeys } from './api'
-import type { SaveTournamentInput, UpdateTournamentInput } from '../../types'
+import type { RpcArgs, SaveTournamentInput, UpdateTournamentInput } from '../../types'
 
 export async function saveTournament({ draft, status }: SaveTournamentInput): Promise<string> {
-  // Cast until types/database.ts is regenerated from live with save_tournament (applied when #325 merges).
-  const { data, error } = await supabase.rpc('save_tournament' as never, saveTournamentArgs(draft, status) as never)
+  const { data, error } = await supabase.rpc('save_tournament', saveTournamentArgs(draft, status))
   if (error) throw error
   if (typeof data !== 'string') throw new Error('save_tournament returned no id')
   return data
@@ -32,7 +31,7 @@ export function useSaveTournament() {
 /** The host's edit (#402): one `update_tournament` call; it returns how many players were told. */
 export async function updateTournament({ id, draft, newHostId }: UpdateTournamentInput): Promise<number> {
   // p_tournament is a partial row the function merges over the saved one (jsonb).
-  const { data, error } = await supabase.rpc('update_tournament', updateTournamentArgs(id, draft, newHostId) as never)
+  const { data, error } = await supabase.rpc('update_tournament', updateTournamentArgs(id, draft, newHostId) as RpcArgs<'update_tournament'>)
   if (error) throw error
   return typeof data === 'number' ? data : 0
 }

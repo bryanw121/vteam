@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { View, KeyboardAvoidingView, Platform } from 'react-native'
 import type { ViewStyle } from 'react-native'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
@@ -21,7 +21,7 @@ import { AnchorOptionsMenu } from '../../../components/AnchorOptionsMenu'
 import { MessageBubble } from '../../../components/MessageBubble'
 import { lastOfRuns, timeHeaders } from '../../../utils/chatTimeline'
 import { ChatRevealContext, useChatSwipe } from '../../../hooks/chat/useChatSwipe'
-import { ChatMessageList } from '../../../components/ChatMessageList'
+import { ChatMessageList as MessageList } from '../../../components/ChatMessageList'
 import { ReactionPicker } from '../../../components/ReactionPicker'
 import { ChatRoomHeader } from '../../../components/chat/ChatRoomHeader'
 import { ChatComposer } from '../../../components/chat/ChatComposer'
@@ -33,6 +33,13 @@ import { chatPeerName } from '../../../utils/chatComposer'
 import { routes } from '../../../utils/routes'
 import { openTab } from '../../../lib/openTab'
 import { navigateBack } from '../../../lib/backNav'
+
+/**
+ * The messages, drawn again only when one of their props changes: the draft lives in this screen, and
+ * each typed letter redrew every bubble (Dec 21 2026). Keep every prop below stable, `onRefresh` too
+ * (`__tests__/chatTyping.test.tsx`).
+ */
+const ChatMessageList = memo(MessageList)
 
 /**
  * One conversation (#318: in pieces). The composer, @mentions and the bad-word
@@ -71,15 +78,14 @@ export default function ChatRoomScreen() {
 
   useEffect(() => { setHeaderMenuAnchor(null) }, [id])
 
-  const handleChatRoomRefresh = useCallback(async () => {
+  // Through a ref, so `refreshRoom` is one function for good: `refreshConvRow` is new on every render.
+  const refreshConvRowRef = useRef(refreshConvRow)
+  refreshConvRowRef.current = refreshConvRow
+  const refreshRoom = useCallback(() => {
     setListRefreshing(true)
-    try {
-      refreshConvRow()
-      await refresh()
-    } finally {
-      setListRefreshing(false)
-    }
-  }, [refresh, refreshConvRow])
+    refreshConvRowRef.current()
+    void refresh().finally(() => setListRefreshing(false))
+  }, [refresh])
 
   // Silenced DMs are hidden from the list; kick out if opened via deep link or stale route.
   useEffect(() => {
@@ -212,7 +218,7 @@ export default function ChatRoomScreen() {
           <ScreenState
             loading={loading}
             error={messagesError ? "Couldn't load messages. Check your connection and try again." : null}
-            onRetry={() => void handleChatRoomRefresh()}
+            onRetry={refreshRoom}
           />
         ) : (
           <ChatRevealContext.Provider value={swipe.reveal}>
@@ -225,7 +231,7 @@ export default function ChatRoomScreen() {
             hasMore={hasMore}
             onLoadMore={loadMore}
             refreshing={listRefreshing}
-            onRefresh={() => void handleChatRoomRefresh()}
+            onRefresh={refreshRoom}
             onUserDrag={blurComposer}
           />
           </View>

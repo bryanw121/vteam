@@ -4,7 +4,7 @@ import { EVENT_CARD_LIST_SELECT } from '../../../constants/events'
 import { yearStartIso } from '../../../utils/recap'
 import type {
   CancelEventArgs, CancelEventResult, Cheer, ClaimBringItemArgs, CourtQueue, CourtQueueRule, CourtQueueState, EventCohostWithProfile,
-  EventCommentPostVars, EventCommentWithAuthor, EventGuest, EventPaymentRow, EventWithDetails,
+  EventCommentPostVars, EventCommentWithAuthor, EventGuest, EventPaymentRow, EventWithDetails, Json,
   MyGameRecap, PendingCheer, ReleaseBringItemArgs, SetNoShowArgs, TeamAssignment,
 } from '../../../types'
 import { ruleColumns } from '../../../utils/courtQueue'
@@ -55,7 +55,7 @@ export async function moveOffWaitlist(eventId: string, waitlistUserId: string): 
 export async function setNoShowFlag(eventId: string, targetUserId: string, value: boolean): Promise<void> {
   const args: SetNoShowArgs = { p_event_id: eventId, p_user_id: targetUserId, p_value: value }
   // TEMPORARY cast: set_no_show isn't in types/database.ts until it is regenerated from live after merge.
-  const { error } = await supabase.rpc('set_no_show' as never, args as never)
+  const { error } = await supabase.rpc('set_no_show', args)
   if (error) throw error
 }
 
@@ -200,7 +200,7 @@ export async function saveCourtQueue(
     p_courts: vars.state.courts.length,
     p_rule: cols.rule,
     p_stay_max: cols.stay_max as number,
-    p_state: vars.state as unknown as never,
+    p_state: vars.state as unknown as Json,
     p_expected: vars.expected,
     p_ended: vars.ended ?? false,
   })
@@ -298,13 +298,13 @@ export async function setPaidFlag(eventId: string, userId: string, paid: boolean
 
 export async function claimBringItem(itemId: string, quantity: number): Promise<void> {
   const args: ClaimBringItemArgs = { p_item_id: itemId, p_quantity: quantity }
-  const { error } = await supabase.rpc('claim_bring_item' as never, args as never)
+  const { error } = await supabase.rpc('claim_bring_item', args)
   if (error) throw error
 }
 
 export async function releaseBringItem(itemId: string): Promise<void> {
   const args: ReleaseBringItemArgs = { p_item_id: itemId }
-  const { error } = await supabase.rpc('release_bring_item' as never, args as never)
+  const { error } = await supabase.rpc('release_bring_item', args)
   if (error) throw error
 }
 

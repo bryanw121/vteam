@@ -33,14 +33,14 @@ export async function fetchTeamSpots(holdId: string): Promise<TeamSpot[]> {
 
 /** Open play credits this game takes (its store; none for a tournament, #454). */
 export async function fetchCreditForEvent(eventId: string): Promise<number> {
-  const { data, error } = await supabase.rpc('my_credit_for_event' as never, { p_event_id: eventId } as never)
+  const { data, error } = await supabase.rpc('my_credit_for_event', { p_event_id: eventId })
   if (error) throw error
   return (data as unknown as number | null) ?? 0
 }
 
 /** The credits there that expire first (Dec 5 2026). */
 export async function fetchCreditExpiry(eventId: string): Promise<{ expires_at: string; credits: number } | null> {
-  const { data, error } = await supabase.rpc('my_credit_expiry_for_event' as never, { p_event_id: eventId } as never)
+  const { data, error } = await supabase.rpc('my_credit_expiry_for_event', { p_event_id: eventId })
   if (error) throw error
   const row = ((data as unknown as { expires_at: string; credits: number }[] | null) ?? [])[0]
   return row ?? null
@@ -58,25 +58,25 @@ export async function setPaymentEmail(eventId: string, email: string): Promise<v
 
 /** Joins with an open play credit. Resolves to the status the server saved ('attending', …). */
 export async function joinGameWithCredit(eventId: string): Promise<string> {
-  const { data, error } = await supabase.rpc('join_with_credit' as never, { p_event_id: eventId } as never)
+  const { data, error } = await supabase.rpc('join_with_credit', { p_event_id: eventId })
   if (error) throw error
   return data as unknown as string
 }
 
 /** Leaves a paid game. Resolves to the credits the player has at that store afterwards. */
 export async function leavePaidGame(eventId: string, choice: RefundChoice): Promise<number> {
-  const { data, error } = await supabase.rpc('leave_paid_game' as never, { p_event_id: eventId, p_choice: choice } as never)
+  const { data, error } = await supabase.rpc('leave_paid_game', { p_event_id: eventId, p_choice: choice })
   if (error) throw error
   return data as unknown as number
 }
 
 export async function joinWithTeamPass(eventId: string, names: string[]): Promise<void> {
-  const { error } = await supabase.rpc('join_with_team_pass' as never, { p_event_id: eventId, p_names: names } as never)
+  const { error } = await supabase.rpc('join_with_team_pass', { p_event_id: eventId, p_names: names })
   if (error) throw error
 }
 
 export async function setTeamSpotName(spotId: string, name: string): Promise<void> {
-  const { error } = await supabase.rpc('set_team_spot_name' as never, { p_guest_id: spotId, p_name: name } as never)
+  const { error } = await supabase.rpc('set_team_spot_name', { p_guest_id: spotId, p_name: name })
   if (error) throw error
 }
 
@@ -91,6 +91,6 @@ export async function removeAddedPlayer(eventId: string, playerId: string): Prom
 }
 
 export async function creditTeamSpot(spotId: string): Promise<void> {
-  const { error } = await supabase.rpc('credit_team_spot' as never, { p_guest_id: spotId } as never)
+  const { error } = await supabase.rpc('credit_team_spot', { p_guest_id: spotId })
   if (error) throw error
 }

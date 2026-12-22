@@ -22,7 +22,7 @@ export function useMyCredits(opts?: { enabled?: boolean }) {
   const q = useQuery<PaymentCredit[]>(
     userId ? refundKeys.credits(userId) : null,
     async () => {
-      const { data, error } = await supabase.rpc('my_payment_credits' as never)
+      const { data, error } = await supabase.rpc('my_payment_credits')
       if (error) throw error
       return ((data as unknown as PaymentCredit[] | null) ?? [])
     },

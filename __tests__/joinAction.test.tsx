@@ -7,7 +7,7 @@ import { JoinFooter } from '../components/event/JoinFooter'
 import { APPROVAL_REQUIRED_NOTE } from '../constants'
 import { EVENT_LIST_EVENT_COLUMNS } from '../constants/events'
 import { EVENT_DETAIL_COLUMNS, EVENT_EDIT_SELECT } from '../constants/selects'
-import type { AttendanceStatus, EventAttendanceApi, JoinAction, JoinActionState } from '../types'
+import type { AttendanceStatus, EventAttendanceApi, JoinAction, JoinActionState, HeldSpotFooter } from '../types'
 
 const base: JoinActionState = {
   isAttending: false,
@@ -219,7 +219,7 @@ describe('JoinFooter on a paid game (Dec 3 2026)', () => {
     waitlistPosition: null, waitlistCount: 0, isRequested: false, isDenied: false, denialReason: null,
   }
   const attendance = { joining: false } as unknown as EventAttendanceApi
-  const footer = (payHeld: { label: string; pending: boolean; onPress: () => void } | null, onLeave = jest.fn()) => render(
+  const footer = (payHeld: HeldSpotFooter | null, onLeave = jest.fn()) => render(
     <JoinFooter eventDate="2026-09-09T22:35:00" eventStatus={status} requiresApproval={false} attendance={attendance}
       onLeave={onLeave} onAddGuest={() => {}} docScrollActive={false} bottomInset={0} onHeightChange={() => {}} payHeld={payHeld} />,
   )
@@ -227,9 +227,10 @@ describe('JoinFooter on a paid game (Dec 3 2026)', () => {
   // A held spot isn't a spot you're in: the footer says what's left to do, never "Leave event".
   it('shows Pay and Give up spot while the spot is held', () => {
     const onPress = jest.fn(); const onLeave = jest.fn()
-    const view = footer({ label: 'Pay $12.00 · 9:41', pending: false, onPress }, onLeave)
+    const view = footer({ phase: 'held', priceCents: 1200, msLeft: () => 581_000, onPress }, onLeave)
     expect(view.queryByTestId('leave-event')).toBeNull()
     expect(view.queryByText('+1 guest')).toBeNull()
+    expect(view.getByText(/^Pay \$12(\.00)? · 9:41$/)).toBeTruthy()
     fireEvent.press(view.getByTestId('pay-held-button'))
     fireEvent.press(view.getByTestId('give-up-spot'))
     expect(onPress).toHaveBeenCalled(); expect(onLeave).toHaveBeenCalled()
