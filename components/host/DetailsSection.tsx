@@ -3,8 +3,10 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Text, TextInput } from '../ui/Text'
 import { FormField } from '../ui/FormField'
-import { Chip, IconButton } from '../ui'
-import { SURFACE_OPTIONS, shared, theme } from '../../constants'
+import { IconButton } from '../ui'
+import { HOST_FORM_COPY } from '../../constants/hostFormErrors'
+import { hostStyles as host } from './hostStyles'
+import { shared, theme } from '../../constants'
 import { normalizePriceText, parsePrice, sanitizePriceInput } from '../../utils'
 import { Button } from '../Button'
 import { PayProductSheet } from './PayProductSheet'
@@ -19,11 +21,11 @@ export function DescriptionSection({ form, setField }: Pick<HostDetailsSectionPr
   return (
     <>
       {/* ── Description ── */}
-      <FormField label="Description (optional)">
+      <FormField label="Note to players">
         <TextInput
           value={form.description}
           onChangeText={v => setField('description', v)}
-          placeholder="What's this game about?"
+          placeholder="Parking, net height, what to expect"
           placeholderTextColor={theme.colors.subtext}
           multiline
           numberOfLines={3}
@@ -34,7 +36,7 @@ export function DescriptionSection({ form, setField }: Pick<HostDetailsSectionPr
   )
 }
 
-/** Price and how players pay (Free | Squarespace | Venmo, #448): on the main form. */
+/** Price and how players pay: Free, or Paid through Venmo or Squarespace (#448). */
 export function PriceSection({ form, setField, pay, errors, field }: HostDetailsSectionProps) {
   const router = useRouter()
   const storeList = useStoreList()
@@ -44,23 +46,45 @@ export function PriceSection({ form, setField, pay, errors, field }: HostDetails
   const [pickingTeam, setPickingTeam] = useState(false)
   return (
     <>
-      {/* ── Price: Free | Squarespace | Venmo (#448) ── */}
-      <View ref={field?.('price')}>
-      <FormField label={PAY_FORM_COPY.priceHeading} error={errors?.price} errorTestID="host-price-error">
-        <View style={[shared.segments, shared.segmentsFit, { marginTop: 4 }]} accessibilityRole="radiogroup" aria-label={PAY_FORM_COPY.priceHeading}>
-          {(['free', 'squarespace', 'venmo'] as const).map(m => (
-            <Pressable
-              key={m}
-              testID={`event-pay-${m}`}
-              onPress={() => pay.setMode(m)}
-              accessibilityRole="radio"
-              aria-checked={pay.mode === m}
-              style={[shared.segment, shared.segmentFit, pay.mode === m && shared.segmentOn]}
-            >
-              <Text style={[shared.segmentText, pay.mode === m && shared.segmentTextOn]}>{PAY_FORM_COPY.modes[m]}</Text>
-            </Pressable>
-          ))}
+      {/* ── Price: Free or Paid, and Paid through Venmo or Squarespace (#448) ── */}
+      <View ref={field?.('price')} style={shared.formField}>
+        <View style={host.inline}>
+          <Text style={[shared.formFieldLabel, host.inlineLabel]} testID="form-field-label">{PAY_FORM_COPY.priceHeading}</Text>
+          <View style={host.row} accessibilityRole="radiogroup" aria-label={PAY_FORM_COPY.priceHeading}>
+            {([['free', HOST_FORM_COPY.free], ['paid', HOST_FORM_COPY.paid]] as const).map(([key, words]) => {
+              const on = (key === 'free') === (pay.mode === 'free')
+              return (
+                <Pressable
+                  key={key}
+                  testID={`event-pay-${key}`}
+                  onPress={() => { if (!on) pay.setMode(key === 'free' ? 'free' : stores.length > 0 ? 'squarespace' : 'venmo') }}
+                  accessibilityRole="radio"
+                  aria-checked={on}
+                  style={[host.pill, on && host.on]}
+                >
+                  <Text style={[host.pillText, on && host.onText]}>{words}</Text>
+                </Pressable>
+              )
+            })}
+          </View>
         </View>
+
+        {pay.mode !== 'free' && (
+          <View style={[host.surfaces, { marginTop: theme.spacing.sm }]} accessibilityRole="radiogroup" aria-label={PAY_FORM_COPY.howHeading}>
+            {(['venmo', 'squarespace'] as const).map(m => (
+              <Pressable
+                key={m}
+                testID={`event-pay-${m}`}
+                onPress={() => pay.setMode(m)}
+                accessibilityRole="radio"
+                aria-checked={pay.mode === m}
+                style={[host.surface, pay.mode === m && host.surfaceOn]}
+              >
+                <Text style={host.pillText}>{PAY_FORM_COPY.modes[m]}</Text>
+              </Pressable>
+            ))}
+          </View>
+        )}
 
         {pay.mode === 'squarespace' && (
           stores.length === 0 && !storesLoading ? (
@@ -123,7 +147,7 @@ export function PriceSection({ form, setField, pay, errors, field }: HostDetails
             )}
           </>
         )}
-      </FormField>
+        {errors?.price ? <Text style={host.error} testID="host-price-error">{errors.price}</Text> : null}
       </View>
       <PayProductSheet visible={picking} stores={stores} current={pay.link} onPick={pay.pick} onDismiss={() => setPicking(false)} />
       <PayProductSheet
@@ -174,30 +198,6 @@ function TeamPassBlock({ pay, storeName, onPick }: { pay: HostDetailsSectionProp
         </>
       )}
     </View>
-  )
-}
-
-/** Surface (in More options). */
-export function SurfaceSection({ form, setField }: Pick<HostDetailsSectionProps, 'form' | 'setField'>) {
-  return (
-    <>
-      {/* ── Surface ── optional; lets the Events feed's surface filter include this event. */}
-      <FormField label="Surface">
-        <View style={shared.chipRowWrap}>
-          {SURFACE_OPTIONS.map(opt => (
-            <Chip
-              key={opt.id}
-              testID={`event-surface-${opt.id}`}
-              label={opt.label}
-              active={form.surface === opt.id}
-              // Tap the selected surface again to clear it.
-              onPress={() => setField('surface', form.surface === opt.id ? null : opt.id)}
-            />
-          ))}
-        </View>
-        <Text style={shared.caption}>Players can filter the Events feed by surface.</Text>
-      </FormField>
-    </>
   )
 }
 

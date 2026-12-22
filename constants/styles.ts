@@ -1399,13 +1399,7 @@ export const shared = StyleSheet.create({
   feedStaleNoticeText: { color: theme.colors.warning, fontSize: theme.font.size.sm, fontFamily: theme.fonts.bodyMedium },
 
   // ── Create (+) menu (components/CreateMenuList) ──────────
-  createMenuSheet: { gap: theme.spacing.lg },
   createMenuSection: { gap: theme.spacing.sm },
-  createMenuCaption: {
-    fontFamily: theme.fonts.bodySemiBold,
-    fontSize: theme.font.size.sm,
-    color: theme.colors.subtext,
-  },
   createMenuPill: {
     flexDirection: 'row',
     alignItems: 'center',

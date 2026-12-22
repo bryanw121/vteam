@@ -1,33 +1,19 @@
 import React from 'react'
-import { TouchableOpacity, View } from 'react-native'
-import { Text } from '../ui/Text'
+import { View } from 'react-native'
+import { Chip } from '../ui/Chip'
 import { FormField } from '../ui/FormField'
-import { shared, theme } from '../../constants'
+import { shared } from '../../constants'
 import type { HostClubSectionProps } from '../../types'
 
 /** A club the host owns, attached to the event (tap again to clear). Hidden when they own none. */
 export function ClubSection({ clubs, selectedClubId, onSelect }: HostClubSectionProps) {
   if (clubs.length === 0) return null
   return (
-    <FormField label="Club (optional)">
-      <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginTop: 8 }}>
-        {clubs.map(club => {
-          const active = selectedClubId === club.id
-          return (
-            <TouchableOpacity
-              key={club.id}
-              onPress={() => onSelect(active ? null : club.id)}
-              style={{
-                paddingHorizontal: 13, paddingVertical: 6, borderRadius: 999,
-                backgroundColor: active ? theme.colors.primary : theme.colors.border,
-              }}
-            >
-              <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.smd, color: active ? theme.colors.white : theme.colors.text }}>
-                {club.name}
-              </Text>
-            </TouchableOpacity>
-          )
-        })}
+    <FormField label="Club">
+      <View style={[shared.chipRowWrap, { marginTop: 8 }]}>
+        {clubs.map(club => (
+          <Chip key={club.id} label={club.name} active={selectedClubId === club.id} onPress={() => onSelect(selectedClubId === club.id ? null : club.id)} />
+        ))}
       </View>
     </FormField>
   )

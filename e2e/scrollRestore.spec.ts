@@ -64,7 +64,7 @@ async function openBookACourt(page: Page) {
     const host = [...document.querySelectorAll<HTMLElement>('[data-testid="create-menu-button"]')].find(el => el.offsetParent !== null)
     host?.click()
   })
-  const option = page.getByTestId('create-menu-venue-book-a-court').filter({ visible: true }).first()
+  const option = page.getByTestId('create-menu-book-a-court').filter({ visible: true }).first()
   await expect(option).toBeVisible()
   await option.evaluate(el => (el as HTMLElement).click())
   await expect(page).toHaveURL(/\/book/, { timeout: 20_000 })

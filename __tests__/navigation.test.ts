@@ -57,19 +57,12 @@ describe('tabForPath / tabIndexFromPath', () => {
 })
 
 describe('CREATE_MENU', () => {
-  it('groups booking at a venue apart from creating on vteam', () => {
-    expect(CREATE_MENU.map(s => [s.key, s.title])).toEqual([
-      ['venue', 'Book at a venue'],
-      ['vteam', 'Create on VTeam'],
-    ])
-  })
-
   it('lists the options with their routes; only creating on vteam needs an account', () => {
-    expect(CREATE_MENU.flatMap(s => s.options.map(o => [o.label, o.path, o.requiresAuth]))).toEqual([
-      ['Book a court', '/book', false],
-      ['Open Play', '/host?maxAttendees=18', true],
+    expect(CREATE_MENU.map(o => [o.label, o.path, o.requiresAuth])).toEqual([
+      ['New game', '/host', true],
       ['Tournament', '/tournament/create', true],
-      ['From Template', '/host?mode=templates', true],
+      ['Book a court', '/book', false],
+      ['My templates', '/host?mode=templates', true],
     ])
   })
 })

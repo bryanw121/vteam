@@ -1,6 +1,6 @@
 import React, { useRef, useState } from 'react'
-import { ScrollView, View } from 'react-native'
-import { Text } from '../../components/ui/Text'
+import { Platform, ScrollView, useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { RefreshControl } from '../../components/RefreshControl'
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router'
 import { insertEventTemplate } from '../../hooks/host/api'
@@ -10,9 +10,14 @@ import { toast } from '../../lib/toast'
 import { HostFormSkeleton } from '../../components/host/HostFormSkeleton'
 import { TemplatesView } from '../../components/host/TemplatesView'
 import { TypeSection } from '../../components/host/TypeSection'
-import { BasicsSection } from '../../components/host/BasicsSection'
+import { WhereSection } from '../../components/host/WhereSection'
+import { WhenSection } from '../../components/host/WhenSection'
+import { SurfaceSection } from '../../components/host/SurfaceSection'
+import { NameSection } from '../../components/host/NameSection'
+import { HostPreview } from '../../components/host/HostPreview'
+import { hostStyles as styles } from '../../components/host/hostStyles'
 import { PlayersSection, SkillLevelSection } from '../../components/host/PlayersSection'
-import { DescriptionSection, PriceSection, SurfaceSection } from '../../components/host/DetailsSection'
+import { DescriptionSection, PriceSection } from '../../components/host/DetailsSection'
 import { MoreOptionsSection } from '../../components/host/MoreOptionsSection'
 import { BringItemsSection } from '../../components/host/BringItemsSection'
 import { ApprovalSection } from '../../components/host/ApprovalSection'
@@ -34,7 +39,7 @@ import { useHostPlace } from '../../hooks/host/useHostPlace'
 import { useFieldScroll } from '../../hooks/useFieldScroll'
 import { useLeaveForm } from '../../hooks/useLeaveForm'
 import { PAY_FORM_COPY } from '../../constants/payHostCopy'
-import { eventDates, formWithTemplate, hostFormProblems, moreOptionsChanged, moreOptionsSummary, titleForSave } from '../../utils/hostForm'
+import { autoTitle, eventDates, formWithTemplate, hostFormProblems, moreOptionsChanged, moreOptionsSummary, titleForSave } from '../../utils/hostForm'
 import { draftsFromTemplate, templateBringItems } from '../../utils/bringList'
 import { defaultRecurrenceEndDate } from '../../utils/recurrence'
 import type { HostFormField, HostSaveOutcome, UserEventTemplate } from '../../types'
@@ -44,7 +49,14 @@ import { usePollVoters } from '../../hooks/host/usePollVoters'
 import { linkPollGame } from '../../hooks/club/api'
 import { FORM_COPY, POLL_GAME_COPY } from '../../constants/copy'
 import { DISCARD_COPY } from '../../constants/formCopy'
+import { HOST_FORM_COPY } from '../../constants/hostFormErrors'
+import { formatPriceAmount, parsePrice } from '../../utils'
 import { DEFAULT_GAME_TYPE, MAX_SERIES_GAMES } from '../../constants/events'
+
+/** Room for the form and what players see beside it. */
+const WIDE = 1080
+/** On the web the preview and Publish stay in view while the form scrolls. */
+const asideStyle = { width: 360, paddingTop: 56, gap: theme.spacing.md, ...(Platform.OS === 'web' ? ({ position: 'sticky', top: 0 } as object) : {}) }
 
 /**
  * Create or edit an event (#188): composition only. The form's state and edit
@@ -58,31 +70,34 @@ export default function HostEventScreen() {
     navigateBack(router, routes.app())
   }
   const {
-    mode: modeParam, edit: editParam, maxAttendees, location, surface, clubId: clubIdParam, date, title, pollId: pollIdParam, pollOptionId: pollOptionParam,
+    mode: modeParam, edit: editParam, again: againParam, maxAttendees, location, surface, clubId: clubIdParam, date, title, pollId: pollIdParam, pollOptionId: pollOptionParam,
   } = useLocalSearchParams<{
-    mode?: string; edit?: string; maxAttendees?: string; location?: string; surface?: string
+    mode?: string; edit?: string; again?: string; maxAttendees?: string; location?: string; surface?: string
     clubId?: string; date?: string; title?: string; pollId?: string; pollOptionId?: string
   }>()
   const editId = typeof editParam === 'string' && editParam ? editParam : null
   const isEdit = !!editId
+  const againId = !isEdit && typeof againParam === 'string' && againParam ? againParam : null
   const clubFromLink = typeof clubIdParam === 'string' && clubIdParam ? clubIdParam : null
   const { userId, loading: sessionLoading } = useSession()
 
   const [view, setView] = useState<'form' | 'templates'>(modeParam === 'templates' ? 'templates' : 'form')
   // A club poll's winning time (#175) or Book a court opens Host with fields filled in (formFromParams).
-  const { tags: availableTags, tagsLoading, ownedClubs, recentVenues, templatesQuery, refetchAll } = useHostContext(userId, view === 'templates')
+  const { tags: availableTags, tagsLoading, ownedClubs, recentVenues, lastGame, templatesQuery, refetchAll } = useHostContext(userId, view === 'templates')
   const {
     seed, form, setForm, setField, recurrence, setRecurrence, selectedTagIds, setSelectedTagIds, toggleTag,
     selectedClubId, setSelectedClubId, editState, loadEdit, reloadEdit, reset, changed,
-  } = useHostForm({ editId, params: { maxAttendees, location, surface, date, title }, clubIdParam: clubFromLink, userId, sessionLoading,
+  } = useHostForm({ editId, againId, last: lastGame, params: { maxAttendees, location, surface, date, title }, clubIdParam: clubFromLink, userId, sessionLoading,
     defaultTagId: availableTags.find(t => t.category === 'event_type' && t.name === DEFAULT_GAME_TYPE)?.id ?? null,
   })
   const placed = useHostPlace(form, userId, isEdit)
-  const bring = useHostBringList(editId, userId)
+  const bring = useHostBringList(editId, userId, againId)
   const saveMutation = useSaveEvent()
   // How players pay (#448): Free, a product on the host's Squarespace store, or Venmo.
-  const pay = useHostPayLink(editId ?? null, text => setField('priceText', text), form.priceText)
+  const pay = useHostPayLink(editId ?? null, text => setField('priceText', text), form.priceText, againId)
 
+  const insets = useSafeAreaInsets()
+  const wide = useWindowDimensions().width >= WIDE
   const [loading, setLoading] = useState(false)
   const [saveAsTemplate, setSaveAsTemplate] = useState(false)
   const [templateName, setTemplateName] = useState('')
@@ -96,11 +111,12 @@ export default function HostEventScreen() {
   const pollVoters = usePollVoters(pollOptionId, userId)
   const [tellVoters, setTellVoters] = useState(true)
 
-  // A blank title saves as the game type's name ("Open Play"), so a host can publish with just the basics.
+  // A blank name saves as the one the form shows ("Sand open play at Butler Park").
   const typeName = availableTags.find(t => t.category === 'event_type' && selectedTagIds.includes(t.id))?.name ?? null
-  const saveForm = { ...placed, title: titleForSave(form.title, typeName) }
+  const typeCount = availableTags.filter(t => t.category === 'event_type' && t.name !== 'Tournament').length
+  const auto = autoTitle(form, typeName)
+  const saveForm = { ...placed, title: titleForSave(form.title, auto) }
   const moreOptions = {
-    surface: form.surface,
     skillNames: availableTags.filter(t => t.category !== 'event_type' && selectedTagIds.includes(t.id)).map(t => t.name),
     description: form.description,
     bringCount: bring.drafts.length,
@@ -127,7 +143,7 @@ export default function HostEventScreen() {
   })
 
   // Only the edit row gates the form: tags, clubs and venues fill in when they land.
-  const initialLoading = editState === 'loading' || (isEdit && sessionLoading && !seed)
+  const initialLoading = editState === 'loading' || ((isEdit || !!againId) && sessionLoading && !seed)
 
   async function refreshHostContext() {
     setHostPullRefreshing(true)
@@ -155,7 +171,7 @@ export default function HostEventScreen() {
       toast.show({ title: message, message: HOST_SAVE_FAILED_MESSAGE, variant: 'error', action: { label: 'Try again', onPress: () => void handleSubmit() } })
       return
     }
-    toast.show({ title: message, message: detail ?? (isEdit ? 'Your changes have been saved.' : 'Your game is live for players to join.'), variant: 'success' })
+    toast.show({ title: message, message: detail ?? 'Your changes have been saved.', variant: 'success' })
     goBack()
   }
 
@@ -226,7 +242,10 @@ export default function HostEventScreen() {
         }
       }
 
-      showResult('saved', ids.length > 1 ? `${ids.length} games created` : 'Game created', told > 0 ? POLL_GAME_COPY.told(told) : undefined)
+      // Straight to the game with the share sheet open, in the form's place, so Back goes where the host came from.
+      if (ids.length > 1 || told > 0) toast.show({ title: ids.length > 1 ? `${ids.length} games posted` : 'Game posted', message: told > 0 ? POLL_GAME_COPY.told(told) : 'Players can join now.', variant: 'success' })
+      invalidate(queryKey('host', 'recent'))
+      router.replace(routes.event(ids[0], { posted: true }))
       setTried(false)
       reset()
       bring.reset()
@@ -284,6 +303,17 @@ export default function HostEventScreen() {
     )
   }
 
+  const submit = (
+    <HostSubmitButton
+      onPress={handleSubmit}
+      disabled={!userId}
+      busy={loading}
+      label={isEdit ? 'Save changes' : publishLabel}
+    />
+  )
+  const price = pay.mode === 'free' ? null : parsePrice(form.priceText)
+  const priceLabel = price ? `$${formatPriceAmount(price)}` : pay.mode === 'free' ? HOST_FORM_COPY.free : '–'
+
   return (
     <>
       <Stack.Screen options={backHeaderOptions} />
@@ -292,36 +322,51 @@ export default function HostEventScreen() {
       <ScrollView
         ref={fields.scrollRef}
         style={shared.screen}
-        contentContainerStyle={[shared.scrollContent, { paddingBottom: 48 }]}
+        contentContainerStyle={[shared.scrollContent, { paddingTop: theme.spacing.xs, paddingBottom: theme.spacing.lg }]}
         automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl refreshing={hostPullRefreshing} onRefresh={() => void refreshHostContext()} tintColor={theme.colors.primary} />
         }
       >
-        {/* Header */}
-        <FormHeader title={isEdit ? 'Edit game.' : 'New game.'} subtitle={isEdit ? FORM_COPY.editGameSubtitle : FORM_COPY.subtitle} />
+        <View style={[styles.page, wide && styles.pageWide]}>
+        <View style={[styles.column, wide && styles.columnWide]}>
+        <FormHeader title={isEdit ? 'Edit game.' : 'New game.'} subtitle={isEdit ? FORM_COPY.editGameSubtitle : undefined} />
 
-        <TypeSection loading={tagsLoading} tags={availableTags} selectedTagIds={selectedTagIds} onChangeTags={setSelectedTagIds} />
-        <BasicsSection
+        {/* One type today (Open Play), set by itself: the row is back the day there are two. */}
+        {typeCount > 1 && <TypeSection loading={tagsLoading} tags={availableTags} selectedTagIds={selectedTagIds} onChangeTags={setSelectedTagIds} />}
+        <WhereSection
+          form={form}
+          userId={userId}
+          recentVenues={recentVenues}
+          errors={errors}
+          field={fields.field}
+          onPick={place => {
+            setField('location', place.display)
+            setField('locationLatitude', place.latitude)
+            setField('locationLongitude', place.longitude)
+            // Where they last played there says the surface, unless the host already did.
+            if (place.surface && !form.surface) setField('surface', place.surface)
+          }}
+        />
+        <WhenSection
           form={form}
           setField={setField}
           errors={errors}
           field={fields.field}
-          userId={userId}
-          recentVenues={recentVenues}
-          titlePlaceholder={typeName ?? undefined}
           onChangeDate={d => {
             setField('date', d)
             if (!recurrence.enabled) setRecurrence(prev => ({ ...prev, endDate: defaultRecurrenceEndDate(d) }))
           }}
         />
-        <PlayersSection form={form} setField={setField} />
         {pollOptionId ? (
           <PollVotersSection voters={pollVoters.voters} optionLabel={pollVoters.label} enabled={tellVoters} onToggle={setTellVoters} />
         ) : null}
+        <SurfaceSection form={form} setField={setField} />
+        <PlayersSection form={form} setField={setField} />
         <PriceSection form={form} setField={setField} pay={pay} errors={errors} field={fields.field} />
+        <NameSection value={form.title} auto={auto} onChange={v => setField('title', v)} errors={errors} field={fields.field} />
         <MoreOptionsSection open={moreOpen} onToggle={() => setMoreOpened(!moreOpen)} summary={moreOptionsSummary(moreOptions)}>
-          <SurfaceSection form={form} setField={setField} />
+          {!isEdit && <RepeatSection recurrence={recurrence} onChange={setRecurrence} eventCount={eventCount} errors={errors} field={fields.field} />}
           <SkillLevelSection tags={availableTags} selectedTagIds={selectedTagIds} onToggleTag={toggleTag} />
           <DescriptionSection form={form} setField={setField} />
           {/* ── What to bring (#256) ── */}
@@ -333,7 +378,6 @@ export default function HostEventScreen() {
             labelStyle={shared.formFieldLabel}
           />
           <ApprovalSection value={form.requiresApproval} onChange={v => setField('requiresApproval', v)} />
-          {!isEdit && <RepeatSection recurrence={recurrence} onChange={setRecurrence} eventCount={eventCount} errors={errors} field={fields.field} />}
           <ClubSection clubs={ownedClubs} selectedClubId={selectedClubId} onSelect={setSelectedClubId} />
           {!isEdit && (
             <SaveTemplateSection
@@ -341,18 +385,25 @@ export default function HostEventScreen() {
               onToggle={setSaveAsTemplate}
               name={templateName}
               onChangeName={setTemplateName}
-              placeholder={saveForm.title || 'Template name'}
+              placeholder={saveForm.title}
             />
           )}
         </MoreOptionsSection>
-
-        <HostSubmitButton
-          onPress={handleSubmit}
-          disabled={!userId}
-          busy={loading}
-          label={isEdit ? 'Save changes' : publishLabel}
-        />
+        </View>
+        {wide && (
+          <View style={asideStyle}>
+            <HostPreview form={form} title={saveForm.title} price={priceLabel} level={moreOptions.skillNames.join(', ') || 'All'} />
+            {submit}
+          </View>
+        )}
+        </View>
       </ScrollView>
+      {/* Always on screen: a host never scrolls to find it. */}
+      {!wide && (
+        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]} testID="host-footer">
+          <View style={styles.footerInner}>{submit}</View>
+        </View>
+      )}
       </KeyboardSpace>
       <ConfirmDialog
         visible={leaving.asking}

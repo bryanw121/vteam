@@ -46,6 +46,8 @@ import { openTab } from '../../lib/openTab'
 import { EVENT_TAB } from '../../utils/eventDetail'
 import { profileDisplayName } from '../../utils'
 import { routes } from '../../utils/routes'
+import { useUrlParam } from '../../hooks/useUrlParam'
+import { VIEW } from '../../utils/urlViews'
 import type { EventDialog } from '../../types'
 import { openPage } from '../../lib/openPage'
 
@@ -126,6 +128,7 @@ export default function EventDetail() {
   // No signal (#556): the viewer's own games open from the device's copy; any other says it isn't saved.
   // Edit and Delete go; each button below asks useNeedsConnection itself.
   const offline = useNeedsConnection()
+  const [posted, setPosted] = useUrlParam('posted', VIEW.event.posted)
   const headerActions = (
     <EventHeaderActions
       eventId={id}
@@ -139,6 +142,8 @@ export default function EventDetail() {
       onEdit={() => router.push(routes.host({ edit: id }))}
       onDelete={() => setDialog({ kind: 'delete' })}
       onManageCohosts={isOwner ? cohostsApi.open : undefined}
+      posted={posted}
+      onPostedSeen={() => setPosted(false)}
     />
   )
   const loadError = data.loadError ? EVENT_LOAD_ERROR : data.notFound ? 'Game not found' : null

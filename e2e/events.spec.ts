@@ -265,10 +265,11 @@ test.describe('Events', () => {
     async function savePrice(price: string) {
       await page.getByTestId('event-edit-button').first().click()
       await page.waitForURL(/\/host\?edit=/, { timeout: 20000 })
-      // Price is Free | Squarespace | Venmo (#448): a typed price is the Venmo option.
+      // Free or Paid, and Paid through Venmo or Squarespace (#448): a typed price is the Venmo option.
       if (!price) {
         await page.getByTestId('event-pay-free').first().click()
       } else {
+        await page.getByTestId('event-pay-paid').first().click()
         await page.getByTestId('event-pay-venmo').first().click()
         const priceInput = page.getByTestId('event-price-input')
         await expect(priceInput).toBeVisible({ timeout: 20000 })

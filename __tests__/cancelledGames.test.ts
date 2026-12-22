@@ -14,7 +14,6 @@ const REVIEWED: Record<string, string> = {
   'hooks/chat/room/api.ts': 'one game shared in a chat: its card says Cancelled',
   'hooks/useForecast.ts': 'coordinates of games already on screen',
   'hooks/host/useHostForm.ts': 'the one game being edited',
-  'hooks/host/useHostContext.ts': "the host's past venues, not games",
 }
 
 function sources(dir: string): string[] {

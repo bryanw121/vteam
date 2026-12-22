@@ -11,7 +11,7 @@ import type { HostPayLink, HostPayMode, HostTeamPass } from '../../types'
  * saved game to the product (a Repeat links every date to it), or unlinks an edited game that
  * no longer uses Squarespace; the game is saved either way.
  */
-export function useHostPayLink(editId: string | null, setPriceText: (text: string) => void, priceText: string) {
+export function useHostPayLink(editId: string | null, setPriceText: (text: string) => void, priceText: string, againId: string | null = null) {
   const [mode, setModeState] = useState<HostPayMode>(() => (priceText ? 'venmo' : 'free'))
   const [link, setLink] = useState<HostPayLink | null>(null)
   const savedLink = useRef(false)
@@ -37,6 +37,14 @@ export function useHostPayLink(editId: string | null, setPriceText: (text: strin
     }).catch(() => {})
     return () => { live = false }
   }, [editId])
+
+  // Post again: a game paid through Squarespace needs its product picked again (a product can be for one date).
+  useEffect(() => {
+    if (editId || !againId) return
+    let live = true
+    void fetchPaymentLink(againId).then(row => { if (live && row) setModeState('squarespace') }).catch(() => {})
+    return () => { live = false }
+  }, [editId, againId])
 
   // The edit form fills priceText after mount: a priced game that isn't on Squarespace is Venmo.
   useEffect(() => {

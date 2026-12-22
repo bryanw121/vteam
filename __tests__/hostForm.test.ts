@@ -21,7 +21,7 @@ describe('emptyForm', () => {
     expect(start('2026-12-22T00:02:00Z')).toBe('2026-12-22T02:00:00.000Z')
     expect(start('2026-12-22T00:00:00Z')).toBe('2026-12-22T01:00:00.000Z')
     expect(start('2026-12-22T05:30:00Z')).toBe('2026-12-22T07:00:00.000Z')
-    expect(base).toMatchObject({ title: '', maxAttendees: null, priceText: '', surface: null, requiresApproval: false })
+    expect(base).toMatchObject({ title: '', maxAttendees: 18, priceText: '', surface: null, requiresApproval: false })
   })
 })
 
@@ -33,7 +33,7 @@ describe('formFromParams', () => {
 
   it('ignores a bad cap, an unknown surface and a past date', () => {
     const f = formFromParams(base, { maxAttendees: '0', surface: 'ice', date: '2020-01-01T00:00:00Z' }, NOW.getTime())
-    expect(f).toMatchObject({ maxAttendees: null, surface: null, date: base.date })
+    expect(f).toMatchObject({ maxAttendees: 18, surface: null, date: base.date })
   })
 
   it('takes a club poll’s winning time and question, trimmed and capped', () => {
@@ -179,32 +179,31 @@ describe('recentVenuesFrom / formWithTemplate', () => {
 describe('More options (Dec 2 2026: the form shows only what most games need)', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const { moreOptionsChanged, moreOptionsSummary, titleForSave } = require('../utils/hostForm') as typeof import('../utils/hostForm')
-  const base = { surface: null, skillNames: [], description: '', bringCount: 0, requiresApproval: false, repeatCount: 1, clubName: null, saveAsTemplate: false }
+  const base = { skillNames: [], description: '', bringCount: 0, requiresApproval: false, repeatCount: 1, clubName: null, saveAsTemplate: false }
 
   it('summarises the defaults in one line', () => {
-    expect(moreOptionsSummary(base)).toBe('All levels · Anyone can join · One time')
+    expect(moreOptionsSummary(base)).toBe('Once · All levels · Anyone can join')
     expect(moreOptionsSummary({ ...base, repeatCount: null })).toBe('All levels · Anyone can join')
   })
 
   it('names what is set', () => {
-    expect(moreOptionsSummary({ ...base, surface: 'indoor', skillNames: ['BB', 'B'], requiresApproval: true, repeatCount: 6, clubName: 'Northside', bringCount: 2 }))
-      .toBe('Indoor · BB, B · You approve who joins · 6 games · Northside · 2 to bring')
+    expect(moreOptionsSummary({ ...base, skillNames: ['BB', 'B'], requiresApproval: true, repeatCount: 6, clubName: 'Northside', bringCount: 2 }))
+      .toBe('6 games · BB, B · You approve who joins · Northside · 2 to bring')
   })
 
   it('starts open only when something inside differs from a new game', () => {
     expect(moreOptionsChanged(base)).toBe(false)
     expect(moreOptionsChanged({ ...base, clubName: 'Northside' })).toBe(false)
     expect(moreOptionsChanged({ ...base, repeatCount: null })).toBe(false)
-    for (const patch of [{ surface: 'sand' as const }, { skillNames: ['A'] }, { description: 'Bring a friend' }, { bringCount: 1 }, { requiresApproval: true }, { repeatCount: 4 }, { saveAsTemplate: true }]) {
+    for (const patch of [{ skillNames: ['A'] }, { description: 'Bring a friend' }, { bringCount: 1 }, { requiresApproval: true }, { repeatCount: 4 }, { saveAsTemplate: true }]) {
       expect(moreOptionsChanged({ ...base, ...patch })).toBe(true)
     }
     expect(moreOptionsChanged({ ...base, description: '   ' })).toBe(false)
   })
 
-  it('a blank title saves as the game type', () => {
-    expect(titleForSave('  ', 'Open Play')).toBe('Open Play')
-    expect(titleForSave(' Tuesday 6s ', 'Open Play')).toBe('Tuesday 6s')
-    expect(titleForSave('', null)).toBe('')
+  it('a blank title saves as the name the form wrote', () => {
+    expect(titleForSave('  ', 'Sand open play at Zilker')).toBe('Sand open play at Zilker')
+    expect(titleForSave(' Tuesday 6s ', 'Sand open play at Zilker')).toBe('Tuesday 6s')
   })
 
   it('guard: only the basics sit outside More options', () => {
@@ -214,16 +213,58 @@ describe('More options (Dec 2 2026: the form shows only what most games need)', 
     const sections = [...outside.matchAll(/<(\w+Section)\b/g)].map(m => m[1])
     // A new field goes inside More options unless nearly every game needs it.
     // PollVotersSection shows only on a game made from a club poll (#673), where telling its voters is the point.
-    expect(sections).toEqual(['TypeSection', 'BasicsSection', 'PlayersSection', 'PollVotersSection', 'PriceSection'])
+    expect(sections).toEqual(['TypeSection', 'WhereSection', 'WhenSection', 'PollVotersSection', 'SurfaceSection', 'PlayersSection', 'PriceSection', 'NameSection'])
     expect(src).toMatch(/<MoreOptionsSection/)
   })
 })
 
-it('guard: e2e finds the title field by testID (its placeholder is the game type now)', () => {
+it('guard: e2e finds the title field by testID (its placeholder changes with the game)', () => {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const fs = require('fs') as typeof import('fs'), path = require('path') as typeof import('path')
   const dir = path.resolve(__dirname, '../e2e')
   const hits = (fs.readdirSync(dir, { recursive: true }) as string[]).filter(f => f.endsWith('.ts'))
     .filter(f => fs.readFileSync(path.join(dir, f), 'utf8').includes("getByPlaceholder('Friday Night Round Robin')"))
   expect(hits).toEqual([])
+})
+
+describe('one screen (Dec 22 2026): what a new game starts from', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { autoTitle, dayChoices, formAgain, formFromLast, onDay, sameSlotNext } = require('../utils/hostForm') as typeof import('../utils/hostForm')
+  const key = (d: Date) => `${d.getMonth() + 1}/${d.getDate()}`
+  // Tue, Dec 22 2026, 10:00 AM in Austin.
+  const now = new Date('2026-12-22T16:00:00Z')
+
+  it('writes the name from the surface and the place', () => {
+    expect(autoTitle({ surface: 'sand', location: 'Butler Park, 1000 Barton Springs Rd, Austin' }, 'Open Play')).toBe('Sand open play at Butler Park')
+    expect(autoTitle({ surface: null, location: 'Roots' }, null)).toBe('Open Play at Roots')
+    expect(autoTitle({ surface: 'indoor', location: '' }, null)).toBe('Indoor open play')
+    expect(autoTitle({ surface: null, location: 'x'.repeat(200) }, null)).toHaveLength(100)
+  })
+
+  it('the last game gives the next same weekday and hour, never one that has passed, across a clock change too', () => {
+    expect(sameSlotNext('2026-12-15T22:00:00Z', now).getTime()).toBe(localDate(2026, 12, 22, 16).getTime())
+    expect(sameSlotNext('2026-12-15T15:00:00Z', now).getTime()).toBe(localDate(2026, 12, 29, 9).getTime())
+    // Posted in October (daylight time) at 7 PM: still 7 PM.
+    expect(sameSlotNext('2026-10-20T00:00:00Z', now).getHours()).toBe(19)
+  })
+
+  it('never carries over a price or a place by itself', () => {
+    const f = formFromLast(emptyForm(now), { id: 'e', title: 'T', event_date: '2026-12-15T22:00:00Z', duration_minutes: 90, max_attendees: null, venmo_handle: 'maya' }, now)
+    expect(f).toMatchObject({ durationMinutes: 90, maxAttendees: null, venmoHandle: 'maya', priceText: '', location: '' })
+  })
+
+  it('Post again repeats everything on a free date, and a name the form wrote stays the form’s', () => {
+    const old = { id: 'e', title: 'Sand open play at Zilker', description: 'Bring water', location: 'Zilker', latitude: 1, longitude: 2, event_date: '2026-12-01T01:00:00Z', duration_minutes: 120, max_attendees: 12, price: 10, venmo_handle: 'maya', requires_approval: true, surface: 'sand', club_id: null, event_tags: [] } as unknown as EventEditSource
+    const f = formAgain(old, now)
+    expect(f).toMatchObject({ title: '', location: 'Zilker', locationLatitude: 1, priceText: '10.00', maxAttendees: 12, requiresApproval: true, description: 'Bring water' })
+    expect(f.date > localDate(2026, 12, 22, 10)).toBe(true)
+    expect(formAgain({ ...old, title: 'Maya’s Mondays' }, now).title).toBe('Maya’s Mondays')
+  })
+
+  it('offers the next five days, and the picked one when it is another', () => {
+    expect(dayChoices(localDate(2026, 12, 24, 19), now).map(key)).toEqual(['12/22', '12/23', '12/24', '12/25', '12/26'])
+    expect(dayChoices(localDate(2027, 1, 12, 19), now).map(key)).toEqual(['12/22', '12/23', '12/24', '12/25', '1/12'])
+    expect(dayChoices(localDate(2026, 12, 1, 19), now).map(key)).toEqual(['12/1', '12/22', '12/23', '12/24', '12/25'])
+    expect(onDay(localDate(2027, 1, 2), localDate(2026, 12, 22, 19)).getTime()).toBe(localDate(2027, 1, 2, 19).getTime())
+  })
 })

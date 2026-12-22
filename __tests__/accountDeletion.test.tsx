@@ -3,7 +3,7 @@ import { render } from '@testing-library/react-native'
 import {
   bearerToken, isRecentSignIn, jwtPayload, lastSignInAt, parseDeleteRequest, REAUTH_MAX_AGE_SECONDS,
 } from '../supabase/functions/_shared/accountDeletion'
-import { deletionPlanIsEmpty, needsRecentSignIn, REAUTH_MAX_AGE_SECONDS as CLIENT_MAX_AGE } from '../utils/accountDeletion'
+import { creditsLost, creditsLostText, deletionPlanIsEmpty, needsRecentSignIn, REAUTH_MAX_AGE_SECONDS as CLIENT_MAX_AGE } from '../utils/accountDeletion'
 import { clubConsequences, DeletionPlanList } from '../components/profile/DeletionPlanList'
 import type { AccountDeletionPlan } from '../types'
 
@@ -89,5 +89,22 @@ describe('DeletionPlanList', () => {
     expect(deletionPlanIsEmpty(empty)).toBe(true)
     const view = render(<DeletionPlanList plan={empty} />)
     expect(view.getByText(/nothing else is deleted or handed over/)).toBeTruthy()
+  })
+})
+
+describe("players' credits (Dec 22 2026: deleting a host's account took them without a word)", () => {
+  it('counts each player once and every credit', () => {
+    expect(creditsLost([])).toEqual({ players: 0, credits: 0 })
+    expect(creditsLost([{ user_id: 'a', credits: 2 }, { user_id: 'b', credits: 1 }, { user_id: 'a', credits: 1 }])).toEqual({ players: 2, credits: 4 })
+    expect(creditsLostText({ players: 1, credits: 1 })).toBe('1 player still has 1 unused credit with you.')
+    expect(creditsLostText({ players: 2, credits: 4 })).toBe('2 players still have 4 unused credits with you.')
+  })
+  it('warns even when the account owns nothing else, and says nothing without credits', () => {
+    const bare: AccountDeletionPlan = { ...PLAN, clubs: [], tournaments: [], events: [], past_events_kept: 0, kudos_given_kept: 0 }
+    expect(deletionPlanIsEmpty({ ...bare, credits_lost: { players: 1, credits: 1 } })).toBe(false)
+    const view = render(<DeletionPlanList plan={{ ...bare, credits_lost: { players: 2, credits: 4 } }} />)
+    expect(view.getByText('2 players still have 4 unused credits with you.')).toBeTruthy()
+    view.rerender(<DeletionPlanList plan={{ ...PLAN, credits_lost: { players: 0, credits: 0 } }} />)
+    expect(view.queryByTestId('deletion-credits')).toBeNull()
   })
 })

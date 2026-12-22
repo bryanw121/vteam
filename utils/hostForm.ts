@@ -8,14 +8,14 @@
 import { DEFAULT_DURATION_MINUTES, SURFACE_LABELS } from '../constants'
 import { venueByName } from '../constants/feedRegions'
 import { HOST_FORM_ERRORS } from '../constants/hostFormErrors'
-import { MAX_SERIES_GAMES } from '../constants/events'
+import { DEFAULT_GAME_TYPE, DEFAULT_MAX_PLAYERS, MAX_SERIES_GAMES } from '../constants/events'
 import { isSurface, parsePrice, priceTextProblem } from './index'
 import { nextFullHour } from './datePicker'
 import { parsePrefillDate } from './clubPoll'
 import { generateEventDates } from './recurrence'
 import { parseEventDate } from './eventDate'
 import { fromCityWall, toCityWall } from './cityTime'
-import type { CreateEventForm, HostMoreOptions, EventEditSource, HostFormCheck, HostFormParams, HostFormProblem, HostRecurrence, LocationValue, PlaceCoordinates, TablesInsert, UserEventTemplate } from '../types'
+import type { CreateEventForm, HostMoreOptions, EventEditSource, HostFormCheck, HostFormParams, HostFormProblem, HostLastGame, HostRecurrence, HostVenue, PlaceCoordinates, TablesInsert, UserEventTemplate } from '../types'
 
 /**
  * A new game starts at the next full hour at least an hour away, never "now" (a host who changed
@@ -32,7 +32,7 @@ export function emptyForm(now: Date = new Date()): CreateEventForm {
     locationLongitude: null,
     date: nextFullHour(now),
     durationMinutes: DEFAULT_DURATION_MINUTES,
-    maxAttendees: null,
+    maxAttendees: DEFAULT_MAX_PLAYERS,
     priceText: '',
     venmoHandle: '',
     requiresApproval: false,
@@ -52,18 +52,22 @@ export function formFromParams(base: CreateEventForm, params: HostFormParams, no
   const title = typeof params.title === 'string' ? params.title.trim() : ''
   return {
     ...base,
-    maxAttendees: Number.isFinite(cap) && cap > 0 ? cap : null,
+    maxAttendees: Number.isFinite(cap) && cap > 0 ? cap : base.maxAttendees,
     location: typeof params.location === 'string' ? params.location.slice(0, 200) : '',
-    surface: isSurface(params.surface) ? params.surface : null,
+    surface: isSurface(params.surface) ? params.surface : base.surface,
     ...(date ? { date: toCityWall(date) } : {}),
     ...(title ? { title: title.slice(0, 100) } : {}),
   }
 }
 
-/** The edit form's fields from an event row (the edit fetch, or the cached detail row). */
+/**
+ * The edit form's fields from an event row (the edit fetch, or the cached detail row). A name the
+ * form wrote itself stays its own to write, so moving the game renames it too.
+ */
 export function formFromEvent(data: EventEditSource): CreateEventForm {
+  const own = autoTitle({ surface: isSurface(data.surface) ? data.surface : null, location: data.location ?? '' }, null)
   return {
-    title: data.title,
+    title: data.title === own ? '' : data.title,
     description: data.description ?? '',
     location: data.location ?? '',
     locationLatitude: data.latitude ?? null,
@@ -167,17 +171,67 @@ export function eventColumns(form: CreateEventForm, clubId: string | null): Even
  * quick picks. One saved without coordinates is left out (unless it is a listed venue): a new game
  * there couldn't be posted.
  */
-export function recentVenuesFrom(rows: { location: string | null; latitude: number | null; longitude: number | null }[]): LocationValue[] {
+export function recentVenuesFrom(rows: { location: string | null; latitude: number | null; longitude: number | null; surface?: string | null }[]): HostVenue[] {
   const seen = new Set<string>()
-  const unique: LocationValue[] = []
+  const unique: HostVenue[] = []
   for (const e of rows) {
     const at = e.latitude != null && e.longitude != null ? e : venueByName(e.location)
     if (e.location && at && !seen.has(e.location)) {
       seen.add(e.location)
-      unique.push({ display: e.location, latitude: at.latitude, longitude: at.longitude })
+      unique.push({ display: e.location, latitude: at.latitude, longitude: at.longitude, surface: isSurface(e.surface) ? e.surface : null })
     }
   }
   return unique.slice(0, 5)
+}
+
+/** The next time that weekday and hour come round in the city, a whole number of weeks on. */
+export function sameSlotNext(eventDate: string, now: Date = new Date()): Date {
+  const next = toCityWall(parseEventDate(eventDate))
+  const today = toCityWall(now)
+  while (next <= today) next.setDate(next.getDate() + 7) // wall clock: a week on, across a clock change
+  return next
+}
+
+/** A new game starting from the host's last one: its weekday, time, length, player limit and Venmo handle, all on screen to change. Never its place or price. */
+export function formFromLast(form: CreateEventForm, last: HostLastGame, now: Date = new Date()): CreateEventForm {
+  return {
+    ...form,
+    date: sameSlotNext(last.event_date, now),
+    durationMinutes: last.duration_minutes ?? form.durationMinutes,
+    maxAttendees: last.max_attendees,
+    venmoHandle: last.venmo_handle ?? '',
+  }
+}
+
+/** Post again: everything the old game had, on its next free weekday slot. */
+export function formAgain(data: EventEditSource, now: Date = new Date()): CreateEventForm {
+  return { ...formFromEvent(data), date: sameSlotNext(data.event_date, now) }
+}
+
+/** The days the When block offers: the next five, and the picked one when it is further out (or past, on an edit). */
+export function dayChoices(picked: Date, now: Date = new Date(), count = 5): Date[] {
+  const today = toCityWall(now)
+  const days = Array.from({ length: count }, (_, i) => new Date(today.getFullYear(), today.getMonth(), today.getDate() + i))
+  if (days.some(d => sameDay(d, picked))) return days
+  const own = new Date(picked.getFullYear(), picked.getMonth(), picked.getDate())
+  return own < days[0] ? [own, ...days.slice(0, count - 1)] : [...days.slice(0, count - 1), own]
+}
+
+export function sameDay(a: Date, b: Date): boolean {
+  return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate()
+}
+
+/** `day`'s date at the time already picked. */
+export function onDay(day: Date, time: Date): Date {
+  return new Date(day.getFullYear(), day.getMonth(), day.getDate(), time.getHours(), time.getMinutes()) // wall clock: the form's own value
+}
+
+/** What a game is called when its host types nothing: "Sand open play at Butler Park". */
+export function autoTitle(form: Pick<CreateEventForm, 'surface' | 'location'>, typeName: string | null): string {
+  const type = typeName ?? DEFAULT_GAME_TYPE
+  const what = form.surface ? `${SURFACE_LABELS[form.surface]} ${type.toLowerCase()}` : type
+  const place = form.location.split(',')[0].trim()
+  return (place ? `${what} at ${place}` : what).slice(0, 100)
 }
 
 /** A saved template applied to the form: its text and cap; the template has no coordinates, so `withPlace` finds them. */
@@ -196,14 +250,13 @@ export function formWithTemplate(form: CreateEventForm, t: Pick<UserEventTemplat
 /**
  * The host form's More options card (Dec 2 2026): one line saying what the
  * fields inside it are set to, so a host can publish without opening it.
- * "Indoor · All levels · Anyone can join · One time".
+ * "Once · All levels · Anyone can join".
  */
 export function moreOptionsSummary(o: HostMoreOptions): string {
   const parts = [
-    o.surface ? SURFACE_LABELS[o.surface] : null,
+    o.repeatCount == null ? null : o.repeatCount > 1 ? `${o.repeatCount} games` : 'Once',
     o.skillNames.length > 0 ? o.skillNames.join(', ') : 'All levels',
     o.requiresApproval ? 'You approve who joins' : 'Anyone can join',
-    o.repeatCount == null ? null : o.repeatCount > 1 ? `${o.repeatCount} games` : 'One time',
     o.clubName,
     o.bringCount > 0 ? `${o.bringCount} to bring` : null,
   ].filter((p): p is string => !!p)
@@ -212,16 +265,16 @@ export function moreOptionsSummary(o: HostMoreOptions): string {
 
 /**
  * Whether anything inside More options differs from a new game's defaults
- * (an edit, a template, Book a court's surface, a repeat): then the card
+ * (an edit, a template, a repeat): then the card
  * starts open so the host sees what is set. A club alone doesn't count: the
  * summary names it.
  */
 export function moreOptionsChanged(o: HostMoreOptions): boolean {
-  return !!o.surface || o.skillNames.length > 0 || o.description.trim() !== '' || o.bringCount > 0
+  return o.skillNames.length > 0 || o.description.trim() !== '' || o.bringCount > 0
     || o.requiresApproval || (o.repeatCount ?? 1) > 1 || o.saveAsTemplate
 }
 
-/** The title a save uses: what the host typed, else the game type's name ("Open Play"). */
-export function titleForSave(title: string, typeName: string | null): string {
-  return title.trim() || (typeName ?? '')
+/** The title a save uses: what the host typed, else the game's own (`autoTitle`). */
+export function titleForSave(title: string, auto: string): string {
+  return title.trim() || auto
 }
