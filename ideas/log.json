@@ -1422,5 +1422,29 @@
     "bucket": "latency",
     "status": "proposed",
     "summary": "remind_payment_holds (20.8 ms) and release_expired_payment_holds (13.0 ms) run every minute: 7.9% of live DB time since Nov 13 with 0 open holds. Guard both with payment_holds_due() (1.7 ms measured); pgTAP; beta first."
+  },
+  {
+    "date": "2026-12-23",
+    "n": 1,
+    "title": "When a moderator taps Suspend, the toast says what really happened",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "Admin Reports reads a stale mutation error: a refused Dismiss/Warn/Suspend says it worked and the next accepted one says it failed (measured in jest). useMutation gains run() -> {ok,data}|{ok:false,error}; Reports, friends (lastError ref) and tournament actions (return true wrapper) move to it; mutationOutcome guard test."
+  },
+  {
+    "date": "2026-12-23",
+    "n": 2,
+    "title": "Every date says its day, New Year's Day included",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "The Events day strip shows 'Jan' instead of the weekday on the 1st (New game's picker says Fri 1). Weekday always, a JAN marker between the 31st and the 1st; weekday added to club post, discussion, inbox, chat list, Next up, Ad-free and crash screen dates; datesHaveWeekday guard. Prototyped (7 files)."
+  },
+  {
+    "date": "2026-12-23",
+    "n": 3,
+    "title": "Game is on at 8: a minimum, a decide-by time, and everyone hears either way",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "Host sets 'Game is on at N' and when it decides (2 h, 3 h, day before). Cards say 'N more to make it happen'; decide-games cron confirms (It's on) or calls off through cancel_event's path with reason too_few (notice, credits); host nudge 3 h before. Live: 9 of 10 games in 120 days had under 4 people, 0 cancelled. Gap vs Playtomic, uSchedule, CourtReserve."
   }
 ]

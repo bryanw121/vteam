@@ -1,8 +1,10 @@
 {
-  "last_sha": "3fdb3e10379b40ffa9d4d82d6f5c9da8334fa6aa",
-  "date": "2026-12-22",
+  "last_sha": "181af5d482112404900e8c33d8680152f19ff6b7",
+  "date": "2026-12-23",
   "findings": [
-    "iPhone app nightly red once (Dec 22, 02-guest-event-link); not twice yet",
+    "iPhone app nightly red once (Dec 22, no GitHub runner, not the app); not twice",
+    "Admin reports: a refused Dismiss/Warn/Suspend says it worked, and the next accepted one says it failed (stale mutation error; Dec 23 idea 1)",
+    "UX/UI: the Events day strip shows Jan instead of the weekday on the 1st; 7 more places show a date without its weekday (Dec 23 idea 2)",
     "Product picker: a failed Squarespace read says 'No products in this store yet' (ScreenState ready={!isLoading}; Dec 22 idea 1)",
     "Report a player: a refused report loses the server's reason ('You already reported this.') and offers Try again (useMutation answers undefined; Dec 19 idea 2)",
     "UX/UI: New game and New tournament ask When two ways; create titles at y 68/72/52 on phone (Dec 22 idea 2)",
@@ -12,8 +14,6 @@
     "Server: run_health_alerts 38% of live database time (Dec 14 idea 1)",
     "Outside games listed at closed Austin rec centers: Dittmar Dec 23 after 6 PM, Gus Garcia Dec 25 and Jan 1 (Dec 21 idea 1)",
     "UX/UI: outside games say All levels when nobody said so; the card shows no level; two broken titles in Houston (Dec 21 idea 2)",
-    "UX/UI: the Events day strip shows Jan instead of the weekday on the 1st",
-    "Admin reports: the first refused Dismiss/Warn/Suspend shows the success toast (hooks/metrics/useMetricsPanels useReportsPanel; pinned in panelData.test.tsx)",
     "Shots: event-people-balanced differs on every run of the same build (ties broken at random)",
     "Phone apps: Calendar on a game throws silently since Expo SDK 58 (Dec 20 idea 1)",
     "UX/UI: guests on Tournaments see a sign-in block before the tournaments (376 px; Leagues 196 px)",
