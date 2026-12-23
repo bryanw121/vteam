@@ -94,7 +94,6 @@ const COMPONENTS_WITH_DATA: string[] = [
   'components/event/PayToJoinPanel.tsx',
   'components/event/PlayerPicker.tsx',
   'components/event/WebPushNudge.tsx',
-  'components/event/people/CourtQueueCard.tsx',
   'components/event/people/RequestList.tsx',
   'components/event/people/RosterCard.tsx',
   'components/events/FeedCity.tsx',

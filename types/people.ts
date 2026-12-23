@@ -1,7 +1,8 @@
 /** Props of the event People tab's pieces (#332; components/event/people/*). */
 import type { ReactNode } from 'react'
 import type {
-  AttendanceStatus, EventAttendanceApi, EventGuest, EventTeamsApi, EventWithDetails, Profile, RosterAction, TeamDragApi,
+  AttendanceStatus, CourtQueue, CourtQueueRule, CourtQueueState, EventAttendanceApi, EventGuest, EventTeamsApi, EventWithDetails,
+  Profile, RosterAction, TeamDragApi,
 } from './index'
 
 /** What a roster card's drag and pin gestures report (hooks/event/useDraggableCard). */
@@ -85,9 +86,18 @@ export type WaitlistListProps = {
   guestActions: (g: EventGuest) => RosterAction[]
 }
 
+/** What the court queue card needs of the queue: the screen reads it (useCourtQueue) and hands it down. */
+export type CourtQueueCardData = {
+  queue: CourtQueue | null
+  /** A save is out: the host's buttons wait for it. */
+  saving: boolean
+  apply: (state: CourtQueueState, rule: CourtQueueRule, extra?: { ended?: boolean; event?: 'start' | 'result' | 'end' }) => void
+}
+
 /** The court queue card on the People tab (#333). */
 export type CourtQueueCardProps = {
-  eventId: string
+  /** The game's court queue, read by the game page while the People tab is open. */
+  courtQueue: CourtQueueCardData
   /** Event start (ms) and length, for when the host is offered the queue. */
   startMs: number
   durationMinutes: number | null

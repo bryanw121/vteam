@@ -16,6 +16,7 @@ import {
 import { gameRemoval } from '../../hooks/event/rules'
 import { useEventBack } from '../../hooks/event/useEventBack'
 import { useEventFirstPaint } from '../../hooks/event/useEventFirstPaint'
+import { useCourtQueue } from '../../hooks/event/useCourtQueue'
 import { Pager } from '../../components/Pager'
 import { EmptyState, ScreenState } from '../../components/ui'
 import { CheersTab } from '../../components/event/CheersTab'
@@ -102,6 +103,9 @@ export default function EventDetail() {
   // ── Tabs (URL, mount on first visit, document scroll on mobile web) ───────
   const { activeTab, selectTab, mountedTabs, docScrollActive, cheers } = useEventTabs(data, isMobileWeb)
   const discussion = useEventDiscussion(data, { isHostOrCohost, active: activeTab === EVENT_TAB.discussion })
+  // The People tab's Courts card (#333): read, kept live and saved here once the tab is first
+  // drawn, as the card did itself before refactor 11/12.
+  const courtQueue = useCourtQueue(event?.id, { enabled: !!event && mountedTabs.has(EVENT_TAB.people) })
 
   const { status: eventStatus, paymentAccess, payments } = useEventViewerStatus(data, isHostOrCohost)
   const [footerHeight, setFooterHeight] = useState(80)
@@ -234,6 +238,7 @@ export default function EventDetail() {
                   onMessage={uid => { void openDm(uid) }}
                   silencedUserIds={silencedUserIds}
                   payments={paymentAccess.canSeeAll ? payments : null}
+                  courtQueue={courtQueue}
                 />
               ) : placeholder}
 

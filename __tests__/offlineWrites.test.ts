@@ -14,8 +14,6 @@ const GATED_IN: Record<string, string> = {
   'app/(app)/(tabs)/(main)/chat.tsx': 'components/chat/ChatInbox.tsx',
   'app/(app)/host.tsx': 'components/host/HostSubmitButton.tsx',
   'components/tournament/create/TournamentWizard.tsx': 'components/tournament/create/SaveButtons.tsx',
-  // Offline the queue is shown without its buttons: PeopleTab passes canRun false.
-  'components/event/people/CourtQueueCard.tsx': 'components/event/PeopleTab.tsx',
   'app/(app)/(tabs)/settings/metrics/index.tsx': 'components/metrics/ReportsPanel.tsx',
   'app/(app)/(tabs)/(main)/profile/index.tsx': 'components/profile/EditProfileForm.tsx',
   'app/(auth)/login.tsx': 'components/auth/AuthBits.tsx',
