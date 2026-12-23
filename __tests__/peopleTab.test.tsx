@@ -89,6 +89,7 @@ function renderPeople(o: Opts = {}) {
     onMessage: jest.fn(),
     silencedUserIds: new Set<string>(),
     payments: null,
+    courtQueue: { queue: null, saving: false, apply: jest.fn() },
   }
   render(<PeopleTab {...props} />)
   return fns

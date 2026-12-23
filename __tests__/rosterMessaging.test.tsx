@@ -362,6 +362,7 @@ function renderPeople(opts: {
     onMessage,
     silencedUserIds: new Set(opts.silenced ?? []),
     payments: opts.paid ? { paidUserIds: new Set(opts.paid), refundedUserIds: new Set(opts.refunded ?? []), refetch: jest.fn() } as never : null,
+    courtQueue: { queue: null, saving: false, apply: jest.fn() },
   }
   render(<PeopleTab {...props} />)
   return { onMessage, onOpenProfile, onRemoveAttendee, setNoShow }

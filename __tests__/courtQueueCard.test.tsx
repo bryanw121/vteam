@@ -5,7 +5,11 @@ import { CourtQueueCard } from '../components/event/people/CourtQueueCard'
 import { recordResult, startQueue } from '../utils/courtQueue'
 import type { CourtQueue, CourtQueueRule } from '../types'
 
-/** #333: the Courts card on the People tab, with the data hook stubbed. */
+/**
+ * #333: the Courts card on the People tab, with the data hook stubbed. The harness passes the
+ * card whatever the hook hands its caller (refactor 11/12 part 3: the screen reads the queue and
+ * hands it down), so these assertions stay the same whether the card or the screen calls it.
+ */
 
 jest.mock('react-native-safe-area-context', () => ({
   useSafeAreaInsets: () => ({ top: 0, bottom: 0, left: 0, right: 0 }),
@@ -13,8 +17,9 @@ jest.mock('react-native-safe-area-context', () => ({
 
 const mockApply = jest.fn()
 let mockQueue: CourtQueue | null = null
+let mockSaving = false
 jest.mock('../hooks/event/useCourtQueue', () => ({
-  useCourtQueue: () => ({ queue: mockQueue, saving: false, apply: mockApply, isLoading: false, error: null, refetch: jest.fn() }),
+  useCourtQueue: () => ({ queue: mockQueue, saving: mockSaving, apply: mockApply, isLoading: false, error: null, refetch: jest.fn() }),
 }))
 
 const RULE: CourtQueueRule = { kind: 'stay', stayMax: 3 }
@@ -24,9 +29,17 @@ function queueOf(state = startQueue([1, 2, 3, 4], 1), ended = false): CourtQueue
   return { eventId: 'e1', rule: RULE, state, version: 4, ended, updatedAt: new Date(now - 2 * 60_000).toISOString() }
 }
 
+/** The card as the People tab draws it, with the court queue the screen reads for it. */
+function Card(props: Record<string, unknown>) {
+  const { useCourtQueue } = require('../hooks/event/useCourtQueue') as { useCourtQueue: (id: string) => Record<string, unknown> }
+  const { queue, saving, apply } = useCourtQueue('e1')
+  const Drawn = CourtQueueCard as React.ComponentType<Record<string, unknown>>
+  return <Drawn {...props} courtQueue={{ queue, saving, apply }} />
+}
+
 function renderCard(o: { canRun: boolean; myTeam?: number | null; teams?: number[]; startMs?: number }) {
   render(
-    <CourtQueueCard
+    <Card
       eventId="e1"
       startMs={o.startMs ?? now - 10 * 60_000}
       durationMinutes={120}
@@ -45,6 +58,7 @@ function closeSheets() {
 beforeEach(() => {
   jest.clearAllMocks()
   mockQueue = null
+  mockSaving = false
 })
 
 describe('before the queue starts', () => {
@@ -120,6 +134,25 @@ describe('a running queue', () => {
     renderCard({ canRun: true })
     fireEvent.press(screen.getByTestId('court-queue-end'))
     expect(mockApply).toHaveBeenCalledWith(mockQueue.state, RULE, { ended: true, event: 'end' })
+  })
+
+  it('while a save is out, the host can\'t tap who won, Undo or End again', () => {
+    mockQueue = queueOf(recordResult(startQueue([1, 2, 3, 4], 1), RULE, 0, 1))
+    mockSaving = true
+    renderCard({ canRun: true })
+    fireEvent.press(screen.getByTestId('court-1-won-1'))
+    fireEvent.press(screen.getByTestId('court-queue-undo'))
+    fireEvent.press(screen.getByTestId('court-queue-end'))
+    expect(mockApply).not.toHaveBeenCalled()
+  })
+
+  it('reads the queue of the game it is on, once the card is drawn', () => {
+    const hook = require('../hooks/event/useCourtQueue') as { useCourtQueue: (...a: unknown[]) => unknown }
+    const spy = jest.spyOn(hook, 'useCourtQueue')
+    renderCard({ canRun: true })
+    expect(spy).toHaveBeenCalled()
+    expect(spy.mock.calls.every(c => c[0] === 'e1')).toBe(true)
+    spy.mockRestore()
   })
 
   it('after it ends, the host can start again', () => {

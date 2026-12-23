@@ -15,7 +15,7 @@ import type {
   AttendanceStatus, EventAttendanceApi, EventData, EventGuest, EventPaymentsApi, EventTeamsApi, EventWithDetails,
   Profile, RosterAction, RosterActionContext, RosterMenu, TeamDragApi,
 } from '../../types'
-import type { RosterCardContext } from '../../types/people'
+import type { CourtQueueCardData, RosterCardContext } from '../../types/people'
 import { profileDisplayName } from '../../utils'
 import { guestRowActions, hasRosterMenu, memberRowActions } from '../../utils/rosterActions'
 import { guestFullName } from '../../utils/guests'
@@ -49,6 +49,8 @@ type Props = {
   silencedUserIds: ReadonlySet<string>
   /** Hosts/co-hosts on a paid event: who marked "I've paid". Null hides payment UI. */
   payments: EventPaymentsApi | null
+  /** The game's court queue (useCourtQueue), read by the screen while this tab is mounted. */
+  courtQueue: CourtQueueCardData
 }
 
 /**
@@ -58,7 +60,7 @@ type Props = {
  */
 export function PeopleTab({
   event, eventStatus, data, teams, drag, attendance, isHostOrCohost: hosting, isMobileWeb, docScrollActive,
-  onOpenProfile, onRemoveAttendee, onRemoveGuest, onDeny, onMessage, silencedUserIds, payments,
+  onOpenProfile, onRemoveAttendee, onRemoveGuest, onDeny, onMessage, silencedUserIds, payments, courtQueue,
 }: Props) {
   const { refreshing } = data
   const { width: windowWidth } = useWindowDimensions()
@@ -130,7 +132,7 @@ export function PeopleTab({
           </View>
         )}
         <CourtQueueCard
-          eventId={event.id}
+          courtQueue={courtQueue}
           startMs={eventDateMs(event.event_date)}
           durationMinutes={event.duration_minutes}
           cancelled={!!event.cancelled_at}

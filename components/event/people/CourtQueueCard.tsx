@@ -6,7 +6,6 @@ import { Button } from '../../Button'
 import { CourtQueueSetupSheet } from './CourtQueueSetupSheet'
 import { shared, theme, teamColor, teamColorName } from '../../../constants'
 import { COURT_QUEUE_COPY as C } from '../../../constants/copy'
-import { useCourtQueue } from '../../../hooks/event/useCourtQueue'
 import {
   courtQueueOffered, moveInQueue, placeOf, recordResult, setCourtCount, startQueue, syncTeams, tally, undoLast,
 } from '../../../utils/courtQueue'
@@ -54,8 +53,8 @@ function YourCourtBanner({ state, team }: { state: CourtQueueState; team: number
  * both come off, and the longest-waiting teams go on. Players see it live, with
  * their own team's place on top; guests see the courts.
  */
-export function CourtQueueCard({ eventId, startMs, durationMinutes, cancelled, teams, myTeam, canRun }: CourtQueueCardProps) {
-  const { queue, saving, apply } = useCourtQueue(eventId)
+export function CourtQueueCard({ courtQueue, startMs, durationMinutes, cancelled, teams, myTeam, canRun }: CourtQueueCardProps) {
+  const { queue, saving, apply } = courtQueue
   const [setupOpen, setSetupOpen] = useState(false)
   // Big text: buttons that no longer fit side by side go on lines of their own (#605).
   const won = useWrappingRow(72, BUTTON_PADDING)
