@@ -75,6 +75,15 @@ function Report(props: Omit<ReportSheetProps, 'sendReport' | 'sending'>) {
 const target = { id: 'u-2', name: 'Ana Ruiz' }
 
 describe('Report a player (#243)', () => {
+  // The first render of a sheet loads React Native's lazy modules (Modal, Animated, …): ~0.5 s
+  // locally under coverage, and past jest's 5 s on a busy CI runner, so the first test timed out
+  // and the second read its leftovers (Dec 24 2026, the coverage run on #782 and #786). Pay it
+  // once here, with its own time allowance, so each test times only what it checks.
+  beforeAll(() => {
+    render(<Report visible onDismiss={() => {}} target={target} kind="dm" />)
+    cleanup()
+  }, 30_000)
+
   it('needs a reason, then sends report_user with the context and trimmed details', async () => {
     mockAnswers.report_user = [{ data: 'r-1', error: null }]
     render(<Report visible onDismiss={jest.fn()} target={target} kind="dm" contextId="c-1" />)
