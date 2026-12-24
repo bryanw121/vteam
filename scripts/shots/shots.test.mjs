@@ -234,3 +234,36 @@ test('every screen waits for one thing: ready text or a testID, not both', () =>
 test('the recap screen is not the no-show screen (#421: they shared an event, so the recap was never shown)', () => {
   assert.notEqual(SCREENS['event-past-recap'].route, SCREENS['event-details-noshow'].route)
 })
+
+// #783: the same build gives the same pictures.
+import { screenSeed, seedRandom, unmockedReads } from './capture.mjs'
+import { pairRuns } from './repeat-flow.mjs'
+
+test('a screen\'s seeded Math.random repeats, and screens get their own sequences', () => {
+  const draw = name => {
+    const real = Math.random
+    try { seedRandom(screenSeed(name)); return [Math.random(), Math.random(), Math.random()] } finally { Math.random = real }
+  }
+  assert.deepEqual(draw('event-people-balanced'), draw('event-people-balanced'))
+  assert.notDeepEqual(draw('event-people-balanced'), draw('event-details'))
+  for (const v of draw('x')) assert.ok(v >= 0 && v < 1)
+})
+
+test('only unmocked tables and RPCs count as unmocked reads', () => {
+  const found = unmockedReads([{ screen: 'a', size: 'mobile', misses: ['table friendships', 'rpc award_my_badges', 'other /storage/v1/x'] }, { screen: 'b', size: 'desktop', misses: [] }])
+  assert.deepEqual(found, ['a (mobile): table friendships', 'a (mobile): rpc award_my_badges'])
+})
+
+test('the tables screens read but the fixtures leave empty are declared', () => {
+  const f = buildFixtures(new Date('2026-12-24T18:00:00Z'))
+  for (const t of ['friendships', 'friend_requests', 'point_balances', 'point_events', 'tournament_trophies', 'badge_art', 'tournament_clubs', 'tournament_divisions', 'payment_refund_requests']) assert.ok(Array.isArray(f[t]), t)
+})
+
+test('the repeat flow pairs the two runs by screen and size', () => {
+  const one = [{ screen: 'event-details', size: 'mobile', file: '/1/a.png' }, { screen: 'event-details', size: 'desktop', file: null }]
+  const two = [{ screen: 'event-details', size: 'mobile', file: '/2/a.png' }, { screen: 'event-details', size: 'desktop', file: '/2/b.png' }]
+  const pairs = pairRuns(one, two, '/out')
+  assert.equal(pairs.length, 1)
+  assert.equal(pairs[0].before, '/1/a.png')
+  assert.equal(pairs[0].compare, '/out/event-details-compare.png')
+})
