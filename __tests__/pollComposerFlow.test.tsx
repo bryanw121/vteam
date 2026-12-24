@@ -1,6 +1,6 @@
 /**
  * New poll (refactor 11/12 part 3b, characterization): what Post poll sends, what a refused post
- * says, and what the button says while posting. The actions come from the club's poll actions.
+ * says, and what the button says while posting. The actions come from the club screen's poll actions.
  */
 import React from 'react'
 import { act, fireEvent, render, screen } from '@testing-library/react-native'
@@ -9,14 +9,13 @@ import { __resetServerHealth } from '../lib/serverHealth'
 
 const mockCreate = jest.fn(async (_: unknown): Promise<string | undefined> => 'poll1')
 let mockCreating = false
-jest.mock('../hooks/useClubPollActions', () => ({ useClubPollActions: () => ({ createPoll: mockCreate, creating: mockCreating }) }))
 import { PollComposerSheet } from '../components/club/PollComposerSheet'
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }
 beforeEach(() => { __resetServerHealth(); mockCreate.mockClear(); mockCreating = false })
 
 function draw(onClose = jest.fn(), onCreated = jest.fn()) {
-  render(<SafeAreaProvider initialMetrics={metrics}><PollComposerSheet visible clubId="c1" onClose={onClose} onCreated={onCreated} /></SafeAreaProvider>)
+  render(<SafeAreaProvider initialMetrics={metrics}><PollComposerSheet visible clubId="c1" onClose={onClose} onCreated={onCreated} createPoll={mockCreate} creating={mockCreating} /></SafeAreaProvider>)
   return { onClose, onCreated }
 }
 

@@ -83,8 +83,6 @@ const COMPONENTS_WITH_DATA: string[] = [
   'components/auth/AuthScreen.tsx',
   'components/chat/ChatGameCard.tsx',
   'components/club/ClubListParts.tsx',
-  'components/club/PollBlock.tsx',
-  'components/club/PollComposerSheet.tsx',
   'components/event/CohostsDialog.tsx',
   'components/event/DetailsTab.tsx',
   'components/event/EventDetailRoute.web.tsx',

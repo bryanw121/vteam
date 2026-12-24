@@ -22,6 +22,8 @@ import { hitSquare } from '../utils/hitArea'
 import { useNeedsConnection } from '../hooks/useNeedsConnection'
 import { NEEDS_CONNECTION_COPY } from '../constants/copy'
 import { openPage } from '../lib/openPage'
+import { useClubPollActions } from '../hooks/useClubPollActions'
+import { pollGameTitle } from '../hooks/club/rules'
 
 function formatPostTime(iso: string): string {
   const normalized = /[Z+]/.test(iso) ? iso : iso + 'Z'
@@ -61,6 +63,7 @@ export function ClubPostCard({
   const poll = pollOf(post)
   const offline = useNeedsConnection()
   const router = useRouter()
+  const { vote } = useClubPollActions(post.club_id)
   const [likeBusy, setLikeBusy] = useState(false)
   const [commentDraft, setCommentDraft] = useState('')
   const [commentBusy, setCommentBusy] = useState(false)
@@ -129,13 +132,16 @@ export function ClubPostCard({
       {poll ? (
         <PollBlock
           postId={post.id}
-          clubId={post.club_id}
           poll={poll}
           question={post.body}
           currentUserId={isClubMember ? currentUserId : null}
           isOwner={isClubOwner}
           memberName={memberName}
-          clubName={clubName}
+          onVote={picks => vote(post.id, picks)}
+          onOpenGame={eventId => openPage(router, routes.event(eventId))}
+          onCreateGame={o => router.push(routes.host({
+            clubId: post.club_id, date: o.starts_at ?? undefined, title: pollGameTitle(clubName, o.starts_at) ?? post.body, pollId: post.id, pollOptionId: o.id,
+          }))}
         />
       ) : null}
 
