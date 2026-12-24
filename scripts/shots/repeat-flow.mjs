@@ -20,6 +20,13 @@ import { DEFAULT_TOLERANCE, diffAndRender } from './compare.mjs'
 import { SCREENS } from './screens.mjs'
 import { defaultNow } from './fixtures/time.mjs'
 
+/**
+ * Pixels two captures may differ by and still be the same picture: Chromium's software
+ * rasterizer now and then lands one antialiased pixel past the per-channel tolerance (seen on
+ * event-guest desktop, 1 pixel, Dec 24 2026). A real change moves hundreds.
+ */
+export const NOISE_PIXELS = 16
+
 /** Pairs of the two runs' pictures, by screen and size. */
 export function pairRuns(first, second, out) {
   return second.filter(b => b.file).flatMap(b => {
@@ -39,7 +46,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const run = suffix => capture({ dist: args.dist ?? 'dist-mock', out, screens, desktop: !!args.desktop, now, suffix })
   const first = await run('-1')
   const second = await run('-2')
-  const differing = (await diffAndRender(pairRuns(first, second, out), DEFAULT_TOLERANCE)).filter(d => d.pixels > 0)
+  const differing = (await diffAndRender(pairRuns(first, second, out), DEFAULT_TOLERANCE)).filter(d => d.pixels > NOISE_PIXELS)
   for (const d of differing) {
     const line = `${d.screen} (${d.size}) differs between two captures of one build: ${d.pixels} pixels`
     process.stderr.write(`[repeat] FAIL ${line}\n`)

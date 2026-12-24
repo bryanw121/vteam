@@ -93,6 +93,18 @@ export function screenSeed(name) {
   return h >>> 0
 }
 
+/**
+ * Runs in the page after an action: puts back sideways scroll on boxes nobody can scroll sideways
+ * (overflow-x hidden, clip or visible). A click scrolls its target into view, and on some runs that
+ * moved the desktop game page's content 140 px left (#783: event-people-balanced desktop). Boxes
+ * that do scroll sideways (day strips, carousels) keep their offset.
+ */
+export function unscrollSideways() {
+  for (const el of document.querySelectorAll('*')) {
+    if (el.scrollLeft && !/auto|scroll/.test(getComputedStyle(el).overflowX)) el.scrollLeft = 0
+  }
+}
+
 /** Runs in the page (addInitScript): replaces Math.random with mulberry32(seed), reseedable. */
 export function seedRandom(seed) {
   let a = seed >>> 0
@@ -226,7 +238,7 @@ async function visitOnce(browser, baseUrl, name, screen, size, opts, onReady, vi
       visit.step = `doing ${JSON.stringify(action)}`
       // The tap's own draws start from the same point every run (#783).
       const reseed = (screenSeed(name) + (screen.actions ?? []).indexOf(action) + 1) >>> 0
-      try { await page.evaluate(s => globalThis.__shotsReseed?.(s), reseed); await runAction(page, action, opts.now); await settle(page, pending) } catch (e) { result.errors.push(`action ${JSON.stringify(action)}: ${e.message.split('\n')[0]}`) }
+      try { await page.evaluate(s => globalThis.__shotsReseed?.(s), reseed); await runAction(page, action, opts.now); await page.evaluate(unscrollSideways); await settle(page, pending) } catch (e) { result.errors.push(`action ${JSON.stringify(action)}: ${e.message.split('\n')[0]}`) }
     }
     // The app defers some reads after startup (chat unread badge at 1.5s, neighbour-tab prefetch at 2s):
     // wait past them so they land in every shot, not in some.
