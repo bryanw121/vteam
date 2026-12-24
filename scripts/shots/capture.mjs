@@ -246,11 +246,12 @@ async function visitOnce(browser, baseUrl, name, screen, size, opts, onReady, vi
     const rest = MIN_SETTLE_MS - (Date.now() - loadedAt)
     if (rest > 0) await page.waitForTimeout(rest)
     await settle(page, pending)
-    // A screen with a live countdown (`stillClock`, #783): the page clock jumps to a fixed moment
-    // and stops there, so the countdown reads the same however long the visit took.
+    // A screen with a live countdown (`stillClock`, #783): the page's time is pinned to a fixed
+    // moment, so the countdown reads the same however long the visit took. Timers keep running
+    // (setFixedTime, not pauseAt: a paused clock stalled the axe scan, which waits on timers).
     if (screen.stillClock) {
-      await page.clock.pauseAt(new Date(new Date(opts.now).getTime() + STILL_CLOCK_MS))
-      await page.waitForTimeout(300)
+      await page.clock.setFixedTime(new Date(new Date(opts.now).getTime() + STILL_CLOCK_MS))
+      await page.waitForTimeout(1200)
     }
     visit.step = 'being checked (axe, screenshot or measuring)'
     result.output = await onReady(page, result)
