@@ -10,6 +10,7 @@
 import type { Database, Json, Tables, TablesInsert, TablesUpdate } from './database'
 import type { TabKey } from '../constants/navigation'
 import type { RecurrenceCadence } from '../constants/events'
+import type { CreatePollInput } from './club'
 import type { ReactElement, ReactNode } from 'react'
 import type { ActivityIndicatorProps, LayoutChangeEvent, RefreshControlProps, SectionList, SectionListProps, ViewInstance, ViewStyle } from 'react-native'
 import type { BracketMatchInsert, SetScore, TiebreakerKey, TournamentDivisionRow, TournamentPoolWithTeams } from './tournament'
@@ -1099,15 +1100,18 @@ export type ClubPollDraftOption = { label: string; startsAt: Date | null }
 
 export type PollBlockProps = {
   postId: string
-  clubId: string
   poll: ClubPoll
   question: string
   currentUserId: string | null
   isOwner: boolean
   /** A member's display name, from the club's member list. */
   memberName: (userId: string) => string
-  /** The club's name: the game made from a time poll is titled after it (#673). */
-  clubName?: string | null
+  /** The viewer's picks after a tap (single choice replaces, multi toggles). */
+  onVote: (picks: string[]) => void
+  /** "Game posted": open the game the poll made. */
+  onOpenGame: (eventId: string) => void
+  /** An owner's "Create game for <time>" on a closed time poll. */
+  onCreateGame: (option: ClubPollOption) => void
 }
 
 export type PollComposerProps = {
@@ -1115,6 +1119,9 @@ export type PollComposerProps = {
   clubId: string
   onClose: () => void
   onCreated: () => void
+  /** Posts the poll; answers its id, or nothing when it was refused (`useClubPollActions`). */
+  createPoll: (input: CreatePollInput) => Promise<string | undefined>
+  creating: boolean
 }
 
 // ─── Derived / Computed Types ─────────────────────────────────────────────────
