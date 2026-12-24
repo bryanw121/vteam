@@ -243,6 +243,8 @@ export const SCREENS = {
   // ── Tournaments ─────────────────────────────────────────────────────────
   'tournaments-list': { route: '/tournaments', ready: 'Halloween Sand Classic', sources: ['app/(app)/tournaments.tsx', 'hooks/useTournamentList.ts', 'utils/tournamentList.ts', 'components/events/AllTournamentsLink.tsx', 'hooks/useExternalPrograms.ts', 'hooks/programs/api.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx'] },
   'leagues': { route: '/leagues', ready: 'Sunday Indoor Volleyball', sources: ['app/(app)/leagues.tsx', 'hooks/useExternalPrograms.ts', 'hooks/programs/api.ts', 'utils/externalPrograms.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx', 'components/events/LeaguesLink.tsx'] },
+  // A guest (#784): the tournaments first, Sign in in the header, one line at the end.
+  'tournaments-guest': { route: '/tournaments', signedIn: false, ready: 'Turkey Spikes', sources: ['app/(app)/tournaments.tsx', 'components/SignInButton.tsx', 'hooks/useExternalPrograms.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx'] },
   'tournaments-list-past': { route: '/tournaments', ready: 'Halloween Sand Classic', actions: [{ tap: 'tournaments-past' }], sources: ['app/(app)/tournaments.tsx', 'hooks/useTournamentList.ts', 'utils/tournamentList.ts'] },
   'tournament-schedule-link': { route: `/tournament/${T.upcoming}?tab=schedule`, ready: 'Halloween Sand Classic', sources: [...TOURNAMENT_DETAIL, 'hooks/useUrlParam.ts', 'utils/urlViews.ts', 'components/ShareLinkButton.tsx'] },
   'tournament-overview': { route: `/tournament/${T.upcoming}`, ready: 'Halloween Sand Classic', sources: TOURNAMENT_DETAIL },
