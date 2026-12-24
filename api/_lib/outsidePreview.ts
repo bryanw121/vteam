@@ -3,12 +3,12 @@
  * `external_sessions` or `external_programs` by id, with the public anon key, so a preview shows
  * exactly what a guest sees. Only `fetch` and import-free app modules.
  */
-import { EXTERNAL_PROGRAM_SELECT, EXTERNAL_SESSION_SELECT, FEED_WINDOW_DAYS } from '../../constants/events'
+import { EXTERNAL_PROGRAM_MAX_AGE_MS, EXTERNAL_PROGRAM_SELECT, EXTERNAL_SESSION_SELECT, FEED_WINDOW_DAYS } from '../../constants/events'
 import { isPlace, placePattern } from '../../utils/place'
 import { isFeedRegion } from '../../utils/feedRegion'
 import { placeSlug } from '../../utils/placeSlug'
 import { rowId } from '../../utils/urlState'
-import type { ExternalProgram, ExternalSession } from '../../types'
+import type { ExternalProgram, ExternalSession, PlaceSessionRow } from '../../types'
 import type { SupabaseRestConfig } from './eventPreview'
 
 const FETCH_TIMEOUT_MS = 3000
@@ -38,10 +38,10 @@ export function fetchOutsideSession(id: string, cfg: SupabaseRestConfig, fetchIm
 }
 
 /** What's on at a place (#724), soonest first; empty when nothing is listed. */
-export async function fetchPlaceSessions(region: string, slug: string, now: Date, cfg: SupabaseRestConfig, fetchImpl: FetchLike = fetch): Promise<Pick<ExternalSession, 'venue' | 'city' | 'title'>[]> {
+export async function fetchPlaceSessions(region: string, slug: string, now: Date, cfg: SupabaseRestConfig, fetchImpl: FetchLike = fetch): Promise<PlaceSessionRow[]> {
   const signal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined
   const query = new URLSearchParams({
-    select: 'venue,city,title', region: `eq.${region}`, venue: `ilike.${placePattern(slug, '*')}`, canceled: 'eq.false',
+    select: 'venue,city,title,starts_at,level,price', region: `eq.${region}`, venue: `ilike.${placePattern(slug, '*')}`, canceled: 'eq.false',
     and: `(starts_at.gte.${now.toISOString()},starts_at.lt.${new Date(now.getTime() + FEED_WINDOW_DAYS * 86_400_000).toISOString()})`,
     order: 'starts_at.asc',
   })
@@ -50,7 +50,7 @@ export async function fetchPlaceSessions(region: string, slug: string, now: Date
     signal,
   })
   if (!res.ok) throw new Error(`PostgREST ${res.status} for external_sessions`)
-  const rows = (await res.json()) as Pick<ExternalSession, 'venue' | 'city' | 'title'>[]
+  const rows = (await res.json()) as PlaceSessionRow[]
   return Array.isArray(rows) ? rows.filter(r => isPlace(r.venue, slug)) : []
 }
 
@@ -83,6 +83,22 @@ export async function fetchPlaces(now: Date, cfg: SupabaseRestConfig, fetchImpl:
     after = rows[rows.length - 1].id
   }
   return [...found.values()]
+}
+
+/** The leagues and tournaments the app lists (`hooks/programs/api.ts`), for the pages' served text. */
+export async function fetchPrograms(now: Date, cfg: SupabaseRestConfig, fetchImpl: FetchLike = fetch): Promise<ExternalProgram[]> {
+  const signal = typeof AbortSignal !== 'undefined' && 'timeout' in AbortSignal ? AbortSignal.timeout(FETCH_TIMEOUT_MS) : undefined
+  const query = new URLSearchParams({
+    select: EXTERNAL_PROGRAM_SELECT.replace(/\s+/g, ''), checked_at: `gte.${new Date(now.getTime() - EXTERNAL_PROGRAM_MAX_AGE_MS).toISOString()}`,
+    order: 'starts_on.asc', limit: '500',
+  })
+  const res = await fetchImpl(`${cfg.url}/rest/v1/external_programs?${query}`, {
+    headers: { apikey: cfg.anonKey, Authorization: `Bearer ${cfg.anonKey}`, Accept: 'application/json' },
+    signal,
+  })
+  if (!res.ok) throw new Error(`PostgREST ${res.status} for external_programs`)
+  const rows = (await res.json()) as ExternalProgram[]
+  return Array.isArray(rows) ? rows : []
 }
 
 /** The tournament or league, or null when it's gone. */

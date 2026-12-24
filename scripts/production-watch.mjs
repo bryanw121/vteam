@@ -145,7 +145,7 @@ async function gh(path, token) {
 }
 
 /** Whether search engines get what they should (constants/seo.ts, vercel.json). */
-export function judgeSearch({ robots, map, home, person }) {
+export function judgeSearch({ robots, map, home, person, list }) {
   // Where the site really answers, after redirects. Dec 22 2026: vteamvolleyball.com redirects to
   // www, and the canonicals and sitemap named the address that redirects.
   const origin = new URL(home.url).origin
@@ -158,6 +158,7 @@ export function judgeSearch({ robots, map, home, person }) {
     /noindex/.test(home.robots) && 'the home page says noindex',
     !/rel="canonical"/.test(home.link) && 'the home page has no canonical address',
     !/<meta name="description"/.test(home.text) && 'the home page has no description',
+    !/id="served-list"/.test(list.text) && '/tournaments has no list in its HTML for Google',
     !/noindex/.test(person.robots) && 'player profiles may be listed in Google',
   ].filter(Boolean)
   return { ok: !wrong.length, detail: wrong.length ? wrong.join('; ') : `${(map.text.match(/<loc>/g) ?? []).length} pages in the sitemap` }
@@ -251,11 +252,11 @@ async function httpChecks(site) {
   // What Google reads: robots.txt and the sitemap are files (until Dec 22 2026 both answered with the
   // app's page), the home page may be listed, and a page that shows people's names may not.
   try {
-    const [robots, map, home, person] = await Promise.all(['/robots.txt', '/sitemap.xml', '/', '/profile/x'].map(async p => {
+    const [robots, map, home, person, list] = await Promise.all(['/robots.txt', '/sitemap.xml', '/', '/profile/x', '/tournaments'].map(async p => {
       const r = await fetch(`${site}${p}`, { signal: AbortSignal.timeout(20_000) })
       return { url: r.url, status: r.status, robots: r.headers.get('x-robots-tag') ?? '', link: r.headers.get('link') ?? '', text: await r.text() }
     }))
-    results.push({ name: 'Google can read the site', ...judgeSearch({ robots, map, home, person }) })
+    results.push({ name: 'Google can read the site', ...judgeSearch({ robots, map, home, person, list }) })
   } catch (e) {
     results.push({ name: 'Google can read the site', ok: false, detail: String(e.message ?? e) })
   }
