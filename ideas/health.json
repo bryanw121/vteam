@@ -1,8 +1,10 @@
 {
-  "last_sha": "181af5d482112404900e8c33d8680152f19ff6b7",
-  "date": "2026-12-23",
+  "last_sha": "d0342ff34a0d37e260052c4c9dfec0916ce17bb3",
+  "date": "2026-12-24",
   "findings": [
-    "iPhone app nightly red once (Dec 22, no GitHub runner, not the app); not twice",
+    "All 17 scheduled checks green (Dec 23); iPhone red night of Dec 22 not repeated",
+    "Shots: event-people-balanced differs between two captures of one export (Math.random ties); 12 of 30 compare pictures read unmocked tables (Dec 24 idea 1)",
+    "Sentry: top issue VCLUB-K is crawlers (Googlebot, GoogleOther, PerplexityBot), 0 users; Sentry loads for bots (Dec 24 idea 3)",
     "Admin reports: a refused Dismiss/Warn/Suspend says it worked, and the next accepted one says it failed (stale mutation error; Dec 23 idea 1)",
     "UX/UI: the Events day strip shows Jan instead of the weekday on the 1st; 7 more places show a date without its weekday (Dec 23 idea 2)",
     "Product picker: a failed Squarespace read says 'No products in this store yet' (ScreenState ready={!isLoading}; Dec 22 idea 1)",
@@ -11,12 +13,11 @@
     "UX/UI: price is Free|Paid pills on New game, a typed amount on New tournament",
     "UX/UI: three kinds of Back on phone: pill (26 screens), text on gutter (22), text off gutter at x 44 (7)",
     "UX/UI: four screen title sizes: 34 (28), 32 bold (13), 18 (23), 22 on a place (2)",
-    "Server: run_health_alerts 38% of live database time (Dec 14 idea 1)",
+    "Server: run_health_alerts 39% of live database time (Dec 14 idea 1)",
     "Outside games listed at closed Austin rec centers: Dittmar Dec 23 after 6 PM, Gus Garcia Dec 25 and Jan 1 (Dec 21 idea 1)",
     "UX/UI: outside games say All levels when nobody said so; the card shows no level; two broken titles in Houston (Dec 21 idea 2)",
-    "Shots: event-people-balanced differs on every run of the same build (ties broken at random)",
     "Phone apps: Calendar on a game throws silently since Expo SDK 58 (Dec 20 idea 1)",
-    "UX/UI: guests on Tournaments see a sign-in block before the tournaments (376 px; Leagues 196 px)",
+    "UX/UI: guests on Tournaments see a sign-in block first: first card y 407 vs Leagues 227 (Dec 24 idea 2)",
     "UX/UI: a place's page mixes 8:30 PM and 8:30pm (Nov 26 idea 2)",
     "UX/UI: Add friend sits 6 px above its row's middle on Friends",
     "Leagues in Houston: 145 cards, one per season (Dec 20 idea 2)",
@@ -28,7 +29,6 @@
     "UX/UI: club edit save is silent and lands on Club updates (Dec 14 idea 3)",
     "iPhone app stuck on the launch picture, 1 of 6 launches on Dec 17, none on Dec 18 or 19 (Dec 17 idea 1)",
     "Android push: register fails (no googleServicesFile), 0 Android tokens (Dec 15 idea 2)",
-    "Shots mock: friendships and friend_requests are unmocked on Events and the game page",
     "Live: 0 upcoming vteam games"
   ]
 }
