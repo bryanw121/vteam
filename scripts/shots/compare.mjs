@@ -39,7 +39,7 @@ import { defaultNow } from './fixtures/time.mjs'
  * software rasterizer varies gradients and blurred shadows by 1-3 levels from
  * run to run; a real change moves pixels far more than this.
  */
-const DEFAULT_TOLERANCE = 8
+export const DEFAULT_TOLERANCE = 8
 
 const log = msg => process.stderr.write(`[shots] ${msg}\n`)
 
@@ -102,7 +102,7 @@ async function prepare(repo, ref, label, work, installs) {
  * Compare each before/after pair in the browser (canvas pixels), and render the
  * changed ones side by side. Returns `{ [file]: differingPixels }`.
  */
-async function diffAndRender(pairs, tolerance) {
+export async function diffAndRender(pairs, tolerance) {
   const browser = await launchChromium()
   const results = []
   try {

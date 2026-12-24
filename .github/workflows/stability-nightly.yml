@@ -69,6 +69,11 @@ jobs:
             echo "::endgroup::"
           done
           exit ${failed:-0}
+      # #783: one build, every screen captured twice: any picture that differs from itself (something
+      # random or timed) or any read the mock doesn't have would make shots:compare's "0 changed" a lie.
+      - name: Same build, same pictures
+        if: always()
+        run: node scripts/shots/repeat-flow.mjs --dist dist-mock --out stability-report/repeat --desktop
       - name: Job summary
         if: always() && hashFiles('stability-report/summary.md') != ''
         run: cat stability-report/summary.md >> "$GITHUB_STEP_SUMMARY"
