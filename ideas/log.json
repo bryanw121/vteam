@@ -1452,23 +1452,26 @@
     "n": 1,
     "title": "The same build gives the same screenshots",
     "bucket": "testing",
-    "status": "proposed",
-    "summary": "Seed Math.random in the shots harness (event-people-balanced draws different teams on two captures of one export), mock friendships/friend_requests/point_balances/tournament_trophies/badge_art/award_my_badges (12 of 30 compare pictures unmocked), fail on new misses, and add a nightly capture-twice check."
+    "status": "approved",
+    "summary": "Seed Math.random in the shots harness (event-people-balanced draws different teams on two captures of one export), mock friendships/friend_requests/point_balances/tournament_trophies/badge_art/award_my_badges (12 of 30 compare pictures unmocked), fail on new misses, and add a nightly capture-twice check.",
+    "issue": 783
   },
   {
     "date": "2026-12-24",
     "n": 2,
     "title": "Guests on Tournaments see the tournaments first",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "Drop the 'Sign in to see tournaments' EmptyState above visible tournaments; SignInButton in the header like Clubs/Events, a one-line sign-in caption below the list; first card y 407 -> 235 (Leagues 227)."
+    "status": "approved",
+    "summary": "Drop the 'Sign in to see tournaments' EmptyState above visible tournaments; SignInButton in the header like Clubs/Events, a one-line sign-in caption below the list; first card y 407 -> 235 (Leagues 227).",
+    "issue": 784
   },
   {
     "date": "2026-12-24",
     "n": 3,
     "title": "Crawlers stop filing errors",
     "bucket": "bug-fix",
-    "status": "proposed",
-    "summary": "initSentry() is a no-op for isBotAgent; add GoogleOther/Google-InspectionTool to the bot check; guard that only lib/sentry imports the SDK. VCLUB-K: 58 events, 0 users, crawlers (Googlebot, GoogleOther, PerplexityBot)."
+    "status": "approved",
+    "summary": "initSentry() is a no-op for isBotAgent; add GoogleOther/Google-InspectionTool to the bot check; guard that only lib/sentry imports the SDK. VCLUB-K: 58 events, 0 users, crawlers (Googlebot, GoogleOther, PerplexityBot).",
+    "issue": 785
   }
 ]
