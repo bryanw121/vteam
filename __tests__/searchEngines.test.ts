@@ -8,6 +8,7 @@ import { join } from 'path'
 import outsidePage from '../api/outside-page'
 import { injectHeadTags, previewHeadTags, resetIndexHtmlCache } from '../api/event-page'
 import sitemap from '../api/sitemap'
+import { servedPlace } from '../api/_lib/servedList'
 import { SITEMAP_PATHS } from '../constants/seo'
 import vercel from '../vercel.json'
 
@@ -123,7 +124,7 @@ describe('a page’s own tags', () => {
   })
 
   it('a place is listed, an empty one is not, and a failed read never says it is gone', async () => {
-    answer([{ venue: 'The Crossover', city: 'Cedar Park', title: 'Open play' }])
+    answer([{ venue: 'The Crossover', city: 'Cedar Park', title: 'Open play', starts_at: '2027-01-02T01:00:00Z', level: null, price: null }])
     const on = await call(outsidePage, { region: 'austin', place: 'crossover' })
     expect(on.body).toContain('<title>Volleyball at The Crossover, Cedar Park</title>')
     expect(on.body).toContain('<link rel="canonical" href="https://www.vteamvolleyball.com/place/austin/crossover"/>')
@@ -131,6 +132,37 @@ describe('a page’s own tags', () => {
     expect((await call(outsidePage, { region: 'austin', place: 'crossover' })).body).toContain('<meta name="robots" content="noindex"/>')
     answer([], 503)
     expect((await call(outsidePage, { region: 'austin', place: 'crossover' })).body).not.toContain('noindex')
+  })
+
+  it('/tournaments, /leagues and a place carry their list as text, each its own (Dec 23 2026: Google listed none of the empty ones)', async () => {
+    const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10)
+    const program = { kind: 'tournament', region: 'austin', state: 'TX', org: 'ACES', city: 'Buda', weekdays: [], divisions: [], ends_on: null, registration_opens: null, registration_deadline: null, price_changes_on: null, team_price: '$100', individual_price: null, status: 'open' }
+    answer([{ ...program, id: 'aces-1', title: 'Frosty <2s>', venue: 'CTX Beach', starts_on: day(9) }, { ...program, id: 'aces-2', title: 'Over', venue: 'X', starts_on: day(-9), ends_on: day(-8) }, { ...program, id: 'l-1', kind: 'league', title: 'Monday 6s', venue: 'Roots', starts_on: day(5), weekdays: ['Monday'] }])
+    const t = await call(outsidePage, { list: 'tournaments' })
+    expect(t.body).toContain('<h1>Volleyball tournaments</h1><h2>Austin</h2>')
+    expect(t.body).toContain('<a href="/tournaments?program=aces-1">Frosty &lt;2s&gt;</a>')
+    expect(t.body).toMatch(/ACES · .* · CTX Beach · Buda · \$100 team/)
+    expect(t.body).not.toMatch(/>Over<|Monday 6s/)
+    expect((await call(outsidePage, { list: 'leagues' })).body).toContain('Monday 6s')
+    answer([{ venue: 'The Crossover', city: 'Cedar Park', title: 'Open play', starts_at: '2027-01-02T01:00:00Z', level: 'B', price: '$8' }])
+    const place = await call(outsidePage, { region: 'austin', place: 'crossover' })
+    expect(place.body).toContain('<h1>Volleyball at The Crossover, Cedar Park</h1><ul><li>Open play · Fri, Jan 1, 7:00 PM · B · $8</li></ul>')
+    expect(place.body.indexOf('served-list')).toBeGreaterThan(place.body.indexOf('<body>'))
+  })
+
+  it('a list that can’t be read leaves the page as it was, and asks again soon', async () => {
+    answer([], 503)
+    const res = await call(outsidePage, { list: 'tournaments' })
+    expect(res.statusCode).toBe(200)
+    expect(res.body).not.toContain('served-list')
+    expect(res.headers['cache-control']).toContain('s-maxage=30')
+  })
+
+  it('the list is capped, and the app takes it away when it draws its own', () => {
+    const rows = Array.from({ length: 90 }, () => ({ venue: 'V', city: null, title: 'T', starts_at: '2027-01-02T01:00:00Z', level: null, price: null }))
+    expect(servedPlace(rows, 'austin').match(/<li>/g)).toHaveLength(60)
+    expect(readFileSync(join(__dirname, '..', 'lib', 'servedList.web.ts'), 'utf8')).toContain('SERVED_LIST_ID)?.remove()')
+    expect(readFileSync(join(__dirname, '..', 'app', '_layout.tsx'), 'utf8')).toMatch(/if \(navReady\) removeServedList\(\)/)
   })
 
   it('replaces the home page’s tags instead of adding a second set', () => {

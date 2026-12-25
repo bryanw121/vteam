@@ -97,9 +97,9 @@ describe('outside game link previews (#395)', () => {
 
   it('previews a place: its name, how many games and which (#724)', async () => {
     const rows = [
-      { venue: 'The Northside Volley', city: 'Houston', title: 'Open Gym' },
-      { venue: 'The Northside Volley', city: 'Houston', title: 'Coed Net' },
-      { venue: 'Northside Volley Annex', city: 'Houston', title: 'Not here' },
+      { venue: 'The Northside Volley', city: 'Houston', title: 'Open Gym', starts_at: '2026-11-28T16:00:00Z', level: null, price: null },
+      { venue: 'The Northside Volley', city: 'Houston', title: 'Coed Net', starts_at: '2026-11-28T16:00:00Z', level: null, price: null },
+      { venue: 'Northside Volley Annex', city: 'Houston', title: 'Not here', starts_at: '2026-11-28T16:00:00Z', level: null, price: null },
     ]
     const fetchMock = mockPostgrest({ sessions: rows })
     const res = await call({ region: 'houston', place: 'northside-volley' })

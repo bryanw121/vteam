@@ -37,6 +37,7 @@ import { UpdateRequiredScreen } from '../components/UpdateRequiredScreen'
 import { startQuerySnapshot } from '../lib/querySnapshot'
 import { isSafeStart } from '../lib/crashRecovery'
 import { noteScreen, screenPattern, setUsageUser, startUsageTracking } from '../lib/analytics'
+import { removeServedList } from '../lib/servedList'
 import { startStaleBuildWatch } from '../lib/staleBuild'
 import { startBackTracking } from '../lib/backNav'
 import { preloadRouteChunks } from '../lib/routePrefetch'
@@ -185,6 +186,8 @@ function RootNavigator() {
   }, [navReady])
   // Web: fetch the screens' code while idle, so opening one never shows a blank page first.
   useEffect(() => { if (navReady) preloadRouteChunks() }, [navReady])
+  // Web: the list the page was served with for Google goes once the app draws its own.
+  useEffect(() => { if (navReady) removeServedList() }, [navReady])
   useEffect(() => {
     if (!navReady) return
     startUsageTracking(userId)

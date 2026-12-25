@@ -551,6 +551,9 @@ export type ExternalSession = Pick<
   | 'starts_at' | 'ends_at' | 'signup_url' | 'signup_label' | 'note' | 'verified_at' | 'region'
 > & Partial<Pick<Tables<'external_sessions'>, 'latitude' | 'longitude'>>
 
+/** What a place's page is served with for link previews and Google (`api/outside-page.ts`). */
+export type PlaceSessionRow = Pick<ExternalSession, 'venue' | 'city' | 'title' | 'starts_at' | 'level' | 'price'>
+
 /** Search (#176): what to search. `mine_past` = the viewer's own attended games of the last year. */
 export type SearchScope = 'upcoming' | 'mine_past'
 
