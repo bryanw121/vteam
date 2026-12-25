@@ -8,16 +8,20 @@ import { eventDateMs } from '../../hooks/event/derive'
 import { pointsLine } from '../../utils/recap'
 import { showPlayedWith } from '../../utils/playedWith'
 import { shared, theme } from '../../constants'
-import type { EventRecapApi, EventWithDetails } from '../../types'
+import type { EventRecapApi, EventWithDetails, PlayedWithCardProps } from '../../types'
 
 type Props = {
   event: EventWithDetails
   userId: string | null
   recap: EventRecapApi
+  /** This game's players (`usePlayedWith(event.id)`, read while the card can show). */
+  playedWith: PlayedWithCardProps['rows']
+  onOpenProfile: (userId: string) => void
+  onFriendMessage: PlayedWithCardProps['onFriendMessage']
 }
 
 /** Top of a finished game's Details (#227): "Your game" for players who attended, then the host's next game. */
-export function EventRecapCards({ event, userId, recap }: Props) {
+export function EventRecapCards({ event, userId, recap, playedWith, onOpenProfile, onFriendMessage }: Props) {
   const host = event.profiles ?? null
   const next = recap.hostNext.data
   return (
@@ -33,7 +37,7 @@ export function EventRecapCards({ event, userId, recap }: Props) {
         />
       ) : null}
       {recap.attended && showPlayedWith(eventDateMs(event.event_date) + (event.duration_minutes ?? 120) * 60_000, Date.now()) ? (
-        <PlayedWithCard eventId={event.id} surface="recap" initial={3} />
+        <PlayedWithCard rows={playedWith} surface="recap" initial={3} onOpenProfile={onOpenProfile} onFriendMessage={onFriendMessage} />
       ) : null}
       {next && next.id !== event.id ? (
         <View style={{ marginBottom: theme.spacing.md }} testID="host-next-game">

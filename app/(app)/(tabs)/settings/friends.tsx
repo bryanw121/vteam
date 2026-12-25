@@ -9,6 +9,7 @@ import { FriendRow } from '../../../../components/profile/FriendRow'
 import { PlayedWithCard } from '../../../../components/profile/PlayedWithCard'
 import { toast } from '../../../../lib/toast'
 import { useFriendActions, useFriends } from '../../../../hooks/useFriends'
+import { usePlayedWith } from '../../../../hooks/usePlayedWith'
 import type { FriendAction } from '../../../../types'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
@@ -23,6 +24,8 @@ export default function FriendsScreen() {
   const router = useRouter()
   const { data, hasData, isLoading, error, refetch, key } = useFriends()
   useFocusRefetch(key)
+  // Read once the list below has loaded, when the card first draws (as when it read for itself).
+  const playedWith = usePlayedWith(undefined, { enabled: hasData })
   const offline = useNeedsConnection()
   const { run, isPending } = useFriendActions()
   const { silencedUserIds } = useSilencedUsers()
@@ -104,7 +107,13 @@ export default function FriendsScreen() {
             </>
           )}
 
-          <PlayedWithCard surface="friends" initial={8} />
+          <PlayedWithCard
+            rows={playedWith.rows}
+            surface="friends"
+            initial={8}
+            onOpenProfile={id => openPage(router, routes.profileOf(id))}
+            onFriendMessage={playedWith.onFriendMessage}
+          />
 
           {sectionTitle(`Friends${friends.length ? ` (${friends.length})` : ''}`)}
           {friends.length === 0 ? (

@@ -1529,11 +1529,14 @@ export type PlayedWithRow = ProfileBrief & {
 
 /** "You played with" (recap) and "Played with recently" (Settings → Friends), #442. */
 export type PlayedWithCardProps = {
-  /** One finished game's players; omit for the last 90 days. */
-  eventId?: string
+  /** One finished game's players, or the last 90 days' (`usePlayedWith`). */
+  rows: PlayedWithRow[]
   surface: 'recap' | 'friends'
   /** Rows shown before "See all N". */
   initial: number
+  onOpenProfile: (userId: string) => void
+  /** What a row's Add friend did (`usePlayedWith().onFriendMessage` toasts it). */
+  onFriendMessage: (message: string, variant: ToastVariant) => void
 }
 
 /** components/profile/FriendManageSheet: options for an existing friend. */

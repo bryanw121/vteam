@@ -100,7 +100,6 @@ const COMPONENTS_WITH_DATA: string[] = [
   'components/nav/TopBar.tsx',
   'components/profile/EditProfileForm.tsx',
   'components/profile/FriendButton.tsx',
-  'components/profile/PlayedWithCard.tsx',
   'components/profile/ProfileMenu.tsx',
   'components/profile/useAvatarUploader.ts',
   'components/programs/FreeAgentRow.tsx',

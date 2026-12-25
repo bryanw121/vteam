@@ -36,6 +36,11 @@ jest.mock('../hooks/useFriends', () => ({
 }))
 jest.mock('../hooks/friends/api', () => ({ fetchPlayedWith: (eventId?: string) => mockPlayedWith(eventId) }))
 
+import { useRouter } from 'expo-router'
+import { usePlayedWith } from '../hooks/usePlayedWith'
+import { showPlayedWith } from '../utils/playedWith'
+import { eventDateMs } from '../hooks/event/derive'
+import { openPage } from '../lib/openPage'
 import FriendsScreen from '../app/(app)/(tabs)/settings/friends'
 import { EventRecapCards } from '../components/event/EventRecapCards'
 import { __resetQueryCache } from '../lib/query'
@@ -99,10 +104,23 @@ describe('A finished game\'s recap: You played with', () => {
     recap: { data: { cheers: 0, gamesThisYear: 1, pointsPaid: null } },
     hostNext: { data: null },
   }) as unknown as EventRecapApi
+  /**
+   * The recap cards as the game page draws them (part 3c moved the read up to it): the page reads
+   * this game's players while the card can show and opens a profile with `openPage`.
+   */
+  function Recap({ attended }: { attended: boolean }) {
+    const router = useRouter()
+    const enabled = attended && showPlayedWith(eventDateMs(event.event_date) + (event.duration_minutes ?? 120) * 60_000, Date.now())
+    const playedWith = usePlayedWith(event.id, { enabled })
+    return (
+      <EventRecapCards event={event} userId="me" recap={recap(attended)} playedWith={playedWith.rows}
+        onOpenProfile={id => openPage(router, routes.profileOf(id))} onFriendMessage={playedWith.onFriendMessage} />
+    )
+  }
 
   it('reads that game\'s players, shows 3 then See all, and a row opens the player', async () => {
     mockPlayedWith.mockResolvedValue([row(1), row(2), row(3), row(4)])
-    const view = render(<EventRecapCards event={event} userId="me" recap={recap(true)} />)
+    const view = render(<Recap attended />)
     await waitFor(() => expect(view.getAllByTestId('played-with-row')).toHaveLength(3))
     expect(mockPlayedWith).toHaveBeenCalledWith('e1')
     expect(view.getByTestId('played-with-recap')).toBeTruthy()
@@ -114,7 +132,7 @@ describe('A finished game\'s recap: You played with', () => {
   })
 
   it('makes no read for a viewer who didn\'t play', () => {
-    render(<EventRecapCards event={event} userId="me" recap={recap(false)} />)
+    render(<Recap attended={false} />)
     expect(mockPlayedWith).not.toHaveBeenCalled()
   })
 })
