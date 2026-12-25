@@ -109,6 +109,6 @@ The ideation task updates this table when it opens or merges a PR. `next` is the
 | 11b | done (part 2 of 3: `ReportSheet`, `PayProductSheet`) | #779 |
 | 11c | done (part 3a: `CourtQueueCard`; the game page reads the queue while the People tab is mounted) | #780 |
 | 11d | done (part 3b: `PollBlock`, `PollComposerSheet`; the post card votes and navigates, the club screen posts) | #782 |
-| 11e | in review (part 3c: `PlayedWithCard`; the Friends screen and the game page read and open) | #789 |
+| 11e | done (part 3c: `PlayedWithCard`; the Friends screen and the game page read and open) | #789 |
 | 11f | next. The rest that hold a flow: `PlayerPicker` (its friends read must not move to page load; needs a design), `SendGameSheet`, `ClubPostCard`, `ClubListParts`, `ChatGameCard`, `FriendButton`. Several are drawn once per row, so each row's own pending state must move with it: design that first | |
 | 12 | todo | |
