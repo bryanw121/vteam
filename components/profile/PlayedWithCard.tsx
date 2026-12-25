@@ -1,27 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
-import { useRouter } from 'expo-router'
 import { Text } from '../ui/Text'
 import { FriendRow } from './FriendRow'
 import { FriendButton } from './FriendButton'
-import { toast } from '../../lib/toast'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
 import { FRIEND_COPY, shared, theme } from '../../constants'
-import { usePlayedWith } from '../../hooks/usePlayedWith'
 import { playedWithCaption, visiblePlayedWith } from '../../utils/playedWith'
-import { routes } from '../../utils/routes'
 import type { PlayedWithCardProps } from '../../types'
-import { openPage } from '../../lib/openPage'
 
 /**
  * People you played with, each with Add friend (#442): under "Your game" on a finished game's
  * recap, and at the top of Settings → Friends. Draws nothing when nobody qualifies (and for guests,
- * who make no request).
+ * who make no request). The screen reads the rows (`usePlayedWith`) and opens the profile.
  */
-export function PlayedWithCard({ eventId, surface, initial }: PlayedWithCardProps) {
-  const router = useRouter()
-  const { rows } = usePlayedWith(eventId)
+export function PlayedWithCard({ rows, surface, initial, onOpenProfile, onFriendMessage }: PlayedWithCardProps) {
   const [expanded, setExpanded] = useState(false)
   const reported = useRef(false)
 
@@ -43,7 +36,7 @@ export function PlayedWithCard({ eventId, surface, initial }: PlayedWithCardProp
             key={r.user_id}
             profile={r}
             caption={playedWithCaption(r)}
-            onPress={() => openPage(router, routes.profileOf(r.user_id))}
+            onPress={() => onOpenProfile(r.user_id)}
             last={i === shown.length - 1 && (expanded || rows.length <= initial)}
             testID="played-with-row"
           >
@@ -52,7 +45,7 @@ export function PlayedWithCard({ eventId, surface, initial }: PlayedWithCardProp
               profile={r}
               compact
               from={surface}
-              onMessage={(message, variant) => toast.show({ message, variant })}
+              onMessage={onFriendMessage}
             />
           </FriendRow>
         ))}

@@ -17,6 +17,8 @@ import { gameRemoval } from '../../hooks/event/rules'
 import { useEventBack } from '../../hooks/event/useEventBack'
 import { useEventFirstPaint } from '../../hooks/event/useEventFirstPaint'
 import { useCourtQueue } from '../../hooks/event/useCourtQueue'
+import { usePlayedWith } from '../../hooks/usePlayedWith'
+import { showPlayedWith } from '../../utils/playedWith'
 import { Pager } from '../../components/Pager'
 import { EmptyState, ScreenState } from '../../components/ui'
 import { CheersTab } from '../../components/event/CheersTab'
@@ -122,6 +124,11 @@ export default function EventDetail() {
   const teamOf = teamLeadId ? (teamLead ? `${profileDisplayName(teamLead)}'s team` : 'the team that paid for it') : null
   const leave = useLeaveFlow({ event, userId, status: eventStatus, isHostOrCohost, iPaid: payments.iPaid, hostName, attendance, sendDm, openDm, pay, teamOf })
   const recap = useEventRecap({ eventId: id, userId, event, rows: roster.rows, over: eventOver })
+  // "You played with" reads while its card can draw: the Details tab, a game the viewer played, a week after it ended.
+  const playedWith = usePlayedWith(event?.id, {
+    enabled: !!event && eventOver && recap.attended && mountedTabs.has(EVENT_TAB.details)
+      && showPlayedWith(eventDateMs(event.event_date) + (event.duration_minutes ?? 120) * 60_000, Date.now()),
+  })
   const goBack = useEventBack()
   const deleteEvent = useDeleteEvent(id, userId)
   const removal = event ? gameRemoval({
@@ -214,7 +221,7 @@ export default function EventDetail() {
                   payments={paymentAccess.canToggle ? payments : null}
                   noShow={isViewerNoShow(roster.rows, userId)}
                   isHostOrCohost={isHostOrCohost}
-                  recap={eventOver ? <EventRecapCards event={event} userId={userId} recap={recap} /> : null}
+                  recap={eventOver ? <EventRecapCards event={event} userId={userId} recap={recap} playedWith={playedWith.rows} onOpenProfile={openProfile} onFriendMessage={playedWith.onFriendMessage} /> : null}
                   onOpenPeople={() => selectTab(EVENT_TAB.people)}
                   pay={pay}
                 />
