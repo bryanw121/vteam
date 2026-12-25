@@ -1473,5 +1473,29 @@
     "status": "approved",
     "summary": "initSentry() is a no-op for isBotAgent; add GoogleOther/Google-InspectionTool to the bot check; guard that only lib/sentry imports the SDK. VCLUB-K: 58 events, 0 users, crawlers (Googlebot, GoogleOther, PerplexityBot).",
     "issue": 785
+  },
+  {
+    "date": "2026-12-25",
+    "n": 1,
+    "title": "Buttons sit on their row's middle",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Add friend, I'll bring, Back and Add sit 4-10 px above their one-line rows on 11 screens because Button's fullWidth={false} sets alignSelf flex-start; rows pass shared.rowItem, and a row-centre shots rule (baseline 0) plus a static scan guard the pattern."
+  },
+  {
+    "date": "2026-12-25",
+    "n": 2,
+    "title": "One price question on every create form",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "New tournament's Entry fee becomes Free | Paid pills like New game's Price; Paid opens the amount and Venmo rows, Free clears them, Paid with no amount is an error."
+  },
+  {
+    "date": "2026-12-25",
+    "n": 3,
+    "title": "Your year in volleyball",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "Strava Year in Sport, adapted: Dec 15-Jan 31 a 'Your 2026' card on Me for players with 3+ games opens /me/year/2026 (games, hours, weekly streak, day, top 3 played-with, home court) and a 4:5 share picture without others' names; one RPC get_my_year plus get_year_share for the OG image."
   }
 ]
