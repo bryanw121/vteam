@@ -1,4 +1,4 @@
-import { badgeLabel, nextTabBarHidden, tabPressResetsStack, TAB_BAR_REVEAL_TOP } from '../utils/navShell'
+import { badgeLabel, nextTabBarHidden, tabBarAfterScroll, tabPressResetsStack, TAB_BAR_REVEAL_TOP } from '../utils/navShell'
 
 describe('navShell (#426)', () => {
   it('labels unread counts', () => {
@@ -17,6 +17,13 @@ describe('navShell (#426)', () => {
     expect(nextTabBarHidden(300, 400)).toBe(false)
     expect(nextTabBarHidden(403, 400)).toBeNull()
     expect(nextTabBarHidden(397, 400)).toBeNull()
+  })
+
+  it('leaves a held bar alone whatever the page scrolls (#791)', () => {
+    for (const [y, prev] of [[0, 0], [30, 400], [400, 300], [300, 400], [403, 400]]) {
+      expect(tabBarAfterScroll(y, prev, true)).toBeNull()
+      expect(tabBarAfterScroll(y, prev, false)).toBe(nextTabBarHidden(y, prev))
+    }
   })
 
   it('resets the stack only from settings, another player and a conversation', () => {
