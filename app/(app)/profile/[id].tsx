@@ -19,6 +19,7 @@ import { useSilencedUsers } from '../../../hooks/useSilencedUsers'
 import { useOpenDm } from '../../../hooks/useOpenDm'
 import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
 import { FriendButton } from '../../../components/profile/FriendButton'
+import { useFriendButton } from '../../../hooks/useFriendButton'
 import { useUserTrophies } from '../../../hooks/useUserTrophies'
 import { TrophyCase } from '../../../components/profile/TrophyCase'
 import { PROFILE_HERO_AVATAR, ProfileHero } from '../../../components/profile/ProfileHero'
@@ -155,7 +156,7 @@ export default function UserProfileDetail() {
             avatar={<ProfileAvatar uri={avatarUri} border={profile.selected_border ?? null} size={PROFILE_HERO_AVATAR} />}
             actions={
               <View style={wide ? undefined : { flex: 1 }} testID="profile-friend-action">
-                <FriendButton userId={id} profile={profile} onMessage={showToast} />
+                <FriendButton userId={id} profile={profile} onMessage={showToast} useFriendButton={useFriendButton} />
               </View>
             }
             totalCheers={totalCheers}

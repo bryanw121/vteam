@@ -31,6 +31,7 @@ jest.mock('../hooks/friends/api', () => ({
 
 import { FriendButton } from '../components/profile/FriendButton'
 import { PlayedWithCard } from '../components/profile/PlayedWithCard'
+import { useFriendButton } from '../hooks/useFriendButton'
 import { __resetQueryCache } from '../lib/query'
 
 const brief = (id: string, first: string): ProfileBrief =>
@@ -47,7 +48,7 @@ const FRIENDS: FriendsData = {
 
 /** The profile's button, as `app/(app)/profile/[id].tsx` draws it. */
 function Profile({ userId, onMessage }: { userId: string; onMessage: (m: string, v: string) => void }) {
-  return <FriendButton userId={userId} profile={brief(userId, 'Ana')} onMessage={onMessage} />
+  return <FriendButton userId={userId} profile={brief(userId, 'Ana')} onMessage={onMessage} useFriendButton={useFriendButton} />
 }
 
 const row = (id: string, first: string): PlayedWithRow => ({
@@ -57,7 +58,7 @@ const row = (id: string, first: string): PlayedWithRow => ({
 
 /** Played with rows, as Settings → Friends draws them. */
 function Rows({ rows, onMessage }: { rows: PlayedWithRow[]; onMessage: (m: string, v: string) => void }) {
-  return <PlayedWithCard rows={rows} surface="friends" initial={8} onOpenProfile={() => {}} onFriendMessage={onMessage} />
+  return <PlayedWithCard rows={rows} surface="friends" initial={8} onOpenProfile={() => {}} onFriendMessage={onMessage} useFriendButton={useFriendButton} />
 }
 
 jest.setTimeout(30_000)

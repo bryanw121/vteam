@@ -38,6 +38,7 @@ jest.mock('../hooks/friends/api', () => ({ fetchPlayedWith: (eventId?: string) =
 
 import { useRouter } from 'expo-router'
 import { usePlayedWith } from '../hooks/usePlayedWith'
+import { useFriendButton } from '../hooks/useFriendButton'
 import { showPlayedWith } from '../utils/playedWith'
 import { eventDateMs } from '../hooks/event/derive'
 import { openPage } from '../lib/openPage'
@@ -114,7 +115,7 @@ describe('A finished game\'s recap: You played with', () => {
     const playedWith = usePlayedWith(event.id, { enabled })
     return (
       <EventRecapCards event={event} userId="me" recap={recap(attended)} playedWith={playedWith.rows}
-        onOpenProfile={id => openPage(router, routes.profileOf(id))} onFriendMessage={playedWith.onFriendMessage} />
+        onOpenProfile={id => openPage(router, routes.profileOf(id))} onFriendMessage={playedWith.onFriendMessage} useFriendButton={useFriendButton} />
     )
   }
 

@@ -1505,17 +1505,52 @@ export type FriendAction =
 /** My relationship to another player. */
 export type FriendStatus = 'none' | 'requested' | 'incoming' | 'friends'
 
+/** What a friend button reports to and counts from (`hooks/useFriendButton`). */
+export type FriendButtonOptions = {
+  /** Short feedback after an action ("Request sent", an error). */
+  onMessage?: (message: string, variant: 'success' | 'error' | 'info') => void
+  /** Where the request was sent from, for `friend_request_sent` (#442). */
+  from?: 'profile' | 'recap' | 'friends'
+}
+
+/** One friend button's state and actions (`useFriendButton`); `null` on my own profile. */
+export type FriendButtonModel = {
+  isGuest: boolean
+  /** My friends list has loaded (until then the button is a busy Add friend). */
+  hasData: boolean
+  status: FriendStatus
+  /** They sent me a request I can answer. */
+  hasIncoming: boolean
+  isBestFriend: boolean
+  bestFriendCount: number
+  /** Their display name, for the sheet ("Friend" without a profile). */
+  name: string
+  isPending: boolean
+  signIn: () => void
+  send: () => void
+  cancel: () => void
+  accept: () => void
+  decline: () => void
+  remove: () => void
+  setBest: (best: boolean) => void
+}
+
+/** `useFriendButton`, handed to the button by the screen so the button imports no data hook. */
+export type FriendButtonHook = (
+  userId: string,
+  profile: ProfileBrief | null | undefined,
+  opts?: FriendButtonOptions,
+) => FriendButtonModel | null
+
 /** components/profile/FriendButton. */
-export type FriendButtonProps = {
+export type FriendButtonProps = FriendButtonOptions & {
   userId: string
   /** Shown optimistically in my list while a new request is pending. */
   profile?: ProfileBrief | null
-  /** Short feedback after an action ("Request sent", an error). */
-  onMessage?: (message: string, variant: 'success' | 'error' | 'info') => void
   /** A small pill for a row (Played with, #442) instead of the profile's full-width button. */
   compact?: boolean
-  /** Where the request was sent from, for `friend_request_sent` (#442). */
-  from?: 'profile' | 'recap' | 'friends'
+  /** The button's state and actions: `useFriendButton` (hooks/useFriendButton). Called once per button. */
+  useFriendButton: FriendButtonHook
 }
 
 /** A person the viewer played with (`get_played_with`, #442). */
@@ -1537,6 +1572,8 @@ export type PlayedWithCardProps = {
   onOpenProfile: (userId: string) => void
   /** What a row's Add friend did (`usePlayedWith().onFriendMessage` toasts it). */
   onFriendMessage: (message: string, variant: ToastVariant) => void
+  /** Each row's friend button state and actions (`useFriendButton`). */
+  useFriendButton: FriendButtonHook
 }
 
 /** components/profile/FriendManageSheet: options for an existing friend. */
