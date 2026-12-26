@@ -1497,5 +1497,29 @@
     "bucket": "competitor-gap",
     "status": "proposed",
     "summary": "Strava Year in Sport, adapted: Dec 15-Jan 31 a 'Your 2026' card on Me for players with 3+ games opens /me/year/2026 (games, hours, weekly streak, day, top 3 played-with, home court) and a 4:5 share picture without others' names; one RPC get_my_year plus get_year_share for the OG image."
+  },
+  {
+    "date": "2026-12-26",
+    "n": 1,
+    "title": "Edit profile keeps the tab bar away",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "On phone web one window scroll brings the hidden tab bar back over the edit form (two owners of the bar: the screen and useHidingTabBar's scroll listener). A held hide the scroll listener respects, a stability case for every screen that holds the bar; likely cause of the Dec 26 red repeat check on profile-edit-link."
+  },
+  {
+    "date": "2026-12-26",
+    "n": 2,
+    "title": "Friends act the same everywhere",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Settings → Friends cancels a request on one tap (profile asks), says 'Friend added' (profile: 'You and X are now friends'), and greys every row while one saves (star drops a second tap). Reuse #790's useFriendButton per row."
+  },
+  {
+    "date": "2026-12-26",
+    "n": 3,
+    "title": "Push times in the game's own city",
+    "bucket": "refactor",
+    "status": "proposed",
+    "summary": "America/Chicago is written into 5 player-facing SQL functions (reminders, new game alerts, late dropout, alert time buckets, 3-a-day cap). region_time_zones seeded from FEED_REGIONS, events.time_zone by trigger, a literal guard for migrations."
   }
 ]

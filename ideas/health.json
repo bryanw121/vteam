@@ -1,8 +1,11 @@
 {
-  "last_sha": "12de2909c423ef692cc2e8bb2f4630f66f3e9ee3",
-  "date": "2026-12-25",
+  "last_sha": "766b4f81059da631c171d14ce0ca7e0b97ec5e1b",
+  "date": "2026-12-26",
   "findings": [
-    "All 17 scheduled checks green (Dec 24 streaks run); Stability full green Dec 25 on 12de290",
+    "All 17 scheduled checks green (Dec 25 streaks run); Stability full Dec 26 on 766b4f8: 1 red step, Same build same pictures: profile-edit-link (mobile) 11267 px",
+    "Phone web: Edit profile's hidden tab bar comes back on any window scroll (Events label y 905 -> 795; useHidingTabBar scroll listener ignores the screen's hide; Dec 26 idea 1)",
+    "UX/UI: Friends cancels a sent request on one tap (profile asks), says 'Friend added' (profile: 'You and X are now friends'), greys every row while one saves (Dec 26 idea 2)",
+    "Tenet: America/Chicago in 5 player-facing SQL functions (reminder, alert text and filters, late dropout, alert cap) (Dec 26 idea 3)",
     "UX/UI: 25 buttons on 13 screens off their row's middle; on one-line rows Add friend -6 px (Friends, recap), I'll bring -4, New game Back -10, Add -5 (shared.buttonAuto alignSelf flex-start; Dec 25 idea 1)",
     "Admin reports: a refused Dismiss/Warn/Suspend says it worked, and the next accepted one says it failed (stale mutation error; Dec 23 idea 1)",
     "UX/UI: the Events day strip shows Jan instead of the weekday on the 1st; 7 more places show a date without its weekday (Dec 23 idea 2)",
