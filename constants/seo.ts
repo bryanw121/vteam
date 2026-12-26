@@ -12,6 +12,9 @@ import { coveredCityNames } from './feedRegions'
  */
 export const SEARCH_ORIGIN = 'https://www.vteamvolleyball.com'
 
+/** The list some pages carry in their HTML until the app has drawn (`api/_lib/servedList.ts`). */
+export const SERVED_LIST_ID = 'served-list'
+
 type PageSeo = { title: string; description: string }
 
 const cities = coveredCityNames()
