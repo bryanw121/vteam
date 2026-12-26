@@ -3,20 +3,19 @@ import { ScrollView, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Text } from '../../../../components/ui/Text'
 import { RefreshControl } from '../../../../components/RefreshControl'
-import { Button } from '../../../../components/Button'
-import { IconButton, ScreenState } from '../../../../components/ui'
+import { ScreenState } from '../../../../components/ui'
 import { FriendRow } from '../../../../components/profile/FriendRow'
+import { FriendBestStar, FriendRequestButtons, FriendSentCancel } from '../../../../components/profile/FriendRowActions'
 import { PlayedWithCard } from '../../../../components/profile/PlayedWithCard'
 import { toast } from '../../../../lib/toast'
-import { useFriendActions, useFriends } from '../../../../hooks/useFriends'
+import { useFriends } from '../../../../hooks/useFriends'
 import { usePlayedWith } from '../../../../hooks/usePlayedWith'
 import { useFriendButton } from '../../../../hooks/useFriendButton'
-import type { FriendAction } from '../../../../types'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
 import { useFocusRefetch } from '../../../../lib/query'
-import { BEST_FRIEND_LIMIT, FRIEND_COPY, GENERIC_ERROR_MESSAGE, shared, theme } from '../../../../constants'
-import { friendErrorMessage, sortFriends, visibleIncoming } from '../../../../utils/friends'
+import { BEST_FRIEND_LIMIT, FRIEND_COPY, shared, theme } from '../../../../constants'
+import { sortFriends, visibleIncoming } from '../../../../utils/friends'
 import { routes } from '../../../../utils/routes'
 import { openPage } from '../../../../lib/openPage'
 
@@ -28,7 +27,6 @@ export default function FriendsScreen() {
   // Read once the list below has loaded, when the card first draws (as when it read for itself).
   const playedWith = usePlayedWith(undefined, { enabled: hasData })
   const offline = useNeedsConnection()
-  const { run, isPending } = useFriendActions()
   const { silencedUserIds } = useSilencedUsers()
   const [refreshing, setRefreshing] = useState(false)
 
@@ -36,11 +34,8 @@ export default function FriendsScreen() {
   const friends = sortFriends(data.friends)
   const bestCount = data.friends.filter(f => f.is_best_friend).length
 
-  async function act(action: FriendAction, success?: string) {
-    const err = await run(action)
-    if (err) toast.show({ message: friendErrorMessage(err) ?? GENERIC_ERROR_MESSAGE, variant: 'error' })
-    else if (success) toast.show({ message: success, variant: 'success' })
-  }
+  // Every row's result, toasted the same way as on a profile (#792).
+  const onMessage = (message: string, variant: 'success' | 'error' | 'info') => toast.show({ message, variant })
 
   async function onRefresh() {
     setRefreshing(true)
@@ -77,30 +72,7 @@ export default function FriendsScreen() {
                     last={i === incoming.length - 1}
                     testID="friend-request-row"
                     footer={
-                      <View style={{ flexDirection: 'row', gap: theme.spacing.sm }}>
-                        <View style={{ flex: 1 }}>
-                          <Button
-                            label={FRIEND_COPY.accept}
-                            icon="checkmark"
-                            size="touch"
-                            disabled={isPending}
-                            needsConnection="dim"
-                            onPress={() => void act({ kind: 'respond', requestId: r.id, accept: true }, 'Friend added')}
-                            testID="friend-request-accept"
-                          />
-                        </View>
-                        <View style={{ flex: 1 }}>
-                          <Button
-                            label={FRIEND_COPY.decline}
-                            variant="secondary"
-                            size="touch"
-                            disabled={isPending}
-                            needsConnection="dim"
-                            onPress={() => void act({ kind: 'respond', requestId: r.id, accept: false })}
-                            testID="friend-request-decline"
-                          />
-                        </View>
-                      </View>
+                      <FriendRequestButtons userId={r.requester_id} profile={r.other} onMessage={onMessage} useFriendButton={useFriendButton} />
                     }
                   />
                 ))}
@@ -132,7 +104,6 @@ export default function FriendsScreen() {
               </Text>
               <View style={[shared.card, { padding: 0, overflow: 'hidden' }]} testID="friends-list">
                 {friends.map((f, i) => {
-                  const atLimit = !f.is_best_friend && bestCount >= BEST_FRIEND_LIMIT
                   return (
                     <FriendRow
                       key={f.friend_id}
@@ -141,18 +112,7 @@ export default function FriendsScreen() {
                       last={i === friends.length - 1}
                       testID="friend-row"
                     >
-                      <IconButton
-                        icon={f.is_best_friend ? 'star' : 'star-outline'}
-                        size={44}
-                        active={f.is_best_friend}
-                        disabled={offline}
-                        label={f.is_best_friend ? 'Remove from best friends' : 'Mark as best friend'}
-                        onPress={() => {
-                          if (atLimit) toast.show({ message: FRIEND_COPY.bestFriendLimit, variant: 'info' })
-                          else void act({ kind: 'best', userId: f.friend_id, best: !f.is_best_friend })
-                        }}
-                        testID="friend-best-star"
-                      />
+                      <FriendBestStar userId={f.friend_id} profile={f.profile} disabled={offline} onMessage={onMessage} useFriendButton={useFriendButton} />
                     </FriendRow>
                   )
                 })}
@@ -172,16 +132,7 @@ export default function FriendsScreen() {
                     onPress={() => openPage(router, routes.profileOf(r.addressee_id))}
                     last={i === data.outgoing.length - 1}
                   >
-                    <Button
-                      label="Cancel"
-                      variant="ghost"
-                      size="touch"
-                      fullWidth={false}
-                      disabled={isPending}
-                      needsConnection="dim"
-                      onPress={() => void act({ kind: 'cancel', userId: r.addressee_id })}
-                      testID="friend-request-cancel"
-                    />
+                    <FriendSentCancel userId={r.addressee_id} profile={r.other} onMessage={onMessage} useFriendButton={useFriendButton} />
                   </FriendRow>
                 ))}
               </View>

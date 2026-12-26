@@ -447,6 +447,10 @@ jobs:
       - name: Saved settings browser check
         if: success() || failure()
         run: node scripts/shots/settings-keep-flow.mjs --dist dist-mock --out a11y-report/settings-keep
+      # A screen that hides the tab bar keeps it hidden (#791): on Dec 26 one scroll brought it back over Edit profile.
+      - name: Held tab bar browser check
+        if: success() || failure()
+        run: node scripts/shots/held-bar-flow.mjs --dist dist-mock --out a11y-report/held-bar
       # Reading a metrics graph by dragging along it (#604): touch and mouse, graphs in step, scroll kept.
       - name: Graph reading browser check
         if: success() || failure()

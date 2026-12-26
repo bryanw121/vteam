@@ -1545,6 +1545,14 @@ export type FriendButtonHook = (
   opts?: FriendButtonOptions,
 ) => FriendButtonModel | null
 
+/** components/profile/FriendRowActions: one Settings → Friends row's controls (#792). */
+export type FriendRowActionsProps = FriendButtonOptions & {
+  userId: string
+  profile?: ProfileBrief | null
+  /** `useFriendButton`, called once per row so each row waits on its own request. */
+  useFriendButton: FriendButtonHook
+}
+
 /** components/profile/FriendButton. */
 export type FriendButtonProps = FriendButtonOptions & {
   userId: string
@@ -2179,6 +2187,9 @@ export type ConfirmRequest = {
 }
 
 /** The phone tab bar (components/nav/TabBar, #426). */
+/** `setTabBarHidden`'s options (#791): `hold` keeps a hidden bar hidden while the page scrolls. */
+export type TabBarHideOptions = { hold?: boolean }
+
 export type TabBarProps = {
   activeTabIndex: number
   chatUnread: number

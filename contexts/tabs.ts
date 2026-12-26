@@ -1,4 +1,5 @@
 import { createContext, useContext, MutableRefObject } from "react";
+import type { TabBarHideOptions } from "../types";
 
 /**
  * Values that change on every tab switch. Only the pager / tab bar should
@@ -17,7 +18,8 @@ type TabsShellContextType = {
   goToTab: (index: number) => void;
   eventsRefreshTick: number;
   pagerBlocked: MutableRefObject<boolean>;
-  setTabBarHidden: (hidden: boolean) => void;
+  /** `{ hold: true }` keeps the bar hidden while the page scrolls (#791); any other call releases it. */
+  setTabBarHidden: (hidden: boolean, opts?: TabBarHideOptions) => void;
   tabBarHeight: number;
   docScrollActive: boolean;
 };
