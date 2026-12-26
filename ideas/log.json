@@ -1503,16 +1503,20 @@
     "n": 1,
     "title": "Edit profile keeps the tab bar away",
     "bucket": "bug-fix",
-    "status": "proposed",
-    "summary": "On phone web one window scroll brings the hidden tab bar back over the edit form (two owners of the bar: the screen and useHidingTabBar's scroll listener). A held hide the scroll listener respects, a stability case for every screen that holds the bar; likely cause of the Dec 26 red repeat check on profile-edit-link."
+    "status": "approved",
+    "summary": "On phone web one window scroll brings the hidden tab bar back over the edit form (two owners of the bar: the screen and useHidingTabBar's scroll listener). A held hide the scroll listener respects, a stability case for every screen that holds the bar; likely cause of the Dec 26 red repeat check on profile-edit-link.",
+    "issue": 791,
+    "pr": 793
   },
   {
     "date": "2026-12-26",
     "n": 2,
     "title": "Friends act the same everywhere",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "Settings → Friends cancels a request on one tap (profile asks), says 'Friend added' (profile: 'You and X are now friends'), and greys every row while one saves (star drops a second tap). Reuse #790's useFriendButton per row."
+    "status": "approved",
+    "summary": "Settings → Friends cancels a request on one tap (profile asks), says 'Friend added' (profile: 'You and X are now friends'), and greys every row while one saves (star drops a second tap). Reuse #790's useFriendButton per row.",
+    "issue": 792,
+    "pr": 794
   },
   {
     "date": "2026-12-26",
