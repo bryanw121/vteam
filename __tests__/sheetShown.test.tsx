@@ -7,8 +7,9 @@ import { ASK_AGAIN_MS, MAX_ASKS, SHOWN_WAIT_MS } from '../hooks/useSheetShown'
 
 // Dec 26 2026 (#723): after publishing a game on iPhone the share sheet never came up. iOS refuses a
 // Modal while another screen is closing, never says `onShow`, and React Native doesn't ask again.
-beforeEach(() => jest.useFakeTimers())
-afterEach(() => jest.useRealTimers())
+const phone = global as unknown as { __SHEETS_REFUSED__?: boolean }
+beforeEach(() => { jest.useFakeTimers(); phone.__SHEETS_REFUSED__ = true })
+afterEach(() => { jest.useRealTimers(); delete phone.__SHEETS_REFUSED__ })
 
 const metrics = { frame: { x: 0, y: 0, width: 390, height: 844 }, insets: { top: 0, left: 0, right: 0, bottom: 0 } }
 const sheet = (visible: boolean, onClosed?: () => void) => (
