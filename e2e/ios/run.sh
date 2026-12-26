@@ -79,6 +79,12 @@ saw() { # <name>
   echo "::group::What $1 saw"
   xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --predicate 'process CONTAINS "maestro-driver"' --style compact > "$OUT/$1-driver.txt" 2>/dev/null || true
   node e2e/mobile/flow-saw.mjs "$OUT/$1" "$OUT/$1-driver.txt" | tee -a "$SUMMARY" || true
+  # When the phone was given a vteam:// link and when the app got it: in 02-guest-event-link the game page
+  # came about 68 s after "Open", twice (Dec 25 and 26 2026), and nothing said which side held it.
+  echo "#### The link's way to the app"
+  xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --style compact \
+    --predicate '(process == "SpringBoard" OR process == "VTeam" OR process == "lsd") AND (eventMessage CONTAINS[c] "vteam://" OR eventMessage CONTAINS[c] "openURL" OR eventMessage CONTAINS "UIOpenURL" OR eventMessage CONTAINS "Attempt to present")' \
+    2>/dev/null | cut -c1-260 | head -60 || true
   echo "::endgroup::"
 }
 steps() { # <name>
@@ -120,6 +126,8 @@ FLOWS=(e2e/android/flows/[0-9]*.yaml)
 [ "${NEW_FLOWS:-0}" = 1 ] && FLOWS+=(e2e/android/flows-new/[0-9]*.yaml)
 for FLOW in "${FLOWS[@]}"; do
   case "$(basename "$FLOW" .yaml)" in "${ONLY_FLOW:-}"*) ;; *) continue ;; esac
+  # Maestro ignores --exclude-tags for a flow given by its file name: 10-android-back failed here every night.
+  if grep -qE '^tags: \[.*android-only' "$FLOW"; then echo "$(basename "$FLOW" .yaml): Android only, not run"; continue; fi
   for TRY in $(seq 1 "${TIMES:-1}"); do
     RAN=$((RAN + 1))
     NAME=$(basename "$FLOW" .yaml)

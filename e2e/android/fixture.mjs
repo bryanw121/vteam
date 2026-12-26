@@ -58,7 +58,8 @@ async function cleanup(supabase, userId) {
   if (own.error) throw new Error(own.error.message)
   const staleBefore = new Date(Date.now() - STALE_HOURS * 3600_000).toISOString()
   const stale = await supabase.from('events').delete().eq('created_by', userId)
-    .like('title', '[e2e%Android%').lt('created_at', staleBefore)
+    // The host flow's games too, named by the app when its typing didn't take ("Open Play at Roots").
+    .or('title.like."*[e2e*Android*",title.like."Open Play at Roots*"').lt('created_at', staleBefore)
   if (stale.error) throw new Error(stale.error.message)
 }
 

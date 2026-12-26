@@ -2,6 +2,7 @@ What's new to try:
 
 - Tournaments opens on the tournaments when you're not signed in, with Sign in at the top like everywhere else.
 - New game fits on one screen: tap a place you've used, a day and Publish. The name writes itself, and your game opens ready to share.
+- Fixed: on iPhone, the share pop-up opens after you post a game.
 - Post again: Host puts your last game back up, a week later, in two taps.
 - Sharing vteamvolleyball.com itself shows a card with a picture and a line about VTeam, like a game link does.
 - Cancel a game and everyone in it is told. Spots paid online become open play credits, and the game's link says it's cancelled.

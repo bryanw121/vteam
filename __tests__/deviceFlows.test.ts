@@ -128,3 +128,30 @@ it('every numbered flow is run, and a flow still to be proved is never run on a 
   const numbers = numbered.map(({ f }) => f.slice(0, 2))
   expect(numbers).toEqual([...new Set(numbers)])
 })
+
+it('the iPhone run skips an Android-only flow itself', () => {
+  // Dec 23 to 26 2026: --exclude-tags does nothing for a flow given by its file name, so Android's Back
+  // ran and failed on iPhone every night.
+  const ios = read('e2e/ios/run.sh')
+  const skip = ios.search(/if grep -qE '\^tags: \\\[\.\*android-only' "\$FLOW"; then .*continue; fi/)
+  expect(skip).toBeGreaterThan(-1)
+  expect(skip).toBeLessThan(ios.indexOf('run_flow "$NAME" &&'))
+})
+
+it("the chat flow's wait matches the message box as both phones read it", () => {
+  // Android reads the placeholder; iPhone reads the label, then the placeholder.
+  const src = all.find(({ f }) => f === '09-chat-send.yaml')!.src
+  const expected = new RegExp(`^${/EXPECT: "(.*)"/.exec(src)![1]}$`)
+  for (const box of ['Message…', 'Message', 'Message Message…']) expect(box).toMatch(expected)
+  expect('Message deleted').not.toMatch(expected)
+})
+
+it('a flow that types over a field the app fills in empties it first', () => {
+  // Dec 26 2026: typing added to the game's own name, so the cleanup by title never found the game.
+  for (const { f, src } of all) {
+    const tap = src.indexOf('id: host-title-input\n- ')
+    const type = src.indexOf('- inputText:')
+    if (tap < 0 || type < 0) continue
+    expect(`${f}: ${src.slice(tap, type).includes('- eraseText')}`).toBe(`${f}: true`)
+  }
+})

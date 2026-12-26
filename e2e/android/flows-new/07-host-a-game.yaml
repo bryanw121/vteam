@@ -33,7 +33,11 @@ tags: [signed-in]
 - assertNotVisible: "Cancel"
 - tapOn:
     id: host-title-input
+# The name comes filled in, and typing adds to it: "Open Play at Roots[e2e maestro]…" was never
+# deleted from beta, and the games piled up on Events (Dec 26 2026).
+- eraseText: 60
 - inputText: "[e2e maestro] Android hosted game"
+- assertVisible: ".*e2e maestro. Android hosted game.*"
 - assertNotVisible: "Cancel"
 - takeScreenshot: host-form
 # The last field and Publish can be reached with the keyboard still up.
