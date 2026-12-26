@@ -155,3 +155,14 @@ it('a flow that types over a field the app fills in empties it first', () => {
     expect(`${f}: ${src.slice(tap, type).includes('- eraseText')}`).toBe(`${f}: true`)
   }
 })
+
+it('a flow gives iOS a minute or more to hand over a link', () => {
+  // Dec 26 2026 (#723, run 51996904156): SpringBoard passed the link on 34 s after "Open" was tapped, and
+  // the wait had given up. run.sh logs when the app got it ("The link's way to the app").
+  for (const { f, src } of all) {
+    if (!/^\s*- openLink:/m.test(src)) continue
+    const waits = [...src.slice(src.indexOf('- retry:')).matchAll(/timeout: (\d+)/g)].map(m => Number(m[1]))
+    expect(`${f}: ${waits[0] >= 60_000}`).toBe(`${f}: true`)
+  }
+  expect(read('e2e/ios/run.sh')).toContain('eventMessage CONTAINS "UIOpenURL"')
+})
