@@ -19,6 +19,7 @@ import { useSession } from '../../../contexts/session'
 import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { clubDetailKey, clubPostsKey, useClubDetail, useClubPosts } from '../../../hooks/useClub'
 import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
+import { useClubPollActions } from '../../../hooks/useClubPollActions'
 import { useHideBlocked } from '../../../hooks/useHideBlocked'
 import { useClubGameAlerts, useClubMembership } from '../../../hooks/club/useClubMembership'
 import { useClubEdit } from '../../../hooks/club/useClubEdit'
@@ -51,6 +52,7 @@ export default function ClubDetailScreen() {
   // requests overlap on a cold open; each refetches alone.
   const detail = useClubDetail(id)
   const postsQuery = useClubPosts(id)
+  const { createPoll, creating: creatingPoll } = useClubPollActions(id)
   useFocusRefetch(clubDetailKey(id, userId))
   useFocusRefetch(userId ? clubPostsKey(id, userId) : null)
   const club = detail.data?.club ?? null
@@ -206,6 +208,8 @@ export default function ClubDetailScreen() {
                   memberName={memberName}
                   clubName={club.name}
                   onChanged={refetchPosts}
+                  createPoll={createPoll}
+                  creatingPoll={creatingPoll}
                 />
               )}
             </>

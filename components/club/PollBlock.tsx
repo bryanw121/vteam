@@ -1,20 +1,16 @@
 import React, { useState } from 'react'
 import { TouchableOpacity, View } from 'react-native'
-import { useRouter } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
 import { BottomSheet } from '../ui'
 import { shared, theme } from '../../constants'
-import { useClubPollActions } from '../../hooks/useClubPollActions'
 import { useNow } from '../../hooks/useNow'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { nextPicks, tallyPoll, winningTimeOptions } from '../../utils/clubPoll'
-import { routes } from '../../utils/routes'
 import type { ClubPollOption, PollBlockProps } from '../../types'
 import { cityDateTime } from '../../utils/cityTime'
-import { pollGameTitle, votersOtherThan } from '../../hooks/club/rules'
+import { votersOtherThan } from '../../hooks/club/rules'
 import { NEEDS_CONNECTION_COPY, POLL_GAME_COPY } from '../../constants/copy'
-import { openPage } from '../../lib/openPage'
 
 /**
  * A club poll inside its post (#175): one row per option with the count and a
@@ -22,10 +18,8 @@ import { openPage } from '../../lib/openPage'
  * closes. Closed: the winner(s); a closed time poll gives owners "Create event
  * for <time>", and once that event exists everyone gets "Game posted".
  */
-export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwner, memberName, clubName = null }: PollBlockProps) {
-  const router = useRouter()
+export function PollBlock({ postId, poll, question, currentUserId, isOwner, memberName, onVote, onOpenGame, onCreateGame }: PollBlockProps) {
   const now = useNow(60_000)
-  const { vote } = useClubPollActions(clubId)
   const [voters, setVoters] = useState<ClubPollOption | null>(null)
   const tally = tallyPoll(poll, currentUserId, now)
   const offline = useNeedsConnection()
@@ -50,7 +44,7 @@ export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwn
           <View key={t.option.id} style={shared.pollRowWrap}>
             <TouchableOpacity
               disabled={!canVote}
-              onPress={() => vote(postId, nextPicks(tally.myOptionIds, t.option.id, poll.multi))}
+              onPress={() => onVote(nextPicks(tally.myOptionIds, t.option.id, poll.multi))}
               role={poll.multi ? 'checkbox' : 'radio'}
               aria-checked={t.mine}
               aria-disabled={!canVote}
@@ -81,7 +75,7 @@ export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwn
       </View>
 
       {poll.event_id ? (
-        <TouchableOpacity onPress={() => openPage(router, routes.event(poll.event_id as string))} style={shared.pollAction} accessibilityRole="link" testID="poll-event-link">
+        <TouchableOpacity onPress={() => onOpenGame(poll.event_id as string)} style={shared.pollAction} accessibilityRole="link" testID="poll-event-link">
           <Text style={shared.emptyStateAction}>Game posted →</Text>
         </TouchableOpacity>
       ) : isOwner && tally.closed && poll.kind === 'time' ? (
@@ -91,9 +85,7 @@ export function PollBlock({ postId, clubId, poll, question, currentUserId, isOwn
           return (
             <View key={o.id}>
               <TouchableOpacity
-                onPress={() => router.push(routes.host({
-                  clubId, date: o.starts_at ?? undefined, title: pollGameTitle(clubName, o.starts_at) ?? question, pollId: postId, pollOptionId: o.id,
-                }))}
+                onPress={() => onCreateGame(o)}
                 style={[shared.buttonBase, shared.buttonPrimary, { marginTop: theme.spacing.sm }]}
                 accessibilityRole="button"
                 testID="poll-create-event"

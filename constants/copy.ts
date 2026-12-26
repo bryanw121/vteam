@@ -258,6 +258,13 @@ export const TEAM_MODE_COPY = {
 
 
 /** Under outside leagues and tournaments (Leagues, Tournaments). */
+/** Tournaments for a guest (#784): the list first, then what signing in adds. */
+export const TOURNAMENTS_GUEST_COPY = {
+  more: "Your clubs' tournaments show here too.",
+  signInLabel: "Sign in to see your clubs' tournaments",
+  empty: 'Open tournaments around here show up when organizers post them.',
+} as const
+
 export const PROGRAMS_SOURCE_NOTE = `From each organizer's sign-up page, checked twice a day by Schelagg. Prices, caps and deadlines change: confirm on their page before you pay. Sign-up happens on their site, not in ${APP_NAME}.`
 
 /** The "Grab your spot?" sheet a guest sees back on the game after signing up or in (#229). */

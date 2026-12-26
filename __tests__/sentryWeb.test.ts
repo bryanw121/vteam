@@ -105,3 +105,35 @@ test('wrap returns the component unchanged', () => {
   const C = () => null
   expect(Sentry.wrap(C)).toBe(C)
 })
+
+describe('crawlers (#785)', () => {
+  const desc = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
+  const asAgent = (userAgent: string) => Object.defineProperty(globalThis, 'navigator', { value: { userAgent }, configurable: true })
+  afterEach(() => { if (desc) Object.defineProperty(globalThis, 'navigator', desc); else delete (globalThis as Record<string, unknown>).navigator })
+
+  test.each([
+    'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.7100.40 Mobile Safari/537.36 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)',
+    'Mozilla/5.0 (Linux; Android 6.0.1; Nexus 5X Build/MMB29P) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.7100.40 Mobile Safari/537.36 (compatible; GoogleOther)',
+    'Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; PerplexityBot/1.0; +https://perplexity.ai/perplexitybot)',
+  ])('a crawler loads no SDK, listens to nothing and sends nothing: %s', async ua => {
+    asAgent(ua)
+    const { initSentry, Sentry } = loadModule('https://key@example.ingest.sentry.io/1')
+    initSentry()
+    Sentry.captureException(new Error('x'))
+    await flushIdleAndImport()
+    expect(idle).toHaveLength(0)
+    expect(listeners.error ?? []).toHaveLength(0)
+    expect(mockSdk.init).not.toHaveBeenCalled()
+    expect(mockSdk.captureException).not.toHaveBeenCalled()
+  })
+
+  test('a person on current Chrome still reports', async () => {
+    asAgent('Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.7100.40 Mobile Safari/537.36')
+    const { initSentry, Sentry } = loadModule('https://key@example.ingest.sentry.io/1')
+    initSentry()
+    const err = new Error('person')
+    Sentry.captureException(err)
+    await flushIdleAndImport()
+    expect(mockSdk.captureException).toHaveBeenCalledWith(err, undefined)
+  })
+})

@@ -195,6 +195,8 @@ function rpcHandlers(db, signedIn, now) {
     },
     save_event_bring_items: () => null,
     notification_pref_enabled: () => true,
+    // Profile awards any badges earned since the last visit (#783: declared; the fixtures have none new).
+    award_my_badges: () => [],
     // Saves the read like the real RPC (server clock: the fixture "now", or later), so a recount agrees (#146).
     mark_conversation_read: ({ p_conversation_id }) => {
       const m = db.rowsOf('conversation_members').find(x => x.conversation_id === p_conversation_id && x.user_id === ME)

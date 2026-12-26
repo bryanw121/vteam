@@ -58,6 +58,18 @@ export if you built another export before: Metro can reuse a cached
 `lib/env.ts` with a different Supabase URL inlined, and every screen then shows
 its error state.
 
+## Same build, same pictures (#783)
+
+`shots:compare`'s "0 changed screens" only means something if a screen never differs from itself.
+`repeat-flow.mjs` captures every screen twice from one export and fails on a pair that differs, and
+on any table or RPC a screen reads that the mock has no fixture for (answered `[]`, it pictures an
+empty screen). `capture.mjs` fails on an unmocked read too. Inside the harness `Math.random` is
+seeded per screen (`seedRandom`, `screenSeed`). Nightly in `stability-nightly.yml`.
+
+```bash
+node scripts/shots/repeat-flow.mjs --dist dist-mock --out repeat-report --desktop
+```
+
 ## Stability check (tours, refresh/Back, links)
 
 `stability-flow.mjs` (#255) catches the bugs that passed every other test: a

@@ -28,7 +28,6 @@ import type { BringItem, ClubMembershipBarProps, ClubPoll } from '../types'
 // that every screen asks). Pressing one offline must call nothing; back online it works again.
 
 const mockVote = jest.fn()
-jest.mock('../hooks/useClubPollActions', () => ({ useClubPollActions: () => ({ vote: mockVote, createPoll: jest.fn(), creating: false }) }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }) }))
 jest.mock('expo-router', () => ({
   useRouter: () => ({ push: jest.fn() }),
@@ -96,7 +95,7 @@ it('a comment is kept, not sent, and goes out once back online', async () => {
 })
 
 it('a poll says voting needs a connection, and takes no vote', () => {
-  const view = render(<PollBlock postId="p1" clubId="c1" poll={poll} question="Which night?" currentUserId="me" isOwner={false} memberName={() => 'Member'} />)
+  const view = render(<PollBlock postId="p1" poll={poll} question="Which night?" currentUserId="me" isOwner={false} memberName={() => 'Member'} onVote={mockVote} onOpenGame={noop} onCreateGame={noop} />)
   goOffline()
   expect(view.getByText(new RegExp(NEEDS_CONNECTION_COPY.vote))).toBeTruthy()
   fireEvent.press(view.getByTestId('poll-option-0'))

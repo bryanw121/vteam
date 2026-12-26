@@ -6,7 +6,6 @@ import { BottomSheet, Chip } from '../ui'
 import { DatePickerField } from '../DatePickerField'
 import { shared, theme } from '../../constants'
 import { cityTimeZone, fromCityWall } from '../../utils/cityTime'
-import { useClubPollActions } from '../../hooks/useClubPollActions'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { NEEDS_CONNECTION_COPY } from '../../constants/copy'
 import {
@@ -25,8 +24,7 @@ const CLOSE_CHOICES: readonly { hours: number | null; label: string }[] = [
 const blank = (): ClubPollDraftOption[] => [{ label: '', startsAt: null }, { label: '', startsAt: null }]
 
 /** New poll (#175), for club owners: question, Dates & times or Text options, multi-pick, close time, notify. */
-export function PollComposerSheet({ visible, clubId, onClose, onCreated }: PollComposerProps) {
-  const { createPoll, creating } = useClubPollActions(clubId)
+export function PollComposerSheet({ visible, clubId, onClose, onCreated, createPoll, creating }: PollComposerProps) {
   const offline = useNeedsConnection()
   const [question, setQuestion] = useState('')
   const [kind, setKind] = useState<ClubPollKind>('time')

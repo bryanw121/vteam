@@ -81,6 +81,9 @@ export type ClubUpdatesProps = {
   onChanged: () => void
   /** The club's name: a game made from a poll is titled after it (#673). */
   clubName?: string | null
+  /** New poll's actions, from the screen (`useClubPollActions`). */
+  createPoll: (input: CreatePollInput) => Promise<string | undefined>
+  creatingPoll: boolean
 }
 
 export type ClubEventsProps = { events: EventWithDetails[] }

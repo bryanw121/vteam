@@ -79,6 +79,44 @@ export async function launchChromium() {
 /** Shortest time from load to shot. */
 const MIN_SETTLE_MS = 3000
 
+/**
+ * The same build gives the same pictures (#783): `Math.random` in the page is a seeded
+ * generator (mulberry32), seeded from the screen's name so screens don't share a sequence.
+ * `event-people-balanced` taps Balance, which breaks ties with `Math.random`; unseeded, two
+ * captures of one export drew different teams. How many draws the app makes before a tap
+ * depends on timing (ids, retries), so the generator is reseeded before every action too
+ * (`window.__shotsReseed`). The app's own randomness is untouched outside this harness.
+ */
+export function screenSeed(name) {
+  let h = 2166136261
+  for (let i = 0; i < name.length; i++) h = Math.imul(h ^ name.charCodeAt(i), 16777619)
+  return h >>> 0
+}
+
+/**
+ * Runs in the page after an action: puts back sideways scroll on boxes nobody can scroll sideways
+ * (overflow-x hidden, clip or visible). A click scrolls its target into view, and on some runs that
+ * moved the desktop game page's content 140 px left (#783: event-people-balanced desktop). Boxes
+ * that do scroll sideways (day strips, carousels) keep their offset.
+ */
+export function unscrollSideways() {
+  for (const el of document.querySelectorAll('*')) {
+    if (el.scrollLeft && !/auto|scroll/.test(getComputedStyle(el).overflowX)) el.scrollLeft = 0
+  }
+}
+
+/** Runs in the page (addInitScript): replaces Math.random with mulberry32(seed), reseedable. */
+export function seedRandom(seed) {
+  let a = seed >>> 0
+  globalThis.__shotsReseed = next => { a = next >>> 0 }
+  Math.random = () => {
+    a = (a + 0x6D2B79F5) | 0
+    let t = Math.imul(a ^ (a >>> 15), 1 | a)
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
+  }
+}
+
 async function settle(page, pending, quietMs = 400, timeoutMs = 8000) {
   const start = Date.now()
   let quietSince = Date.now()
@@ -121,6 +159,8 @@ async function runAction(page, action, now) {
 
 /** A visit takes about 4 s; a broken one, with every wait below running out, well under this. */
 export const VISIT_LIMIT_MS = 120_000
+/** Where a `stillClock` screen's clock stops: after any visit can have reached (#783). */
+const STILL_CLOCK_MS = VISIT_LIMIT_MS + 30_000
 
 /** `promise`, or `undefined` after `ms`: for closing a page that may itself be stuck. */
 const atMost = (promise, ms) => {
@@ -166,6 +206,7 @@ async function visitOnce(browser, baseUrl, name, screen, size, opts, onReady, vi
   try {
     // Start the page clock at the fixture "now" and let it run (a frozen clock would stall Animated timings).
     await context.clock.install({ time: opts.now })
+    await context.addInitScript(seedRandom, screenSeed(name))
     const page = await context.newPage()
     const pending = new Set()
     page.on('request', r => pending.add(r))
@@ -195,7 +236,9 @@ async function visitOnce(browser, baseUrl, name, screen, size, opts, onReady, vi
     await settle(page, pending)
     for (const action of screen.actions ?? []) {
       visit.step = `doing ${JSON.stringify(action)}`
-      try { await runAction(page, action, opts.now); await settle(page, pending) } catch (e) { result.errors.push(`action ${JSON.stringify(action)}: ${e.message.split('\n')[0]}`) }
+      // The tap's own draws start from the same point every run (#783).
+      const reseed = (screenSeed(name) + (screen.actions ?? []).indexOf(action) + 1) >>> 0
+      try { await page.evaluate(s => globalThis.__shotsReseed?.(s), reseed); await runAction(page, action, opts.now); await page.evaluate(unscrollSideways); await settle(page, pending) } catch (e) { result.errors.push(`action ${JSON.stringify(action)}: ${e.message.split('\n')[0]}`) }
     }
     // The app defers some reads after startup (chat unread badge at 1.5s, neighbour-tab prefetch at 2s):
     // wait past them so they land in every shot, not in some.
@@ -203,6 +246,13 @@ async function visitOnce(browser, baseUrl, name, screen, size, opts, onReady, vi
     const rest = MIN_SETTLE_MS - (Date.now() - loadedAt)
     if (rest > 0) await page.waitForTimeout(rest)
     await settle(page, pending)
+    // A screen with a live countdown (`stillClock`, #783): the page's time is pinned to a fixed
+    // moment, so the countdown reads the same however long the visit took. Timers keep running
+    // (setFixedTime, not pauseAt: a paused clock stalled the axe scan, which waits on timers).
+    if (screen.stillClock) {
+      await page.clock.setFixedTime(new Date(new Date(opts.now).getTime() + STILL_CLOCK_MS))
+      await page.waitForTimeout(1200)
+    }
     visit.step = 'being checked (axe, screenshot or measuring)'
     result.output = await onReady(page, result)
     result.misses = [...misses]
@@ -240,6 +290,21 @@ export function reportReadyFailures(results, label) {
     if (process.env.GITHUB_ACTIONS) console.log(`::error title=${label}: screen not ready::${m} (fix its ready text in scripts/shots/screens.mjs, or the fixtures)`)
   }
   return misses.length > 0
+}
+
+/** Reads a screen made that the mock has no table or RPC for (#783). Tables and RPCs only: a stray asset path isn't a missing fixture. */
+export function unmockedReads(results) {
+  return results.flatMap(r => (r.misses ?? []).filter(m => /^(table|rpc) /.test(m)).map(m => `${r.screen} (${r.size}): ${m}`))
+}
+
+/** Fails a run on an unmocked read: answered [] it pictures an empty screen, so a change there can't show up in a compare. */
+export function reportUnmocked(results, label) {
+  const found = unmockedReads(results)
+  for (const m of found) {
+    process.stderr.write(`[${label}] UNMOCKED ${m}\n`)
+    if (process.env.GITHUB_ACTIONS) console.log(`::error title=${label}: unmocked read::${m} (add it to scripts/shots/fixtures/index.mjs or the RPCs in lib/supabaseMock.mjs)`)
+  }
+  return found.length > 0
 }
 
 /** The screenshot `onReady`: writes <out>/<screen>[-desktop]<suffix>.png. */
@@ -327,5 +392,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     scheme: args.scheme === 'dark' ? 'dark' : 'light',
   })
   console.log(JSON.stringify(results.map(r => ({ screen: r.screen, size: r.size, file: r.file, ready: r.ready, misses: r.misses, errors: r.errors })), null, 2))
-  if (reportReadyFailures(results, 'shots')) process.exit(1)
+  const notReady = reportReadyFailures(results, 'shots')
+  const unmocked = reportUnmocked(results, 'shots')
+  if (notReady || unmocked) process.exit(1)
 }

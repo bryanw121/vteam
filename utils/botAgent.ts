@@ -9,7 +9,7 @@
  */
 
 /** Tokens no person's browser sends. */
-const BOT_TOKENS = /bot\b|crawler|spider|slurp|headless|lighthouse|pagespeed|facebookexternalhit|embedly|python-requests|curl\/|wget|phantomjs|puppeteer|playwright/i
+const BOT_TOKENS = /bot\b|googleother|google-inspectiontool|google-extended|crawler|spider|slurp|headless|lighthouse|pagespeed|facebookexternalhit|embedly|python-requests|curl\/|wget|phantomjs|puppeteer|playwright/i
 
 /** Chrome ships a major version about every 4 weeks; one 12+ behind current is a frozen crawler build. */
 const CHROME_MAX_LAG = 12

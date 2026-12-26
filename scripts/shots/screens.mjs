@@ -113,7 +113,8 @@ export const SCREENS = {
   // A game the host approves (Request to join): the footer's other wording, judged by the UI check (Dec 3 2026: it was Title Case).
   'event-request': { route: `/event/${E.beginnerClinic}`, readyTestId: 'request-join', sources: EVENT_DETAIL },
   // Pay to join with Squarespace (#448): a held spot (countdown, email to pay with, Pay on Squarespace) and a game not joined yet (price, Join · $12).
-  'event-pay-held': { route: `/event/${E.tuesdayIndoor}`, ready: 'Pay to get in', sources: [...EVENT_DETAIL, 'utils/payToJoin.ts', 'lib/openCheckout.ts', 'lib/clipboard.ts'] },
+  // stillClock (#783): its pay countdown ticks every second, so the clock stops at a fixed moment.
+  'event-pay-held': { route: `/event/${E.tuesdayIndoor}`, ready: 'Pay to get in', stillClock: true, sources: [...EVENT_DETAIL, 'utils/payToJoin.ts', 'lib/openCheckout.ts', 'lib/clipboard.ts'] },
   'event-pay-before': { route: `/event/${E.grassTriples}`, ready: "You're in once you pay", sources: [...EVENT_DETAIL, 'utils/payToJoin.ts'] },
   // Game recap (#227): a finished game the viewer played (Your game, Share), and a guest's view of it (the host's next game).
   // pastSand: the viewer attended and wasn't flagged (pastIndoor is the no-show screen's, #421).
@@ -243,6 +244,8 @@ export const SCREENS = {
   // ── Tournaments ─────────────────────────────────────────────────────────
   'tournaments-list': { route: '/tournaments', ready: 'Halloween Sand Classic', sources: ['app/(app)/tournaments.tsx', 'hooks/useTournamentList.ts', 'utils/tournamentList.ts', 'components/events/AllTournamentsLink.tsx', 'hooks/useExternalPrograms.ts', 'hooks/programs/api.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx'] },
   'leagues': { route: '/leagues', ready: 'Sunday Indoor Volleyball', sources: ['app/(app)/leagues.tsx', 'hooks/useExternalPrograms.ts', 'hooks/programs/api.ts', 'utils/externalPrograms.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx', 'components/events/LeaguesLink.tsx'] },
+  // A guest (#784): the tournaments first, Sign in in the header, one line at the end.
+  'tournaments-guest': { route: '/tournaments', signedIn: false, ready: 'Turkey Spikes', sources: ['app/(app)/tournaments.tsx', 'components/SignInButton.tsx', 'hooks/useExternalPrograms.ts', 'components/ExternalProgramCard.tsx', 'components/programs/ProgramSection.tsx'] },
   'tournaments-list-past': { route: '/tournaments', ready: 'Halloween Sand Classic', actions: [{ tap: 'tournaments-past' }], sources: ['app/(app)/tournaments.tsx', 'hooks/useTournamentList.ts', 'utils/tournamentList.ts'] },
   'tournament-schedule-link': { route: `/tournament/${T.upcoming}?tab=schedule`, ready: 'Halloween Sand Classic', sources: [...TOURNAMENT_DETAIL, 'hooks/useUrlParam.ts', 'utils/urlViews.ts', 'components/ShareLinkButton.tsx'] },
   'tournament-overview': { route: `/tournament/${T.upcoming}`, ready: 'Halloween Sand Classic', sources: TOURNAMENT_DETAIL },

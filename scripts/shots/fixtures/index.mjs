@@ -459,6 +459,10 @@ export function buildFixtures(now) {
     conversations, conversation_members, messages, message_reactions,
     notifications, user_badges, user_settings, chat_silences, event_bring_items, event_bring_claims,
     app_config: [], push_tokens: [], feedback_submissions: [], app_events: [], event_court_queues, event_payment_links, event_team_passes, event_payment_holds, payment_stores, payment_order_items,
+    // Read by screens but empty in these fixtures (#783): declared, so a capture says nothing is
+    // unmocked and a new table a screen starts reading shows up as a miss. Each answers [] as before.
+    friendships: [], friend_requests: [], point_balances: [], point_events: [], tournament_trophies: [], badge_art: [],
+    tournament_clubs: [], tournament_divisions: [], payment_refund_requests: [],
   }
 }
 

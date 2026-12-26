@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react'
-import { FlatList, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
+import { FlatList, Platform, ScrollView, StyleSheet, TouchableOpacity, View } from 'react-native'
 import { Text, useWrappingRow } from '../../components/ui/Text'
 import { Stack, useRouter } from 'expo-router'
-import { shared, theme } from '../../constants'
+import { BREAKPOINTS, shared, theme } from '../../constants'
 import { FORMAT_LABELS } from '../../constants/tournamentCopy'
 import { useSession } from '../../contexts/session'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
@@ -16,7 +16,7 @@ import { ProgramSection } from '../../components/programs/ProgramSection'
 import { useExternalPrograms } from '../../hooks/useExternalPrograms'
 import { useProgramSheet } from '../../hooks/useProgramSheet'
 import { useFeedRegion } from '../../hooks/useFeedCity'
-import { PROGRAMS_SOURCE_NOTE } from '../../constants/copy'
+import { PROGRAMS_SOURCE_NOTE, TOURNAMENTS_GUEST_COPY } from '../../constants/copy'
 import { ProgramHostChips } from '../../components/programs/ProgramHostChips'
 import { byHost } from '../../utils/externalPrograms'
 import { ShareLinkButton } from '../../components/ShareLinkButton'
@@ -28,6 +28,8 @@ import { CLUB_TILE_COLORS } from '../../constants/theme'
 import { navigateBack } from '../../lib/backNav'
 import { APP_NAME } from '../../constants/copy'
 import { openPage } from '../../lib/openPage'
+import { SignInButton } from '../../components/SignInButton'
+import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
 
 // Handed over through this screen's chunk (hooks/offline/keepForOffline says why).
 export { keepTournamentList } from '../../hooks/useTournamentList'
@@ -116,6 +118,9 @@ export default function TournamentsScreen() {
   const wraps = useWrappingRow(0)
   const { userId, isGuest, loading: sessionLoading } = useSession()
   const requireSignIn = useRequireSignIn()
+  // Phones put Sign in in the header like Events and Clubs; a computer's top bar already has it.
+  const narrowWeb = useIsNarrowWeb(BREAKPOINTS.sidebar)
+  const isMobile = Platform.OS !== 'web' || narrowWeb
   // Upcoming / Past and the organizer chip are in the URL (`?view=past&host=NAGVA`).
   const [tab, setTab] = useUrlParam('view', VIEW.tournaments.view)
   const list = useTournamentList(userId)
@@ -190,7 +195,7 @@ export default function TournamentsScreen() {
                 filtered={tab !== 'upcoming' || !!host}
                 testID="tournaments-share-button"
               />
-              {!isGuest && (
+              {isGuest ? (isMobile ? <SignInButton /> : null) : (
                 <IconButton icon="add" label="Create a tournament" size={44} onPress={() => router.push(routes.tournamentCreate())} />
               )}
             </View>
@@ -202,14 +207,19 @@ export default function TournamentsScreen() {
           <Spinner label="Loading tournaments" style={{ marginVertical: theme.spacing.lg }} color={theme.colors.primaryText} />
         ) : isGuest ? (
           <ScrollView contentContainerStyle={{ paddingHorizontal: theme.spacing.lg, paddingBottom: theme.spacing.xl }}>
-            <EmptyState
-              icon="trophy-outline"
-              title={`Sign in to see tournaments on ${APP_NAME}`}
-              body="Your clubs' tournaments, and open ones anyone can join."
-              actionLabel="Sign in"
-              onAction={() => { requireSignIn() }}
-            />
-            {outsideNode ?? outsideLoading}
+            {/* #784: the tournaments first, like Leagues; signing in only adds the viewer's clubs' ones. */}
+            {outsideNode ?? outsideLoading ?? (
+              <EmptyState icon="trophy-outline" title="No upcoming tournaments" body={TOURNAMENTS_GUEST_COPY.empty} />
+            )}
+            <TouchableOpacity
+              onPress={() => { requireSignIn() }}
+              accessibilityRole="button"
+              accessibilityLabel={TOURNAMENTS_GUEST_COPY.signInLabel}
+              style={styles.guestSignIn}
+              testID="tournaments-guest-sign-in"
+            >
+              <Text style={shared.caption}>{TOURNAMENTS_GUEST_COPY.more} <Text style={shared.emptyStateAction}>Sign in</Text></Text>
+            </TouchableOpacity>
           </ScrollView>
         ) : (
           <>
@@ -251,6 +261,7 @@ export default function TournamentsScreen() {
 
 const styles = StyleSheet.create({
   segments: { marginHorizontal: theme.spacing.md, marginTop: theme.spacing.sm, marginBottom: theme.spacing.sm },
+  guestSignIn: { minHeight: 44, justifyContent: 'center', marginTop: theme.spacing.sm },
   card: {
     borderRadius: theme.radius.xl,
     overflow: 'hidden',

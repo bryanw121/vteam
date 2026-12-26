@@ -4,7 +4,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react-native'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 
 const mockCreate = jest.fn(async (_: unknown) => 'poll')
-jest.mock('../hooks/useClubPollActions', () => ({ useClubPollActions: () => ({ createPoll: mockCreate, creating: false }) }))
 jest.mock('../components/DatePickerField', () => {
   const { Text } = jest.requireActual('react-native')
   return { DatePickerField: ({ onChange }: { onChange: (d: Date) => void }) => <Text testID="pick" onPress={() => onChange(new Date(2099, 0, 9, 19, 0))}>pick</Text> }
@@ -17,7 +16,7 @@ afterEach(() => { setCityTimeZone(null); mockCreate.mockClear() })
 
 it.each(['America/Chicago', 'America/Los_Angeles', 'Europe/London'])('7:00 PM picked for a club in %s is 7:00 PM there', async zone => {
   setCityTimeZone(zone)
-  render(<SafeAreaProvider initialMetrics={metrics}><PollComposerSheet visible clubId="c" onClose={() => {}} onCreated={() => {}} /></SafeAreaProvider>)
+  render(<SafeAreaProvider initialMetrics={metrics}><PollComposerSheet visible clubId="c" onClose={() => {}} onCreated={() => {}} createPoll={mockCreate} creating={false} /></SafeAreaProvider>)
   fireEvent.changeText(screen.getByTestId('poll-question'), 'Which night?')
   for (const p of screen.getAllByTestId('pick')) fireEvent.press(p)
   await act(async () => { fireEvent.press(screen.getByTestId('poll-submit')) })

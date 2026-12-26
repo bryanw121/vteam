@@ -10,6 +10,7 @@
 import type { Database, Json, Tables, TablesInsert, TablesUpdate } from './database'
 import type { TabKey } from '../constants/navigation'
 import type { RecurrenceCadence } from '../constants/events'
+import type { CreatePollInput } from './club'
 import type { ReactElement, ReactNode } from 'react'
 import type { ActivityIndicatorProps, LayoutChangeEvent, RefreshControlProps, SectionList, SectionListProps, ViewInstance, ViewStyle } from 'react-native'
 import type { BracketMatchInsert, SetScore, TiebreakerKey, TournamentDivisionRow, TournamentPoolWithTeams } from './tournament'
@@ -1102,15 +1103,18 @@ export type ClubPollDraftOption = { label: string; startsAt: Date | null }
 
 export type PollBlockProps = {
   postId: string
-  clubId: string
   poll: ClubPoll
   question: string
   currentUserId: string | null
   isOwner: boolean
   /** A member's display name, from the club's member list. */
   memberName: (userId: string) => string
-  /** The club's name: the game made from a time poll is titled after it (#673). */
-  clubName?: string | null
+  /** The viewer's picks after a tap (single choice replaces, multi toggles). */
+  onVote: (picks: string[]) => void
+  /** "Game posted": open the game the poll made. */
+  onOpenGame: (eventId: string) => void
+  /** An owner's "Create game for <time>" on a closed time poll. */
+  onCreateGame: (option: ClubPollOption) => void
 }
 
 export type PollComposerProps = {
@@ -1118,6 +1122,9 @@ export type PollComposerProps = {
   clubId: string
   onClose: () => void
   onCreated: () => void
+  /** Posts the poll; answers its id, or nothing when it was refused (`useClubPollActions`). */
+  createPoll: (input: CreatePollInput) => Promise<string | undefined>
+  creating: boolean
 }
 
 // ─── Derived / Computed Types ─────────────────────────────────────────────────
@@ -1501,17 +1508,52 @@ export type FriendAction =
 /** My relationship to another player. */
 export type FriendStatus = 'none' | 'requested' | 'incoming' | 'friends'
 
+/** What a friend button reports to and counts from (`hooks/useFriendButton`). */
+export type FriendButtonOptions = {
+  /** Short feedback after an action ("Request sent", an error). */
+  onMessage?: (message: string, variant: 'success' | 'error' | 'info') => void
+  /** Where the request was sent from, for `friend_request_sent` (#442). */
+  from?: 'profile' | 'recap' | 'friends'
+}
+
+/** One friend button's state and actions (`useFriendButton`); `null` on my own profile. */
+export type FriendButtonModel = {
+  isGuest: boolean
+  /** My friends list has loaded (until then the button is a busy Add friend). */
+  hasData: boolean
+  status: FriendStatus
+  /** They sent me a request I can answer. */
+  hasIncoming: boolean
+  isBestFriend: boolean
+  bestFriendCount: number
+  /** Their display name, for the sheet ("Friend" without a profile). */
+  name: string
+  isPending: boolean
+  signIn: () => void
+  send: () => void
+  cancel: () => void
+  accept: () => void
+  decline: () => void
+  remove: () => void
+  setBest: (best: boolean) => void
+}
+
+/** `useFriendButton`, handed to the button by the screen so the button imports no data hook. */
+export type FriendButtonHook = (
+  userId: string,
+  profile: ProfileBrief | null | undefined,
+  opts?: FriendButtonOptions,
+) => FriendButtonModel | null
+
 /** components/profile/FriendButton. */
-export type FriendButtonProps = {
+export type FriendButtonProps = FriendButtonOptions & {
   userId: string
   /** Shown optimistically in my list while a new request is pending. */
   profile?: ProfileBrief | null
-  /** Short feedback after an action ("Request sent", an error). */
-  onMessage?: (message: string, variant: 'success' | 'error' | 'info') => void
   /** A small pill for a row (Played with, #442) instead of the profile's full-width button. */
   compact?: boolean
-  /** Where the request was sent from, for `friend_request_sent` (#442). */
-  from?: 'profile' | 'recap' | 'friends'
+  /** The button's state and actions: `useFriendButton` (hooks/useFriendButton). Called once per button. */
+  useFriendButton: FriendButtonHook
 }
 
 /** A person the viewer played with (`get_played_with`, #442). */
@@ -1525,11 +1567,16 @@ export type PlayedWithRow = ProfileBrief & {
 
 /** "You played with" (recap) and "Played with recently" (Settings → Friends), #442. */
 export type PlayedWithCardProps = {
-  /** One finished game's players; omit for the last 90 days. */
-  eventId?: string
+  /** One finished game's players, or the last 90 days' (`usePlayedWith`). */
+  rows: PlayedWithRow[]
   surface: 'recap' | 'friends'
   /** Rows shown before "See all N". */
   initial: number
+  onOpenProfile: (userId: string) => void
+  /** What a row's Add friend did (`usePlayedWith().onFriendMessage` toasts it). */
+  onFriendMessage: (message: string, variant: ToastVariant) => void
+  /** Each row's friend button state and actions (`useFriendButton`). */
+  useFriendButton: FriendButtonHook
 }
 
 /** components/profile/FriendManageSheet: options for an existing friend. */
