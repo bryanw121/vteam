@@ -84,9 +84,9 @@ function MyProfileBody({ profile, totalCheers, totalPoints, badges, saving, upda
   const onAvatarSaved = useCallback((updated: Profile) => { void checkBadges(updated, true) }, [checkBadges])
   const uploader = useAvatarUploader({ profile, updateProfile, onSaved: onAvatarSaved, onToast: showToast })
 
-  // Hide the tab bar while editing.
+  // Hide the tab bar while editing, and keep it hidden while the page scrolls (#791).
   useEffect(() => {
-    setTabBarHidden(section === 'edit')
+    setTabBarHidden(section === 'edit', { hold: true })
     return () => { if (section === 'edit') setTabBarHidden(false) }
   }, [section, setTabBarHidden])
 

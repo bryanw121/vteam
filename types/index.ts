@@ -2187,6 +2187,9 @@ export type ConfirmRequest = {
 }
 
 /** The phone tab bar (components/nav/TabBar, #426). */
+/** `setTabBarHidden`'s options (#791): `hold` keeps a hidden bar hidden while the page scrolls. */
+export type TabBarHideOptions = { hold?: boolean }
+
 export type TabBarProps = {
   activeTabIndex: number
   chatUnread: number

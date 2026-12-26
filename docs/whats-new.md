@@ -1,6 +1,7 @@
 What's new to try:
 
 - Friends: cancelling a request you sent asks first, accepting says who you're now friends with, and answering one request no longer freezes the others.
+- Fixed: on a phone browser, the menu bar at the bottom no longer slides back over your profile while you edit it.
 - Tournaments opens on the tournaments when you're not signed in, with Sign in at the top like everywhere else.
 - New game fits on one screen: tap a place you've used, a day and Publish. The name writes itself, and your game opens ready to share.
 - Post again: Host puts your last game back up, a week later, in two taps.
