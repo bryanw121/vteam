@@ -18,6 +18,7 @@ import { useEventBack } from '../../hooks/event/useEventBack'
 import { useEventFirstPaint } from '../../hooks/event/useEventFirstPaint'
 import { useCourtQueue } from '../../hooks/event/useCourtQueue'
 import { usePlayedWith } from '../../hooks/usePlayedWith'
+import { useFriendButton } from '../../hooks/useFriendButton'
 import { showPlayedWith } from '../../utils/playedWith'
 import { Pager } from '../../components/Pager'
 import { EmptyState, ScreenState } from '../../components/ui'
@@ -221,7 +222,7 @@ export default function EventDetail() {
                   payments={paymentAccess.canToggle ? payments : null}
                   noShow={isViewerNoShow(roster.rows, userId)}
                   isHostOrCohost={isHostOrCohost}
-                  recap={eventOver ? <EventRecapCards event={event} userId={userId} recap={recap} playedWith={playedWith.rows} onOpenProfile={openProfile} onFriendMessage={playedWith.onFriendMessage} /> : null}
+                  recap={eventOver ? <EventRecapCards event={event} userId={userId} recap={recap} playedWith={playedWith.rows} onOpenProfile={openProfile} onFriendMessage={playedWith.onFriendMessage} useFriendButton={useFriendButton} /> : null}
                   onOpenPeople={() => selectTab(EVENT_TAB.people)}
                   pay={pay}
                 />

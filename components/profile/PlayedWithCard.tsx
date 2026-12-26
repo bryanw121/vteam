@@ -14,7 +14,7 @@ import type { PlayedWithCardProps } from '../../types'
  * recap, and at the top of Settings → Friends. Draws nothing when nobody qualifies (and for guests,
  * who make no request). The screen reads the rows (`usePlayedWith`) and opens the profile.
  */
-export function PlayedWithCard({ rows, surface, initial, onOpenProfile, onFriendMessage }: PlayedWithCardProps) {
+export function PlayedWithCard({ rows, surface, initial, onOpenProfile, onFriendMessage, useFriendButton }: PlayedWithCardProps) {
   const [expanded, setExpanded] = useState(false)
   const reported = useRef(false)
 
@@ -46,6 +46,7 @@ export function PlayedWithCard({ rows, surface, initial, onOpenProfile, onFriend
               compact
               from={surface}
               onMessage={onFriendMessage}
+              useFriendButton={useFriendButton}
             />
           </FriendRow>
         ))}

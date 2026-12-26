@@ -3,47 +3,27 @@ import { View } from 'react-native'
 import { Button } from '../Button'
 import { ConfirmDialog } from '../ui/ConfirmDialog'
 import { FriendManageSheet } from './FriendManageSheet'
-import { FRIEND_COPY, GENERIC_ERROR_MESSAGE } from '../../constants'
-import { useSession } from '../../contexts/session'
-import { useRequireSignIn } from '../../hooks/useRequireSignIn'
-import { useFriendActions, useFriends } from '../../hooks/useFriends'
-import { friendErrorMessage, friendStatusOf } from '../../utils/friends'
-import { profileDisplayName } from '../../utils'
-import type { FriendAction, FriendButtonProps } from '../../types'
-import { track } from '../../lib/analytics'
-import { ANALYTICS_EVENTS } from '../../constants/analytics'
+import { FRIEND_COPY } from '../../constants'
+import type { FriendButtonProps } from '../../types'
 
 /**
  * Add friend / Requested / Accept + Decline / Friends, for another player's
  * profile (#15). Guests see "Add friend", which asks them to sign in.
+ * Display only: the state and the actions come from `useFriendButton`, which the
+ * screen hands in and the button calls once (so each row keeps its own pending request).
  */
-export function FriendButton({ userId, profile, onMessage, compact = false, from = 'profile' }: FriendButtonProps) {
-  const { userId: me, isGuest } = useSession()
-  const requireSignIn = useRequireSignIn()
-  const { data, hasData } = useFriends()
-  const { run, isPending } = useFriendActions()
+export function FriendButton({ userId, profile, onMessage, compact = false, from = 'profile', useFriendButton }: FriendButtonProps) {
+  const model = useFriendButton(userId, profile, { from, onMessage })
   const [confirm, setConfirm] = useState<'cancel' | 'remove' | null>(null)
   const [sheetOpen, setSheetOpen] = useState(false)
   const [removeAfterSheet, setRemoveAfterSheet] = useState(false)
 
-  if (me === userId) return null
-
-  const status = friendStatusOf(data, userId)
-  const friend = data.friends.find(f => f.friend_id === userId)
-  const incoming = data.incoming.find(r => r.requester_id === userId)
-  const bestCount = data.friends.filter(f => f.is_best_friend).length
-  const name = profile ? profileDisplayName(profile) : 'Friend'
-
-  async function act(action: FriendAction, success?: string) {
-    const error = await run(action)
-    if (!error && action.kind === 'send') track(ANALYTICS_EVENTS.friendRequestSent, { from })
-    if (error) onMessage?.(friendErrorMessage(error) ?? GENERIC_ERROR_MESSAGE, 'error')
-    else if (success) onMessage?.(success, 'success')
-  }
+  if (!model) return null
+  const { isGuest, hasData, status, hasIncoming, isBestFriend, bestFriendCount, name, isPending } = model
 
   if (isGuest) {
     return (
-      <Button label={FRIEND_COPY.add} icon="person-add-outline" size="touch" onPress={() => { requireSignIn() }} testID="friend-button-add" />
+      <Button label={FRIEND_COPY.add} icon="person-add-outline" size="touch" onPress={model.signIn} testID="friend-button-add" />
     )
   }
   if (!hasData) {
@@ -57,15 +37,15 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
       <>
         {status === 'none' && (
           <Button label={FRIEND_COPY.add} icon="person-add-outline" size="sm" fullWidth={false} loading={isPending}
-            onPress={() => void act({ kind: 'send', userId, profile }, 'Friend request sent')} needsConnection="dim" testID="friend-button-add" />
+            onPress={model.send} needsConnection="dim" testID="friend-button-add" />
         )}
         {status === 'requested' && (
           <Button label={FRIEND_COPY.requested} icon="time-outline" variant="secondary" size="sm" fullWidth={false}
             onPress={() => setConfirm('cancel')} accessibilityLabel="Friend request sent. Tap to cancel it." needsConnection="dim" testID="friend-button-requested" />
         )}
-        {status === 'incoming' && incoming && (
+        {status === 'incoming' && hasIncoming && (
           <Button label={FRIEND_COPY.accept} icon="checkmark" size="sm" fullWidth={false} loading={isPending}
-            onPress={() => void act({ kind: 'respond', requestId: incoming.id, accept: true }, `You and ${name} are now friends`)} needsConnection="dim" testID="friend-button-accept" />
+            onPress={model.accept} needsConnection="dim" testID="friend-button-accept" />
         )}
         <ConfirmDialog
           visible={confirm === 'cancel'}
@@ -75,7 +55,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
           cancelLabel="Keep"
           destructive
           onCancel={() => setConfirm(null)}
-          onConfirm={() => { setConfirm(null); void act({ kind: 'cancel', userId }) }}
+          onConfirm={() => { setConfirm(null); model.cancel() }}
         />
       </>
     )
@@ -89,7 +69,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
           icon="person-add-outline"
           size="touch"
           loading={isPending}
-          onPress={() => void act({ kind: 'send', userId, profile }, 'Friend request sent')}
+          onPress={model.send}
           needsConnection="label"
           testID="friend-button-add"
         />
@@ -106,7 +86,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
           testID="friend-button-requested"
         />
       )}
-      {status === 'incoming' && incoming && (
+      {status === 'incoming' && hasIncoming && (
         <View style={{ flexDirection: 'row', gap: 8 }}>
           <View style={{ flex: 1 }}>
             <Button
@@ -114,7 +94,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
               icon="checkmark"
               size="touch"
               loading={isPending}
-              onPress={() => void act({ kind: 'respond', requestId: incoming.id, accept: true }, `You and ${name} are now friends`)}
+              onPress={model.accept}
               needsConnection="dim"
               testID="friend-button-accept"
             />
@@ -125,7 +105,7 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
               variant="secondary"
               size="touch"
               disabled={isPending}
-              onPress={() => void act({ kind: 'respond', requestId: incoming.id, accept: false })}
+              onPress={model.decline}
               needsConnection="dim"
               testID="friend-button-decline"
             />
@@ -134,12 +114,12 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
       )}
       {status === 'friends' && (
         <Button
-          label={friend?.is_best_friend ? FRIEND_COPY.bestFriend : FRIEND_COPY.friends}
-          icon={friend?.is_best_friend ? 'star' : 'people'}
+          label={isBestFriend ? FRIEND_COPY.bestFriend : FRIEND_COPY.friends}
+          icon={isBestFriend ? 'star' : 'people'}
           variant="secondary"
           size="touch"
           onPress={() => setSheetOpen(true)}
-          accessibilityLabel={`${friend?.is_best_friend ? FRIEND_COPY.bestFriend : FRIEND_COPY.friends}. Tap for options.`}
+          accessibilityLabel={`${isBestFriend ? FRIEND_COPY.bestFriend : FRIEND_COPY.friends}. Tap for options.`}
           testID="friend-button-friends"
         />
       )}
@@ -147,9 +127,9 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
       <FriendManageSheet
         visible={sheetOpen}
         name={name}
-        isBestFriend={!!friend?.is_best_friend}
-        bestFriendCount={bestCount}
-        onToggleBest={best => void act({ kind: 'best', userId, best })}
+        isBestFriend={isBestFriend}
+        bestFriendCount={bestFriendCount}
+        onToggleBest={model.setBest}
         onRemove={() => { setRemoveAfterSheet(true); setSheetOpen(false) }}
         onDismiss={() => setSheetOpen(false)}
         onClosed={() => {
@@ -168,8 +148,8 @@ export function FriendButton({ userId, profile, onMessage, compact = false, from
         onConfirm={() => {
           const kind = confirm
           setConfirm(null)
-          if (kind === 'remove') void act({ kind: 'remove', userId })
-          else if (kind === 'cancel') void act({ kind: 'cancel', userId })
+          if (kind === 'remove') model.remove()
+          else if (kind === 'cancel') model.cancel()
         }}
       />
     </>

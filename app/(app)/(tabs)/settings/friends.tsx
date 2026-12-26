@@ -10,6 +10,7 @@ import { PlayedWithCard } from '../../../../components/profile/PlayedWithCard'
 import { toast } from '../../../../lib/toast'
 import { useFriendActions, useFriends } from '../../../../hooks/useFriends'
 import { usePlayedWith } from '../../../../hooks/usePlayedWith'
+import { useFriendButton } from '../../../../hooks/useFriendButton'
 import type { FriendAction } from '../../../../types'
 import { useSilencedUsers } from '../../../../hooks/useSilencedUsers'
 import { useNeedsConnection } from '../../../../hooks/useNeedsConnection'
@@ -113,6 +114,7 @@ export default function FriendsScreen() {
             initial={8}
             onOpenProfile={id => openPage(router, routes.profileOf(id))}
             onFriendMessage={playedWith.onFriendMessage}
+            useFriendButton={useFriendButton}
           />
 
           {sectionTitle(`Friends${friends.length ? ` (${friends.length})` : ''}`)}
