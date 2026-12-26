@@ -1,5 +1,5 @@
 import { ANALYTICS_EVENTS } from '../constants/analytics'
-import { GENERIC_ERROR_MESSAGE } from '../constants'
+import { BEST_FRIEND_LIMIT, FRIEND_COPY, GENERIC_ERROR_MESSAGE } from '../constants'
 import { useSession } from '../contexts/session'
 import { track } from '../lib/analytics'
 import { profileDisplayName } from '../utils'
@@ -30,6 +30,7 @@ export function useFriendButton(
   const friend = data.friends.find(f => f.friend_id === userId)
   const incoming = data.incoming.find(r => r.requester_id === userId)
   const name = profile ? profileDisplayName(profile) : 'Friend'
+  const bestFriendCount = data.friends.filter(f => f.is_best_friend).length
 
   async function act(action: FriendAction, success?: string) {
     const error = await run(action)
@@ -44,15 +45,19 @@ export function useFriendButton(
     status,
     hasIncoming: !!incoming,
     isBestFriend: !!friend?.is_best_friend,
-    bestFriendCount: data.friends.filter(f => f.is_best_friend).length,
+    bestFriendCount,
     name,
     isPending,
     signIn: () => { requireSignIn() },
     send: () => void act({ kind: 'send', userId, profile }, 'Friend request sent'),
     cancel: () => void act({ kind: 'cancel', userId }),
-    accept: () => { if (incoming) void act({ kind: 'respond', requestId: incoming.id, accept: true }, `You and ${name} are now friends`) },
+    accept: () => { if (incoming) void act({ kind: 'respond', requestId: incoming.id, accept: true }, FRIEND_COPY.nowFriends(name)) },
     decline: () => { if (incoming) void act({ kind: 'respond', requestId: incoming.id, accept: false }) },
     remove: () => void act({ kind: 'remove', userId }),
-    setBest: best => void act({ kind: 'best', userId, best }),
+    // At the limit, say so before asking the server, the same on every screen (#792).
+    setBest: best => {
+      if (best && !friend?.is_best_friend && bestFriendCount >= BEST_FRIEND_LIMIT) onMessage?.(FRIEND_COPY.bestFriendLimit, 'info')
+      else void act({ kind: 'best', userId, best })
+    },
   }
 }

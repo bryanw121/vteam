@@ -1,5 +1,6 @@
 What's new to try:
 
+- Friends: cancelling a request you sent asks first, accepting says who you're now friends with, and answering one request no longer freezes the others.
 - Tournaments opens on the tournaments when you're not signed in, with Sign in at the top like everywhere else.
 - New game fits on one screen: tap a place you've used, a day and Publish. The name writes itself, and your game opens ready to share.
 - Post again: Host puts your last game back up, a week later, in two taps.
@@ -28,7 +29,6 @@ What's new to try:
 - Hateful slurs and explicit words can't be posted anywhere in VTeam. If something you write has one, you'll be told so you can change it.
 - Cheers: after you pick people, a bar shows how many cheers aren't sent yet, with a button back to the cheers screen to send them.
 - Games near you: the first time you open the app it asks for your location (only while the app is open) and shows games in the nearest city. Say no and it still picks a city for you. Pick a city yourself and it stays.
-- Notifications now reach your phone: new chat messages, game changes and reminders. The app asks once; you can also turn them on under Profile > Notifications.
 
 Tell us if anything looks off: Profile > Help & feedback.
 - Tournament pages look like game pages now: a cover, the key facts at the top, when and where with directions, and once it's over, the podium and how your team did.

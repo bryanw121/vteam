@@ -18,7 +18,7 @@ const mockRunAction = jest.fn()
 const mockFetchFriends = jest.fn()
 let mockGuest = false
 
-jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }) }))
+jest.mock('expo-router', () => ({ useRouter: () => ({ push: jest.fn() }), useFocusEffect: () => {} }))
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }) }))
 jest.mock('../lib/analytics', () => ({ track: (...a: unknown[]) => mockTrack(...a) }))
 jest.mock('../contexts/session', () => ({ useSession: () => ({ userId: mockGuest ? null : 'me', isGuest: mockGuest }) }))
@@ -27,12 +27,18 @@ jest.mock('../hooks/useNeedsConnection', () => ({ useNeedsConnection: () => fals
 jest.mock('../hooks/friends/api', () => ({
   fetchFriends: (id: string) => mockFetchFriends(id),
   runFriendAction: (a: unknown) => mockRunAction(a),
+  fetchPlayedWith: () => Promise.resolve([]),
 }))
+const mockToast = jest.fn()
+jest.mock('../lib/toast', () => ({ ...jest.requireActual('../lib/toast'), toast: { show: (m: unknown) => mockToast(m), error: jest.fn() } }))
+jest.mock('../hooks/useSilencedUsers', () => ({ useSilencedUsers: () => ({ silencedUserIds: new Set<string>() }) }))
 
 import { FriendButton } from '../components/profile/FriendButton'
 import { PlayedWithCard } from '../components/profile/PlayedWithCard'
 import { useFriendButton } from '../hooks/useFriendButton'
 import { __resetQueryCache } from '../lib/query'
+import FriendsScreen from '../app/(app)/(tabs)/settings/friends'
+import { BEST_FRIEND_LIMIT } from '../constants'
 
 const brief = (id: string, first: string): ProfileBrief =>
   ({ id, first_name: first, last_name: 'Test', username: first.toLowerCase(), avatar_url: null, selected_border: null } as unknown as ProfileBrief)
@@ -66,7 +72,7 @@ jest.setTimeout(30_000)
 beforeEach(() => {
   __resetQueryCache()
   mockGuest = false
-  ;[mockTrack, mockSignIn, mockRunAction, mockFetchFriends].forEach(m => m.mockReset())
+  ;[mockTrack, mockSignIn, mockRunAction, mockFetchFriends, mockToast].forEach(m => m.mockReset())
   mockFetchFriends.mockResolvedValue(FRIENDS)
   mockRunAction.mockResolvedValue(null)
 })
@@ -202,5 +208,70 @@ describe('Friend pill on a Played with row', () => {
     fireEvent.press(view.getByTestId('friend-button-requested'))
     fireEvent.press(view.getByTestId('confirm-dialog-confirm'))
     await waitFor(() => expect(mockRunAction).toHaveBeenCalledWith({ kind: 'cancel', userId: 'u3' }), { timeout: 10_000 })
+  })
+})
+
+describe('Settings → Friends acts like a profile (#792)', () => {
+  const screenLoaded = async (view: ReturnType<typeof render>) =>
+    waitFor(() => expect(view.getByTestId('friends-screen')).toBeTruthy(), { timeout: 10_000 })
+
+  it('Cancel on a sent request asks first, and Keep cancels nothing', async () => {
+    const view = render(<FriendsScreen />)
+    await screenLoaded(view)
+    fireEvent.press(view.getByTestId('friend-request-cancel'))
+    expect(view.getByText(FRIEND_COPY.cancelTitle)).toBeTruthy()
+    fireEvent.press(view.getByTestId('confirm-dialog-cancel'))
+    expect(mockRunAction).not.toHaveBeenCalled()
+    fireEvent.press(view.getByTestId('friend-request-cancel'))
+    fireEvent.press(view.getByTestId('confirm-dialog-confirm'))
+    await waitFor(() => expect(mockRunAction).toHaveBeenCalledWith({ kind: 'cancel', userId: 'u3' }), { timeout: 10_000 })
+  })
+
+  it('Accept says who you are now friends with, in the profile\'s words', async () => {
+    const view = render(<FriendsScreen />)
+    await screenLoaded(view)
+    fireEvent.press(view.getByTestId('friend-request-accept'))
+    await waitFor(() => expect(mockToast).toHaveBeenCalledWith({ message: FRIEND_COPY.nowFriends('Dee Test'), variant: 'success' }), { timeout: 10_000 })
+    expect(mockRunAction).toHaveBeenCalledWith({ kind: 'respond', requestId: 'r4', accept: true })
+  })
+
+  it('a row in flight leaves the other rows working', async () => {
+    mockFetchFriends.mockResolvedValue({
+      ...FRIENDS,
+      incoming: [...FRIENDS.incoming, { id: 'r8', requester_id: 'u8', addressee_id: 'me', created_at: '2026-12-02T00:00:00Z', other: brief('u8', 'Fay') }],
+    })
+    let finish: (v: unknown) => void = () => {}
+    mockRunAction.mockReturnValueOnce(new Promise(r => { finish = r }))
+    const view = render(<FriendsScreen />)
+    await screenLoaded(view)
+    await waitFor(() => expect(view.getAllByTestId('friend-request-decline')).toHaveLength(2), { timeout: 10_000 })
+    fireEvent.press(view.getAllByTestId('friend-request-decline')[0])
+    await waitFor(() => expect(mockRunAction).toHaveBeenCalledTimes(1), { timeout: 10_000 })
+    // Optimistic: the declined request leaves at once; the other still answers, and its request goes out too.
+    await waitFor(() => expect(view.getAllByTestId('friend-request-decline')).toHaveLength(1), { timeout: 10_000 })
+    expect(view.getByTestId('friend-request-decline').props.accessibilityState?.disabled).toBeFalsy()
+    fireEvent.press(view.getByTestId('friend-request-decline'))
+    await waitFor(() => expect(mockRunAction).toHaveBeenCalledTimes(2), { timeout: 10_000 })
+    await act(async () => { finish(null) })
+  })
+
+  it('a best-friend star at the limit says so without asking the server, on both screens', async () => {
+    const full = Array.from({ length: BEST_FRIEND_LIMIT }, (_, i) => ({ friend_id: `b${i}`, is_best_friend: true, created_at: '2026-11-01T00:00:00Z', profile: brief(`b${i}`, `Best${i}`) }))
+    mockFetchFriends.mockResolvedValue({ ...FRIENDS, friends: [...FRIENDS.friends, ...full] })
+    const view = render(<FriendsScreen />)
+    await screenLoaded(view)
+    const stars = view.getAllByTestId('friend-best-star')
+    const cal = stars.find(s => s.props.accessibilityLabel === 'Mark as best friend')!
+    fireEvent.press(cal)
+    expect(mockToast).toHaveBeenCalledWith({ message: FRIEND_COPY.bestFriendLimit, variant: 'info' })
+
+    __resetQueryCache()
+    const onMessage = jest.fn()
+    const profile = render(<Profile userId="u6" onMessage={onMessage} />)
+    await loaded(profile)
+    fireEvent.press(profile.getByTestId('friend-button-friends'))
+    fireEvent(profile.getByTestId('friend-best-toggle'), 'valueChange', true)
+    expect(onMessage).toHaveBeenCalledWith(FRIEND_COPY.bestFriendLimit, 'info')
+    expect(mockRunAction).not.toHaveBeenCalled()
   })
 })

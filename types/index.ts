@@ -1542,6 +1542,14 @@ export type FriendButtonHook = (
   opts?: FriendButtonOptions,
 ) => FriendButtonModel | null
 
+/** components/profile/FriendRowActions: one Settings → Friends row's controls (#792). */
+export type FriendRowActionsProps = FriendButtonOptions & {
+  userId: string
+  profile?: ProfileBrief | null
+  /** `useFriendButton`, called once per row so each row waits on its own request. */
+  useFriendButton: FriendButtonHook
+}
+
 /** components/profile/FriendButton. */
 export type FriendButtonProps = FriendButtonOptions & {
   userId: string
