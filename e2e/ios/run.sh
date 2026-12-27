@@ -81,6 +81,12 @@ saw() { # <name>
   node e2e/mobile/flow-saw.mjs "$OUT/$1" "$OUT/$1-driver.txt" | tee -a "$SUMMARY" || true
   # When the phone was given a vteam:// link and when the app got it: in 02-guest-event-link the game page
   # came about 68 s after "Open", twice (Dec 25 and 26 2026), and nothing said which side held it.
+  # Whether a tap reached the server: on Dec 27 2026 Publish was tapped, nothing was posted, and no log said
+  # if the app had asked. Times are the simulator's (UTC), as in the steps.
+  echo "#### What the app asked the server (sent and answered, newest last)"
+  xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --style compact \
+    --predicate 'process == "VTeam" AND (eventMessage CONTAINS "sent request" OR eventMessage CONTAINS "received response" OR eventMessage CONTAINS "finished with error")' \
+    2>/dev/null | cut -c1-230 | tail -40 || true
   echo "#### The link's way to the app"
   xcrun simctl spawn "$UDID" log show --info --start "$SINCE" --style compact \
     --predicate '(process == "SpringBoard" OR process == "VTeam" OR process == "lsd") AND (eventMessage CONTAINS[c] "vteam://" OR eventMessage CONTAINS[c] "openURL" OR eventMessage CONTAINS "UIOpenURL" OR eventMessage CONTAINS "Attempt to present")' \
