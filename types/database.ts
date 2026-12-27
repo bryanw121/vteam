@@ -116,15 +116,18 @@ export type Database = {
       }
       alert_job_expectations: {
         Row: {
+          expected_since: string
           jobname: string
           max_age_minutes: number
         }
         ComputedFields: never
         Insert: {
+          expected_since?: string
           jobname: string
           max_age_minutes: number
         }
         Update: {
+          expected_since?: string
           jobname?: string
           max_age_minutes?: number
         }
@@ -1019,6 +1022,8 @@ export type Database = {
           event_id: string
           joined_at: string | null
           joined_via: string | null
+          late_at: string | null
+          late_minutes: number | null
           no_show: boolean
           no_show_marked_at: string | null
           no_show_marked_by: string | null
@@ -1035,6 +1040,8 @@ export type Database = {
           event_id: string
           joined_at?: string | null
           joined_via?: string | null
+          late_at?: string | null
+          late_minutes?: number | null
           no_show?: boolean
           no_show_marked_at?: string | null
           no_show_marked_by?: string | null
@@ -1050,6 +1057,8 @@ export type Database = {
           event_id?: string
           joined_at?: string | null
           joined_via?: string | null
+          late_at?: string | null
+          late_minutes?: number | null
           no_show?: boolean
           no_show_marked_at?: string | null
           no_show_marked_by?: string | null
@@ -5209,6 +5218,10 @@ export type Database = {
       }
       set_payment_store_refunds: {
         Args: { p_can_read: boolean; p_store_id: string }
+        Returns: undefined
+      }
+      set_running_late: {
+        Args: { p_event_id: string; p_minutes: number }
         Returns: undefined
       }
       set_team_spot_name: {
