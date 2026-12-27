@@ -1,0 +1,72 @@
+# Bottom buttons with the keyboard up (#799): every screen with <KeyboardSpace footer> types into a field and
+# taps its footer button while the keyboard is still showing. #796 lifted Publish on New game on the iPhone and
+# said New tournament and the welcome steps were only covered by unit tests; this flow opens them on a phone.
+# Neither step saves anything: New tournament stops at its second step, and the welcome steps go Back.
+# __tests__/keyboardButtons.test.ts keeps KEYBOARD_FLOWS (every footer screen) pointed at a step here or in 07.
+appId: com.vteamvolleyball.app
+name: Keyboard forms
+tags: [signed-in]
+---
+- launchApp:
+    clearState: true
+- runFlow: ../flows/_ready.yaml
+- tapOn:
+    id: header-sign-in
+- runFlow: ../flows/_sign-in.yaml
+- runFlow: ../flows/_ready.yaml
+
+# New tournament: type the name, then Next in the footer with the keyboard up.
+- tapOn:
+    id: create-menu-button
+- extendedWaitUntil:
+    visible:
+      id: create-menu-tournament
+    timeout: 15000
+- tapOn:
+    id: create-menu-tournament
+- extendedWaitUntil:
+    visible:
+      id: tournament-title-input
+    timeout: 30000
+- scrollUntilVisible:
+    element:
+      id: tournament-title-input
+    direction: DOWN
+    centerElement: true
+- tapOn:
+    id: tournament-title-input
+- inputText: "Keyboard check"
+- takeScreenshot: tournament-keyboard-up
+# The footer stays above the keyboard: this tap reaches Next, not the keyboard.
+- tapOn:
+    id: tournament-wizard-continue
+- extendedWaitUntil:
+    visible:
+      id: tournament-publish
+    timeout: 15000
+- takeScreenshot: tournament-step-2
+# Nothing is saved: the welcome link opens over the unsaved wizard.
+
+# The welcome steps: the city field, then Back in the footer with the keyboard up (Back saves nothing).
+- runFlow:
+    file: ../flows/_open-link.yaml
+    env:
+      LINK: welcome
+      EXPECT: "Step 1 of 3"
+- tapOn:
+    id: welcome-next
+- tapOn:
+    id: welcome-next
+- extendedWaitUntil:
+    visible:
+      id: welcome-city-input
+    timeout: 15000
+- tapOn:
+    id: welcome-city-input
+- inputText: "Aus"
+- takeScreenshot: welcome-keyboard-up
+- tapOn:
+    id: welcome-back
+- extendedWaitUntil:
+    visible: "Step 2 of 3"
+    timeout: 15000

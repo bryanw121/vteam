@@ -191,7 +191,7 @@ export default function WelcomeScreen() {
             <>
               <Text style={shared.welcomeTitle} accessibilityRole="header">{COPY.cityTitle}</Text>
               <Text style={shared.welcomeLead}>{COPY.cityBody}</Text>
-              <MajorCityAutocomplete label={COPY.cityLabel} value={city} onChange={setCity} />
+              <MajorCityAutocomplete label={COPY.cityLabel} value={city} onChange={setCity} testID="welcome-city-input" />
               {liveCity && (
                 <View style={[shared.row, { gap: theme.spacing.sm, marginTop: theme.spacing.md }]}>
                   <Text style={shared.welcomeLiveTag}>{COPY.liveNow}</Text>

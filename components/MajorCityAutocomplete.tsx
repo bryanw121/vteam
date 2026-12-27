@@ -14,12 +14,14 @@ type Props = {
   error?: string
   /** Dimmed, and typing is off (offline, #556). */
   disabled?: boolean
+  /** The text field's testID (phone flows type into it, #799). */
+  testID?: string
 }
 
 const MAX_SUGGESTIONS = 12
 const NO_CITIES: MajorCity[] = []
 
-export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, error, bare, disabled }: Props) {
+export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, error, bare, disabled, testID }: Props) {
   const cities = useMajorCities()
   const catalog = cities.data ?? NO_CITIES
   const loadError = cities.error && !cities.data ? cities.error.message : null
@@ -64,6 +66,7 @@ export function MajorCityAutocomplete({ label = 'Metro area', value, onChange, e
     <View style={bare ? undefined : shared.inputContainer}>
       {label && !bare ? <Text style={shared.label}>{label}</Text> : null}
       <TextInput
+        testID={testID}
         value={inputText}
         editable={!disabled}
         onChangeText={t => {
