@@ -1,6 +1,6 @@
 import type * as SentrySdk from '@sentry/react-native'
 import { sentryEnvironment } from '../utils/sentryEnvironment'
-import { browserAgent, isBotAgent } from '../utils/botAgent'
+import { browserAgent, isAutomatedBrowser, isBotAgent } from '../utils/botAgent'
 
 /**
  * Web: Sentry loads after first paint, in its own chunk, instead of riding in
@@ -14,7 +14,8 @@ import { browserAgent, isBotAgent } from '../utils/botAgent'
  *
  * Nor for a crawler (#785): in December 2026 Sentry's top web issue (VCLUB-K, 58 events,
  * 0 people) was Googlebot, GoogleOther and PerplexityBot rendering pages. A crawler gets
- * no SDK download and sends nothing; people's errors arrive as before.
+ * no SDK download and sends nothing; people's errors arrive as before. The same for a browser that
+ * says it is automated, even under a person's user agent (VCLUB-W and VCLUB-X, Dec 27 2026).
  */
 
 type Sdk = typeof SentrySdk
@@ -88,8 +89,8 @@ async function load(): Promise<void> {
 export function initSentry(): void {
   // No DSN, or the static render (no window): stay a no-op.
   if (!DSN || enabled || typeof window === 'undefined') return
-  // A crawler (#785): no SDK, no listeners, every call a no-op.
-  if (isBotAgent(browserAgent())) return
+  // A crawler (#785) or an automated browser: no SDK, no listeners, every call a no-op.
+  if (isBotAgent(browserAgent()) || isAutomatedBrowser()) return
   enabled = true
   window.addEventListener('error', onEarlyError)
   window.addEventListener('unhandledrejection', onEarlyRejection)
