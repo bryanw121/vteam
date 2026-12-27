@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { actionFillsFrom, baselineFrom, diffBaseline, fontTokensFrom, judge, renderMarkdown, RULES } from './lib/uiConsistency.mjs'
+import { actionFillsFrom, baselineFrom, buttonPairs, diffBaseline, fontTokensFrom, judge, renderMarkdown, RULES } from './lib/uiConsistency.mjs'
 
 const tokens = [11, 12, 13, 14, 15, 16, 17, 18, 20, 22, 24, 26, 28, 32, 34]
 
@@ -184,4 +184,21 @@ test('form-label: on a form, a field label not drawn like FormField counts; else
   assert.match(onForm.examples['form-label'][0], /Club name.*12px/)
   assert.deepEqual(judge(m, { viewport: 'desktop', tokens: [], form: false }).counts, {})
   assert.ok(RULES['form-label'])
+})
+
+test('button-pair-height: a pill pair side by side must share one height (#798)', () => {
+  const pill = (label, left, h, top = 400) => ({ label, w: 124, h: 52, inline: false, pill: { top, left, right: left + 124, h } })
+  // Cancel 52 beside Delete 50: the Dec 27 2026 finding.
+  const pair = [pill('Cancel', 67, 52), pill('Delete', 199, 50)]
+  assert.deepEqual(buttonPairs(pair).map(([a, b]) => [a.label, b.label]), [['Cancel', 'Delete']])
+  const { counts } = judge({ controls: pair, docWidth: 390, viewportWidth: 390 }, { viewport: 'desktop', tokens: [] })
+  assert.equal(counts['button-pair-height'], 1)
+  // The same heights, stacked rows (different tops), far apart, or 1 px of rounding: no finding.
+  assert.deepEqual(buttonPairs([pill('Cancel', 67, 50), pill('Delete', 199, 50)]), [])
+  assert.deepEqual(buttonPairs([pill('Leave game', 24, 50, 710), pill('Stay in', 24, 52, 768)]), [])
+  assert.deepEqual(buttonPairs([pill('A', 0, 52), { ...pill('B', 300, 50) }]), [])
+  assert.deepEqual(buttonPairs([pill('A', 0, 50.6), pill('B', 132, 50)]), [])
+  // Chips (under 36) and big tiles (over 60) are not buttons for this rule.
+  assert.deepEqual(buttonPairs([pill('chip', 0, 34), pill('chip 2', 132, 36)]), [])
+  assert.ok(RULES['button-pair-height'])
 })

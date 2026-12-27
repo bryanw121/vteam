@@ -28,6 +28,7 @@ import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import { shared, theme } from '../../constants'
 import { venueByName } from '../../constants/feedRegions'
+import { usePlayerPicker } from '../../hooks/usePlayerPicker'
 import type { EventWithDetails, Profile, AttendanceStatus } from '../../types'
 import type { EventData, EventPaymentsApi, PayToJoinApi } from '../../types'
 import { profileDisplayName, formatPriceAmount, isSurface } from '../../utils'
@@ -218,7 +219,7 @@ export function DetailsTab({
 
       {/* Pay to join (#448), not urgent: the price before joining, or Paid */}
       {showPay && !payUrgent && payCard}
-      {showPay && pay && <TeamPassCard pay={pay} eventDate={event.event_date} cancelled={!!event.cancelled_at} tournament={isTournamentEvent(event)} hostName={event.profiles ? profileDisplayName(event.profiles) : 'the host'} inGame={[...(data.userId ? [data.userId] : []), ...data.roster.attendingRows.map(r => r.user_id)]} />}
+      {showPay && pay && <TeamPassCard pay={pay} eventDate={event.event_date} cancelled={!!event.cancelled_at} tournament={isTournamentEvent(event)} hostName={event.profiles ? profileDisplayName(event.profiles) : 'the host'} inGame={[...(data.userId ? [data.userId] : []), ...data.roster.attendingRows.map(r => r.user_id)]} usePlayerPicker={usePlayerPicker} />}
 
       {/* Pay the host: Venmo for non-owners of a paid game, and the "I've paid" switch */}
       {!squarespace && ((!isOwner && event.price != null && event.price > 0 && !!event.venmo_handle) || !!payments) && (

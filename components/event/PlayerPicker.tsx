@@ -1,51 +1,20 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import { Text, TextInput } from '../ui/Text'
 import { Spinner } from '../ui'
 import { ProfileAvatar } from '../ProfileAvatar'
 import { theme } from '../../constants'
 import { PLUS_ONE_COPY } from '../../constants/payCopy'
-import { useFriends } from '../../hooks/useFriends'
-import { searchMembers } from '../../lib/memberSearch'
-import { pickerPlayers } from '../../utils/playerPicker'
-import type { PickerPlayer } from '../../types'
-
-type Props = {
-  /** Players already in the game (and the viewer): not offered. */
-  exclude: ReadonlyArray<string | null | undefined>
-  onPick: (player: PickerPlayer) => void
-  /** Disables the rows while a pick saves. */
-  busy?: boolean
-}
+import type { PickerPlayer, PlayerPickerProps } from '../../types'
 
 /**
  * Pick a VTeam player for a +1 or a team spot (Dec 5 2026): friends first, then anyone the
- * search finds (the server lets you add friends and people you've played with).
+ * search finds (the server lets you add friends and people you've played with). What it lists comes
+ * from `usePlayerPicker`, handed in by the screen and called once here, so my friends are read
+ * only when the picker opens.
  */
-export function PlayerPicker({ exclude, onPick, busy = false }: Props) {
-  const friends = useFriends()
-  const [query, setQuery] = useState('')
-  const [found, setFound] = useState<PickerPlayer[]>([])
-  const [searching, setSearching] = useState(false)
-
-  useEffect(() => {
-    const q = query.trim()
-    if (q.length < 2) { setFound([]); return }
-    let live = true
-    setSearching(true)
-    const timer = setTimeout(() => {
-      searchMembers(q, { limit: 8, exclude })
-        .then(rows => { if (live) setFound(rows) })
-        .catch(() => { if (live) setFound([]) })
-        .finally(() => { if (live) setSearching(false) })
-    }, 250)
-    return () => { live = false; clearTimeout(timer) }
-  }, [query]) // eslint-disable-line react-hooks/exhaustive-deps
-
-  const rows = useMemo(
-    () => pickerPlayers(friends.data.friends.map(f => f.profile), found, exclude, query),
-    [friends.data.friends, found, exclude, query],
-  )
+export function PlayerPicker({ exclude, onPick, busy = false, usePlayerPicker }: PlayerPickerProps) {
+  const { query, setQuery, searching, rows } = usePlayerPicker(exclude)
 
   return (
     <View style={{ gap: theme.spacing.xs }} testID="player-picker">

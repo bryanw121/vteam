@@ -9,7 +9,7 @@ import { PLUS_ONE_COPY, TEAM_COPY } from '../../constants/payCopy'
 import { PlayerPicker } from './PlayerPicker'
 import { ProfileAvatar } from '../ProfileAvatar'
 import { canCreditSpot, canEditTeam, isOpenSpot } from '../../utils/teamPass'
-import type { PayToJoinApi, TeamSpot } from '../../types'
+import type { PayToJoinApi, PlayerPickerProps, TeamSpot } from '../../types'
 
 type Props = {
   pay: PayToJoinApi
@@ -20,13 +20,15 @@ type Props = {
   hostName: string
   /** Players attending the game (and the viewer): not offered for a spot. */
   inGame: string[]
+  /** The player picker's state (`usePlayerPicker`), called only while a spot is being named. */
+  usePlayerPicker: PlayerPickerProps['usePlayerPicker']
 }
 
 /**
  * Your team (Dec 5 2026): the spots a Team pass holds, the viewer's own first. Each teammate spot
  * can be named, renamed or cleared (it stays held) until the game starts, paid or not.
  */
-export function TeamPassCard({ pay, eventDate, cancelled, tournament, hostName, inGame }: Props) {
+export function TeamPassCard({ pay, eventDate, cancelled, tournament, hostName, inGame, usePlayerPicker }: Props) {
   const [editing, setEditing] = useState<TeamSpot | null>(null)
   const confirm = useConfirmDialog('team-credit')
   if (!pay.isTeam || !pay.hold) return null
@@ -82,6 +84,7 @@ export function TeamPassCard({ pay, eventDate, cancelled, tournament, hostName, 
       <SpotSheet
         spot={editing}
         inGame={inGame}
+        usePlayerPicker={usePlayerPicker}
         onCredit={creditable ? () => {
           const spot = editing
           if (!spot) return
@@ -114,9 +117,10 @@ export function TeamPassCard({ pay, eventDate, cancelled, tournament, hostName, 
 }
 
 /** A team spot: a VTeam player (or take them off), or just a name. */
-function SpotSheet({ spot, inGame, onCredit, onDismiss, onSave, onPickPlayer, onRemovePlayer }: {
+function SpotSheet({ spot, inGame, usePlayerPicker, onCredit, onDismiss, onSave, onPickPlayer, onRemovePlayer }: {
   spot: TeamSpot | null
   inGame: string[]
+  usePlayerPicker: PlayerPickerProps['usePlayerPicker']
   /** Set when an empty spot can be turned into credit (paid, 24+ hours before open play). */
   onCredit: (() => void) | null
   onDismiss: () => void
@@ -154,7 +158,7 @@ function SpotSheet({ spot, inGame, onCredit, onDismiss, onSave, onPickPlayer, on
   return (
     <BottomSheet visible={!!spot} onDismiss={onDismiss} title={TEAM_COPY.renameTitle}>
       <View style={{ gap: theme.spacing.sm }}>
-        <PlayerPicker exclude={inGame} busy={saving} onPick={p => { void run(() => onPickPlayer(p.id)) }} />
+        <PlayerPicker exclude={inGame} busy={saving} usePlayerPicker={usePlayerPicker} onPick={p => { void run(() => onPickPlayer(p.id)) }} />
         <Text style={[styles.label, { marginTop: theme.spacing.sm }]}>{PLUS_ONE_COPY.notOnVteam}</Text>
         <TextInput
           testID="team-spot-name"

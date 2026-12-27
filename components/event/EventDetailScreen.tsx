@@ -19,6 +19,7 @@ import { useEventFirstPaint } from '../../hooks/event/useEventFirstPaint'
 import { useCourtQueue } from '../../hooks/event/useCourtQueue'
 import { usePlayedWith } from '../../hooks/usePlayedWith'
 import { useFriendButton } from '../../hooks/useFriendButton'
+import { usePlayerPicker } from '../../hooks/usePlayerPicker'
 import { showPlayedWith } from '../../utils/playedWith'
 import { Pager } from '../../components/Pager'
 import { EmptyState, ScreenState } from '../../components/ui'
@@ -316,6 +317,7 @@ export default function EventDetail() {
         removal={removal}
         paidOnline={payLinked}
         inGame={[...(userId ? [userId] : []), ...roster.attendingRows.map(r => r.user_id)]}
+        usePlayerPicker={usePlayerPicker}
       />
 
       {/* Back / Share / Edit float over the cover (rendered last so they sit on top) */}
