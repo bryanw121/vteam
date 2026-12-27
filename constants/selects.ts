@@ -43,7 +43,7 @@ export const COHOST_SELECT =
  * co-hosts and the flagged player.
  */
 export const ATTENDEE_SELECT =
-  `event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (${PROFILE_ROSTER})`
+  `event_id, user_id, joined_at, team_number, team_pinned, status, no_show, late_minutes, late_at, profiles!event_attendees_user_id_fkey (${PROFILE_ROSTER})`
 
 /** `cheers` row. */
 export const CHEER_SELECT = 'id, event_id, giver_id, receiver_id, cheer_type, created_at'

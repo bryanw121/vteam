@@ -112,6 +112,7 @@ export const NOTIFICATION_PREF_TYPES = [
   'event_discussion',
   'poll_game',
   'club_poll_closed',
+  'running_late',
 ] as const
 
 /** Must match the `notifications_notification_type_check` constraint in Supabase exactly. */
@@ -327,6 +328,7 @@ export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | 'added_by' 
 }
   & Partial<Pick<EventAttendeeRow, 'denial_reason'>>
   & Partial<NoShowColumns>
+  & Partial<RunningLateColumns>
 
 /**
  * No-show flag (#151): `event_attendees.no_show`, `no_show_marked_at`,
@@ -344,6 +346,36 @@ export type NoShowColumns = {
   no_show_marked_at: string | null
   no_show_marked_by: string | null
 }
+
+/**
+ * Running late (#800): `event_attendees.late_minutes` (5, 10, 15 or 30) and `late_at`, written only
+ * by the `set_running_late` RPC. TEMPORARY like `NoShowColumns`: until `types/database.ts` is
+ * regenerated from live after the migration merges. Optional because older cached rows lack them.
+ */
+export type RunningLateColumns = {
+  late_minutes: number | null
+  late_at: string | null
+}
+
+/** `set_running_late(p_event_id, p_minutes)` arguments (TEMPORARY, see `RunningLateColumns`). */
+export type SetRunningLateArgs = { p_event_id: string; p_minutes: number | null }
+
+/** The minutes a player can say they're late by. */
+export type LateMinutes = 5 | 10 | 15 | 30
+
+/** The game page's "Running late?" card (`useRunningLate`); null when the viewer can't use it. */
+export type RunningLateModel = {
+  /** What they said, or null. */
+  minutes: LateMinutes | null
+  /** The host's first name, for "Sent to Maya". */
+  hostName: string
+  saving: boolean
+  choose: (minutes: LateMinutes) => void
+  undo: () => void
+}
+
+/** `RunningLateCard`'s props. */
+export type RunningLateCardProps = { model: RunningLateModel }
 
 /** `cancel_event(p_event_id)` arguments and answer (TEMPORARY, until types/database.ts has it). */
 export type CancelEventArgs = { p_event_id: string }

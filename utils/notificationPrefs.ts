@@ -12,6 +12,8 @@ export const PREF_FOLLOWS: Partial<Record<NotificationType, NotificationType>> =
   poll_game: 'club_poll',
   club_poll_closed: 'club_poll',
   event_discussion: 'event_announcement',
+  // #800: players running late follow Late dropouts (the same Games I host switch).
+  running_late: 'late_dropout',
 }
 
 /** Merged view: explicit false in stored prefs turns a type off; missing keys count as enabled (or follow `PREF_FOLLOWS`). */

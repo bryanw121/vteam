@@ -3,7 +3,7 @@ import { REFUND_COPY } from '../../constants/payCopy'
 import { parseQueueState, ruleFromColumns } from '../../utils/courtQueue'
 import type {
   Cheer, CheerType, CourtQueue, CourtQueueRule, CourtQueueState, GameRemoval, MyGameRecap, PaymentHoldRow, PaymentLinkRow,
-  PendingCheer, ProfileBrief, RefundChoice, TeamAssignment, TeamPassRow, TeamSpot,
+  LateMinutes, PendingCheer, ProfileBrief, RefundChoice, TeamAssignment, TeamPassRow, TeamSpot,
 } from '../../types'
 
 /**
@@ -155,4 +155,40 @@ export function recapFrom(points: { amount: number }[], cheers: number | null, g
     cheers: cheers ?? 0,
     gamesThisYear: Math.max(1, games ?? 0),
   }
+}
+
+// ─── Running late (#800) ─────────────────────────────────────────────────────
+
+/** The minutes a player can say they're late by (the server's check constraint). */
+export const LATE_MINUTES: readonly LateMinutes[] = [5, 10, 15, 30]
+/** From 2 hours before the start (the server's window)... */
+export const LATE_OPENS_BEFORE_MS = 2 * 60 * 60 * 1000
+/** ...to 30 minutes after it. */
+export const LATE_CLOSES_AFTER_MS = 30 * 60 * 1000
+
+/** Whether the viewer may say they're running late: going, not the host, not cancelled, in the window. */
+export function canSayLate(o: { startMs: number; cancelled: boolean; isAttending: boolean; isCreator: boolean; now: number }): boolean {
+  if (o.cancelled || !o.isAttending || o.isCreator) return false
+  return o.now >= o.startMs - LATE_OPENS_BEFORE_MS && o.now <= o.startMs + LATE_CLOSES_AFTER_MS
+}
+
+/**
+ * The minutes to show on a player's roster card, or null: only once they said it and only until 30
+ * minutes after they said they'd arrive (start + minutes + 30), so yesterday's note never lingers.
+ */
+export function shownLateMinutes(row: { late_minutes?: number | null; late_at?: string | null }, startMs: number, now: number): number | null {
+  const m = row.late_minutes
+  if (!m || !row.late_at) return null
+  if (now < startMs - LATE_OPENS_BEFORE_MS || now > startMs + (m + 30) * 60 * 1000) return null
+  return m
+}
+
+/** user id → minutes late, for every attending row that shows one. */
+export function lateMinutesByUser(rows: { user_id: string; late_minutes?: number | null; late_at?: string | null }[], startMs: number, now: number): Map<string, number> {
+  const out = new Map<string, number>()
+  for (const r of rows) {
+    const m = shownLateMinutes(r, startMs, now)
+    if (m !== null) out.set(r.user_id, m)
+  }
+  return out
 }

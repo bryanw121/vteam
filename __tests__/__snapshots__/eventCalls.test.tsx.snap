@@ -309,7 +309,7 @@ exports[`who is in a guest goes in while there is room and on the waitlist when 
 
 exports[`who is in a paid join reads the hold before it says the player is in 1`] = `
 [
-  "event_attendees.insert({"event_id":"e1","user_id":"me"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+  "event_attendees.insert({"event_id":"e1","user_id":"me"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, late_minutes, late_at, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
   "event_payment_holds.select("id, event_id, user_id, held_at, expires_at, paid_at, released_at, left_at, alt_email, paid_cents, paid_with, spots").eq("event_id", "e1").eq("user_id", "me").maybeSingle()",
 ]
 `;
@@ -320,10 +320,10 @@ exports[`who is in each thing the viewer does to their own spot 1`] = `
     "event_attendees.delete().eq("event_id", "e1").eq("user_id", "me")",
   ],
   "join": [
-    "event_attendees.insert({"event_id":"e1","user_id":"me"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+    "event_attendees.insert({"event_id":"e1","user_id":"me"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, late_minutes, late_at, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
   ],
   "joinWaitlist": [
-    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"waitlisted"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"waitlisted"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, late_minutes, late_at, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
   ],
   "leave": [
     "event_attendees.delete().eq("event_id", "e1").eq("user_id", "me")",
@@ -332,11 +332,11 @@ exports[`who is in each thing the viewer does to their own spot 1`] = `
     "event_attendees.delete().eq("event_id", "e1").eq("user_id", "me")",
   ],
   "requestToJoin": [
-    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"requested"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"requested"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, late_minutes, late_at, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
   ],
   "rerequest": [
     "event_attendees.delete().eq("event_id", "e1").eq("user_id", "me")",
-    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"requested"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
+    "event_attendees.insert({"event_id":"e1","user_id":"me","status":"requested"}).select("event_id, user_id, joined_at, team_number, team_pinned, status, no_show, late_minutes, late_at, profiles!event_attendees_user_id_fkey (id, username, first_name, last_name, avatar_url, selected_border, position, skill_level)").single()",
   ],
 }
 `;

@@ -147,6 +147,8 @@ export function buildFixtures(now) {
   roster('nextWeekIndoor', [P.jordanr])
   roster('teamOpen', [P.jordanr, P.priyap, P.danielk, P.noahb, P.samn])
   roster('teamPaid', [P.jordanr, ME, P.priyap])
+  // Running late (#800): a player told the host they'll be 10 minutes late to Sand Doubles (shown from 2 h before it).
+  Object.assign(event_attendees.find(a => a.event_id === E.sundaySand && a.user_id !== ME), { late_minutes: 10, late_at: t.iso(1, 15, 20) })
   Object.assign(event_attendees.find(a => a.event_id === E.teamPaid && a.user_id === P.priyap), { added_by: ME, pass_hold_id: id('e7100000', 2) })
   roster('pastSand', [ME, P.jordanr, P.priyap, P.marcusw, P.sofiag, P.liamo, P.emmat, P.zoeyl], { teams: true })
   roster('pastIndoor', [P.jordanr, ME, P.aishak, P.danielk, P.noahb, P.hannahs])

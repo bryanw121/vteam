@@ -26,7 +26,7 @@ import { SCREENS } from './screens.mjs'
 import { serveDist } from './lib/server.mjs'
 import { installSupabaseMock } from './lib/supabaseMock.mjs'
 import { loadRelationships, loadSeenIds } from './lib/schema.mjs'
-import { defaultNow, TIME_ZONE } from './fixtures/time.mjs'
+import { clock, defaultNow, TIME_ZONE } from './fixtures/time.mjs'
 
 export const VIEWPORTS = {
   mobile: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true,
@@ -205,7 +205,8 @@ async function visitOnce(browser, baseUrl, name, screen, size, opts, onReady, vi
   visit.context = context
   try {
     // Start the page clock at the fixture "now" and let it run (a frozen clock would stall Animated timings).
-    await context.clock.install({ time: opts.now })
+    // A screen with `clockAt` (#800) opens later than the fixtures' now (an hour before a game), with the same data.
+    await context.clock.install({ time: screen.clockAt ? screen.clockAt(clock(new Date(opts.now))) : opts.now })
     await context.addInitScript(seedRandom, screenSeed(name))
     const page = await context.newPage()
     const pending = new Set()

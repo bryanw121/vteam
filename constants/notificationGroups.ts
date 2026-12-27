@@ -29,7 +29,7 @@ export const NOTIFICATION_GROUPS: readonly NotificationGroup[] = [
   },
   {
     id: 'hosting', label: 'Games I host', subtitle: 'Join requests, late dropouts, gear needed',
-    icon: 'flag-outline', color: 'warning', types: ['join_request', 'late_dropout', 'bring_item_uncovered', 'cohost_added'],
+    icon: 'flag-outline', color: 'warning', types: ['join_request', 'late_dropout', 'running_late', 'bring_item_uncovered', 'cohost_added'],
   },
   {
     id: 'clubs', label: 'Clubs and tournaments', subtitle: 'Polls, tournament changes',

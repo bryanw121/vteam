@@ -131,6 +131,10 @@ export const SCREENS = {
   'event-paid-bottom': { route: `/event/${E.fridayNight}`, ready: 'Austin Sports Center', actions: [{ scroll: 3000 }], sources: EVENT_DETAIL },
   // Team passes (Dec 5 2026): Join on a game with a Team pass opens Individual | Team pass; a paid team's spots on Details.
   'event-pass-picker': { route: `/event/${E.teamOpen}`, ready: 'Vex Volleyball Gym', actions: [{ tap: 'join-event' }, { wait: 300 }, { tap: 'pass-team' }, { wait: 300 }], sources: [...EVENT_DETAIL, 'components/event/PassPickerSheet.tsx', 'utils/teamPass.ts'] },
+  // Running late (#800): `clockAt` opens the page an hour before Indoor Open Gym (the viewer is going)
+  // and half an hour before Sand Doubles (the viewer hosts; a player said they're 10 min late).
+  'event-running-late': { route: `/event/${E.tuesdayIndoor}`, ready: 'Running late?', clockAt: t => t.at(2, 18, 30), sources: [...EVENT_DETAIL, 'components/event/RunningLateCard.tsx', 'hooks/event/useRunningLate.ts'] },
+  'event-people-late': { route: `/event/${E.sundaySand}`, ready: 'Butler Park', clockAt: t => t.at(1, 15, 30), actions: [{ tap: 'event-tab-people', text: 'People' }, { scroll: 800 }, { wait: 300 }], sources: [...EVENT_DETAIL, 'components/event/people/RosterCard.tsx'] },
   'event-team-card': { route: `/event/${E.teamPaid}`, ready: 'Your team', actions: [{ scroll: 900 }, { wait: 300 }], sources: [...EVENT_DETAIL, 'components/event/TeamPassCard.tsx', 'utils/teamPass.ts'] },
   'event-team-spot-sheet': { route: `/event/${E.teamPaid}`, ready: 'Your team', actions: [{ scroll: 900 }, { tap: 'team-spot-3' }, { wait: 400 }], sources: [...EVENT_DETAIL, 'components/event/TeamPassCard.tsx', 'components/event/PlayerPicker.tsx'] },
   // The leave sheet (#171) on a full, paid game that starts tonight: every line, plus the reason chips.

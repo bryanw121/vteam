@@ -17,6 +17,7 @@ import { gameRemoval } from '../../hooks/event/rules'
 import { useEventBack } from '../../hooks/event/useEventBack'
 import { useEventFirstPaint } from '../../hooks/event/useEventFirstPaint'
 import { useCourtQueue } from '../../hooks/event/useCourtQueue'
+import { useRunningLate } from '../../hooks/event/useRunningLate'
 import { usePlayedWith } from '../../hooks/usePlayedWith'
 import { useFriendButton } from '../../hooks/useFriendButton'
 import { usePlayerPicker } from '../../hooks/usePlayerPicker'
@@ -113,6 +114,7 @@ export default function EventDetail() {
 
   const { status: eventStatus, paymentAccess, payments } = useEventViewerStatus(data, isHostOrCohost)
   const [footerHeight, setFooterHeight] = useState(80)
+  const runningLate = useRunningLate(data, eventStatus.isAttending)
   const pay = usePayToJoin({ eventId: id, isAttending: eventStatus.isAttending, title: event?.title ?? '' })
   const hostName = event?.profiles ? profileDisplayName(event.profiles) : 'the host'
   // A game with a Team pass (Dec 5 2026): Join opens Individual | Team pass. Not for hosts, nor
@@ -226,6 +228,7 @@ export default function EventDetail() {
                   recap={eventOver ? <EventRecapCards event={event} userId={userId} recap={recap} playedWith={playedWith.rows} onOpenProfile={openProfile} onFriendMessage={playedWith.onFriendMessage} useFriendButton={useFriendButton} /> : null}
                   onOpenPeople={() => selectTab(EVENT_TAB.people)}
                   pay={pay}
+                  runningLate={runningLate}
                 />
               ) : placeholder}
 
