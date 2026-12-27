@@ -741,8 +741,9 @@ export const shared = StyleSheet.create({
     gap: theme.spacing.sm,
     marginTop: theme.spacing.sm,
   },
+  // 40 like Host beside it on a guest's Events header (#798: the pair drew 38 and 40).
   signInButton: {
-    minHeight: 38,
+    minHeight: 40,
     paddingHorizontal: theme.spacing.md,
     borderRadius: theme.radius.full,
     backgroundColor: theme.colors.primary,
