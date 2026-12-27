@@ -5,6 +5,7 @@ import { Text } from '../ui/Text'
 import { theme } from '../../constants'
 import { PLUS_ONE_COPY } from '../../constants/payCopy'
 import { PlayerPicker } from './PlayerPicker'
+import type { PlayerPickerProps } from '../../types'
 
 type Props = {
   visible: boolean
@@ -17,10 +18,12 @@ type Props = {
   onAddPlayer: ((playerId: string) => Promise<boolean>) | null
   /** Players already in the game (and the viewer). */
   inGame: string[]
+  /** The player picker's state (`usePlayerPicker`), called only while the picker shows. */
+  usePlayerPicker: PlayerPickerProps['usePlayerPicker']
 }
 
 /** "Add a +1": first + last name for a guest without an account. */
-export function AddGuestDialog({ visible, adding, onDismiss, onSubmit, onAddPlayer, inGame }: Props) {
+export function AddGuestDialog({ visible, adding, onDismiss, onSubmit, onAddPlayer, inGame, usePlayerPicker }: Props) {
   const [firstName, setFirstName] = useState('')
   const [lastName, setLastName] = useState('')
   const clear = () => { setFirstName(''); setLastName('') }
@@ -47,7 +50,7 @@ export function AddGuestDialog({ visible, adding, onDismiss, onSubmit, onAddPlay
     >
       {onAddPlayer ? (
         <>
-          <PlayerPicker exclude={inGame} busy={adding} onPick={p => { void onAddPlayer(p.id).then(ok => { if (ok) onDismiss() }) }} />
+          <PlayerPicker exclude={inGame} busy={adding} usePlayerPicker={usePlayerPicker} onPick={p => { void onAddPlayer(p.id).then(ok => { if (ok) onDismiss() }) }} />
           <Text style={{ fontSize: theme.font.size.sm, fontWeight: theme.font.weight.semibold, color: theme.colors.subtext, marginTop: theme.spacing.sm }}>{PLUS_ONE_COPY.notOnVteam}</Text>
         </>
       ) : (

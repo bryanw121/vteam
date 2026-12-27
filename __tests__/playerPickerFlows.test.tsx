@@ -23,6 +23,7 @@ jest.mock('../hooks/friends/api', () => ({
 jest.mock('../lib/memberSearch', () => ({ searchMembers: (...a: unknown[]) => mockSearch(...a) }))
 
 import { PlayerPicker } from '../components/event/PlayerPicker'
+import { usePlayerPicker } from '../hooks/usePlayerPicker'
 import { __resetQueryCache } from '../lib/query'
 
 const brief = (id: string, first: string): ProfileBrief =>
@@ -42,7 +43,7 @@ const found = (id: string, first: string): PickerPlayer =>
 
 /** The picker as `AddGuestDialog` and `TeamPassCard` draw it. */
 function Picker(props: { exclude: string[]; onPick: (p: PickerPlayer) => void; busy?: boolean }) {
-  return <PlayerPicker {...props} />
+  return <PlayerPicker {...props} usePlayerPicker={usePlayerPicker} />
 }
 
 beforeEach(() => {
