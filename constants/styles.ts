@@ -79,7 +79,9 @@ export const shared = StyleSheet.create({
   // ─── Buttons ──────────────────────────────────────────────
   buttonBase:         { paddingVertical: spacing.md, paddingHorizontal: spacing.lg, minHeight: 48, borderRadius: radius.full, alignItems: 'center', justifyContent: 'center' },
   buttonPrimary:      { backgroundColor: colors.primary },
-  buttonSecondary:    { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.primary },
+  // The outline sits inside the padding (#798): 15 + 1 = the 16 pt every other variant has, so a
+  // secondary is as tall as the primary or danger button beside it (it drew 52 pt beside 50).
+  buttonSecondary:    { backgroundColor: 'transparent', borderWidth: 1, borderColor: colors.primary, paddingVertical: spacing.md - 1 },
   buttonDanger:       { backgroundColor: colors.dangerFill },
   buttonDisabled:     { opacity: 0.5 },
   buttonLabelPrimary: { fontFamily: theme.fonts.bodySemiBold, color: colors.white,   fontSize: font.size.md },
