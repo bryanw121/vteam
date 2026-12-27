@@ -108,7 +108,7 @@ test('wrap returns the component unchanged', () => {
 
 describe('crawlers (#785)', () => {
   const desc = Object.getOwnPropertyDescriptor(globalThis, 'navigator')
-  const asAgent = (userAgent: string) => Object.defineProperty(globalThis, 'navigator', { value: { userAgent }, configurable: true })
+  const asAgent = (userAgent: string, webdriver?: boolean) => Object.defineProperty(globalThis, 'navigator', { value: { userAgent, webdriver }, configurable: true })
   afterEach(() => { if (desc) Object.defineProperty(globalThis, 'navigator', desc); else delete (globalThis as Record<string, unknown>).navigator })
 
   test.each([
@@ -127,8 +127,21 @@ describe('crawlers (#785)', () => {
     expect(mockSdk.captureException).not.toHaveBeenCalled()
   })
 
-  test('a person on current Chrome still reports', async () => {
-    asAgent('Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.7100.40 Mobile Safari/537.36')
+  test('an automated browser with a person\'s user agent loads and sends nothing (VCLUB-W, VCLUB-X)', async () => {
+    asAgent('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36', true)
+    const { initSentry, Sentry } = loadModule('https://key@example.ingest.sentry.io/1')
+    initSentry()
+    Sentry.captureException(new Error('x'))
+    await flushIdleAndImport()
+    expect(idle).toHaveLength(0)
+    expect(listeners.error ?? []).toHaveLength(0)
+    expect(mockSdk.init).not.toHaveBeenCalled()
+    expect(mockSdk.captureException).not.toHaveBeenCalled()
+  })
+
+  // A real browser answers false; an old one has no such property.
+  test.each([false, undefined])('a person on current Chrome still reports (webdriver %s)', async webdriver => {
+    asAgent('Mozilla/5.0 (Linux; Android 15; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/156.0.7100.40 Mobile Safari/537.36', webdriver)
     const { initSentry, Sentry } = loadModule('https://key@example.ingest.sentry.io/1')
     initSentry()
     const err = new Error('person')

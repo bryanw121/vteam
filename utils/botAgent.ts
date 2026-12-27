@@ -35,6 +35,19 @@ export function isBotAgent(ua: string | null | undefined, now: number = Date.now
   return false
 }
 
+/**
+ * A browser driven by a program says so (`navigator.webdriver`), whatever its user agent claims: on
+ * Dec 27 2026 a visit calling itself Chrome 159 on a Mac refused valid CSS and filed two Sentry
+ * issues. Ours too (e2e, the production watch), which report their own failures.
+ */
+export function isAutomatedBrowser(): boolean {
+  try {
+    return typeof navigator !== 'undefined' && (navigator as { webdriver?: boolean }).webdriver === true
+  } catch {
+    return false
+  }
+}
+
 /** The browser's user agent, or null (native, static render). */
 export function browserAgent(): string | null {
   try {
