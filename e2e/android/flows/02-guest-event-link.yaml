@@ -44,9 +44,11 @@ tags: [guest]
             visible: ".*Open in.*VTeam.*"
           commands:
             - tapOn: "Open"
+      # iOS itself can sit on the link: run 51996904156 (Dec 26 2026) tapped Open at 20:16:18 and SpringBoard
+      # handed it to vteam at 20:16:52. A 30 s wait gives up after about 24, so it was a retry or a red night (#723).
       - extendedWaitUntil:
           visible: ".*Join game.*"
-          timeout: 30000
+          timeout: 90000
 - takeScreenshot: guest-event
 - tapOn:
     id: join-event

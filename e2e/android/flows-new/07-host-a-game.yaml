@@ -31,12 +31,28 @@ tags: [signed-in]
     id: location-result-common-roots
 # No dialog opens by itself.
 - assertNotVisible: "Cancel"
+# On the iPhone the name sits under the Publish bar, which took the tap: nothing was typed (Dec 26 2026).
+- scrollUntilVisible:
+    element:
+      id: host-title-input
+    direction: DOWN
+    centerElement: true
 - tapOn:
     id: host-title-input
+# The name comes filled in, and typing adds to it: "Open Play at Roots[e2e maestro]…" was never
+# deleted from beta, and the games piled up on Events (Dec 26 2026).
+- eraseText: 60
 - inputText: "[e2e maestro] Android hosted game"
+- assertVisible: ".*e2e maestro. Android hosted game.*"
 - assertNotVisible: "Cancel"
 - takeScreenshot: host-form
-# The last field and Publish can be reached with the keyboard still up.
+# The iPhone's keyboard covers Publish (the tap typed a space, Dec 26 2026): Return closes it, as a host would.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
+# On Android the last field and Publish can be reached with the keyboard still up.
 - scrollUntilVisible:
     element:
       id: host-submit

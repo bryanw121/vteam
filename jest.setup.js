@@ -30,3 +30,20 @@ jest.mock('react-native-reanimated', () => require('./__tests__/helpers/reanimat
 // lib/imagePicker loads expo-image-picker with import(), which Jest can't run without
 // --experimental-vm-modules: hand tests the module (or their own jest.mock of it) synchronously.
 jest.mock('./lib/imagePicker', () => ({ loadImagePicker: async () => require('expo-image-picker') }))
+
+// A phone says `onShow` once a Modal is up; React Native's stand-in never does, so BottomSheet took
+// every sheet for one iOS had refused and asked again (hooks/useSheetShown). __tests__/sheetShown.test.tsx
+// turns this off to be that phone.
+const MODAL_MOCK = '@react-native/jest-preset/jest/mocks/Modal'
+jest.mock('react-native/Libraries/Modal/Modal', () => {
+  const { default: Modal } = jest.requireActual(MODAL_MOCK)
+  class ShownModal extends Modal {
+    componentDidMount() { this.sayShown(false) }
+    componentDidUpdate(prev) { this.sayShown(prev.visible !== false) }
+    sayShown(before) {
+      if (this.props.visible !== false && !before && !global.__SHEETS_REFUSED__) this.props.onShow?.()
+    }
+  }
+  ShownModal.displayName = 'Modal'
+  return { __esModule: true, default: ShownModal }
+})

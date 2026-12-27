@@ -16,4 +16,5 @@ appId: com.vteamvolleyball.app
             - evalScript: ${(function (t) { while (Date.now() < t) {} })(Date.now() + 5000)}
       - extendedWaitUntil:
           visible: ${EXPECT}
-          timeout: 20000
+          # As long as in 02-guest-event-link: iOS took 34 s to hand vteam a link.
+          timeout: 90000
