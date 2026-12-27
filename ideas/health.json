@@ -1,8 +1,9 @@
 {
-  "last_sha": "766b4f81059da631c171d14ce0ca7e0b97ec5e1b",
-  "date": "2026-12-26",
+  "last_sha": "749eb7eebb894651740001287e3f8a5a26c837b9",
+  "date": "2026-12-27",
   "findings": [
-    "All 17 scheduled checks green (Dec 25 streaks run); Stability full Dec 26 on 766b4f8: 1 red step, Same build same pictures: profile-edit-link (mobile) 11267 px",
+    "All 17 scheduled checks: Stability full red once on Dec 26 (profile-edit-link mobile 11267 px), green again Dec 27 on 749eb7e",
+    "UX/UI: secondary Button 52 pt vs primary/danger 50 pt; every Cancel/Delete, Stay in/Leave game, Not now/Join pair misses by 2 pt (14 sheet/dialog screens; Dec 27 idea 1)",
     "Phone web: Edit profile's hidden tab bar comes back on any window scroll (Events label y 905 -> 795; useHidingTabBar scroll listener ignores the screen's hide; Dec 26 idea 1)",
     "UX/UI: Friends cancels a sent request on one tap (profile asks), says 'Friend added' (profile: 'You and X are now friends'), greys every row while one saves (Dec 26 idea 2)",
     "Tenet: America/Chicago in 5 player-facing SQL functions (reminder, alert text and filters, late dropout, alert cap) (Dec 26 idea 3)",
