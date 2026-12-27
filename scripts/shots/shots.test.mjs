@@ -267,3 +267,12 @@ test('the repeat flow pairs the two runs by screen and size', () => {
   assert.equal(pairs[0].before, '/1/a.png')
   assert.equal(pairs[0].compare, '/out/event-details-compare.png')
 })
+
+test('startup reads are counted on a fixed day, not today', async () => {
+  // Sat Dec 26 2026, evening: the feed asked for January too, and every pull request failed on it.
+  const { readFile: read } = await import('node:fs/promises')
+  const src = await read(new URL('./startup-budget.mjs', import.meta.url), 'utf8')
+  const day = /READS_DAY = '\d{4}-\d{2}-(\d{2})'/.exec(src)
+  assert.ok(day && Number(day[1]) >= 10 && Number(day[1]) <= 18, 'a day whose week is far from both ends of its month')
+  assert.match(src, /async function countReads\(of\) \{\n\s*const entry = \{ \.\.\.of, day: of\.day \?\? READS_DAY \}/)
+})

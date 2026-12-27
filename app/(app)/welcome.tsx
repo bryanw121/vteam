@@ -3,7 +3,7 @@ import { Platform, Pressable, ScrollView, View } from 'react-native'
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text } from '../../components/ui/Text'
-import { ScreenContainer } from '../../components/ui'
+import { KeyboardSpace, ScreenContainer } from '../../components/ui'
 import { Button } from '../../components/Button'
 import { MajorCityAutocomplete } from '../../components/MajorCityAutocomplete'
 import { VOLLEYBALL_POSITION_OPTIONS, VOLLEYBALL_SKILL_LEVEL_OPTIONS } from '../../components/profile/options'
@@ -12,6 +12,7 @@ import { coveredCityNames } from '../../constants/feedRegions'
 import { PLAYER_SETUP_COPY as COPY, SKILL_LEVEL_HINTS } from '../../constants/copy'
 import { useSession } from '../../contexts/session'
 import { useTour } from '../../contexts/tour'
+import { useFieldInView, useKeyboardUp } from '../../hooks/useKeyboardSpace'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { useMyProfile } from '../../hooks/useMyProfile'
 import { markBannerSeenOnAccount, useUserSettings } from '../../hooks/useUserSettings'
@@ -34,6 +35,8 @@ const MAX_POSITIONS = 3
 export default function WelcomeScreen() {
   const router = useRouter()
   const insets = useSafeAreaInsets()
+  const { scrollProps } = useFieldInView()
+  const keyboardUp = useKeyboardUp()
   const { next } = useLocalSearchParams<{ next?: string }>()
   const target = isAppPath(next) && !next.startsWith('/welcome') ? next : routes.app()
   const { userId } = useSession()
@@ -111,7 +114,9 @@ export default function WelcomeScreen() {
   const liveCity = coveredCityNames()
 
   return (
-    <View style={[shared.screen, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+    <View style={[shared.screen, { paddingTop: insets.top }]}>
+      <KeyboardSpace footer>
+      <View style={{ flex: 1, paddingBottom: keyboardUp ? 0 : insets.bottom }}>
       <ScreenContainer maxWidth={520}>
         <View style={[shared.rowBetween, { paddingHorizontal: theme.spacing.lg, paddingTop: theme.spacing.md }]}>
           <Text style={shared.caption} testID="welcome-step-label">{COPY.stepOf(step + 1, PLAYER_SETUP_STEPS.length)}</Text>
@@ -120,7 +125,7 @@ export default function WelcomeScreen() {
           </Pressable>
         </View>
 
-        <ScrollView contentContainerStyle={shared.welcomeBody} automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">
+        <ScrollView contentContainerStyle={shared.welcomeBody} {...scrollProps} keyboardShouldPersistTaps="handled">
           {stepName === 'position' && (
             <>
               <Text style={shared.welcomeTitle} accessibilityRole="header">{COPY.positionTitle}</Text>
@@ -215,6 +220,8 @@ export default function WelcomeScreen() {
           </View>
         </View>
       </ScreenContainer>
+      </View>
+      </KeyboardSpace>
     </View>
   )
 }

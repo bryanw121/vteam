@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { Dimensions, Keyboard, LayoutAnimation, Platform } from 'react-native'
 import * as ReactNative from 'react-native'
 import type { KeyboardEvent, KeyboardMetrics, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, ViewInstance } from 'react-native'
@@ -32,8 +33,12 @@ export function useKeyboardUp(): boolean {
  * How much of a view the keyboard covers, measured from the view and the keyboard's real edge.
  * Nothing is added twice where the system already shrank the window: the view then ends above the
  * keyboard. The view must keep its own size when `space` changes (put it in as bottom padding).
+ *
+ * `toBottom`: the view ends at the bottom of the screen, so an iPhone goes by that and doesn't measure.
+ * New game is a card that starts 62 pt down the screen (`presentation: 'modal'`), and React Native's measuring
+ * leaves that out: Publish was lifted 62 pt too little, and the suggestions bar took its tap (Dec 27 2026).
  */
-export function useKeyboardSpace() {
+export function useKeyboardSpace(toBottom = false) {
   const ref = useRef<ViewInstance>(null)
   const top = useRef<number | null>(null)
   const [space, setSpace] = useState(0)
@@ -41,12 +46,13 @@ export function useKeyboardSpace() {
   const measure = useCallback(() => {
     const edge = top.current
     if (edge == null) { setSpace(0); return }
+    if (toBottom && IOS()) { setSpace(Math.max(0, Math.round(Dimensions.get('window').height - edge))); return }
     ref.current?.measureInWindow((_x, y, _width, height) => {
       // The keyboard moved again while this was measured, or the view isn't on screen.
       if (top.current !== edge || !height) return
       setSpace(Math.max(0, Math.round(y + height - edge)))
     })
-  }, [])
+  }, [toBottom])
 
   useEffect(() => {
     const open = Keyboard.isVisible() ? Keyboard.metrics() : undefined
@@ -70,10 +76,11 @@ const ROOM = 24
 /**
  * For a scroller that gets shorter when the keyboard comes up (a sheet): scrolls the field being
  * typed in back into view. Spread `scrollProps` on the ScrollView. Phones only
- * (useKeyboardSpace.web.ts does nothing).
+ * (useKeyboardSpace.web.ts only passes `given` on). `given`: the screen's own ref to that ScrollView.
  */
-export function useFieldInView() {
-  const ref = useRef<ScrollViewInstance>(null)
+export function useFieldInView(given?: RefObject<ScrollViewInstance | null>) {
+  const own = useRef<ScrollViewInstance>(null)
+  const ref = given ?? own
   const offset = useRef(0)
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => { offset.current = e.nativeEvent.contentOffset.y }, [])
   const onLayout = useCallback(() => {
@@ -87,6 +94,6 @@ export function useFieldInView() {
         if (hidden > 0) scroller.scrollTo({ y: offset.current + hidden, animated: true })
       })
     })
-  }, [])
+  }, [ref])
   return { scrollProps: { ref, onScroll, onLayout, scrollEventThrottle: 64 } }
 }

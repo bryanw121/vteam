@@ -46,13 +46,7 @@ tags: [signed-in]
 - assertVisible: ".*e2e maestro. Android hosted game.*"
 - assertNotVisible: "Cancel"
 - takeScreenshot: host-form
-# The iPhone's keyboard covers Publish (the tap typed a space, Dec 26 2026): Return closes it, as a host would.
-- runFlow:
-    when:
-      platform: iOS
-    commands:
-      - pressKey: Enter
-# On Android the last field and Publish can be reached with the keyboard still up.
+# Publish is reached with the keyboard still up. The iPhone's covered it until Dec 27 2026: the tap typed a space.
 - scrollUntilVisible:
     element:
       id: host-submit
@@ -60,6 +54,9 @@ tags: [signed-in]
     centerElement: true
 - tapOn:
     id: host-submit
+# Said at once when the form won't save, rather than after 30 s of waiting.
+- assertNotVisible:
+    id: "host-(date|location|title)-error"
 - extendedWaitUntil:
     visible: ".*It.s live.*"
     timeout: 30000

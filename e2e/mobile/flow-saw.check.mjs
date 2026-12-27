@@ -53,7 +53,10 @@ const SCREEN = JSON.stringify({ attributes: { bounds: '[0,0][393,852]' }, childr
 
 test('the last tap names what it landed on', () => {
   const log = [at('20:04:00', 'Tapping 330.0, 795.0'), at('20:05:51', 'Tapping 49.0, 795.0'), at('20:05:51', 'Tapping took 0.21')].join('\n')
-  assert.equal(lastTap(log, SCREEN), '- 20:05:51 at 49.0, 795.0: tab-events (on the screen above)')
+  const [tapped, all] = lastTap(log, SCREEN).split('\n')
+  assert.equal(tapped, '- 20:05:51 at 49.0, 795.0: tab-events (on the screen above)')
+  // What else is there: a bar over a button takes the tap without being the smallest.
+  assert.match(all, /^- All there: tab-events \(y [\d.]+ to [\d.]+\), /)
   assert.equal(lastTap(at('20:05:51', 'Detected running apps: []'), SCREEN), null)
   assert.match(lastTap(log, ''), /nothing with a name/)
   assert.equal(under(SCREEN, 200, 400), 'events-collapsing-frame')

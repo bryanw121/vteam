@@ -37,6 +37,7 @@ import { useSaveEvent } from '../../hooks/host/useSaveEvent'
 import { useHostPayLink } from '../../hooks/host/useHostPayLink'
 import { useHostPlace } from '../../hooks/host/useHostPlace'
 import { useFieldScroll } from '../../hooks/useFieldScroll'
+import { useFieldInView, useKeyboardUp } from '../../hooks/useKeyboardSpace'
 import { useLeaveForm } from '../../hooks/useLeaveForm'
 import { PAY_FORM_COPY } from '../../constants/payHostCopy'
 import { autoTitle, eventDates, formWithTemplate, hostFormProblems, moreOptionsChanged, moreOptionsSummary, titleForSave } from '../../utils/hostForm'
@@ -133,6 +134,8 @@ export default function HostEventScreen() {
   const problems = tried ? findProblems() : []
   const errors = Object.fromEntries(problems.map(p => [p.field, p.message])) as Partial<Record<HostFormField, string>>
   const fields = useFieldScroll<HostFormField>()
+  const { scrollProps } = useFieldInView(fields.scrollRef)
+  const keyboardUp = useKeyboardUp()
   function findProblems() {
     return hostFormProblems(saveForm, recurrence, { isEdit, nowMs: Date.now(), payMode: pay.mode, hasProduct: !!pay.link })
   }
@@ -318,12 +321,12 @@ export default function HostEventScreen() {
     <>
       <Stack.Screen options={backHeaderOptions} />
 
-      <KeyboardSpace>
+      <KeyboardSpace footer>
       <ScrollView
-        ref={fields.scrollRef}
+        {...scrollProps}
         style={shared.screen}
         contentContainerStyle={[shared.scrollContent, { paddingTop: theme.spacing.xs, paddingBottom: theme.spacing.lg }]}
-        automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+        keyboardShouldPersistTaps="handled"
         refreshControl={
           <RefreshControl refreshing={hostPullRefreshing} onRefresh={() => void refreshHostContext()} tintColor={theme.colors.primary} />
         }
@@ -400,7 +403,7 @@ export default function HostEventScreen() {
       </ScrollView>
       {/* Always on screen: a host never scrolls to find it. */}
       {!wide && (
-        <View style={[styles.footer, { paddingBottom: Math.max(insets.bottom, 12) }]} testID="host-footer">
+        <View style={[styles.footer, { paddingBottom: keyboardUp ? 12 : Math.max(insets.bottom, 12) }]} testID="host-footer">
           <View style={styles.footerInner}>{submit}</View>
         </View>
       )}

@@ -5,7 +5,7 @@
  * tall with its top edge at 496, so it covers 348.
  */
 import React from 'react'
-import { Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
+import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
 import { act, render, renderHook, screen } from '@testing-library/react-native'
 import { KeyboardSpace } from '../../components/ui/KeyboardSpace'
 import { ConfirmDialog } from '../../components/ui'
@@ -87,6 +87,26 @@ describe('KeyboardSpace', () => {
     expect(screen.queryByTestId('keyboard-space')).toBeNull()
     expect(screen.getByText('form')).toBeTruthy()
   })
+})
+
+it('iPhone: a form on a card screen is lifted by the whole keyboard, though it measures as ending higher', async () => {
+  // Dec 27 2026: New game's card starts 62 pt down, measureInWindow doesn't know, and Publish sat under the suggestions bar.
+  phone('ios')
+  viewBottom = WINDOW - 62
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: WINDOW, scale: 3, fontScale: 1 })
+  render(<KeyboardSpace footer><Text>Publish</Text></KeyboardSpace>)
+  await showKeyboard()
+  expect(bottomOf('keyboard-space')).toBe(336)
+})
+
+it.each(['ios', 'android'] as const)('%s: a form whose button stays at the bottom is lifted whole', async os => {
+  phone(os)
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: WINDOW, scale: 3, fontScale: 1 })
+  render(<KeyboardSpace footer><Text>Publish</Text></KeyboardSpace>)
+  await showKeyboard()
+  expect(bottomOf('keyboard-space')).toBe(os === 'ios' ? 336 : 348)
+  await hideKeyboard()
+  expect(bottomOf('keyboard-space')).toBe(0)
 })
 
 describe.each(['ios', 'android'] as const)('%s', os => {

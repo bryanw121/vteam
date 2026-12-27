@@ -2257,6 +2257,8 @@ export type KeyboardSpaceProps = {
   children?: import('react').ReactNode
   /** The page ends in a box that stays at the bottom (a comment box): lift it on iPhone too. */
   pinned?: boolean
+  /** The form ends in a button that stays at the bottom (Publish): lift it on iPhone too. Its scroller takes `useFieldInView`. */
+  footer?: boolean
 }
 
 export type ScreenContainerProps = {

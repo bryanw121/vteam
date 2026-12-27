@@ -1,10 +1,10 @@
 What's new to try:
 
+- On iPhone, Publish stays above the keyboard while you type, and the share pop-up opens after you post a game.
 - Friends: cancelling a request you sent asks first, accepting says who you're now friends with, and answering one request no longer freezes the others.
-- Fixed: on a phone browser, the menu bar at the bottom no longer slides back over your profile while you edit it.
+- Fixed: on a phone browser, the bottom menu stays away while you edit your profile.
 - Tournaments opens on the tournaments when you're not signed in, with Sign in at the top like everywhere else.
 - New game fits on one screen: tap a place you've used, a day and Publish. The name writes itself, and your game opens ready to share.
-- Fixed: on iPhone, the share pop-up opens after you post a game.
 - Post again: Host puts your last game back up, a week later, in two taps.
 - Sharing vteamvolleyball.com itself shows a card with a picture and a line about VTeam, like a game link does.
 - Cancel a game and everyone in it is told. Spots paid online become open play credits, and the game's link says it's cancelled.

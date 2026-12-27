@@ -53,6 +53,12 @@ const measured = {}
 
 /** The fixtures' "now": 10:00 today, or 10:00 on the entry's fixed `day` (its page clock runs from there too). */
 const nowFor = entry => entry.day ? defaultNow(new Date(`${entry.day}T18:00:00Z`)) : defaultNow()
+/**
+ * Reads are counted on a day in the middle of a month (its 10:00), not today. Late on Sat Dec 26 2026 few
+ * games were left in December, so Events rightly asked for January too, and every pull request failed on
+ * "sent twice: get_feed_span".
+ */
+export const READS_DAY = '2026-12-16'
 const newContext = async (entry) => {
   const context = await browser.newContext({ viewport: entry.desktop ? { width: 1280, height: 860 } : { width: 390, height: 844 }, timezoneId: 'America/Chicago', locale: 'en-US' })
   if (entry.day) await context.clock.install({ time: nowFor(entry) })
@@ -61,7 +67,8 @@ const newContext = async (entry) => {
 const mock = (page, entry) => installSupabaseMock(page, { now: nowFor(entry), signedIn: entry.signedIn, seenIds: loadSeenIds(process.cwd()), relationships: loadRelationships(process.cwd()) })
 const isSupabase = href => href.includes('.supabase.co/') && !href.includes('/realtime/')
 
-async function countReads(entry) {
+async function countReads(of) {
+  const entry = { ...of, day: of.day ?? READS_DAY }
   const context = await newContext(entry)
   const page = await context.newPage()
   await mock(page, entry)

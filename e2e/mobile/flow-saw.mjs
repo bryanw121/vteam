@@ -43,31 +43,36 @@ export function stepLines(log) {
   return log.split('\n').filter(line => STEP.test(line)).map(line => line.slice(0, 240))
 }
 
-/** The smallest thing with an id or a name under a point of a saved screen, or null. */
-export function under(raw, x, y) {
+/** Everything with an id or a name under a point of a saved screen, smallest first, with where it is. Things scrolled out of view or covered count too. */
+export function allUnder(raw, x, y) {
   let root
-  try { root = JSON.parse(raw.slice(raw.indexOf('{'))) } catch { return null }
-  let best = null
+  try { root = JSON.parse(raw.slice(raw.indexOf('{'))) } catch { return [] }
+  const found = []
   const look = node => {
     const a = node?.attributes ?? {}
     const name = [a['resource-id'], a.accessibilityText, a.text].find(v => v?.trim())?.trim()
     const b = /^\[(-?[\d.]+),(-?[\d.]+)\]\[(-?[\d.]+),(-?[\d.]+)\]$/.exec(a.bounds ?? '')?.slice(1).map(Number)
     if (name && b && x >= b[0] && x <= b[2] && y >= b[1] && y <= b[3]) {
-      const area = (b[2] - b[0]) * (b[3] - b[1])
-      if (!best || area <= best.area) best = { name: name.replace(/\s+/g, ' ').slice(0, 80), area }
+      found.push({ name: name.replace(/\s+/g, ' ').slice(0, 80), area: (b[2] - b[0]) * (b[3] - b[1]), y: `y ${b[1]} to ${b[3]}` })
     }
     for (const child of node?.children ?? []) look(child)
   }
   look(root)
-  return best?.name ?? null
+  return found.reverse().sort((a, b) => a.area - b.area)
 }
+
+/** The smallest thing with an id or a name under a point of a saved screen, or null. */
+export const under = (raw, x, y) => allUnder(raw, x, y)[0]?.name ?? null
 
 /** The driver's last tap, and what that point holds on the last saved screen; null when it tapped nothing. */
 export function lastTap(log, raw) {
   const tap = [...log.matchAll(/(\d{2}:\d{2}:\d{2})\S* .*?\bTapping (-?[\d.]+), (-?[\d.]+)/g)].at(-1)
   if (!tap) return null
   const [, at, x, y] = tap
-  return `- ${at} at ${x}, ${y}: ${under(raw, Number(x), Number(y)) ?? 'nothing with a name'} (on the screen above)`
+  const things = allUnder(raw, Number(x), Number(y)).slice(0, 8)
+  // Two things in one place: the keyboard's suggestions bar over Publish took a tap (Dec 27 2026).
+  const rest = things.length > 1 ? `\n- All there: ${things.map(t => `${t.name} (${t.y})`).join(', ')}` : ''
+  return `- ${at} at ${x}, ${y}: ${things[0]?.name ?? 'nothing with a name'} (on the screen above)${rest}`
 }
 
 /** The newest screen tree Maestro saved under a flow's folder (`screen-hierarchy/*.json`), or null. */

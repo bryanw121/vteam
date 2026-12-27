@@ -13,6 +13,7 @@ import { useTournamentDraft } from '../../../hooks/tournament/useTournamentDraft
 import { useSaveTournament, useUpdateTournament } from '../../../hooks/tournament/useSaveTournament'
 import { useTournamentEdit } from '../../../hooks/tournament/useTournamentEdit'
 import { useFieldScroll } from '../../../hooks/useFieldScroll'
+import { useFieldInView, useKeyboardUp } from '../../../hooks/useKeyboardSpace'
 import { useLeaveForm } from '../../../hooks/useLeaveForm'
 import { DISCARD_COPY } from '../../../constants/formCopy'
 import { TOURNAMENT_FORM_COPY, tournamentSavedMessage } from '../../../constants/tournamentCopy'
@@ -42,6 +43,8 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
   const wizard = useTournamentDraft(userId, edit.seed)
   const { draft, update, step, errors, clubs } = wizard
   const scroll = useFieldScroll<TournamentFormField>()
+  const { scrollProps } = useFieldInView(scroll.scrollRef)
+  const keyboardUp = useKeyboardUp()
   const save = useSaveTournament()
   const saveEdit = useUpdateTournament(editId ?? '')
   const recent = useHostRecent(userId)
@@ -115,17 +118,17 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <KeyboardSpace>
+      <KeyboardSpace footer>
         <View style={{ paddingTop: insets.top, backgroundColor: theme.colors.background }}>
           <View style={shared.screenHeaderBack}>
             <BackButton onPress={goBack} testID="screen-header-back" />
           </View>
         </View>
         <ScrollView
-          ref={scroll.scrollRef}
+          {...scrollProps}
           style={shared.screen}
           contentContainerStyle={[shared.scrollContent, { paddingTop: theme.spacing.xs }]}
-          automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
+          keyboardShouldPersistTaps="handled"
         >
           <View style={[host.page, wide && host.pageWide]}>
             <View style={[host.column, wide && host.columnWide]}>
@@ -157,7 +160,7 @@ export function TournamentWizard({ editId = null }: TournamentWizardProps) {
           </View>
         </ScrollView>
         {!wide && (
-          <View style={[host.footer, { paddingBottom: Math.max(insets.bottom, 12) }]} testID="tournament-footer">
+          <View style={[host.footer, { paddingBottom: keyboardUp ? 12 : Math.max(insets.bottom, 12) }]} testID="tournament-footer">
             <View style={host.footerInner}>{buttons}</View>
           </View>
         )}
