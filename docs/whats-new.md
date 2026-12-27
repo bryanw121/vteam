@@ -1,5 +1,6 @@
 What's new to try:
 
+- On iPhone, Publish stays above the keyboard while you type.
 - Friends: cancelling a request you sent asks first, accepting says who you're now friends with, and answering one request no longer freezes the others.
 - Fixed: on a phone browser, the menu bar at the bottom no longer slides back over your profile while you edit it.
 - Tournaments opens on the tournaments when you're not signed in, with Sign in at the top like everywhere else.
@@ -12,7 +13,6 @@ What's new to try:
 - Posting a game or tournament: if something's missing, the form shows you where, and leaving a half-filled one asks first.
 - Fixed: tournament fees like $5.50 save exactly as you type them, and a repeating game keeps every date.
 - Joining a paid game? The price stays in view through sign-up.
-- Long pop-ups, like a poll with many choices, now scroll on small phones.
 - The keyboard no longer covers what you're typing, or the Add button when you bring a +1.
 - Search results and Invite buttons work on the first tap.
 - Notifications off on your phone? Settings now says so and takes you there.

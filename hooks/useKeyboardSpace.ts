@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import type { RefObject } from 'react'
 import { Dimensions, Keyboard, LayoutAnimation, Platform } from 'react-native'
 import * as ReactNative from 'react-native'
 import type { KeyboardEvent, KeyboardMetrics, NativeScrollEvent, NativeSyntheticEvent, ScrollViewInstance, ViewInstance } from 'react-native'
@@ -70,10 +71,11 @@ const ROOM = 24
 /**
  * For a scroller that gets shorter when the keyboard comes up (a sheet): scrolls the field being
  * typed in back into view. Spread `scrollProps` on the ScrollView. Phones only
- * (useKeyboardSpace.web.ts does nothing).
+ * (useKeyboardSpace.web.ts only passes `given` on). `given`: the screen's own ref to that ScrollView.
  */
-export function useFieldInView() {
-  const ref = useRef<ScrollViewInstance>(null)
+export function useFieldInView(given?: RefObject<ScrollViewInstance | null>) {
+  const own = useRef<ScrollViewInstance>(null)
+  const ref = given ?? own
   const offset = useRef(0)
   const onScroll = useCallback((e: NativeSyntheticEvent<NativeScrollEvent>) => { offset.current = e.nativeEvent.contentOffset.y }, [])
   const onLayout = useCallback(() => {
@@ -87,6 +89,6 @@ export function useFieldInView() {
         if (hidden > 0) scroller.scrollTo({ y: offset.current + hidden, animated: true })
       })
     })
-  }, [])
+  }, [ref])
   return { scrollProps: { ref, onScroll, onLayout, scrollEventThrottle: 64 } }
 }

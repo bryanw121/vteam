@@ -2,4 +2,4 @@
 export const useKeyboardUp = () => false
 export const onKeyboard = () => () => {}
 export const keyboardTop = () => 0
-export const useFieldInView = () => ({ scrollProps: {} })
+export const useFieldInView = <T,>(given?: T) => ({ scrollProps: given ? { ref: given } : {} })

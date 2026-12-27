@@ -89,6 +89,15 @@ describe('KeyboardSpace', () => {
   })
 })
 
+it.each(['ios', 'android'] as const)('%s: a form whose button stays at the bottom is lifted whole', async os => {
+  phone(os)
+  render(<KeyboardSpace footer><Text>Publish</Text></KeyboardSpace>)
+  await showKeyboard()
+  expect(bottomOf('keyboard-space')).toBe(os === 'ios' ? 336 : 348)
+  await hideKeyboard()
+  expect(bottomOf('keyboard-space')).toBe(0)
+})
+
 describe.each(['ios', 'android'] as const)('%s', os => {
   const covered = os === 'ios' ? 336 : 348
   beforeEach(() => phone(os))

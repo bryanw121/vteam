@@ -16,7 +16,6 @@ const FORM_FRAMES = ['components/auth/AuthScreen.tsx']
 /** Forms that don't make room for Android's keyboard yet. Shrink-only: wrap the scroller in <KeyboardSpace> and remove the line. */
 const NO_ANDROID_ROOM = [
   'app/(app)/scorekeeper/[id]/index.tsx',
-  'app/(app)/welcome.tsx',
   'app/(app)/(tabs)/(main)/profile/index.tsx',
   'app/(app)/club/create.tsx',
   'app/(app)/scorekeeper/new.tsx',
@@ -59,6 +58,9 @@ export function scrollerTags(src: string, names = 'ScrollView|DocScrollView|Flat
   }
   return tags
 }
+/** A footer or button right under a <ScrollView>, in the same <KeyboardSpace> or screen frame. */
+export const footerUnderForm = (src: string) => /<KeyboardSpace\b|automaticallyAdjustKeyboardInsets/.test(src)
+  && [...src.matchAll(/<\/ScrollView>([\s\S]*?)<\/(?:KeyboardSpace|ScreenContainer)>/g)].some(m => /footer|<Button\b/i.test(m[1]))
 const scrollViewTags = (src: string) => scrollerTags(src, 'ScrollView|DocScrollView')
 
 const read = (file: string) => readFileSync(join(ROOT, file), 'utf8')
@@ -67,7 +69,7 @@ const withField = (dir: string) => sources(join(ROOT, dir))
   .filter(file => /<(Input|TextInput)\b/.test(read(file)))
 const screens = withField('app').concat(FORM_FRAMES)
 /** Screens whose fields are in their components are known by the iPhone's prop. */
-const forms = [...new Set([...screens, ...sources(join(ROOT, 'app')).map(f => f.slice(ROOT.length + 1)).filter(f => /^\s*[^/*]*automaticallyAdjustKeyboardInsets/m.test(read(f)))])]
+const forms = [...new Set([...screens, ...sources(join(ROOT, 'app')).map(f => f.slice(ROOT.length + 1)).filter(f => /^\s*[^/*]*automaticallyAdjustKeyboardInsets/m.test(read(f)) || /<KeyboardSpace footer>/.test(read(f)))])]
 
 describe('the keyboard never covers a text field', () => {
   it('finds the scroll view tags', () => {
@@ -78,7 +80,7 @@ describe('the keyboard never covers a text field', () => {
   it('iPhone: screens with text fields scroll the field above the keyboard', () => {
     const missing = screens.flatMap(file => {
       const src = read(file)
-      if (src.includes('KeyboardAvoidingView')) return []
+      if (src.includes('KeyboardAvoidingView') || src.includes('<KeyboardSpace footer>')) return []
       return scrollViewTags(src)
         .filter(tag => !/\bhorizontal\b/.test(tag) && !tag.includes('automaticallyAdjustKeyboardInsets'))
         .map(tag => `${file}: ${tag.split('\n')[0]}`)
@@ -95,6 +97,22 @@ describe('the keyboard never covers a text field', () => {
       return !/<KeyboardSpace\b/.test(src) && !avoids
     })
     expect(covered.sort()).toEqual([...NO_ANDROID_ROOM].sort())
+  })
+
+  it('a button that stays under a form is lifted above the keyboard on iPhone too', () => {
+    // Dec 26 2026: Publish on New game sat behind the iPhone's keyboard while the name was typed.
+    const files = [...sources(join(ROOT, 'app')), ...sources(join(ROOT, 'components'))].map(f => f.slice(ROOT.length + 1))
+    const footed = files.filter(f => footerUnderForm(read(f)))
+    expect(footed.sort()).toEqual(expect.arrayContaining(['app/(app)/host.tsx', 'app/(app)/welcome.tsx', 'components/tournament/create/TournamentWizard.tsx']))
+    for (const f of footed) {
+      const src = read(f)
+      expect([f, /<KeyboardSpace (footer|pinned)>/.test(src)]).toEqual([f, true])
+    }
+    // The scroller gets shorter, so it brings the field back into view itself: never both.
+    for (const f of files.filter(f => /<KeyboardSpace footer>/.test(read(f)) && !f.endsWith('ui/KeyboardSpace.tsx'))) {
+      const tags = scrollViewTags(read(f)).filter(tag => !/\bhorizontal\b/.test(tag))
+      expect([f, tags.every(tag => tag.includes('{...scrollProps}') && !tag.includes('automaticallyAdjustKeyboardInsets'))]).toEqual([f, true])
+    }
   })
 
   it('a KeyboardAvoidingView outside these screens has a behaviour on Android too', () => {

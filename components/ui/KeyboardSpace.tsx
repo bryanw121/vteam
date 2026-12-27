@@ -10,10 +10,12 @@ import type { KeyboardSpaceProps } from '../../types'
  *   <KeyboardSpace><ScrollView automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled">…
  *
  * iPhone and web (KeyboardSpace.web.tsx) draw just the children: the iPhone's scroll view does this itself. `pinned` is for
- * a box that stays at the bottom of the page (a comment box): it is lifted on iPhone too.
+ * a box that stays at the bottom of the page (a comment box): it is lifted on iPhone too. So is a form whose button stays
+ * at the bottom (`footer`): the iPhone's keyboard covered Publish on New game (Dec 26 2026). Its scroller is then the one
+ * that gets shorter, so it takes `useFieldInView` in place of automaticallyAdjustKeyboardInsets, never both.
  */
-export function KeyboardSpace({ children, pinned = false }: KeyboardSpaceProps) {
-  if (Platform.OS === 'android' || (pinned && Platform.OS === 'ios')) return <Lifted>{children}</Lifted>
+export function KeyboardSpace({ children, pinned = false, footer = false }: KeyboardSpaceProps) {
+  if (Platform.OS === 'android' || ((pinned || footer) && Platform.OS === 'ios')) return <Lifted>{children}</Lifted>
   return <>{children}</>
 }
 
