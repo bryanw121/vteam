@@ -19,7 +19,13 @@ export function keyboardTop({ screenY, height }: KeyboardMetrics): number {
 export function onKeyboard(callback: (e: KeyboardEvent | null) => void): () => void {
   const show = Keyboard.addListener(IOS() ? 'keyboardWillShow' : 'keyboardDidShow', callback)
   const hide = Keyboard.addListener(IOS() ? 'keyboardWillHide' : 'keyboardDidHide', () => callback(null))
-  return () => { show.remove(); hide.remove() }
+  // The iPhone's keyboard gets taller while it is up (its suggestions bar, another language) and says so
+  // only here: the bar sat over Publish and took the tap (Dec 27 2026). It also says so on its way out,
+  // with its top at the bottom of the screen: that is keyboardWillHide's to report.
+  const resize = IOS() ? Keyboard.addListener('keyboardWillChangeFrame', e => {
+    if (keyboardTop(e.endCoordinates) < Dimensions.get('screen').height) callback(e)
+  }) : null
+  return () => { show.remove(); hide.remove(); resize?.remove() }
 }
 
 /** Whether the on-screen keyboard is up (phones only): the room kept for the home bar isn't needed then. */

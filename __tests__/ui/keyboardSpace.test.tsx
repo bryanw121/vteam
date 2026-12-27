@@ -5,7 +5,7 @@
  * tall with its top edge at 496, so it covers 348.
  */
 import React from 'react'
-import { Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
+import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
 import { act, render, renderHook, screen } from '@testing-library/react-native'
 import { KeyboardSpace } from '../../components/ui/KeyboardSpace'
 import { ConfirmDialog } from '../../components/ui'
@@ -87,6 +87,20 @@ describe('KeyboardSpace', () => {
     expect(screen.queryByTestId('keyboard-space')).toBeNull()
     expect(screen.getByText('form')).toBeTruthy()
   })
+})
+
+it("iPhone: the room follows the keyboard when it gets taller, and its way out isn't a new size", async () => {
+  // Dec 27 2026: the suggestions bar came up with the first letters, over Publish.
+  phone('ios')
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: WINDOW, scale: 3, fontScale: 1 })
+  const frame = (screenY: number) => ({ duration: 0, easing: 'keyboard', endCoordinates: { screenX: 0, width: 390, screenY, height: WINDOW - screenY } })
+  render(<KeyboardSpace footer><Text>Publish</Text></KeyboardSpace>)
+  await showKeyboard()
+  await send('keyboardWillChangeFrame', frame(463))
+  expect(bottomOf('keyboard-space')).toBe(WINDOW - 463)
+  await hideKeyboard()
+  await send('keyboardWillChangeFrame', frame(WINDOW))
+  expect(bottomOf('keyboard-space')).toBe(0)
 })
 
 it.each(['ios', 'android'] as const)('%s: a form whose button stays at the bottom is lifted whole', async os => {
