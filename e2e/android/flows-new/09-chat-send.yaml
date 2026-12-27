@@ -15,7 +15,8 @@ tags: [signed-in]
     file: ../flows/_open-link.yaml
     env:
       LINK: chat/1e473b01-c06a-48b0-9308-21b3f593f603
-      EXPECT: "Message…?"
+      # The empty box: Android reads its placeholder, iPhone its label and placeholder ("Message Message…").
+      EXPECT: "(Message )?Message…?"
 - evalScript: ${output.said = 'maestro ' + Date.now()}
 - tapOn:
     id: chat-input-pill

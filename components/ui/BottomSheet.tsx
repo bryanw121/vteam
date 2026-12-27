@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { useKeepWhileClosing } from '../../hooks/useKeepWhileClosing'
+import { useSheetShown } from '../../hooks/useSheetShown'
 import { useBackCloses } from '../../hooks/nav/useBackCloses'
 import { Animated, KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native'
 import { Text } from './Text'
@@ -47,6 +48,11 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
     if (Platform.OS !== 'ios' && wasVisible.current && !visible) onClosedRef.current?.()
     wasVisible.current = visible
   }, [visible])
+
+  // iOS can refuse a sheet while another screen closes: it is asked again until it is up.
+  const modal = useSheetShown(visible)
+  const visibleRef = useRef(visible)
+  visibleRef.current = visible
 
   useBackCloses(visible, onDismiss)
   const drag = useSheetDrag(onDismiss, visible)
@@ -98,11 +104,12 @@ export function BottomSheet({ visible, onDismiss, title: liveTitle, children: li
 
   return (
     <Modal
-      visible={visible}
+      visible={modal.visible}
+      onShow={modal.onShow}
       transparent
       animationType="fade"
       onRequestClose={onDismiss}
-      onDismiss={Platform.OS === 'ios' ? () => onClosedRef.current?.() : undefined}
+      onDismiss={Platform.OS === 'ios' ? () => { if (!visibleRef.current) onClosedRef.current?.() } : undefined}
     >
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : 'height'} style={shared.sheetScrim}>
         <Pressable
