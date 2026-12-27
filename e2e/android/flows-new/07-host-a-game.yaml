@@ -46,7 +46,13 @@ tags: [signed-in]
 - assertVisible: ".*e2e maestro. Android hosted game.*"
 - assertNotVisible: "Cancel"
 - takeScreenshot: host-form
-# The last field and Publish can be reached with the keyboard still up.
+# The iPhone's keyboard covers Publish (the tap typed a space, Dec 26 2026): Return closes it, as a host would.
+- runFlow:
+    when:
+      platform: iOS
+    commands:
+      - pressKey: Enter
+# On Android the last field and Publish can be reached with the keyboard still up.
 - scrollUntilVisible:
     element:
       id: host-submit
