@@ -8,7 +8,7 @@ import { RemoveParticipantDialog } from './RemoveParticipantDialog'
 import { LeaveSheet } from './LeaveSheet'
 import { JoinIntentSheet } from './JoinIntentSheet'
 import { isTournamentEvent } from '../../utils/leaveConsequences'
-import type { AttendanceStatus, CohostsApi, EventAttendanceApi, EventDialog, EventWithDetails, GameRemoval, JoinIntentApi, LeaveFlowApi, RemoveDialogApi } from '../../types'
+import type { AttendanceStatus, CohostsApi, EventAttendanceApi, EventDialog, EventWithDetails, GameRemoval, JoinIntentApi, LeaveFlowApi, PlayerPickerProps, RemoveDialogApi } from '../../types'
 
 type Props = {
   event: EventWithDetails | undefined
@@ -31,6 +31,8 @@ type Props = {
   paidOnline: boolean
   /** Players attending the game (and the viewer). */
   inGame: string[]
+  /** The +1 dialog's player picker (`usePlayerPicker`), called only while it shows. */
+  usePlayerPicker: PlayerPickerProps['usePlayerPicker']
 }
 
 /**
@@ -90,6 +92,7 @@ export function EventDialogs(p: Props) {
         onSubmit={p.attendance.addGuest}
         onAddPlayer={p.paidOnline || p.event?.requires_approval ? null : p.attendance.addPlayer}
         inGame={p.inGame}
+        usePlayerPicker={p.usePlayerPicker}
       />
       <CohostsDialog cohosts={p.cohosts} />
       <DenyRequestDialog
