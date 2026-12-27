@@ -15,12 +15,12 @@ import type { KeyboardSpaceProps } from '../../types'
  * that gets shorter, so it takes `useFieldInView` in place of automaticallyAdjustKeyboardInsets, never both.
  */
 export function KeyboardSpace({ children, pinned = false, footer = false }: KeyboardSpaceProps) {
-  if (Platform.OS === 'android' || ((pinned || footer) && Platform.OS === 'ios')) return <Lifted>{children}</Lifted>
+  if (Platform.OS === 'android' || ((pinned || footer) && Platform.OS === 'ios')) return <Lifted footer={footer}>{children}</Lifted>
   return <>{children}</>
 }
 
-function Lifted({ children }: KeyboardSpaceProps) {
-  const { ref, space, onLayout } = useKeyboardSpace()
+function Lifted({ children, footer }: KeyboardSpaceProps) {
+  const { ref, space, onLayout } = useKeyboardSpace(footer)
   return (
     <View ref={ref} onLayout={onLayout} style={{ flex: 1, paddingBottom: space }} testID="keyboard-space" collapsable={false}>
       {children}

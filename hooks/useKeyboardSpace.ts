@@ -19,13 +19,7 @@ export function keyboardTop({ screenY, height }: KeyboardMetrics): number {
 export function onKeyboard(callback: (e: KeyboardEvent | null) => void): () => void {
   const show = Keyboard.addListener(IOS() ? 'keyboardWillShow' : 'keyboardDidShow', callback)
   const hide = Keyboard.addListener(IOS() ? 'keyboardWillHide' : 'keyboardDidHide', () => callback(null))
-  // The iPhone's keyboard gets taller while it is up (its suggestions bar, another language) and says so
-  // only here: the bar sat over Publish and took the tap (Dec 27 2026). It also says so on its way out,
-  // with its top at the bottom of the screen: that is keyboardWillHide's to report.
-  const resize = IOS() ? Keyboard.addListener('keyboardWillChangeFrame', e => {
-    if (keyboardTop(e.endCoordinates) < Dimensions.get('screen').height) callback(e)
-  }) : null
-  return () => { show.remove(); hide.remove(); resize?.remove() }
+  return () => { show.remove(); hide.remove() }
 }
 
 /** Whether the on-screen keyboard is up (phones only): the room kept for the home bar isn't needed then. */
@@ -39,8 +33,12 @@ export function useKeyboardUp(): boolean {
  * How much of a view the keyboard covers, measured from the view and the keyboard's real edge.
  * Nothing is added twice where the system already shrank the window: the view then ends above the
  * keyboard. The view must keep its own size when `space` changes (put it in as bottom padding).
+ *
+ * `toBottom`: the view ends at the bottom of the screen, so an iPhone goes by that and doesn't measure.
+ * New game is a card that starts 62 pt down the screen (`presentation: 'modal'`), and React Native's measuring
+ * leaves that out: Publish was lifted 62 pt too little, and the suggestions bar took its tap (Dec 27 2026).
  */
-export function useKeyboardSpace() {
+export function useKeyboardSpace(toBottom = false) {
   const ref = useRef<ViewInstance>(null)
   const top = useRef<number | null>(null)
   const [space, setSpace] = useState(0)
@@ -48,12 +46,13 @@ export function useKeyboardSpace() {
   const measure = useCallback(() => {
     const edge = top.current
     if (edge == null) { setSpace(0); return }
+    if (toBottom && IOS()) { setSpace(Math.max(0, Math.round(Dimensions.get('window').height - edge))); return }
     ref.current?.measureInWindow((_x, y, _width, height) => {
       // The keyboard moved again while this was measured, or the view isn't on screen.
       if (top.current !== edge || !height) return
       setSpace(Math.max(0, Math.round(y + height - edge)))
     })
-  }, [])
+  }, [toBottom])
 
   useEffect(() => {
     const open = Keyboard.isVisible() ? Keyboard.metrics() : undefined

@@ -89,22 +89,19 @@ describe('KeyboardSpace', () => {
   })
 })
 
-it("iPhone: the room follows the keyboard when it gets taller, and its way out isn't a new size", async () => {
-  // Dec 27 2026: the suggestions bar came up with the first letters, over Publish.
+it('iPhone: a form on a card screen is lifted by the whole keyboard, though it measures as ending higher', async () => {
+  // Dec 27 2026: New game's card starts 62 pt down, measureInWindow doesn't know, and Publish sat under the suggestions bar.
   phone('ios')
+  viewBottom = WINDOW - 62
   jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: WINDOW, scale: 3, fontScale: 1 })
-  const frame = (screenY: number) => ({ duration: 0, easing: 'keyboard', endCoordinates: { screenX: 0, width: 390, screenY, height: WINDOW - screenY } })
   render(<KeyboardSpace footer><Text>Publish</Text></KeyboardSpace>)
   await showKeyboard()
-  await send('keyboardWillChangeFrame', frame(463))
-  expect(bottomOf('keyboard-space')).toBe(WINDOW - 463)
-  await hideKeyboard()
-  await send('keyboardWillChangeFrame', frame(WINDOW))
-  expect(bottomOf('keyboard-space')).toBe(0)
+  expect(bottomOf('keyboard-space')).toBe(336)
 })
 
 it.each(['ios', 'android'] as const)('%s: a form whose button stays at the bottom is lifted whole', async os => {
   phone(os)
+  jest.spyOn(Dimensions, 'get').mockReturnValue({ width: 390, height: WINDOW, scale: 3, fontScale: 1 })
   render(<KeyboardSpace footer><Text>Publish</Text></KeyboardSpace>)
   await showKeyboard()
   expect(bottomOf('keyboard-space')).toBe(os === 'ios' ? 336 : 348)
