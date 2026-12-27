@@ -5,7 +5,7 @@ import { yearStartIso } from '../../../utils/recap'
 import type {
   CancelEventArgs, CancelEventResult, Cheer, ClaimBringItemArgs, CourtQueue, CourtQueueRule, CourtQueueState, EventCohostWithProfile,
   EventCommentPostVars, EventCommentWithAuthor, EventGuest, EventPaymentRow, EventWithDetails, Json,
-  MyGameRecap, PendingCheer, ReleaseBringItemArgs, SetNoShowArgs, SetRunningLateArgs, TeamAssignment,
+  MyGameRecap, PendingCheer, ReleaseBringItemArgs, RpcArgs, SetNoShowArgs, TeamAssignment,
 } from '../../../types'
 import { ruleColumns } from '../../../utils/courtQueue'
 import { attachEventCardPreviews } from '../../feed/api'
@@ -63,9 +63,7 @@ export async function setNoShowFlag(eventId: string, targetUserId: string, value
  * server checks they're going, not the host, and inside the window, and tells the host and co-hosts.
  */
 export async function setRunningLate(eventId: string, minutes: number | null): Promise<void> {
-  const args: SetRunningLateArgs = { p_event_id: eventId, p_minutes: minutes }
-  // TEMPORARY cast: set_running_late isn't in types/database.ts until it is regenerated from live after merge.
-  const { error } = await supabase.rpc('set_running_late' as never, args as never)
+  const { error } = await supabase.rpc('set_running_late', { p_event_id: eventId, p_minutes: minutes } as RpcArgs<'set_running_late'>)
   if (error) throw error
 }
 

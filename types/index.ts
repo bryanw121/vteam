@@ -320,7 +320,7 @@ type EventAttendeeRow = Override<Tables<'event_attendees'>, {
  * `team_number` is 1-based (null = unassigned); `team_pinned` is true when the
  * host placed the player manually (skipped by randomize).
  */
-export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | 'added_by' | 'pass_hold_id' | keyof NoShowColumns> & {
+export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | 'added_by' | 'pass_hold_id' | 'late_minutes' | 'late_at' | keyof NoShowColumns> & {
   /** Who brought them as a +1, when someone did (Dec 5 2026). Read only where a screen asks for it. */
   added_by?: string | null
   /** The Team pass whose spot they fill, if any. */
@@ -328,7 +328,8 @@ export type EventAttendee = Omit<EventAttendeeRow, 'denial_reason' | 'added_by' 
 }
   & Partial<Pick<EventAttendeeRow, 'denial_reason'>>
   & Partial<NoShowColumns>
-  & Partial<RunningLateColumns>
+  // Running late (#800), written only by `set_running_late`; optimistic and older cached rows lack them.
+  & Partial<Pick<EventAttendeeRow, 'late_minutes' | 'late_at'>>
 
 /**
  * No-show flag (#151): `event_attendees.no_show`, `no_show_marked_at`,
@@ -346,19 +347,6 @@ export type NoShowColumns = {
   no_show_marked_at: string | null
   no_show_marked_by: string | null
 }
-
-/**
- * Running late (#800): `event_attendees.late_minutes` (5, 10, 15 or 30) and `late_at`, written only
- * by the `set_running_late` RPC. TEMPORARY like `NoShowColumns`: until `types/database.ts` is
- * regenerated from live after the migration merges. Optional because older cached rows lack them.
- */
-export type RunningLateColumns = {
-  late_minutes: number | null
-  late_at: string | null
-}
-
-/** `set_running_late(p_event_id, p_minutes)` arguments (TEMPORARY, see `RunningLateColumns`). */
-export type SetRunningLateArgs = { p_event_id: string; p_minutes: number | null }
 
 /** The minutes a player can say they're late by. */
 export type LateMinutes = 5 | 10 | 15 | 30
