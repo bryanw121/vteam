@@ -22,6 +22,7 @@ export const RULES = {
   'button-shape': 'A filled action (primary, ink or lavender fill, up to 60 pt tall, with a label) that is not a pill. Use Button, or radius.full on the drawn control.',
   'field-focus-box': 'A text field that draws the browser focus box when focused (Dec 12 2026: a white or black rectangle inside the chat pill while typing on desktop). app/+html.tsx turns it off for text fields; the field shows focus on its own box (the chat pill colours its border).',
   'form-label': 'On a form (a screen marked `form` in screens.mjs: New game, New club, Edit club, the tournament wizard), a field whose label is not drawn like FormField\'s (#708: the three create forms used three label styles). Put the field in <FormField label="…"> (components/ui), or draw the label with shared.formFieldLabel.',
+  'button-pair-height': 'Two pill buttons side by side (same top, up to 24 pt apart) that differ in height (Dec 27 2026, #798: Cancel 52 pt beside Delete 50, Stay in beside Leave game, Not now beside Join; the secondary outline was added on top of the same padding). Use Button for both; every variant draws the same height.',
   'card-outline': 'A card drawn with a 1 px border-coloured outline and no shadow (#443: the inbox was the last outlined list). Cards sit on the page with theme.shadow.card and no outline (shared.card); inputs, pickers, choices (radio, checkbox), chips and pills are not cards.',
 }
 
@@ -115,6 +116,7 @@ export function judge(m, { viewport, tokens, actionFills = [], outlineColor = nu
     if (!f || !c.label || c.choice || f.radius === 0 || f.h > 60 || f.h <= 0 || !actionFills.includes(f.bg)) continue
     if (f.radius < f.h / 2 - 1) add('button-shape', `"${c.label}" ${f.h} tall, radius ${f.radius}`)
   }
+  for (const [a, b] of buttonPairs(m.controls ?? [])) add('button-pair-height', `"${a.label}" ${a.pill.h} beside "${b.label}" ${b.pill.h}`)
   for (const o of m.cardOverflows ?? []) add('card-overflow', o)
   for (const b of m.outlined ?? []) {
     // A pill (chip, search field) or a small box (an icon tile) is not a card.
@@ -129,6 +131,23 @@ export function judge(m, { viewport, tokens, actionFills = [], outlineColor = nu
   if (form) for (const l of m.formLabels ?? []) if (!l.ok) add('form-label', `"${l.text}" ${l.size}px ${l.weight} ${l.spacing} ${l.transform}`)
   if (m.docWidth > m.viewportWidth + 1) add('page-overflow', `${m.docWidth}px wide at ${m.viewportWidth}`)
   return { counts, examples }
+}
+
+/**
+ * Pill buttons that sit side by side (same top within 1 px, at most 24 px apart, 36-60 px tall)
+ * but differ in height by more than 1 px (#798). Pure: `controls` from MEASURE_IN_PAGE.
+ */
+export function buttonPairs(controls) {
+  const pills = controls.filter(c => c.pill && c.label && !c.inline && c.pill.h >= 36 && c.pill.h <= 60).sort((a, b) => a.pill.left - b.pill.left)
+  const out = []
+  for (let i = 0; i < pills.length; i++) {
+    for (let j = i + 1; j < pills.length; j++) {
+      const a = pills[i].pill, b = pills[j].pill
+      if (Math.abs(a.top - b.top) > 1 || b.left - a.right > 24 || b.left < a.right - 1) continue
+      if (Math.abs(a.h - b.h) > 1) out.push([pills[i], pills[j]])
+    }
+  }
+  return out
 }
 
 /** Baseline from judged results: screen → viewport → rule → count. */
@@ -234,7 +253,16 @@ export const MEASURE_IN_PAGE = () => {
     // A choice (tab, radio, a picked tile) is filled to show it is picked, and a disabled one
     // (a pinned player) to show it is held: neither asks for a tap.
     const choice = /^(tab|radio|checkbox|switch)$/.test(el.getAttribute('role') || '') || ['aria-selected', 'aria-checked', 'aria-pressed'].some(a => el.hasAttribute(a)) || el.getAttribute('aria-disabled') === 'true'
-    controls.push({ label: label(el), w: Math.round(b.width), h: Math.round(b.height), inline, fill, choice })
+    // The drawn pill (#798): filled or outlined, round ends, as tall as it looks (border included).
+    const drawn = [el, el.firstElementChild].find(x => {
+      if (!x) return false
+      const s = getComputedStyle(x), r = x.getBoundingClientRect()
+      const painted = s.backgroundColor !== 'rgba(0, 0, 0, 0)' || parseFloat(s.borderTopWidth) > 0
+      return painted && r.height > 0 && (parseFloat(s.borderTopLeftRadius) || 0) >= r.height / 2 - 1
+    })
+    const db = drawn?.getBoundingClientRect()
+    const pill = db ? { top: Math.round(db.top), left: Math.round(db.left), right: Math.round(db.right), h: Math.round(db.height * 10) / 10 } : null
+    controls.push({ label: label(el), w: Math.round(b.width), h: Math.round(b.height), inline, fill, choice, pill })
   }
   const backs = controls.filter(c => /^(back|go back|back to )/i.test(c.label))
 

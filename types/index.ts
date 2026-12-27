@@ -3681,6 +3681,27 @@ export type TeamSpot = {
 /** A player the +1 / team spot picker offers (Dec 5 2026): a friend or a search result. */
 export type PickerPlayer = Pick<Profile, 'id' | 'username' | 'first_name' | 'last_name' | 'avatar_url'> & { friend?: boolean }
 
+/** The player picker's state (`usePlayerPicker`, refactor 11/12 part 3e). */
+export type PlayerPickerModel = {
+  query: string
+  setQuery: (q: string) => void
+  /** A search is waiting or running. */
+  searching: boolean
+  /** Friends first, then search results; never anyone in `exclude`. */
+  rows: PickerPlayer[]
+}
+
+/** `PlayerPicker`'s props. */
+export type PlayerPickerProps = {
+  /** Players already in the game (and the viewer): not offered. */
+  exclude: ReadonlyArray<string | null | undefined>
+  onPick: (player: PickerPlayer) => void
+  /** Disables the rows while a pick saves. */
+  busy?: boolean
+  /** The picker's state, called once where it mounts (`usePlayerPicker`). */
+  usePlayerPicker: (exclude: ReadonlyArray<string | null | undefined>) => PlayerPickerModel
+}
+
 /** Which pass the pass picker has chosen. */
 export type PassChoice = 'individual' | 'team'
 

@@ -6,8 +6,8 @@ import { hitV } from '../utils/hitArea'
 import { useGoToSignIn } from '../hooks/useRequireSignIn'
 import { preloadAuthScreens } from '../lib/authPrefetch'
 
-/** 44-pt tap target around the 38-pt pill (#388). */
-const HIT = hitV(38)
+/** 44-pt tap target around the 40-pt pill (#388), as tall as Host beside it (#798). */
+const HIT = hitV(40)
 
 /** Top-right header action for guests; takes the place of the notifications bell. */
 export function SignInButton() {
