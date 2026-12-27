@@ -1,5 +1,6 @@
 What's new to try:
 
+- Running late? From two hours before a game, tap 5, 10, 15 or 30 minutes on the game page and the host hears about it. The roster shows it too, and Undo takes it back.
 - On iPhone, Publish stays above the keyboard while you type, and the share pop-up opens after you post a game.
 - Friends: cancelling a request you sent asks first, accepting says who you're now friends with, and answering one request no longer freezes the others.
 - Fixed: on a phone browser, the bottom menu stays away while you edit your profile.
@@ -32,5 +33,3 @@ What's new to try:
 - Games near you: the first time you open the app it asks for your location (only while the app is open) and shows games in the nearest city. Say no and it still picks a city for you. Pick a city yourself and it stays.
 
 Tell us if anything looks off: Profile > Help & feedback.
-- Tournament pages look like game pages now: a cover, the key facts at the top, when and where with directions, and once it's over, the podium and how your team did.
-- Every game says its day: Search, Games I played, Games I host and club pages group games under the day, like Events. Games that are over say who went instead of spots left.

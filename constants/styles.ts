@@ -1014,6 +1014,10 @@ export const shared = StyleSheet.create({
   evCardBody: { fontFamily: fonts.body, fontSize: font.size.md, color: colors.text },
   evCardMeta: { fontFamily: fonts.body, fontSize: font.size.md, color: colors.subtext },
   evCardMetaFull: { color: colors.error },
+  /** Running late (#800): the minute chips, and "Sent to Maya · Undo". */
+  runningLateChips: { flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm },
+  runningLateSent: { flexDirection: 'row', alignItems: 'center', flexWrap: 'wrap' },
+  runningLateUndo: { fontFamily: fonts.bodySemiBold, fontSize: font.size.md, color: colors.primaryText },
   evStatusPill: { alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: radius.full, backgroundColor: colors.success + '1A' },
   evStatusPillWait: { backgroundColor: colors.warning + '1A' },
   evStatusText: { fontFamily: fonts.bodySemiBold, fontSize: font.size.sm, color: colors.success },
@@ -1140,6 +1144,12 @@ export const shared = StyleSheet.create({
     backgroundColor: colors.error + '1A', borderWidth: 1, borderColor: colors.error + '40',
   },
   noShowBadgeText:        { fontSize: font.size.xs, fontWeight: font.weight.semibold, color: colors.error },
+  /** A player running late (#800): "10 min late" on their roster card, in the warning colour. */
+  lateBadge: {
+    alignSelf: 'flex-start', marginTop: 3, paddingHorizontal: 6, paddingVertical: 2, borderRadius: radius.full,
+    backgroundColor: colors.warning + '1A', borderWidth: 1, borderColor: colors.warning + '40',
+  },
+  lateBadgeText:          { fontSize: font.size.xs, fontWeight: font.weight.semibold, color: colors.warning },
   /** One-line note above the roster (host, during the no-show window). */
   rosterNote: {
     padding: spacing.sm, borderRadius: radius.md, borderWidth: 1, borderColor: colors.timeBorder,

@@ -101,7 +101,7 @@ describe('notification settings (Layout A)', () => {
     await flush()
     act(() => { fireEvent(view.getByTestId('notification-group-hosting'), 'valueChange', false) })
     const prefs = mockUpdates[0].patch.notification_prefs as { in_app: Record<string, boolean>; push: Record<string, boolean> }
-    expect(prefs.in_app).toEqual({ join_request: false, late_dropout: false, bring_item_uncovered: false, cohost_added: false })
+    expect(prefs.in_app).toEqual({ join_request: false, late_dropout: false, running_late: false, bring_item_uncovered: false, cohost_added: false })
     expect(prefs.push).toEqual(prefs.in_app)
   })
 

@@ -52,6 +52,8 @@ export type RosterCardContext = {
   /** Refunded in Squarespace and still in (#454). */
   refundedUserIds?: ReadonlySet<string>
   noShows: ReadonlySet<string>
+  /** Players running late (#800): user id → minutes, shown on their cards. */
+  lateMinutes?: ReadonlyMap<string, number>
 }
 
 export type TeamBoardProps = {

@@ -22,6 +22,7 @@ import { guestFullName } from '../../utils/guests'
 import { attendeesPaid, eventDateMs, noShowUserIds, noShowWindow } from '../../hooks/event/derive'
 import { eventScrollKey } from '../../utils/scrollMemory'
 import { savedTeams } from '../../utils/courtQueue'
+import { lateMinutesByUser } from '../../hooks/event/rules'
 import { cityTime } from '../../utils/cityTime'
 import { rosterTwoColumns } from '../../utils/rosterColumns'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
@@ -115,6 +116,8 @@ export function PeopleTab({
     paidUserIds: payments?.paidUserIds,
     refundedUserIds: payments?.refundedUserIds,
     noShows,
+    // Running late (#800): everyone on the page sees who said so, until 30 min after they said they'd come.
+    lateMinutes: lateMinutesByUser(data.roster.attendingRows, eventDateMs(event.event_date), Date.now()),
   }
 
   return (

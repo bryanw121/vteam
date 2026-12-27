@@ -132,6 +132,18 @@ export const NO_SHOW_MARK_SUBTITLE = (until: string) => `No points for this game
 export const NO_SHOW_UNDO_SUBTITLE = (until: string) => `They get points with everyone else at ${until}.`
 /** Badge on a flagged roster card. A non-breaking hyphen: the card's text column is narrow on phones. */
 export const NO_SHOW_BADGE = 'No\u2011show'
+
+/** Running late (#800): the game page's card and the roster badge. */
+export const RUNNING_LATE_COPY = {
+  title: 'Running late?',
+  prompt: (host: string) => `Tell ${host} so they can plan the first teams.`,
+  minutes: (n: number) => `${n} min`,
+  sent: (host: string) => `Sent to ${host}`,
+  undo: 'Undo',
+  badge: (n: number) => `${n} min late`,
+  badgeLabel: (n: number) => `Running ${n} minutes late`,
+  failed: "Couldn't tell the host",
+} as const
 /** One line above the roster for hosts during the window. */
 export const NO_SHOW_HOST_NOTE = (flagged: number, pointsAt: string) =>
   flagged === 0

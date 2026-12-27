@@ -17,6 +17,7 @@ export const NOTIFICATION_TYPE_LABELS: Record<NotificationPrefType, string> = {
   request_denied: 'Request denied',
   event_reminder: 'Game reminders',
   late_dropout: 'Late dropouts (hosts)',
+  running_late: 'Players running late (hosts)',
   bring_item_uncovered: 'Gear still needed (hosts)',
   new_game: 'New game posted',
   club_poll: 'Club polls',

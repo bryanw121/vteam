@@ -25,6 +25,7 @@ export const NOTIFICATION_ICONS: Record<NotificationType, { icon: IconName; tone
   friend_accepted: { icon: 'people-outline', tone: 'cool' },
   event_reminder: { icon: 'alarm-outline', tone: 'cool' },
   late_dropout: { icon: 'log-out-outline', tone: 'warning' },
+  running_late: { icon: 'time-outline', tone: 'warning' },
   bring_item_uncovered: { icon: 'basket-outline', tone: 'warning' },
   new_game: { icon: 'add-circle-outline', tone: 'primary' },
   club_poll: { icon: 'stats-chart-outline', tone: 'primary' },

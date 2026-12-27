@@ -14,6 +14,7 @@ import { friendsGoingFromAttendees } from '../../utils/friends'
 import { PaidToggle } from './PaidToggle'
 import { PayToJoinPanel } from './PayToJoinPanel'
 import { TeamPassCard } from './TeamPassCard'
+import { RunningLateCard } from './RunningLateCard'
 import { isTournamentEvent } from '../../utils/leaveConsequences'
 import { Button } from '../Button'
 import { NO_SHOW_MESSAGE_HOST, NO_SHOW_PLAYER_BODY, NO_SHOW_PLAYER_TITLE } from '../../constants/copy'
@@ -29,7 +30,7 @@ import { useRequireSignIn } from '../../hooks/useRequireSignIn'
 import { shared, theme } from '../../constants'
 import { venueByName } from '../../constants/feedRegions'
 import type { EventWithDetails, Profile, AttendanceStatus } from '../../types'
-import type { EventData, EventPaymentsApi, PayToJoinApi } from '../../types'
+import type { EventData, EventPaymentsApi, PayToJoinApi, RunningLateModel } from '../../types'
 import { profileDisplayName, formatPriceAmount, isSurface } from '../../utils'
 import { toast } from '../../lib/toast'
 import { deviceTimeZone } from '../../utils/dateFormat'
@@ -105,6 +106,8 @@ type Props = {
   onOpenPeople: () => void
   /** Pay to join with Squarespace (#448): the game's product and the viewer's hold. */
   pay?: PayToJoinApi | null
+  /** "Running late?" (#800), shown to a player who is going near the start; null otherwise. */
+  runningLate?: RunningLateModel | null
 }
 
 export function DetailsTab({
@@ -125,6 +128,7 @@ export function DetailsTab({
   recap = null,
   onOpenPeople,
   pay = null,
+  runningLate = null,
 }: Props) {
   // A game paid on Squarespace marks players paid itself: no Venmo button, no "I've paid" switch.
   const squarespace = !!pay?.link
@@ -177,6 +181,9 @@ export function DetailsTab({
       {/* ── The facts as coloured chips, then When / Where, who's in and the host's note (Party invite) ── */}
       {/* A held spot is the most urgent thing on the page: it goes first */}
       {showPay && payUrgent && payCard}
+
+      {/* Running late (#800): near the start, the most useful thing for a player on the way */}
+      {runningLate && <RunningLateCard model={runningLate} />}
 
       <EventFactChips event={event} />
       <EventWhenWhere

@@ -7,7 +7,7 @@ import { REFUND_COPY } from '../../../constants/payCopy'
 import { Text } from '../../ui/Text'
 import { ProfileAvatar } from '../../ProfileAvatar'
 import { shared, theme, teamColor as colorOfTeam, teamTint } from '../../../constants'
-import { NO_SHOW_BADGE } from '../../../constants/copy'
+import { NO_SHOW_BADGE, RUNNING_LATE_COPY } from '../../../constants/copy'
 import { profileAvatarSmallUri, profileDisplayName, hostRosterSkillAndPositionsLine } from '../../../utils'
 import { guestFullName, guestInitials, guestShortName } from '../../../utils/guests'
 import { profilePrefetchProps } from '../../../hooks/useUserProfile'
@@ -114,6 +114,7 @@ export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: Rost
   const noShow = ctx.noShows.has(profile.id)
   const paid = ctx.paidUserIds ? ctx.paidUserIds.has(profile.id) : false
   const refunded = !!ctx.refundedUserIds?.has(profile.id)
+  const late = ctx.lateMinutes?.get(profile.id) ?? null
   const card = (
     <RosterCardShell
       {...dragProps(ctx, profile.id)}
@@ -127,6 +128,11 @@ export function PlayerRosterCell({ profile, ctx }: { profile: Profile; ctx: Rost
           {noShow && (
             <View testID="roster-no-show-badge" accessibilityLabel="Marked as a no-show" style={shared.noShowBadge}>
               <Text style={shared.noShowBadgeText} numberOfLines={1}>{NO_SHOW_BADGE}</Text>
+            </View>
+          )}
+          {late !== null && (
+            <View testID="roster-late-badge" accessibilityLabel={RUNNING_LATE_COPY.badgeLabel(late)} style={shared.lateBadge}>
+              <Text style={shared.lateBadgeText}>{RUNNING_LATE_COPY.badge(late)}</Text>
             </View>
           )}
           {paid && (
