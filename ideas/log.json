@@ -1531,23 +1531,26 @@
     "n": 1,
     "title": "Paired buttons are one height: Cancel and Delete, Stay in and Leave game",
     "bucket": "end-user-experience",
-    "status": "proposed",
-    "summary": "Secondary Button is 52 pt (1 pt border on the same padding), primary/danger 50: every confirm and two-choice sheet misses by 2 pt. Same box model for every variant, a unit test on shared styles and a button-pair-height UI consistency rule."
+    "status": "approved",
+    "summary": "Secondary Button is 52 pt (1 pt border on the same padding), primary/danger 50: every confirm and two-choice sheet misses by 2 pt. Same box model for every variant, a unit test on shared styles and a button-pair-height UI consistency rule.",
+    "issue": 798
   },
   {
     "date": "2026-12-27",
     "n": 2,
     "title": "Every bottom button is tapped with the keyboard up, on iPhone and Android",
     "bucket": "testing",
-    "status": "proposed",
-    "summary": "After #796: a jest scan for forms with a field above a bottom button (must use KeyboardSpace footer or BottomSheet and be in KEYBOARD_FLOWS) and a phone flow typing then tapping New tournament Publish, welcome Next and a team spot Save with the keyboard up."
+    "status": "approved",
+    "summary": "After #796: a jest scan for forms with a field above a bottom button (must use KeyboardSpace footer or BottomSheet and be in KEYBOARD_FLOWS) and a phone flow typing then tapping New tournament Publish, welcome Next and a team spot Save with the keyboard up.",
+    "issue": 799
   },
   {
     "date": "2026-12-27",
     "n": 3,
     "title": "Running late: tell the host in one tap",
     "bucket": "new-feature",
-    "status": "proposed",
-    "summary": "From 2 h before to 30 min after start, going players pick 5/10/15/30 min; host and co-hosts get one grouped push and a 'N min late' chip on the roster. event_attendees.late_minutes/late_at + set_running_late RPC."
+    "status": "approved",
+    "summary": "From 2 h before to 30 min after start, going players pick 5/10/15/30 min; host and co-hosts get one grouped push and a 'N min late' chip on the roster. event_attendees.late_minutes/late_at + set_running_late RPC.",
+    "issue": 800
   }
 ]
