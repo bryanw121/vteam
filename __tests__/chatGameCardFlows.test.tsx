@@ -32,6 +32,7 @@ jest.mock('../lib/attendance', () => ({ applySelf: jest.fn(), selfStatusOf: (r: 
 jest.mock('../lib/toast', () => ({ toast: { show: jest.fn(), error: jest.fn() } }))
 
 import { ChatGameCard } from '../components/chat/ChatGameCard'
+import { useChatGameCard } from '../hooks/chat/useChatGameCard'
 import { __resetQueryCache } from '../lib/query'
 
 const DAY = 86_400_000
@@ -54,7 +55,7 @@ const game = (over: Partial<ChatGameEvent> = {}): ChatGameEvent => ({
 
 /** The card as `MessageBubble` draws it. */
 function Card(props: { eventId?: string; fallbackText?: string | null }) {
-  return <ChatGameCard eventId={props.eventId ?? 'g1'} fallbackText={props.fallbackText ?? null} />
+  return <ChatGameCard eventId={props.eventId ?? 'g1'} fallbackText={props.fallbackText ?? null} useChatGameCard={useChatGameCard} />
 }
 
 beforeEach(() => {

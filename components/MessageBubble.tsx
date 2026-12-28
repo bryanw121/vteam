@@ -5,7 +5,7 @@ import Ionicons from '@expo/vector-icons/Ionicons'
 import { theme } from '../constants/theme'
 import { AnchorOptionsMenu } from './AnchorOptionsMenu'
 import type { AnchorMenuOption, AnchorRect } from '../types'
-import type { MessageWithDetails } from '../types'
+import type { ChatGameCardProps, MessageWithDetails } from '../types'
 import { profileAvatarSmallUri } from '../utils'
 import { useChatImageUrl } from '../hooks/useChatImageUrl'
 import type { ViewInstance } from 'react-native'
@@ -44,6 +44,8 @@ type Props = {
   onImagePress?: (url: string) => void
   /** Own message whose send failed (`_failed`): tapping the bubble retries it. */
   onRetryPress?: (message: MessageWithDetails) => void
+  /** A game sent in chat: its card's view-model, handed in by the chat screen (`useChatGameCard`). */
+  useChatGameCard: ChatGameCardProps['useChatGameCard']
 }
 
 function displayName(p: { first_name: string | null; last_name: string | null; username: string } | null) {
@@ -64,6 +66,7 @@ export function MessageBubble({
   onReplyPress,
   onImagePress,
   onRetryPress,
+  useChatGameCard,
 }: Props) {
   const peerKebabWrapRef = useRef<ViewInstance>(null)
   const [peerMenuVisible, setPeerMenuVisible] = useState(false)
@@ -209,7 +212,7 @@ export function MessageBubble({
             </Text>
           ) : (
             <>
-              {hasGame && <ChatGameCard eventId={message.event_id!} fallbackText={message.content} />}
+              {hasGame && <ChatGameCard eventId={message.event_id!} fallbackText={message.content} useChatGameCard={useChatGameCard} />}
               {hasImage && (
                 <Pressable onPress={() => { if (imageUri) onImagePress?.(imageUri) }} disabled={!imageUri}>
                   <Image

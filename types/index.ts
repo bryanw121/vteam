@@ -3977,6 +3977,29 @@ export type ChatGameEvent = Pick<
   my_status: 'attending' | 'waitlisted' | 'requested' | null
 }
 
+/** The game card in chat, as `useChatGameCard` gives it (refactor 11/12 part 3f). */
+export type ChatGameCardModel = {
+  game: ChatGameEvent | null
+  isLoading: boolean
+  /** The one button the card offers; null until the game is read. */
+  action: ChatGameAction | null
+  /** Join waits for a connection. */
+  waits: boolean
+  joining: boolean
+  /** Opens the game page, tracking the tap by `label`. */
+  open: (label: string) => void
+  /** The card's button: Join (a guest signs in first), or open the game. */
+  onButton: () => void
+}
+
+/** The game card's props: the message's game, and the view-model the chat screen hands in. */
+export type ChatGameCardProps = {
+  eventId: string
+  /** The message's text: shown if the game is gone. */
+  fallbackText: string | null
+  useChatGameCard: (eventId: string) => ChatGameCardModel
+}
+
 /** A read of `CHAT_GAME_SELECT`: the card's game before its count and the viewer's place are added. */
 export type ChatGameRow = Omit<ChatGameEvent, 'attending' | 'my_status'> & { event_attendees_attending: { count: number }[] | null }
 

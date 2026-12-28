@@ -81,7 +81,6 @@ const COMPONENTS_WITH_DATA: string[] = [
   'components/PushAskSheet.tsx',
   'components/WebStackContentTransition.tsx',
   'components/auth/AuthScreen.tsx',
-  'components/chat/ChatGameCard.tsx',
   'components/club/ClubListParts.tsx',
   'components/event/CohostsDialog.tsx',
   'components/event/DetailsTab.tsx',

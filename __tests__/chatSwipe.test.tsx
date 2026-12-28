@@ -5,7 +5,10 @@ import { claimsTimeSwipe, revealOffset, SWIPE_REVEAL } from '../utils/chatSwipe'
 import { ChatRevealContext } from '../hooks/chat/useChatSwipe'
 import { MessageBubble } from '../components/MessageBubble'
 import { cityTime } from '../utils/cityTime'
-import type { MessageWithDetails } from '../types'
+import type { ChatGameCardProps, MessageWithDetails } from '../types'
+
+/** These messages carry no game, so the card's view-model is never called. */
+const noCard: ChatGameCardProps['useChatGameCard'] = () => { throw new Error('no game in these messages') }
 
 describe('swipe left for message times', () => {
   it('claims only a clearly sideways move to the left', () => {
@@ -32,7 +35,7 @@ const msg: MessageWithDetails = {
 const bubble = (
   <MessageBubble
     message={msg} isOwn showAvatar={false}
-    onLongPress={() => {}} onReplyPress={() => {}} onImagePress={() => {}} onRetryPress={() => {}}
+    onLongPress={() => {}} onReplyPress={() => {}} onImagePress={() => {}} onRetryPress={() => {}} useChatGameCard={noCard}
   />
 )
 
@@ -74,7 +77,7 @@ describe('MessageBubble width (Messenger-like)', () => {
 
   it('puts the other person\'s picture beside the last message of a run in a DM, and keeps the space on the others', () => {
     const them = { ...msg, sender_id: 'them' }
-    const props = { onLongPress: () => {}, onReplyPress: () => {}, onImagePress: () => {}, onRetryPress: () => {} }
+    const props = { onLongPress: () => {}, onReplyPress: () => {}, onImagePress: () => {}, onRetryPress: () => {}, useChatGameCard: noCard }
     const shown = render(<MessageBubble message={them} isOwn={false} showAvatar={false} peerAvatar="show" {...props} />).toJSON()
     expect(widths(shown).length).toBeGreaterThan(1) // the column and the round picture
     const spaced = render(<MessageBubble message={them} isOwn={false} showAvatar={false} peerAvatar="space" {...props} />).toJSON()
@@ -85,7 +88,7 @@ describe('MessageBubble width (Messenger-like)', () => {
     const { toJSON } = render(
       <MessageBubble
         message={{ ...msg, sender_id: 'them' }} isOwn={false} showAvatar
-        onLongPress={() => {}} onReplyPress={() => {}} onImagePress={() => {}} onRetryPress={() => {}}
+        onLongPress={() => {}} onReplyPress={() => {}} onImagePress={() => {}} onRetryPress={() => {}} useChatGameCard={noCard}
       />,
     )
     expect(widths(toJSON()).length).toBeGreaterThan(0)
