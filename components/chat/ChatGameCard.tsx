@@ -1,69 +1,36 @@
 import React from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import { useRouter } from 'expo-router'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text } from '../ui/Text'
 import { TimePill } from '../ui/TimePill'
 import { theme, SURFACE_LABELS } from '../../constants'
 import { APP_NAME, NEEDS_CONNECTION_COPY } from '../../constants/copy'
-import { routes } from '../../utils/routes'
 import { cityDate, cityTime } from '../../utils/cityTime'
 import { parseEventDate } from '../../utils/eventDate'
-import { chatGameAction, chatGameSpots } from '../../utils/chatGame'
-import { useChatGame } from '../../hooks/chat/useChatGame'
-import { useNeedsConnection } from '../../hooks/useNeedsConnection'
-import { useRequireSignIn } from '../../hooks/useRequireSignIn'
-import { track } from '../../lib/analytics'
-import { ANALYTICS_EVENTS } from '../../constants/analytics'
-import { useSession } from '../../contexts/session'
-import type { Surface } from '../../types'
-import { openPage } from '../../lib/openPage'
-
-type Props = {
-  eventId: string
-  /** The message's text: shown if the game is gone. */
-  fallbackText: string | null
-}
+import { chatGameSpots } from '../../utils/chatGame'
+import type { ChatGameCardProps, Surface } from '../../types'
 
 const WIDTH = 264
 
 /**
  * A game sent in chat (Dec 8 2026): the cover, when, where, how full, and one button. Join signs
  * the reader up from the chat when the game is free and open; anything else opens the game page.
+ * Display only: the game and the taps come from `useChatGameCard`, which the chat screen hands in
+ * and the card calls once per message.
  */
-export function ChatGameCard({ eventId, fallbackText }: Props) {
-  const router = useRouter()
-  const { userId } = useSession()
-  const requireSignIn = useRequireSignIn()
-  const offline = useNeedsConnection()
-  const { game, isLoading, join, joining } = useChatGame(eventId)
+export function ChatGameCard({ eventId, fallbackText, useChatGameCard }: ChatGameCardProps) {
+  const { game, isLoading, action, waits, joining, open, onButton } = useChatGameCard(eventId)
 
-  if (!game) {
+  if (!game || !action) {
     if (isLoading) return <View style={[styles.card, styles.loading]} testID="chat-game-loading" accessibilityLabel="Loading game" />
     return <Text style={styles.gone}>{fallbackText ? `${fallbackText}\n` : ''}This game was removed.</Text>
   }
 
-  const action = chatGameAction(game, userId)
-  const waits = offline && action.kind === 'join'
   const start = parseEventDate(game.event_date)
   const when = `${cityDate(start)} · ${cityTime(start)}`
   const surface = game.surface ? SURFACE_LABELS[game.surface as Surface] : null
   const full = game.max_attendees ? Math.min(1, game.attending / game.max_attendees) : 0
   const dimmed = action.kind === 'cancelled' || action.kind === 'over'
-
-  function open(label: string) {
-    track(ANALYTICS_EVENTS.chatGameOpened, { label })
-    openPage(router, routes.event(eventId))
-  }
-
-  function onButton() {
-    if (action.kind === 'join') {
-      if (!requireSignIn()) return
-      void join()
-      return
-    }
-    open(action.label)
-  }
 
   const quiet = action.kind === 'going' || action.kind === 'waitlisted' || action.kind === 'requested' || action.kind === 'cancelled'
 

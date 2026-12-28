@@ -18,6 +18,7 @@ import { useSilencedUsers } from '../../../hooks/useSilencedUsers'
 import { useChatComposer } from '../../../hooks/chat/useChatComposer'
 import { useClubMentionables } from '../../../hooks/chat/useClubMentionables'
 import { useBadWordPrompt } from '../../../hooks/chat/useBadWordPrompt'
+import { useChatGameCard } from '../../../hooks/chat/useChatGameCard'
 import { AnchorOptionsMenu } from '../../../components/AnchorOptionsMenu'
 import { MessageBubble } from '../../../components/MessageBubble'
 import { lastOfRuns, timeHeaders } from '../../../utils/chatTimeline'
@@ -178,6 +179,7 @@ export default function ChatRoomScreen() {
         onReplyPress={msg => setReplyTo(msg)}
         onImagePress={setViewingImage}
         onRetryPress={offline ? undefined : msg => void retryMessage(msg.id)}
+        useChatGameCard={useChatGameCard}
       />
     )
     if (!header) return bubble
