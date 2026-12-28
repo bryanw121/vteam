@@ -1,8 +1,12 @@
 {
-  "last_sha": "749eb7eebb894651740001287e3f8a5a26c837b9",
-  "date": "2026-12-27",
+  "last_sha": "2cca23f9c2ab7d24a7e0fe608eb0b2152aa88d08",
+  "date": "2026-12-28",
   "findings": [
-    "All 17 scheduled checks: Stability full red once on Dec 26 (profile-edit-link mobile 11267 px), green again Dec 27 on 749eb7e",
+    "All 17 scheduled checks green (streaks Dec 27); Mobile browsers red Dec 28 only because no Mac runner was given to Safari (5th time since Dec 17; Dec 18 idea 3)",
+    "Sentry VCLUB-W/X back after #805 (Dec 28 10:36 UTC, Chrome 158 Mac, Houston place page): a browser refusing @font-face/@keyframes loses every icon (Events 67 -> 0) (Dec 28 idea 1)",
+    "UX/UI: 75 outlined cards, all on the 8 admin Metrics screens (Dec 28 idea 2)",
+    "UX/UI: 7 switches drawn 40x20 on 5 screens (Dec 6 idea 5)",
+    "Profile: 7 reads wait one round trip for the profile row (1.41 s vs 0.35 s at a 1 s server) (Dec 28 idea 3)",
     "UX/UI: secondary Button 52 pt vs primary/danger 50 pt; every Cancel/Delete, Stay in/Leave game, Not now/Join pair misses by 2 pt (14 sheet/dialog screens; Dec 27 idea 1)",
     "Phone web: Edit profile's hidden tab bar comes back on any window scroll (Events label y 905 -> 795; useHidingTabBar scroll listener ignores the screen's hide; Dec 26 idea 1)",
     "UX/UI: Friends cancels a sent request on one tap (profile asks), says 'Friend added' (profile: 'You and X are now friends'), greys every row while one saves (Dec 26 idea 2)",

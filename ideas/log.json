@@ -1552,5 +1552,29 @@
     "status": "approved",
     "summary": "From 2 h before to 30 min after start, going players pick 5/10/15/30 min; host and co-hosts get one grouped push and a 'N min late' chip on the roster. event_attendees.late_minutes/late_at + set_running_late RPC.",
     "issue": 800
+  },
+  {
+    "date": "2026-12-28",
+    "n": 1,
+    "title": "A browser that refuses a style rule still shows every icon",
+    "bucket": "bug-fix",
+    "status": "proposed",
+    "summary": "VCLUB-W/X came back after #805 (Dec 28, Chrome 158 Mac, Houston place page): insertRule refuses Ionicons' @font-face and reanimated's @keyframes; expo-font and reanimated don't catch it, so every icon disappears (Events 67 -> 0, game 44 -> 0, Back and the menu blank). A web-only insertRule fallback that appends the rule as text, Ionicons' @font-face in +html.tsx, one tagged Sentry event per visit, and a browser flow that refuses the rules."
+  },
+  {
+    "date": "2026-12-28",
+    "n": 2,
+    "title": "Admin Metrics on the app's cards: the last 75 outlined cards go",
+    "bucket": "refactor",
+    "status": "proposed",
+    "summary": "Check 4: all 75 card-outline findings are on the 8 admin Metrics screens (metricsStyles.card, MetricsTabs bar). Spread shared.card there, baseline card-outline 75 -> 0, so the rule has no exceptions left."
+  },
+  {
+    "date": "2026-12-28",
+    "n": 3,
+    "title": "Profile in one round trip: friends, trophies and credits start with the profile",
+    "bucket": "latency",
+    "status": "proposed",
+    "summary": "At a 1 s server 7 Profile reads start at 1.41-1.47 s, after the profile row, because MyProfileBody mounts only once me.profile exists. Lift useFriends, useSilencedUsers, useUserTrophies, useMyCredits into MyProfileSignedIn (userId from the session): 5 reads start with the first wave, one round trip sooner; a startup-budget check fails on two waves."
   }
 ]
