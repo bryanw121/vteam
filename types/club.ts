@@ -26,6 +26,19 @@ export type ClubMembershipOptions = {
   listClub?: ClubListItem
 }
 
+/** One Clubs tab row's Join (`hooks/club/useClubRow`). */
+export type ClubRowModel = {
+  /** Join waits for a connection. */
+  offline: boolean
+  /** This row's join is saving. */
+  joining: boolean
+  /** A guest is asked to sign in; anyone else joins. */
+  onJoin: () => void
+}
+
+/** `useClubRow`, handed to the row by the screen so the row imports no data hook. */
+export type ClubRowHook = (club: ClubListItem, userId: string | null, listKey: string) => ClubRowModel
+
 export type ClubHeroProps = {
   club: ClubWithDetails
   coverUri: string | null

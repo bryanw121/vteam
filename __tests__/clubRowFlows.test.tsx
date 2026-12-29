@@ -26,6 +26,7 @@ jest.mock('../hooks/club/api', () => ({
 }))
 
 import { ClubRow } from '../components/club/ClubListParts'
+import { useClubRow } from '../hooks/club/useClubRow'
 import { __resetQueryCache, getQueryData, queryKey, setQueryData } from '../lib/query'
 
 const club = (id: string, name: string, members: number): ClubListItem => ({
@@ -42,7 +43,7 @@ function Rows({ clubs, onOpen, member = false, owner = false }: { clubs: ClubLis
   return (
     <>
       {clubs.map(c => (
-        <ClubRow key={c.id} club={c} userId={mockUserId} listKey={LIST} isMember={member} isOwner={owner} onPress={() => onOpen?.(c.id)} />
+        <ClubRow key={c.id} club={c} userId={mockUserId} listKey={LIST} isMember={member} isOwner={owner} onPress={() => onOpen?.(c.id)} useClubRow={useClubRow} />
       ))}
     </>
   )
