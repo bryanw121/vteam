@@ -113,6 +113,6 @@ The ideation task updates this table when it opens or merges a PR. `next` is the
 | 11f | done (part 3d: `FriendButton`; the screen hands in `useFriendButton`, called once per button, so each row keeps its own pending state: the pattern for the per-row ones below) | #790 |
 | 11g | done (part 3e: `PlayerPicker`; the screen hands in `usePlayerPicker`, called where the picker mounts, so friends are still read only when it opens) | #797 |
 | 11h | done (part 3f: `ChatGameCard`; the chat screen hands in `useChatGameCard` through `MessageBubble`, called once per message) | #806 |
-| 11i | in review (part 3g: `ClubRow` in `ClubListParts`; the Clubs tab hands in `useClubRow`, called once per row) | #807 |
+| 11i | done (part 3g: `ClubRow` in `ClubListParts`; the Clubs tab hands in `useClubRow`, called once per row) | #807 |
 | 11j | next. The rest that hold a flow: `SendGameSheet` (in its own web chunk: its hook must stay inside that chunk, not move to `__common`), `ClubPostCard` | |
 | 12 | todo | |
