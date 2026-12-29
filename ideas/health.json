@@ -1,8 +1,8 @@
 {
-  "last_sha": "2cca23f9c2ab7d24a7e0fe608eb0b2152aa88d08",
-  "date": "2026-12-28",
+  "last_sha": "811434ad07527976d1d8551c7e73f05db2badb37",
+  "date": "2026-12-29",
   "findings": [
-    "All 17 scheduled checks green (streaks Dec 27); Mobile browsers red Dec 28 only because no Mac runner was given to Safari (5th time since Dec 17; Dec 18 idea 3)",
+    "Stability: Same build, same pictures red 2 of 4 nights: profile-edit-link (phone) 11,267 px Dec 26 and Dec 28, admin-metrics-live (desktop) 172 px Dec 28; not reproduced in 12 local captures (Dec 29 idea 1)",
     "Sentry VCLUB-W/X back after #805 (Dec 28 10:36 UTC, Chrome 158 Mac, Houston place page): a browser refusing @font-face/@keyframes loses every icon (Events 67 -> 0) (Dec 28 idea 1)",
     "UX/UI: 75 outlined cards, all on the 8 admin Metrics screens (Dec 28 idea 2)",
     "UX/UI: 7 switches drawn 40x20 on 5 screens (Dec 6 idea 5)",

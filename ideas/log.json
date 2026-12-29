@@ -1576,5 +1576,29 @@
     "bucket": "latency",
     "status": "proposed",
     "summary": "At a 1 s server 7 Profile reads start at 1.41-1.47 s, after the profile row, because MyProfileBody mounts only once me.profile exists. Lift useFriends, useSilencedUsers, useUserTrophies, useMyCredits into MyProfileSignedIn (userId from the session): 5 reads start with the first wave, one round trip sooner; a startup-budget check fails on two waves."
+  },
+  {
+    "date": "2026-12-29",
+    "n": 1,
+    "title": "A red \"same pictures\" night says what moved",
+    "bucket": "testing",
+    "status": "proposed",
+    "summary": "Same build, same pictures red 2 of 4 nights on profile-edit-link (11,267 px) and once on admin-metrics-live (172 px) with no clue in the log; not reproduced in 12 local captures. repeat-flow prints the changed box, the elements under it and what differs, captures twice more to say timed or random, and writes a crop to the job summary; still fails."
+  },
+  {
+    "date": "2026-12-29",
+    "n": 2,
+    "title": "Finish the refactor plan honestly: 29 files still call Supabase, 39 components still hold data",
+    "bucket": "refactor",
+    "status": "proposed",
+    "summary": "layers.test.ts lists 29 Supabase importers (72 calls; host/payments 21, tournament create 9, account/admin/sign-in/startup 42) that no plan row covers, and 40 components with data where row 11 says 17. Add rows 13-15 and split row 11 into 11j-11q so the plan ends with both lists empty and a hard rule."
+  },
+  {
+    "date": "2026-12-29",
+    "n": 3,
+    "title": "Levels from the people you played with",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "Playtomic-style peer level feedback: an optional Higher/About right/Lower card under Give cheers for up to 3 players; profile shows '<level> backed by N players' at 5+ answers mostly right or higher; a private nudge to raise your level; Lower never shown. level_checks table with no read policy, three SECURITY DEFINER RPCs."
   }
 ]
