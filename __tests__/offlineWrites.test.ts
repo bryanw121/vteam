@@ -13,6 +13,8 @@ const GATED_IN: Record<string, string> = {
   'app/(app)/_layout.tsx': 'components/chat/ChatInbox.tsx',
   'app/(app)/(tabs)/(main)/chat.tsx': 'components/chat/ChatInbox.tsx',
   'app/(app)/host.tsx': 'components/host/HostSubmitButton.tsx',
+  // The Clubs tab hands each row useClubRow, whose `offline` disables the row's Join (refactor 11/12 part 3g).
+  'app/(app)/(tabs)/(main)/clubs.tsx': 'hooks/club/useClubRow.ts',
   'components/tournament/create/TournamentWizard.tsx': 'components/tournament/create/SaveButtons.tsx',
   'app/(app)/(tabs)/settings/metrics/index.tsx': 'components/metrics/ReportsPanel.tsx',
   'app/(app)/(tabs)/(main)/profile/index.tsx': 'components/profile/EditProfileForm.tsx',
