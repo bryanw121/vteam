@@ -5,10 +5,7 @@ import { Text, useWrappingRow } from '../ui/Text'
 import { Spinner } from '../ui/Spinner'
 import { theme } from '../../constants'
 import { resolveClubAvatarUri } from '../../utils'
-import { useRequireSignIn } from '../../hooks/useRequireSignIn'
-import { useNeedsConnection } from '../../hooks/useNeedsConnection'
-import { useClubMembership } from '../../hooks/club/useClubMembership'
-import type { ClubListItem, MajorCity } from '../../types'
+import type { ClubListItem, ClubRowHook, MajorCity } from '../../types'
 import { ClubPaint } from './ClubPaint'
 import { clubStyleOf } from '../../utils/clubStyle'
 
@@ -92,14 +89,14 @@ type RowProps = {
   isMember: boolean
   isOwner: boolean
   onPress: () => void
+  /** The row's Join: `useClubRow` (hooks/club/useClubRow), called once per row so each row waits on its own join. */
+  useClubRow: ClubRowHook
 }
 
 /** A club to find or join: tile, name, size and city, and Join (or Joined). */
-export function ClubRow({ club, userId, listKey, isMember, isOwner, onPress }: RowProps) {
-  const requireSignIn = useRequireSignIn()
-  const offline = useNeedsConnection()
+export function ClubRow({ club, userId, listKey, isMember, isOwner, onPress, useClubRow }: RowProps) {
   // One mutation per row, so joining two clubs in a row never drops the second tap (#305).
-  const join = useClubMembership(club.id, { listKey, listClub: club })
+  const { offline, joining, onJoin } = useClubRow(club, userId, listKey)
   const count = memberCount(club)
   const city = resolvedMajorCity(club)?.display_name
   // Join drops under the club when big text leaves no room beside it (#605).
@@ -129,16 +126,15 @@ export function ClubRow({ club, userId, listKey, isMember, isOwner, onPress }: R
         <Pressable
           onPress={e => {
             e.stopPropagation?.()
-            if (!userId) { requireSignIn(); return }
-            void join.mutate('join')
+            onJoin()
           }}
-          disabled={join.isPending || offline}
+          disabled={joining || offline}
           accessibilityRole="button"
           accessibilityLabel={`Join ${club.name}`}
           hitSlop={4}
-          style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.join, hovered && styles.joinHover, (join.isPending || offline) && { opacity: 0.6 }]}
+          style={({ hovered }: { pressed: boolean; hovered?: boolean }) => [styles.join, hovered && styles.joinHover, (joining || offline) && { opacity: 0.6 }]}
         >
-          {join.isPending ? <Spinner size="small" color={theme.colors.primaryText} /> : <Text style={styles.joinText}>Join</Text>}
+          {joining ? <Spinner size="small" color={theme.colors.primaryText} /> : <Text style={styles.joinText}>Join</Text>}
         </Pressable>
       )}
     </Pressable>

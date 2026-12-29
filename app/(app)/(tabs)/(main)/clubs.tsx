@@ -23,6 +23,7 @@ import { useUrlParam } from '../../../../hooks/useUrlParam'
 import { VIEW } from '../../../../utils/urlViews'
 import type { ClubListItem } from '../../../../types'
 import { ClubRow, ClubTile, memberCount, resolvedMajorCity } from '../../../../components/club/ClubListParts'
+import { useClubRow } from '../../../../hooks/club/useClubRow'
 import { useFeedCity } from '../../../../hooks/useFeedCity'
 import { openPage } from '../../../../lib/openPage'
 
@@ -232,6 +233,7 @@ export default function ClubsScreen() {
                   isOwner={isOwner(club)}
                   isMember={isMember(club)}
                   onPress={() => openPage(router, routes.club(club.id))}
+                  useClubRow={useClubRow}
                 />
               </View>
             ))}
@@ -265,6 +267,7 @@ export default function ClubsScreen() {
                   isOwner={isOwner(club)}
                   isMember={isMember(club)}
                   onPress={() => openPage(router, routes.club(club.id))}
+                  useClubRow={useClubRow}
                 />
               </View>
             )}
