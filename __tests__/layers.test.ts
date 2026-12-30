@@ -70,7 +70,6 @@ const SUPABASE_IMPORTERS: string[] = [
 const COMPONENTS_WITH_DATA: string[] = [
   'components/AppBadgeSync.tsx',
   'components/BadgeIcon.tsx',
-  'components/ClubPostCard.tsx',
   'components/CreateMenuList.tsx',
   'components/ErrorFallback.tsx',
   'components/EventCard.tsx',

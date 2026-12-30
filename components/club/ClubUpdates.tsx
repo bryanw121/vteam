@@ -13,7 +13,7 @@ const LINK_HIT = hitV(15)
 const HIT = { top: 12, bottom: 12, left: 12, right: 12 }
 
 /** "Club updates" (members only): owners post and start polls (#175); everyone reads, likes and comments. */
-export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, member, owner, memberName, onChanged, clubName = null, createPoll, creatingPoll }: ClubUpdatesProps) {
+export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, member, owner, memberName, onChanged, clubName = null, createPoll, creatingPoll, useClubPostCard, useClubPostComposer }: ClubUpdatesProps) {
   const [composer, setComposer] = useState<'post' | 'poll' | null>(null)
   return (
     <>
@@ -54,12 +54,13 @@ export function ClubUpdates({ clubId, posts, likedPostIds, loading, userId, memb
               memberName={memberName}
               clubName={clubName}
               onDataChanged={onChanged}
+              useClubPostCard={useClubPostCard}
             />
           ))}
         </View>
       )}
       <PollComposerSheet visible={composer === 'poll'} clubId={clubId} onClose={() => setComposer(null)} onCreated={onChanged} createPoll={createPoll} creating={creatingPoll} />
-      <ClubPostComposerModal visible={composer === 'post'} clubId={clubId} onClose={() => setComposer(null)} onCreated={onChanged} />
+      <ClubPostComposerModal visible={composer === 'post'} clubId={clubId} onClose={() => setComposer(null)} onCreated={onChanged} useClubPostComposer={useClubPostComposer} />
     </>
   )
 }

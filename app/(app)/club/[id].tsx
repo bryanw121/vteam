@@ -20,6 +20,8 @@ import { useRequireSignIn } from '../../../hooks/useRequireSignIn'
 import { clubDetailKey, clubPostsKey, useClubDetail, useClubPosts } from '../../../hooks/useClub'
 import { useNeedsConnection } from '../../../hooks/useNeedsConnection'
 import { useClubPollActions } from '../../../hooks/useClubPollActions'
+import { useClubPostCard } from '../../../hooks/club/useClubPostCard'
+import { useClubPostComposer } from '../../../hooks/club/useClubPostComposer'
 import { useHideBlocked } from '../../../hooks/useHideBlocked'
 import { useClubGameAlerts, useClubMembership } from '../../../hooks/club/useClubMembership'
 import { useClubEdit } from '../../../hooks/club/useClubEdit'
@@ -210,6 +212,8 @@ export default function ClubDetailScreen() {
                   onChanged={refetchPosts}
                   createPoll={createPoll}
                   creatingPoll={creatingPoll}
+                  useClubPostCard={useClubPostCard}
+                  useClubPostComposer={useClubPostComposer}
                 />
               )}
             </>

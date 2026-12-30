@@ -2,15 +2,10 @@ import React, { useState } from 'react'
 import { PollBlock } from './club/PollBlock'
 import { pollOf } from '../utils/clubPoll'
 import { Animated, View, TouchableOpacity, ScrollView, StyleSheet, Platform, Modal, Pressable, KeyboardAvoidingView } from 'react-native'
-import { failedWriteMessage, toast } from '../lib/toast'
-import { getSessionUser } from '../lib/sessionUser'
 import { Text, TextInput } from './ui/Text'
 import Ionicons from '@expo/vector-icons/Ionicons'
-import { useRouter } from 'expo-router'
-import { addClubPostComment, createClubPost, setClubPostLike } from '../hooks/club/api'
 import { shared, theme, CLUB_POST_COMMENT_MAX, CLUB_POST_BODY_MAX } from '../constants'
-import { routes } from '../utils/routes'
-import type { ClubPostCommentWithAuthor, ClubPostWithFeed } from '../types'
+import type { ClubPostCardHook, ClubPostCommentWithAuthor, ClubPostComposerHook, ClubPostWithFeed } from '../types'
 import { profileAvatarSmallUri, profileDisplayName } from '../utils'
 import { ProfileAvatar } from './ProfileAvatar'
 import { LinkedText } from './LinkedText'
@@ -19,11 +14,7 @@ import { SheetGrabber } from './ui/SheetGrabber'
 import { useSheetDrag } from '../hooks/useSheetDrag'
 import { cityDateTime } from '../utils/cityTime'
 import { hitSquare } from '../utils/hitArea'
-import { useNeedsConnection } from '../hooks/useNeedsConnection'
 import { NEEDS_CONNECTION_COPY } from '../constants/copy'
-import { openPage } from '../lib/openPage'
-import { useClubPollActions } from '../hooks/useClubPollActions'
-import { pollGameTitle } from '../hooks/club/rules'
 
 function formatPostTime(iso: string): string {
   const normalized = /[Z+]/.test(iso) ? iso : iso + 'Z'
@@ -48,6 +39,8 @@ type ClubPostCardProps = {
   memberName?: (userId: string) => string
   /** The club's name, for the game a time poll creates (#673). */
   clubName?: string | null
+  /** The card's like, comment and poll actions: `useClubPostCard` (hooks/club), called once per card. */
+  useClubPostCard: ClubPostCardHook
 }
 
 export function ClubPostCard({
@@ -59,14 +52,13 @@ export function ClubPostCard({
   isClubOwner = false,
   memberName = () => 'Member',
   clubName = null,
+  useClubPostCard,
 }: ClubPostCardProps) {
   const poll = pollOf(post)
-  const offline = useNeedsConnection()
-  const router = useRouter()
-  const { vote } = useClubPollActions(post.club_id)
-  const [likeBusy, setLikeBusy] = useState(false)
-  const [commentDraft, setCommentDraft] = useState('')
-  const [commentBusy, setCommentBusy] = useState(false)
+  const {
+    offline, likeBusy, toggleLike, commentDraft, setCommentDraft, commentBusy, submitComment,
+    vote, openProfile, openGame, createGame,
+  } = useClubPostCard(post, { likedByMe, currentUserId, isClubMember, onDataChanged, clubName })
   const [commentsOpen, setCommentsOpen] = useState(false)
 
   const author = post.profiles
@@ -76,52 +68,20 @@ export function ClubPostCard({
   // Public bucket: the URL is built synchronously, so the avatar paints on the first render.
   const avatarUri = profileAvatarSmallUri(author?.avatar_url)
 
-  async function toggleLike() {
-    if (!currentUserId || !isClubMember || likeBusy) return
-    setLikeBusy(true)
-    try {
-      await setClubPostLike(post.id, currentUserId, !likedByMe)
-      onDataChanged()
-    } catch (e: unknown) {
-      toast.error("Couldn't update your like", e)
-    } finally {
-      setLikeBusy(false)
-    }
-  }
-
-  async function submitComment() {
-    const body = commentDraft.trim()
-    if (!body || !currentUserId || !isClubMember || commentBusy) return
-    if (body.length > CLUB_POST_COMMENT_MAX) {
-      toast.show({ title: 'Too long', message: `Comments can be at most ${CLUB_POST_COMMENT_MAX} characters.`, variant: 'warning' })
-      return
-    }
-    setCommentBusy(true)
-    try {
-      await addClubPostComment(post.id, currentUserId, body)
-      setCommentDraft('')
-      onDataChanged()
-    } catch (e: unknown) {
-      toast.error("Couldn't post your comment", e)
-    } finally {
-      setCommentBusy(false)
-    }
-  }
-
   const authorName = author ? profileDisplayName(author) : 'Member'
 
   return (
     <View style={styles.card}>
       <View style={styles.header}>
         <TouchableOpacity
-          onPress={() => author && openPage(router, routes.profileOf(author.id))}
+          onPress={() => author && openProfile(author.id)}
           accessibilityRole="button"
           accessibilityLabel={`${authorName} profile`}
         >
           <ProfileAvatar uri={avatarUri} border={author?.selected_border ?? null} size={40} />
         </TouchableOpacity>
         <View style={{ flex: 1, minWidth: 0 }}>
-          <TouchableOpacity onPress={() => author && openPage(router, routes.profileOf(author.id))}>
+          <TouchableOpacity onPress={() => author && openProfile(author.id)}>
             <Text style={styles.authorName}>{authorName}</Text>
           </TouchableOpacity>
           <Text style={styles.meta}>{formatPostTime(post.created_at)}</Text>
@@ -137,11 +97,9 @@ export function ClubPostCard({
           currentUserId={isClubMember ? currentUserId : null}
           isOwner={isClubOwner}
           memberName={memberName}
-          onVote={picks => vote(post.id, picks)}
-          onOpenGame={eventId => openPage(router, routes.event(eventId))}
-          onCreateGame={o => router.push(routes.host({
-            clubId: post.club_id, date: o.starts_at ?? undefined, title: pollGameTitle(clubName, o.starts_at) ?? post.body, pollId: post.id, pollOptionId: o.id,
-          }))}
+          onVote={vote}
+          onOpenGame={openGame}
+          onCreateGame={createGame}
         />
       ) : null}
 
@@ -192,7 +150,7 @@ export function ClubPostCard({
               <Text style={shared.caption}>No comments yet.</Text>
             ) : (
               comments.map(c => (
-                <ClubPostCommentLine key={c.id} comment={c} />
+                <ClubPostCommentLine key={c.id} comment={c} onOpenProfile={openProfile} />
               ))
             )}
           </ScrollView>
@@ -227,8 +185,7 @@ export function ClubPostCard({
   )
 }
 
-function ClubPostCommentLine({ comment }: { comment: ClubPostCommentWithAuthor }) {
-  const router = useRouter()
+function ClubPostCommentLine({ comment, onOpenProfile }: { comment: ClubPostCommentWithAuthor; onOpenProfile: (userId: string) => void }) {
   const p = comment.profiles
   const avatarUri = profileAvatarSmallUri(p?.avatar_url)
 
@@ -236,11 +193,11 @@ function ClubPostCommentLine({ comment }: { comment: ClubPostCommentWithAuthor }
 
   return (
     <View style={styles.commentRow}>
-      <TouchableOpacity onPress={() => openPage(router, routes.profileOf(comment.user_id))}>
+      <TouchableOpacity onPress={() => onOpenProfile(comment.user_id)}>
         <ProfileAvatar uri={avatarUri} border={p?.selected_border ?? null} size={28} />
       </TouchableOpacity>
       <View style={{ flex: 1, minWidth: 0 }}>
-        <TouchableOpacity onPress={() => openPage(router, routes.profileOf(comment.user_id))}>
+        <TouchableOpacity onPress={() => onOpenProfile(comment.user_id)}>
           <Text style={styles.commentAuthor} numberOfLines={1}>{name}</Text>
         </TouchableOpacity>
         <LinkedText text={comment.body} style={styles.commentBody} />
@@ -255,47 +212,12 @@ type ClubPostComposerModalProps = {
   clubId: string
   onClose: () => void
   onCreated: () => void
+  /** The composer's text and save: `useClubPostComposer` (hooks/club), from the club screen. */
+  useClubPostComposer: ClubPostComposerHook
 }
 
-export function ClubPostComposerModal({ visible, clubId, onClose, onCreated }: ClubPostComposerModalProps) {
-  const offline = useNeedsConnection()
-  const [body, setBody] = useState('')
-  const [busy, setBusy] = useState(false)
-  // Shown under the text box: this is a Modal, which on native sits above any toast (#228).
-  const [error, setError] = useState<string | null>(null)
-
-  async function submit() {
-    const trimmed = body.trim()
-    if (!trimmed) return
-    const uid = (await getSessionUser())?.id
-    if (!uid) {
-      setError('Sign in to post.')
-      return
-    }
-    if (trimmed.length > CLUB_POST_BODY_MAX) {
-      setError(`Posts can be at most ${CLUB_POST_BODY_MAX} characters.`)
-      return
-    }
-    setError(null)
-    setBusy(true)
-    try {
-      await createClubPost(clubId, uid, trimmed)
-      setBody('')
-      onCreated()
-      onClose()
-    } catch (e: unknown) {
-      setError(`Couldn't post. ${failedWriteMessage(e)}`)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  function handleClose() {
-    if (busy) return
-    setBody('')
-    setError(null)
-    onClose()
-  }
+export function ClubPostComposerModal({ visible, clubId, onClose, onCreated, useClubPostComposer }: ClubPostComposerModalProps) {
+  const { offline, body, setBody, busy, error, submit, handleClose } = useClubPostComposer(clubId, onClose, onCreated)
 
   const isWeb = Platform.OS === 'web'
   // Phones: drag the composer down by its bar to close it, like every sheet.

@@ -1,6 +1,6 @@
 import type { RefObject } from 'react'
 import type { TextInput } from '../components/ui/Text'
-import type { ClubListItem, ClubPollKind, ClubPostWithFeed, ClubWithDetails, EventWithDetails, LocationValue, MajorCity, Profile } from './index'
+import type { ClubListItem, ClubPollKind, ClubPollOption, ClubPostWithFeed, ClubWithDetails, EventWithDetails, LocationValue, MajorCity, Profile } from './index'
 
 /** The owner's edit form on a club page (#305). */
 export type ClubForm = {
@@ -38,6 +38,53 @@ export type ClubRowModel = {
 
 /** `useClubRow`, handed to the row by the screen so the row imports no data hook. */
 export type ClubRowHook = (club: ClubListItem, userId: string | null, listKey: string) => ClubRowModel
+
+/** One club post's like, comment and poll actions (`hooks/club/useClubPostCard`). */
+export type ClubPostCardModel = {
+  /** Writes wait for a connection. */
+  offline: boolean
+  likeBusy: boolean
+  /** Likes or unlikes (members only), then refetches; a failure toasts. */
+  toggleLike: () => Promise<void>
+  commentDraft: string
+  setCommentDraft: (text: string) => void
+  commentBusy: boolean
+  /** Sends the trimmed draft (members only), clears it and refetches; a failure toasts and keeps it. */
+  submitComment: () => Promise<void>
+  /** A poll vote, through the club's poll actions. */
+  vote: (picks: string[]) => void
+  openProfile: (userId: string) => void
+  openGame: (eventId: string) => void
+  /** An owner's "Create game for <time>": New game for that option, titled after the club. */
+  createGame: (option: ClubPollOption) => void
+}
+
+export type ClubPostCardInput = {
+  likedByMe: boolean
+  currentUserId: string | null
+  isClubMember: boolean
+  onDataChanged: () => void
+  clubName: string | null
+}
+
+/** `useClubPostCard`, handed to each card by the club screen so the card imports no data hook. */
+export type ClubPostCardHook = (post: ClubPostWithFeed, input: ClubPostCardInput) => ClubPostCardModel
+
+/** The New club post composer's text, save and error (`hooks/club/useClubPostComposer`). */
+export type ClubPostComposerModel = {
+  offline: boolean
+  body: string
+  setBody: (text: string) => void
+  busy: boolean
+  /** Shown under the box: the composer is a Modal, which on native sits above any toast (#228). */
+  error: string | null
+  submit: () => Promise<void>
+  /** Clears and closes, unless a post is saving. */
+  handleClose: () => void
+}
+
+/** `useClubPostComposer`, handed to the composer by the club screen. */
+export type ClubPostComposerHook = (clubId: string, onClose: () => void, onCreated: () => void) => ClubPostComposerModel
 
 export type ClubHeroProps = {
   club: ClubWithDetails
@@ -97,6 +144,10 @@ export type ClubUpdatesProps = {
   /** New poll's actions, from the screen (`useClubPollActions`). */
   createPoll: (input: CreatePollInput) => Promise<string | undefined>
   creatingPoll: boolean
+  /** Each post's like, comment and poll actions, from the screen (`useClubPostCard`). */
+  useClubPostCard: ClubPostCardHook
+  /** New post's text and save, from the screen (`useClubPostComposer`). */
+  useClubPostComposer: ClubPostComposerHook
 }
 
 export type ClubEventsProps = { events: EventWithDetails[] }

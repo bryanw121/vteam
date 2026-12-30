@@ -18,6 +18,7 @@ jest.mock('../hooks/club/api', () => ({ addClubPostComment: jest.fn(), createClu
 jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({ top: 0, right: 0, bottom: 0, left: 0 }) }))
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }))
 import { ClubPostCard } from '../components/ClubPostCard'
+import { useClubPostCard } from '../hooks/club/useClubPostCard'
 
 beforeEach(() => { __resetServerHealth(); mockVote.mockClear(); mockPush.mockClear() })
 
@@ -34,7 +35,7 @@ function post(poll: Record<string, unknown>): ClubPostWithFeed {
 }
 
 const draw = (p: ClubPostWithFeed, owner = false) => render(
-  <ClubPostCard post={p} likedByMe={false} currentUserId="me" isClubMember isClubOwner={owner} memberName={() => 'Member'} clubName="Eastside" onDataChanged={() => {}} />,
+  <ClubPostCard post={p} likedByMe={false} currentUserId="me" isClubMember isClubOwner={owner} memberName={() => 'Member'} clubName="Eastside" onDataChanged={() => {}} useClubPostCard={useClubPostCard} />,
 )
 
 it('a single-choice vote sends the tapped option to the post\'s club', () => {
