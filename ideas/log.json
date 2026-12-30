@@ -1600,5 +1600,29 @@
     "bucket": "competitor-gap",
     "status": "proposed",
     "summary": "Playtomic-style peer level feedback: an optional Higher/About right/Lower card under Give cheers for up to 3 players; profile shows '<level> backed by N players' at 5+ answers mostly right or higher; a private nudge to raise your level; Lower never shown. level_checks table with no read policy, three SECURITY DEFINER RPCs."
+  },
+  {
+    "date": "2026-12-30",
+    "n": 1,
+    "title": "New post opens like New poll: the shared sheet, and Post above the keyboard on Android",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "The club post composer moves from a hand-drawn centred Modal (Cancel + Post) onto BottomSheet + Button like New poll beside it; Android gets the sheet's keyboard lift; the last noInlineModals/keyboardInsets exceptions go."
+  },
+  {
+    "date": "2026-12-30",
+    "n": 2,
+    "title": "A like shows at once: club post likes and comments through lib/query, no re-read of every post",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Like flips on the tap with setQueryData and rolls back on error (like poll votes); a comment appends optimistically; no full club_posts re-read after each tap (1.75 s at 800 ms today)."
+  },
+  {
+    "date": "2026-12-30",
+    "n": 3,
+    "title": "Club, place and search pages paint after one round trip: game faces fill in after, like Events",
+    "bucket": "latency",
+    "status": "proposed",
+    "summary": "attachEventCardPreviews makes 4 reads wait a second round trip for avatar previews; split them into a follow-up like the feed's hydratePreviewsWhenLanded. Club page ready 2.64 s -> 1.62 s at a 1 s server."
   }
 ]
