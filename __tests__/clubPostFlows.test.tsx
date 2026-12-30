@@ -38,6 +38,8 @@ jest.mock('react-native-safe-area-context', () => ({ useSafeAreaInsets: () => ({
 jest.mock('expo-router', () => ({ useRouter: () => ({ push: mockPush }) }))
 
 import { ClubPostCard, ClubPostComposerModal } from '../components/ClubPostCard'
+import { useClubPostCard } from '../hooks/club/useClubPostCard'
+import { useClubPostComposer } from '../hooks/club/useClubPostComposer'
 
 /** The card as Club updates draws it (`components/club/ClubUpdates.tsx`). */
 function Card(props: { post: ClubPostWithFeed; likedByMe?: boolean; userId?: string | null; member?: boolean; onChanged?: () => void }) {
@@ -50,13 +52,14 @@ function Card(props: { post: ClubPostWithFeed; likedByMe?: boolean; userId?: str
       memberName={() => 'Member'}
       clubName="Eastside"
       onDataChanged={props.onChanged ?? (() => {})}
+      useClubPostCard={useClubPostCard}
     />
   )
 }
 
 /** The composer as Club updates draws it. */
 function Composer(props: { onClose?: () => void; onCreated?: () => void }) {
-  return <ClubPostComposerModal visible clubId="c1" onClose={props.onClose ?? (() => {})} onCreated={props.onCreated ?? (() => {})} />
+  return <ClubPostComposerModal visible clubId="c1" onClose={props.onClose ?? (() => {})} onCreated={props.onCreated ?? (() => {})} useClubPostComposer={useClubPostComposer} />
 }
 
 function post(over: Partial<Record<string, unknown>> = {}): ClubPostWithFeed {
