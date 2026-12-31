@@ -14,7 +14,7 @@ What's new to try:
 - Posting a game or tournament: if something's missing, the form shows you where, and leaving a half-filled one asks first.
 - Fixed: tournament fees like $5.50 save exactly as you type them, and a repeating game keeps every date.
 - Joining a paid game? The price stays in view through sign-up.
-- The keyboard no longer covers what you're typing, or the Add button when you bring a +1.
+- The keyboard no longer covers what you're typing, or the Add button when you bring a +1. Signing in, both boxes and Sign in stay in view.
 - Search results and Invite buttons work on the first tap.
 - Notifications off on your phone? Settings now says so and takes you there.
 - In a browser: turning your phone sideways or resizing the window keeps what you typed, and Back closes an open pop-up instead of leaving the page.

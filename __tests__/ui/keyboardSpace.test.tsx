@@ -5,13 +5,16 @@
  * tall with its top edge at 496, so it covers 348.
  */
 import React from 'react'
-import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, View } from 'react-native'
+import { readFileSync } from 'fs'
+import { join } from 'path'
+import { Dimensions, Keyboard, KeyboardAvoidingView, Platform, StyleSheet, Text, TextInput, View } from 'react-native'
 import { act, render, renderHook, screen } from '@testing-library/react-native'
 import { KeyboardSpace } from '../../components/ui/KeyboardSpace'
 import { ConfirmDialog } from '../../components/ui'
 import { DiscussionTab } from '../../components/tournament/DiscussionTab'
 import { ChatComposer } from '../../components/chat/ChatComposer'
 import { ChatMessageList } from '../../components/ChatMessageList'
+import { formScrollFor, useFormInView } from '../../hooks/useKeyboardSpace'
 import { useKeyboardInset } from '../../hooks/event/useKeyboardInset'
 
 const WINDOW = 844
@@ -151,4 +154,59 @@ it('chat: dragging the messages closes the keyboard on phones, as on the web', (
 it('a dialog moves above the keyboard, buttons and all', () => {
   const { UNSAFE_getByType } = render(<ConfirmDialog visible title="Add a +1" confirmLabel="Add" onConfirm={() => {}} onCancel={() => {}} />)
   expect(UNSAFE_getByType(KeyboardAvoidingView).props.behavior).toBe('padding')
+})
+
+/**
+ * Dec 31 2026, a Samsung: with the username box tapped, the password box and Sign in were under the
+ * keyboard. The app only lifted the box being typed in.
+ */
+describe('a sign-in form shows its boxes and its button together above the keyboard', () => {
+  const above = 80
+  // A 384x832 phone, the keyboard's top at 490. Sign in's form at rest.
+  const signIn = { top: 0, bottom: 490, offset: 0, above }
+  const username = 440, password = 540, button = 660
+
+  it.each([['username', username], ['password', password]])('typing the %s: both boxes and Sign in are in view', (_name, field) => {
+    const y = formScrollFor({ ...signIn, field, button })!
+    expect(button - y).toBeLessThanOrEqual(490)
+    expect(username - y).toBeGreaterThanOrEqual(above)
+  })
+
+  it('a form taller than the room keeps the field being typed in, with its label', () => {
+    const y = formScrollFor({ ...signIn, field: 440, button: 1200 })!
+    expect(440 - y).toBe(above)
+  })
+
+  it('stays put when everything already shows, and never scrolls back up', () => {
+    expect(formScrollFor({ ...signIn, bottom: 832, field: username, button })).toBeNull()
+    expect(formScrollFor({ ...signIn, field: 60, button })).toBeNull()
+  })
+
+  it.each(['android', 'ios'] as const)('%s: the sign-in frame scrolls itself when the keyboard comes up', async os => {
+    phone(os)
+    const at: Record<string, [number, number]> = { form: [100, 700], button: [604, 56], field: [440, 50], scroller: [0, os === 'ios' ? 832 : 490] }
+    const measured = (key: string) => ({ measureInWindow: (cb: (x: number, y: number, w: number, h: number) => void) => cb(0, at[key][0], 384, at[key][1]) })
+    const scrollTo = jest.fn()
+    jest.spyOn(Keyboard, 'isVisible').mockReturnValue(true)
+    jest.spyOn(Keyboard, 'metrics').mockReturnValue({ screenX: 0, width: 384, screenY: 490, height: 342 })
+    jest.spyOn(TextInput.State, 'currentlyFocusedInput').mockReturnValue(measured('field') as never)
+    const { result } = renderHook(() => useFormInView(above))
+    result.current.scrollProps.ref.current = { ...measured('scroller'), scrollTo } as never
+    result.current.formRef.current = measured('form') as never
+    result.current.buttonRef.current = measured('button') as never
+    act(() => result.current.onFormLayout({ nativeEvent: { layout: { x: 0, y: 100, width: 384, height: 700 } } } as never))
+    if (os === 'ios') await send('keyboardDidShow', KEYBOARD.ios)
+    else act(() => result.current.scrollProps.onLayout())
+    expect(scrollTo).toHaveBeenCalledWith({ y: 194, animated: true })
+  })
+
+  it('every sign-in form goes through it: AuthScreen scrolls, and its button is AuthCta', () => {
+    const read = (f: string) => readFileSync(join(__dirname, '../..', f), 'utf8')
+    expect(read('components/auth/AuthScreen.tsx')).toMatch(/useFormInView\([\s\S]*AuthButtonRef\.Provider value=\{buttonRef[\s\S]*\{\.\.\.scrollProps\}/)
+    expect(read('components/auth/AuthBits.tsx')).toMatch(/useContext\(AuthButtonRef\)[\s\S]*ref=\{buttonRef\}/)
+    for (const f of ['login', 'register', 'reset-password']) {
+      const forms = read(`app/(auth)/${f}.tsx`).split(/<AuthScreen\b/).slice(1).filter(form => /<Input\b/.test(form))
+      expect([f, forms.length > 0 && forms.every(form => /<AuthCta\b/.test(form))]).toEqual([f, true])
+    }
+  })
 })

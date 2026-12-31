@@ -4,6 +4,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { Text } from '../ui/Text'
 import { KeyboardSpace } from '../ui/KeyboardSpace'
 import { BackButton } from '../ui/BackButton'
+import { AuthButtonRef } from '../../contexts/authButton'
+import { useFormInView } from '../../hooks/useKeyboardSpace'
 import { VteamMark } from '../brand/VteamMark'
 import { shared, theme } from '../../constants'
 import { routes, toRoute } from '../../utils/routes'
@@ -16,6 +18,9 @@ import { SHOW_BETA_TAG } from '../../utils/betaTag'
 /** Wide enough for the purple panel (480) beside the form (400). */
 const PANEL_MIN_WIDTH = 1000
 
+/** Room for a field's label above the field when the keyboard scrolls the form. */
+const LABEL_ROOM = 44
+
 /**
  * The frame of every sign-in screen (Nov 2026 redesign): the app's own page,
  * not a gradient, so stepping in from a tab doesn't flash a different world.
@@ -27,10 +32,11 @@ export function AuthScreen({ heading, sub, tab, children }: AuthScreenProps) {
   const insets = useSafeAreaInsets()
   const { width } = useWindowDimensions()
   const wide = width >= PANEL_MIN_WIDTH
+  const { scrollProps, formRef, onFormLayout, buttonRef } = useFormInView(insets.top + LABEL_ROOM)
   const keepBrowsing = () => openTab(router, toRoute(takeGuestReturnPath()), 'replace')
 
   const form = (
-    <View style={wide ? shared.authFormWide : shared.authForm}>
+    <View ref={formRef} onLayout={onFormLayout} style={wide ? shared.authFormWide : shared.authForm}>
       <View style={wide ? shared.authIntroWide : shared.authIntro}>
         {!wide && (
           <View style={shared.authBrandRow}>
@@ -42,7 +48,7 @@ export function AuthScreen({ heading, sub, tab, children }: AuthScreenProps) {
         <Text style={wide ? shared.authSubWide : shared.authSub}>{sub}</Text>
       </View>
       {tab && <AuthTabs tab={tab} />}
-      {children}
+      <AuthButtonRef.Provider value={buttonRef ?? null}>{children}</AuthButtonRef.Provider>
       {wide && (
         <TouchableOpacity style={shared.authKeepBrowsing} onPress={keepBrowsing} testID="continue-as-guest" accessibilityRole="button">
           <Text style={shared.authLinkSubtle}>Keep browsing without an account</Text>
@@ -54,6 +60,7 @@ export function AuthScreen({ heading, sub, tab, children }: AuthScreenProps) {
   return (
     <KeyboardSpace>
       <ScrollView
+        {...scrollProps}
         style={shared.authPage}
         contentContainerStyle={[wide ? shared.authPageWide : shared.authPageNarrow, { paddingTop: insets.top + theme.spacing.md, paddingBottom: insets.bottom + theme.spacing.xl }]}
         automaticallyAdjustKeyboardInsets keyboardShouldPersistTaps="handled"
