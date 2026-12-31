@@ -1,0 +1,28 @@
+# Sign in with the keyboard up (Dec 31 2026): on a Samsung the password box and Sign in were under the
+# keyboard while the username was typed. Type a name, tap the password box, type, then tap Sign in, the keyboard
+# up all along. The account doesn't exist, so the answer is the wrong-password line, which only the button can ask for.
+appId: com.vteamvolleyball.app
+name: Sign in with the keyboard up
+tags: [guest]
+---
+- launchApp:
+    clearState: true
+- runFlow: ../flows/_ready.yaml
+- tapOn:
+    id: header-sign-in
+- tapOn:
+    id: login-identifier
+- waitForAnimationToEnd
+- inputText: "keyboardcheck"
+- waitForAnimationToEnd
+- takeScreenshot: sign-in-keyboard-username
+- tapOn:
+    id: login-password
+- waitForAnimationToEnd
+- inputText: "not-a-password"
+- takeScreenshot: sign-in-keyboard-password
+- tapOn:
+    id: login-submit
+- extendedWaitUntil:
+    visible: "Incorrect username or password"
+    timeout: 30000
