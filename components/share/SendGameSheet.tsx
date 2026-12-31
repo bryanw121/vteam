@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { Linking, Platform, Pressable, Share, StyleSheet, View } from 'react-native'
 import Ionicons from '@expo/vector-icons/Ionicons'
 import { Text, TextInput } from '../ui/Text'
@@ -9,27 +9,15 @@ import { ClubAvatarTile, InitialsTile } from '../club/ClubListParts'
 import { theme } from '../../constants'
 import { track } from '../../lib/analytics'
 import { ANALYTICS_EVENTS } from '../../constants/analytics'
-import { searchMembers } from '../../lib/memberSearch'
-import { useSession } from '../../contexts/session'
-import { useConversations } from '../../hooks/useConversations'
-import { useSilencedUserIds } from '../../hooks/useSilencedUsers'
-import { useSendGame } from '../../hooks/chat/useSendGame'
 import { useIsNarrowWeb } from '../../hooks/useIsNarrowWeb'
 import { profileAvatarSmallUri } from '../../utils'
-import { gameMessageText, searchFaces, sendFaces, sendLabel } from '../../utils/sendGame'
+import { sendLabel } from '../../utils/sendGame'
 import { eventShareMessage } from '../../utils/eventShare'
-import type { IoniconName, MemberSearchResult, SendFace } from '../../types'
+import type { IoniconName, SendFace, SendGameSheetHook, SendGameSheetSlotProps } from '../../types'
 
-type Props = {
-  visible: boolean
-  onDismiss: () => void
-  eventId: string
-  title: string | undefined
-  eventDate: string | undefined
-  /** The https link to the game (the tab the sharer is on, for People and Discussion). */
-  link: string
-  /** Its host just published it: the sheet's title says so. */
-  posted?: boolean
+type Props = SendGameSheetSlotProps & {
+  /** Its people and sending, from the chunk entry (`hooks/chat/useSendGameSheet`). */
+  useSendGameSheet: SendGameSheetHook
 }
 
 const FACE = 60
@@ -38,55 +26,14 @@ const IS_WEB = Platform.OS === 'web'
 /**
  * Share a game like a reel (Dec 8 2026, Bryan): vteam people first, as faces (recent chats and
  * club chats, search for anyone else), then one row to share outside vteam. Picking faces swaps
- * that row for a note and Send.
+ * that row for a note and Send. Its people and sending come from `useSendGameSheet`, which the
+ * chunk entry (`SendGameSheetChunk`) hands in; the sheet keeps only the outside-share row.
  */
-export function SendGameSheet({ visible, onDismiss, eventId, title, eventDate, link, posted = false }: Props) {
-  const { userId } = useSession()
-  const { conversations, loading } = useConversations(visible)
-  const { silencedUserIds } = useSilencedUserIds(visible)
-  const { send, sending } = useSendGame()
+export function SendGameSheet({ visible, onDismiss, eventId, title, eventDate, link, posted = false, useSendGameSheet }: Props) {
+  const {
+    loading, faces, shown, query, setQuery, searching, picked, pickedKeys, toggle, note, setNote, sending, onSend,
+  } = useSendGameSheet({ visible, onDismiss, eventId, title, eventDate, link })
   const narrowWeb = useIsNarrowWeb()
-  const [query, setQuery] = useState('')
-  const [people, setPeople] = useState<MemberSearchResult[]>([])
-  const [searching, setSearching] = useState(false)
-  const [picked, setPicked] = useState<SendFace[]>([])
-  const [note, setNote] = useState('')
-
-  // A fresh sheet each time it opens.
-  useEffect(() => {
-    if (!visible) return
-    setQuery(''); setPeople([]); setPicked([]); setNote('')
-  }, [visible])
-
-  useEffect(() => {
-    const q = query.trim()
-    if (q.length < 2) { setPeople([]); setSearching(false); return }
-    let cancelled = false
-    setSearching(true)
-    const t = setTimeout(() => {
-      searchMembers(q, { limit: 8, exclude: [userId] })
-        .then(rows => { if (!cancelled) setPeople(rows) })
-        .catch(() => { if (!cancelled) setPeople([]) })
-        .finally(() => { if (!cancelled) setSearching(false) })
-    }, 250)
-    return () => { cancelled = true; clearTimeout(t) }
-  }, [query, userId])
-
-  const faces = useMemo(() => sendFaces(conversations, silencedUserIds), [conversations, silencedUserIds])
-  const shown = useMemo(
-    () => searchFaces(query, faces, people, userId ?? '', silencedUserIds),
-    [query, faces, people, userId, silencedUserIds],
-  )
-  const pickedKeys = useMemo(() => new Set(picked.map(f => f.key)), [picked])
-
-  function toggle(face: SendFace) {
-    setPicked(prev => (prev.some(f => f.key === face.key) ? prev.filter(f => f.key !== face.key) : [...prev, face]))
-  }
-
-  async function onSend() {
-    const ok = await send({ eventId, text: gameMessageText(title, eventDate, link), note, to: picked })
-    if (ok) onDismiss()
-  }
 
   const outsideText = `${eventShareMessage(title, eventDate)}\n${link}`
   const [copied, setCopied] = useState(false)

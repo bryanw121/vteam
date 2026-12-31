@@ -3981,6 +3981,48 @@ export type SendFace = {
   handle?: string
 }
 
+/** What the Send to sheet is opened with: the game page's header (`EventHeaderActions`). */
+export type SendGameSheetInput = {
+  visible: boolean
+  onDismiss: () => void
+  eventId: string
+  title: string | undefined
+  eventDate: string | undefined
+  /** The https link to the game (the tab the sharer is on, for People and Discussion). */
+  link: string
+}
+
+/** The Send to sheet's props, as `SendGameSheetSlot` takes them. */
+export type SendGameSheetSlotProps = SendGameSheetInput & {
+  /** Its host just published it: the sheet's title says so. */
+  posted?: boolean
+}
+
+/** The Send to sheet's people and sending (`hooks/chat/useSendGameSheet`, refactor 11/12 part 3i). */
+export type SendGameSheetModel = {
+  /** The chats are being read (a spinner while there are no faces yet). */
+  loading: boolean
+  /** The viewer's chats as faces, most recent first. */
+  faces: SendFace[]
+  /** What the grid shows: the chats, or a search's matching chats then people. */
+  shown: SendFace[]
+  query: string
+  setQuery: (text: string) => void
+  /** A member search is waiting or in flight. */
+  searching: boolean
+  picked: SendFace[]
+  pickedKeys: ReadonlySet<string>
+  toggle: (face: SendFace) => void
+  note: string
+  setNote: (text: string) => void
+  sending: boolean
+  /** Sends to every picked face, then closes the sheet if all of them got it. */
+  onSend: () => Promise<void>
+}
+
+/** `useSendGameSheet`, handed to the sheet by its chunk entry so the sheet imports no data hook. */
+export type SendGameSheetHook = (input: SendGameSheetInput) => SendGameSheetModel
+
 /** What the game card in chat needs about a game. */
 export type ChatGameEvent = Pick<
   Tables<'events'>,

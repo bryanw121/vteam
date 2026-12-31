@@ -15,6 +15,8 @@ const GATED_IN: Record<string, string> = {
   'app/(app)/host.tsx': 'components/host/HostSubmitButton.tsx',
   // The Clubs tab hands each row useClubRow, whose `offline` disables the row's Join (refactor 11/12 part 3g).
   'app/(app)/(tabs)/(main)/clubs.tsx': 'hooks/club/useClubRow.ts',
+  // The Send to sheet's chunk entry hands it useSendGameSheet; Send is a needsConnection Button in the sheet (refactor 11/12 part 3i).
+  'components/share/SendGameSheetChunk.tsx': 'components/share/SendGameSheet.tsx',
   'components/tournament/create/TournamentWizard.tsx': 'components/tournament/create/SaveButtons.tsx',
   'app/(app)/(tabs)/settings/metrics/index.tsx': 'components/metrics/ReportsPanel.tsx',
   'app/(app)/(tabs)/(main)/profile/index.tsx': 'components/profile/EditProfileForm.tsx',
