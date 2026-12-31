@@ -1624,5 +1624,29 @@
     "bucket": "latency",
     "status": "proposed",
     "summary": "attachEventCardPreviews makes 4 reads wait a second round trip for avatar previews; split them into a follow-up like the feed's hydratePreviewsWhenLanded. Club page ready 2.64 s -> 1.62 s at a 1 s server."
+  },
+  {
+    "date": "2026-12-31",
+    "n": 1,
+    "title": "Sign in and Sign up switch without a blank page, from any link",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Landing on /login or /register from a link or the sign-in redirect, then switching tabs, shows ~300 ms of blank page (18 frames, phone and desktop) because only SignInButton/SignInPrompt preload the auth chunks. AuthScreen preloads its siblings on mount; routePrefetch guard covers every route group; stability nav adds the landing trips."
+  },
+  {
+    "date": "2026-12-31",
+    "n": 2,
+    "title": "Sign up checks your username as you type",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Debounced availability check with 3 tappable free suggestions, a username format rule (a-z 0-9 . _, 3-20), and the password minimum shown under its box; server refusals in vteam's words. Rules in hooks/accounts/rules.ts, no backend."
+  },
+  {
+    "date": "2026-12-31",
+    "n": 3,
+    "title": "Club regulars: owners see how often each member plays",
+    "bucket": "competitor-gap",
+    "status": "proposed",
+    "summary": "Owner-only games count and last-played date per member on the club's Members list (Most games / Not lately / A-Z, in the URL), Not lately rows get one-tap Message. get_club_member_play RPC, owner-checked, keyset-paged. Spond and Meetup offer per-member attendance."
   }
 ]

@@ -1,7 +1,8 @@
 {
-  "last_sha": "5c0b14809e86784b6a60ee70e77dd8ad294c7250",
-  "date": "2026-12-30",
+  "last_sha": "4cb6581d902fa5cdb013c26249dacd7052c86fb9",
+  "date": "2026-12-31",
   "findings": [
+    "Sign in from a link: /login or /register opened directly, then switching Sign in | Sign up shows ~300 ms blank (18 frames, phone and desktop, 0 and 800 ms); the in-app Sign in button preloads, landing doesn't (Dec 31 idea 1)",
     "UX/UI: New post opens a centred dialog (Cancel + Post, title centred) where New poll, one link to its left, opens the shared bottom sheet; on Android the post composer has no keyboard lift (Dec 30 idea 1)",
     "Club page: a Like shows after 1.75 s at an 800 ms server (POST, then re-read every post); the page waits a second round trip for game-card faces (ready 2.64 s vs 1.62 s at 1 s) (Dec 30 ideas 2, 3)",
     "iPhone app: 03-intro-tour failed once on Dec 29 (banner closed, no tour card in 18 s); passed Dec 30; Dec 27-28 runs never got a Mac runner",
