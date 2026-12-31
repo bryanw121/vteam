@@ -3,3 +3,4 @@ export const useKeyboardUp = () => false
 export const onKeyboard = () => () => {}
 export const keyboardTop = () => 0
 export const useFieldInView = <T,>(given?: T) => ({ scrollProps: given ? { ref: given } : {} })
+export const useFormInView = (_above?: number) => ({ scrollProps: {}, formRef: undefined, onFormLayout: undefined, buttonRef: undefined })

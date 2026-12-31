@@ -2281,6 +2281,20 @@ export type KeyboardSpaceProps = {
   footer?: boolean
 }
 
+/** Where a form's parts are in the window when the keyboard comes up (`formScrollFor`). */
+export type FormScrollInput = {
+  /** The scroller's top edge, and the lowest point still in view (the keyboard's top). */
+  top: number
+  bottom: number
+  /** The top of the field being typed in, and the bottom of the form's button. */
+  field: number
+  button: number
+  /** How far the form is scrolled now. */
+  offset: number
+  /** Room kept above the field: its label and the status bar. */
+  above: number
+}
+
 export type ScreenContainerProps = {
   children?: import('react').ReactNode
   /** Max content width on wide web. Default 960. */
