@@ -29,6 +29,7 @@ const DATA_LIBS = ['lib/supabase', 'lib/query', 'lib/realtime', 'lib/toast']
 /** Components that import one of them by design, for good (not a shrink-only list). */
 const COMPONENT_EXCEPTIONS: Record<string, string> = {
   'components/ToastHost.tsx': 'draws the toasts lib/toast queues; it is the one listener',
+  'components/share/SendGameSheetChunk.tsx': "the Send to sheet's web chunk entry: wires useSendGameSheet in inside that chunk, so the hook stays out of __common (the game page's header can't import it)",
 }
 
 // ── Today's offenders (shrink-only) ──────────────────────────────────────────
@@ -103,7 +104,6 @@ const COMPONENTS_WITH_DATA: string[] = [
   'components/programs/SheetScoringPanel.tsx',
   'components/scoresheet/MatchClock.tsx',
   'components/settings/WebPushCard.tsx',
-  'components/share/SendGameSheet.tsx',
   'components/tournament/CommentRow.tsx',
   'components/tournament/create/TournamentWizard.tsx',
   'components/ui/OneTimeBanner.tsx',

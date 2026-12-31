@@ -5,4 +5,4 @@ import { lazyChunk } from '../LazyChunk'
  * lazy screen, so anything it imports lands in `__common`, which every visit downloads; this keeps
  * the sheet out of the first-load scripts (the startup budget, #193). It mounts on the first Share.
  */
-export const SendGameSheetSlot = lazyChunk(() => import('./SendGameSheet'), null)
+export const SendGameSheetSlot = lazyChunk(() => import('./SendGameSheetChunk'), null)
