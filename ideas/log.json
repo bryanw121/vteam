@@ -1648,5 +1648,29 @@
     "bucket": "competitor-gap",
     "status": "proposed",
     "summary": "Owner-only games count and last-played date per member on the club's Members list (Most games / Not lately / A-Z, in the URL), Not lately rows get one-tap Message. get_club_member_play RPC, owner-checked, keyset-paged. Spond and Meetup offer per-member attendance."
+  },
+  {
+    "date": "2027-01-01",
+    "n": 1,
+    "title": "The Live metrics page draws the same picture every time, and every ticking screen is held still",
+    "bucket": "testing",
+    "status": "proposed",
+    "summary": "Same build, same pictures red 3 of 6 nights on admin-metrics-live: 'updated N s ago' reads the running page clock. Mark it stillClock; guard: scripts/shots test fails any screen whose sources tick (setInterval + Date.now, useNow) without stillClock or a listed reason."
+  },
+  {
+    "date": "2027-01-01",
+    "n": 2,
+    "title": "A solo tournament counts its players, not \"0 teams\"",
+    "bucket": "end-user-experience",
+    "status": "proposed",
+    "summary": "Solo tournaments show '0 teams' (Overview facts, Tournaments list) while 13 players signed up. Count solo sign-ups: '13 signed up · about 3 teams', '13 of 32 spots' with a cap and a filling bar; one teamCountLabel rule for both places; list query gains a filtered free_agent count embed."
+  },
+  {
+    "date": "2027-01-01",
+    "n": 3,
+    "title": "One clock: six hand-rolled tickers onto useNow, in step with the minute and paused in the background",
+    "bucket": "refactor",
+    "status": "proposed",
+    "summary": "Six components/hooks each write setInterval(setNow(Date.now())). useNow gains enabled and minute alignment, pauses while hidden and catches up on return; the Events feed drops an ended game on the minute instead of up to 59 s late; shots pin one clock."
   }
 ]

@@ -1,12 +1,13 @@
 {
-  "last_sha": "4cb6581d902fa5cdb013c26249dacd7052c86fb9",
-  "date": "2026-12-31",
+  "last_sha": "5c3eedcd76a0ed8be8ea76bb2dd175b1fd71d31b",
+  "date": "2027-01-01",
   "findings": [
+    "Stability: Same build, same pictures red 3 of 6 nights (Dec 26, 28, 31): admin-metrics-live 447 px phone / 172 px desktop Dec 31; reproduced today (1042 / 317 px): 'Online now · updated 10 s ago' vs '9 s ago', the page's running clock minus the fixture's at (Jan 1 idea 1). profile-edit-link 11,267 px (Dec 26, 28) not reproduced",
+    "Solo tournaments say '0 teams' with 13 players signed up: Overview facts chip and the Tournaments list row (empty bar) count only registered teams (Jan 1 idea 2)",
     "Sign in from a link: /login or /register opened directly, then switching Sign in | Sign up shows ~300 ms blank (18 frames, phone and desktop, 0 and 800 ms); the in-app Sign in button preloads, landing doesn't (Dec 31 idea 1)",
     "UX/UI: New post opens a centred dialog (Cancel + Post, title centred) where New poll, one link to its left, opens the shared bottom sheet; on Android the post composer has no keyboard lift (Dec 30 idea 1)",
     "Club page: a Like shows after 1.75 s at an 800 ms server (POST, then re-read every post); the page waits a second round trip for game-card faces (ready 2.64 s vs 1.62 s at 1 s) (Dec 30 ideas 2, 3)",
     "iPhone app: 03-intro-tour failed once on Dec 29 (banner closed, no tour card in 18 s); passed Dec 30; Dec 27-28 runs never got a Mac runner",
-    "Stability: Same build, same pictures red 2 of 4 nights: profile-edit-link (phone) 11,267 px Dec 26 and Dec 28, admin-metrics-live (desktop) 172 px Dec 28; not reproduced in 12 local captures (Dec 29 idea 1)",
     "Sentry VCLUB-W/X back after #805 (Dec 28 10:36 UTC, Chrome 158 Mac, Houston place page): a browser refusing @font-face/@keyframes loses every icon (Events 67 -> 0) (Dec 28 idea 1)",
     "UX/UI: 75 outlined cards, all on the 8 admin Metrics screens (Dec 28 idea 2)",
     "UX/UI: 7 switches drawn 40x20 on 5 screens (Dec 6 idea 5)",
