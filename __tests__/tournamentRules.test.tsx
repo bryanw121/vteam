@@ -99,3 +99,30 @@ describe("a program card's link", () => {
     expect(render(<ExternalProgramCard program={program('full')} />).queryByText('See it at ACES')).not.toBeNull()
   })
 })
+
+describe('the rules themselves (hooks/tournament/rules, hooks/programs/rules)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const r = require('../hooks/tournament/rules') as typeof import('../hooks/tournament/rules')
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { programSignupLabel } = require('../hooks/programs/rules') as typeof import('../hooks/programs/rules')
+  const mixed = [team('a', 'free_agent'), team('r', 'registered'), team('w', 'waitlisted'), team('b', 'free_agent')]
+  it('free agents and the solo count', () => {
+    expect(r.freeAgentTeams(mixed).map(t => t.id)).toEqual(['a', 'b'])
+    expect(r.soloSignupCount(solo, mixed)).toBe(2)
+    expect(r.soloSignupCount(tournament(), mixed)).toBe(0)
+  })
+  it('Make teams at exactly 2, only for an online organizer of a solo tournament', () => {
+    expect(r.MAKE_TEAMS_MIN_SIGNUPS).toBe(2)
+    expect([r.canMakeTeams(true, true, 2), r.canMakeTeams(true, true, 1), r.canMakeTeams(false, true, 5), r.canMakeTeams(true, false, 5)]).toEqual([true, false, false, false])
+  })
+  it('which cards show', () => {
+    expect([r.showsSoloSignup(solo, null, true), r.showsSoloSignup(solo, null, false), r.showsSoloSignup(solo, agents[0], false), r.showsSoloSignup(solo, team('m', 'registered'), true), r.showsSoloSignup(tournament(), null, true)])
+      .toEqual([true, false, true, false, false])
+    expect([r.showsMyTeamCard(tournament(), null, false), r.showsMyTeamCard(tournament(), team('m', 'registered'), true), r.showsMyTeamCard(solo, agents[0], false), r.showsMyTeamCard(tournament(), agents[0], false)])
+      .toEqual([false, false, false, true])
+  })
+  it('labels', () => {
+    expect(['registered', 'waitlisted', 'free_agent', 'disqualified'].map(s => r.myTeamStatusLabel(s as never))).toEqual(['Registered', 'On the waitlist', 'Registered as a free agent', 'Registered'])
+    expect(['open', 'closed', 'full', 'upcoming'].map(status => programSignupLabel({ status, org: 'ACES' } as never))).toEqual(['Sign up with ACES', 'See it at ACES', 'See it at ACES', 'Sign up with ACES'])
+  })
+})

@@ -17,6 +17,7 @@ import { programDateBadge, programDeadline, programKicker, programPrice, program
 import { OutsideShareButton } from './OutsideShareButton'
 import { programPath, programShareText } from '../utils/outsideShare'
 import { PROGRAM_SHEET_COPY } from '../constants/copy'
+import { programSignupLabel } from '../hooks/programs/rules'
 import type { ExternalProgramCardProps } from '../types'
 
 const DAYS = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']
@@ -43,7 +44,7 @@ function ExternalProgramCardInner({ program: p, compact = false, menuInset = fal
   const hasScores = p.kind === 'tournament' && !!sheetScoresUrl(p.id)
   const hasFinder = takesFreeAgents(p, today)
   const joined = hasScores || hasFinder
-  const signup = p.status === 'closed' || p.status === 'full' ? `See it at ${p.org}` : `Sign up with ${p.org}`
+  const signup = programSignupLabel(p)
   // With a sheet (#395) the card opens it; the sign-up link is the sheet's button.
   const label = onOpen ? PROGRAM_SHEET_COPY.cardAction : signup
 
