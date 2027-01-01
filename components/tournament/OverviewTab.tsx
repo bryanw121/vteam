@@ -23,6 +23,7 @@ import { ts } from './tournamentStyles'
 import { VenmoPayButton } from '../VenmoPayButton'
 import { Spinner } from '../ui/Spinner'
 import { describeScoring, phaseDiffers, phasesFor, rulesForPhase } from '../../utils/tournamentPhases'
+import { canMakeTeams, myTeamStatusLabel, showsMyTeamCard, showsSoloSignup, soloSignupCount } from '../../hooks/tournament/rules'
 
 type Props = {
   /** Pull-to-refresh for the whole tournament page. */
@@ -79,7 +80,7 @@ export function OverviewTab(p: Props) {
   const factWidth = useScaledFontSize(80)
   const manages = isCreator && !offline
   const solo = tournament.team_mode === 'solo'
-  const soloSignups = solo ? p.teams.filter(t => t.status === 'free_agent').length : 0
+  const soloSignups = soloSignupCount(tournament, p.teams)
   const soloSize = tournament.team_size ?? 6
   const phases = phasesFor(tournament.format as TournamentFormat, tournament.bracket_type as TournamentBracketType | null)
   return (
@@ -90,7 +91,7 @@ export function OverviewTab(p: Props) {
       {myTeam && p.myResult && <YourTeamCard teamName={myTeam.name} result={p.myResult} nameOf={p.teamName} />}
 
       {/* Solo sign-up (#282): players join alone; the organizer makes the teams. */}
-      {solo && (!myTeam || myTeam.status === 'free_agent') && (p.registrationOpen || myTeam) && (
+      {showsSoloSignup(tournament, myTeam, p.registrationOpen) && (
         <SoloSignupCard
           signups={soloSignups}
           size={soloSize}
@@ -102,7 +103,7 @@ export function OverviewTab(p: Props) {
           onLeave={p.onWithdraw}
         />
       )}
-      {solo && manages && soloSignups >= 2 && (
+      {canMakeTeams(manages, solo, soloSignups) && (
         <View style={[ts.card, { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 12 }]}>
           <View style={{ flexGrow: 1, flexShrink: 1, flexBasis: 200, minWidth: 0 }}>
             <Text style={ts.sectionTitle}>{soloSignups} players signed up</Text>
@@ -113,7 +114,7 @@ export function OverviewTab(p: Props) {
       )}
 
       {/* My team CTA card */}
-      {!isCreator && myTeam && !(solo && myTeam.status === 'free_agent') && (
+      {myTeam && showsMyTeamCard(tournament, myTeam, isCreator) && (
         <View style={{
           backgroundColor: theme.colors.primarySoft, borderRadius: 18, padding: 14, marginBottom: 12,
           borderWidth: 1.5, borderColor: theme.colors.primary,
@@ -123,7 +124,7 @@ export function OverviewTab(p: Props) {
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 3 }}>
               <Ionicons name="checkmark-circle" size={14} color={theme.colors.primaryText} />
               <Text style={{ fontFamily: theme.fonts.bodySemiBold, fontSize: theme.font.size.sm, color: theme.colors.primaryText }}>
-                {myTeam.status === 'free_agent' ? 'Registered as a free agent' : myTeam.status === 'waitlisted' ? 'On the waitlist' : 'Registered'}
+                {myTeamStatusLabel(myTeam.status)}
               </Text>
             </View>
             <Text style={{ fontFamily: theme.fonts.display, fontSize: theme.font.size.lgm, letterSpacing: -0.3, color: theme.colors.text }}>{myTeam.name}</Text>

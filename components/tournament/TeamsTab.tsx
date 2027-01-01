@@ -13,6 +13,7 @@ import type { TeamCardActions } from '../../types'
 import { useNeedsConnection } from '../../hooks/useNeedsConnection'
 import { MiniButton, TeamSectionLabel } from './TournamentBits'
 import { ts } from './tournamentStyles'
+import { canMakeTeams, freeAgentTeams } from '../../hooks/tournament/rules'
 
 type Props = {
   /** Pull-to-refresh for the whole tournament page. */
@@ -38,7 +39,7 @@ export function TeamsTab({ teams, myTeam, viewerId, isCreator: isHost, registrat
   const joinRequests = offline ? [] : requests
   const approved = teams.filter(t => t.status === 'registered' && t.is_approved)
   const pending = teams.filter(t => t.status === 'registered' && !t.is_approved)
-  const freeAgents = teams.filter(t => t.status === 'free_agent')
+  const freeAgents = freeAgentTeams(teams)
   const waitlisted = teams.filter(t => t.status === 'waitlisted')
 
   const card = (t: TournamentTeamWithRoster) => (
@@ -64,7 +65,7 @@ export function TeamsTab({ teams, myTeam, viewerId, isCreator: isHost, registrat
         </View>
       )}
 
-      {isCreator && soloMode && freeAgents.length >= 2 && (
+      {canMakeTeams(isCreator, soloMode, freeAgents.length) && (
         <View style={{ marginBottom: 14 }}>
           <Button label={`Make teams from ${freeAgents.length} sign-ups`} icon="shuffle-outline" onPress={onMakeTeams} testID="teams-make-teams" />
         </View>

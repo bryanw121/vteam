@@ -1,5 +1,5 @@
 import { LIVE_SCORES_MIN_REFRESH_MS } from '../../constants/liveScores'
-import type { ExternalSession, FreeAgentCount, OutsideSessionLookup, SessionLinkDecision } from '../../types'
+import type { ExternalProgram, ExternalSession, FreeAgentCount, OutsideSessionLookup, SessionLinkDecision } from '../../types'
 
 /** The rules for volleyball outside vteam, as plain functions (no React, no Supabase). */
 
@@ -34,4 +34,9 @@ export function freeAgentCountMap(rows: readonly FreeAgentCount[]): Map<string, 
 /** How often an open scores screen asks again: the Sheet's own pace, never under our floor. */
 export function sheetRefreshMs(refreshSeconds: number | null | undefined): number {
   return Math.max(LIVE_SCORES_MIN_REFRESH_MS, (refreshSeconds ?? 0) * 1000)
+}
+
+/** What a program card's link says: sign up while the organizer takes sign-ups, else go and see it there. */
+export function programSignupLabel(program: Pick<ExternalProgram, 'status' | 'org'>): string {
+  return program.status === 'closed' || program.status === 'full' ? `See it at ${program.org}` : `Sign up with ${program.org}`
 }
