@@ -116,5 +116,5 @@ The ideation task updates this table when it opens or merges a PR. `next` is the
 | 11i | done (part 3g: `ClubRow` in `ClubListParts`; the Clubs tab hands in `useClubRow`, called once per row) | #807 |
 | 11j | done (part 3h: `ClubPostCard` and its composer; the club screen hands in `useClubPostCard`, called once per card, and `useClubPostComposer`) | #808 |
 | 11k | done (part 3i: `SendGameSheet`; its chunk entry `SendGameSheetChunk` hands in `useSendGameSheet` inside the sheet's own web chunk, the guard's one listed wiring exception) | #810 |
-| 12 | in review (part 1: the tournament tabs' rules into `hooks/tournament/rules.ts`, the program card's link into `hooks/programs/rules.ts`) | #811 |
+| 12 | done (part 1: the tournament tabs' rules into `hooks/tournament/rules.ts`, the program card's link into `hooks/programs/rules.ts`) | #811 |
 | 12b | next (part 2: the rest of the rules still in render code, one area per PR) | |
